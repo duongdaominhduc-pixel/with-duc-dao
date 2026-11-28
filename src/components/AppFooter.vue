@@ -1,11 +1,37 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import CopyrightModal from './CopyrightModal.vue';
+
+const showCopyright = ref(false);
+</script>
+
 <template>
   <footer class="relative z-10 w-full mt-auto bg-gradient-to-r from-[#4E6E96] to-[#5C7FA8] border-t border-[#3D597D]/40">
-    <div class="fluid-wrap py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/85">
-      <div class="flex items-center gap-2.5">
+    <div class="fluid-wrap py-6 grid grid-cols-1 lg:grid-cols-12 items-center gap-4 text-sm text-white/85">
+      <!-- Left: Logo -->
+      <div class="lg:col-span-3 flex items-center justify-center lg:justify-start gap-2.5">
         <img src="/assets/logo.webp" alt="" class="w-7 h-7 rounded-lg object-cover border border-white/30" />
         <span class="font-serif-display text-xl font-semibold text-white">WithĐứcĐào</span>
       </div>
-      <span class="font-mono text-xs text-white/85">Vue 3 · Tailwind CSS · Supabase · GitHub Pages</span>
+
+      <!-- Center: Legal Disclaimer -->
+      <p class="lg:col-span-6 text-[11px] leading-relaxed text-white/80 text-center max-w-[660px] mx-auto">
+        Disclaimer: All quizzes and flashcards are independently created for educational self-study. Book titles and author names are referenced solely for topical identification and remain the property of their respective copyright holders. Not affiliated with or endorsed by any author or publisher.
+      </p>
+
+      <!-- Right: DMCA Trigger + Stack -->
+      <div class="lg:col-span-3 flex flex-col items-center lg:items-end gap-1.5 text-center lg:text-right">
+        <button
+          type="button"
+          @click="showCopyright = true"
+          class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 font-mono text-[11px] font-semibold text-white transition-colors cursor-pointer"
+        >
+          Copyright &amp; DMCA
+        </button>
+        <span class="font-mono text-[11px] text-white/75">Vue 3 · Tailwind CSS · Supabase · GitHub Pages</span>
+      </div>
     </div>
+
+    <CopyrightModal :open="showCopyright" @close="showCopyright = false" />
   </footer>
 </template>

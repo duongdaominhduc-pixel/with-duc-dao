@@ -266,10 +266,15 @@ onUnmounted(() => {
 
             <!-- Tab 1: Book Info -->
             <div v-if="sidebarTab === 'info'">
-              <img :src="resolveBookCover(book.slug)" :alt="book.title" class="w-full aspect-[4/3] object-cover rounded-2xl mb-5" />
+              <img :src="resolveBookCover(book.slug)" :alt="book.title" class="w-full aspect-[4/3] object-cover rounded-2xl mb-4" />
+              <span class="inline-block font-mono text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF3F8] text-[#3B66A8] border border-[#3B66A8]/20 mb-2">
+                Tài liệu ôn tập độc lập
+              </span>
               <h1 class="font-serif-display text-3xl font-bold mb-1 text-[#1E242B]">{{ book.title }}</h1>
-              <p class="text-xs font-mono text-[#5A6570] mb-3">{{ book.author }}</p>
-              <p class="text-sm text-[#5A6570] leading-relaxed mb-5">{{ book.description }}</p>
+              <p class="text-xs font-mono text-[#5A6570] mb-2.5">{{ book.author }}</p>
+              <p class="text-sm text-[#5A6570] leading-relaxed mb-5">
+                Bộ Quiz &amp; Flashcard biên soạn độc lập theo khung kiến thức sách của {{ book.author || 'tác giả gốc' }}.
+              </p>
 
               <div class="grid grid-cols-2 gap-2.5 mb-5">
                 <div class="rounded-2xl bg-[#EEF3F8]/80 px-3.5 py-2.5">
@@ -291,6 +296,20 @@ onUnmounted(() => {
                   <div class="h-full bg-gradient-to-r from-[#60A5FA] via-[#3B66A8] to-[#4B745D] rounded-full transition-all duration-500" :style="{ width: `${completionPercent}%` }"></div>
                 </div>
               </div>
+
+              <a
+                v-if="book.official_url"
+                :href="book.official_url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-4 w-full h-9 px-3.5 rounded-xl border border-dashed border-[#3B66A8]/35 bg-[#FAFBF7] hover:border-[#3B66A8] hover:bg-[#EEF3F8]/50 text-xs font-medium text-[#3B66A8] inline-flex items-center justify-center gap-1.5 no-underline transition-colors"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+                <span>Xem sách gốc tại NXB ↗</span>
+              </a>
             </div>
 
             <!-- Tab 2: Friends Leaderboard -->

@@ -33,7 +33,7 @@ Bước 2 — Thiết kế Quiz chất lượng cao (tối ưu cho hiểu sâu &
   - KHÔNG dùng các lựa chọn lười biếng kiểu "Tất cả các đáp án trên", "Cả A và B đều đúng", "Không có đáp án nào đúng".
   - Độ dài 4 lựa chọn tương đương nhau để không làm lộ đáp án đúng.
   - Đảo đều vị trí đáp án đúng (a, b, c, d), không dồn vào một chữ cái.
-- Trường `explanation`: giải thích ngắn gọn, rõ ràng tại sao đáp án đúng là đúng VÀ vì sao các phương án nhiễu dễ nhầm lại sai.
+- Trường `explanation`: giải thích ngắn gọn, rõ ràng tại sao đáp án đúng là đúng VÀ vì sao các phương án nhiễu dễ nhầm lại sai. **An toàn bản quyền:** Diễn đạt 100% bằng ngôn từ và bối cảnh ví dụ mới (tuyệt đối không copy-paste nguyên văn câu hỏi cuối chương hoặc trích đoạn/bảng dữ liệu dài từ sách gốc); ở cuối `explanation`, nếu tài liệu có đánh số mục rõ ràng thì ghi thêm thẻ tham chiếu ngắn (ví dụ: `Tham chiếu: Chương 3 – Mục 3.4`).
 
 Bước 3 — Thiết kế Flashcard chuẩn Active Recall:
 - Mỗi thẻ chỉ tập trung vào ĐÚNG 1 đơn vị kiến thức (1 công thức, 1 cú pháp, 1 quy tắc, hoặc 1 cặp so sánh "X vs Y").
@@ -213,7 +213,7 @@ Bước 2 — Thiết kế Quiz chất lượng cao (tối ưu cho hiểu sâu &
   - KHÔNG dùng lựa chọn lười biếng kiểu "Tất cả các đáp án trên", "Cả A và B đều đúng", "Không có đáp án nào đúng".
   - Độ dài 4 lựa chọn tương đương nhau để không làm lộ đáp án đúng.
   - Đảo đều vị trí đáp án đúng (`a`, `b`, `c`, `d`), không dồn vào một chữ cái.
-- Trường `explanation`: giải thích ngắn gọn, rõ ràng tại sao đáp án đúng là đúng VÀ vì sao các phương án nhiễu dễ nhầm lại sai.
+- Trường `explanation`: giải thích ngắn gọn, rõ ràng tại sao đáp án đúng là đúng VÀ vì sao các phương án nhiễu dễ nhầm lại sai. **An toàn bản quyền:** Diễn đạt 100% bằng ngôn từ và bối cảnh ví dụ mới (tuyệt đối không copy-paste nguyên văn câu hỏi cuối chương hoặc trích đoạn/bảng dữ liệu dài từ sách gốc); ở cuối `explanation`, nếu tài liệu có đánh số mục rõ ràng thì ghi thêm thẻ tham chiếu ngắn (ví dụ: `Tham chiếu: Chương 3 – Mục 3.4`).
 
 Bước 3 — Thiết kế Flashcard chuẩn Active Recall:
 - Mỗi thẻ chỉ tập trung vào ĐÚNG 1 đơn vị kiến thức (1 công thức, 1 cú pháp, 1 quy tắc, hoặc 1 cặp so sánh "X vs Y").

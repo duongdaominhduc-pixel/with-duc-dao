@@ -40,6 +40,25 @@ const syncState = ref<'idle' | 'saving' | 'saved' | 'error'>('idle');
 const syncError = ref('');
 const boardRefreshKey = ref(0);
 
+// Quick Question Report Modal state
+const showReportModal = ref(false);
+const reportReason = ref<'Sai kiến thức' | 'Vấn đề bản quyền'>('Sai kiến thức');
+const reportNote = ref('');
+
+const reportMailtoHref = computed(() => {
+  const q = currentQuestion.value;
+  const chTitle = chapter.value ? `Chương ${chapter.value.chapter_number}: ${chapter.value.title}` : chapterId;
+  const subject = `[WithDucDao] Báo cáo câu hỏi (${reportReason.value})`;
+  const body = [
+    `Chương: ${chTitle}`,
+    `Câu số: ${currentIndex.value + 1} (ID: ${q?.id || 'N/A'})`,
+    `Lý do: ${reportReason.value}`,
+    `Nội dung câu hỏi: ${q?.prompt || ''}`,
+    `Ghi chú thêm: ${reportNote.value.trim() || '(Không có)'}`,
+  ].join('\n');
+  return `mailto:ducdaoduongggg@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+});
+
 const currentQuestion = computed(() => activeQuestions.value[currentIndex.value] || null);
 
 const currentAnswer = computed<QuestionAnswerState>(() => {
@@ -347,24 +366,40 @@ onUnmounted(() => {
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  :aria-pressed="isCurrentFlagged"
-                  class="flag-btn inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-xs font-medium border transition-all cursor-pointer"
-                  :class="
-                    isCurrentFlagged
-                      ? 'bg-[#FEF3C7] border-[#F59E0B] text-[#B45309] shadow-xs'
-                      : 'bg-white border-[rgba(30,36,43,0.16)] text-[#5A6570] hover:border-[#F59E0B] hover:text-[#B45309]'
-                  "
-                  title="Gắn cờ xem lại (Phím tắt: F)"
-                  @click="toggleFlag()"
-                >
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" :fill="isCurrentFlagged ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
-                    <line x1="4" y1="22" x2="4" y2="15" />
-                  </svg>
-                  <span>{{ isCurrentFlagged ? 'Đã gắn cờ' : 'Gắn cờ' }}</span>
-                </button>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    @click="showReportModal = true"
+                    class="inline-flex items-center gap-1.5 px-3 h-9 rounded-full text-xs font-medium border bg-white border-[rgba(30,36,43,0.14)] text-[#5A6570] hover:border-[#B91C1C]/45 hover:text-[#B91C1C] transition-colors cursor-pointer"
+                    title="Báo cáo sai kiến thức hoặc vấn đề bản quyền"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>Báo cáo</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    :aria-pressed="isCurrentFlagged"
+                    class="flag-btn inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-xs font-medium border transition-all cursor-pointer"
+                    :class="
+                      isCurrentFlagged
+                        ? 'bg-[#FEF3C7] border-[#F59E0B] text-[#B45309] shadow-xs'
+                        : 'bg-white border-[rgba(30,36,43,0.16)] text-[#5A6570] hover:border-[#F59E0B] hover:text-[#B45309]'
+                    "
+                    title="Gắn cờ xem lại (Phím tắt: F)"
+                    @click="toggleFlag()"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" :fill="isCurrentFlagged ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                      <line x1="4" y1="22" x2="4" y2="15" />
+                    </svg>
+                    <span>{{ isCurrentFlagged ? 'Đã gắn cờ' : 'Gắn cờ' }}</span>
+                  </button>
+                </div>
               </div>
 
               <!-- Prompt -->
@@ -675,6 +710,84 @@ onUnmounted(() => {
     </main>
 
     <AppFooter />
+
+    <!-- Question Report Modal -->
+    <Teleport to="body">
+      <div
+        v-if="showReportModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E242B]/50 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-modal-title"
+        @click.self="showReportModal = false"
+      >
+        <div class="w-full max-w-[440px] rounded-3xl bg-[#FAFBF7] border border-[rgba(59,102,168,0.2)] shadow-xl p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="report-modal-title" class="font-serif-display text-xl font-bold text-[#1E242B]">
+              Báo cáo câu hỏi #{{ currentIndex + 1 }}
+            </h2>
+            <button
+              type="button"
+              @click="showReportModal = false"
+              class="w-8 h-8 rounded-full bg-[#EEF3F8] text-[#1E242B] flex items-center justify-center cursor-pointer"
+              aria-label="Đóng"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <span class="block text-xs font-mono font-semibold text-[#5A6570]">CHỌN LÝ DO:</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                @click="reportReason = 'Sai kiến thức'"
+                class="h-10 rounded-xl text-xs font-semibold border transition-colors cursor-pointer"
+                :class="reportReason === 'Sai kiến thức' ? 'bg-[#EEF3F8] border-[#3B66A8] text-[#3B66A8]' : 'bg-white border-[rgba(30,36,43,0.14)] text-[#5A6570]'"
+              >
+                Sai kiến thức
+              </button>
+              <button
+                type="button"
+                @click="reportReason = 'Vấn đề bản quyền'"
+                class="h-10 rounded-xl text-xs font-semibold border transition-colors cursor-pointer"
+                :class="reportReason === 'Vấn đề bản quyền' ? 'bg-[#FEF2F2] border-[#B91C1C] text-[#B91C1C]' : 'bg-white border-[rgba(30,36,43,0.14)] text-[#5A6570]'"
+              >
+                Vấn đề bản quyền
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="report-note" class="block text-xs font-mono font-semibold text-[#5A6570] mb-1.5">GHI CHÚ THÊM (TÙY CHỌN):</label>
+            <textarea
+              id="report-note"
+              v-model="reportNote"
+              rows="3"
+              placeholder="Mô tả ngắn vấn đề của câu hỏi..."
+              class="w-full p-3 rounded-xl border border-[rgba(30,36,43,0.16)] bg-white text-sm resize-none"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              @click="showReportModal = false"
+              class="h-10 px-4 rounded-full border border-[rgba(30,36,43,0.16)] text-xs font-semibold text-[#5A6570] cursor-pointer"
+            >
+              Đóng
+            </button>
+            <a
+              :href="reportMailtoHref"
+              @click="showReportModal = false"
+              class="h-10 px-5 rounded-full btn-pastel text-white text-xs font-semibold inline-flex items-center no-underline"
+            >
+              Gửi báo cáo qua Email →
+            </a>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 

@@ -17,6 +17,7 @@ export interface RawBook {
   author: string;
   description: string;
   cover_style: string;
+  official_url?: string;
   order_index: number;
 }
 

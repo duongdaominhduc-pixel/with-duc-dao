@@ -19,6 +19,7 @@ export interface BookItem {
   author: string;
   description: string;
   cover_style: string;
+  official_url?: string;
   order_index: number;
   domain?: { slug: string; title: string };
 }
@@ -105,6 +106,7 @@ export async function getBooksByDomain(domainSlug: string): Promise<{
       author: b.author,
       description: b.description,
       cover_style: b.cover_style,
+      official_url: b.official_url,
       order_index: b.order_index,
     }));
 
@@ -138,6 +140,7 @@ export async function getBookWithChapters(
     author: rawBook.author,
     description: rawBook.description,
     cover_style: rawBook.cover_style,
+    official_url: rawBook.official_url,
     order_index: rawBook.order_index,
     domain: domain ? { slug: domain.slug, title: domain.title } : undefined,
   };
