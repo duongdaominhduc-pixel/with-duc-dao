@@ -102,6 +102,13 @@ export async function signUp(
     if (error) {
       return { ok: false, message: mapSignUpError(error.message) };
     }
+    // When Confirm email is enabled, Supabase returns a user with empty identities[] instead of an error for existing emails
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return {
+        ok: false,
+        message: 'Email này đã được đăng ký trước đó. Vui lòng chuyển sang tab Đăng nhập.',
+      };
+    }
     return {
       ok: true,
       session: data.session,
