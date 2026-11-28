@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import AppFooter from '../components/AppFooter.vue';
 import ParallaxSky from '../components/ParallaxSky.vue';
+import FriendsBoard from '../components/FriendsBoard.vue';
 import {
   getChapterContext,
   getQuestionsByChapter,
@@ -32,6 +33,7 @@ const startedAt = ref(Date.now());
 
 const syncState = ref<'idle' | 'saving' | 'saved' | 'error'>('idle');
 const syncError = ref('');
+const boardRefreshKey = ref(0);
 
 const currentQuestion = computed(() => activeQuestions.value[currentIndex.value] || null);
 const wrongQuestionsCount = computed(() => wrongQuestionIds.value.length);
@@ -109,6 +111,7 @@ async function handleMainAction() {
     const res = await submitChapterAttempt(chapterId, score.value, allQuestions.value.length, duration);
     if (res.ok) {
       syncState.value = 'saved';
+      boardRefreshKey.value += 1;
     } else {
       syncState.value = 'error';
       syncError.value = res.errorMessage || 'Không thể đồng bộ lên Supabase.';
@@ -273,6 +276,10 @@ function retryWrongQuestions() {
             >
               Về mục lục sách
             </RouterLink>
+          </div>
+
+          <div class="mt-10">
+            <FriendsBoard :chapter-id="chapterId" :chapter-number="chapter?.chapter_number" :refresh-key="boardRefreshKey" />
           </div>
         </div>
 

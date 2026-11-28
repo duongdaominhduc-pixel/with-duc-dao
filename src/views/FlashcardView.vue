@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import AppFooter from '../components/AppFooter.vue';
 import ParallaxSky from '../components/ParallaxSky.vue';
+import FriendsBoard from '../components/FriendsBoard.vue';
 import { getSession } from '../services/authService';
 import {
   getChapterContext,
@@ -201,15 +202,7 @@ function restartDeck() {
         </div>
       </section>
 
-      <section id="friends-board-placeholder" class="pt-8 border-t border-[rgba(30,36,43,0.12)]">
-        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-          <h2 class="font-serif-display text-2xl font-semibold">Học cùng bạn bè</h2>
-          <span class="font-mono text-xs text-[#5A6570]">SẼ MỞ Ở SLICE 03</span>
-        </div>
-        <p class="text-sm text-[#5A6570]">
-          Bảng tiến độ &amp; xếp hạng bạn bè trong chương này sẽ được kết nối ở Slice 03 (`get_chapter_leaderboard`).
-        </p>
-      </section>
+      <FriendsBoard :chapter-id="chapterId" :chapter-number="chapter?.chapter_number" />
     </main>
 
     <AppFooter />
