@@ -97,11 +97,36 @@ onMounted(async () => {
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <button type="button" disabled title="Sẽ mở ở Slice 02" class="h-11 px-5 rounded-full border border-[rgba(30,36,43,0.16)] text-[#5A6570] text-sm font-medium opacity-75 cursor-not-allowed">
-                  Flashcard (Slice 02)
+                <RouterLink
+                  v-if="ch.flashcardCount > 0"
+                  :to="`/flashcards/${ch.id}`"
+                  class="h-11 px-5 rounded-full border border-[rgba(30,36,43,0.16)] text-[#1E242B] hover:border-[#3B66A8] text-sm font-medium inline-flex items-center no-underline transition-colors"
+                >
+                  Flashcard
+                </RouterLink>
+                <button
+                  v-else
+                  type="button"
+                  disabled
+                  class="h-11 px-5 rounded-full border border-[rgba(30,36,43,0.16)] text-[#5A6570] text-sm font-medium opacity-60 cursor-not-allowed"
+                >
+                  Chưa có Flashcard
                 </button>
-                <button type="button" disabled title="Sẽ mở ở Slice 02" class="h-11 px-6 rounded-full btn-pastel text-white text-sm font-medium opacity-75 cursor-not-allowed">
-                  Làm Quiz (Slice 02)
+
+                <RouterLink
+                  v-if="ch.questionCount > 0"
+                  :to="`/quiz/${ch.id}`"
+                  class="h-11 px-6 rounded-full btn-pastel text-white text-sm font-medium inline-flex items-center no-underline"
+                >
+                  Làm Quiz →
+                </RouterLink>
+                <button
+                  v-else
+                  type="button"
+                  disabled
+                  class="h-11 px-6 rounded-full btn-pastel text-white text-sm font-medium opacity-60 cursor-not-allowed"
+                >
+                  Chưa có Quiz
                 </button>
               </div>
             </article>

@@ -28,6 +28,18 @@ const router = createRouter({
       component: () => import('../views/BookDetailView.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      path: '/quiz/:chapterId',
+      name: 'quiz',
+      component: () => import('../views/QuizView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/flashcards/:chapterId',
+      name: 'flashcards',
+      component: () => import('../views/FlashcardView.vue'),
+      meta: { requiresAuth: true },
+    },
   ],
   scrollBehavior() {
     return { top: 0 };
