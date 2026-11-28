@@ -87,18 +87,24 @@ input:focus-visible {
   50% { transform: translateY(-14px) rotate(4deg); }
 }
 .cat-mover {
-  position: fixed;
-  top: 0;
-  right: clamp(10px, 2.5vw, 36px);
+  position: absolute;
+  transform: translate(-50%, -50%);
   z-index: 30;
-  width: clamp(105px, 12vw, 175px);
+  width: clamp(90px, 10vw, 155px);
   opacity: 0;
   transition: opacity 500ms ease;
   pointer-events: none;
-  will-change: transform;
+  will-change: left, top;
+  user-select: none;
 }
 .cat-mover.is-flying {
   opacity: 1;
+  pointer-events: auto;
+  cursor: grab;
+}
+.cat-mover.is-flying.is-dragging {
+  cursor: grabbing;
+  animation: none;
 }
 .flying-cat {
   width: 100%;

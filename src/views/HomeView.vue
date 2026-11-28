@@ -17,34 +17,81 @@ const sparkleBurstKey = ref(0);
 const line1Drawn = ref(false);
 const line2Drawn = ref(false);
 const catFlying = ref(false);
-const catX = ref(0);
-const catY = ref(110);
+const catDragging = ref(false);
+// catX/catY are % offsets from center of the domains-stage container
+const catX = ref(78); // % from left edge
+const catY = ref(12); // % from top edge
 const rowTops = ref<number[]>([]);
 let timers: ReturnType<typeof setTimeout>[] = [];
 let catRaf: number | null = null;
-let targetCatX = 0;
-let targetCatY = 110;
+let targetCatX = 78;
+let targetCatY = 12;
+// drag tracking
+let dragOffsetX = 0;
+let dragOffsetY = 0;
 
-function updateCatTarget() {
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-  targetCatY = window.innerHeight * (0.14 + progress * 0.62);
-  targetCatX = Math.sin(progress * Math.PI * 2) * -32;
-  if (!catRaf) {
-    catRaf = requestAnimationFrame(tickCatFollow);
-  }
-}
+function lerp(a: number, b: number, t: number) { return a + (b - a) * t; }
 
-function tickCatFollow() {
-  catX.value += (targetCatX - catX.value) * 0.085;
-  catY.value += (targetCatY - catY.value) * 0.085;
-  if (Math.abs(targetCatX - catX.value) > 0.25 || Math.abs(targetCatY - catY.value) > 0.25) {
-    catRaf = requestAnimationFrame(tickCatFollow);
+function tickCatLerp() {
+  catX.value = lerp(catX.value, targetCatX, 0.12);
+  catY.value = lerp(catY.value, targetCatY, 0.12);
+  if (Math.abs(targetCatX - catX.value) > 0.08 || Math.abs(targetCatY - catY.value) > 0.08) {
+    catRaf = requestAnimationFrame(tickCatLerp);
   } else {
     catX.value = targetCatX;
     catY.value = targetCatY;
     catRaf = null;
   }
+}
+
+function getStageRect() {
+  return document.getElementById('domains-stage')?.getBoundingClientRect() ?? null;
+}
+
+function clampCat(px: number, py: number): [number, number] {
+  return [Math.min(Math.max(px, 2), 98), Math.min(Math.max(py, 2), 95)];
+}
+
+function startCatDrag(clientX: number, clientY: number) {
+  if (!catFlying.value) return;
+  catDragging.value = true;
+  const rect = getStageRect();
+  if (!rect) return;
+  dragOffsetX = clientX - rect.left - (catX.value / 100) * rect.width;
+  dragOffsetY = clientY - rect.top  - (catY.value / 100) * rect.height;
+
+  const onMove = (ev: MouseEvent | TouchEvent) => {
+    const rect2 = getStageRect();
+    if (!rect2) return;
+    const cx = 'touches' in ev ? (ev as TouchEvent).touches[0].clientX : (ev as MouseEvent).clientX;
+    const cy = 'touches' in ev ? (ev as TouchEvent).touches[0].clientY : (ev as MouseEvent).clientY;
+    const px = ((cx - rect2.left - dragOffsetX) / rect2.width)  * 100;
+    const py = ((cy - rect2.top  - dragOffsetY) / rect2.height) * 100;
+    [targetCatX, targetCatY] = clampCat(px, py);
+    if (!catRaf) catRaf = requestAnimationFrame(tickCatLerp);
+  };
+
+  const onUp = () => {
+    catDragging.value = false;
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('touchmove', onMove as EventListener);
+    window.removeEventListener('mouseup', onUp);
+    window.removeEventListener('touchend', onUp);
+  };
+
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('touchmove', onMove as EventListener, { passive: true });
+  window.addEventListener('mouseup', onUp);
+  window.addEventListener('touchend', onUp);
+}
+
+function onCatMouseDown(e: MouseEvent) {
+  e.preventDefault();
+  startCatDrag(e.clientX, e.clientY);
+}
+
+function onCatTouchStart(e: TouchEvent) {
+  if (e.touches.length > 0) startCatDrag(e.touches[0].clientX, e.touches[0].clientY);
 }
 
 function playChibiIntro() {
@@ -85,10 +132,7 @@ function syncWoodRails() {
 
 onMounted(async () => {
   setTimeout(playChibiIntro, 300);
-  updateCatTarget();
   window.addEventListener('resize', syncWoodRails);
-  window.addEventListener('resize', updateCatTarget);
-  window.addEventListener('scroll', updateCatTarget, { passive: true });
   try {
     domains.value = await getDomainsWithStats();
   } catch (e) {
@@ -97,7 +141,6 @@ onMounted(async () => {
     loading.value = false;
     await nextTick();
     syncWoodRails();
-    updateCatTarget();
   }
 });
 
@@ -105,22 +148,12 @@ onUnmounted(() => {
   timers.forEach(clearTimeout);
   if (catRaf) cancelAnimationFrame(catRaf);
   window.removeEventListener('resize', syncWoodRails);
-  window.removeEventListener('resize', updateCatTarget);
-  window.removeEventListener('scroll', updateCatTarget);
 });
 </script>
 
 <template>
   <div class="min-h-[100dvh] flex flex-col">
     <ParallaxSky variant="home" />
-    <div
-      :class="{ 'is-flying': catFlying }"
-      class="cat-mover"
-      :style="{ transform: `translate3d(${catX.toFixed(1)}px, ${catY.toFixed(1)}px, 0)` }"
-      aria-hidden="true"
-    >
-      <img src="/assets/cats/flying-cat.webp" alt="" class="flying-cat" />
-    </div>
     <AppHeader />
 
     <main class="fluid-wrap relative z-10 flex-1">
@@ -236,6 +269,20 @@ onUnmounted(() => {
         <div v-else-if="loading" class="py-12 text-center font-mono text-sm text-[#5A6570]">Đang tải tủ sách từ Supabase...</div>
 
         <div v-else id="domains-stage" class="mt-4 relative">
+          <!-- Draggable flying cat -->
+          <div
+            v-if="catFlying"
+            :class="['cat-mover is-flying', { 'is-dragging': catDragging }]"
+            :style="{
+              left: `${catX}%`,
+              top:  `${catY}%`,
+            }"
+            aria-hidden="true"
+            @mousedown="onCatMouseDown"
+            @touchstart.passive="onCatTouchStart"
+          >
+            <img src="/assets/cats/flying-cat.webp" alt="" class="flying-cat" />
+          </div>
           <div class="absolute inset-x-0 -top-6 bottom-0 pointer-events-none z-0 overflow-visible" aria-hidden="true">
             <img data-parallax="-0.07" src="/assets/withducdao-clouds-pack/02-floating-clouds/cloud-02.webp" alt="" class="parallax-cloud absolute top-14 -left-12 w-56 sm:w-72 opacity-70" />
             <img data-parallax="0.08" src="/assets/withducdao-clouds-pack/02-floating-clouds/cloud-05.webp" alt="" class="parallax-cloud absolute top-36 left-[28%] w-64 sm:w-80 opacity-60" />
