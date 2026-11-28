@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WithĐứcĐào — Botanical Study &amp; Chapter Quiz Atelier</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --paper: #FAFBF7;
+      --grid-line: rgba(91, 122, 157, 0.09);
+      --ink: #1E242B;
+      --cobalt: #3B66A8;
+      --sage: #4B745D;
+      --muted: #5A6570;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; width: 100%; background-color: var(--paper); color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 16px; line-height: 1.6; overflow-x: clip;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+        radial-gradient(at 12% 15%, rgba(191, 219, 254, 0.36), transparent 50%),
+        radial-gradient(at 88% 12%, rgba(254, 243, 199, 0.38), transparent 48%),
+        radial-gradient(at 78% 82%, rgba(209, 250, 229, 0.30), transparent 52%);
+      background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%, 100% 100%;
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(4deg); }
+    }
+    .float-slow { animation: floatGentle 4.5s ease-in-out infinite; }
+    .btn-pastel {
+      background: linear-gradient(135deg, #3B66A8 0%, #5B85C4 100%);
+      box-shadow: 0 10px 22px -10px rgba(59, 102, 168, 0.5);
+      transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease, filter 200ms ease;
+    }
+    .btn-pastel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -10px rgba(59, 102, 168, 0.6);
+      filter: brightness(1.04);
+    }
+    .btn-pastel:active { transform: scale(0.97); }
+
+    /* Cute Bouncy Flying Cat Patrol (bigger & slower dreamy float) */
+    @keyframes catGlide {
+      0%   { left: calc(100% - clamp(130px, 17vw, 250px)); transform: scaleX(1); }
+      46%  { left: 8px; transform: scaleX(1); }
+      50%  { left: 8px; transform: scaleX(-1); }
+      96%  { left: calc(100% - clamp(130px, 17vw, 250px)); transform: scaleX(-1); }
+      100% { left: calc(100% - clamp(130px, 17vw, 250px)); transform: scaleX(1); }
+    }
+    @keyframes catBob {
+      0%, 100% { transform: translateY(4px) rotate(-3deg); }
+      50%      { transform: translateY(-16px) rotate(4deg); }
+    }
+    .cat-mover {
+      position: absolute;
+      bottom: 0;
+      left: calc(100% - clamp(130px, 17vw, 250px));
+      width: clamp(125px, 16vw, 240px);
+      opacity: 0;
+      transition: opacity 500ms ease;
+      pointer-events: none;
+    }
+    .cat-mover.is-flying {
+      opacity: 1;
+      animation: catGlide 26s ease-in-out infinite;
+    }
+    .flying-cat {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 16px rgba(30, 36, 43, 0.18));
+    }
+    .cat-mover.is-flying .flying-cat {
+      animation: catBob 2.2s ease-in-out infinite;
+    }
+
+    /* Scroll-Linked Lerp Parallax Sky Clouds (0% CPU when idle, buttery 60fps on scroll) */
+    .parallax-cloud {
+      will-change: transform;
+    }
+    .fluid-wrap { width: 100%; max-width: 100%; margin-inline: auto; padding-inline: clamp(16px, 2.5vw, 40px); }
+    .font-serif-display { font-family: 'Newsreader', Georgia, serif; letter-spacing: -0.02em; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Hero Chibi 3-Beat Animation */
+    @keyframes chibiWalkIn {
+      0%   { transform: translateX(180px) translateY(0) rotate(-3deg); opacity: 0; }
+      15%  { opacity: 1; }
+      25%  { transform: translateX(130px) translateY(-10px) rotate(2deg); }
+      45%  { transform: translateX(85px) translateY(0) rotate(-3deg); }
+      65%  { transform: translateX(45px) translateY(-10px) rotate(2deg); }
+      85%  { transform: translateX(12px) translateY(0) rotate(-2deg); }
+      100% { transform: translateX(0) translateY(0) rotate(0deg); opacity: 1; }
+    }
+    @keyframes chibiWaveHi {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      30% { transform: rotate(-4deg) translateY(-6px); }
+      65% { transform: rotate(3deg) translateY(-2px); }
+    }
+    @keyframes chibiIdle {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.015); }
+    }
+    .chibi-stage {
+      position: absolute;
+      bottom: 0;
+      right: clamp(12px, 2.5vw, 28px);
+      height: 96%;
+      aspect-ratio: 520 / 880;
+      opacity: 0;
+      transform: translateX(180px);
+      cursor: pointer;
+    }
+    .chibi-stage.is-walking {
+      animation: chibiWalkIn 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .chibi-stage.is-waving {
+      opacity: 1;
+      transform: translateX(0);
+      animation: chibiWaveHi 0.9s ease-in-out 2;
+    }
+    .chibi-stage.is-idle {
+      opacity: 1;
+      transform: translateX(0);
+      animation: chibiIdle 3.2s ease-in-out infinite;
+    }
+    .chibi-pose {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      width: auto;
+      margin-left: auto;
+      object-fit: contain;
+      object-position: bottom right;
+      filter: drop-shadow(0 16px 24px rgba(30, 36, 43, 0.24));
+      opacity: 0;
+      transform: scale(0.86) translateY(10px);
+      transition: opacity 220ms ease, transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 320ms ease;
+      pointer-events: none;
+    }
+    .chibi-pose.is-active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+    @keyframes sparklePop {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+      35%  { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1.15) rotate(25deg); }
+      100% { opacity: 0; transform: translate(calc(var(--tx) * 1.45), calc(var(--ty) * 1.45)) scale(0.4) rotate(60deg); }
+    }
+    .pose-sparkle {
+      position: absolute;
+      top: 42%;
+      right: 45%;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .pose-sparkle.is-bursting {
+      animation: sparklePop 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* Zine Paper-Cutout Collage Typography at Top of Banner */
+    @keyframes slideFromChibi {
+      0%   { opacity: 0; transform: translateX(48px) scale(0.95); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+      50% { transform: scale(1.22) rotate(14deg); opacity: 1; }
+    }
+    .hero-copy-col {
+      container-type: inline-size;
+    }
+    .banner-stage {
+      container-type: inline-size;
+    }
+    .notebook-ink {
+      position: absolute;
+      left: 7.5cqw;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 62%;
+      pointer-events: none;
+    }
+    .ink-line { opacity: 0; }
+    .ink-line.is-drawn {
+      animation: slideFromChibi 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .cutout-strip {
+      display: inline-block;
+      border-radius: 0.9cqw;
+      box-shadow: 0 1.4cqw 3cqw -1.2cqw rgba(30, 36, 43, 0.34);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .cute-star { display: inline-block; animation: starTwinkle 2.4s ease-in-out infinite; vertical-align: middle; }
+
+    /* Wooden Hanging Rail + Hanging Frame Card + Big 148px Chibi Peek */
+    .wood-rail {
+      position: relative;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #E2B887 0%, #C5915B 55%, #9E6B3B 100%);
+      box-shadow: 0 8px 18px -6px rgba(92, 58, 28, 0.45), inset 0 2px 3px rgba(255, 245, 230, 0.55);
+      border: 1px solid rgba(110, 72, 36, 0.35);
+    }
+    .wood-rail::before, .wood-rail::after {
+      content: ''; position: absolute; top: 50%; transform: translateY(-50%);
+      width: 12px; height: 22px; border-radius: 4px;
+      background: linear-gradient(180deg, #E5C17B 0%, #A97C36 100%);
+      border: 1px solid rgba(90, 60, 20, 0.4);
+    }
+    .wood-rail::before { left: 10px; }
+    .wood-rail::after { right: 10px; }
+
+    .hanging-wrap { position: relative; padding-top: 152px; }
+    .hanging-cord {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 2px; height: 152px; background: rgba(158, 107, 59, 0.55); z-index: 2;
+    }
+    .hanging-cord::before {
+      content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      width: 12px; height: 12px; border-radius: 999px;
+      background: linear-gradient(180deg, #F3D59B, #B4833E);
+      border: 1.5px solid rgba(90, 60, 20, 0.45);
+    }
+    .hanging-cord::after {
+      content: ''; position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%);
+      width: 8px; height: 8px; border-radius: 999px; background: #FFF; border: 1.5px solid rgba(30,36,43,0.35);
+    }
+    .chibi-peek {
+      position: absolute; top: 152px; right: 14px; z-index: 4;
+      display: flex; align-items: flex-end; gap: 10px;
+      opacity: 0; transform: translateY(20px) scale(0.92);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+      pointer-events: none;
+    }
+    .hanging-wrap:hover .chibi-peek,
+    .hanging-wrap:focus-visible .chibi-peek {
+      opacity: 1; transform: translateY(-148px) scale(1);
+    }
+    .peek-img {
+      width: 156px; height: 156px; object-fit: contain;
+      filter: drop-shadow(0 10px 16px rgba(30, 36, 43, 0.2));
+    }
+    .speech-bubble {
+      font-family: 'Newsreader', Georgia, serif;
+      font-style: italic;
+      color: #2A4B7C;
+      font-size: 17px; font-weight: 600;
+      white-space: nowrap; margin-bottom: 72px;
+      display: inline-flex; align-items: center; gap: 6px;
+      text-shadow: 0 2px 6px rgba(250, 251, 247, 0.95);
+    }
+
+    .hanging-frame {
+      position: relative; z-index: 5;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(30, 36, 43, 0.11);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 18px 36px -24px rgba(30, 36, 43, 0.22);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
+    }
+    .hanging-wrap:hover .hanging-frame {
+      transform: translateY(-4px);
+      border-color: #3B66A8;
+      box-shadow: 0 26px 48px -22px rgba(59, 102, 168, 0.28);
+    }
+    .washi-tape {
+      background: rgba(147, 184, 224, 0.28);
+      border: 1px dashed rgba(59, 102, 168, 0.35);
+    }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <!-- Scroll-Parallax Ambient Sky Layer (with former curtain clouds tucked softly into background) -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+    <img data-parallax="0.06" src="assets/withducdao-clouds-pack/03-sky-accents/soft-sunbeam-glow.webp" alt="" class="parallax-cloud absolute -top-24 -left-24 w-[420px] opacity-45" />
+    <img data-parallax="-0.08" src="assets/withducdao-clouds-pack/01-curtain-clouds/curtain-left-1.webp" alt="" class="parallax-cloud absolute -top-12 -left-28 w-[480px] opacity-35" />
+    <img data-parallax="0.1" src="assets/withducdao-clouds-pack/01-curtain-clouds/curtain-right-1.webp" alt="" class="parallax-cloud absolute top-10 -right-28 w-[460px] opacity-35" />
+    <img data-parallax="-0.05" src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-01.webp" alt="" class="parallax-cloud absolute top-28 left-8 w-56 sm:w-72 opacity-55" />
+    <img data-parallax="0.09" src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-03.webp" alt="" class="parallax-cloud absolute top-40 right-10 w-52 sm:w-64 opacity-55" />
+    <img data-parallax="0.14" src="assets/withducdao-clouds-pack/03-sky-accents/mini-paper-plane.webp" alt="" class="parallax-cloud hidden md:block absolute top-28 left-[42%] w-16 opacity-80" />
+  </div>
+  <!-- Sticky-Top Full-Width Navigation (muted dusty watercolor blue surface) -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-[#4E6E96]/95 to-[#5C7FA8]/95 backdrop-blur-md border-b border-[#3D597D]/40 shadow-[0_8px_22px_-12px_rgba(45,68,99,0.4)]">
+    <div class="fluid-wrap h-[72px] flex items-center justify-between gap-4">
+      <a href="home.html" class="flex items-center gap-3 no-underline text-white">
+        <img src="assets/logo.webp" alt="Logo WithĐứcĐào" class="w-10 h-10 rounded-xl object-cover border border-white/30 shadow-sm" />
+        <span class="font-serif-display text-2xl sm:text-[28px] font-semibold text-white">WithĐứcĐào</span>
+      </a>
+
+      <nav aria-label="Điều hướng chính" class="flex items-center gap-2 sm:gap-3.5">
+        <a href="#domains" class="hidden md:inline-flex h-10 px-4 rounded-full items-center text-sm font-medium text-white/85 hover:text-white hover:bg-white/15 no-underline transition-colors">Lĩnh vực</a>
+        <a href="flashcard-social.html#friends-board" class="hidden sm:inline-flex h-10 px-4 rounded-full items-center gap-2 text-xs font-mono bg-white/15 border border-white/25 text-white no-underline hover:bg-white/25 transition-colors">
+          <span class="w-2 h-2 rounded-full bg-[#A7F3D0]"></span>
+          Học cùng bạn bè
+        </a>
+        <a href="auth.html" class="h-10 px-5 rounded-full bg-white text-[#3B5984] hover:bg-[#F8FAFC] text-sm font-semibold inline-flex items-center no-underline transition-all shadow-sm hover:-translate-y-0.5">
+          Đăng nhập
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fluid-wrap relative z-10">
+    <!-- Fluid Scrapbook Hero with Animated Chibi Stage on Right -->
+    <section class="pt-8 pb-6 md:pt-12 md:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div class="lg:col-span-5 hero-copy-col space-y-5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full washi-tape font-mono text-xs text-[#3B66A8]">
+          <span>NOTEBOOK VOL. 01</span>
+          <span>·</span>
+          <span>CÙNG ĐỨC ĐÀO ÔN TẬP</span>
+        </div>
+
+        <h1 class="font-serif-display font-semibold text-[#1E242B] leading-[1.06]" style="font-size: clamp(1.9rem, 8.9cqw, 12rem);">
+          <span class="block sm:whitespace-nowrap">Ôn tập từng chương.</span>
+          <span class="block sm:whitespace-nowrap italic font-normal text-[#3B66A8]">Lưu dấu từng trang sách.</span>
+        </h1>
+
+        <p class="text-[#5A6570] leading-relaxed" style="font-size: clamp(0.95rem, 2.35cqw, 2.4rem);">
+          Không gian học tập dễ thương &amp; tinh gọn theo 3 tầng <strong class="text-[#1E242B] font-medium">Lĩnh vực → Sách → Chương</strong>. Làm quiz có giải thích tức thì, lật flashcard và giữ nhịp học cùng bạn bè.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3.5 pt-2" style="gap: clamp(10px, 1.8cqw, 22px);">
+          <a href="#domains" class="btn-pastel rounded-full text-white font-medium inline-flex items-center gap-2 no-underline whitespace-nowrap" style="height: clamp(44px, 6.2cqw, 78px); padding-inline: clamp(22px, 3.6cqw, 48px); font-size: clamp(14px, 2.15cqw, 26px);">
+            Mở tủ sách 09 lĩnh vực →
+          </a>
+          <a href="quiz-mode.html" class="rounded-full bg-white/90 border border-[rgba(59,102,168,0.25)] hover:border-[#3B66A8] hover:-translate-y-0.5 text-[#1E242B] font-medium inline-flex items-center no-underline transition-all shadow-sm whitespace-nowrap" style="height: clamp(44px, 6.2cqw, 78px); padding-inline: clamp(20px, 3.2cqw, 44px); font-size: clamp(14px, 2.15cqw, 26px);">
+            Thử Quiz Chương 1
+          </a>
+        </div>
+      </div>
+
+      <!-- Sunlit Watercolor Stage with Animated Chibi Đức Đào + Floating Pastel Accents -->
+      <div class="lg:col-span-7 relative">
+        <svg class="float-slow hidden sm:block absolute -top-5 -right-3 w-8 h-8 text-[#93C5FD] z-20 pointer-events-none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+        </svg>
+        <div class="relative bg-white/95 p-3 sm:p-4 rounded-3xl border border-[rgba(59,102,168,0.14)] shadow-[0_24px_60px_-28px_rgba(59,102,168,0.28)]">
+          <div class="absolute -top-3 left-8 px-4 py-1 rounded-sm washi-tape font-mono text-[11px] text-[#3B66A8] -rotate-2 z-10">
+            with-duc-dao · atelier
+          </div>
+
+          <div class="banner-stage relative overflow-hidden rounded-2xl">
+            <img src="assets/hero-atelier.webp" alt="Minh họa bàn học màu nước WithĐứcĐào" class="w-full min-h-[250px] sm:min-h-0 aspect-[4/3] sm:aspect-[16/10] object-cover block" />
+
+            <!-- Animated Full-Body 3-Pose Chibi Đức Đào + Container-Proportional Zine Typography (cqw) -->
+            <div class="absolute inset-0 pointer-events-none">
+              <div class="notebook-ink flex flex-col items-start" style="gap: 1.6cqw;">
+                <span id="ink-tag" class="ink-line font-mono font-semibold rounded bg-[#FEF08A] text-[#1E242B] shadow-sm -rotate-1" style="font-size: 1.95cqw; padding: 0.55cqw 1.35cqw;">
+                  @withducdao
+                </span>
+                <div id="ink-line-1" class="ink-line flex flex-col items-start" style="gap: 1.2cqw;">
+                  <span class="cutout-strip bg-[#3B66A8] text-white font-bold -rotate-1" style="font-size: 6cqw; padding: 0.75cqw 2.4cqw;">
+                    Hi bạn, mình là
+                  </span>
+                  <span class="cutout-strip bg-[#FEF08A] text-[#1E242B] font-extrabold rotate-1" style="font-size: 8.4cqw; padding: 0.75cqw 2.6cqw; margin-left: 5.5cqw;">
+                    Đức Đào
+                  </span>
+                </div>
+                <div id="ink-line-2" class="ink-line -rotate-1" style="margin-left: 2.2cqw;">
+                  <span class="cutout-strip bg-white text-[#1E242B] font-semibold inline-flex items-center" style="font-size: 3.5cqw; padding: 0.7cqw 2.2cqw; gap: 1.2cqw;">
+                    <span>Cùng mở sách &amp; ôn tập nha</span>
+                    <svg class="cute-star text-[#3B66A8] shrink-0" style="width: 3.2cqw; height: 3.2cqw;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <div id="chibi-stage" onclick="playChibiIntro()" class="chibi-stage pointer-events-auto" title="Nhấn để Đức Đào chào lại nhé!">
+                <img id="pose-walk" src="assets/chibi-walk.webp" alt="Chibi Đức Đào bước vào" class="chibi-pose is-active" />
+                <img id="pose-hi" src="assets/chibi-hi.webp" alt="Chibi Đức Đào vẫy tay chào" class="chibi-pose" />
+                <img id="pose-study" src="assets/chibi-study.webp" alt="Chibi Đức Đào rủ cùng học" class="chibi-pose" />
+                <!-- Kawaii Sparkle Burst on Pose Morph -->
+                <svg class="pose-sparkle w-5 h-5 text-[#FEF08A]" style="--tx: -58px; --ty: -62px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                <svg class="pose-sparkle w-4 h-4 text-[#93C5FD]" style="--tx: 48px; --ty: -72px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                <svg class="pose-sparkle w-4 h-4 text-[#A7F3D0]" style="--tx: -68px; --ty: 18px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                <svg class="pose-sparkle w-5 h-5 text-[#FBCFE8]" style="--tx: 52px; --ty: 14px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 px-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#5A6570]">
+            <span>09 LĨNH VỰC · 11 TÀI LIỆU &amp; SÁCH · QUIZ &amp; FLASHCARD</span>
+            <span class="text-[#4B745D]">● INVITE-ONLY + SUPABASE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hanging Framed Domains Gallery with Big 116px Chibi Peek-a-boo Hover -->
+    <section id="domains" aria-labelledby="domains-heading" class="pt-5 pb-10 md:pt-7 md:pb-14">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-6 mb-2">
+        <div class="shrink-0 space-y-2 pt-1">
+          <span class="inline-block font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#EEF3F8] text-[#3B66A8] font-medium">
+            HANGING BOOKSHELF
+          </span>
+          <h2 id="domains-heading" class="font-serif-display font-semibold text-[#1E242B] leading-[1.08]" style="font-size: clamp(2.25rem, 4vw, 3.6rem);">
+            Chọn Lĩnh vực để mở Sách
+          </h2>
+          <p class="text-sm sm:text-base text-[#5A6570]">
+            09 lĩnh vực trong thư viện · 11 đầu sách &amp; tài liệu nền tảng sẵn sàng ôn tập
+          </p>
+        </div>
+        <div class="flex-1 relative h-36 sm:h-40 min-w-[220px]" aria-hidden="true">
+          <div id="cat-mover" class="cat-mover">
+            <img src="assets/cats/flying-cat.webp" alt="" class="flying-cat" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Wooden Rails (auto-generated per row) + Hanging Cards Grid with Scroll-Parallax Clouds Behind -->
+      <div id="domains-stage" class="mt-4 relative">
+        <div class="absolute inset-x-0 -top-6 bottom-0 pointer-events-none z-0 overflow-visible" aria-hidden="true">
+          <img data-parallax="-0.07" src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-02.webp" alt="" class="parallax-cloud absolute top-14 -left-12 w-56 sm:w-72 opacity-70" />
+          <img data-parallax="0.08" src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-05.webp" alt="" class="parallax-cloud absolute top-36 left-[28%] w-64 sm:w-80 opacity-60" />
+          <img data-parallax="-0.06" src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-07.webp" alt="" class="parallax-cloud absolute top-20 right-[18%] w-60 sm:w-72 opacity-65" />
+          <img data-parallax="0.09" src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-09.webp" alt="" class="parallax-cloud absolute bottom-4 -right-10 w-56 sm:w-72 opacity-70" />
+          <img data-parallax="-0.11" src="assets/withducdao-clouds-pack/03-sky-accents/washi-star-cluster.webp" alt="" class="parallax-cloud hidden sm:block absolute top-10 right-8 w-20 opacity-85" />
+          <img data-parallax="0.1" src="assets/withducdao-clouds-pack/03-sky-accents/tiny-cloud-heart.webp" alt="" class="parallax-cloud hidden md:block absolute bottom-10 left-[48%] w-16 opacity-80" />
+        </div>
+        <div id="wood-rails-layer" class="absolute inset-0 pointer-events-none z-10" aria-hidden="true"></div>
+        <div id="domains-grid" class="grid gap-x-7 gap-y-10 relative z-10" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));">
+        <!-- I. SQL -->
+        <a href="domain.html?domain=sql" class="hanging-wrap block no-underline text-[#1E242B]">
+          <span class="hanging-cord" aria-hidden="true"></span>
+          <div class="chibi-peek" aria-hidden="true">
+            <span class="speech-bubble">Học ngay</span>
+            <img src="assets/chibi-peek.webp" alt="" class="peek-img" />
+          </div>
+          <article class="hanging-frame h-full flex flex-col">
+            <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#EEF3F8]">
+              <img src="assets/withducdao-domain-covers/domain-sql.webp" alt="Bìa màu nước SQL & Querying" class="w-full aspect-[4/3] object-cover" />
+              <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 text-[#3B66A8] font-medium">01 Sách</span>
+            </div>
+            <div class="px-2 pb-2 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-serif-display text-2xl font-semibold mb-1">I. SQL &amp; Querying</h3>
+                <p class="text-sm text-[#5A6570] mb-4">Truy vấn thực chiến, Window Functions &amp; tối ưu dữ liệu.</p>
+              </div>
+              <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
+                <span class="text-[#4B745D]">Có chương mẫu</span>
+                <span class="text-[#3B66A8] font-medium">Chọn sách →</span>
+              </div>
+            </div>
+          </article>
+        </a>
+
+        <!-- II. Statistics -->
+        <a href="domain.html?domain=statistics" class="hanging-wrap block no-underline text-[#1E242B]">
+          <span class="hanging-cord" aria-hidden="true"></span>
+          <div class="chibi-peek" aria-hidden="true">
+            <span class="speech-bubble">Học ngay</span>
+            <img src="assets/chibi-peek.webp" alt="" class="peek-img" />
+          </div>
+          <article class="hanging-frame h-full flex flex-col">
+            <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#EEF4F0]">
+              <img src="assets/withducdao-domain-covers/domain-statistics.webp" alt="Bìa màu nước Statistics" class="w-full aspect-[4/3] object-cover" />
+              <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 text-[#4B745D] font-medium">02 Sách</span>
+            </div>
+            <div class="px-2 pb-2 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-serif-display text-2xl font-semibold mb-1">II. Statistics</h3>
+                <p class="text-sm text-[#5A6570] mb-4">Xác suất thống kê, kiểm định giả thuyết &amp; Data Science.</p>
+              </div>
+              <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
+                <span class="text-[#5A6570]">Khung sẵn sàng</span>
+                <span class="text-[#3B66A8] font-medium">Chọn sách →</span>
+              </div>
+            </div>
+          </article>
+        </a>
+
+        <!-- III. Product Sense -->
+        <a href="domain.html?domain=product-sense" class="hanging-wrap block no-underline text-[#1E242B]">
+          <span class="hanging-cord" aria-hidden="true"></span>
+          <div class="chibi-peek" aria-hidden="true">
+            <span class="speech-bubble">Học ngay</span>
+            <img src="assets/chibi-peek.webp" alt="" class="peek-img" />
+          </div>
+          <article class="hanging-frame h-full flex flex-col">
+            <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#FAF3EB]">
+              <img src="assets/withducdao-domain-covers/domain-product-sense.webp" alt="Bìa màu nước Product Sense" class="w-full aspect-[4/3] object-cover" />
+              <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 text-[#B45309] font-medium">03 Sách</span>
+            </div>
+            <div class="px-2 pb-2 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-serif-display text-2xl font-semibold mb-1">III. Product Sense</h3>
+                <p class="text-sm text-[#5A6570] mb-4">Tư duy sản phẩm công nghệ &amp; chỉ số tăng trưởng tinh gọn.</p>
+              </div>
+              <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
+                <span class="text-[#5A6570]">Khung sẵn sàng</span>
+                <span class="text-[#3B66A8] font-medium">Chọn sách →</span>
+              </div>
+            </div>
+          </article>
+        </a>
+
+        <!-- IV. Power BI -->
+        <a href="domain.html?domain=power-bi" class="hanging-wrap block no-underline text-[#1E242B]">
+          <span class="hanging-cord" aria-hidden="true"></span>
+          <div class="chibi-peek" aria-hidden="true">
+            <span class="speech-bubble">Học ngay</span>
+            <img src="assets/chibi-peek.webp" alt="" class="peek-img" />
+          </div>
+          <article class="hanging-frame h-full flex flex-col">
+            <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#EEF3F8]">
+              <img src="assets/withducdao-domain-covers/domain-power-bi.webp" alt="Bìa màu nước Power BI" class="w-full aspect-[4/3] object-cover" />
+              <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 text-[#0E7490] font-medium">02 Sách</span>
+            </div>
+            <div class="px-2 pb-2 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-serif-display text-2xl font-semibold mb-1">IV. Power BI</h3>
+                <p class="text-sm text-[#5A6570] mb-4">Star Schema, DAX và thiết kế báo cáo phân tích trực quan.</p>
+              </div>
+              <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
+                <span class="text-[#5A6570]">Khung sẵn sàng</span>
+                <span class="text-[#3B66A8] font-medium">Chọn sách →</span>
+              </div>
+            </div>
+          </article>
+        </a>
+
+        <!-- V. Testing & Experiments -->
+        <a href="domain.html?domain=testing" class="hanging-wrap block no-underline text-[#1E242B]">
+          <span class="hanging-cord" aria-hidden="true"></span>
+          <div class="chibi-peek" aria-hidden="true">
+            <span class="speech-bubble">Học ngay</span>
+            <img src="assets/chibi-peek.webp" alt="" class="peek-img" />
+          </div>
+          <article class="hanging-frame h-full flex flex-col">
+            <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#FAF3EB]">
+              <img src="assets/withducdao-domain-covers/domain-testing.webp" alt="Bìa màu nước Testing" class="w-full aspect-[4/3] object-cover" />
+              <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 text-[#9F1239] font-medium">01 Sách</span>
+            </div>
+            <div class="px-2 pb-2 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-serif-display text-2xl font-semibold mb-1">V. Testing</h3>
+                <p class="text-sm text-[#5A6570] mb-4">Thiết kế A/B Testing &amp; thí nghiệm trực tuyến đáng tin cậy.</p>
+              </div>
+              <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
+                <span class="text-[#5A6570]">Khung sẵn sàng</span>
+                <span class="text-[#3B66A8] font-medium">Chọn sách →</span>
+              </div>
+            </div>
+          </article>
+        </a>
+
+        <!-- VI. MongoDB -->
+        <a href="domain.html?domain=mongodb" class="hanging-wrap block no-underline text-[#1E242B]">
+          <span class="hanging-cord" aria-hidden="true"></span>
+          <div class="chibi-peek" aria-hidden="true">
+            <span class="speech-bubble">Học ngay</span>
+            <img src="assets/chibi-peek.webp" alt="" class="peek-img" />
+          </div>
+          <article class="hanging-frame h-full flex flex-col">
+            <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#EEF4F0]">
+              <img src="assets/withducdao-domain-covers/domain-mongodb.webp" alt="Bìa màu nước MongoDB" class="w-full aspect-[4/3] object-cover" />
+              <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 text-[#15803D] font-medium">01 Sách</span>
+            </div>
+            <div class="px-2 pb-2 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-serif-display text-2xl font-semibold mb-1">VI. MongoDB</h3>
+                <p class="text-sm text-[#5A6570] mb-4">Document NoSQL, Aggregation Pipeline và Sharding.</p>
+              </div>
+              <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
+                <span class="text-[#5A6570]">Khung sẵn sàng</span>
+                <span class="text-[#3B66A8] font-medium">Chọn sách →</span>
+              </div>
+            </div>
+          </article>
+        </a>
+
+        <!-- VII. Cassandra -->
+        <a href="domain.html?domain=cassandra" class="hanging-wrap block no-underline text-[#1E242B]">
+          <span class="hanging-cord" aria-hidden="true"></span>
+          <div class="chibi-peek" aria-hidden="true">
+            <span class="speech-bubble">Học ngay</span>
+            <img src="assets/chibi-peek.webp" alt="" class="peek-img" />
+          </div>
+          <article class="hanging-frame h-full flex flex-col">
+            <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#EEF3F8]">
+              <img src="assets/withducdao-domain-covers/domain-cassandra.webp" alt="Bìa màu nước Cassandra" class="w-full aspect-[4/3] object-cover" />
+              <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 text-[#4338CA] font-medium">01 Tài liệu</span>
+            </div>
+            <div class="px-2 pb-2 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-serif-display text-2xl font-semibold mb-1">VII. Cassandra</h3>
+                <p class="text-sm text-[#5A6570] mb-4">Cơ sở dữ liệu phân tán hiệu năng cao &amp; mô hình ER.</p>
+              </div>
+              <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
+                <span class="text-[#5A6570]">Khung sẵn sàng</span>
+                <span class="text-[#3B66A8] font-medium">Chọn sách →</span>
+              </div>
+            </div>
+          </article>
+        </a>
+
+        <!-- VIII. PostgreSQL -->
+        <a href="domain.html?domain=postgresql" class="hanging-wrap block no-underline text-[#1E242B]">
+          <span class="hanging-cord" aria-hidden="true"></span>
+          <div class="chibi-peek" aria-hidden="true">
+            <span class="speech-bubble">Học ngay</span>
+            <img src="assets/chibi-peek.webp" alt="" class="peek-img" />
+          </div>
+          <article class="hanging-frame h-full flex flex-col">
+            <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#EEF3F8]">
+              <img src="assets/withducdao-domain-covers/domain-postgresql.webp" alt="Bìa màu nước PostgreSQL" class="w-full aspect-[4/3] object-cover" />
+              <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 text-[#1D4ED8] font-medium">Chờ sách</span>
+            </div>
+            <div class="px-2 pb-2 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-serif-display text-2xl font-semibold mb-1">VIII. PostgreSQL</h3>
+                <p class="text-sm text-[#5A6570] mb-4">Quản trị, indexing, MVCC và tối ưu truy vấn PostgreSQL.</p>
+              </div>
+              <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
+                <span class="text-[#5A6570]">Thư mục trống</span>
+                <span class="text-[#3B66A8] font-medium">Mở mục →</span>
+              </div>
+            </div>
+          </article>
+        </a>
+
+        <!-- IX. Oracle -->
+        <a href="domain.html?domain=oracle" class="hanging-wrap block no-underline text-[#1E242B]">
+          <span class="hanging-cord" aria-hidden="true"></span>
+          <div class="chibi-peek" aria-hidden="true">
+            <span class="speech-bubble">Học ngay</span>
+            <img src="assets/chibi-peek.webp" alt="" class="peek-img" />
+          </div>
+          <article class="hanging-frame h-full flex flex-col">
+            <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#FAF3EB]">
+              <img src="assets/withducdao-domain-covers/domain-oracle.webp" alt="Bìa màu nước Oracle" class="w-full aspect-[4/3] object-cover" />
+              <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 text-[#B91C1C] font-medium">Chờ sách</span>
+            </div>
+            <div class="px-2 pb-2 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-serif-display text-2xl font-semibold mb-1">IX. Oracle</h3>
+                <p class="text-sm text-[#5A6570] mb-4">Kiến trúc Oracle Database, PL/SQL và tối ưu hệ thống.</p>
+              </div>
+              <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
+                <span class="text-[#5A6570]">Thư mục trống</span>
+                <span class="text-[#3B66A8] font-medium">Mở mục →</span>
+              </div>
+            </div>
+          </article>
+        </a>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full mt-10 bg-gradient-to-r from-[#4E6E96] to-[#5C7FA8] border-t border-[#3D597D]/40">
+    <div class="fluid-wrap py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/85">
+      <div class="flex items-center gap-2.5">
+        <img src="assets/logo.webp" alt="" class="w-7 h-7 rounded-lg object-cover border border-white/30" />
+        <span class="font-serif-display text-xl font-semibold text-white">WithĐứcĐào</span>
+      </div>
+      <span class="font-mono text-xs text-white/85">Vue 3 · Tailwind CSS · Supabase · GitHub Pages</span>
+    </div>
+  </footer>
+
+  <script>
+    let timers = [];
+    function burstSparkles() {
+      document.querySelectorAll('.pose-sparkle').forEach(el => {
+        el.classList.remove('is-bursting');
+        void el.offsetWidth;
+        el.classList.add('is-bursting');
+      });
+    }
+    function setPose(id, withSparkle = false) {
+      ['pose-walk', 'pose-hi', 'pose-study'].forEach(p => {
+        document.getElementById(p).classList.toggle('is-active', p === id);
+      });
+      if (withSparkle) burstSparkles();
+    }
+
+    function playChibiIntro() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      const stage = document.getElementById('chibi-stage');
+      const tag = document.getElementById('ink-tag');
+      const line1 = document.getElementById('ink-line-1');
+      const line2 = document.getElementById('ink-line-2');
+
+      stage.classList.remove('is-walking', 'is-waving', 'is-idle');
+      tag.classList.remove('is-drawn');
+      line1.classList.remove('is-drawn');
+      line2.classList.remove('is-drawn');
+      setPose('pose-walk');
+      void stage.offsetWidth; // trigger reflow
+
+      // Beat 1: Full-body Walk in from right
+      stage.classList.add('is-walking');
+
+      // Beat 2: Bouncy Sparkle-Pop morph to Full-body Say Hi pose + slide out zine cutout strips
+      timers.push(setTimeout(() => {
+        stage.classList.remove('is-walking');
+        setPose('pose-hi', true);
+        stage.classList.add('is-waving');
+        tag.classList.add('is-drawn');
+        line1.classList.add('is-drawn');
+      }, 1550));
+
+      // Beat 3: Bouncy Sparkle-Pop morph to Full-body Invite to Study pose + draw line 2, THEN start Flying Cat
+      timers.push(setTimeout(() => {
+        stage.classList.remove('is-waving');
+        setPose('pose-study', true);
+        stage.classList.add('is-idle');
+        line2.classList.add('is-drawn');
+        const cat = document.getElementById('cat-mover');
+        if (cat) cat.classList.add('is-flying');
+      }, 3750));
+    }
+
+    // Silky-smooth Lerp Scroll Parallax (sleeps at 0% CPU when idle)
+    let targetScrollY = window.scrollY;
+    let currentScrollY = window.scrollY;
+    let parallaxRaf = null;
+    const parallaxEls = () => document.querySelectorAll('.parallax-cloud');
+
+    function updateParallax() {
+      currentScrollY += (targetScrollY - currentScrollY) * 0.1;
+      parallaxEls().forEach(el => {
+        const speed = parseFloat(el.dataset.parallax || '0.06');
+        el.style.transform = `translate3d(${(currentScrollY * speed * 0.45).toFixed(1)}px, ${(currentScrollY * speed).toFixed(1)}px, 0)`;
+      });
+      if (Math.abs(targetScrollY - currentScrollY) > 0.2) {
+        parallaxRaf = requestAnimationFrame(updateParallax);
+      } else {
+        parallaxRaf = null;
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      targetScrollY = window.scrollY;
+      if (!parallaxRaf) parallaxRaf = requestAnimationFrame(updateParallax);
+    }, { passive: true });
+
+    // Auto-place a full-width wooden rail above every wrapped row of Domain cards
+    function syncWoodRails() {
+      const layer = document.getElementById('wood-rails-layer');
+      const cards = document.querySelectorAll('#domains-grid .hanging-wrap');
+      if (!layer || !cards.length) return;
+      const rowTops = [...new Set([...cards].map(c => c.offsetTop))];
+      layer.innerHTML = rowTops.map(top =>
+        `<div class="wood-rail w-full" style="position:absolute; left:0; top:${top - 6}px;"></div>`
+      ).join('');
+    }
+
+    window.addEventListener('resize', syncWoodRails);
+    window.addEventListener('load', () => {
+      syncWoodRails();
+      setTimeout(playChibiIntro, 350);
+    });
+  </script>
+</body>
+</html>

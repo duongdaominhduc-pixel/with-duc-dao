@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Đăng nhập — WithĐứcĐào</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      margin: 0; background: #FAFBF7; color: #1E242B;
+      font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: clip;
+      background-image:
+        linear-gradient(to right, rgba(91, 122, 157, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(91, 122, 157, 0.09) 1px, transparent 1px),
+        radial-gradient(at 12% 15%, rgba(191, 219, 254, 0.36), transparent 50%),
+        radial-gradient(at 88% 12%, rgba(254, 243, 199, 0.38), transparent 48%),
+        radial-gradient(at 78% 82%, rgba(209, 250, 229, 0.30), transparent 52%);
+      background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%, 100% 100%;
+    }
+    .font-serif-display { font-family: 'Newsreader', Georgia, serif; letter-spacing: -0.02em; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .parallax-cloud { will-change: transform; }
+    .auth-main { container-type: inline-size; }
+    .auth-card-wrap { width: min(100%, clamp(380px, 62cqw, 700px)); }
+    .otp-box {
+      width: clamp(52px, 15cqw, 74px); height: clamp(60px, 17cqw, 84px); text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: clamp(20px, 3.2cqw, 28px); font-weight: 600;
+      border-radius: 14px; border: 1.5px solid rgba(30,36,43,0.18); background: #FFFFFF;
+      transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    }
+    .otp-box:focus {
+      border-color: #3B66A8; box-shadow: 0 0 0 3px rgba(59,102,168,0.18);
+      transform: translateY(-2px); outline: none;
+    }
+    input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #3B66A8; outline-offset: 2px; }
+  </style>
+</head>
+<body class="min-h-[100dvh] grid grid-cols-1 lg:grid-cols-12 items-stretch">
+  <!-- Ambient Floating Sky Layer -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+    <img data-parallax="-0.06" src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-04.webp" alt="" class="parallax-cloud absolute top-20 -left-12 w-56 sm:w-72 opacity-60" />
+    <img data-parallax="0.08" src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-06.webp" alt="" class="parallax-cloud absolute top-32 -right-10 w-56 sm:w-72 opacity-55" />
+    <img data-parallax="-0.06" src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-10.webp" alt="" class="parallax-cloud absolute bottom-10 left-10 w-52 sm:w-64 opacity-50" />
+  </div>
+
+  <!-- Left Sunlit Botanical Panel -->
+  <aside class="hidden lg:flex lg:col-span-5 h-full min-h-[100dvh] bg-[#EEF3F8]/90 backdrop-blur-sm border-r border-[rgba(30,36,43,0.1)] p-10 xl:p-14 flex-col justify-between relative z-10">
+    <div class="flex items-center gap-3 text-[#1E242B]">
+      <img src="assets/logo.webp" alt="Logo WithĐứcĐào" class="w-10 h-10 rounded-xl object-cover border border-[rgba(30,36,43,0.1)] shadow-sm" />
+      <span class="font-serif-display text-[28px] font-semibold">WithĐứcĐào</span>
+    </div>
+
+    <div class="space-y-6">
+      <div class="bg-white p-3 rounded-2xl border border-[rgba(30,36,43,0.1)] shadow-sm">
+        <img src="assets/hero-atelier.webp" alt="Không gian học tập WithĐứcĐào" class="w-full aspect-[4/3] object-cover rounded-xl" />
+      </div>
+      <blockquote class="font-serif-display text-3xl leading-snug text-[#1E242B]">
+        “Không gian ôn tập riêng tư <span class="italic text-[#3B66A8]">dành cho Đức Đào và bạn bè.</span>”
+      </blockquote>
+    </div>
+
+    <div class="pt-5 border-t border-[rgba(30,36,43,0.1)] flex items-center justify-between text-xs font-mono text-[#5A6570]">
+      <span>INVITE-ONLY ACCESS</span>
+      <span>PRELOADING HOME ASSETS</span>
+    </div>
+  </aside>
+
+  <!-- Right Auth Form Panel -->
+  <main class="auth-main relative z-10 lg:col-span-7 min-h-[100dvh] flex flex-col justify-between p-5 sm:p-8 md:p-12">
+    <div class="flex items-center justify-between lg:justify-end">
+      <div class="lg:hidden flex items-center gap-2.5">
+        <img src="assets/logo.webp" alt="" class="w-8 h-8 rounded-lg object-cover" />
+        <span class="font-serif-display text-2xl font-semibold text-[#1E242B]">WithĐứcĐào</span>
+      </div>
+      <span id="preload-status" class="font-mono text-xs text-[#4B745D] bg-[#ECFDF5] px-3 py-1 rounded-full">
+        Đang chuẩn bị tài nguyên...
+      </span>
+    </div>
+
+    <div class="auth-card-wrap mx-auto my-auto py-8">
+      <div class="bg-white border border-[rgba(30,36,43,0.12)] rounded-2xl p-6 sm:p-9 shadow-[0_20px_50px_-30px_rgba(59,102,168,0.22)]">
+        <!-- Mode Tabs -->
+        <div class="grid grid-cols-2 p-1 bg-[#FAFBF7] border border-[rgba(30,36,43,0.1)] rounded-xl mb-7" role="tablist">
+          <button id="tab-signin" type="button" onclick="setMode('signin')" class="h-10 rounded-lg bg-white text-[#1E242B] font-medium text-sm shadow-sm">Đăng nhập</button>
+          <button id="tab-signup" type="button" onclick="setMode('signup')" class="h-10 rounded-lg text-[#5A6570] font-medium text-sm hover:text-[#1E242B]">Đăng ký</button>
+        </div>
+
+        <!-- SIGN IN PANEL -->
+        <div id="signin-panel">
+          <h1 class="font-serif-display text-3xl font-semibold mb-1">Chào mừng quay lại</h1>
+          <p class="text-sm text-[#5A6570] mb-6">Đăng nhập để vào không gian học tập WithĐứcĐào.</p>
+
+          <form class="space-y-4" onsubmit="event.preventDefault(); window.location.href='home.html';">
+            <div>
+              <label for="login-email" class="block text-sm font-medium mb-1.5">Email</label>
+              <input id="login-email" type="email" required placeholder="ban@example.com" class="w-full h-11 px-3.5 rounded-xl border border-[rgba(30,36,43,0.18)] bg-white text-[15px]" />
+            </div>
+            <div>
+              <label for="login-password" class="block text-sm font-medium mb-1.5">Mật khẩu</label>
+              <input id="login-password" type="password" required placeholder="Nhập mật khẩu" class="w-full h-11 px-3.5 rounded-xl border border-[rgba(30,36,43,0.18)] bg-white text-[15px]" />
+            </div>
+            <button type="submit" class="w-full h-11 rounded-full bg-gradient-to-br from-[#3B66A8] to-[#5B85C4] hover:-translate-y-0.5 hover:shadow-md transition-all text-white font-medium text-[15px] mt-2">
+              Đăng nhập vào WithĐứcĐào
+            </button>
+          </form>
+        </div>
+
+        <!-- SIGN UP STEP 1: 4-DIGIT INVITE CODE -->
+        <div id="signup-step1" class="hidden">
+          <span class="inline-block font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#EEF3F8] text-[#3B66A8] mb-3">BƯỚC 1 / 2 · MÃ MỜI BẠN BÈ</span>
+          <h2 class="font-serif-display text-3xl font-semibold mb-1">Nhập mã code 4 số</h2>
+          <p class="text-sm text-[#5A6570] mb-6">Web chỉ dành cho bạn bè của Đức Đào. Mỗi mã tương ứng với một nhóm bạn.</p>
+
+          <div class="flex items-center justify-center gap-3 mb-4" role="group" aria-label="Mã mời 4 chữ số">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Số thứ 1" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Số thứ 2" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Số thứ 3" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Số thứ 4" />
+          </div>
+
+          <p id="code-loading" class="hidden text-center text-xs font-mono text-[#3B66A8] mb-3">
+            Đang kiểm tra mã mời...
+          </p>
+          <p id="code-error" class="hidden text-center text-xs font-medium text-[#B91C1C] mb-3">
+            Mã mời 4 số không hợp lệ. Vui lòng thử lại (mã test mockup: 2026 / 1905).
+          </p>
+
+          <p class="text-center text-xs font-mono text-[#5A6570] mt-2">Mockup test code: <strong class="text-[#3B66A8]">2026</strong> (Bạn thân) hoặc <strong class="text-[#3B66A8]">1905</strong> (UEL)</p>
+        </div>
+
+        <!-- SIGN UP STEP 2: ACCOUNT DETAILS -->
+        <div id="signup-step2" class="hidden">
+          <div class="flex items-center justify-between mb-3">
+            <span id="group-badge" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#4B745D] font-medium">
+              ✓ Nhóm: Bạn thân
+            </span>
+            <button type="button" onclick="resetToStep1()" class="text-xs text-[#5A6570] underline hover:text-[#1E242B]">Đổi mã</button>
+          </div>
+          <h2 class="font-serif-display text-3xl font-semibold mb-1">Tạo tài khoản</h2>
+          <p class="text-sm text-[#5A6570] mb-6">Hoàn tất thông tin để tham gia học cùng nhóm.</p>
+
+          <form class="space-y-4" onsubmit="event.preventDefault(); window.location.href='home.html';">
+            <div>
+              <label for="reg-name" class="block text-sm font-medium mb-1.5">Tên hiển thị</label>
+              <input id="reg-name" type="text" required placeholder="Ví dụ: Minh Anh" class="w-full h-11 px-3.5 rounded-xl border border-[rgba(30,36,43,0.18)] bg-white text-[15px]" />
+            </div>
+            <div>
+              <label for="reg-email" class="block text-sm font-medium mb-1.5">Email</label>
+              <input id="reg-email" type="email" required placeholder="ban@example.com" class="w-full h-11 px-3.5 rounded-xl border border-[rgba(30,36,43,0.18)] bg-white text-[15px]" />
+            </div>
+            <div>
+              <label for="reg-password" class="block text-sm font-medium mb-1.5">Mật khẩu</label>
+              <input id="reg-password" type="password" required placeholder="Tối thiểu 6 ký tự" class="w-full h-11 px-3.5 rounded-xl border border-[rgba(30,36,43,0.18)] bg-white text-[15px]" />
+            </div>
+            <button type="submit" class="w-full h-11 rounded-full bg-gradient-to-br from-[#3B66A8] to-[#5B85C4] hover:-translate-y-0.5 hover:shadow-md transition-all text-white font-medium text-[15px] mt-2">
+              Hoàn tất đăng ký
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-center text-xs font-mono text-[#5A6570]">WithĐứcĐào · Bảo vệ bởi Supabase Auth &amp; 100% RLS</p>
+  </main>
+
+  <script>
+    const MOCK_CODES = { '2026': 'Bạn thân', '1905': 'UEL & Học tập', '0101': 'Data & BI' };
+    const otpBoxes = [...document.querySelectorAll('.otp-box')];
+
+    otpBoxes.forEach((box, idx) => {
+      box.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 1);
+        document.getElementById('code-error').classList.add('hidden');
+        if (e.target.value && idx < otpBoxes.length - 1) {
+          otpBoxes[idx + 1].focus();
+        } else if (otpBoxes.every(b => b.value.length === 1)) {
+          verifyCode();
+        }
+      });
+      box.addEventListener('paste', (e) => {
+        const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 4);
+        if (pasted.length === 4) {
+          e.preventDefault();
+          otpBoxes.forEach((b, i) => (b.value = pasted[i] || ''));
+          verifyCode();
+        }
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && idx > 0) otpBoxes[idx - 1].focus();
+      });
+    });
+
+    function setMode(mode) {
+      const isSignup = mode === 'signup';
+      document.getElementById('signin-panel').classList.toggle('hidden', isSignup);
+      document.getElementById('signup-step1').classList.toggle('hidden', !isSignup);
+      document.getElementById('signup-step2').classList.add('hidden');
+      document.getElementById('tab-signup').className = isSignup
+        ? 'h-10 rounded-lg bg-white text-[#1E242B] font-medium text-sm shadow-sm'
+        : 'h-10 rounded-lg text-[#5A6570] font-medium text-sm hover:text-[#1E242B]';
+      document.getElementById('tab-signin').className = !isSignup
+        ? 'h-10 rounded-lg bg-white text-[#1E242B] font-medium text-sm shadow-sm'
+        : 'h-10 rounded-lg text-[#5A6570] font-medium text-sm hover:text-[#1E242B]';
+      if (isSignup) setTimeout(() => otpBoxes[0].focus(), 50);
+    }
+
+    function verifyCode() {
+      const code = otpBoxes.map(b => b.value).join('');
+      if (code.length < 4) return;
+      const loading = document.getElementById('code-loading');
+      const err = document.getElementById('code-error');
+      err.classList.add('hidden');
+      loading.classList.remove('hidden');
+
+      setTimeout(() => {
+        loading.classList.add('hidden');
+        const label = MOCK_CODES[code];
+        if (!label) {
+          err.classList.remove('hidden');
+          return;
+        }
+        document.getElementById('group-badge').textContent = `✓ Nhóm: ${label}`;
+        document.getElementById('signup-step1').classList.add('hidden');
+        document.getElementById('signup-step2').classList.remove('hidden');
+      }, 260);
+    }
+
+    function resetToStep1() {
+      otpBoxes.forEach(b => (b.value = ''));
+      document.getElementById('signup-step2').classList.add('hidden');
+      document.getElementById('signup-step1').classList.remove('hidden');
+      otpBoxes[0].focus();
+    }
+
+    // Background Preload & Decode Home Assets while User Logs In
+    const HOME_ASSETS = [
+      'assets/chibi-walk.webp',
+      'assets/chibi-hi.webp',
+      'assets/chibi-study.webp',
+      'assets/chibi-peek.webp',
+      'assets/cats/flying-cat.webp',
+      'assets/withducdao-domain-covers/domain-sql.webp',
+      'assets/withducdao-domain-covers/domain-statistics.webp',
+      'assets/withducdao-domain-covers/domain-product-sense.webp',
+      'assets/withducdao-domain-covers/domain-power-bi.webp',
+      'assets/withducdao-domain-covers/domain-testing.webp',
+      'assets/withducdao-domain-covers/domain-mongodb.webp',
+      'assets/withducdao-domain-covers/domain-cassandra.webp',
+      'assets/withducdao-domain-covers/domain-postgresql.webp',
+      'assets/withducdao-domain-covers/domain-oracle.webp',
+      'assets/withducdao-clouds-pack/02-floating-clouds/cloud-01.webp',
+      'assets/withducdao-clouds-pack/02-floating-clouds/cloud-02.webp',
+      'assets/withducdao-clouds-pack/02-floating-clouds/cloud-03.webp',
+      'assets/withducdao-clouds-pack/02-floating-clouds/cloud-05.webp'
+    ];
+    window.addEventListener('load', () => {
+      Promise.all(HOME_ASSETS.map(src => {
+        const img = new Image();
+        img.src = src;
+        return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+      })).then(() => {
+        const badge = document.getElementById('preload-status');
+        if (badge) badge.textContent = '✓ Tài nguyên Home đã sẵn sàng';
+      });
+    });
+  </script>
+</body>
+</html>

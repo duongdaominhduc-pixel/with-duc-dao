@@ -1,0 +1,260 @@
+<script setup lang="ts">
+import { ref, nextTick, onMounted, onUnmounted } from 'vue';
+import AppHeader from '../components/AppHeader.vue';
+import AppFooter from '../components/AppFooter.vue';
+import ParallaxSky from '../components/ParallaxSky.vue';
+import { getDomainsWithStats, resolveDomainCover, type DomainItem } from '../services/catalogService';
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const domains = ref<DomainItem[]>([]);
+const loading = ref(true);
+const loadError = ref('');
+
+// Chibi & Cat animation state
+const stagePhase = ref<'idle-hidden' | 'walking' | 'waving' | 'idle'>('idle-hidden');
+const activePose = ref<'walk' | 'hi' | 'study'>('walk');
+const sparkleBurstKey = ref(0);
+const line1Drawn = ref(false);
+const line2Drawn = ref(false);
+const catFlying = ref(false);
+const rowTops = ref<number[]>([]);
+let timers: ReturnType<typeof setTimeout>[] = [];
+
+function playChibiIntro() {
+  timers.forEach(clearTimeout);
+  timers = [];
+  stagePhase.value = 'idle-hidden';
+  activePose.value = 'walk';
+  line1Drawn.value = false;
+  line2Drawn.value = false;
+
+  requestAnimationFrame(() => {
+    stagePhase.value = 'walking';
+    timers.push(
+      setTimeout(() => {
+        activePose.value = 'hi';
+        sparkleBurstKey.value++;
+        stagePhase.value = 'waving';
+        line1Drawn.value = true;
+      }, 1550)
+    );
+    timers.push(
+      setTimeout(() => {
+        activePose.value = 'study';
+        sparkleBurstKey.value++;
+        stagePhase.value = 'idle';
+        line2Drawn.value = true;
+        catFlying.value = true;
+      }, 3750)
+    );
+  });
+}
+
+function syncWoodRails() {
+  const cards = document.querySelectorAll<HTMLElement>('#domains-grid .hanging-wrap');
+  if (!cards.length) return;
+  rowTops.value = [...new Set([...cards].map((c) => c.offsetTop))];
+}
+
+onMounted(async () => {
+  setTimeout(playChibiIntro, 300);
+  window.addEventListener('resize', syncWoodRails);
+  try {
+    domains.value = await getDomainsWithStats();
+  } catch (e) {
+    loadError.value = e instanceof Error ? e.message : 'Lỗi tải danh mục.';
+  } finally {
+    loading.value = false;
+    await nextTick();
+    syncWoodRails();
+  }
+});
+
+onUnmounted(() => {
+  timers.forEach(clearTimeout);
+  window.removeEventListener('resize', syncWoodRails);
+});
+</script>
+
+<template>
+  <div class="min-h-[100dvh] flex flex-col">
+    <ParallaxSky variant="home" />
+    <AppHeader />
+
+    <main class="fluid-wrap relative z-10 flex-1">
+      <section class="pt-8 pb-6 md:pt-12 md:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="lg:col-span-5 hero-copy-col space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full washi-tape font-mono text-xs text-[#3B66A8]">
+            <span>NOTEBOOK VOL. 01</span>
+            <span>·</span>
+            <span>CÙNG ĐỨC ĐÀO ÔN TẬP</span>
+          </div>
+
+          <h1 class="font-serif-display font-semibold text-[#1E242B] leading-[1.06]" style="font-size: clamp(1.9rem, 8.9cqw, 12rem);">
+            <span class="block sm:whitespace-nowrap">Ôn tập từng chương.</span>
+            <span class="block sm:whitespace-nowrap italic font-normal text-[#3B66A8]">Lưu dấu từng trang sách.</span>
+          </h1>
+
+          <p class="text-[#5A6570] leading-relaxed" style="font-size: clamp(0.95rem, 2.35cqw, 2.4rem);">
+            Không gian học tập dễ thương &amp; tinh gọn theo 3 tầng <strong class="text-[#1E242B] font-medium">Lĩnh vực → Sách → Chương</strong>. Làm quiz có giải thích tức thì, lật flashcard và giữ nhịp học cùng bạn bè.
+          </p>
+
+          <div class="flex flex-wrap items-center pt-2" style="gap: clamp(10px, 1.8cqw, 22px);">
+            <a href="#domains" class="btn-pastel rounded-full text-white font-medium inline-flex items-center gap-2 no-underline whitespace-nowrap" style="height: clamp(44px, 6.2cqw, 78px); padding-inline: clamp(22px, 3.6cqw, 48px); font-size: clamp(14px, 2.15cqw, 26px);">
+              Mở tủ sách {{ String(domains.length || 9).padStart(2, '0') }} lĩnh vực →
+            </a>
+            <RouterLink to="/book/sql-cookbook" class="rounded-full bg-white/90 border border-[rgba(59,102,168,0.25)] hover:border-[#3B66A8] hover:-translate-y-0.5 text-[#1E242B] font-medium inline-flex items-center no-underline transition-all shadow-sm whitespace-nowrap" style="height: clamp(44px, 6.2cqw, 78px); padding-inline: clamp(20px, 3.2cqw, 44px); font-size: clamp(14px, 2.15cqw, 26px);">
+              Mở SQL Cookbook
+            </RouterLink>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 relative">
+          <svg class="float-slow hidden sm:block absolute -top-5 -right-3 w-8 h-8 text-[#93C5FD] z-20 pointer-events-none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+          </svg>
+          <div class="relative bg-white/95 p-3 sm:p-4 rounded-3xl border border-[rgba(59,102,168,0.14)] shadow-[0_24px_60px_-28px_rgba(59,102,168,0.28)]">
+            <div class="absolute -top-3 left-8 px-4 py-1 rounded-sm washi-tape font-mono text-[11px] text-[#3B66A8] -rotate-2 z-10">
+              with-duc-dao · atelier
+            </div>
+
+            <div class="banner-stage relative overflow-hidden rounded-2xl">
+              <img src="/assets/hero-atelier.webp" alt="Minh họa bàn học màu nước WithĐứcĐào" class="w-full min-h-[250px] sm:min-h-0 aspect-[4/3] sm:aspect-[16/10] object-cover block" />
+
+              <div class="absolute inset-0 pointer-events-none">
+                <div class="notebook-ink flex flex-col items-start" style="gap: 1.6cqw;">
+                  <span :class="{ 'is-drawn': line1Drawn }" class="ink-line font-mono font-semibold rounded bg-[#FEF08A] text-[#1E242B] shadow-sm -rotate-1" style="font-size: 1.95cqw; padding: 0.55cqw 1.35cqw;">
+                    @withducdao
+                  </span>
+                  <div :class="{ 'is-drawn': line1Drawn }" class="ink-line flex flex-col items-start" style="gap: 1.2cqw;">
+                    <span class="cutout-strip bg-[#3B66A8] text-white font-bold -rotate-1" style="font-size: 6cqw; padding: 0.75cqw 2.4cqw;">
+                      Hi bạn, mình là
+                    </span>
+                    <span class="cutout-strip bg-[#FEF08A] text-[#1E242B] font-extrabold rotate-1" style="font-size: 8.4cqw; padding: 0.75cqw 2.6cqw; margin-left: 5.5cqw;">
+                      Đức Đào
+                    </span>
+                  </div>
+                  <div :class="{ 'is-drawn': line2Drawn }" class="ink-line -rotate-1" style="margin-left: 2.2cqw;">
+                    <span class="cutout-strip bg-white text-[#1E242B] font-semibold inline-flex items-center" style="font-size: 3.5cqw; padding: 0.7cqw 2.2cqw; gap: 1.2cqw;">
+                      <span>Cùng mở sách &amp; ôn tập nha</span>
+                      <svg class="cute-star text-[#3B66A8] shrink-0" style="width: 3.2cqw; height: 3.2cqw;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  @click="playChibiIntro"
+                  :class="{
+                    'is-walking': stagePhase === 'walking',
+                    'is-waving': stagePhase === 'waving',
+                    'is-idle': stagePhase === 'idle',
+                  }"
+                  class="chibi-stage pointer-events-auto"
+                  title="Nhấn để Đức Đào chào lại nhé!"
+                >
+                  <img src="/assets/chibi-walk.webp" alt="Chibi Đức Đào bước vào" :class="{ 'is-active': activePose === 'walk' }" class="chibi-pose" />
+                  <img src="/assets/chibi-hi.webp" alt="Chibi Đức Đào vẫy tay chào" :class="{ 'is-active': activePose === 'hi' }" class="chibi-pose" />
+                  <img src="/assets/chibi-study.webp" alt="Chibi Đức Đào rủ cùng học" :class="{ 'is-active': activePose === 'study' }" class="chibi-pose" />
+                  <template :key="sparkleBurstKey">
+                    <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting w-5 h-5 text-[#FEF08A]" style="--tx: -58px; --ty: -62px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                    <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting w-4 h-4 text-[#93C5FD]" style="--tx: 48px; --ty: -72px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                    <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting w-4 h-4 text-[#A7F3D0]" style="--tx: -68px; --ty: 18px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                    <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting w-5 h-5 text-[#FBCFE8]" style="--tx: 52px; --ty: 14px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                  </template>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 px-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#5A6570]">
+              <span>{{ String(domains.length || 9).padStart(2, '0') }} LĨNH VỰC · 11 TÀI LIỆU &amp; SÁCH · QUIZ &amp; FLASHCARD</span>
+              <span class="text-[#4B745D]">● INVITE-ONLY + SUPABASE</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="domains" aria-labelledby="domains-heading" class="pt-5 pb-10 md:pt-7 md:pb-14">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-6 mb-2">
+          <div class="shrink-0 space-y-2 pt-1">
+            <span class="inline-block font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#EEF3F8] text-[#3B66A8] font-medium">
+              HANGING BOOKSHELF
+            </span>
+            <h2 id="domains-heading" class="font-serif-display font-semibold text-[#1E242B] leading-[1.08]" style="font-size: clamp(2.25rem, 4vw, 3.6rem);">
+              Chọn Lĩnh vực để mở Sách
+            </h2>
+            <p class="text-sm sm:text-base text-[#5A6570]">
+              {{ String(domains.length || 9).padStart(2, '0') }} lĩnh vực trong thư viện · 11 đầu sách &amp; tài liệu nền tảng sẵn sàng ôn tập
+            </p>
+          </div>
+          <div class="flex-1 relative h-36 sm:h-40 min-w-[220px]" aria-hidden="true">
+            <div :class="{ 'is-flying': catFlying }" class="cat-mover">
+              <img src="/assets/cats/flying-cat.webp" alt="" class="flying-cat" />
+            </div>
+          </div>
+        </div>
+
+        <p v-if="loadError" class="text-sm text-[#B91C1C] font-medium py-4">{{ loadError }}</p>
+        <div v-else-if="loading" class="py-12 text-center font-mono text-sm text-[#5A6570]">Đang tải tủ sách từ Supabase...</div>
+
+        <div v-else id="domains-stage" class="mt-4 relative">
+          <div class="absolute inset-x-0 -top-6 bottom-0 pointer-events-none z-0 overflow-visible" aria-hidden="true">
+            <img data-parallax="-0.07" src="/assets/withducdao-clouds-pack/02-floating-clouds/cloud-02.webp" alt="" class="parallax-cloud absolute top-14 -left-12 w-56 sm:w-72 opacity-70" />
+            <img data-parallax="0.08" src="/assets/withducdao-clouds-pack/02-floating-clouds/cloud-05.webp" alt="" class="parallax-cloud absolute top-36 left-[28%] w-64 sm:w-80 opacity-60" />
+            <img data-parallax="-0.06" src="/assets/withducdao-clouds-pack/02-floating-clouds/cloud-07.webp" alt="" class="parallax-cloud absolute top-20 right-[18%] w-60 sm:w-72 opacity-65" />
+            <img data-parallax="0.09" src="/assets/withducdao-clouds-pack/02-floating-clouds/cloud-09.webp" alt="" class="parallax-cloud absolute bottom-4 -right-10 w-56 sm:w-72 opacity-70" />
+            <img data-parallax="-0.11" src="/assets/withducdao-clouds-pack/03-sky-accents/washi-star-cluster.webp" alt="" class="parallax-cloud hidden sm:block absolute top-10 right-8 w-20 opacity-85" />
+            <img data-parallax="0.1" src="/assets/withducdao-clouds-pack/03-sky-accents/tiny-cloud-heart.webp" alt="" class="parallax-cloud hidden md:block absolute bottom-10 left-[48%] w-16 opacity-80" />
+          </div>
+
+          <div id="wood-rails-layer" class="absolute inset-0 pointer-events-none z-10" aria-hidden="true">
+            <div
+              v-for="top in rowTops"
+              :key="top"
+              class="wood-rail w-full"
+              :style="{ position: 'absolute', left: '0', top: `${top - 6}px` }"
+            ></div>
+          </div>
+
+          <div id="domains-grid" class="grid gap-x-7 gap-y-10 relative z-10" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));">
+            <RouterLink
+              v-for="(dom, idx) in domains"
+              :key="dom.id"
+              :to="`/domain/${dom.slug}`"
+              class="hanging-wrap block no-underline text-[#1E242B]"
+            >
+              <span class="hanging-cord" aria-hidden="true"></span>
+              <div class="chibi-peek" aria-hidden="true">
+                <span class="speech-bubble">Học ngay</span>
+                <img src="/assets/chibi-peek.webp" alt="" class="peek-img" />
+              </div>
+              <article class="hanging-frame h-full flex flex-col">
+                <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#EEF3F8]">
+                  <img :src="resolveDomainCover(dom.slug)" :alt="`Bìa màu nước ${dom.title}`" class="w-full aspect-[4/3] object-cover" />
+                  <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 font-medium" :style="{ color: dom.accent_color }">
+                    {{ dom.bookCount > 0 ? `${String(dom.bookCount).padStart(2, '0')} Sách` : 'Chờ sách' }}
+                  </span>
+                </div>
+                <div class="px-2 pb-2 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 class="font-serif-display text-2xl font-semibold mb-1">{{ ROMAN[idx] || idx + 1 }}. {{ dom.title }}</h3>
+                    <p class="text-sm text-[#5A6570] mb-4">{{ dom.description }}</p>
+                  </div>
+                  <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
+                    <span :class="dom.slug === 'sql' ? 'text-[#4B745D]' : 'text-[#5A6570]'">
+                      {{ dom.bookCount === 0 ? 'Thư mục trống' : dom.slug === 'sql' ? 'Có chương mẫu' : 'Khung sẵn sàng' }}
+                    </span>
+                    <span class="text-[#3B66A8] font-medium">{{ dom.bookCount === 0 ? 'Mở mục →' : 'Chọn sách →' }}</span>
+                  </div>
+                </div>
+              </article>
+            </RouterLink>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <AppFooter />
+  </div>
+</template>

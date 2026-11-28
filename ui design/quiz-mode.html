@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quiz Chương 1 — WithĐứcĐào</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      margin: 0; background: #FAFBF7; color: #1E242B;
+      font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.6; overflow-x: clip;
+      background-image:
+        linear-gradient(to right, rgba(91, 122, 157, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(91, 122, 157, 0.09) 1px, transparent 1px),
+        radial-gradient(at 12% 15%, rgba(191, 219, 254, 0.36), transparent 50%),
+        radial-gradient(at 88% 12%, rgba(254, 243, 199, 0.38), transparent 48%),
+        radial-gradient(at 78% 82%, rgba(209, 250, 229, 0.30), transparent 52%);
+      background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%, 100% 100%;
+    }
+    .font-serif-display { font-family: 'Newsreader', Georgia, serif; letter-spacing: -0.02em; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .option-card {
+      width: 100%; text-align: left; background: #FFFFFF;
+      border: 1px solid rgba(30,36,43,0.14); border-radius: 14px; padding: 16px 20px;
+      display: flex; align-items: center; gap: 14px;
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+      cursor: pointer;
+    }
+    .option-card:hover:not(:disabled) { transform: translateY(-1px); border-color: #3B66A8; }
+    .option-card.is-selected { border-color: #3B66A8; background: #EEF3F8; }
+    .option-card.is-correct { background: #ECFDF5; border-color: #4B745D; color: #166534; }
+    .option-card.is-wrong { background: #FEF2F2; border-color: #B91C1C; color: #B91C1C; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #3B66A8; outline-offset: 2px; }
+  
+    .parallax-cloud { will-change: transform; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+    <img src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-04.webp" alt="" data-parallax="-0.06" class="parallax-cloud absolute top-20 -left-12 w-56 sm:w-72 opacity-60" />
+    <img src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-06.webp" alt="" data-parallax="0.08" class="parallax-cloud absolute top-32 -right-10 w-56 sm:w-72 opacity-55" />
+    <img src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-10.webp" alt="" data-parallax="-0.06" class="parallax-cloud absolute bottom-10 left-10 w-52 sm:w-64 opacity-50" />
+    <img src="assets/withducdao-clouds-pack/03-sky-accents/sparkle-blue-1.webp" alt="" class="hidden sm:block absolute top-28 right-16 w-10 opacity-75" />
+  </div>
+
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-[#4E6E96]/95 to-[#5C7FA8]/95 backdrop-blur-md border-b border-[#3D597D]/40 shadow-[0_8px_22px_-12px_rgba(45,68,99,0.4)] text-white">
+    <div class="w-full max-w-[1040px] mx-auto px-[clamp(16px,4vw,48px)] h-[68px] flex items-center justify-between gap-4">
+      <a href="book-detail.html" class="text-sm font-medium text-[#5A6570] hover:text-white no-underline shrink-0">← Thoát</a>
+      <span class="font-serif-display text-lg sm:text-xl font-semibold truncate">Chương 1: Retrieving Records</span>
+      <span id="counter" class="font-mono text-sm shrink-0">01 / 02</span>
+    </div>
+    <div class="w-full h-[3px] bg-[#E5E9EF]">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-[#60A5FA] via-[#3B66A8] to-[#4B745D] transition-all duration-500" style="width: 50%"></div>
+    </div>
+  </header>
+
+  <main class="relative z-10 flex-1 w-full max-w-[820px] mx-auto px-[clamp(16px,4vw,48px)] py-8 md:py-12 flex flex-col justify-between">
+    <div id="quiz-stage" class="bg-white/90 border border-[rgba(30,36,43,0.12)] rounded-2xl p-6 sm:p-9 shadow-[0_18px_45px_-28px_rgba(30,36,43,0.18)]">
+      <div class="flex flex-wrap items-center gap-3 mb-5">
+        <span id="q-type" class="font-mono text-xs px-3 py-1 rounded-full bg-[#EEF3F8] text-[#3B66A8] font-medium">Chọn 1 đáp án</span>
+        <span class="font-mono text-xs text-[#5A6570]">Lịch sử Guest tự lưu vào LocalStorage</span>
+      </div>
+
+      <h1 id="q-prompt" class="font-serif-display font-semibold leading-snug mb-7" style="font-size: clamp(1.5rem, 2.8vw, 2.2rem);"></h1>
+
+      <div id="options-list" class="space-y-3" role="group" aria-label="Danh sách đáp án"></div>
+
+      <section id="explanation-box" class="hidden mt-6 p-5 rounded-xl bg-[#FAFBF7] border border-dashed border-[#4B745D]">
+        <p id="exp-status" class="font-mono text-xs font-medium mb-1"></p>
+        <p id="exp-text" class="text-[15px] text-[#1E242B]"></p>
+      </section>
+    </div>
+
+    <div id="summary-stage" class="hidden text-center py-10 bg-white border border-[rgba(30,36,43,0.12)] rounded-2xl p-8">
+      <p class="font-mono text-xs uppercase tracking-wider text-[#3B66A8] mb-2">HOÀN THÀNH CHƯƠNG 1</p>
+      <h2 id="summary-score" class="font-serif-display text-6xl font-semibold mb-3">2 / 2</h2>
+      <p class="text-[#5A6570] mb-8">Điểm đã được lưu vào LocalStorage (hoặc đồng bộ Supabase nếu đã đăng nhập).</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button type="button" onclick="restartQuiz()" class="h-11 px-6 rounded-full border border-[rgba(30,36,43,0.2)] text-sm font-medium hover:border-[#3B66A8]">Làm lại từ đầu</button>
+        <a href="book-detail.html" class="h-11 px-6 rounded-full bg-gradient-to-br from-[#3B66A8] to-[#5B85C4] text-white shadow-sm hover:-translate-y-0.5 transition-all text-sm font-medium inline-flex items-center no-underline">Về mục lục sách</a>
+      </div>
+    </div>
+
+    <div id="action-bar" class="mt-8 pt-5 border-t border-[rgba(30,36,43,0.1)] flex flex-wrap items-center justify-between gap-4">
+      <span class="text-sm text-[#5A6570]">Guest Mode · <a href="auth.html" class="underline text-[#3B66A8]">Đăng nhập để đồng bộ Cloud</a></span>
+      <button id="main-btn" type="button" disabled onclick="handleMainAction()" class="h-11 px-7 rounded-full bg-[#3B66A8] disabled:bg-[#CBD5E1] text-white text-sm font-medium transition-colors">
+        Kiểm tra
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        type: 'single_choice', label: 'Chọn 1 đáp án',
+        prompt: 'Trong SQL, mệnh đề nào dùng để lọc các dòng thỏa mãn điều kiện trước khi nhóm (GROUP BY)?',
+        options: [{id:'a',text:'HAVING'},{id:'b',text:'WHERE'},{id:'c',text:'ORDER BY'},{id:'d',text:'DISTINCT'}],
+        correct: ['b'],
+        explanation: 'WHERE lọc dữ liệu ở mức từng dòng trước khi GROUP BY thực hiện gom nhóm; HAVING dùng để lọc sau khi đã gom nhóm.'
+      },
+      {
+        type: 'multi_select', label: 'Chọn nhiều đáp án',
+        prompt: 'Những mệnh đề nào dùng để sắp xếp và giới hạn số dòng trả về trong SELECT?',
+        options: [{id:'a',text:'ORDER BY'},{id:'b',text:'LIMIT'},{id:'c',text:'INSERT INTO'},{id:'d',text:'OFFSET'}],
+        correct: ['a','b','d'],
+        explanation: 'ORDER BY dùng để sắp xếp, còn LIMIT và OFFSET dùng để phân trang/giới hạn số dòng trả về.'
+      }
+    ];
+    let idx = 0, selected = [], checked = false, score = 0;
+    function render() {
+      const q = questions[idx];
+      document.getElementById('counter').textContent = `0${idx + 1} / 0${questions.length}`;
+      document.getElementById('progress-bar').style.width = `${((idx + 1) / questions.length) * 100}%`;
+      document.getElementById('q-type').textContent = q.label;
+      document.getElementById('q-prompt').textContent = q.prompt;
+      document.getElementById('explanation-box').classList.add('hidden');
+      const list = document.getElementById('options-list');
+      list.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-card' + (selected.includes(opt.id) ? ' is-selected' : '');
+        btn.disabled = checked;
+        if (checked) {
+          if (q.correct.includes(opt.id)) btn.classList.add('is-correct');
+          else if (selected.includes(opt.id)) btn.classList.add('is-wrong');
+        }
+        btn.innerHTML = `<span class="font-mono text-xs w-7 h-7 rounded-lg border border-current/25 flex items-center justify-center shrink-0">${String.fromCharCode(65+i)}</span><span class="text-base">${opt.text}</span>`;
+        btn.onclick = () => toggle(opt.id);
+        list.appendChild(btn);
+      });
+      const mainBtn = document.getElementById('main-btn');
+      mainBtn.disabled = selected.length === 0;
+      mainBtn.textContent = checked ? (idx < questions.length - 1 ? 'Câu tiếp theo →' : 'Xem tổng kết') : 'Kiểm tra';
+    }
+    function toggle(id) {
+      if (checked) return;
+      if (questions[idx].type === 'single_choice') selected = [id];
+      else selected = selected.includes(id) ? selected.filter(x => x !== id) : [...selected, id];
+      render();
+    }
+    function handleMainAction() {
+      if (!checked) {
+        checked = true;
+        const q = questions[idx];
+        const ok = selected.length === q.correct.length && q.correct.every(c => selected.includes(c));
+        if (ok) score++;
+        render();
+        const box = document.getElementById('explanation-box');
+        box.classList.remove('hidden');
+        document.getElementById('exp-status').textContent = ok ? '✓ CHÍNH XÁC · GIẢI THÍCH' : '✕ CHƯA ĐÚNG · GIẢI THÍCH';
+        document.getElementById('exp-status').className = 'font-mono text-xs font-medium mb-1 ' + (ok ? 'text-[#4B745D]' : 'text-[#B91C1C]');
+        document.getElementById('exp-text').textContent = q.explanation;
+      } else if (idx < questions.length - 1) {
+        idx++; selected = []; checked = false; render();
+      } else {
+        document.getElementById('quiz-stage').classList.add('hidden');
+        document.getElementById('action-bar').classList.add('hidden');
+        document.getElementById('summary-stage').classList.remove('hidden');
+        document.getElementById('summary-score').textContent = `${score} / ${questions.length}`;
+      }
+    }
+    function restartQuiz() {
+      idx = 0; selected = []; checked = false; score = 0;
+      document.getElementById('quiz-stage').classList.remove('hidden');
+      document.getElementById('action-bar').classList.remove('hidden');
+      document.getElementById('summary-stage').classList.add('hidden');
+      render();
+    }
+    render();
+  </script>
+
+  <script>
+    let _tY = window.scrollY, _cY = window.scrollY, _pRaf = null;
+    function _runParallax() {
+      _cY += (_tY - _cY) * 0.1;
+      document.querySelectorAll('.parallax-cloud').forEach(el => {
+        const s = parseFloat(el.dataset.parallax || '0.06');
+        el.style.transform = `translate3d(${(_cY * s * 0.45).toFixed(1)}px, ${(_cY * s).toFixed(1)}px, 0)`;
+      });
+      _pRaf = Math.abs(_tY - _cY) > 0.2 ? requestAnimationFrame(_runParallax) : null;
+    }
+    window.addEventListener('scroll', () => {
+      _tY = window.scrollY;
+      if (!_pRaf) _pRaf = requestAnimationFrame(_runParallax);
+    }, { passive: true });
+  </script>
+</body>
+</html>

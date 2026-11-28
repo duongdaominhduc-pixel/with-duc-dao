@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SQL Cookbook — WithĐứcĐào</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <footer class="relative z-10 w-full mt-auto bg-gradient-to-r from-[#4E6E96] to-[#5C7FA8] border-t border-[#3D597D]/40">
+    <div class="w-full px-[clamp(16px,2.5vw,40px)] py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/85">
+      <div class="flex items-center gap-2.5">
+        <img src="assets/logo.webp" alt="" class="w-7 h-7 rounded-lg object-cover border border-white/30" />
+        <span class="font-serif-display text-xl font-semibold text-white">WithĐứcĐào</span>
+      </div>
+      <span class="font-mono text-xs text-white/85">Vue 3 · Tailwind CSS · Supabase · GitHub Pages</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      margin: 0; background: #FAFBF7; color: #1E242B;
+      font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.6; overflow-x: clip;
+      background-image:
+        linear-gradient(to right, rgba(91, 122, 157, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(91, 122, 157, 0.09) 1px, transparent 1px),
+        radial-gradient(at 12% 15%, rgba(191, 219, 254, 0.36), transparent 50%),
+        radial-gradient(at 88% 12%, rgba(254, 243, 199, 0.38), transparent 48%),
+        radial-gradient(at 78% 82%, rgba(209, 250, 229, 0.30), transparent 52%);
+      background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%, 100% 100%;
+    }
+    .fluid-wrap { width: 100%; max-width: 100%; margin-inline: auto; padding-inline: clamp(16px, 2.5vw, 40px); }
+    .font-serif-display { font-family: 'Newsreader', Georgia, serif; letter-spacing: -0.02em; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .chapter-row {
+      background: #FFFFFF; border: 1px solid rgba(30,36,43,0.12); border-radius: 16px;
+      transition: transform 200ms ease, border-color 200ms ease;
+    }
+    .chapter-row:hover { transform: translateY(-2px); border-color: #3B66A8; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #3B66A8; outline-offset: 2px; }
+  
+    .parallax-cloud { will-change: transform; }
+  </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col">
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+    <img src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-04.webp" alt="" data-parallax="-0.06" class="parallax-cloud absolute top-20 -left-12 w-56 sm:w-72 opacity-60" />
+    <img src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-06.webp" alt="" data-parallax="0.08" class="parallax-cloud absolute top-32 -right-10 w-56 sm:w-72 opacity-55" />
+    <img src="assets/withducdao-clouds-pack/02-floating-clouds/cloud-10.webp" alt="" data-parallax="-0.06" class="parallax-cloud absolute bottom-10 left-10 w-52 sm:w-64 opacity-50" />
+    <img src="assets/withducdao-clouds-pack/03-sky-accents/sparkle-blue-1.webp" alt="" class="hidden sm:block absolute top-28 right-16 w-10 opacity-75" />
+  </div>
+
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-[#4E6E96]/95 to-[#5C7FA8]/95 backdrop-blur-md border-b border-[#3D597D]/40 shadow-[0_8px_22px_-12px_rgba(45,68,99,0.4)] text-white">
+    <div class="fluid-wrap h-[72px] flex items-center justify-between">
+      <a href="home.html" class="flex items-center gap-3 no-underline text-white">
+        <img src="assets/logo.webp" alt="Logo WithĐứcĐào" class="w-10 h-10 rounded-xl object-cover border border-[rgba(30,36,43,0.1)] shadow-sm" />
+        <span class="font-serif-display text-2xl sm:text-[28px] font-semibold">WithĐứcĐào</span>
+      </a>
+      <a href="auth.html" class="h-10 px-5 rounded-full bg-gradient-to-br from-[#3B66A8] to-[#5B85C4] text-white shadow-sm hover:-translate-y-0.5 transition-all text-sm font-medium inline-flex items-center no-underline">Đăng nhập</a>
+    </div>
+  </header>
+
+  <main class="relative z-10 flex-1 fluid-wrap py-10 md:py-14">
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-mono text-[#5A6570] mb-8">
+      <a href="home.html" class="hover:text-[#1E242B] no-underline text-[#5A6570]">TRANG CHỦ</a>
+      <span>/</span>
+      <a href="domain.html?domain=sql" class="hover:text-[#1E242B] no-underline text-[#5A6570]">SQL &amp; QUERYING</a>
+      <span>/</span>
+      <span class="text-[#3B66A8]">SQL COOKBOOK</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <!-- Left Framed Watercolor Book Card -->
+      <aside class="lg:col-span-4 bg-white border border-[rgba(30,36,43,0.12)] rounded-2xl p-5 shadow-[0_18px_40px_-26px_rgba(30,36,43,0.2)]">
+        <img src="assets/cover-sql.webp" alt="SQL Cookbook" class="w-full aspect-[4/3] object-cover rounded-xl mb-5" />
+        <h1 class="font-serif-display text-3xl font-semibold mb-1">SQL Cookbook (2nd Edition)</h1>
+        <p class="text-xs font-mono text-[#5A6570] mb-4">Anthony Molinaro &amp; Robert de Graaf</p>
+        <p class="text-sm text-[#5A6570] mb-6">Giải pháp truy vấn thực chiến cho các bài toán SQL từ cơ bản đến nâng cao.</p>
+
+        <div class="mb-6">
+          <div class="flex justify-between text-xs font-mono text-[#5A6570] mb-2">
+            <span>TIẾN ĐỘ SÁCH</span>
+            <span>1 / 2 CHƯƠNG (50%)</span>
+          </div>
+          <div class="w-full h-2 bg-[#EEF3F8] rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-[#60A5FA] via-[#3B66A8] to-[#4B745D] rounded-full" style="width: 50%"></div>
+          </div>
+        </div>
+
+        <a href="flashcard-social.html#friends-board" class="w-full h-11 rounded-full border border-[rgba(30,36,43,0.16)] text-[#1E242B] text-sm font-medium flex items-center justify-center no-underline hover:border-[#3B66A8] transition-colors">
+          Bảng tiến độ bạn bè →
+        </a>
+      </aside>
+
+      <!-- Right Diary Table of Contents -->
+      <section aria-labelledby="chapters-title" class="lg:col-span-8 space-y-4">
+        <div class="flex items-baseline justify-between pb-3 border-b border-[rgba(30,36,43,0.12)]">
+          <h2 id="chapters-title" class="font-serif-display text-3xl font-semibold">Mục lục Chương</h2>
+          <span class="font-mono text-xs text-[#5A6570]">02 CHƯƠNG</span>
+        </div>
+
+        <article class="chapter-row p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5 mb-2">
+              <span class="font-mono text-xs text-[#3B66A8] font-medium">CHƯƠNG 01</span>
+              <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#4B745D]">Best: 2/2 (100%)</span>
+            </div>
+            <h3 class="font-serif-display text-2xl font-semibold mb-1">Retrieving Records (Truy vấn cơ bản)</h3>
+            <p class="text-xs font-mono text-[#5A6570]">02 CÂU HỎI QUIZ · 02 FLASHCARDS</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a href="flashcard-social.html" class="h-11 px-5 rounded-full border border-[rgba(30,36,43,0.16)] text-[#1E242B] text-sm font-medium inline-flex items-center no-underline hover:border-[#3B66A8]">
+              Flashcard
+            </a>
+            <a href="quiz-mode.html" class="h-11 px-6 rounded-full bg-gradient-to-br from-[#3B66A8] to-[#5B85C4] text-white shadow-sm hover:-translate-y-0.5 transition-all text-sm font-medium inline-flex items-center no-underline hover:bg-[#2F548E]">
+              Làm Quiz
+            </a>
+          </div>
+        </article>
+
+        <article class="chapter-row p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 opacity-70">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5 mb-2">
+              <span class="font-mono text-xs text-[#5A6570]">CHƯƠNG 02</span>
+              <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#F4F4F5] text-[#5A6570]">Khung chờ nội dung</span>
+            </div>
+            <h3 class="font-serif-display text-2xl font-semibold mb-1">Sorting Query Results</h3>
+            <p class="text-xs font-mono text-[#5A6570]">00 CÂU HỎI · CẬP NHẬT QUA REPO</p>
+          </div>
+          <button type="button" disabled class="h-11 px-5 rounded-full bg-[#E4E4E7] text-[#71717A] text-sm font-medium cursor-not-allowed">
+            Chưa có câu hỏi
+          </button>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let _tY = window.scrollY, _cY = window.scrollY, _pRaf = null;
+    function _runParallax() {
+      _cY += (_tY - _cY) * 0.1;
+      document.querySelectorAll('.parallax-cloud').forEach(el => {
+        const s = parseFloat(el.dataset.parallax || '0.06');
+        el.style.transform = `translate3d(${(_cY * s * 0.45).toFixed(1)}px, ${(_cY * s).toFixed(1)}px, 0)`;
+      });
+      _pRaf = Math.abs(_tY - _cY) > 0.2 ? requestAnimationFrame(_runParallax) : null;
+    }
+    window.addEventListener('scroll', () => {
+      _tY = window.scrollY;
+      if (!_pRaf) _pRaf = requestAnimationFrame(_runParallax);
+    }, { passive: true });
+  </script>
+</body>
+</html>
