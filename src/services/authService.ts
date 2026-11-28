@@ -60,6 +60,9 @@ export async function signIn(email: string, password: string): Promise<AuthActio
 
 function mapSignUpError(msg: string): string {
   const lower = msg.toLowerCase();
+  if (lower.includes('rate limit') || lower.includes('too many requests')) {
+    return 'Hệ thống gửi email xác nhận đang tạm đạt giới hạn. Vui lòng thử lại sau ít phút.';
+  }
   if (lower.includes('already registered') || lower.includes('already exists')) {
     return 'Email này đã được đăng ký trước đó.';
   }
