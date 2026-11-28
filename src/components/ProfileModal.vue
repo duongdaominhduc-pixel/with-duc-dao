@@ -26,7 +26,7 @@ const emit = defineEmits<{
 
 const { activeSkinId, activeSkin, getPoseSrc, handlePoseError } = useSkinStore();
 
-const activeTab = ref<'skins' | 'profile' | 'stats'>(props.initialTab || 'skins');
+const activeTab = ref<'profile' | 'skins' | 'stats'>(props.initialTab || 'profile');
 const loading = ref(false);
 
 const displayName = ref('');
@@ -273,20 +273,6 @@ async function handleEquipSkin() {
               <button
                 type="button"
                 role="tab"
-                :aria-selected="activeTab === 'skins'"
-                @click="activeTab = 'skins'"
-                class="px-4 h-9 rounded-full font-mono text-xs font-bold tracking-wider uppercase transition-all cursor-pointer"
-                :class="
-                  activeTab === 'skins'
-                    ? 'bg-[#3B66A8] text-white shadow-[0_6px_16px_-6px_rgba(59,102,168,0.65)]'
-                    : 'text-[#5A6570] hover:text-[#1E242B] hover:bg-white/70'
-                "
-              >
-                KHO SKIN
-              </button>
-              <button
-                type="button"
-                role="tab"
                 :aria-selected="activeTab === 'profile'"
                 @click="activeTab = 'profile'"
                 class="px-4 h-9 rounded-full font-mono text-xs font-bold tracking-wider uppercase transition-all cursor-pointer"
@@ -297,6 +283,20 @@ async function handleEquipSkin() {
                 "
               >
                 HỒ SƠ
+              </button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeTab === 'skins'"
+                @click="activeTab = 'skins'"
+                class="px-4 h-9 rounded-full font-mono text-xs font-bold tracking-wider uppercase transition-all cursor-pointer"
+                :class="
+                  activeTab === 'skins'
+                    ? 'bg-[#3B66A8] text-white shadow-[0_6px_16px_-6px_rgba(59,102,168,0.65)]'
+                    : 'text-[#5A6570] hover:text-[#1E242B] hover:bg-white/70'
+                "
+              >
+                KHO SKIN
               </button>
               <button
                 type="button"
@@ -543,15 +543,16 @@ async function handleEquipSkin() {
                 <!-- TAB 2: HỒ SƠ (Bottom-aligned Edit Form with Chibi Peeking on Top) -->
                 <div v-else-if="activeTab === 'profile'" class="h-full flex flex-col justify-end pt-4">
                   <!-- Chibi Peek resting flush on top border of the card -->
-                  <div class="flex items-end justify-end pr-6 -mb-1.5 relative z-10 pointer-events-none select-none">
-                    <span class="font-serif-display text-sm font-bold text-[#3B66A8] bg-white/95 border border-[#3B66A8]/25 px-3 py-1 rounded-full shadow-xs mb-10 mr-2">
+                  <div class="flex items-end justify-end pr-4 -mb-1.5 relative z-10 pointer-events-none select-none">
+                    <span class="font-serif-display text-sm font-bold text-[#3B66A8] bg-white/95 border border-[#3B66A8]/25 px-3 py-1 rounded-full shadow-xs mb-14 mr-2">
                       Hi {{ displayName || 'bạn' }}!
                     </span>
                     <img
                       :key="shownSkin.id"
                       :src="getPoseSrc('peek', shownSkin.id)"
                       :alt="shownSkin.name"
-                      class="h-[118px] w-auto max-w-[195px] object-contain object-bottom drop-shadow-[0_8px_14px_rgba(30,36,43,0.18)]"
+                      class="w-auto object-contain object-bottom drop-shadow-[0_8px_14px_rgba(30,36,43,0.18)]"
+                      :class="shownSkin.id === 'va-meo' ? 'h-[132px] max-w-[225px]' : 'h-[164px] max-w-[205px]'"
                       @error="handlePoseError($event, 'peek', shownSkin.id)"
                     />
                   </div>
