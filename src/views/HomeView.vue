@@ -226,7 +226,7 @@ onUnmounted(() => {
             >
               <span class="hanging-cord" aria-hidden="true"></span>
               <div class="chibi-peek" aria-hidden="true">
-                <span class="speech-bubble">Học ngay</span>
+                <span class="speech-bubble">Học ngay!</span>
                 <img src="/assets/chibi-peek.webp" alt="" class="peek-img" />
               </div>
               <article class="hanging-frame h-full flex flex-col">
