@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import AppHeader from '../components/AppHeader.vue';
 import AppFooter from '../components/AppFooter.vue';
@@ -7,11 +7,20 @@ import ParallaxSky from '../components/ParallaxSky.vue';
 import { getSession } from '../services/authService';
 import { getBookWithChapters, resolveBookCover, type BookItem, type ChapterItem } from '../services/catalogService';
 
+interface RoadSegment {
+  d: string;
+  color: string;
+}
+
 const route = useRoute();
 const book = ref<BookItem | null>(null);
 const chapters = ref<ChapterItem[]>([]);
 const loading = ref(true);
 const expandedChapterId = ref<string | null>(null);
+const pathContainerRef = ref<HTMLElement | null>(null);
+const roadSize = ref({ w: 0, h: 0 });
+const roadSegments = ref<RoadSegment[]>([]);
+let resizeObserver: ResizeObserver | null = null;
 
 const completedCount = computed(() => chapters.value.filter((c) => (c.progress?.attempts_count || 0) > 0).length);
 const completionPercent = computed(() =>
@@ -47,6 +56,55 @@ function getConnectorColor(idx: number): string {
 
 function toggleChapterDetails(chId: string) {
   expandedChapterId.value = expandedChapterId.value === chId ? null : chId;
+  nextTick(measureRoad);
+}
+
+function buildRoundedSegment(x1: number, y1: number, x2: number, y2: number): string {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  if (Math.abs(dx) < 2) {
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
+  const midY = (y1 + y2) / 2;
+  const dir = dx >= 0 ? 1 : -1;
+  const r = Math.min(32, Math.abs(dx) / 2, Math.max(8, dy / 2 - 4));
+  return [
+    `M ${x1.toFixed(1)} ${y1.toFixed(1)}`,
+    `L ${x1.toFixed(1)} ${(midY - r).toFixed(1)}`,
+    `Q ${x1.toFixed(1)} ${midY.toFixed(1)}, ${(x1 + dir * r).toFixed(1)} ${midY.toFixed(1)}`,
+    `L ${(x2 - dir * r).toFixed(1)} ${midY.toFixed(1)}`,
+    `Q ${x2.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${(midY + r).toFixed(1)}`,
+    `L ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+  ].join(' ');
+}
+
+function measureRoad() {
+  const container = pathContainerRef.value;
+  if (!container) return;
+  const nodes = Array.from(container.querySelectorAll<HTMLElement>('.path-node'));
+  if (nodes.length < 2) {
+    roadSegments.value = [];
+    return;
+  }
+  const cRect = container.getBoundingClientRect();
+  roadSize.value = { w: Math.round(cRect.width), h: Math.round(cRect.height) };
+
+  const centers = nodes.map((el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      x: r.left - cRect.left + r.width / 2,
+      y: r.top - cRect.top + r.height / 2,
+    };
+  });
+
+  const segs: RoadSegment[] = [];
+  for (let i = 0; i < centers.length - 1; i++) {
+    segs.push({
+      d: buildRoundedSegment(centers[i].x, centers[i].y, centers[i + 1].x, centers[i + 1].y),
+      color: getConnectorColor(i),
+    });
+  }
+  roadSegments.value = segs;
 }
 
 const NODE_PALETTES = [
@@ -62,6 +120,10 @@ function getNodePalette(idx: number) {
   return NODE_PALETTES[idx % NODE_PALETTES.length];
 }
 
+watch(expandedChapterId, () => {
+  nextTick(measureRoad);
+});
+
 onMounted(async () => {
   const session = await getSession();
   const res = await getBookWithChapters(String(route.params.slug || ''), session?.user?.id || null);
@@ -71,6 +133,16 @@ onMounted(async () => {
     expandedChapterId.value = activeChapterId.value;
   }
   loading.value = false;
+  await nextTick();
+  measureRoad();
+  if (pathContainerRef.value && typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => measureRoad());
+    resizeObserver.observe(pathContainerRef.value);
+  }
+});
+
+onUnmounted(() => {
+  resizeObserver?.disconnect();
 });
 </script>
 
@@ -154,23 +226,62 @@ onMounted(async () => {
               </div>
 
               <!-- Winding Path Nodes -->
-              <div v-else class="relative py-2">
+              <div v-else ref="pathContainerRef" class="relative py-6 space-y-10 sm:space-y-12">
+                <!-- Exact 1:1 Pixel SVG Road Layer (behind nodes, never squished) -->
+                <svg
+                  v-if="roadSegments.length > 0 && roadSize.w > 0"
+                  class="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"
+                  :viewBox="`0 0 ${roadSize.w} ${roadSize.h}`"
+                  aria-hidden="true"
+                >
+                  <g v-for="(seg, sIdx) in roadSegments" :key="sIdx">
+                    <!-- Soft outer border -->
+                    <path
+                      :d="seg.d"
+                      fill="none"
+                      stroke="#ffffff"
+                      stroke-width="18"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <!-- Main road color -->
+                    <path
+                      :d="seg.d"
+                      fill="none"
+                      :stroke="seg.color"
+                      stroke-width="12"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <!-- Subtle dashed lane -->
+                    <path
+                      :d="seg.d"
+                      fill="none"
+                      stroke="#ffffff"
+                      stroke-opacity="0.65"
+                      stroke-width="2"
+                      stroke-dasharray="6 9"
+                      stroke-linecap="round"
+                    />
+                  </g>
+                </svg>
+
                 <div
                   v-for="(ch, idx) in chapters"
                   :key="ch.id"
-                  class="relative"
+                  class="relative z-10"
                 >
                   <!-- Chapter Row: Zig-zag on sm+, stacked clean on mobile -->
                   <div
-                    class="relative z-10 flex flex-col sm:flex-row items-center gap-4 sm:gap-6 py-2"
+                    class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6"
                     :class="idx % 2 === 1 ? 'sm:flex-row-reverse' : ''"
                   >
-                    <!-- Node Column (~40% width on sm+ so center aligns with 28% / 72% SVG curve) -->
+                    <!-- Node Column -->
                     <div class="sm:w-[44%] flex flex-col items-center justify-center relative shrink-0">
-                      <!-- "Học tiếp!" Mascot Pill on active chapter -->
+                      <!-- "Học tiếp!" Mascot Pill floating above active node (doesn't shift road center) -->
                       <div
                         v-if="getChapterStatus(ch) === 'active'"
-                        class="mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3B66A8] text-white font-serif-display text-xs font-bold shadow-sm animate-bounce"
+                        class="absolute -top-9 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3B66A8] text-white font-serif-display text-xs font-bold shadow-md animate-bounce"
                       >
                         <img src="/assets/chibi-peek.webp" alt="" class="w-5 h-5 rounded-full object-cover bg-white" />
                         <span>Học tiếp nè!</span>
@@ -281,34 +392,6 @@ onMounted(async () => {
                         </button>
                       </div>
                     </article>
-                  </div>
-
-                  <!-- Winding S-curve Connector to Next Chapter -->
-                  <div v-if="idx < chapters.length - 1" class="relative z-0 h-10 sm:h-16 w-full flex justify-center sm:block" aria-hidden="true">
-                    <!-- Mobile straight dashed connector -->
-                    <div
-                      class="sm:hidden w-1.5 h-full rounded-full"
-                      :style="{ backgroundColor: getConnectorColor(idx) }"
-                    ></div>
-                    <!-- Desktop/Tablet S-curve path connecting 22% <-> 78% -->
-                    <svg class="hidden sm:block w-full h-full overflow-visible" viewBox="0 0 400 72" preserveAspectRatio="none">
-                      <path
-                        :d="idx % 2 === 0 ? 'M 88 0 C 88 42, 312 30, 312 72' : 'M 312 0 C 312 42, 88 30, 88 72'"
-                        fill="none"
-                        :stroke="getConnectorColor(idx)"
-                        stroke-width="8"
-                        stroke-linecap="round"
-                      />
-                      <path
-                        :d="idx % 2 === 0 ? 'M 88 0 C 88 42, 312 30, 312 72' : 'M 312 0 C 312 42, 88 30, 88 72'"
-                        fill="none"
-                        stroke="#ffffff"
-                        stroke-opacity="0.55"
-                        stroke-width="2"
-                        stroke-dasharray="6 8"
-                        stroke-linecap="round"
-                      />
-                    </svg>
                   </div>
                 </div>
               </div>
