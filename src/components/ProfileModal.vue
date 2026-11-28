@@ -18,7 +18,7 @@ import { useSkinStore } from '../stores/skinStore';
 
 const props = defineProps<{
   open: boolean;
-  initialTab?: 'profile' | 'skins' | 'stats';
+  initialTab?: 'skins' | 'profile' | 'stats';
 }>();
 
 const emit = defineEmits<{
@@ -44,7 +44,7 @@ const POSE_LABELS: Array<{ key: SkinPose; label: string }> = [
 
 const { activeSkinId, activeSkin, getPoseSrc, handlePoseError } = useSkinStore();
 
-const activeTab = ref<'profile' | 'skins' | 'stats'>(props.initialTab || 'skins');
+const activeTab = ref<'skins' | 'profile' | 'stats'>(props.initialTab || 'skins');
 const loading = ref(false);
 
 const displayName = ref('');
@@ -82,7 +82,45 @@ const accuracyPercent = computed(() =>
     : 0
 );
 const studyLevel = computed(() => Math.max(1, 1 + Math.floor(stats.value.chapters_completed / 2)));
-const levelProgress = computed(() => ((stats.value.chapters_completed % 2) / 2) * 100 || 18);
+const levelProgress = computed(() => ((stats.value.chapters_completed % 2) / 2) * 100 || 22);
+
+// 5-axis SVG Pentagon Radar values (0.25 .. 1.0)
+const radarMetrics = computed(() => {
+  const ch = Math.min(1, Math.max(0.28, stats.value.chapters_completed / 8));
+  const acc = Math.min(1, Math.max(0.28, accuracyPercent.value / 100));
+  const att = Math.min(1, Math.max(0.28, stats.value.total_attempts / 10));
+  const fc = Math.min(1, Math.max(0.28, stats.value.total_mastered_flashcards / 20));
+  const lv = Math.min(1, Math.max(0.32, studyLevel.value / 5));
+  return [
+    { label: 'Chương', val: ch },
+    { label: 'Chính xác', val: acc },
+    { label: 'Chăm chỉ', val: att },
+    { label: 'Thẻ nhớ', val: fc },
+    { label: 'Cấp độ', val: lv },
+  ];
+});
+
+function buildPentagonPoints(scales: number[], radius = 54, cx = 75, cy = 72): string {
+  return scales
+    .map((s, i) => {
+      const angle = (-Math.PI / 2) + (i * 2 * Math.PI) / 5;
+      const x = cx + Math.cos(angle) * radius * s;
+      const y = cy + Math.sin(angle) * radius * s;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+}
+
+const radarDataPoints = computed(() =>
+  buildPentagonPoints(radarMetrics.value.map((m) => m.val))
+);
+
+function cycleSkin(delta: number) {
+  const idx = SKIN_CATALOG.findIndex((s) => s.id === previewSkinId.value);
+  const nextIdx = (idx + delta + SKIN_CATALOG.length) % SKIN_CATALOG.length;
+  previewSkinId.value = SKIN_CATALOG[nextIdx].id;
+  equipMessage.value = '';
+}
 
 let previousHtmlOverflow = '';
 let previousBodyOverflow = '';
@@ -241,7 +279,7 @@ async function handleEquipSkin() {
       <div
         v-if="open"
         id="profile-modal-backdrop"
-        class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#1E242B]/45 backdrop-blur-sm overscroll-contain"
+        class="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-[#1E242B]/50 backdrop-blur-md overscroll-contain"
         role="dialog"
         aria-modal="true"
         aria-labelledby="profile-modal-title"
@@ -249,184 +287,259 @@ async function handleEquipSkin() {
       >
         <div
           id="profile-modal-card"
-          class="relative w-full max-w-[940px] max-h-[90dvh] flex flex-col rounded-[28px] bg-[#FAFBF7] border border-[rgba(59,102,168,0.2)] shadow-[0_30px_80px_-20px_rgba(30,36,43,0.45)] overflow-hidden"
+          class="showcase-shell relative w-full max-w-[1040px] max-h-[92dvh] flex flex-col rounded-[30px] border border-white/70 shadow-[0_32px_90px_-20px_rgba(30,36,43,0.55)] overflow-hidden"
         >
-          <!-- Editorial Atelier Top Bar -->
-          <div class="shrink-0 px-5 sm:px-7 py-4 bg-white/90 border-b border-[rgba(59,102,168,0.12)] flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="washi-tape px-3 py-1 rounded-sm font-mono text-[11px] font-semibold text-[#3B66A8] -rotate-1 shrink-0">
-                ATELIER PROFILE
+          <!-- Top Navigation Strip (like Character Showcase Header) -->
+          <header class="relative z-20 shrink-0 px-4 sm:px-7 py-3.5 bg-white/75 backdrop-blur-md border-b border-[rgba(59,102,168,0.12)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-2" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeTab === 'skins'"
+                @click="activeTab = 'skins'"
+                class="px-4 h-9 rounded-full font-mono text-xs font-bold tracking-wider uppercase transition-all cursor-pointer"
+                :class="
+                  activeTab === 'skins'
+                    ? 'bg-[#3B66A8] text-white shadow-[0_6px_16px_-6px_rgba(59,102,168,0.65)]'
+                    : 'text-[#5A6570] hover:text-[#1E242B] hover:bg-white/70'
+                "
+              >
+                KHO SKIN
+              </button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeTab === 'profile'"
+                @click="activeTab = 'profile'"
+                class="px-4 h-9 rounded-full font-mono text-xs font-bold tracking-wider uppercase transition-all cursor-pointer"
+                :class="
+                  activeTab === 'profile'
+                    ? 'bg-[#3B66A8] text-white shadow-[0_6px_16px_-6px_rgba(59,102,168,0.65)]'
+                    : 'text-[#5A6570] hover:text-[#1E242B] hover:bg-white/70'
+                "
+              >
+                HỒ SƠ
+              </button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeTab === 'stats'"
+                @click="activeTab = 'stats'"
+                class="px-4 h-9 rounded-full font-mono text-xs font-bold tracking-wider uppercase transition-all cursor-pointer"
+                :class="
+                  activeTab === 'stats'
+                    ? 'bg-[#3B66A8] text-white shadow-[0_6px_16px_-6px_rgba(59,102,168,0.65)]'
+                    : 'text-[#5A6570] hover:text-[#1E242B] hover:bg-white/70'
+                "
+              >
+                THÀNH TÍCH
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2.5 ml-auto">
+              <span
+                class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-semibold text-white shadow-xs"
+                :style="{ backgroundColor: avatarColor }"
+              >
+                LV.{{ studyLevel }} · {{ friendGroup }}
               </span>
-              <h2 id="profile-modal-title" class="font-serif-display text-xl sm:text-2xl font-bold text-[#1E242B] truncate">
-                {{ displayName || 'Học viên WithĐứcĐào' }}
-              </h2>
+              <button
+                id="profile-modal-close"
+                type="button"
+                @click="emit('close')"
+                class="w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-[rgba(59,102,168,0.18)] text-[#1E242B] flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+                aria-label="Đóng cửa sổ hồ sơ"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- Main 3-Zone Hero Showcase Body -->
+          <div class="relative z-10 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-7">
+            <div v-if="loading" class="py-20 text-center font-mono text-sm text-[#5A6570]">
+              Đang tải sân khấu Hồ sơ &amp; Skin...
             </div>
 
-            <button
-              id="profile-modal-close"
-              type="button"
-              @click="emit('close')"
-              class="w-9 h-9 rounded-full bg-[#EEF3F8]/80 hover:bg-[#E2EAF4] text-[#1E242B] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              aria-label="Đóng cửa sổ hồ sơ"
-            >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          </div>
+            <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center min-h-[460px]">
+              <!-- ZONE 1 (LEFT): Identity + Study Radar Chart -->
+              <div class="lg:col-span-3 space-y-5 order-2 lg:order-1">
+                <div>
+                  <span class="inline-block font-mono text-[10px] tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-white/85 text-[#3B66A8] border border-[#3B66A8]/20 mb-2">
+                    {{ friendGroup }}
+                  </span>
+                  <h2 id="profile-modal-title" class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#1E242B] leading-none tracking-tight break-words">
+                    {{ displayName || 'ĐỨC ĐÀO' }}
+                  </h2>
+                  <p class="font-mono text-xs font-semibold text-[#3B66A8] mt-1.5 uppercase tracking-wide">
+                    {{ shownSkin.name }}
+                  </p>
+                </div>
 
-          <!-- Modal Body (scrollable independently, overscroll-contain) -->
-          <div class="flex-1 overflow-y-auto overscroll-contain">
-            <div v-if="loading" class="py-16 text-center font-mono text-sm text-[#5A6570]">
-              Đang tải hồ sơ &amp; kho Skin...
-            </div>
+                <!-- Study Skill Bar -->
+                <div class="bg-white/75 backdrop-blur-sm rounded-2xl p-3.5 border border-white shadow-xs">
+                  <div class="flex items-center justify-between font-mono text-[11px] font-bold text-[#1E242B] mb-1.5">
+                    <span>ĐỘ CHÍNH XÁC</span>
+                    <span class="text-[#3B66A8]">{{ accuracyPercent }}%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-[#DCE6F2] overflow-hidden">
+                    <div
+                      class="h-full rounded-full bg-gradient-to-r from-[#60A5FA] via-[#3B66A8] to-[#4B745D] transition-all duration-500"
+                      :style="{ width: `${Math.max(8, accuracyPercent)}%` }"
+                    ></div>
+                  </div>
+                </div>
 
-            <div v-else class="grid grid-cols-1 md:grid-cols-12 min-h-[480px]">
-              <!-- LEFT COLUMN: Editorial Chibi Showcase Pedestal -->
-              <aside class="md:col-span-5 p-6 sm:p-7 bg-gradient-to-b from-[#EEF4FB]/90 via-[#F7FAFC] to-[#FAFBF7] border-b md:border-b-0 md:border-r border-[rgba(59,102,168,0.12)] flex flex-col justify-between gap-5">
-                <div class="space-y-4">
-                  <!-- Identity Strip -->
-                  <div class="flex items-center justify-between gap-2">
-                    <span
-                      class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-semibold text-white shadow-xs"
-                      :style="{ backgroundColor: avatarColor }"
-                    >
-                      Lv.{{ studyLevel }} · {{ friendGroup }}
+                <!-- Pentagon Study Radar Chart (inspired by YENA reference) -->
+                <div class="bg-white/75 backdrop-blur-sm rounded-2xl p-3.5 border border-white shadow-xs flex flex-col items-center">
+                  <span class="font-mono text-[10px] uppercase tracking-widest text-[#5A6570] mb-1">
+                    CHỈ SỐ HỌC TẬP
+                  </span>
+                  <svg viewBox="0 0 150 144" class="w-full max-w-[175px] overflow-visible" aria-hidden="true">
+                    <!-- Concentric pentagon grids -->
+                    <polygon
+                      v-for="scale in [1, 0.68, 0.36]"
+                      :key="scale"
+                      :points="buildPentagonPoints([scale, scale, scale, scale, scale])"
+                      fill="none"
+                      stroke="#93C5FD"
+                      stroke-opacity="0.55"
+                      stroke-width="1"
+                    />
+                    <!-- Data polygon -->
+                    <polygon
+                      :points="radarDataPoints"
+                      fill="rgba(59, 102, 168, 0.28)"
+                      stroke="#3B66A8"
+                      stroke-width="2"
+                      stroke-linejoin="round"
+                    />
+                    <!-- Axis Labels -->
+                    <text x="75" y="10" text-anchor="middle" class="fill-[#1E242B] font-mono text-[8px] font-semibold">CHƯƠNG</text>
+                    <text x="139" y="54" text-anchor="start" class="fill-[#1E242B] font-mono text-[8px] font-semibold">ĐÚNG</text>
+                    <text x="115" y="133" text-anchor="middle" class="fill-[#1E242B] font-mono text-[8px] font-semibold">CHĂM</text>
+                    <text x="35" y="133" text-anchor="middle" class="fill-[#1E242B] font-mono text-[8px] font-semibold">THẺ</text>
+                    <text x="11" y="54" text-anchor="end" class="fill-[#1E242B] font-mono text-[8px] font-semibold">LV.{{ studyLevel }}</text>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- ZONE 2 (CENTER): Full-Height Hero Chibi Spotlight -->
+              <div class="lg:col-span-5 relative flex flex-col items-center justify-center order-1 lg:order-2 py-2">
+                <!-- Giant Subtle Watermark Behind Character (like ERIN / SELECT ITEM) -->
+                <div
+                  class="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden"
+                  aria-hidden="true"
+                >
+                  <span class="font-serif-display font-extrabold text-[64px] sm:text-[84px] leading-none tracking-tight text-[#3B66A8]/[0.08] uppercase -rotate-6 text-center">
+                    ĐỨC ĐÀO
+                  </span>
+                </div>
+
+                <!-- Glowing Vertical Portal Card Behind Chibi -->
+                <div class="relative w-full max-w-[330px] rounded-[28px] bg-gradient-to-b from-white/85 via-[#EFF6FF]/75 to-white/90 border-2 border-white shadow-[0_24px_50px_-24px_rgba(59,102,168,0.4)] px-4 pt-6 pb-5 flex flex-col items-center">
+                  <!-- Active Badge -->
+                  <div class="w-full flex items-center justify-between mb-2">
+                    <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#EEF3F8] text-[#3B66A8]">
+                      {{ shownPose.toUpperCase() }}
                     </span>
                     <span
                       v-if="activeSkinId === shownSkin.id"
-                      class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#166534] border border-[#4B745D]/25 font-medium"
+                      class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534]"
                     >
-                      ✓ Đang mặc
+                      ✓ ĐANG MẶC
                     </span>
                   </div>
 
-                  <!-- Floating Chibi Stage -->
-                  <div class="relative rounded-3xl bg-white/85 border border-[rgba(59,102,168,0.12)] p-5 flex flex-col items-center justify-center min-h-[230px] shadow-[0_14px_32px_-22px_rgba(59,102,168,0.35)]">
-                    <svg class="absolute top-3 right-3 w-5 h-5 text-[#93C5FD]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
-                    </svg>
+                  <!-- Left / Right Cycle Arrows + Chibi Character -->
+                  <div class="relative w-full flex items-center justify-center min-h-[260px] sm:min-h-[300px]">
+                    <button
+                      v-if="activeTab === 'skins'"
+                      type="button"
+                      @click="cycleSkin(-1)"
+                      class="absolute left-0 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-[rgba(59,102,168,0.2)] text-[#3B66A8] font-bold flex items-center justify-center shadow-xs cursor-pointer transition-transform hover:scale-110"
+                      aria-label="Skin trước"
+                    >
+                      ‹
+                    </button>
+
                     <img
                       :key="`${shownSkin.id}-${shownPose}`"
                       :src="getPoseSrc(shownPose, shownSkin.id)"
                       :alt="shownSkin.name"
-                      class="w-40 h-40 object-contain drop-shadow-[0_14px_18px_rgba(59,102,168,0.2)] transition-all duration-200"
+                      class="h-[245px] sm:h-[285px] w-auto max-w-[230px] object-contain drop-shadow-[0_18px_22px_rgba(59,102,168,0.28)] transition-all duration-200"
                       @error="handlePoseError($event, shownPose, shownSkin.id)"
                     />
-                    <div class="w-32 h-2.5 rounded-full bg-gradient-to-r from-[#BFDBFE]/70 via-[#93C5FD]/50 to-[#A7F3D0]/70 mt-1"></div>
 
-                    <!-- Pose switcher when viewing Skins -->
-                    <div v-if="activeTab === 'skins'" class="flex flex-wrap justify-center gap-1.5 mt-4">
-                      <button
-                        v-for="p in POSE_LABELS"
-                        :key="p.key"
-                        type="button"
-                        @click="previewPose = p.key"
-                        class="px-2.5 py-1 rounded-full text-[11px] font-mono font-medium border transition-colors cursor-pointer"
-                        :class="
-                          previewPose === p.key
-                            ? 'bg-[#3B66A8] text-white border-[#3B66A8]'
-                            : 'bg-white text-[#5A6570] border-[rgba(30,36,43,0.14)] hover:border-[#3B66A8]'
-                        "
-                      >
-                        {{ p.label }}
-                      </button>
-                    </div>
+                    <button
+                      v-if="activeTab === 'skins'"
+                      type="button"
+                      @click="cycleSkin(1)"
+                      class="absolute right-0 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-[rgba(59,102,168,0.2)] text-[#3B66A8] font-bold flex items-center justify-center shadow-xs cursor-pointer transition-transform hover:scale-110"
+                      aria-label="Skin tiếp theo"
+                    >
+                      ›
+                    </button>
                   </div>
 
-                  <div class="text-center px-2">
-                    <h3 class="font-serif-display text-xl font-bold text-[#1E242B]">
-                      {{ shownSkin.name }}
-                    </h3>
-                    <p class="text-xs text-[#5A6570] mt-0.5 leading-relaxed">
-                      {{ activeTab === 'skins' ? shownSkin.tagline : (bio || 'Chưa có châm ngôn — hãy viết vài dòng giới thiệu nhé!') }}
-                    </p>
-                  </div>
-                </div>
+                  <!-- Soft Floor Glow -->
+                  <div class="w-40 h-3 rounded-full bg-gradient-to-r from-[#93C5FD]/60 via-[#3B66A8]/35 to-[#6EE7B7]/60 -mt-1 mb-3"></div>
 
-                <!-- Compact 3-Metric Atelier Strip -->
-                <div class="grid grid-cols-3 gap-2 pt-3 border-t border-[rgba(59,102,168,0.12)] text-center">
-                  <div class="rounded-2xl bg-white/80 py-2 px-1 border border-[rgba(59,102,168,0.08)]">
-                    <div class="font-serif-display text-lg font-bold text-[#3B66A8]">{{ stats.chapters_completed }}</div>
-                    <div class="text-[10px] font-mono text-[#5A6570]">CHƯƠNG</div>
-                  </div>
-                  <div class="rounded-2xl bg-white/80 py-2 px-1 border border-[rgba(59,102,168,0.08)]">
-                    <div class="font-serif-display text-lg font-bold text-[#4B745D]">{{ accuracyPercent }}%</div>
-                    <div class="text-[10px] font-mono text-[#5A6570]">CHÍNH XÁC</div>
-                  </div>
-                  <div class="rounded-2xl bg-white/80 py-2 px-1 border border-[rgba(59,102,168,0.08)]">
-                    <div class="font-serif-display text-lg font-bold text-[#B45309]">{{ stats.total_mastered_flashcards }}</div>
-                    <div class="text-[10px] font-mono text-[#5A6570]">THẺ NHỚ</div>
+                  <!-- Pose Selector Pills -->
+                  <div class="flex flex-wrap justify-center gap-1.5">
+                    <button
+                      v-for="p in POSE_LABELS"
+                      :key="p.key"
+                      type="button"
+                      @click="previewPose = p.key; activeTab = 'skins'"
+                      class="px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border transition-colors cursor-pointer"
+                      :class="
+                        shownPose === p.key && activeTab === 'skins'
+                          ? 'bg-[#3B66A8] text-white border-[#3B66A8]'
+                          : 'bg-white/90 text-[#5A6570] border-[rgba(30,36,43,0.12)] hover:border-[#3B66A8]'
+                      "
+                    >
+                      {{ p.label }}
+                    </button>
                   </div>
                 </div>
-              </aside>
+              </div>
 
-              <!-- RIGHT COLUMN: Tabs & Controls -->
-              <section class="md:col-span-7 p-6 sm:p-7 flex flex-col">
-                <!-- Clean Segmented Tab Switcher -->
-                <div class="grid grid-cols-3 p-1 bg-[#EEF3F8]/80 border border-[rgba(59,102,168,0.12)] rounded-2xl mb-6" role="tablist">
-                  <button
-                    type="button"
-                    role="tab"
-                    :aria-selected="activeTab === 'skins'"
-                    @click="activeTab = 'skins'"
-                    class="h-9 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer"
-                    :class="activeTab === 'skins' ? 'bg-white text-[#1E242B] shadow-xs' : 'text-[#5A6570] hover:text-[#1E242B]'"
-                  >
-                    Kho Skin ({{ SKIN_CATALOG.length }})
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    :aria-selected="activeTab === 'profile'"
-                    @click="activeTab = 'profile'"
-                    class="h-9 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer"
-                    :class="activeTab === 'profile' ? 'bg-white text-[#1E242B] shadow-xs' : 'text-[#5A6570] hover:text-[#1E242B]'"
-                  >
-                    Hồ sơ
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    :aria-selected="activeTab === 'stats'"
-                    @click="activeTab = 'stats'"
-                    class="h-9 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer"
-                    :class="activeTab === 'stats' ? 'bg-white text-[#1E242B] shadow-xs' : 'text-[#5A6570] hover:text-[#1E242B]'"
-                  >
-                    Thành tích
-                  </button>
-                </div>
-
-                <!-- TAB: KHO SKIN -->
-                <div v-if="activeTab === 'skins'" class="flex-1 flex flex-col justify-between space-y-5">
-                  <div>
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                      <p class="text-xs text-[#5A6570]">Chọn nguyên bộ Skin Đức Đào để xem trước &amp; áp dụng toàn web:</p>
-                      <span class="font-mono text-[11px] font-semibold text-[#4B745D]">{{ SKIN_CATALOG.length }}/{{ SKIN_CATALOG.length }} Đã mở</span>
+              <!-- ZONE 3 (RIGHT): Dynamic Panel per Tab -->
+              <div class="lg:col-span-4 order-3 flex flex-col justify-between gap-4">
+                <!-- TAB 1: KHO SKIN (Hex/Portrait Selector + Speech Bubble + Equip CTA) -->
+                <template v-if="activeTab === 'skins'">
+                  <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-4 border border-white shadow-xs">
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#3B66A8]">
+                        CHỌN BỘ SKIN ({{ SKIN_CATALOG.length }}/5)
+                      </span>
+                      <span class="font-mono text-[10px] text-[#4B745D] font-semibold">Mở sẵn</span>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-3 gap-2.5">
                       <button
                         v-for="skin in SKIN_CATALOG"
                         :key="skin.id"
                         type="button"
                         @click="previewSkinId = skin.id; equipMessage = ''"
-                        class="group relative rounded-2xl p-3 border text-center transition-all cursor-pointer flex flex-col items-center bg-white"
+                        class="group relative rounded-2xl p-2 border-2 transition-all cursor-pointer flex flex-col items-center bg-white"
                         :class="
                           previewSkinId === skin.id
-                            ? 'border-[#3B66A8] ring-2 ring-[#3B66A8]/20 shadow-sm -translate-y-0.5'
-                            : 'border-[rgba(30,36,43,0.12)] hover:border-[#3B66A8]/45'
+                            ? 'border-[#3B66A8] ring-2 ring-[#3B66A8]/25 -translate-y-0.5 shadow-sm'
+                            : 'border-[rgba(59,102,168,0.12)] hover:border-[#3B66A8]/50'
                         "
+                        :title="skin.name"
                       >
                         <span
                           v-if="activeSkinId === skin.id"
-                          class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-[#4B745D] ring-2 ring-white"
-                          title="Đang mặc"
+                          class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#4B745D] ring-2 ring-white"
                         ></span>
-
                         <div
-                          class="w-16 h-16 rounded-2xl mb-2 flex items-center justify-center overflow-hidden p-1"
+                          class="w-14 h-14 rounded-xl flex items-center justify-center overflow-hidden p-1 mb-1"
                           :style="{ backgroundColor: skin.accentBg }"
                         >
                           <img
@@ -436,127 +549,139 @@ async function handleEquipSkin() {
                             @error="handlePoseError($event, 'card', skin.id)"
                           />
                         </div>
-                        <span class="font-serif-display text-xs font-bold text-[#1E242B] leading-tight">
+                        <span class="font-serif-display text-[11px] font-bold text-[#1E242B] leading-tight text-center line-clamp-2">
                           {{ skin.name }}
                         </span>
                       </button>
                     </div>
                   </div>
 
-                  <div class="pt-3 border-t border-[rgba(59,102,168,0.12)] space-y-2">
-                    <p v-if="equipMessage" class="text-xs font-medium text-[#4B745D]">{{ equipMessage }}</p>
+                  <!-- Speech Bubble / About Card (like Image 1 NOTE & Image 2 ABOUT) -->
+                  <div class="bg-white/85 backdrop-blur-sm rounded-2xl p-4 border border-dashed border-[#3B66A8]/35 relative">
+                    <span class="inline-block font-mono text-[10px] font-bold uppercase tracking-widest text-[#3B66A8] mb-1">
+                      NOTE · PHONG CÁCH
+                    </span>
+                    <p class="text-xs sm:text-[13px] text-[#1E242B] leading-relaxed">
+                      {{ previewSkin.tagline }}
+                    </p>
+                    <p v-if="bio" class="mt-2 pt-2 border-t border-dashed border-[rgba(30,36,43,0.1)] text-xs italic text-[#5A6570]">
+                      “{{ bio }}”
+                    </p>
+                  </div>
+
+                  <div class="space-y-2">
+                    <p v-if="equipMessage" class="text-xs font-medium text-[#4B745D] text-center">{{ equipMessage }}</p>
                     <button
                       type="button"
                       :disabled="equipLoading || activeSkinId === previewSkin.id"
                       @click="handleEquipSkin"
-                      class="w-full h-11 rounded-full btn-pastel text-white text-sm font-semibold cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
+                      class="w-full h-12 rounded-2xl btn-pastel text-white font-serif-display text-base font-bold tracking-wide cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
                     >
                       {{
                         equipLoading
                           ? 'Đang trang bị...'
                           : activeSkinId === previewSkin.id
-                            ? 'Đang mặc bộ Skin này'
-                            : `Trang bị "${previewSkin.name}"`
+                            ? '✓ ĐANG MẶC SKIN NÀY'
+                            : 'TRANG BỊ SKIN NÀY!'
                       }}
                     </button>
                   </div>
-                </div>
+                </template>
 
-                <!-- TAB: HỒ SƠ -->
-                <form v-else-if="activeTab === 'profile'" class="flex-1 flex flex-col justify-between space-y-4" @submit.prevent="handleSaveProfile">
-                  <div class="space-y-4">
-                    <div>
-                      <label for="modal-prof-name" class="block text-xs font-mono uppercase tracking-wider text-[#5A6570] mb-1.5">Tên hiển thị (2–40 ký tự)</label>
-                      <input
-                        id="modal-prof-name"
-                        v-model="displayName"
-                        type="text"
-                        minlength="2"
-                        maxlength="40"
-                        required
-                        class="w-full h-11 px-4 rounded-xl border border-[rgba(30,36,43,0.16)] bg-white text-[15px]"
-                      />
+                <!-- TAB 2: HỒ SƠ (Edit Form) -->
+                <form v-else-if="activeTab === 'profile'" class="bg-white/85 backdrop-blur-sm rounded-2xl p-5 border border-white shadow-xs space-y-4" @submit.prevent="handleSaveProfile">
+                  <div>
+                    <label for="modal-prof-name" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#5A6570] mb-1.5">
+                      Tên hiển thị (2–40 ký tự)
+                    </label>
+                    <input
+                      id="modal-prof-name"
+                      v-model="displayName"
+                      type="text"
+                      minlength="2"
+                      maxlength="40"
+                      required
+                      class="w-full h-10 px-3.5 rounded-xl border border-[rgba(30,36,43,0.16)] bg-white text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <label for="modal-prof-bio" class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#5A6570]">Châm ngôn / Note</label>
+                      <span class="font-mono text-[11px] text-[#5A6570]">{{ bio.length }}/160</span>
                     </div>
+                    <textarea
+                      id="modal-prof-bio"
+                      v-model="bio"
+                      rows="3"
+                      maxlength="160"
+                      placeholder="Ví dụ: Ôn mỗi ngày 1 chương, không học đại!"
+                      class="w-full p-3 rounded-xl border border-[rgba(30,36,43,0.16)] bg-white text-sm resize-none"
+                    ></textarea>
+                  </div>
 
-                    <div>
-                      <div class="flex items-center justify-between mb-1.5">
-                        <label for="modal-prof-bio" class="text-xs font-mono uppercase tracking-wider text-[#5A6570]">Châm ngôn học tập</label>
-                        <span class="font-mono text-[11px] text-[#5A6570]">{{ bio.length }}/160</span>
-                      </div>
-                      <textarea
-                        id="modal-prof-bio"
-                        v-model="bio"
-                        rows="3"
-                        maxlength="160"
-                        placeholder="Ví dụ: Ôn mỗi ngày 1 chương, không học đại!"
-                        class="w-full p-3.5 rounded-xl border border-[rgba(30,36,43,0.16)] bg-white text-[15px] resize-none"
-                      ></textarea>
-                    </div>
-
-                    <div>
-                      <span class="block text-xs font-mono uppercase tracking-wider text-[#5A6570] mb-2">Màu chủ đạo</span>
-                      <div class="flex flex-wrap items-center gap-2.5">
-                        <button
-                          v-for="hex in AVATAR_SWATCHES"
-                          :key="hex"
-                          type="button"
-                          @click="avatarColor = hex"
-                          class="w-8 h-8 rounded-full border-2 transition-transform cursor-pointer"
-                          :class="avatarColor === hex ? 'scale-110 border-[#1E242B] ring-2 ring-[#3B66A8]/30' : 'border-white shadow-xs hover:scale-105'"
-                          :style="{ backgroundColor: hex }"
-                          :aria-label="`Chọn màu ${hex}`"
-                        ></button>
-                      </div>
+                  <div>
+                    <span class="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#5A6570] mb-2">Màu chủ đạo</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button
+                        v-for="hex in AVATAR_SWATCHES"
+                        :key="hex"
+                        type="button"
+                        @click="avatarColor = hex"
+                        class="w-8 h-8 rounded-full border-2 transition-transform cursor-pointer"
+                        :class="avatarColor === hex ? 'scale-110 border-[#1E242B] ring-2 ring-[#3B66A8]/30' : 'border-white shadow-xs hover:scale-105'"
+                        :style="{ backgroundColor: hex }"
+                        :aria-label="`Chọn màu ${hex}`"
+                      ></button>
                     </div>
                   </div>
 
-                  <div class="pt-3 border-t border-[rgba(59,102,168,0.12)] space-y-2">
-                    <p v-if="saveError" class="text-xs font-medium text-[#B91C1C]">{{ saveError }}</p>
-                    <p v-if="saveSuccess" class="text-xs font-medium text-[#4B745D]">{{ saveSuccess }}</p>
-                    <button
-                      type="submit"
-                      :disabled="saveLoading"
-                      class="w-full h-11 rounded-full btn-pastel text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
-                    >
-                      {{ saveLoading ? 'Đang lưu...' : 'Lưu thông tin hồ sơ' }}
-                    </button>
-                  </div>
+                  <p v-if="saveError" class="text-xs font-medium text-[#B91C1C]">{{ saveError }}</p>
+                  <p v-if="saveSuccess" class="text-xs font-medium text-[#4B745D]">{{ saveSuccess }}</p>
+
+                  <button
+                    type="submit"
+                    :disabled="saveLoading"
+                    class="w-full h-11 rounded-2xl btn-pastel text-white font-serif-display text-base font-bold cursor-pointer disabled:opacity-60"
+                  >
+                    {{ saveLoading ? 'Đang lưu...' : 'LƯU HỒ SƠ' }}
+                  </button>
                 </form>
 
-                <!-- TAB: THÀNH TÍCH -->
-                <div v-else class="space-y-4">
-                  <div class="rounded-2xl bg-white border border-[rgba(59,102,168,0.14)] p-4">
+                <!-- TAB 3: THÀNH TÍCH -->
+                <div v-else class="space-y-3.5">
+                  <div class="bg-white/85 backdrop-blur-sm rounded-2xl p-4 border border-white shadow-xs">
                     <div class="flex justify-between items-center text-xs font-mono text-[#5A6570] mb-2">
-                      <span>CẤP ĐỘ HIỆN TẠI: <strong class="text-[#3B66A8]">LEVEL {{ studyLevel }}</strong></span>
-                      <span>{{ Math.round(levelProgress) }}% tới Lv.{{ studyLevel + 1 }}</span>
+                      <span>CẤP ĐỘ: <strong class="text-[#3B66A8]">LV.{{ studyLevel }}</strong></span>
+                      <span>{{ Math.round(levelProgress) }}% → Lv.{{ studyLevel + 1 }}</span>
                     </div>
-                    <div class="w-full h-2.5 rounded-full bg-[#EEF3F8] overflow-hidden">
+                    <div class="w-full h-2.5 rounded-full bg-[#DCE6F2] overflow-hidden">
                       <div class="h-full rounded-full bg-gradient-to-r from-[#60A5FA] via-[#3B66A8] to-[#4B745D]" :style="{ width: `${levelProgress}%` }"></div>
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-2 gap-3.5">
-                    <div class="rounded-2xl bg-white border border-[rgba(59,102,168,0.14)] p-4">
-                      <p class="font-mono text-[11px] text-[#5A6570] mb-1">CHƯƠNG ĐÃ LÀM</p>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white/85 rounded-2xl p-4 border border-white shadow-xs">
+                      <p class="font-mono text-[10px] text-[#5A6570] mb-1">CHƯƠNG ĐÃ LÀM</p>
                       <p class="font-serif-display text-3xl font-bold text-[#3B66A8]">{{ stats.chapters_completed }}</p>
                     </div>
-                    <div class="rounded-2xl bg-white border border-[rgba(75,116,93,0.2)] p-4">
-                      <p class="font-mono text-[11px] text-[#5A6570] mb-1">TỔNG ĐIỂM QUIZ</p>
+                    <div class="bg-white/85 rounded-2xl p-4 border border-white shadow-xs">
+                      <p class="font-mono text-[10px] text-[#5A6570] mb-1">TỔNG ĐIỂM</p>
                       <p class="font-serif-display text-3xl font-bold text-[#4B745D]">
-                        {{ stats.total_best_score }}<span class="text-base font-mono text-[#5A6570]">/{{ stats.total_questions_scored }}</span>
+                        {{ stats.total_best_score }}<span class="text-sm font-mono text-[#5A6570]">/{{ stats.total_questions_scored }}</span>
                       </p>
                     </div>
-                    <div class="rounded-2xl bg-white border border-[rgba(180,83,9,0.2)] p-4">
-                      <p class="font-mono text-[11px] text-[#5A6570] mb-1">LƯỢT LÀM BÀI</p>
+                    <div class="bg-white/85 rounded-2xl p-4 border border-white shadow-xs">
+                      <p class="font-mono text-[10px] text-[#5A6570] mb-1">LƯỢT LÀM QUIZ</p>
                       <p class="font-serif-display text-3xl font-bold text-[#B45309]">{{ stats.total_attempts }}</p>
                     </div>
-                    <div class="rounded-2xl bg-white border border-[rgba(124,58,237,0.2)] p-4">
-                      <p class="font-mono text-[11px] text-[#5A6570] mb-1">FLASHCARD ĐÃ THUỘC</p>
+                    <div class="bg-white/85 rounded-2xl p-4 border border-white shadow-xs">
+                      <p class="font-mono text-[10px] text-[#5A6570] mb-1">THẺ ĐÃ THUỘC</p>
                       <p class="font-serif-display text-3xl font-bold text-[#6D28D9]">{{ stats.total_mastered_flashcards }}</p>
                     </div>
                   </div>
                 </div>
-              </section>
+              </div>
             </div>
           </div>
         </div>
@@ -566,6 +691,13 @@ async function handleEquipSkin() {
 </template>
 
 <style scoped>
+.showcase-shell {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(191, 219, 254, 0.55), transparent 58%),
+    radial-gradient(circle at 12% 85%, rgba(254, 243, 199, 0.45), transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(209, 250, 229, 0.45), transparent 45%),
+    linear-gradient(155deg, #eef5fc 0%, #f8fafc 55%, #fafbf7 100%);
+}
 .modal-fade-enter-active,
 .modal-fade-leave-active {
   transition: opacity 200ms ease;
