@@ -12,7 +12,6 @@ import {
   SKIN_CATALOG,
   resolveSkinById,
   type SkinId,
-  type SkinPose,
 } from '../lib/skinCatalog';
 import { useSkinStore } from '../stores/skinStore';
 
@@ -34,14 +33,6 @@ const AVATAR_SWATCHES = [
   '#7C3AED',
 ];
 
-const POSE_LABELS: Array<{ key: SkinPose; label: string }> = [
-  { key: 'card', label: 'Chân dung' },
-  { key: 'hi', label: 'Vẫy chào' },
-  { key: 'walk', label: 'Đi bộ' },
-  { key: 'study', label: 'Học bài' },
-  { key: 'peek', label: 'Ngó đầu' },
-];
-
 const { activeSkinId, activeSkin, getPoseSrc, handlePoseError } = useSkinStore();
 
 const activeTab = ref<'skins' | 'profile' | 'stats'>(props.initialTab || 'skins');
@@ -56,7 +47,6 @@ const saveError = ref('');
 const saveSuccess = ref('');
 
 const previewSkinId = ref<SkinId>(activeSkinId.value);
-const previewPose = ref<SkinPose>('card');
 const equipLoading = ref(false);
 const equipMessage = ref('');
 
@@ -71,9 +61,6 @@ const stats = ref<StudyStats>({
 const previewSkin = computed(() => resolveSkinById(previewSkinId.value));
 const shownSkin = computed(() =>
   activeTab.value === 'skins' ? previewSkin.value : activeSkin.value
-);
-const shownPose = computed<SkinPose>(() =>
-  activeTab.value === 'skins' ? previewPose.value : 'card'
 );
 
 const accuracyPercent = computed(() =>
@@ -440,69 +427,43 @@ async function handleEquipSkin() {
                 </div>
 
                 <!-- Glowing Vertical Portal Card Behind Chibi -->
-                <div class="relative w-full max-w-[330px] rounded-[28px] bg-gradient-to-b from-white/85 via-[#EFF6FF]/75 to-white/90 border-2 border-white shadow-[0_24px_50px_-24px_rgba(59,102,168,0.4)] px-4 pt-6 pb-5 flex flex-col items-center">
+                <div class="relative w-full max-w-[350px] rounded-[28px] bg-gradient-to-b from-white/85 via-[#EFF6FF]/75 to-white/90 border-2 border-white shadow-[0_24px_50px_-24px_rgba(59,102,168,0.4)] px-3 py-4 flex flex-col items-center justify-center">
                   <!-- Active Badge -->
-                  <div class="w-full flex items-center justify-between mb-2">
-                    <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#EEF3F8] text-[#3B66A8]">
-                      {{ shownPose.toUpperCase() }}
-                    </span>
-                    <span
-                      v-if="activeSkinId === shownSkin.id"
-                      class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534]"
-                    >
-                      ✓ ĐANG MẶC
-                    </span>
-                  </div>
+                  <span
+                    v-if="activeSkinId === shownSkin.id"
+                    class="absolute top-3.5 right-3.5 z-10 font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534]"
+                  >
+                    ✓ ĐANG MẶC
+                  </span>
 
-                  <!-- Left / Right Cycle Arrows + Chibi Character -->
-                  <div class="relative w-full flex items-center justify-center min-h-[260px] sm:min-h-[300px]">
+                  <!-- Left / Right Cycle Arrows + Large Chibi Character -->
+                  <div class="relative w-full flex items-center justify-center min-h-[340px] sm:min-h-[400px]">
                     <button
                       v-if="activeTab === 'skins'"
                       type="button"
                       @click="cycleSkin(-1)"
-                      class="absolute left-0 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-[rgba(59,102,168,0.2)] text-[#3B66A8] font-bold flex items-center justify-center shadow-xs cursor-pointer transition-transform hover:scale-110"
+                      class="absolute left-1 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-[rgba(59,102,168,0.2)] text-[#3B66A8] font-bold flex items-center justify-center shadow-xs cursor-pointer transition-transform hover:scale-110"
                       aria-label="Skin trước"
                     >
                       ‹
                     </button>
 
                     <img
-                      :key="`${shownSkin.id}-${shownPose}`"
-                      :src="getPoseSrc(shownPose, shownSkin.id)"
+                      :key="shownSkin.id"
+                      :src="getPoseSrc('card', shownSkin.id)"
                       :alt="shownSkin.name"
-                      class="h-[245px] sm:h-[285px] w-auto max-w-[230px] object-contain drop-shadow-[0_18px_22px_rgba(59,102,168,0.28)] transition-all duration-200"
-                      @error="handlePoseError($event, shownPose, shownSkin.id)"
+                      class="h-[325px] sm:h-[385px] w-auto max-w-[290px] object-contain drop-shadow-[0_18px_24px_rgba(59,102,168,0.28)] transition-all duration-200"
+                      @error="handlePoseError($event, 'card', shownSkin.id)"
                     />
 
                     <button
                       v-if="activeTab === 'skins'"
                       type="button"
                       @click="cycleSkin(1)"
-                      class="absolute right-0 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-[rgba(59,102,168,0.2)] text-[#3B66A8] font-bold flex items-center justify-center shadow-xs cursor-pointer transition-transform hover:scale-110"
+                      class="absolute right-1 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-[rgba(59,102,168,0.2)] text-[#3B66A8] font-bold flex items-center justify-center shadow-xs cursor-pointer transition-transform hover:scale-110"
                       aria-label="Skin tiếp theo"
                     >
                       ›
-                    </button>
-                  </div>
-
-                  <!-- Soft Floor Glow -->
-                  <div class="w-40 h-3 rounded-full bg-gradient-to-r from-[#93C5FD]/60 via-[#3B66A8]/35 to-[#6EE7B7]/60 -mt-1 mb-3"></div>
-
-                  <!-- Pose Selector Pills -->
-                  <div class="flex flex-wrap justify-center gap-1.5">
-                    <button
-                      v-for="p in POSE_LABELS"
-                      :key="p.key"
-                      type="button"
-                      @click="previewPose = p.key; activeTab = 'skins'"
-                      class="px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border transition-colors cursor-pointer"
-                      :class="
-                        shownPose === p.key && activeTab === 'skins'
-                          ? 'bg-[#3B66A8] text-white border-[#3B66A8]'
-                          : 'bg-white/90 text-[#5A6570] border-[rgba(30,36,43,0.12)] hover:border-[#3B66A8]'
-                      "
-                    >
-                      {{ p.label }}
                     </button>
                   </div>
                 </div>
