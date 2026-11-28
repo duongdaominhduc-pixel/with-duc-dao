@@ -126,3 +126,68 @@ YÊU CẦU ĐỊNH DẠNG & ĐÓNG GÓI FILE .ZIP (BẮT BUỘC CHÍNH XÁC 100%
 | `testing` | `trustworthy-experiments` | Trustworthy Online Controlled Experiments |
 | `mongodb` | `mongodb-definitive-guide` | MongoDB: The Definitive Guide |
 | `cassandra` | `cassandra-er` | Cassandra ER & Data Modeling |
+
+---
+
+## 3. Flow xử lý nguyên PDF 1 cuốn sách (Orchestrator + Subagents)
+
+Khi import nguyên cuốn sách PDF dày (200–600 trang), nếu bắt 1 AI làm hết trong 1 lượt sẽ bị **quá tải ngữ cảnh và bỏ sót kiến thức**. Giải pháp chuẩn là **chia 3 giai đoạn (Orchestrator + Subagent theo từng chương)**:
+
+### Kiến trúc 3 giai đoạn
+1. **Giai đoạn 1 — Orchestrator (Phân tích & Cắt chương)**:
+   - Đọc Mục lục (TOC) của file PDF, xác định danh sách các chương và khoảng trang `[start_page, end_page]` của từng chương.
+   - Cắt file PDF gốc thành từng file nhỏ (`ch-01.pdf`, `ch-02.pdf`, ...) bằng Python (`pypdf` / `pymupdf`) để mỗi Subagent chỉ đọc đúng chương của mình.
+   - Cấp sẵn `chapter_id` (UUID v4) và `chapter_slug` cho từng chương.
+2. **Giai đoạn 2 — Subagents song song (1 Subagent = 1 Chương)**:
+   - Mỗi Subagent nhận đúng 1 file `ch-XX.pdf` + thông tin chương, chạy quy trình **Coverage Audit → Quiz 3 mức độ → Flashcard Active Recall**, rồi xuất `meta_XX.json` và `<chapter_id>.json`.
+3. **Giai đoạn 3 — Orchestrator (Kiểm tra & Đóng gói 1 file `.zip` duy nhất)**:
+   - Kiểm tra schema JSON, UUID, `questionCount === questions.length`, `flashcardCount === flashcards.length`.
+   - Gộp toàn bộ `meta_XX.json` vào `book_manifest.json` và nén chung với thư mục `chapters/` thành **1 file `<book_slug>-complete.zip`**:
+
+```text
+<book_slug>-complete.zip
+├── book_manifest.json
+└── chapters/
+    ├── <chapter_1_id>.json
+    ├── <chapter_2_id>.json
+    └── ...
+```
+
+---
+
+### Prompt mẫu cho Orchestrator (Khi bạn đưa nguyên PDF 1 cuốn sách)
+
+```text
+Tôi đính kèm file PDF toàn bộ một cuốn sách. Hãy đóng vai Orchestrator điều phối quy trình trích xuất toàn bộ sách thành bộ Quiz + Flashcard cho web học tập, chia việc cho các Subagent (mỗi Subagent xử lý ĐÚNG 1 chương) và xuất ra 1 file .zip hoàn chỉnh duy nhất.
+
+THÔNG TIN SÁCH:
+- domain_slug: [ví dụ: sql]
+- book_slug: [ví dụ: sql-cookbook]
+- book_title: [ví dụ: SQL Cookbook (2nd Edition)]
+
+QUY TRÌNH BẮT BUỘC:
+1. Giai đoạn 1 — Cắt chương từ PDF:
+   - Đọc mục lục (TOC / bookmarks) của PDF để xác định đầy đủ các chương học chính (bỏ qua lời nói đầu, mục lục, phụ lục không có kiến thức cốt lõi trừ khi có nội dung thực hành quan trọng).
+   - Dùng Python (`pypdf` hoặc `fitz`) tách PDF gốc thành các file riêng theo từng chương (`raw_chapters/ch-01.pdf`, `ch-02.pdf`, ...).
+   - Sinh 1 UUID v4 duy nhất làm `chapter_id` cho mỗi chương.
+
+2. Giai đoạn 2 — Giao việc cho Subagents (1 Subagent = 1 Chương):
+   - Với mỗi chương, tạo 1 Subagent độc lập, chỉ truyền đúng file `ch-XX.pdf` của chương đó và yêu cầu Subagent thực hiện:
+     a) Coverage Audit: liệt kê toàn bộ mục, recipe, khái niệm, công thức, cú pháp, edge cases, so sánh A vs B trong chương.
+     b) Tự quyết định số lượng Quiz & Flashcard để bao phủ 100% kiến thức của chương (không bịa thêm, không bỏ sót).
+     c) Tạo Quiz gồm `single_choice` (~70-80%) và `multi_select` (~20-30%), đủ 3 mức độ (Khái niệm / Tình huống thực tế / Bẫy & Edge cases), 4 lựa chọn hợp lý dài tương đương nhau, KHÔNG dùng "Tất cả đều đúng", `explanation` giải thích cả đúng lẫn sai.
+     d) Tạo Flashcard chuẩn Active Recall (`front_text`, `back_text`, `hint`).
+     e) Xuất ra `meta.json` và `<chapter_id>.json` đúng schema của dự án (UUID v4 cho mọi `id`, `order_index` từ 1).
+
+3. Giai đoạn 3 — Kiểm tra & Đóng gói `.zip`:
+   - Chạy script kiểm tra toàn bộ file JSON của mọi chương (hợp lệ UTF-8, khớp `chapter_id`, khớp `questionCount` và `flashcardCount`, `single_choice` có 1 đáp án, `multi_select` có >= 2 đáp án).
+   - Tạo `book_manifest.json` có cấu trúc:
+     {
+       "domain_slug": "<domain_slug>",
+       "book_slug": "<book_slug>",
+       "chapters": [ <mảng các object chapter từ meta.json của từng chương, sắp xếp theo chapter_number> ]
+     }
+   - Đóng gói `book_manifest.json` + thư mục `chapters/<chapter_id>.json` thành 1 file `<book_slug>-complete.zip`.
+   - In bảng tổng kết từng chương (số câu hỏi, số flashcard, các mảng kiến thức đã phủ) và đưa link tải file `.zip`.
+```
+
