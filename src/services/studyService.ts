@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { loadCatalog, loadChapterContent } from '../lib/contentLoader';
 
 export interface QuestionOption {
   id: string;
@@ -43,23 +44,21 @@ export interface ChapterContext {
 }
 
 export async function getChapterContext(chapterId: string): Promise<ChapterContext | null> {
-  const { data, error } = await supabase
-    .from('chapters')
-    .select('id, chapter_number, slug, title, summary, books(id, slug, title, domains(slug, title))')
-    .eq('id', chapterId)
-    .maybeSingle();
+  const catalog = await loadCatalog();
+  const chapter = catalog.chapters.find((c) => c.id === chapterId);
+  if (!chapter) return null;
 
-  if (error || !data) return null;
-
-  const rawBook = Array.isArray(data.books) ? data.books[0] : data.books;
-  const rawDomain = rawBook ? (Array.isArray(rawBook.domains) ? rawBook.domains[0] : rawBook.domains) : null;
+  const rawBook = catalog.books.find((b) => b.id === chapter.book_id) || null;
+  const rawDomain = rawBook
+    ? catalog.domains.find((d) => d.id === rawBook.domain_id) || null
+    : null;
 
   return {
-    id: data.id,
-    chapter_number: data.chapter_number,
-    slug: data.slug,
-    title: data.title,
-    summary: data.summary || '',
+    id: chapter.id,
+    chapter_number: chapter.chapter_number,
+    slug: chapter.slug,
+    title: chapter.title,
+    summary: chapter.summary || '',
     book: rawBook
       ? {
           id: rawBook.id,
@@ -72,24 +71,21 @@ export async function getChapterContext(chapterId: string): Promise<ChapterConte
 }
 
 export async function getQuestionsByChapter(chapterId: string): Promise<QuestionItem[]> {
-  const { data, error } = await supabase
-    .from('questions')
-    .select('id, chapter_id, question_type, prompt, options, correct_option_ids, explanation, order_index')
-    .eq('chapter_id', chapterId)
-    .order('order_index', { ascending: true });
+  const content = await loadChapterContent(chapterId);
+  if (!content) return [];
 
-  if (error || !data) return [];
-
-  return data.map((row) => ({
-    id: row.id,
-    chapter_id: row.chapter_id,
-    question_type: row.question_type === 'multi_select' ? 'multi_select' : 'single_choice',
-    prompt: row.prompt,
-    options: Array.isArray(row.options) ? (row.options as QuestionOption[]) : [],
-    correct_option_ids: Array.isArray(row.correct_option_ids) ? row.correct_option_ids : [],
-    explanation: row.explanation || '',
-    order_index: row.order_index,
-  }));
+  return [...content.questions]
+    .sort((a, b) => a.order_index - b.order_index)
+    .map((row) => ({
+      id: row.id,
+      chapter_id: row.chapter_id,
+      question_type: row.question_type === 'multi_select' ? 'multi_select' : 'single_choice',
+      prompt: row.prompt,
+      options: Array.isArray(row.options) ? row.options : [],
+      correct_option_ids: Array.isArray(row.correct_option_ids) ? row.correct_option_ids : [],
+      explanation: row.explanation || '',
+      order_index: row.order_index,
+    }));
 }
 
 /** Pure evaluator for single_choice and multi_select questions. */
@@ -126,12 +122,8 @@ export async function getFlashcardsByChapter(
   chapterId: string,
   userId: string | null
 ): Promise<{ flashcards: FlashcardItem[]; masteredIds: string[] }> {
-  const [cardsRes, progRes] = await Promise.all([
-    supabase
-      .from('flashcards')
-      .select('id, chapter_id, front_text, back_text, hint, order_index')
-      .eq('chapter_id', chapterId)
-      .order('order_index', { ascending: true }),
+  const [content, progRes] = await Promise.all([
+    loadChapterContent(chapterId),
     userId
       ? supabase
           .from('user_chapter_progress')
@@ -142,14 +134,16 @@ export async function getFlashcardsByChapter(
       : Promise.resolve({ data: null, error: null }),
   ]);
 
-  const flashcards = (cardsRes.data || []).map((c) => ({
-    id: c.id,
-    chapter_id: c.chapter_id,
-    front_text: c.front_text,
-    back_text: c.back_text,
-    hint: c.hint || '',
-    order_index: c.order_index,
-  }));
+  const flashcards = [...(content?.flashcards || [])]
+    .sort((a, b) => a.order_index - b.order_index)
+    .map((c) => ({
+      id: c.id,
+      chapter_id: c.chapter_id,
+      front_text: c.front_text,
+      back_text: c.back_text,
+      hint: c.hint || '',
+      order_index: c.order_index,
+    }));
 
   const masteredIds = Array.isArray(progRes.data?.mastered_flashcard_ids)
     ? (progRes.data.mastered_flashcard_ids as string[])

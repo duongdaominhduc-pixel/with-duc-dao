@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { loadCatalog } from '../lib/contentLoader';
 
 export interface DomainItem {
   id: string;
@@ -63,28 +64,24 @@ export function resolveDomainCover(slug: string): string {
 }
 
 export async function getDomainsWithStats(): Promise<DomainItem[]> {
-  const [{ data: domains, error: domErr }, { data: books, error: bookErr }] = await Promise.all([
-    supabase
-      .from('domains')
-      .select('id, slug, title, description, accent_color, order_index')
-      .eq('is_active', true)
-      .order('order_index', { ascending: true }),
-    supabase.from('books').select('id, domain_id'),
-  ]);
-
-  if (domErr || bookErr) {
-    throw new Error('Không tải được danh sách lĩnh vực.');
-  }
-
+  const catalog = await loadCatalog();
   const counts = new Map<string, number>();
-  for (const b of books || []) {
+  for (const b of catalog.books) {
     counts.set(b.domain_id, (counts.get(b.domain_id) || 0) + 1);
   }
 
-  return (domains || []).map((d) => ({
-    ...d,
-    bookCount: counts.get(d.id) || 0,
-  }));
+  return catalog.domains
+    .filter((d) => d.is_active)
+    .sort((a, b) => a.order_index - b.order_index)
+    .map((d) => ({
+      id: d.id,
+      slug: d.slug,
+      title: d.title,
+      description: d.description,
+      accent_color: d.accent_color,
+      order_index: d.order_index,
+      bookCount: counts.get(d.id) || 0,
+    }));
 }
 
 export async function getBooksByDomain(domainSlug: string): Promise<{
@@ -93,70 +90,74 @@ export async function getBooksByDomain(domainSlug: string): Promise<{
 }> {
   if (!domainSlug) return { domain: null, books: [] };
 
-  const { data: domain } = await supabase
-    .from('domains')
-    .select('id, slug, title, description, accent_color, order_index')
-    .eq('slug', domainSlug)
-    .maybeSingle();
-
+  const catalog = await loadCatalog();
+  const domain = catalog.domains.find((d) => d.slug === domainSlug && d.is_active);
   if (!domain) return { domain: null, books: [] };
 
-  const { data: books } = await supabase
-    .from('books')
-    .select('id, domain_id, slug, title, author, description, cover_style, order_index')
-    .eq('domain_id', domain.id)
-    .order('order_index', { ascending: true });
+  const books = catalog.books
+    .filter((b) => b.domain_id === domain.id)
+    .sort((a, b) => a.order_index - b.order_index)
+    .map((b) => ({
+      id: b.id,
+      domain_id: b.domain_id,
+      slug: b.slug,
+      title: b.title,
+      author: b.author,
+      description: b.description,
+      cover_style: b.cover_style,
+      order_index: b.order_index,
+    }));
 
-  return { domain, books: books || [] };
+  return {
+    domain: {
+      id: domain.id,
+      slug: domain.slug,
+      title: domain.title,
+      description: domain.description,
+      accent_color: domain.accent_color,
+      order_index: domain.order_index,
+    },
+    books,
+  };
 }
 
 export async function getBookWithChapters(
   bookSlug: string,
   userId: string | null
 ): Promise<{ book: BookItem; chapters: ChapterItem[] } | null> {
-  const { data: book } = await supabase
-    .from('books')
-    .select('id, domain_id, slug, title, author, description, cover_style, order_index, domains(slug, title)')
-    .eq('slug', bookSlug)
-    .maybeSingle();
+  const catalog = await loadCatalog();
+  const rawBook = catalog.books.find((b) => b.slug === bookSlug);
+  if (!rawBook) return null;
 
-  if (!book) return null;
+  const domain = catalog.domains.find((d) => d.id === rawBook.domain_id);
+  const book: BookItem = {
+    id: rawBook.id,
+    domain_id: rawBook.domain_id,
+    slug: rawBook.slug,
+    title: rawBook.title,
+    author: rawBook.author,
+    description: rawBook.description,
+    cover_style: rawBook.cover_style,
+    order_index: rawBook.order_index,
+    domain: domain ? { slug: domain.slug, title: domain.title } : undefined,
+  };
 
-  const { data: chapters } = await supabase
-    .from('chapters')
-    .select('id, book_id, chapter_number, slug, title, summary')
-    .eq('book_id', book.id)
-    .order('chapter_number', { ascending: true });
+  const chapterList = catalog.chapters
+    .filter((c) => c.book_id === rawBook.id)
+    .sort((a, b) => a.chapter_number - b.chapter_number);
 
-  const chapterList = chapters || [];
   if (chapterList.length === 0) {
-    return {
-      book: {
-        ...book,
-        domain: Array.isArray(book.domains) ? book.domains[0] : book.domains ?? undefined,
-      },
-      chapters: [],
-    };
+    return { book, chapters: [] };
   }
 
   const chapterIds = chapterList.map((c) => c.id);
-  const [{ data: questions }, { data: flashcards }, progressRes] = await Promise.all([
-    supabase.from('questions').select('id, chapter_id').in('chapter_id', chapterIds),
-    supabase.from('flashcards').select('id, chapter_id').in('chapter_id', chapterIds),
-    userId
-      ? supabase
-          .from('user_chapter_progress')
-          .select('chapter_id, best_score, total_questions, attempts_count')
-          .eq('user_id', userId)
-          .in('chapter_id', chapterIds)
-      : Promise.resolve({ data: [] }),
-  ]);
-
-  const qCount = new Map<string, number>();
-  for (const q of questions || []) qCount.set(q.chapter_id, (qCount.get(q.chapter_id) || 0) + 1);
-
-  const fCount = new Map<string, number>();
-  for (const f of flashcards || []) fCount.set(f.chapter_id, (fCount.get(f.chapter_id) || 0) + 1);
+  const progressRes = userId
+    ? await supabase
+        .from('user_chapter_progress')
+        .select('chapter_id, best_score, total_questions, attempts_count')
+        .eq('user_id', userId)
+        .in('chapter_id', chapterIds)
+    : { data: [] };
 
   const progMap = new Map<string, ChapterProgress>();
   for (const p of progressRes.data || []) {
@@ -168,14 +169,16 @@ export async function getBookWithChapters(
   }
 
   return {
-    book: {
-      ...book,
-      domain: Array.isArray(book.domains) ? book.domains[0] : book.domains ?? undefined,
-    },
+    book,
     chapters: chapterList.map((c) => ({
-      ...c,
-      questionCount: qCount.get(c.id) || 0,
-      flashcardCount: fCount.get(c.id) || 0,
+      id: c.id,
+      book_id: c.book_id,
+      chapter_number: c.chapter_number,
+      slug: c.slug,
+      title: c.title,
+      summary: c.summary,
+      questionCount: c.questionCount || 0,
+      flashcardCount: c.flashcardCount || 0,
       progress: progMap.get(c.id) || null,
     })),
   };
