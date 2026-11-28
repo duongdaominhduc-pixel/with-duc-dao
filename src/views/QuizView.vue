@@ -427,11 +427,46 @@ onUnmounted(() => {
                 </button>
               </div>
 
-              <!-- Instant Explanation Box -->
+              <!-- Navigation Bar (always visible above explanation so long explanations never push Next off-screen) -->
+              <div id="action-bar" class="mt-6 pt-4 border-t border-[rgba(30,36,43,0.1)] flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  :disabled="currentIndex === 0"
+                  class="h-10 px-5 rounded-full border border-[rgba(30,36,43,0.18)] bg-white text-sm font-medium text-[#1E242B] hover:border-[#3B66A8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  @click="goPrev"
+                >
+                  ← Câu trước
+                </button>
+
+                <span class="hidden sm:inline text-xs font-mono text-[#5A6570]">
+                  1–4 chọn · F gắn cờ · ←/→ chuyển câu
+                </span>
+
+                <div class="flex items-center gap-2.5">
+                  <button
+                    v-if="answeredCount === activeQuestions.length && currentIndex + 1 < activeQuestions.length"
+                    type="button"
+                    class="h-10 px-5 rounded-full bg-[#4B745D] text-white text-sm font-medium hover:opacity-95 cursor-pointer transition-opacity"
+                    @click="finishQuiz"
+                  >
+                    Nộp &amp; Tổng kết
+                  </button>
+                  <button
+                    id="main-btn"
+                    type="button"
+                    class="h-10 px-6 rounded-full bg-[#3B66A8] text-white text-sm font-medium hover:bg-[#31558E] cursor-pointer transition-colors shadow-xs"
+                    @click="goNextOrFinish"
+                  >
+                    {{ currentIndex + 1 < activeQuestions.length ? 'Câu tiếp theo →' : 'Xem tổng kết →' }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Instant Explanation Box (renders below action bar so buttons never jump) -->
               <section
                 v-if="currentAnswer.isChecked"
                 id="explanation-box"
-                class="mt-6 p-5 rounded-xl border"
+                class="mt-5 p-5 rounded-xl border"
                 :class="
                   currentAnswer.isCorrect
                     ? 'bg-[#ECFDF5]/70 border-[#4B745D]/40'
@@ -451,41 +486,6 @@ onUnmounted(() => {
                   {{ currentQuestion.explanation || 'Hãy đối chiếu lại đáp án được tô xanh ở trên.' }}
                 </p>
               </section>
-            </div>
-
-            <!-- Prev / Next Footer Bar -->
-            <div id="action-bar" class="bg-white/90 border border-[rgba(30,36,43,0.1)] rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-              <button
-                type="button"
-                :disabled="currentIndex === 0"
-                class="h-10 px-5 rounded-full border border-[rgba(30,36,43,0.18)] text-sm font-medium text-[#1E242B] hover:border-[#3B66A8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                @click="goPrev"
-              >
-                ← Câu trước
-              </button>
-
-              <span class="hidden sm:inline text-xs font-mono text-[#5A6570]">
-                Phím tắt: 1–4 chọn · F gắn cờ · ←/→ chuyển câu
-              </span>
-
-              <div class="flex items-center gap-2.5">
-                <button
-                  v-if="answeredCount === activeQuestions.length && currentIndex + 1 < activeQuestions.length"
-                  type="button"
-                  class="h-10 px-5 rounded-full bg-[#4B745D] text-white text-sm font-medium hover:opacity-95 cursor-pointer transition-opacity"
-                  @click="finishQuiz"
-                >
-                  Nộp &amp; Tổng kết
-                </button>
-                <button
-                  id="main-btn"
-                  type="button"
-                  class="h-10 px-6 rounded-full bg-[#3B66A8] text-white text-sm font-medium hover:bg-[#31558E] cursor-pointer transition-colors"
-                  @click="goNextOrFinish"
-                >
-                  {{ currentIndex + 1 < activeQuestions.length ? 'Câu tiếp theo →' : 'Xem tổng kết →' }}
-                </button>
-              </div>
             </div>
           </div>
 
