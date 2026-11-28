@@ -93,7 +93,7 @@ onUnmounted(() => {
               type="button"
               @click="emit('close')"
               class="w-8 h-8 rounded-full bg-[#EEF3F8] hover:bg-[#DCE6F2] text-[#1E242B] flex items-center justify-center cursor-pointer"
-              aria-label="Đóng thông báo bản quyền"
+              aria-label="Close copyright notice"
             >
               ✕
             </button>
@@ -105,7 +105,7 @@ onUnmounted(() => {
                 1. Independent Content
               </h3>
               <p class="text-[#5A6570] text-[13px]">
-                Toàn bộ câu hỏi trắc nghiệm và flashcard trên WithĐứcĐào được biên soạn và diễn đạt độc lập nhằm mục đích tự ôn tập kiến thức. Website <strong>không</strong> lưu trữ, chia sẻ hay phân phối file PDF sách gốc hoặc tài liệu lậu dưới bất kỳ hình thức nào.
+                All quizzes and flashcards on WithĐứcĐào are independently authored and paraphrased for personal educational self-study. This website does <strong>not</strong> host, store, share, or distribute original book PDFs or pirated materials in any form.
               </p>
             </section>
 
@@ -114,7 +114,7 @@ onUnmounted(() => {
                 2. Nominative Fair Use
               </h3>
               <p class="text-[#5A6570] text-[13px]">
-                Tên sách, cấu trúc chương và tên tác giả chỉ được trích dẫn nhằm mục đích định danh chủ đề học tập và thuộc toàn quyền sở hữu trí tuệ của tác giả/nhà xuất bản tương ứng. WithĐứcĐào không liên kết hay đại diện cho bất kỳ nhà xuất bản nào.
+                Book titles, chapter structures, and author names are referenced solely for topical identification and remain the intellectual property of their respective authors and publishers. WithĐứcĐào is not affiliated with, sponsored by, or endorsed by any publisher.
               </p>
             </section>
 
@@ -123,7 +123,7 @@ onUnmounted(() => {
                 3. Takedown Notice (24–48h)
               </h3>
               <p class="text-[#5A6570] text-[13px] mb-2">
-                Nếu bạn là tác giả, nhà xuất bản hoặc đại diện hợp pháp và có bất kỳ yêu cầu điều chỉnh hoặc gỡ bỏ nội dung nào, vui lòng liên hệ trực tiếp qua email:
+                If you are an author, publisher, or authorized rights holder and wish to request modification or removal of any content, please contact us directly at:
               </p>
               <a
                 href="mailto:ducdaoduongggg@gmail.com?subject=%5BWithDucDao%5D%20Copyright%20%2F%20DMCA%20Inquiry"
@@ -132,7 +132,7 @@ onUnmounted(() => {
                 ducdaoduongggg@gmail.com
               </a>
               <p class="text-[12px] text-[#5A6570] mt-2">
-                Chúng tôi cam kết xác minh và gỡ bỏ/chỉnh sửa ngay trong vòng <strong>24–48 giờ</strong>.
+                We commit to verifying and removing or modifying the reported material within <strong>24–48 hours</strong>.
               </p>
             </section>
           </div>
