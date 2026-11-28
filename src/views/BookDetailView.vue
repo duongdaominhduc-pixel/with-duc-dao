@@ -84,21 +84,27 @@ function switchSidebarTab(tab: 'info' | 'leaderboard') {
   }
 }
 
-function buildRoundedSegment(x1: number, y1: number, x2: number, y2: number): string {
+function buildRoundedSegment(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  turnY: number,
+  gapHeight: number
+): string {
   const dx = x2 - x1;
-  const dy = y2 - y1;
   if (Math.abs(dx) < 2) {
     return `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
   }
-  const midY = (y1 + y2) / 2;
   const dir = dx >= 0 ? 1 : -1;
-  const r = Math.min(32, Math.abs(dx) / 2, Math.max(8, dy / 2 - 4));
+  const maxTurnRadius = Math.max(6, gapHeight / 2 - 2);
+  const r = Math.min(24, Math.abs(dx) / 2, maxTurnRadius);
   return [
     `M ${x1.toFixed(1)} ${y1.toFixed(1)}`,
-    `L ${x1.toFixed(1)} ${(midY - r).toFixed(1)}`,
-    `Q ${x1.toFixed(1)} ${midY.toFixed(1)}, ${(x1 + dir * r).toFixed(1)} ${midY.toFixed(1)}`,
-    `L ${(x2 - dir * r).toFixed(1)} ${midY.toFixed(1)}`,
-    `Q ${x2.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${(midY + r).toFixed(1)}`,
+    `L ${x1.toFixed(1)} ${(turnY - r).toFixed(1)}`,
+    `Q ${x1.toFixed(1)} ${turnY.toFixed(1)}, ${(x1 + dir * r).toFixed(1)} ${turnY.toFixed(1)}`,
+    `L ${(x2 - dir * r).toFixed(1)} ${turnY.toFixed(1)}`,
+    `Q ${x2.toFixed(1)} ${turnY.toFixed(1)}, ${x2.toFixed(1)} ${(turnY + r).toFixed(1)}`,
     `L ${x2.toFixed(1)} ${y2.toFixed(1)}`,
   ].join(' ');
 }
@@ -106,8 +112,9 @@ function buildRoundedSegment(x1: number, y1: number, x2: number, y2: number): st
 function measureRoad() {
   const container = pathContainerRef.value;
   if (!container) return;
+  const rows = Array.from(container.querySelectorAll<HTMLElement>('.chapter-path-row'));
   const nodes = Array.from(container.querySelectorAll<HTMLElement>('.path-node'));
-  if (nodes.length < 2) {
+  if (nodes.length < 2 || rows.length < 2) {
     roadSegments.value = [];
     return;
   }
@@ -122,10 +129,29 @@ function measureRoad() {
     };
   });
 
+  const rowBounds = rows.map((el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      top: r.top - cRect.top,
+      bottom: r.bottom - cRect.top,
+    };
+  });
+
   const segs: RoadSegment[] = [];
   for (let i = 0; i < centers.length - 1; i++) {
+    const rowBottom = rowBounds[i].bottom;
+    const nextRowTop = rowBounds[i + 1].top;
+    const gapHeight = Math.max(16, nextRowTop - rowBottom);
+    const turnY = (rowBottom + nextRowTop) / 2;
     segs.push({
-      d: buildRoundedSegment(centers[i].x, centers[i].y, centers[i + 1].x, centers[i + 1].y),
+      d: buildRoundedSegment(
+        centers[i].x,
+        centers[i].y,
+        centers[i + 1].x,
+        centers[i + 1].y,
+        turnY,
+        gapHeight
+      ),
       color: getConnectorColor(i),
     });
   }
@@ -370,7 +396,7 @@ onUnmounted(() => {
               </div>
 
               <!-- Winding Path Nodes -->
-              <div v-else ref="pathContainerRef" class="relative py-6 space-y-10 sm:space-y-12">
+              <div v-else ref="pathContainerRef" class="relative py-6 space-y-14 sm:space-y-16">
                 <!-- Exact 1:1 Pixel SVG Road Layer (behind nodes, never squished) -->
                 <svg
                   v-if="roadSegments.length > 0 && roadSize.w > 0"
@@ -413,7 +439,7 @@ onUnmounted(() => {
                 <div
                   v-for="(ch, idx) in chapters"
                   :key="ch.id"
-                  class="relative z-10"
+                  class="chapter-path-row relative z-10"
                 >
                   <!-- Chapter Row: Zig-zag on sm+, stacked clean on mobile -->
                   <div
