@@ -155,39 +155,145 @@ Khi import nguyên cuốn sách PDF dày (200–600 trang), nếu bắt 1 AI là
 
 ---
 
-### Prompt mẫu cho Orchestrator (Khi bạn đưa nguyên PDF 1 cuốn sách)
+### Prompt chuẩn cho Orchestrator (Khi bạn đưa nguyên PDF 1 cuốn sách)
 
 ```text
-Tôi đính kèm file PDF toàn bộ một cuốn sách. Hãy đóng vai Orchestrator điều phối quy trình trích xuất toàn bộ sách thành bộ Quiz + Flashcard cho web học tập, chia việc cho các Subagent (mỗi Subagent xử lý ĐÚNG 1 chương) và xuất ra 1 file .zip hoàn chỉnh duy nhất.
+Hãy đóng vai Orchestrator (Điều phối viên trưởng) & Chuyên gia Thiết kế Học liệu (Instructional Designer).
+Tôi đính kèm file PDF toàn bộ một cuốn sách. Nhiệm vụ của bạn là điều phối quy trình trích xuất TOÀN BỘ cuốn sách thành bộ Quiz + Flashcard chất lượng cao, chia việc cho các Subagent (`1 Subagent = 1 Chương`), kiểm định chất lượng tự động và đóng gói thành ĐÚNG 1 file `<book_slug>-complete.zip`.
 
 THÔNG TIN SÁCH:
 - domain_slug: [ví dụ: sql]
 - book_slug: [ví dụ: sql-cookbook]
 - book_title: [ví dụ: SQL Cookbook (2nd Edition)]
 
+====================================================================
+GIAI ĐOẠN 1 — PHÂN TÍCH MỤC LỤC & CẮT PDF THEO CHƯƠNG
+====================================================================
+1. Đọc mục lục (TOC / PDF bookmarks) và đối chiếu số trang in với chỉ số trang PDF thực tế (offset) để tránh cắt lệch trang.
+2. Lập danh sách toàn bộ các chương học chính (bỏ qua bìa, lời nói đầu, mục lục, index; giữ lại phụ lục nếu có kiến thức/bài tập cốt lõi).
+3. Dùng Python (`pypdf` hoặc `fitz`/PyMuPDF) tách PDF gốc thành các file riêng theo từng chương:
+   `raw_chapters/ch-01.pdf`, `raw_chapters/ch-02.pdf`, ...
+   - Nếu một chương quá dài (> 40 trang), ghi chú rõ để Subagent đọc lần lượt từng phần (tuyệt đối không đọc lướt hay bỏ sót phần cuối chương).
+4. Cấp sẵn cho mỗi chương:
+   - `chapter_number` (1, 2, 3...)
+   - `chapter_slug` (chỉ gồm `a-z`, `0-9`, `-`, ví dụ `ch-01-retrieving-records`)
+   - `chapter_title` (ví dụ `Chương 1: Retrieving Records (Truy vấn cơ bản)`)
+   - `chapter_id`: 1 UUID v4 hợp lệ, duy nhất (`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`, chữ thường).
+
+====================================================================
+GIAI ĐOẠN 2 — CHIA SUBAGENT XỬ LÝ SONG SONG (1 SUBAGENT = 1 CHƯƠNG)
+====================================================================
+Với MỖI chương, hãy khởi tạo 1 Subagent độc lập, chỉ giao đúng file `raw_chapters/ch-XX.pdf` của chương đó kèm ĐẦY ĐỦ chỉ dẫn sau đây (không rút gọn):
+
+--- BẮT ĐẦU PROMPT GIAO CHO MỖI SUBAGENT ---
+Bạn là Chuyên gia Thiết kế Học liệu & Khảo thí (Instructional Designer). Hãy đọc TOÀN BỘ file `ch-XX.pdf` được giao và tạo dữ liệu Quiz + Flashcard bằng tiếng Việt (giữ nguyên các thuật ngữ chuyên ngành, tên hàm, câu lệnh, từ khóa tiếng Anh chuẩn).
+
+THÔNG TIN CHƯƠNG ĐƯỢC GIAO:
+- domain_slug: <domain_slug>
+- book_slug: <book_slug>
+- chapter_id: <chapter_id>
+- chapter_number: <chapter_number>
+- chapter_slug: <chapter_slug>
+- chapter_title: <chapter_title>
+
 QUY TRÌNH BẮT BUỘC:
-1. Giai đoạn 1 — Cắt chương từ PDF:
-   - Đọc mục lục (TOC / bookmarks) của PDF để xác định đầy đủ các chương học chính (bỏ qua lời nói đầu, mục lục, phụ lục không có kiến thức cốt lõi trừ khi có nội dung thực hành quan trọng).
-   - Dùng Python (`pypdf` hoặc `fitz`) tách PDF gốc thành các file riêng theo từng chương (`raw_chapters/ch-01.pdf`, `ch-02.pdf`, ...).
-   - Sinh 1 UUID v4 duy nhất làm `chapter_id` cho mỗi chương.
+Bước 1 — Lập bản đồ kiến thức (Coverage Audit):
+- Đọc từ trang đầu đến trang cuối của file PDF chương được giao (nếu chương dài > 40 trang, chia thành từng đoạn 15-20 trang để đọc kỹ, tuyệt đối không bỏ qua phần giữa hoặc cuối chương).
+- Liệt kê TẤT CẢ các mục, bài toán/recipe, khái niệm, công thức, cú pháp, nguyên lý, ngoại lệ (edge cases), lưu ý hiệu năng/bảo mật và các cặp so sánh (A vs B).
+- Tự xác định số lượng câu hỏi Quiz và số lượng Flashcard sao cho BAO PHỦ 100% bản đồ kiến thức trên (chương ngắn thì ít nhưng cô đọng; chương dài/nhiều kỹ thuật thì phải đủ nhiều để KHÔNG bỏ sót bất kỳ mục nào; tuyệt đối không bịa thêm hay lặp ý chỉ để kéo dài).
 
-2. Giai đoạn 2 — Giao việc cho Subagents (1 Subagent = 1 Chương):
-   - Với mỗi chương, tạo 1 Subagent độc lập, chỉ truyền đúng file `ch-XX.pdf` của chương đó và yêu cầu Subagent thực hiện:
-     a) Coverage Audit: liệt kê toàn bộ mục, recipe, khái niệm, công thức, cú pháp, edge cases, so sánh A vs B trong chương.
-     b) Tự quyết định số lượng Quiz & Flashcard để bao phủ 100% kiến thức của chương (không bịa thêm, không bỏ sót).
-     c) Tạo Quiz gồm `single_choice` (~70-80%) và `multi_select` (~20-30%), đủ 3 mức độ (Khái niệm / Tình huống thực tế / Bẫy & Edge cases), 4 lựa chọn hợp lý dài tương đương nhau, KHÔNG dùng "Tất cả đều đúng", `explanation` giải thích cả đúng lẫn sai.
-     d) Tạo Flashcard chuẩn Active Recall (`front_text`, `back_text`, `hint`).
-     e) Xuất ra `meta.json` và `<chapter_id>.json` đúng schema của dự án (UUID v4 cho mọi `id`, `order_index` từ 1).
+Bước 2 — Thiết kế Quiz chất lượng cao (tối ưu cho hiểu sâu & nhớ lâu):
+- Kết hợp hợp lý `single_choice` (~70-80%) và `multi_select` (~20-30%, chỉ dùng khi thực sự có từ 2 ý đúng độc lập trở lên).
+- Phân bổ câu hỏi ở cả 3 mức độ:
+  1. Hiểu bản chất / Khái niệm / Cú pháp chuẩn.
+  2. Tình huống áp dụng thực tế (cho bối cảnh/đoạn code/dữ liệu ngắn → hỏi cách giải đúng hoặc kết quả trả về).
+  3. Bẫy thường gặp & Edge cases (NULL, thứ tự thực thi, giới hạn, trade-off, lỗi sai kinh điển).
+- Quy tắc viết 4 lựa chọn (`a`, `b`, `c`, `d`):
+  - Các phương án nhiễu phải hợp lý, có tính phân biệt (những lỗi người học hay nhầm thật).
+  - KHÔNG dùng lựa chọn lười biếng kiểu "Tất cả các đáp án trên", "Cả A và B đều đúng", "Không có đáp án nào đúng".
+  - Độ dài 4 lựa chọn tương đương nhau để không làm lộ đáp án đúng.
+  - Đảo đều vị trí đáp án đúng (`a`, `b`, `c`, `d`), không dồn vào một chữ cái.
+- Trường `explanation`: giải thích ngắn gọn, rõ ràng tại sao đáp án đúng là đúng VÀ vì sao các phương án nhiễu dễ nhầm lại sai.
 
-3. Giai đoạn 3 — Kiểm tra & Đóng gói `.zip`:
-   - Chạy script kiểm tra toàn bộ file JSON của mọi chương (hợp lệ UTF-8, khớp `chapter_id`, khớp `questionCount` và `flashcardCount`, `single_choice` có 1 đáp án, `multi_select` có >= 2 đáp án).
-   - Tạo `book_manifest.json` có cấu trúc:
-     {
-       "domain_slug": "<domain_slug>",
-       "book_slug": "<book_slug>",
-       "chapters": [ <mảng các object chapter từ meta.json của từng chương, sắp xếp theo chapter_number> ]
-     }
-   - Đóng gói `book_manifest.json` + thư mục `chapters/<chapter_id>.json` thành 1 file `<book_slug>-complete.zip`.
-   - In bảng tổng kết từng chương (số câu hỏi, số flashcard, các mảng kiến thức đã phủ) và đưa link tải file `.zip`.
+Bước 3 — Thiết kế Flashcard chuẩn Active Recall:
+- Mỗi thẻ chỉ tập trung vào ĐÚNG 1 đơn vị kiến thức (1 công thức, 1 cú pháp, 1 quy tắc, hoặc 1 cặp so sánh "X vs Y").
+- `front_text`: Ngắn gọn, khơi gợi trí nhớ chủ động (tên khái niệm, cú pháp cần nhớ công dụng, hoặc câu hỏi ngắn "Khi nào dùng X thay vì Y?").
+- `back_text`: Câu trả lời súc tích, chính xác, kèm 1 ví dụ siêu ngắn hoặc quy tắc nhớ nhanh nếu có.
+- `hint`: Gợi ý 2–6 từ (không làm lộ đáp án).
+- Phủ hết mọi khái niệm/cú pháp/bẫy cốt lõi trong chương.
+
+Bước 4 — Xuất đúng 2 file JSON cho chương này:
+- File 1: `out/<chapter_slug>/meta.json`
+{
+  "domain_slug": "<domain_slug>",
+  "book_slug": "<book_slug>",
+  "chapter": {
+    "id": "<chapter_id>",
+    "chapter_number": <chapter_number>,
+    "slug": "<chapter_slug>",
+    "title": "<chapter_title>",
+    "summary": "Tóm tắt súc tích 1-2 câu về toàn bộ nội dung trọng tâm của chương.",
+    "questionCount": <đúng bằng questions.length>,
+    "flashcardCount": <đúng bằng flashcards.length>
+  }
+}
+
+- File 2: `out/chapters/<chapter_id>.json`
+{
+  "chapter_id": "<chapter_id>",
+  "questions": [
+    {
+      "id": "<uuid-v4-riêng>",
+      "chapter_id": "<chapter_id>",
+      "question_type": "single_choice",
+      "prompt": "...",
+      "options": [
+        { "id": "a", "text": "..." },
+        { "id": "b", "text": "..." },
+        { "id": "c", "text": "..." },
+        { "id": "d", "text": "..." }
+      ],
+      "correct_option_ids": ["b"],
+      "explanation": "...",
+      "order_index": 1
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "<uuid-v4-riêng>",
+      "chapter_id": "<chapter_id>",
+      "front_text": "...",
+      "back_text": "...",
+      "hint": "...",
+      "order_index": 1
+    }
+  ]
+}
+--- KẾT THÚC PROMPT SUBAGENT ---
+
+====================================================================
+GIAI ĐOẠN 3 — KIỂM ĐỊNH CHẤT LƯỢNG (QUALITY GATE) & ĐÓNG GÓI .ZIP
+====================================================================
+1. Viết và chạy 1 script Python kiểm tra TẤT CẢ các file output của mọi Subagent:
+   - Parse JSON hợp lệ UTF-8 (không trailing comma, không markdown fence).
+   - Mọi `chapter_id`, `question.id`, `flashcard.id` đều là UUID v4 hợp lệ và KHÔNG trùng lặp trên toàn bộ cuốn sách.
+   - `chapter_id` khớp nhau giữa `meta.json`, `<chapter_id>.json`, từng question và từng flashcard.
+   - `questionCount === len(questions)` và `flashcardCount === len(flashcards)` (và không chương nào bị rỗng `0` câu).
+   - Mỗi câu hỏi có đủ 4 options (`a`, `b`, `c`, `d`); `single_choice` có đúng 1 đáp án; `multi_select` có >= 2 đáp án; không chứa cụm từ cấm ("tất cả các đáp án", "cả a và b", "không có đáp án nào").
+   - `order_index` đánh số liên tục `1, 2, 3, ...`.
+   - Nếu chương nào lỗi validation hoặc quá sơ sài so với số trang của chương đó → yêu cầu đúng Subagent của chương đó sửa/bổ sung lại trước khi đóng gói.
+
+2. Tạo file `book_manifest.json` tổng hợp toàn sách:
+{
+  "domain_slug": "<domain_slug>",
+  "book_slug": "<book_slug>",
+  "chapters": [ <mảng các object chapter từ meta.json của từng chương, sắp xếp theo chapter_number tăng dần> ]
+}
+
+3. Nén `book_manifest.json` và thư mục `chapters/<chapter_id>.json` thành ĐÚNG 1 file `<book_slug>-complete.zip`.
+
+4. Trả về cho tôi:
+   - Bảng tổng kết từng chương: `chapter_number` | `chapter_title` | Số trang PDF | Số câu Quiz | Số Flashcard | Các mảng kiến thức đã bao phủ.
+   - Link tải trực tiếp file `<book_slug>-complete.zip`.
 ```
 
