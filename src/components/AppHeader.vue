@@ -2,11 +2,9 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { getSession, getMyProfile, signOut, profileState } from '../services/authService';
-import { useSkinStore } from '../stores/skinStore';
 import ProfileModal from './ProfileModal.vue';
 
 const router = useRouter();
-const { getPoseSrc, handlePoseError } = useSkinStore();
 const profile = computed(() => profileState.value);
 const showProfileModal = ref(false);
 
@@ -54,15 +52,13 @@ async function handleSignOut() {
           title="Mở Hồ sơ & Đổi Skin Chibi"
         >
           <span
-            class="w-7 h-7 rounded-full overflow-hidden border border-white/60 flex items-center justify-center shrink-0"
-            :style="{ backgroundColor: profile?.avatar_color || '#3B66A8' }"
+            class="w-7 h-7 rounded-full bg-white/20 border border-white/50 flex items-center justify-center shrink-0"
+            aria-hidden="true"
           >
-            <img
-              :src="getPoseSrc('card')"
-              alt=""
-              class="w-full h-full object-cover"
-              @error="handlePoseError($event, 'card')"
-            />
+            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
           </span>
           <span v-if="profile" class="max-w-[110px] sm:max-w-none truncate">{{ profile.display_name }}</span>
           <span v-else>Hồ sơ</span>
