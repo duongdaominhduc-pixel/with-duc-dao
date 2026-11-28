@@ -1,0 +1,771 @@
+{
+  "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+  "questions": [
+    {
+      "id": "d988b1ea-e9ce-4046-b519-abd3ae0016f1",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Trong một hệ thống thí nghiệm hoạt động chính xác, khi lặp lại nhiều lần A/A test (Null test) cho một metric liên tục với giả thuyết không đơn giản (hai trung bình bằng nhau), phân phối của các p-value thu được phải có đặc điểm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gần với phân phối đều (uniform distribution) trên đoạn [0, 1], trong đó khoảng 5% số lần có p-value < 0.05."
+        },
+        {
+          "id": "b",
+          "text": "Tập trung thành hình chuông (normal distribution) quanh giá trị trung bình 0.5 với rất ít giá trị gần 0 hoặc gần 1."
+        },
+        {
+          "id": "c",
+          "text": "Lệch mạnh về phía 1.0 vì hai nhóm giống hệt nhau nên p-value phải luôn lớn hơn 0.95."
+        },
+        {
+          "id": "d",
+          "text": "Đạt giá trị chính xác bằng 0.05 ở hầu hết các lần chạy nếu kích thước mẫu đủ lớn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A. Khi hệ thống hoạt động đúng với metric liên tục và giả thuyết không đơn giản, phân phối p-value dưới Null phải gần với phân phối đều (uniform distribution), nghĩa là xác suất p-value < 0.05 rơi vào khoảng 5% (kiểm soát Type I error). Phương án B sai vì p-value dưới Null không có phân phối chuẩn quanh 0.5. Phương án C sai vì nhiều người hay hiểu nhầm 'không có khác biệt' đồng nghĩa p-value phải sát 1.0. Phương án D sai vì 0.05 chỉ là ngưỡng bác bỏ, không phải giá trị hội tụ của p-value.",
+      "order_index": 1
+    },
+    {
+      "id": "051c581e-eee3-47b3-9b39-e84cc481854d",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "multi_select",
+      "prompt": "Theo mục 'Why A/A Tests?', những mục đích nào sau đây là công dụng chính của việc chạy A/A test? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đảm bảo tỷ lệ sai lầm loại I (Type I error) được kiểm soát đúng kỳ vọng (ví dụ 5%) và đánh giá độ biến thiên (variability) của metric theo thời gian."
+        },
+        {
+          "id": "b",
+          "text": "Phát hiện thiên lệch (bias) giữa hai nhóm như carry-over effect, đồng thời đối chiếu số liệu với system of record để kiểm tra rò rỉ người dùng (leaking users)."
+        },
+        {
+          "id": "c",
+          "text": "Đo lường trực tiếp mức tăng doanh thu thực tế của một tính năng mới trước khi mở rộng lưu lượng lên 50%."
+        },
+        {
+          "id": "d",
+          "text": "Ước lượng phương sai của các metric phục vụ tính toán statistical power nhằm xác định thời lượng cần thiết cho các A/B test."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án đúng là A, B và D. Chương 19 liệt kê 6 công dụng của A/A test: kiểm soát Type I error, đánh giá biến thiên metric theo thời gian, phát hiện bias/carry-over effect, đối chiếu dữ liệu với system of record, phát hiện rò rỉ người dùng (ví dụ 20% X mỗi nhóm), và ước lượng phương sai cho tính toán power. Phương án C sai vì trong A/A test cả hai nhóm nhận trải nghiệm giống hệt nhau nên không thể đo tác động của tính năng mới.",
+      "order_index": 2
+    },
+    {
+      "id": "3584ec82-52d2-4f73-bca4-fd400a636471",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Hệ thống gốc (system of record) ghi nhận có X người dùng truy cập website trong thời gian chạy A/A test với cấu hình phân bổ 20% cho Control và 20% cho Treatment. Nếu nền tảng thí nghiệm chỉ ghi nhận 12% X ở mỗi nhóm, A/A test vừa giúp phát hiện vấn đề gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hệ thống đang gặp lỗi peeking do dừng thí nghiệm sớm trước thời hạn quy định."
+        },
+        {
+          "id": "b",
+          "text": "Hệ thống đang bị rò rỉ người dùng (leaking users) hoặc sai lệch dữ liệu giữa hệ thống logging thí nghiệm và system of record."
+        },
+        {
+          "id": "c",
+          "text": "Hệ thống đang gặp lỗi LRU cache do tỷ lệ phân bổ giữa Control và Treatment không bằng nhau."
+        },
+        {
+          "id": "d",
+          "text": "Metric mục tiêu có quá nhiều outliers nên làm giảm mạnh số lượng người dùng hợp lệ."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B. Một công dụng thiết yếu của A/A test là đối chiếu với system of record: nếu có X người dùng truy cập và phân bổ 20%/20%, bạn phải thấy xấp xỉ 20% X ở mỗi nhóm; sự thiếu hụt lớn chỉ ra lỗi rò rỉ người dùng hoặc lỗi logging. Phương án A sai vì peeking ảnh hưởng đến false positive rate chứ không làm mất 40% lượng người dùng ghi nhận. Phương án C sai vì 20%/20% là tỷ lệ cân bằng. Phương án D sai vì outliers không làm biến mất số lượng người dùng khỏi log.",
+      "order_index": 3
+    },
+    {
+      "id": "c63707c6-2e5a-43b4-9aea-4743216189f6",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Xét tập dữ liệu gồm 2 người dùng: Người dùng 1 xem 1 trang và có 0 click; Người dùng 2 xem 2 trang và có 2 click (1 click mỗi trang). Theo hai định nghĩa CTR1 (tổng clicks / tổng pageviews) và CTR2 (trung bình CTR của từng người dùng) trong Chương 19, kết quả lần lượt là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CTR1 = 1/2 và CTR2 = 2/3."
+        },
+        {
+          "id": "b",
+          "text": "CTR1 = 2/3 và CTR2 = 2/3."
+        },
+        {
+          "id": "c",
+          "text": "CTR1 = 2/3 và CTR2 = 1/2."
+        },
+        {
+          "id": "d",
+          "text": "CTR1 = 1/3 và CTR2 = 1/2."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C. Theo Phương trình 19.1–19.4: CTR1 = (0 + 2) / (1 + 2) = 2/3; còn CTR2 là trung bình kép (double average) = (0/1 + 2/2) / 2 = 1/2. Phương án A bị đảo ngược hai giá trị. Phương án B sai vì hai định nghĩa cho kết quả khác nhau khi số pageview mỗi người dùng không bằng nhau. Phương án D tính sai tử số của CTR1.",
+      "order_index": 4
+    },
+    {
+      "id": "c053e65e-0d36-4285-9605-caa88e77a982",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Giữa hai định nghĩa CTR1 (tổng clicks / tổng pageviews) và CTR2 (trung bình của CTR theo từng người dùng), tại sao tác giả Chương 19 thường khuyến nghị sử dụng CTR2 hơn (dù thực tế thường hiển thị cả hai trên scorecard)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì CTR1 là một định nghĩa toán học sai hoàn toàn và không bao giờ mang lại thông tin hữu ích."
+        },
+        {
+          "id": "b",
+          "text": "Vì CTR2 luôn có giá trị trung bình cao hơn CTR1 nên dễ đạt ý nghĩa thống kê hơn."
+        },
+        {
+          "id": "c",
+          "text": "Vì CTR2 không cần sử dụng user ID khi tính toán nên tiết kiệm tài nguyên lưu trữ."
+        },
+        {
+          "id": "d",
+          "text": "Vì CTR2 có đơn vị phân tích trùng với đơn vị ngẫu nhiên hóa (user) và chống chịu tốt hơn với outliers như các bot tạo nhiều pageview hoặc click liên tục."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là D. Chương 19 nêu rõ cả hai định nghĩa đều hữu ích, nhưng khuyến nghị CTR2 vì nó bền vững hơn trước outliers (chẳng hạn bot có rất nhiều pageview hoặc click liên tục), đồng thời analysis unit (user) khớp với randomization unit (user) nên tính phương sai chuẩn không bị vi phạm giả định độc lập. Phương án A sai vì sách khẳng định không có định nghĩa nào 'đúng hay sai'. Phương án B sai vì CTR2 có thể thấp hơn CTR1 (như ví dụ 1/2 < 2/3). Phương án C sai vì CTR2 bắt buộc phải gom theo từng user.",
+      "order_index": 5
+    },
+    {
+      "id": "c30b70c8-c78b-4718-bcd5-6455b734dbaa",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Trong một thí nghiệm ngẫu nhiên hóa theo user, kỹ sư áp dụng công thức phương sai chuẩn VAR(CTR1) = sum((X_ij - CTR1)^2) / N^2 cho CTR1 (tính theo pageview). Điều gì sẽ xảy ra khi chạy A/A test và cách khắc phục đúng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CTR1 sẽ có ý nghĩa thống kê thường xuyên hơn nhiều so với mức 5% do vi phạm giả định độc lập giữa các X_ij; cần dùng delta method hoặc bootstrapping để ước lượng phương sai không chệch."
+        },
+        {
+          "id": "b",
+          "text": "CTR1 sẽ không bao giờ có p-value < 0.05 do phương sai bị ước lượng quá cao; cần chia thêm mẫu số cho số lượng user n."
+        },
+        {
+          "id": "c",
+          "text": "Phân phối p-value sẽ tập trung thành một đỉnh nhọn quanh 0.32; cần giới hạn (cap) số lượng pageview mỗi user."
+        },
+        {
+          "id": "d",
+          "text": "Công thức trên vẫn hoàn toàn không chệch miễn là tổng số pageviews N lớn hơn 100.000."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A. Khi randomize theo user nhưng tính phương sai theo pageview bằng công thức chuẩn (Eq. 19.5), ta đang giả định sai rằng các X_ij độc lập với nhau (thực tế các trang của cùng một user có tương quan). Hậu quả là trong A/A test, CTR1 đạt p-value < 0.05 thường xuyên hơn nhiều mức 5% (Figure 19.1). Cách khắc phục chuẩn là dùng delta method hoặc bootstrapping (Figure 19.2). Phương án B sai ngược chiều (phương sai thường bị đánh giá thấp → quá nhiều false positive). Phương án C mô tả kịch bản outlier chứ không phải lệch đơn vị phân tích. Phương án D sai vì tăng N không sửa được lỗi sai công thức phương sai do tương quan nội bộ user.",
+      "order_index": 6
+    },
+    {
+      "id": "ca560dd9-9595-41c4-962e-6784e8c669c7",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Trong Example 2 về các phiên bản đầu của Optimizely, vì sao việc khuyến khích người dùng 'dừng thí nghiệm ngay khi đạt ý nghĩa thống kê' lại dẫn đến thất bại nghiêm trọng trong A/A test?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Optimizely sử dụng phương pháp bootstrap tốn nhiều thời gian tính toán nên trả về kết quả bị trễ."
+        },
+        {
+          "id": "b",
+          "text": "Vì kiểm định giả thuyết cổ điển giả định chỉ thực hiện một phép kiểm định duy nhất ở cuối thí nghiệm; việc liên tục nhìn trộm (peeking) và dừng sớm làm tăng mạnh tỷ lệ dương tính giả (false positives)."
+        },
+        {
+          "id": "c",
+          "text": "Vì việc dừng sớm khiến tỷ lệ chia lưu lượng giữa Control và Treatment bị lệch thành 10%/90% gây lỗi LRU cache."
+        },
+        {
+          "id": "d",
+          "text": "Vì Optimizely chỉ hỗ trợ kiểm định trên metric nhị phân mà không hỗ trợ metric liên tục."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B. Thống kê cổ điển giả định chỉ thực hiện một lần kiểm định ở cuối thời gian định trước. Việc liên tục xem kết quả (peeking) và dừng ngay khi p-value < 0.05 vi phạm giả định đó, gây bùng phát false positives trong A/A test (dẫn đến bài viết nổi tiếng của Borden 2014 và việc Optimizely phải xây dựng lại 'New Stats Engine'). Phương án A, C và D đều không phải nguyên nhân trong Example 2.",
+      "order_index": 7
+    },
+    {
+      "id": "57e10f67-abb0-47fe-b2c7-5148f7345d73",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "multi_select",
+      "prompt": "Trong Example 3, khi triển khai A/B test bằng cách chuyển hướng trình duyệt (browser redirect) nhóm B sang trang web mới, ba vấn đề nào sau đây khiến phương pháp này thường xuyên thất bại ngay cả trong A/A test? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khác biệt hiệu năng (performance differences): người dùng bị chuyển hướng phải chịu thêm độ trễ, có thể tới 1–2 giây ở một số khu vực địa lý."
+        },
+        {
+          "id": "b",
+          "text": "Tốc độ hội tụ theo Định lý Giới hạn Trung tâm (CLT) giữa hai nhóm bị lệch do kích thước trang HTML khác nhau."
+        },
+        {
+          "id": "c",
+          "text": "Hành vi khác biệt của bots: một số bot không theo redirect, trong khi số khác coi trang mới là vùng chưa khám phá và crawl sâu tạo lượng traffic phi nhân loại bất đối xứng."
+        },
+        {
+          "id": "d",
+          "text": "Nhiễm chéo từ bookmark và link chia sẻ (contamination): người dùng truy cập sâu qua link đã lưu/chia sẻ làm lẫn lộn biến thể nếu không có cơ chế chuyển hướng đối xứng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án đúng là A, C và D. Chương 19 chỉ rõ 3 vấn đề của browser redirect: (1) chênh lệch hiệu năng do bước redirect thừa (có thể tốn 1–2 giây ở vùng xa), (2) bots xử lý redirect khác nhau giữa hai biến thể, và (3) bookmark/shared links gây contamination nếu không đối xứng. Phương án B sai vì đó là vấn đề của chia tỷ lệ không đều (Example 4), không phải của browser redirect.",
+      "order_index": 8
+    },
+    {
+      "id": "4ae97d45-0e3e-493c-a014-718931a6577a",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Một đội ngũ kỹ thuật buộc phải so sánh hai phiên bản trang chủ khác nhau và nhận thấy cơ chế chuyển hướng trình duyệt (browser redirect) cho riêng nhóm Treatment làm hỏng A/A test. Giải pháp nào sau đây phù hợp nhất với khuyến nghị trong Chương 19?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ nguyên redirect một chiều cho Treatment nhưng chỉ phân tích những người dùng có tốc độ mạng cao ở phòng lab."
+        },
+        {
+          "id": "b",
+          "text": "Giữ nguyên redirect một chiều nhưng trừ đi một hằng số 1 giây khỏi metric thời gian tải trang của nhóm Treatment khi phân tích."
+        },
+        {
+          "id": "c",
+          "text": "Chạy thí nghiệm với tỷ lệ 90% Control / 10% Treatment để giảm số người dùng chịu ảnh hưởng của redirect."
+        },
+        {
+          "id": "d",
+          "text": "Thiết kế lại ở phía máy chủ (server-side) để trả về trực tiếp một trong hai trang mà không cần redirect, hoặc buộc thực hiện redirect đối xứng cho cả Control lẫn Treatment."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là D. Chương 19 khuyến nghị rõ hai hướng giải quyết: tốt nhất là xây dựng sao cho không có redirect (ví dụ server-side trả về trực tiếp một trong hai trang chủ), hoặc nếu bất khả kháng thì phải thực hiện redirect cho cả Control lẫn Treatment (chấp nhận việc làm giảm nhẹ hiệu năng nhóm Control để giữ tính đối xứng). Phương án A gây thiên lệch chọn mẫu; phương án B không xử lý được tác động hành vi/bot/contamination; phương án C thậm chí còn làm phát sinh thêm vấn đề chia tỷ lệ không đều.",
+      "order_index": 9
+    },
+    {
+      "id": "9b572632-5e9b-4114-95d5-10cd3d0b6a7f",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Khi chạy thí nghiệm với tỷ lệ phân bổ không đều như 10% Treatment / 90% Control, nguyên nhân hạ tầng nào trong Example 4 có thể tạo ra lợi thế thiên lệch cho nhóm lớn hơn (90%)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm băm (hash function) không thể chia chính xác tỷ lệ 10%/90% khi số lượng người dùng vượt quá một triệu."
+        },
+        {
+          "id": "b",
+          "text": "Hệ thống logging tự động bỏ qua 10% bản ghi nhỏ nhất để tối ưu băng thông đường truyền."
+        },
+        {
+          "id": "c",
+          "text": "Tài nguyên dùng chung như bộ nhớ đệm LRU (Least Recently Used) cache sẽ lưu giữ nhiều mục (cache entries) hơn cho biến thể có lưu lượng lớn hơn."
+        },
+        {
+          "id": "d",
+          "text": "Trình duyệt người dùng tự động ưu tiên tải tài nguyên nhanh hơn khi phát hiện tỷ lệ chia nhóm lớn hơn 50%."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C. Trong Example 4, các tài nguyên dùng chung như LRU cache giữa Control và Treatment sẽ chứa nhiều cache entries hơn cho biến thể lớn hơn (90%), giúp biến thể lớn nhanh hơn một cách giả tạo (và cần nhớ luôn đưa experiment ID vào khóa cache nếu cache bị ảnh hưởng bởi thí nghiệm). Phương án A, B và D đều sai về mặt kỹ thuật.",
+      "order_index": 10
+    },
+    {
+      "id": "e898c240-2340-4185-88ed-05720a80049e",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Để tránh lỗi LRU cache khi chỉ muốn cho 10% người dùng trải nghiệm Treatment, một nhà phân tích đề xuất chạy thí nghiệm thực tế ở tỷ lệ 10%/90% rồi lúc phân tích sẽ vứt ngẫu nhiên 80% dữ liệu của nhóm Control để còn 10%/10%. Nhận định nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cách làm này SAI; muốn tránh lỗi LRU cache phải cấu hình chạy 10%/10% ngay tại thời điểm thực thi (runtime), đồng thời nếu thực tế chạy 90%/10% thì phải chạy A/A test ở đúng tỷ lệ 90%/10%."
+        },
+        {
+          "id": "b",
+          "text": "Cách làm này ĐÚNG vì việc loại bỏ ngẫu nhiên 80% dữ liệu sau khi chạy vẫn đảm bảo hai nhóm có kích thước bằng nhau và hết thiên lệch cache."
+        },
+        {
+          "id": "c",
+          "text": "Cách làm này ĐÚNG miễn là nhóm đã chạy một bài A/A test tỷ lệ 50%/50% đạt yêu cầu trước đó."
+        },
+        {
+          "id": "d",
+          "text": "Cách làm này SAI chỉ vì nó làm giảm sức mạnh thống kê, còn hiệu ứng LRU cache thì đã được loại bỏ hoàn toàn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A. Chương 19 cảnh báo rõ: việc chạy 10%/10% (không dùng 80% lưu lượng) để tránh lỗi LRU cache PHẢI thực hiện ở runtime — bạn không thể chạy 10%/90% rồi vứt dữ liệu sau đó vì nhóm 90% đã hưởng lợi thế cache trong lúc chạy rồi. Ngoài ra, một A/A test 50%/50% pass không đảm bảo 90%/10% pass, nên cần chạy A/A test đúng tỷ lệ 90%/10%. Phương án B, C và D đều hiểu sai bản chất tác động tại runtime của LRU cache.",
+      "order_index": 11
+    },
+    {
+      "id": "0d8f713a-fbf4-45aa-87a9-2ed32c42ea1c",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Ngoài vấn đề tài nguyên dùng chung (như LRU cache), chia tỷ lệ không đều (ví dụ 10%/90%) còn gây ra vấn đề thống kê nào đối với các metric có phân phối lệch mạnh (highly skewed)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Làm thay đổi giá trị kỳ vọng thực sự của metric ở nhóm có tỷ lệ nhỏ hơn."
+        },
+        {
+          "id": "b",
+          "text": "Tốc độ hội tụ về phân phối chuẩn (theo Central Limit Theorem) của hai nhóm khác nhau, khiến phân phối của hiệu delta giữa Control và Treatment kém chuẩn hơn so với khi hai nhóm có cùng tỷ lệ."
+        },
+        {
+          "id": "c",
+          "text": "Khiến phương pháp delta method không còn áp dụng được ngay cả khi analysis unit trùng với randomization unit."
+        },
+        {
+          "id": "d",
+          "text": "Làm cho p-value của A/A test luôn bị gom cụm chính xác tại giá trị 0.32."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B. Với metric lệch mạnh, theo Định lý Giới hạn Trung tâm (CLT), trung bình mẫu sẽ hội tụ về chuẩn nhưng với tốc độ khác nhau khi kích thước hai nhóm chênh lệch. Trong A/B test, ta quan tâm đến hiệu delta giữa Control và Treatment, và delta này sẽ gần chuẩn hơn khi hai thành phần có cùng phân phối (tỷ lệ bằng nhau, giúp triệt tiêu độ lệch dưới Null). Phương án A sai vì kỳ vọng không đổi. Phương án C sai về điều kiện delta method. Phương án D là dấu hiệu của outliers.",
+      "order_index": 12
+    },
+    {
+      "id": "0e523661-1815-4baf-a6a2-a9e60519f56f",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Trong Example 5 (Facebook), đội ngũ xây dựng phiên bản V2 của một dịch vụ trên cụm máy (fleet) mới và tưởng rằng phần cứng giống hệt cụm máy cũ, nhưng bài A/A test giữa hai cụm máy vẫn thất bại. Bài học rút ra từ ví dụ này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không nên bao giờ chạy A/A test trên các dịch vụ backend mà chỉ nên chạy trên giao diện frontend."
+        },
+        {
+          "id": "b",
+          "text": "Khi nâng cấp dịch vụ lên V2, luôn nên tắt toàn bộ kiểm thử A/A để tránh cảnh báo giả từ hạ tầng."
+        },
+        {
+          "id": "c",
+          "text": "Phương pháp mô phỏng offline bằng cách phát lại log tuần trước (replay) là đủ để phát hiện mọi khác biệt phần cứng giữa hai cụm máy."
+        },
+        {
+          "id": "d",
+          "text": "Ngay cả những khác biệt rất nhỏ về phần cứng giữa các cụm máy cũng có thể tạo ra sai lệch không ngờ, chứng minh giá trị của việc chạy A/A test trực tiếp trên hạ tầng thực."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là D. Ví dụ của Facebook (Bakshy & Frachtenberg 2015) cho thấy ngay cả khi kỹ sư tin rằng phần cứng hai cụm máy giống hệt nhau, những khác biệt nhỏ về phần cứng vẫn có thể gây ra sai lệch đáng kể làm fail A/A test. Phương án A và B đi ngược nguyên tắc xác thực độ tin cậy. Phương án C sai vì replay offline không thể phát hiện các khác biệt hiệu năng hoặc phần cứng thực tế.",
+      "order_index": 13
+    },
+    {
+      "id": "6133b7fc-ab3e-47c7-a239-e450f0ab2712",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Để tiết kiệm chi phí thay vì chạy trực tiếp 1.000 bài A/A test trên hệ thống production, Chương 19 đề xuất kỹ thuật 'replay the last week' (phát lại dữ liệu tuần trước). Kỹ thuật này hoạt động như thế nào và có giới hạn gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ nguyên một hash seed cố định cho 1.000 lần chạy trên cùng dữ liệu tuần trước; giới hạn là không thể tính được p-value cho hơn 10 metric."
+        },
+        {
+          "id": "b",
+          "text": "Gửi lại 1.000 lần các request thực từ tuần trước tới máy chủ production; giới hạn là gây quá tải CPU nhưng bắt được mọi lỗi phần cứng."
+        },
+        {
+          "id": "c",
+          "text": "Mỗi vòng lặp chọn một randomization hash seed mới để chia lại dữ liệu thô đã lưu của tuần trước và tính p-value; giới hạn là không phát hiện được lỗi hiệu năng hoặc tài nguyên dùng chung như LRU cache."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ áp dụng được cho các metric nhị phân dạng 0/1; giới hạn là không dùng được với các kiểm định độ khớp như Anderson-Darling."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C. Kỹ thuật replay dùng dữ liệu thô đã lưu của tuần trước, mỗi vòng lặp đổi một randomization hash seed mới để phân nhóm lại, tính p-value cho hàng chục đến hàng trăm metric rồi vẽ histogram và kiểm định goodness-of-fit. Tuy rất hữu ích và rẻ, giới hạn của nó là không bắt được các vấn đề hiệu năng thời gian thực hay tài nguyên dùng chung như LRU cache. Phương án A sai vì phải đổi hash seed mỗi vòng. Phương án B sai vì đây là mô phỏng offline trên dữ liệu đã lưu. Phương án D sai vì áp dụng tốt cho metric liên tục và dùng trực tiếp với Anderson-Darling / Kolmogorov-Smirnoff.",
+      "order_index": 14
+    },
+    {
+      "id": "88af9cb5-2070-4402-ab74-0678168d5935",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "multi_select",
+      "prompt": "Sau khi mô phỏng 1.000 bài A/A test và tích lũy p-value của từng metric vào các biểu đồ histogram, hai phép kiểm định độ khớp (goodness-of-fit tests) nào được Chương 19 nêu đích danh để đánh giá xem phân phối p-value có gần phân phối đều (uniform) hay không? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Anderson-Darling test."
+        },
+        {
+          "id": "b",
+          "text": "Two-sample t-test."
+        },
+        {
+          "id": "c",
+          "text": "Kolmogorov-Smirnoff test."
+        },
+        {
+          "id": "d",
+          "text": "Fisher's exact test."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Các đáp án đúng là A và C. Mục 'How to Run A/A Tests' nêu rõ hai phép kiểm định goodness-of-fit là Anderson-Darling và Kolmogorov-Smirnoff để kiểm tra xem phân phối p-value từ các lần mô phỏng A/A có gần phân phối đều (uniform) hay không. Phương án B (two-sample t-test) là phép kiểm định dùng trong từng lần A/A để sinh ra p-value, không phải goodness-of-fit test cho phân phối đều. Phương án D không được đề cập cho mục đích này.",
+      "order_index": 15
+    },
+    {
+      "id": "cadd7247-0fab-424d-9f1c-21d95a9b7af4",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "multi_select",
+      "prompt": "Khi A/A test thất bại theo Kịch bản 1 (phân phối p-value bị lệch rõ rệt và không gần phân phối đều), Chương 19 khuyến nghị kiểm tra hai nguyên nhân phổ biến nào cùng giải pháp tương ứng? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu chỉ có giá trị 0 kèm vài sự kiện hiếm gặp → bắt buộc loại bỏ metric đó khỏi mọi scorecard."
+        },
+        {
+          "id": "b",
+          "text": "Vi phạm giả định độc lập do đơn vị ngẫu nhiên hóa khác đơn vị phân tích (như CTR1) → áp dụng delta method hoặc bootstrapping."
+        },
+        {
+          "id": "c",
+          "text": "Xuất hiện một outlier cực lớn làm khối lượng p-value dồn quanh 0.32 → giảm kích thước mẫu xuống dưới 10.000 người dùng."
+        },
+        {
+          "id": "d",
+          "text": "Metric có phân phối lệch mạnh (highly skewed) khiến xấp xỉ chuẩn thất bại với mẫu nhỏ (có khi cần > 100.000 người dùng) → dùng capped metrics hoặc đặt minimum sample size."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án đúng là B và D. Trong Kịch bản 1 của mục 'When the A/A Test Fails' (phân phối p-value lệch, không đều), sách yêu cầu kiểm tra: (1) vi phạm giả định độc lập khi randomization unit ≠ analysis unit → dùng delta method hoặc bootstrapping; (2) metric lệch mạnh khiến normal approximation thất bại ở cỡ mẫu nhỏ (đôi khi cần > 100.000 users) → dùng capped metrics hoặc quy định minimum sample size. Phương án A là Kịch bản 3 (point masses with large gaps, không nghiêm trọng đến mức phải xóa bỏ metric). Phương án C là Kịch bản 2 và giải pháp giảm cỡ mẫu là sai hoàn toàn.",
+      "order_index": 16
+    },
+    {
+      "id": "2ed48ccf-7b16-4c93-b390-d23cbf206cdf",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Biểu đồ histogram p-value từ 1.000 lần chạy A/A test cho thấy một khối tập trung rất lớn (large mass) quanh giá trị p-value ≈ 0.32. Theo Chương 19, đây là dấu hiệu đặc trưng của vấn đề nào và vì sao lại xuất hiện đúng con số 0.32?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dấu hiệu của lỗi chia tỷ lệ 10%/90%, vì tỷ lệ phương sai giữa hai nhóm tạo ra giá trị t-statistic luôn xấp xỉ 0.32."
+        },
+        {
+          "id": "b",
+          "text": "Dấu hiệu của một outlier cực lớn o: nó lấn át mọi số liệu khác làm hiệu trung bình xấp xỉ ±o/n và phương sai trung bình nhóm đó xấp xỉ o^2/n^2, khiến t-statistic T ≈ ±1 (ứng với p-value ≈ 0.32)."
+        },
+        {
+          "id": "c",
+          "text": "Dấu hiệu của lỗi peeking liên tục trong 32 ngày, làm phân phối p-value dồn về 0.32."
+        },
+        {
+          "id": "d",
+          "text": "Dấu hiệu của dữ liệu toàn số 0 với vài sự kiện hiếm, vì hiệu trung bình chỉ nhận giá trị bằng 0 hoặc 0.32."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B. Theo Kịch bản 2 (Eq. 19.6: T = Delta / sqrt(var(Delta))), nếu có một outlier cực lớn o rơi vào 1 trong 2 nhóm, hiệu hai trung bình sẽ xấp xỉ o/n (hoặc -o/n) và phương sai trung bình của nhóm đó xấp xỉ o^2/n^2 → T ≈ +1 hoặc -1 → tương ứng p-value ≈ 0.32. Phương án A, C và D đều nhầm sang các cơ chế khác.",
+      "order_index": 17
+    },
+    {
+      "id": "4576e904-0f7d-4991-8a5f-37144b32b150",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Nếu bạn phát hiện phân phối p-value của một metric doanh thu trong A/A test có đỉnh lớn quanh 0.32 do một vài outlier cực lớn, hậu quả trực tiếp khi chạy A/B test thực tế là gì và bạn nên làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phép kiểm định t-test sẽ rất hiếm khi đạt ý nghĩa thống kê (mất độ nhạy/power); cần điều tra nguyên nhân outlier hoặc áp dụng capping dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "Phép kiểm định t-test sẽ tạo ra tỷ lệ dương tính giả (false positives) trên 50%; cần tăng ngưỡng p-value lên 0.32."
+        },
+        {
+          "id": "c",
+          "text": "Phép kiểm định t-test vẫn hoàn toàn chính xác vì p-value = 0.32 lớn hơn 0.05 nên không gây ảnh hưởng xấu."
+        },
+        {
+          "id": "d",
+          "text": "Cần chuyển sang sử dụng browser redirect cho nhóm Control để cân bằng lại outlier."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A. Chương 19 chỉ rõ: với những outlier lớn như vậy (kéo T về ±1, p-value ≈ 0.32), phép kiểm định t-test sẽ rất hiếm khi cho ra kết quả có ý nghĩa thống kê (tức làm mất sức mạnh thống kê nghiêm trọng). Do đó cần điều tra nguyên nhân outlier hoặc giới hạn trần (cap) dữ liệu. Phương án B sai ngược (outlier làm giảm |T|, gây mất power chứ không tăng false positive). Phương án C chủ quan bỏ qua việc mất power. Phương án D hoàn toàn không liên quan.",
+      "order_index": 18
+    },
+    {
+      "id": "456b0d8d-5345-4ce0-9225-a10396598179",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "single_choice",
+      "prompt": "Trong Kịch bản 3 của 'When the A/A Test Fails', biểu đồ phân phối p-value chỉ có một vài điểm khối rời rạc với các khoảng trống lớn (a few point masses with large gaps). Nguyên nhân là gì và mức độ nghiêm trọng ra sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nguyên nhân do bug trong hàm băm phân nhóm; đây là lỗi nghiêm trọng nhất và phải dừng toàn bộ nền tảng thí nghiệm ngay lập tức."
+        },
+        {
+          "id": "b",
+          "text": "Nguyên nhân do sử dụng delta method trên metric chuẩn; hoàn toàn vô hại vì t-test vẫn chính xác tuyệt đối."
+        },
+        {
+          "id": "c",
+          "text": "Nguyên nhân do dữ liệu hầu hết chỉ có 1 giá trị (ví dụ 0) kèm rất ít giá trị khác 0 hiếm gặp nên delta chỉ nhận vài giá trị rời rạc; t-test không chính xác nhưng ít nghiêm trọng hơn Kịch bản 2 vì nếu Treatment làm sự kiện hiếm xảy ra thường xuyên, hiệu ứng sẽ lớn và có ý nghĩa thống kê."
+        },
+        {
+          "id": "d",
+          "text": "Nguyên nhân do có quá nhiều bots crawl website; nghiêm trọng hơn cả Kịch bản 2 vì nó luôn tạo ra p-value < 0.001."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C. Kịch bản 3 xảy ra khi dữ liệu mang một giá trị duy nhất (như 0) với rất ít trường hợp hiếm khác 0, khiến hiệu trung bình và p-value chỉ nhận vài giá trị rời rạc. Dù t-test không chính xác ở đây, tác giả nhận định nó không nghiêm trọng bằng Kịch bản 2 (outlier): nếu một Treatment mới khiến sự kiện hiếm xảy ra thường xuyên hơn, Treatment effect sẽ đủ lớn và có ý nghĩa thống kê. Phương án A, B và D đều sai với phân tích của Chương 19.",
+      "order_index": 19
+    },
+    {
+      "id": "6ad8db78-c3d8-4ef8-ab06-68c2d31f9f28",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "question_type": "multi_select",
+      "prompt": "Ngay cả sau khi nền tảng thí nghiệm đã vượt qua toàn bộ bài kiểm tra A/A ban đầu, tại sao Chương 19 vẫn khuyến nghị chạy A/A test định kỳ song song (concurrently) với các A/B test? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để thay thế hoàn toàn nhu cầu tính toán Sample Ratio Mismatch (SRM) và guardrail metrics trong từng A/B test."
+        },
+        {
+          "id": "b",
+          "text": "Để kịp thời phát hiện các lỗi hồi quy (regressions) mới phát sinh trong hệ thống thí nghiệm."
+        },
+        {
+          "id": "c",
+          "text": "Để phát hiện các metric mới bắt đầu thất bại do phân phối dữ liệu thay đổi hoặc do xuất hiện các outliers mới."
+        },
+        {
+          "id": "d",
+          "text": "Để phát hiện sớm các hiện tượng lệch phân phối (distribution mismatches), bất thường nền tảng hoặc carry-over effect khi tái sử dụng tệp người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án đúng là B, C và D. Chương 19 nhấn mạnh ở cả phần mở đầu và kết chương rằng cần chạy A/A test liên tục/định kỳ song song với các A/B test để phát hiện: (1) regressions trong hệ thống, (2) metric mới bị lỗi do phân phối thay đổi hoặc xuất hiện outliers mới, và (3) distribution mismatches, platform anomalies hay carry-over effect (như Bing áp dụng). Phương án A sai vì A/A test bổ trợ chứ không thay thế SRM hay guardrail metrics cho từng A/B test riêng lẻ.",
+      "order_index": 20
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "5a373154-312c-49c8-8a0b-3454460d41d2",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "A/A test (Null test) là gì và kỳ vọng thống kê cơ bản khi hệ thống đúng?",
+      "back_text": "Chia người dùng thành hai nhóm như A/B test nhưng B giống hệt A. Khi hệ thống hoạt động đúng, lặp lại nhiều lần thì khoảng 5% số lần có p-value < 0.05 và phân phối p-value gần với phân phối đều (uniform distribution).",
+      "hint": "B giống A, p-value đều",
+      "order_index": 1
+    },
+    {
+      "id": "0162f0e0-7e09-4fff-827d-216df5da84de",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "6 mục đích chính của việc chạy A/A test là gì?",
+      "back_text": "1) Kiểm soát Type I error (ví dụ 5%); 2) Đánh giá biến thiên (variability) của metric theo thời gian; 3) Đảm bảo không có bias (như carry-over effect); 4) Đối chiếu với system of record; 5) Phát hiện rò rỉ người dùng (leaking users); 6) Ước lượng phương sai để tính statistical power.",
+      "hint": "Lỗi loại I, bias, power",
+      "order_index": 2
+    },
+    {
+      "id": "9d31b784-96a1-415f-ac66-05aa371826c3",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Bing sử dụng continuous A/A testing để phát hiện hiện tượng gì?",
+      "back_text": "Phát hiện carry-over effect (hiệu ứng tồn dư / residual effect), khi các thí nghiệm trước đó vẫn tiếp tục ảnh hưởng đến các thí nghiệm sau chạy trên cùng tệp người dùng.",
+      "hint": "Hiệu ứng tồn dư cũ",
+      "order_index": 3
+    },
+    {
+      "id": "25958401-5937-438f-b3d5-553952ea0ce1",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Cách dùng A/A test để kiểm tra rò rỉ người dùng (leaking users) với system of record?",
+      "back_text": "Nếu system of record ghi nhận X người dùng truy cập và bạn chạy Control/Treatment mỗi nhóm 20%, hãy kiểm tra xem mỗi nhóm có ghi nhận xấp xỉ 20% X người dùng hay không, cùng với doanh thu và CTR có khớp hệ thống gốc không.",
+      "hint": "So 20% X với gốc",
+      "order_index": 4
+    },
+    {
+      "id": "4acbfc39-7f5d-40f2-ab93-e3dff2b04301",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "So sánh hai công thức định nghĩa CTR1 và CTR2 trong Chương 19.",
+      "back_text": "CTR1 = (tổng clicks) / (tổng pageviews) — đơn vị phân tích là pageview. CTR2 = trung bình của (clicks/pageviews của từng user) — double average, đơn vị phân tích là user. Ví dụ 2 user (0/1 và 2/2): CTR1 = 2/3, CTR2 = 1/2.",
+      "hint": "Theo pageview vs. theo user",
+      "order_index": 5
+    },
+    {
+      "id": "b1a8d1d1-b3b2-49ac-ab2c-15a135858451",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Tại sao CTR2 thường được khuyến nghị hơn CTR1 trên scorecard?",
+      "back_text": "Dù cả hai đều hữu ích, CTR2 chống chịu tốt hơn với outliers (như bot có rất nhiều pageview hoặc click liên tục) và có analysis unit trùng với randomization unit (user).",
+      "hint": "Chống chịu tốt với outliers",
+      "order_index": 6
+    },
+    {
+      "id": "0ace6bfc-269d-4bb2-bc47-a2d2e7c65dae",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Tại sao công thức phương sai chuẩn VAR(CTR1) = sum((X_ij - CTR1)^2) / N^2 bị SAI khi ngẫu nhiên hóa theo user?",
+      "back_text": "Vì nó giả định các X_ij độc lập với nhau, trong khi các pageview của cùng một user có tương quan. Hậu quả: trong A/A test, CTR1 đạt p-value < 0.05 thường xuyên hơn nhiều mức 5%.",
+      "hint": "Vi phạm giả định độc lập",
+      "order_index": 7
+    },
+    {
+      "id": "d4bebc6f-c091-4f13-abc7-168fd0d366aa",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Hai phương pháp để ước lượng phương sai không chệch khi analysis unit khác randomization unit (như CTR1)?",
+      "back_text": "Sử dụng delta method hoặc bootstrapping (sau khi áp dụng delta method, phân phối p-value của A/A test trở về gần phân phối đều).",
+      "hint": "Hai kỹ thuật sửa phương sai",
+      "order_index": 8
+    },
+    {
+      "id": "852f34a3-aed6-4dca-bb3d-831b8942503d",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Bài học từ Example 2 (các phiên bản đầu của Optimizely và peeking)?",
+      "back_text": "Thống kê cổ điển giả định chỉ kiểm định 1 lần ở cuối thí nghiệm. Khuyến khích peeking và dừng sớm ngay khi đạt ý nghĩa thống kê gây bùng phát false positives, bị phơi bày qua A/A test (dẫn đến Optimizely's New Stats Engine).",
+      "hint": "Nhìn trộm và dừng sớm",
+      "order_index": 9
+    },
+    {
+      "id": "814cb299-5d60-49df-a71c-86d020d7b303",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Ba vấn đề khiến browser redirects (chuyển hướng nhóm B sang trang mới) thường fail A/A test?",
+      "back_text": "1) Performance differences (thêm bước redirect, có thể trễ 1–2 giây ở vùng xa); 2) Bots xử lý redirect khác nhau (crawl sâu bất đối xứng); 3) Bookmarks và shared links gây contamination giữa các biến thể.",
+      "hint": "Độ trễ, bots, contamination",
+      "order_index": 10
+    },
+    {
+      "id": "a06eabe6-814b-47bd-a1d3-ed0dcecab546",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Hai cách khắc phục lỗi do browser redirects trong A/B testing?",
+      "back_text": "1) Tránh hoàn toàn redirect (ví dụ server-side trả về trực tiếp một trong hai trang); 2) Hoặc bắt buộc redirect đối xứng cho cả Control lẫn Treatment (chấp nhận làm giảm nhẹ hiệu năng nhóm Control).",
+      "hint": "Server-side hoặc redirect cả hai",
+      "order_index": 11
+    },
+    {
+      "id": "12570c71-a55c-43db-b61f-74e99e48e1ea",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Vấn đề LRU cache khi chia tỷ lệ không đều (ví dụ 10%/90%) là gì?",
+      "back_text": "LRU cache dùng chung giữa Control và Treatment sẽ lưu nhiều cache entries hơn cho biến thể lớn hơn (90%), tạo lợi thế hiệu năng giả tạo. Lưu ý: luôn đưa experiment ID vào khóa cache nếu cache bị ảnh hưởng bởi thí nghiệm.",
+      "hint": "Tài nguyên dùng chung thiên vị",
+      "order_index": 12
+    },
+    {
+      "id": "fbf507cf-d66c-486d-b762-21074efbf207",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Quy tắc xử lý lỗi LRU cache bằng tỷ lệ 10%/10% và cách chạy A/A test cho tỷ lệ lệch?",
+      "back_text": "Muốn chạy 10%/10% để tránh lỗi LRU cache PHẢI làm ở runtime — không được chạy 10%/90% rồi vứt bớt 80% dữ liệu khi phân tích. Nếu thực tế chạy A/B test ở 90%/10%, phải chạy A/A test ở đúng tỷ lệ 90%/10%.",
+      "hint": "Làm ở runtime, đúng tỷ lệ",
+      "order_index": 13
+    },
+    {
+      "id": "0a0463f8-d1e9-4f7c-a0db-660feaf10412",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Ngoài LRU cache, chia tỷ lệ không đều (unequal percentages) gây ra vấn đề thống kê gì với metric lệch mạnh?",
+      "back_text": "Tốc độ hội tụ về phân phối chuẩn (theo Central Limit Theorem) của hai nhóm khác nhau; hiệu delta sẽ gần phân phối chuẩn hơn nếu hai nhóm có cùng phân phối (tỷ lệ chia bằng nhau).",
+      "hint": "Hội tụ CLT khác nhau",
+      "order_index": 14
+    },
+    {
+      "id": "c60ae521-1059-4012-a95e-5da1ecfbe8c7",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Bài học từ Example 5 (Facebook chạy A/A test giữa cụm máy mới và cũ)?",
+      "back_text": "Ngay cả khi kỹ sư tin rằng phần cứng hai cụm máy (fleet) giống hệt nhau, những khác biệt phần cứng rất nhỏ vẫn có thể gây sai lệch ngoài ý muốn và làm thất bại A/A test.",
+      "hint": "Khác biệt phần cứng rất nhỏ",
+      "order_index": 15
+    },
+    {
+      "id": "aaa0999e-593b-40f6-8a75-56c1ba4f5acf",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Kỹ thuật mô phỏng 1.000 A/A test tiết kiệm chi phí ('replay the last week') hoạt động ra sao?",
+      "back_text": "Dùng dữ liệu thô đã lưu của tuần trước; mỗi vòng lặp chọn một randomization hash seed mới để chia lại người dùng vào 2 nhóm, tính p-value cho từng metric và tích lũy vào histogram.",
+      "hint": "Đổi hash seed phát lại log",
+      "order_index": 16
+    },
+    {
+      "id": "49dbabbc-aee9-4c0b-8f15-f56c58df3727",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Giới hạn lớn nhất của việc mô phỏng A/A test bằng cách phát lại log tuần trước (offline replay)?",
+      "back_text": "Không thể phát hiện các vấn đề hiệu năng thời gian thực (performance issues) hoặc ảnh hưởng của tài nguyên dùng chung như LRU cache.",
+      "hint": "Không bắt lỗi hiệu năng, cache",
+      "order_index": 17
+    },
+    {
+      "id": "69be54e7-0d17-44ee-ae9c-ebda2887ed96",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Hai phép kiểm định độ khớp (goodness-of-fit) để kiểm tra phân phối p-value A/A có đều không?",
+      "back_text": "Anderson-Darling test và Kolmogorov-Smirnoff test — dùng trên histogram p-value tích lũy từ hàng trăm/nghìn lần mô phỏng A/A.",
+      "hint": "Kiểm định khớp phân phối đều",
+      "order_index": 18
+    },
+    {
+      "id": "147ab2bd-d1c0-4460-bfed-ea116214d1df",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "A/A test fail Kịch bản 1 (phân phối p-value bị lệch rõ rệt): hai nguyên nhân và cách sửa?",
+      "back_text": "1) Vi phạm độc lập do randomization unit ≠ analysis unit → dùng delta method hoặc bootstrapping; 2) Metric lệch mạnh (highly skewed) làm xấp xỉ chuẩn sai ở mẫu nhỏ (có khi cần > 100.000 users) → dùng capped metrics hoặc đặt minimum sample size.",
+      "hint": "Sai phương sai, metric lệch",
+      "order_index": 19
+    },
+    {
+      "id": "cfad99c2-39c8-4d29-a2b8-698ddc98340d",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "A/A test fail Kịch bản 2 (tập trung khối lớn quanh p-value ≈ 0.32): nguyên nhân toán học là gì?",
+      "back_text": "Do một outlier cực lớn o rơi vào 1 nhóm, lấn át các số khác: hiệu trung bình Δ ≈ ±o/n và phương sai trung bình ≈ o²/n², khiến t-statistic T = Δ / sqrt(var(Δ)) ≈ ±1 → ứng với p-value ≈ 0.32.",
+      "hint": "Outlier đẩy T về ±1",
+      "order_index": 20
+    },
+    {
+      "id": "10f2b1e8-4ca9-4283-b848-5defd1e1daec",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "Hậu quả và cách xử lý khi gặp Kịch bản 2 (p-value dồn quanh 0.32 do outlier)?",
+      "back_text": "Hậu quả: t-test sẽ rất hiếm khi đạt ý nghĩa thống kê (mất sức mạnh thống kê). Cách xử lý: điều tra nguyên nhân sinh ra outlier hoặc áp dụng capping dữ liệu ở ngưỡng hợp lý.",
+      "hint": "Mất power, cần cap",
+      "order_index": 21
+    },
+    {
+      "id": "a5888dc8-926a-4b57-b1d1-372af07f1810",
+      "chapter_id": "284b8d39-bd06-49d7-8f1e-7a98164dc667",
+      "front_text": "A/A test fail Kịch bản 3 (vài điểm khối rời rạc với khoảng trống lớn — point masses with large gaps): nguyên nhân và mức độ nghiêm trọng?",
+      "back_text": "Xảy ra khi dữ liệu chủ yếu là một giá trị (như 0) kèm rất ít giá trị khác 0 hiếm gặp nên delta và p-value chỉ nhận vài giá trị rời rạc. Ít nghiêm trọng hơn Kịch bản 2 vì nếu Treatment làm sự kiện hiếm xảy ra nhiều hơn, hiệu ứng sẽ lớn và có ý nghĩa thống kê.",
+      "hint": "Dữ liệu thưa, sự kiện hiếm",
+      "order_index": 22
+    }
+  ]
+}

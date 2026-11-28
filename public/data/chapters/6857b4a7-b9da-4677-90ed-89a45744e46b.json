@@ -1,0 +1,623 @@
+{
+  "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+  "questions": [
+    {
+      "id": "bdb16acd-510f-4f00-b5dd-45fc3b8c8e2c",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "Khi doanh nghiệp tiến tới giai đoạn trưởng thành \"Run\" hoặc \"Fly\" trong thử nghiệm trực tuyến, việc tích hợp data analysis pipelines vào nền tảng thí nghiệm mang lại lợi ích cốt lõi nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đảm bảo phương pháp phân tích nhất quán, có cơ sở khoa học, đáng tin cậy và giải phóng các đội khỏi phân tích ad hoc tốn thời gian."
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ hoàn toàn nhu cầu thu thập dữ liệu instrumentation phía client và chỉ sử dụng dữ liệu máy chủ."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép đội sản phẩm tự ý sửa công thức tính p-value riêng cho từng thí nghiệm để nhanh đạt ý nghĩa thống kê."
+        },
+        {
+          "id": "d",
+          "text": "Thay thế toàn bộ bước trực quan hóa kết quả bằng các truy vấn SQL thủ công cho từng nhà quản lý."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A: Ở giai đoạn 'Run' và 'Fly', tích hợp sẵn data analysis pipelines (gồm data processing, computation và visualization) đảm bảo phương pháp vững chắc, nhất quán, có cơ sở khoa học, triển khai đáng tin cậy và tiết kiệm công sức làm ad hoc analysis. B sai vì pipeline vẫn phải ghép cả client-side và server-side logs. C sai vì mục tiêu là chuẩn hóa phương pháp nhất quán chứ không phải tùy tiện chỉnh công thức. D sai vì visualization là bước cốt lõi giúp mở rộng khả năng tiếp cận kết quả.",
+      "order_index": 1
+    },
+    {
+      "id": "ec70ed04-9670-4e84-a25c-1b1539129274",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "Trong bước đầu tiên của quy trình \"cooking the data\" (Sort and group the data), khi nào nhóm kỹ thuật nên chọn materialize phép join giữa các logs thay vì dùng virtual join?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi hệ thống chỉ cần tính toán duy nhất một bảng scorecard đơn giản và không ai truy cập lại dữ liệu đã ghép."
+        },
+        {
+          "id": "b",
+          "text": "Khi dữ liệu đã ghép và sắp xếp theo user ID và timestamp không chỉ phục vụ phân tích thí nghiệm mà còn dùng cho debugging và sinh giả thuyết (hypothesis generation)."
+        },
+        {
+          "id": "c",
+          "text": "Khi nhóm muốn bỏ qua hoàn toàn bước sắp xếp theo timestamp và chỉ giữ lại các sự kiện từ máy chủ."
+        },
+        {
+          "id": "d",
+          "text": "Khi cần chạy luồng near real-time (NRT) trực tiếp trên raw logs để phát hiện lỗi cấu hình trong vài phút."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B: Trong bước Sort and group, logs từ nhiều nguồn được sắp xếp theo user ID và timestamp để tạo sessions/visits; một virtual join trong quá trình xử lý có thể đủ cho phân tích thí nghiệm, nhưng materialization trở nên hữu ích khi đầu ra còn được tái sử dụng cho debugging, hypothesis generation và nhiều mục đích khác. A sai vì trường hợp đó chỉ cần virtual join. C sai vì vẫn cần sắp xếp theo cả user ID và timestamp. D sai vì NRT path thường chạy trực tiếp trên raw logs mà không qua bước cooking đầy đủ.",
+      "order_index": 2
+    },
+    {
+      "id": "228e5bb2-2107-4235-8d13-b02a0be42106",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây là ĐÚNG về bước làm sạch dữ liệu (Clean the data) trong quy trình xử lý dữ liệu thí nghiệm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có thể dùng heuristics trên sessions (quá nhiều/quá ít hoạt động, khoảng cách sự kiện quá ngắn, quá nhiều click trên một trang, hành vi trái quy luật vật lý) để loại bỏ bots hoặc gian lận."
+        },
+        {
+          "id": "b",
+          "text": "Có thể xử lý một số lỗi instrumentation như phát hiện sự kiện trùng lặp (duplicate event detection) hoặc xử lý sai lệch timestamp."
+        },
+        {
+          "id": "c",
+          "text": "Data cleansing KHÔNG thể khôi phục các sự kiện bị mất (missing events) do tính lossy của thu thập dữ liệu, và bộ lọc không cẩn thận có thể xóa lệch giữa các biến thể gây ra SRM."
+        },
+        {
+          "id": "d",
+          "text": "Làm sạch dữ liệu có thể khắc phục hoàn toàn độ trễ của click logging mà không cần đánh đổi giữa độ trung thực (fidelity) và tốc độ (speed)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án đúng là A, B và C: Chương 16 nêu rõ bước Clean the data dùng heuristics loại bots/fraud, sửa lỗi duplicate/timestamp, nhưng nhấn mạnh 2 giới hạn/bẫy quan trọng: không thể sửa missing events do thu thập dữ liệu bị lossy và việc lọc có thể vô tình loại bỏ nhiều sự kiện ở một biến thể hơn gây ra Sample Ratio Mismatch (SRM). D sai vì click logging vốn là sự đánh đổi cố hữu giữa fidelity và speed mà data cleansing không thể giải quyết.",
+      "order_index": 3
+    },
+    {
+      "id": "e3c46a2b-9587-463d-9576-da9a32db5781",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "Trong bước \"Enrich the data\", vì sao các chú thích chuyên biệt cho thí nghiệm (như đánh dấu có đưa phiên vào tính kết quả hay không, hoặc thông tin chuyển trạng thái experiment transitions: bắt đầu, ramp up, đổi version) thường được bổ sung ngay ở bước làm giàu dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì bước Data Computation phía sau không hỗ trợ bất kỳ phép lọc logic nào trên dữ liệu đầu vào."
+        },
+        {
+          "id": "b",
+          "text": "Vì luật bảo vệ dữ liệu cấm lưu trữ chuỗi user agent thô sau khi bước Clean the data kết thúc."
+        },
+        {
+          "id": "c",
+          "text": "Vì các chú thích logic nghiệp vụ này được thêm sẵn ở bước enrichment nhằm tối ưu hóa hiệu năng (performance reasons) cho các bước tính toán phía sau."
+        },
+        {
+          "id": "d",
+          "text": "Vì đây là cách duy nhất để chuyển đổi toàn bộ dữ liệu từ cấp độ per-session xuống cấp độ per-event."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C: Chương 16 nhấn mạnh rằng các chú thích mang tính business logic (như phiên có được tính vào kết quả thí nghiệm không, hay thông tin experiment transitions khi bắt đầu, ramp up, đổi version) thường được gắn sẵn trong bước enrichment vì lý do hiệu năng (performance reasons). A sai vì Data Computation vẫn xử lý logic tính toán bình thường. B sai vì sách không nêu lý do luật pháp cho việc parse user agent. D sai vì enrichment diễn ra ở cả 3 cấp độ per-event, per-session và per-user.",
+      "order_index": 4
+    },
+    {
+      "id": "8300de98-05b6-4c77-8362-59f37c5be37c",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "So sánh hai kiến trúc Data Computation phổ biến (giả sử đơn vị thí nghiệm là user): (1) Materialize bảng per-user statistics rồi join với bảng ánh xạ user–experiment, và (2) Tích hợp hoàn toàn việc tính per-user metrics ngay trong pipeline phân tích thí nghiệm. Đánh đổi (trade-off) nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiến trúc (1) tiết kiệm hoàn toàn dung lượng lưu trữ, còn kiến trúc (2) bắt buộc phải lưu riêng mọi thống kê theo từng người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Kiến trúc (1) chỉ dùng được cho thí nghiệm mà không dùng được cho báo cáo kinh doanh, còn kiến trúc (2) chuyên dùng cho báo cáo tài chính."
+        },
+        {
+          "id": "c",
+          "text": "Kiến trúc (2) tự động đảm bảo đồng nhất 100% giữa mọi pipeline mà không cần chia sẻ định nghĩa metrics và segments."
+        },
+        {
+          "id": "d",
+          "text": "Kiến trúc (1) cho phép tái sử dụng per-user statistics cho báo cáo kinh doanh tổng thể; còn kiến trúc (2) linh hoạt hơn cho từng thí nghiệm và tiết kiệm tài nguyên hơn nhưng đòi hỏi thêm công sức giữ nhất quán giữa các pipeline."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là D: Kiến trúc (1) có ưu điểm lớn là bảng per-user statistics dùng chung được cho overall business reporting (dù vẫn nên linh hoạt cho metrics đặc thù của ít thí nghiệm); kiến trúc (2) tính theo nhu cầu không materialize riêng nên linh hoạt hơn, tiết kiệm máy chủ/lưu trữ hơn nhưng phải có cơ chế chia sẻ định nghĩa và tốn thêm công sức đảm bảo nhất quán giữa experiment pipeline và business reporting pipeline. A, B và C đều đảo ngược hoặc sai bản chất hai kiến trúc.",
+      "order_index": 5
+    },
+    {
+      "id": "261ef2b9-79fa-49aa-991f-e06c9da70035",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "Tại các nền tảng quy mô lớn như Bing, Google và LinkedIn, luồng xử lý Near Real-Time (NRT) khác với Batch Processing Pipeline ở điểm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NRT dùng chỉ số và phép tính đơn giản (sums, counts, tối thiểu kiểm định thống kê) chạy trực tiếp trên raw logs để phát hiện sớm lỗi nghiêm trọng và tự động tắt thí nghiệm; còn batch pipeline chạy nấu dữ liệu đầy đủ để ra kết quả đáng tin cậy."
+        },
+        {
+          "id": "b",
+          "text": "NRT chạy đầy đủ mọi bước cooking, lọc spam chuyên sâu và tính phân vị phức tạp trong vòng 1 giây nên đã thay thế hoàn toàn batch pipeline."
+        },
+        {
+          "id": "c",
+          "text": "NRT chỉ chạy một lần vào cuối tuần sau khi batch pipeline hoàn tất để gửi báo cáo tổng kết cho ban lãnh đạo."
+        },
+        {
+          "id": "d",
+          "text": "Batch pipeline bỏ qua bước lọc bot để tăng tốc độ, còn NRT thực hiện toàn bộ bước làm sạch và làm giàu dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A: NRT path được thiết kế với các phép tính đơn giản (sums và counts, không lọc spam đầy đủ trừ real-time spam cơ bản, kiểm định thống kê tối thiểu) chạy thẳng trên raw logs nhằm giám sát các lỗi nghiêm trọng (egregious problems như misconfigured/buggy experiment), phát cảnh báo và tự động shut-off; trong khi batch processing pipeline lo xử lý intra-day đầy đủ để tạo kết quả tin cậy. B, C và D đều mô tả sai vai trò của NRT và batch.",
+      "order_index": 6
+    },
+    {
+      "id": "e0a43f8c-c574-4ab7-a888-a5fd5ee4def1",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "multi_select",
+      "prompt": "Để đảm bảo cả tốc độ, hiệu quả lẫn tính chính xác và độ tin cậy cho bước Data Computation, Chương 16 khuyến nghị mọi nền tảng thí nghiệm cần có những năng lực nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho phép mỗi đội tự đặt định nghĩa riêng cho cùng một tên chỉ số để tối ưu sự tự chủ của từng nhóm."
+        },
+        {
+          "id": "b",
+          "text": "Xây dựng cơ chế định nghĩa chỉ số chung để cả tổ chức chia sẻ một bộ từ vựng chuẩn (standard vocabulary) và trực giác dữ liệu thống nhất."
+        },
+        {
+          "id": "c",
+          "text": "Đảm bảo tính nhất quán trong triển khai (implementation) các định nghĩa đó thông qua mã nguồn chung, kiểm thử hoặc cơ chế đối chiếu liên tục."
+        },
+        {
+          "id": "d",
+          "text": "Có quy trình quản trị thay đổi (change management) bài bản khi metrics, OEC và segments tiến hóa theo thời gian."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là B, C và D: Đây là đúng 3 khuyến nghị nền tảng trong mục Data Computation của Chương 16 nhằm giúp tổ chức tập trung thảo luận câu hỏi sản phẩm thay vì tranh cãi lại định nghĩa hay điều tra chênh lệch giữa các hệ thống. A sai vì tự đặt định nghĩa riêng gây phân mảnh và mâu thuẫn số liệu giữa các hệ thống.",
+      "order_index": 7
+    },
+    {
+      "id": "632371f9-1e3d-40de-8fc2-29cd4f63f994",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "Trong quản trị thay đổi (change management) của nền tảng phân tích thí nghiệm, loại thay đổi nào thường thách thức nhất và đặt ra câu hỏi kỹ thuật trọng yếu nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa bỏ một chỉ số không còn dùng nữa, vì bắt buộc phải dừng toàn bộ các thí nghiệm đang chạy trong công ty."
+        },
+        {
+          "id": "b",
+          "text": "Thay đổi định nghĩa của một chỉ số hiện có — khó hơn nhiều so với thêm mới hoặc xóa bỏ, và đặt ra câu hỏi có cần backfill dữ liệu lịch sử hay không và trong bao lâu."
+        },
+        {
+          "id": "c",
+          "text": "Thêm mới một phân khúc địa lý, vì không bao giờ có thể tính được trên dữ liệu đã thu thập trước đó."
+        },
+        {
+          "id": "d",
+          "text": "Đổi màu sắc hiển thị trên bảng scorecard, vì làm thay đổi giá trị p-value của toàn bộ thí nghiệm lịch sử."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B: Chương 16 chỉ rõ việc thay đổi định nghĩa một chỉ số đang tồn tại (changing the definition of an existing metric) thường thách thức hơn nhiều so với việc thêm (additions) hoặc xóa (deletions), và đòi hỏi quyết định rõ ràng về việc có backfill (lan truyền thay đổi về dữ liệu quá khứ) hay không, và nếu có thì trong khoảng thời gian bao lâu. A, C và D đều sai thực tế.",
+      "order_index": 8
+    },
+    {
+      "id": "5afae127-c7d2-4b6e-afb1-3a4707d338cc",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "Một nền tảng thí nghiệm thiết kế bảng tổng hợp kết quả (scorecard) cho một thí nghiệm có điều kiện kích hoạt (triggering). Cách trình bày nào sau đây tuân thủ đúng các khuyến nghị trong mục \"Results Summary and Visualization\"?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ hiển thị thay đổi tuyệt đối (absolute change) trên nhóm được kích hoạt (triggered population) và giấu kết quả kiểm tra SRM xuống cuối trang."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ hiển thị duy nhất chỉ số OEC để tránh làm người xem phân tâm, bỏ qua guardrails và quality metrics."
+        },
+        {
+          "id": "c",
+          "text": "Làm nổi bật các kiểm tra độ tin cậy như SRM (thậm chí ẩn scorecard nếu fail như Microsoft ExP), trình bày relative change kèm màu sắc/bộ lọc ý nghĩa thống kê, và hiển thị cả tác động tổng thể (overall impact) bên cạnh tác động trên nhóm triggered."
+        },
+        {
+          "id": "d",
+          "text": "Tự động ẩn toàn bộ các phân khúc (segments) hoạt động kém để bảng báo cáo trông gọn gàng hơn."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C: Chương 16 khuyến nghị làm nổi bật key tests như SRM (ExP của Microsoft ẩn scorecard khi key tests fail), nổi bật OEC nhưng vẫn hiển thị guardrails/quality metrics, trình bày dạng relative change có color-coding và filters, hỗ trợ segment drill-downs (tự động highlight phân khúc đáng chú ý), và với thí nghiệm có triggering phải hiển thị cả overall impact lẫn triggered impact. A, B và D đều vi phạm trực tiếp các nguyên tắc này.",
+      "order_index": 9
+    },
+    {
+      "id": "6c3c63d3-17e3-47e6-a395-3cdaff3051e9",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "Để mở rộng quy mô văn hóa thí nghiệm trên toàn công ty, mục \"Results Summary and Visualization\" đưa ra khuyến nghị gì về khả năng tiếp cận thông tin (information accessibility) của dashboard scorecard?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ cấp quyền xem scorecard cho Data Scientists và Software Engineers để tránh người ngoài chuyên môn hiểu nhầm."
+        },
+        {
+          "id": "b",
+          "text": "Hiển thị mặc định toàn bộ hàng nghìn chỉ số debug kỹ thuật sâu cho lãnh đạo và bộ phận Tài chính xem cùng lúc."
+        },
+        {
+          "id": "c",
+          "text": "Xây dựng các định nghĩa chỉ số khác nhau cho từng phòng ban (Marketing, Finance, Product) để mỗi nhóm dễ đọc theo cách riêng."
+        },
+        {
+          "id": "d",
+          "text": "Thiết kế dashboard dễ hiểu cho nhiều vai trò khác nhau (Marketers, PMs, Executives, Finance...), đồng thời có thể ẩn bớt các chỉ số như debugging metrics khỏi người dùng ít chuyên môn kỹ thuật để giảm nhầm lẫn."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là D: Scorecard cần tiếp cận được với mọi đối tượng từ Marketers, Data Scientists, Engineers, PMs đến Executives và Finance để xây dựng ngôn ngữ chung và văn hóa minh bạch; tuy nhiên có thể ẩn một số chỉ số như debugging metrics khỏi nhóm ít kỹ thuật để giảm rối. A sai vì thu hẹp quyền tiếp cận. B sai vì gây nhiễu và nhầm lẫn. C sai vì phá vỡ ngôn ngữ định nghĩa chung.",
+      "order_index": 10
+    },
+    {
+      "id": "0c1436db-cd02-48c7-bcf3-30fb6b661ead",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "multi_select",
+      "prompt": "Ngoài góc nhìn theo từng thí nghiệm (per-experiment), công cụ trực quan hóa còn hỗ trợ xoay trục sang góc nhìn theo từng chỉ số trên toàn bộ thí nghiệm (per-metric results across experiments). Những tính năng và lợi ích nào sau đây được Chương 16 mô tả?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho phép các cá nhân đăng ký theo dõi (subscribe) chỉ số họ quan tâm và nhận email digest về top các thí nghiệm đang tác động đến chỉ số đó."
+        },
+        {
+          "id": "b",
+          "text": "Tự động khóa quyền chạy thí nghiệm của các nhóm nếu chỉ số của họ không tăng trong hai tuần liên tiếp."
+        },
+        {
+          "id": "c",
+          "text": "Khi một thí nghiệm tác động tiêu cực vượt ngưỡng, nền tảng có thể kích hoạt quy trình phê duyệt (approval process) buộc chủ thí nghiệm trao đổi với chủ sở hữu chỉ số trước khi ramp up."
+        },
+        {
+          "id": "d",
+          "text": "Đóng vai trò là cổng truy cập vào bộ nhớ tổ chức (institutional memory) và nâng cao sự minh bạch, kiến thức thí nghiệm chung trong công ty."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là A, C và D: Chương 16 đề xuất đúng 2 tính năng tùy chọn cho góc nhìn per-metric (subscribe + email digest; và approval process khi có tác động âm buộc trao đổi với metrics owners trước khi ramp up) nhằm thúc đẩy minh bạch và tri thức chung, đồng thời nhấn mạnh visualization tools là cổng vào institutional memory (Chương 8). B sai vì sách không đề xuất cơ chế khóa quyền chạy thí nghiệm như vậy.",
+      "order_index": 11
+    },
+    {
+      "id": "4beabc6c-0533-43d7-809b-8130f0e7b698",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "Khi số lượng chỉ số của tổ chức phình to lên hàng nghìn ở giai đoạn Run và Fly, LinkedIn (cũng như Google) và Microsoft phân nhóm chỉ số theo hai cách tiếp cận khác nhau như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "LinkedIn/Google phân theo 3 cấp độ (tier): Companywide, Product Specific, Feature Specific; còn Microsoft phân theo 4 nhóm chức năng (function): Data quality, OEC, Guardrail, Local features/diagnostic."
+        },
+        {
+          "id": "b",
+          "text": "LinkedIn chỉ phân theo chức năng (OEC và Guardrail), còn Microsoft chỉ phân theo tên phòng ban chịu trách nhiệm."
+        },
+        {
+          "id": "c",
+          "text": "Cả LinkedIn và Microsoft đều chỉ giữ tối đa 5 chỉ số trên nền tảng và xóa toàn bộ chỉ số cấp tính năng."
+        },
+        {
+          "id": "d",
+          "text": "LinkedIn phân theo mức độ p-value (<0.05 và <0.01), còn Microsoft phân theo loại trình duyệt và hệ điều hành."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A: Chương 16 nêu rõ hai cách phân nhóm phổ biến là theo tier hoặc theo function: LinkedIn (và Google tương tự) chia thành 3 tiers (1. Companywide, 2. Product Specific, 3. Feature Specific), trong khi Microsoft nhóm theo 4 chức năng (1. Data quality, 2. OEC, 3. Guardrail, 4. Local features/diagnostic). B, C và D đều mô tả sai thông tin trong sách.",
+      "order_index": 12
+    },
+    {
+      "id": "1dc1f301-b8a1-494e-8304-65f10d6504f5",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "Khi scorecard hiển thị hàng nghìn chỉ số, người chạy thí nghiệm thường thắc mắc: \"Tại sao chỉ số hoàn toàn không liên quan này lại thay đổi có ý nghĩa thống kê?\". Bên cạnh việc đào tạo, giải pháp đơn giản nhưng hiệu quả nào được gợi ý ngay trên công cụ trực quan hóa để giảm vấn đề multiple testing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tăng ngưỡng p-value lên 0.20 để hầu hết các chỉ số đều hiển thị màu nổi bật như nhau."
+        },
+        {
+          "id": "b",
+          "text": "Cung cấp tùy chọn dùng ngưỡng p-value nhỏ hơn mức chuẩn 0.05 để lọc nhanh xuống các chỉ số có ý nghĩa mạnh nhất (cùng với các phương pháp chuẩn như Benjamini-Hochberg)."
+        },
+        {
+          "id": "c",
+          "text": "Tự động xóa vĩnh viễn bất kỳ chỉ số nào đạt p-value < 0.05 khỏi cơ sở dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Ngừng tính p-value và chỉ đánh giá bằng cảm quan dựa trên biểu đồ đường doanh thu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B: Khi số lượng chỉ số tăng mạnh, bài toán multiple testing khiến nhiều chỉ số không liên quan vẫn dễ có p-value < 0.05 một cách ngẫu nhiên. Giải pháp đơn giản và hiệu quả trên công cụ là cho phép dùng ngưỡng p-value nhỏ hơn 0.05 để lọc nhanh các chỉ số đáng chú ý nhất (bên cạnh các phương pháp nghiên cứu sâu như thủ tục Benjamini-Hochberg ở Chương 17). A làm vấn đề dương tính giả tệ hơn; C và D sai phương pháp khoa học.",
+      "order_index": 13
+    },
+    {
+      "id": "b6d3d0e6-1ea2-456a-9653-28764bc2f43c",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "Để giúp người chạy thí nghiệm không bỏ lỡ các biến động bất ngờ ngoài danh sách chỉ số họ định xem sẵn, tính năng \"Metrics of interest\" của nền tảng tự động nhận diện các chỉ số đáng chú ý bằng cách kết hợp những yếu tố nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ dựa vào thứ tự bảng chữ cái của tên chỉ số và số lượng người đăng ký nhận email digest."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ dựa vào độ lớn phần trăm thay đổi tuyệt đối mà không cần xét đến ý nghĩa thống kê hay tỷ lệ dương tính giả."
+        },
+        {
+          "id": "c",
+          "text": "Kết hợp nhiều yếu tố gồm tầm quan trọng của chỉ số đối với công ty, mức độ ý nghĩa thống kê (statistical significance) và hiệu chỉnh dương tính giả (false positive adjustment)."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ chọn các chỉ số thuộc luồng NRT có tổng lượt đếm cao nhất trong giờ đầu tiên."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C: Chương 16 giải thích rằng nền tảng có thể tự động xác định 'Metrics of interest' (những biến động bất ngờ đáng kiểm tra) bằng cách kết hợp nhiều yếu tố: tầm quan trọng của chỉ số đối với công ty, statistical significance và false positive adjustment. A, B và D đều thiếu các yếu tố thống kê và tầm quan trọng cốt lõi.",
+      "order_index": 14
+    },
+    {
+      "id": "85a8173b-2e19-434d-871d-46a54274a2bd",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "single_choice",
+      "prompt": "Trong một thí nghiệm, Click-Through Rate (CTR) tăng có ý nghĩa thống kê, trong khi Revenue không có biến động rõ rệt do phương sai quá cao. Tính năng \"Related metrics\" trên công cụ phân tích hỗ trợ ra quyết định như thế nào trong hai tình huống này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động phê duyệt phát hành tính năng ngay lập tức mà không cần kiểm tra nguyên nhân CTR tăng."
+        },
+        {
+          "id": "b",
+          "text": "Gộp CTR và Revenue thành một chỉ số duy nhất bằng cách cộng trực tiếp hai giá trị lại với nhau."
+        },
+        {
+          "id": "c",
+          "text": "Ẩn cả CTR và Revenue khỏi scorecard vì chúng có độ biến động khó giải thích."
+        },
+        {
+          "id": "d",
+          "text": "Giúp kiểm tra CTR tăng là do clicks tăng hay do page views giảm (hai nguyên nhân dẫn tới quyết định launch khác nhau), và cung cấp phiên bản nhạy hơn, phương sai thấp hơn của revenue như trimmed revenue hoặc các chỉ số chỉ báo."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là D: Mục Related metrics đưa ra đúng hai ví dụ kinh điển này: (1) khi CTR tăng, cần xem các chỉ số liên quan để biết là do clicks tăng hay do page views giảm — lý do khác nhau dẫn tới quyết định launch khác nhau; (2) với chỉ số phương sai cao như revenue, xem thêm phiên bản nhạy hơn, phương sai thấp hơn như trimmed revenue hoặc indicators giúp ra quyết định sáng suốt hơn. A, B và C đều sai hoàn toàn.",
+      "order_index": 15
+    },
+    {
+      "id": "c782a0d3-9f46-4f24-ab9b-4990e58125df",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "question_type": "multi_select",
+      "prompt": "Khi vận hành và mở rộng quy mô pipeline phân tích thí nghiệm, những nhận định nào sau đây phản ánh ĐÚNG các bẫy kỹ thuật và nguyên tắc phòng tránh trong Chương 16?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu bộ lọc làm sạch dữ liệu (như lọc bot/spam) vô tình loại bỏ tỷ lệ sự kiện khác nhau giữa Control và Treatment, chính bước làm sạch có thể gây ra Sample Ratio Mismatch (SRM)."
+        },
+        {
+          "id": "b",
+          "text": "Luồng Near Real-Time (NRT) rất hữu ích để phát hiện lỗi nghiêm trọng và tắt thí nghiệm sớm, nhưng không thể thay thế batch pipeline có cooking đầy đủ cho các quyết định đánh giá tin cậy."
+        },
+        {
+          "id": "c",
+          "text": "Trong một thí nghiệm có điều kiện kích hoạt (triggering), chỉ cần báo cáo tác động trên nhóm triggered là đủ vì tác động tổng thể (overall impact) luôn bằng đúng giá trị đó."
+        },
+        {
+          "id": "d",
+          "text": "Nếu thay đổi định nghĩa một chỉ số hiện có mà không có chiến lược change management và quyết định backfill rõ ràng, việc so sánh dữ liệu lịch sử sẽ bị sai lệch."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là A, B và D: Đây đều là những bẫy và nguyên tắc cốt lõi của Chương 16 (lọc dữ liệu không đều gây SRM; NRT chỉ dùng giám sát lỗi nặng/shut-off còn batch cho kết quả tin cậy; đổi định nghĩa chỉ số cần change management và cân nhắc backfill). C sai vì Chương 16 nêu rõ với thí nghiệm có triggering, bắt buộc phải hiển thị cả overall impact bên cạnh tác động trên triggered population (vì tác động tổng thể thường bị pha loãng khác với nhóm triggered).",
+      "order_index": 16
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "88b49a05-dfda-4aa6-96b8-3ae8d3e2fba1",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Mục đích của việc tích hợp data analysis pipelines vào nền tảng thí nghiệm ở giai đoạn \"Run\" và \"Fly\" là gì?",
+      "back_text": "Đảm bảo phương pháp phân tích vững chắc, nhất quán, có cơ sở khoa học, đáng tin cậy và giúp các đội không phải làm ad hoc analysis tốn thời gian.",
+      "hint": "Lợi ích pipeline tự động",
+      "order_index": 1
+    },
+    {
+      "id": "8203c289-2ec0-43fd-8138-a46bb0a14390",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Quy trình \"Cooking the data\" (Data Processing) gồm 3 bước nào?",
+      "back_text": "(1) Sort and group the data (sắp xếp theo user ID & timestamp, ghép logs tạo sessions), (2) Clean the data (lọc bots/fraud, sửa lỗi instrumentation), (3) Enrich the data (parse, làm giàu dimensions/measures & chú thích thí nghiệm).",
+      "hint": "Ba bước nấu dữ liệu",
+      "order_index": 2
+    },
+    {
+      "id": "6a2408ef-d17e-4db8-8d65-13a1dfd4ec8d",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Khi nào nên dùng Materialized Join thay vì Virtual Join ở bước Sort & Group?",
+      "back_text": "Virtual join đủ cho tính toán thí nghiệm thuần túy; nên materialize khi dữ liệu đã ghép còn phục vụ mục đích khác như debugging hoặc sinh giả thuyết (hypothesis generation).",
+      "hint": "Tái sử dụng ngoài thí nghiệm",
+      "order_index": 3
+    },
+    {
+      "id": "91da7289-59ca-4eea-96a3-f6ccf858dc11",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Kể tên các heuristics phổ biến dùng để lọc bots/fraud trong bước Clean the data?",
+      "back_text": "Phiên có quá nhiều hoặc quá ít hoạt động, thời gian giữa các sự kiện quá ngắn, quá nhiều clicks trên một trang, hoặc tương tác trái quy luật vật lý (defy the laws of physics).",
+      "hint": "Dấu hiệu phiên bất thường",
+      "order_index": 4
+    },
+    {
+      "id": "97034b19-589a-434c-8856-a4a9e454c5e4",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Hai giới hạn/bẫy lớn nhất cần lưu ý ở bước Clean the data là gì?",
+      "back_text": "(1) Data cleansing KHÔNG thể sửa missing events do tính lossy (như click logging đánh đổi fidelity vs. speed); (2) Bộ lọc có thể xóa lệch sự kiện giữa các biến thể, gây ra SRM.",
+      "hint": "Missing events và SRM",
+      "order_index": 5
+    },
+    {
+      "id": "4f411de7-c7f4-42e6-8c55-1a66858c2fee",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Bước Enrich the data hoạt động ở những cấp độ nào và cho ví dụ?",
+      "back_text": "3 cấp độ: per-event (đánh dấu duplicate, event duration), per-session (tổng số sự kiện, thời lượng phiên), per-user. Ví dụ phổ biến: parse user agent lấy browser family/version, trích xuất day of week từ ngày.",
+      "hint": "Ba cấp độ làm giàu",
+      "order_index": 6
+    },
+    {
+      "id": "db9433cb-0f1b-454e-a7df-a390bb3a83e3",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Experiment-specific annotations trong bước Enrichment gồm gì và tại sao thêm ở bước này?",
+      "back_text": "Gồm đánh dấu có đưa phiên vào tính kết quả không và thông tin experiment transitions (bắt đầu, ramp up, đổi version). Được thêm sẵn ở bước enrichment vì lý do hiệu năng (performance reasons).",
+      "hint": "Chú thích logic và hiệu năng",
+      "order_index": 7
+    },
+    {
+      "id": "8582096d-ecb0-46d0-a39f-da33e2c81ee4",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Kiến trúc Data Computation 1 (Materialize per-user statistics) có ưu điểm và lưu ý gì?",
+      "back_text": "Tính sẵn thống kê mỗi user (pageviews, impressions, clicks) rồi join với bảng user–experiment. Ưu điểm: dùng chung cho overall business reporting; lưu ý cần cách linh hoạt cho metrics chỉ dùng ở ít thí nghiệm.",
+      "hint": "Dùng chung cho báo cáo",
+      "order_index": 8
+    },
+    {
+      "id": "c186b248-e0e0-4670-a078-b6fe3946b980",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Kiến trúc Data Computation 2 (Tích hợp tính per-user metrics vào experiment analysis) có trade-off gì?",
+      "back_text": "Tính per-user metrics ngay khi cần mà không materialize riêng -> linh hoạt hơn cho từng thí nghiệm, tiết kiệm máy chủ/lưu trữ; nhưng phải chia sẻ định nghĩa và tốn thêm công sức giữ nhất quán giữa các pipeline.",
+      "hint": "Linh hoạt vs. nhất quán",
+      "order_index": 9
+    },
+    {
+      "id": "b2f02036-7a8c-4ce0-a88c-a04a7183e5e6",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "So sánh Near Real-Time (NRT) Path và Batch Processing Pipeline?",
+      "back_text": "NRT chạy thẳng trên raw logs với phép tính đơn giản (sums, counts, ít lọc spam, ít kiểm định) để cảnh báo lỗi nặng và tự động shut-off; Batch pipeline chạy intra-day đầy đủ bước cooking để ra kết quả tin cậy.",
+      "hint": "Tắt lỗi sớm vs. tin cậy",
+      "order_index": 10
+    },
+    {
+      "id": "c8665fc9-8b4a-456e-9548-f5114a6bd4b2",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "3 khuyến nghị cốt lõi để đảm bảo tốc độ, chính xác và tin cậy cho Data Computation?",
+      "back_text": "(1) Cơ chế định nghĩa chỉ số chung (standard vocabulary), (2) Đảm bảo nhất quán khi triển khai (common implementation/testing), (3) Quản trị thay đổi (change management) khi metrics/OEC/segments tiến hóa.",
+      "hint": "Từ vựng, triển khai, thay đổi",
+      "order_index": 11
+    },
+    {
+      "id": "32257cfc-0bbc-42ef-abc1-3aedf8253607",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Tại sao thay đổi định nghĩa chỉ số hiện có lại thách thức trong Change Management?",
+      "back_text": "Khó hơn nhiều so với thêm mới hoặc xóa bỏ vì phải quyết định có backfill dữ liệu lịch sử (lan truyền thay đổi về quá khứ) hay không, và nếu có thì trong bao lâu.",
+      "hint": "Sửa định nghĩa và backfill",
+      "order_index": 12
+    },
+    {
+      "id": "5678305c-c693-48dc-bb7b-3839a1246c76",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Những nguyên tắc cốt lõi khi thiết kế bảng Scorecard kết quả thí nghiệm là gì?",
+      "back_text": "Làm nổi bật key tests như SRM (Microsoft ExP ẩn scorecard nếu fail); nổi bật OEC cùng guardrails/quality; hiển thị relative change kèm color-coding & filters; hỗ trợ segment drill-downs; và với triggering phải hiện cả overall impact lẫn triggered impact.",
+      "hint": "SRM, relative change, overall impact",
+      "order_index": 13
+    },
+    {
+      "id": "eaa9adc9-3e4e-4f40-972c-b3b1a17f745c",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Information Accessibility trong trực quan hóa scorecard yêu cầu điều gì?",
+      "back_text": "Dashboard phải dễ hiểu với nhiều vai trò (Marketers, PMs, Data Scientists, Engineers, Executives, Finance); có thể ẩn bớt debugging metrics khỏi nhóm ít chuyên môn kỹ thuật để giảm nhầm lẫn.",
+      "hint": "Dễ hiểu, ẩn debug metrics",
+      "order_index": 14
+    },
+    {
+      "id": "e7843c8d-17c1-47c9-8b37-57f23760108e",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "2 tính năng tùy chọn của góc nhìn \"Per-metric results across experiments\" là gì?",
+      "back_text": "(1) Subscribe chỉ số để nhận email digest về top thí nghiệm tác động mạnh nhất; (2) Kích hoạt approval process khi có tác động âm, buộc chủ thí nghiệm trao đổi với metrics owners trước khi ramp up.",
+      "hint": "Email digest và approval",
+      "order_index": 15
+    },
+    {
+      "id": "495ed2ba-b60e-4875-8356-50556e2c865a",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "LinkedIn/Google và Microsoft phân loại hàng nghìn chỉ số theo hai cách nào?",
+      "back_text": "LinkedIn/Google phân theo 3 tiers: Companywide, Product Specific, Feature Specific. Microsoft phân theo 4 functions: Data quality, OEC, Guardrail, Local features/diagnostic.",
+      "hint": "Tier vs. Function",
+      "order_index": 16
+    },
+    {
+      "id": "e969abfb-0e62-49fd-9363-a120c4ca31d0",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Làm thế nào xử lý Multiple Testing và nhận diện Metrics of Interest khi có hàng nghìn chỉ số?",
+      "back_text": "Multiple testing: dùng ngưỡng p-value nhỏ hơn 0.05 trên công cụ (hoặc Benjamini-Hochberg) để lọc nhanh. Metrics of interest: tự động phát hiện biến động bất ngờ bằng cách kết hợp tầm quan trọng, ý nghĩa thống kê và điều chỉnh dương tính giả.",
+      "hint": "p-value nhỏ hơn và tự lọc",
+      "order_index": 17
+    },
+    {
+      "id": "7aeca16a-efdd-4654-af99-661ac644352a",
+      "chapter_id": "6857b4a7-b9da-4677-90ed-89a45744e46b",
+      "front_text": "Tính năng Related Metrics giúp giải thích biến động của CTR và Revenue như thế nào?",
+      "back_text": "Với CTR tăng: phân biệt do clicks tăng hay do page views giảm (dẫn tới quyết định launch khác nhau). Với Revenue (phương sai cao): xem thêm phiên bản nhạy hơn, phương sai thấp hơn như trimmed revenue hoặc indicators.",
+      "hint": "Tử số/mẫu số và trimmed revenue",
+      "order_index": 18
+    }
+  ]
+}

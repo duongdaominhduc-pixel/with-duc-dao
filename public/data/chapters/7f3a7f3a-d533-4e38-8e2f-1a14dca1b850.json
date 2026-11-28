@@ -1,0 +1,820 @@
+{
+  "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+  "questions": [
+    {
+      "id": "0734acbd-f93d-4bba-9c86-57958bcd0876",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Bản chất của Triggering trong phân tích A/B testing là gì và tại sao kỹ thuật này giúp cải thiện độ nhạy (sensitivity / statistical power)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ đưa vào phân tích những người dùng có (tiềm năng) sự khác biệt giữa biến thể họ nhận và biến thể đối chứng (counterfactual), giúp loại bỏ nhiễu từ nhóm có Treatment effect bằng 0"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ phân tích những người dùng đã hoàn tất giao dịch mua hàng để làm tăng giá trị trung bình của OEC"
+        },
+        {
+          "id": "c",
+          "text": "Tự động tăng tỷ lệ lưu lượng cho nhóm Treatment lên 90% ngay khi phát hiện xu hướng dương để rút ngắn thời gian chạy"
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ hoàn toàn nhu cầu ghi nhận sự kiện tại runtime vì hệ thống có thể suy đoán người dùng bị ảnh hưởng sau khi thí nghiệm kết thúc"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: Người dùng được trigger vào phân tích nếu có (tiềm năng) sự khác biệt hệ thống hoặc hành vi giữa biến thể họ đang ở và biến thể khác (counterfactual); lọc bỏ nhóm không thể bị tác động (Treatment effect = 0) giúp giảm nhiễu và tăng statistical power. Đáp án b sai vì lọc theo kết quả đầu ra (mua hàng) gây selection bias nghiêm trọng. Đáp án c sai vì đó là multi-armed bandit chứ không phải triggering. Đáp án d sai vì sách nhấn mạnh nên log các sự kiện triggering ngay tại runtime để xác định chính xác tập triggered.",
+      "order_index": 1
+    },
+    {
+      "id": "68815d46-624f-4fdc-8c9d-33881ef1bff3",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Trong một thí nghiệm chỉ triển khai cho người dùng tại Mỹ (Intentional Partial Exposure), một người dùng truy cập từ Mỹ vào ngày 1 (có thể thấy thay đổi) rồi đi công tác sang Canada và tiếp tục dùng dịch vụ vào ngày 2. Cách xử lý đúng với người dùng 'pha trộn' (mixed user) này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại hoàn toàn người dùng này khỏi phân tích để đảm bảo tập mẫu chỉ gồm người ở cố định tại Mỹ"
+        },
+        {
+          "id": "b",
+          "text": "Đưa người dùng này vào phân tích và tính cả các hoạt động ngoài nước Mỹ sau khi họ thấy thay đổi, vì có thể tồn tại hiệu ứng dư âm (residual effects)"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ giữ lại các phiên truy cập tại Mỹ và xóa toàn bộ phiên truy cập tại Canada khỏi dữ liệu của người dùng đó"
+        },
+        {
+          "id": "d",
+          "text": "Đưa người dùng này vào nhóm Control ở các phiên tại Canada và giữ ở nhóm Treatment trong các phiên tại Mỹ"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: Chương 20 nêu rõ phải đưa 'mixed' users vào phân tích nếu họ có khả năng thấy thay đổi, và tính toàn bộ hoạt động của họ sau thời điểm phơi nhiễm (kể cả truy cập ngoài nước Mỹ) vì thay đổi có thể gây residual effects lên các lần ghé thăm sau. Đáp án a và c sai vì bỏ sót hoặc cắt xén dữ liệu của người đã phơi nhiễm gây thiên lệch. Đáp án d sai vì trộn lẫn biến thể trên cùng một người dùng phá vỡ tính nhất quán và phân tích cấp user.",
+      "order_index": 2
+    },
+    {
+      "id": "02e8cc2c-bf87-4a87-878d-872fc5381466",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Một trang thương mại điện tử đang miễn phí vận chuyển cho đơn từ $35 (Control) và thử nghiệm hạ ngưỡng xuống $25 (Treatment), giả sử không có banner quảng cáo chương trình trên trang. Nhóm người dùng tối ưu cần trigger là ai, và điều gì xảy ra nếu trang CÓ hiển thị banner quảng cáo ngưỡng miễn phí vận chuyển khác nhau giữa Control và Treatment?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trigger mọi người dùng có giỏ hàng từ $25 trở lên (kể cả trên $35); nếu có banner quảng cáo thì vẫn chỉ trigger ở bước thanh toán"
+        },
+        {
+          "id": "b",
+          "text": "Trigger mọi người dùng ghé thăm trang chủ; nếu có banner quảng cáo thì chỉ trigger người có giỏ hàng dưới $25"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ trigger người dùng vào checkout với giỏ hàng từ $25 đến $35 (tập T\\C); nếu có banner quảng cáo khác nhau giữa Control và Treatment thì ngay thời điểm thấy banner đã trở thành trigger point"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ trigger người dùng có giỏ hàng trên $35 vì đây là nhóm tạo ra phần lớn doanh thu"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Trong Example 3 (Figure 20.1 — Coverage Increase), người có giỏ hàng <$25 hoặc >$35 đều nhận trải nghiệm y hệt nhau ở cả C và T (Treatment effect = 0), nên chỉ cần trigger nhóm $25–$35 (T\\C). Tuy nhiên, nếu có quảng cáo/banner khuyến mãi hiển thị khác nhau giữa C và T ở bất kỳ đâu trên site, thời điểm hiển thị banner đó lập tức trở thành điểm kích hoạt (trigger point). Các đáp án a, b, d xác định sai tập khác biệt hoặc bỏ qua hiệu ứng phơi nhiễm sớm từ banner.",
+      "order_index": 3
+    },
+    {
+      "id": "f81c90fa-a132-4d35-8800-2f9a51849231",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Trong tình huống Coverage Change (Figure 20.2), Control miễn phí vận chuyển cho giỏ hàng từ $35, còn Treatment miễn phí cho giỏ hàng từ $25 NGOẠI TRỪ những người đã trả hàng trong vòng 60 ngày trước thí nghiệm. Để xác định đúng tập triggered, hệ thống cần làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ cần kiểm tra điều kiện của biến thể hiện tại mà người dùng đang được phân bổ mà không cần quan tâm điều kiện của biến thể kia"
+        },
+        {
+          "id": "b",
+          "text": "Trigger toàn bộ người dùng thuộc phần giao (C ∩ T) vì họ đủ điều kiện nhận ưu đãi ở cả hai biến thể"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ trigger người dùng trong nhóm Treatment và giữ toàn bộ người dùng nhóm Control làm đối chứng"
+        },
+        {
+          "id": "d",
+          "text": "Cả Control và Treatment đều phải đánh giá điều kiện của biến thể kia (counterfactual) và chỉ đánh dấu triggered nếu kết quả giữa hai biến thể khác nhau (loại trừ phần giao C ∩ T)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: Khi phạm vi phủ sóng thay đổi (không chỉ mở rộng thuần túy), cả Control và Treatment đều phải đánh giá điều kiện counterfactual của bên kia và chỉ trigger những người thuộc hiệu đối xứng (C\\T và T\\C), loại bỏ phần giao C ∩ T nơi người dùng thấy trải nghiệm hoàn toàn giống nhau. Đáp án a và c sai vì sẽ gây thiên lệch/SRM khi không đánh giá đối xứng counterfactual. Đáp án b sai vì nhóm C ∩ T có Treatment effect = 0.",
+      "order_index": 4
+    },
+    {
+      "id": "be555d5d-952d-4c3d-ac3f-77af0b904dc8",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "multi_select",
+      "prompt": "Khi áp dụng Counterfactual Triggering để thử nghiệm một mô hình Machine Learning mới (V2) so với mô hình cũ (V1) vốn cho kết quả trùng lặp trên đa số người dùng, những hệ quả và đánh đổi nào sau đây là ĐÚNG? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả Control và Treatment đều phải chạy cả hai mô hình (actual và counterfactual) để ghi log đầu ra, chỉ trigger người dùng khi hai đầu ra khác nhau"
+        },
+        {
+          "id": "b",
+          "text": "Chi phí tính toán (model inference cost) tăng gấp đôi khi có 1 Treatment vì phải thực thi đồng thời cả hai mô hình"
+        },
+        {
+          "id": "c",
+          "text": "Độ trễ (latency) có thể bị ảnh hưởng nếu hai mô hình không được chạy song song (concurrently)"
+        },
+        {
+          "id": "d",
+          "text": "Thí nghiệm kiểm soát sẽ không thể phát hiện chênh lệch về hiệu năng thực thi (tốc độ chạy hay mức tiêu tốn bộ nhớ) giữa hai mô hình vì cả hai đều được thực thi ở cả hai nhóm"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 đáp án a, b, c, d đều đúng theo Example 5 (trang 212): để biết mô hình V1 và V2 có khác nhau hay không, cả Control lẫn Treatment đều phải chạy cả hai mô hình và chỉ trigger khi đầu ra khác nhau (a). Điều này làm gấp đôi chi phí inference với 1 Treatment (b), có thể làm tăng latency nếu không chạy concurrently (c), và che khuất sự khác biệt về tốc độ/bộ nhớ thực thi giữa V1 và V2 trong so sánh C vs T (d).",
+      "order_index": 5
+    },
+    {
+      "id": "f008154c-13db-4663-9c4b-a54a7f2277d4",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Áp dụng công thức kích thước mẫu tối thiểu n = 16σ² / Δ² (độ tin cậy 95%, power 80%) cho một trang thương mại điện tử có 5% người dùng mua hàng (σ² = 0.0475) và muốn phát hiện mức thay đổi tương đối 5%. Nếu chỉ thay đổi quy trình checkout (nơi 10% tổng số người dùng bắt đầu checkout và một nửa trong số đó mua hàng, p = 0.5, σ² = 0.25), việc dùng Triggering thay đổi tổng lượng người dùng cần thiết như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giảm từ 121.600 người dùng xuống còn 64.000 người dùng (cần 6.400 người vào checkout), gần giảm một nửa quy mô và thường tốn ít hơn một nửa thời gian chạy nhờ có người dùng quay lại (repeat users)"
+        },
+        {
+          "id": "b",
+          "text": "Tăng từ 121.600 lên 243.200 người dùng vì phương sai Bernoulli tại p = 0.5 lớn hơn phương sai tại p = 0.05"
+        },
+        {
+          "id": "c",
+          "text": "Giữ nguyên 121.600 người dùng vì tỷ lệ người dùng vào checkout chỉ chiếm 10% nên triệt tiêu hoàn toàn lợi ích giảm nhiễu"
+        },
+        {
+          "id": "d",
+          "text": "Giảm từ 121.600 xuống đúng 6.400 tổng số người dùng toàn trang vì không cần tính đến 90% người dùng không vào checkout"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: Không triggering: n = 16 × 0.0475 / (0.05 × 0.05)² = 121.600 người dùng. Có triggering checkout: cần 16 × 0.25 / (0.5 × 0.05)² = 6.400 người dùng vào checkout; vì 10% tổng người dùng vào checkout nên tổng lượng người dùng cần thiết là 6.400 / 0.1 = 64.000 (gần một nửa), và do hiện tượng repeat users (tăng trưởng unique user dưới tuyến tính), đạt một nửa số user thường mất ít hơn một nửa thời gian. Đáp án b sai vì tuy σ² tăng nhưng Δ² tăng mạnh hơn (100 lần). Đáp án c sai kết quả tính. Đáp án d nhầm lẫn giữa số user triggered (6.400) với tổng user cần có trên toàn trang (64.000).",
+      "order_index": 6
+    },
+    {
+      "id": "c5a850af-9b66-436c-a9fa-501a89f01320",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "So với Optimal Triggering, việc sử dụng Conservative Triggering (bao gồm nhiều người dùng hơn mức tối ưu, tức có lẫn một số người dùng có Treatment effect bằng 0) dẫn đến hệ quả nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Làm vô hiệu hóa kết quả phân tích thống kê và chắc chắn gây ra Sample Ratio Mismatch (SRM)"
+        },
+        {
+          "id": "b",
+          "text": "Không làm sai lệch hay vô hiệu hóa phân tích, nhưng làm giảm độ nhạy thống kê (statistical power); đây là sự đánh đổi hợp lý để đơn giản hóa triển khai nếu số người dùng thừa không quá lớn"
+        },
+        {
+          "id": "c",
+          "text": "Làm tăng độ nhạy thống kê (statistical power) vì kích thước mẫu phân tích lớn hơn mức tối ưu"
+        },
+        {
+          "id": "d",
+          "text": "Làm ước lượng Treatment effect bị thiên lệch tăng lên (overestimated) do lẫn nhóm không bị tác động"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: Chương 20 khẳng định rõ Conservative Triggering KHÔNG làm mất tính hợp lệ (does not invalidate) của phân tích, mà chỉ làm mất một phần statistical power do giữ lại thêm nhiễu từ các user có hiệu ứng bằng 0; nếu số user thêm vào không nhiều, sự đánh đổi để đơn giản hóa là xứng đáng. Đáp án a sai vì thêm người dùng đối xứng ở cả C và T không gây SRM. Đáp án c sai vì thêm người dùng có hiệu ứng 0 làm pha loãng tín hiệu và giảm power. Đáp án d sai vì lẫn nhóm hiệu ứng 0 làm loãng (giảm) delta trên tập triggered chứ không phóng đại.",
+      "order_index": 7
+    },
+    {
+      "id": "d0bee634-1afd-41fd-9327-ce7e88527e03",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "multi_select",
+      "prompt": "Đâu là hai tình huống thực tế được Chương 20 nêu ra để minh họa việc áp dụng Conservative Triggering nhằm đơn giản hóa kỹ thuật? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thí nghiệm nhiều Treatment (Multiple Treatments): thay vì log đầu ra chi tiết của từng biến thể, chỉ log một cờ Boolean cho biết có bất kỳ sự khác biệt nào giữa các biến thể hay không"
+        },
+        {
+          "id": "b",
+          "text": "Phân tích hậu kiểm (Post-hoc analysis): khi counterfactual logging của mô hình gợi ý tại trang checkout bị lỗi, dùng điều kiện trigger thô hơn là 'user-initiated checkout' để vẫn loại bỏ được 90% người không vào checkout"
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ toàn bộ người dùng nhóm Control không nhấp chuột để làm cho hai nhóm có kích thước bằng nhau"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ chạy thí nghiệm trên nhân viên nội bộ công ty rồi nhân đôi kích thước mẫu trong bước phân tích"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Đáp án a và b đúng: Đây chính là 2 ví dụ kinh điển về Conservative Triggering (trang 213–214): (1) Multiple Treatments dùng cờ Boolean (dù khi so riêng C vs T1 có thể lẫn người mà C==T1 nhưng khác T2), và (2) Post-hoc analysis khi counterfactual logging hỏng, quay về trigger theo 'user-initiated checkout'. Đáp án c sai nghiêm trọng vì lọc dựa trên hành vi sau phơi nhiễm chỉ ở một nhóm sẽ phá hỏng randomization và gây SRM. Đáp án d không phải là conservative triggering.",
+      "order_index": 8
+    },
+    {
+      "id": "0094015a-8b90-44c1-b88f-4294721e25f0",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Một thí nghiệm giúp tăng doanh thu thêm 3% trên tập 10% người dùng được triggered. Một quản lý sản phẩm lập tức tính: 10% × 3% = 0.3% tăng trưởng doanh thu toàn trang. Nhận định nào sau đây là CHÍNH XÁC nhất về cách tính này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cách tính 0.3% luôn chính xác về mặt toán học bất kể tập 10% người dùng đó là ai"
+        },
+        {
+          "id": "b",
+          "text": "Cách tính sai vì tác động toàn trang thực tế luôn lớn hơn 3% nhờ hiệu ứng lan tỏa"
+        },
+        {
+          "id": "c",
+          "text": "Đây là cạm bẫy phổ biến: tác động doanh thu toàn trang thực tế có thể nằm bất kỳ đâu từ 0% đến 3% — ví dụ vẫn là 3% nếu 10% đó là toàn bộ người vào checkout (nguồn doanh thu duy nhất), hoặc chỉ 0.03% nếu họ là nhóm chi tiêu thấp (chỉ tiêu bằng 10% mức trung bình)"
+        },
+        {
+          "id": "d",
+          "text": "Cách tính sai vì không bao giờ được phép quy đổi tác động từ tập triggered sang toàn bộ người dùng"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Chương 20 chỉ rõ nhân trực tiếp 10% × 3% = 0.3% là cạm bẫy kinh điển; tác động toàn trang (diluted impact) có thể dao động từ 0% đến 3% tùy tỷ trọng đóng góp của nhóm triggered vào metric chung (Example 1: nhóm checkout đóng góp 100% doanh thu -> tổng tăng 3%; Example 2: nhóm low spenders chỉ tiêu 10% mức trung bình -> tổng tăng 3% × 10% × 10% = 0.03%). Đáp án a sai vì chỉ đúng nếu tập triggered là mẫu ngẫu nhiên không bị lệch. Đáp án b và d đều sai bản chất.",
+      "order_index": 9
+    },
+    {
+      "id": "1488f670-579a-48ca-85ed-6b42c0b916d8",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Ký hiệu ω là toàn bộ tập người dùng, θ là tập triggered, Δ_θ = M_θT − M_θC là tác động tuyệt đối trên tập triggered, và τ = N_θC / N_ωC là triggering rate. Công thức ĐÚNG để tính phần trăm tác động pha loãng (diluted percent impact) là gì, và công thức sai (Δ_θ / M_θC) × τ bị lệch đi một hệ số bằng bao nhiêu khi tập triggered bị lệch (skewed)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Công thức đúng là (Δ_θ / M_θC) × τ; công thức sai bị lệch hệ số τ"
+        },
+        {
+          "id": "b",
+          "text": "Công thức đúng là (Δ_θ / M_ωC) / τ; công thức sai bị lệch hệ số N_θC / N_ωC"
+        },
+        {
+          "id": "c",
+          "text": "Công thức đúng là (Δ_θ × M_ωC) / M_θC; công thức sai bị lệch hệ số M_θC / M_ωC"
+        },
+        {
+          "id": "d",
+          "text": "Công thức đúng là (Δ_θ / M_ωC) × τ (tương đương (Δ_θ × N_θC) / (M_ωC × N_ωC)); công thức sai (Δ_θ / M_θC) × τ bị lệch đi hệ số M_ωC / M_θC"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: Theo Equation 20.3 và 20.4, phần trăm tác động pha loãng đúng là (Δ_θ × N_θC) / (M_ωC × N_ωC) = (Δ_θ / M_ωC) × τ. Nếu dùng công thức sai (Δ_θ / M_θC) × τ (Equation 20.5 — tức nhân trực tiếp % tăng trưởng của nhóm triggered với τ), kết quả chỉ đúng khi tập triggered là mẫu ngẫu nhiên (M_θC = M_ωC), còn khi bị skewed nó sai lệch theo tỷ số M_ωC / M_θC. Các đáp án a, b, c đều sai công thức hoặc đảo ngược hệ số lệch.",
+      "order_index": 10
+    },
+    {
+      "id": "0f61c7e8-8d7a-4677-8411-dd317d49d97f",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Khi cần tính tác động pha loãng toàn trang (diluted global impact) cho các chỉ số dạng tỷ số (ratio metrics), nhà phân tích cần lưu ý rủi ro đặc biệt nào được đề cập ở cuối mục Overall Treatment Effect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải dùng công thức tinh vi hơn (Deng & Hu 2015) vì ratio metrics có thể gây ra Simpson's paradox — chỉ số tỷ số cải thiện trong tập triggered nhưng tác động tổng thể sau khi pha loãng lại sụt giảm"
+        },
+        {
+          "id": "b",
+          "text": "Ratio metrics luôn có triggering rate τ = 1 nên không bao giờ cần pha loãng"
+        },
+        {
+          "id": "c",
+          "text": "Ratio metrics không thể tính được trên tập triggered mà chỉ tính được trên nhóm never-triggered"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ cần lấy phần trăm thay đổi của ratio metric nhân với τ² là ra kết quả chính xác"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: Trang 215 lưu ý rõ để pha loãng ratio metrics cần công thức tinh chỉnh hơn (Deng & Hu 2015), và đặc biệt ratio metrics có thể dẫn đến Simpson's paradox: tỷ số cải thiện trên tập triggered nhưng lại thoái lui trên toàn bộ hệ thống sau khi pha loãng. Các đáp án b, c, d đều sai về mặt toán học và nguyên lý thống kê.",
+      "order_index": 11
+    },
+    {
+      "id": "92f0bcf1-b9ba-4d3d-bd10-1bbce37383b9",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Trong một thí nghiệm A/B, kiểm tra Sample Ratio Mismatch (SRM) trên toàn bộ tập người dùng (overall experiment) hoàn toàn đạt chuẩn (không có SRM), nhưng khi lọc riêng tập người dùng triggered thì lại xuất hiện SRM nghiêm trọng. Điều này báo hiệu vấn đề gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm băm phân bổ ngẫu nhiên (hash function) ở đầu pipeline bị hỏng hoàn toàn trên toàn bộ trang web"
+        },
+        {
+          "id": "b",
+          "text": "Đã có thiên lệch (bias) được đưa vào quá trình kích hoạt phân tích — nguyên nhân phổ biến nhất là counterfactual triggering chưa được thực hiện đúng"
+        },
+        {
+          "id": "c",
+          "text": "Thí nghiệm có hiệu ứng Treatment cực kỳ mạnh mẽ nên thu hút nhiều người dùng vào nhóm Treatment hơn"
+        },
+        {
+          "id": "d",
+          "text": "Không có vấn đề gì vì tập triggered vốn nhỏ hơn nên SRM chỉ là dao động ngẫu nhiên có thể bỏ qua"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: Đây là kiểm tra tin cậy thứ nhất (Trustworthy Triggering — Check 1): khi overall không có SRM nhưng triggered analysis lại có SRM, điều đó chứng tỏ có bias ở bước triggering, thường là do counterfactual triggering bị thiết lập thiếu đối xứng/sai lệch. Đáp án a sai vì nếu hash ở đầu pipeline hỏng thì overall cũng sẽ bị SRM. Đáp án c sai vì điều kiện trigger phải độc lập với hiệu ứng biến thể; nếu Treatment làm tăng tỷ lệ vào tập trigger thì điều kiện trigger đã bị ô nhiễm. Đáp án d sai vì SRM có p-value rất thấp không thể bỏ qua.",
+      "order_index": 12
+    },
+    {
+      "id": "3fdce20c-6ffc-4c2e-9f9c-6021cd7b8b00",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Trong kiểm tra tin cậy thứ hai mang tên Complement Analysis, bạn tạo một bảng điểm (scorecard) riêng cho nhóm người dùng chưa bao giờ được kích hoạt (never-triggered users). Kết quả kỳ vọng là gì và bạn kết luận thế nào nếu nhiều metric trên bảng điểm này có ý nghĩa thống kê bất thường?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kỳ vọng các metric tăng mạnh ngang nhóm triggered; nếu không có ý nghĩa thống kê thì điều kiện trigger bị sai"
+        },
+        {
+          "id": "b",
+          "text": "Kỳ vọng nhóm never-triggered có kích thước bằng 0; nếu khác 0 thì phải dừng thí nghiệm ngay"
+        },
+        {
+          "id": "c",
+          "text": "Kỳ vọng nhận được một A/A scorecard (không có sự khác biệt thực sự); nếu nhiều metric hơn mức kỳ vọng có ý nghĩa thống kê thì khả năng cao điều kiện trigger bị sai vì thí nghiệm đã tác động lên người dùng nằm ngoài điều kiện trigger"
+        },
+        {
+          "id": "d",
+          "text": "Kỳ vọng các metric ở nhóm never-triggered giảm đúng bằng mức tăng ở nhóm triggered để tổng bằng 0"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Complement analysis kiểm tra nhóm never-triggered users — vì họ không thể bị tác động bởi thí nghiệm, bảng điểm của họ phải giống như một A/A test. Nếu có nhiều metric đạt ý nghĩa thống kê bất thường, nghĩa là điều kiện trigger bị thiếu/sai (leakage hoặc tác động lên người chưa được gắn cờ trigger). Các đáp án a, b, d đều hiểu sai bản chất của nhóm never-triggered.",
+      "order_index": 13
+    },
+    {
+      "id": "9b7f2d54-bd2f-4ff7-848a-97f6b8adf0ba",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Chương 20 liên hệ cạm bẫy thử nghiệm trên phân khúc quá nhỏ (ví dụ tăng 5% nhưng τ = 0.001) với định luật Amdahl (Amdahl's law), đồng thời nêu một NGOẠI LỆ quan trọng qua case study của MSN (2008–2011). Ngoại lệ đó là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phân khúc nhỏ luôn có phương sai bằng 0 nên chỉ cần chạy thí nghiệm 1 giờ là đủ ra quyết định toàn cầu"
+        },
+        {
+          "id": "b",
+          "text": "Định luật Amdahl chỉ áp dụng cho phần cứng máy tính và không liên quan đến tác động pha loãng trên website"
+        },
+        {
+          "id": "c",
+          "text": "Nếu một phân khúc chỉ chiếm 0.1% người dùng thì chắc chắn ý tưởng đó không bao giờ có giá trị mở rộng"
+        },
+        {
+          "id": "d",
+          "text": "Khả năng tổng quát hóa một ý tưởng nhỏ: MSN UK mở link Hotmail ở tab mới (+8.9% clicks/user trên phân khúc nhỏ) đã tạo tiền đề tổng quát hóa sang MSN US mở kết quả tìm kiếm ở tab mới (+5% clicks/user trên hơn 12 triệu người dùng)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: Dù Amdahl's law cảnh báo không nên tốn công tối ưu phần quá nhỏ vì tác động pha loãng (Δ_θ / M_ωC) × τ rất bé, ngoại lệ quan trọng là khi một ý tưởng nhỏ gây tranh cãi có thể tổng quát hóa rộng hơn — như thí nghiệm link Hotmail ở MSN UK (2008, +8.9%) dẫn tới thí nghiệm mở kết quả tìm kiếm ở tab mới trên MSN US (2011, >12 triệu user, +5%). Các đáp án a, b, c đều trái ngược với phân tích của sách.",
+      "order_index": 14
+    },
+    {
+      "id": "8d0c4164-3121-4362-8b70-3d7c93b5eadd",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Giả sử một Treatment mang lại trải nghiệm tệ đến mức nhiều người dùng sau khi gặp nó liền giảm hẳn số lần quay lại trang web. Nếu nhà phân tích chỉ thống kê nhóm người dùng triggered theo từng ngày hoặc từng phiên (by day or by session) thay vì giữ họ trong tập phân tích suốt thời gian còn lại của thí nghiệm, sai lệch gì sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đánh giá thấp (underestimate) mức độ tác hại của Treatment, vì những người dùng đã bỏ đi sau trải nghiệm tệ sẽ không còn xuất hiện trong các ngày/phiên tiếp theo; chỉ nên xem theo triggered visits để tăng power khi visits-per-user không thay đổi đáng kể"
+        },
+        {
+          "id": "b",
+          "text": "Đánh giá quá cao (overestimate) tác hại của Treatment vì số ngày phân tích bị chia nhỏ"
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ hoàn toàn hiệu ứng dư âm (residual effects) nên cho kết quả chính xác hơn phân tích cấp user"
+        },
+        {
+          "id": "d",
+          "text": "Không gây ra bất kỳ sai lệch nào miễn là tỷ lệ phân bổ ban đầu là 50/50"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: Theo Pitfall 2 (trang 217), ngay khi một người dùng được trigger, họ phải được giữ trong phân tích cho toàn bộ thời gian còn lại của thí nghiệm vì Treatment có thể ảnh hưởng đến hành vi tương lai (như giảm tần suất quay lại). Phân tích theo ngày/phiên sẽ bỏ sót những người không quay lại và underestimate Treatment effect (chỉ dùng triggered visits để tăng power nếu visits-per-user không thay đổi có ý nghĩa thống kê). Các đáp án b, c, d đều sai chiều hướng sai lệch hoặc bỏ qua tác động lên lượt quay lại.",
+      "order_index": 15
+    },
+    {
+      "id": "a86ac0cc-7490-4ded-a98a-9eb069f453a9",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "multi_select",
+      "prompt": "Khi triển khai Counterfactual Logging (cả Control và Treatment đều chạy mã nguồn/mô hình của nhau), những biện pháp và lưu ý thực tế nào sau đây được Chương 20 khuyến nghị để kiểm soát tác động hiệu năng? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhận thức rõ vấn đề và ghi log trực tiếp thời gian thực thi (timing) của từng mô hình để so sánh trực tiếp"
+        },
+        {
+          "id": "b",
+          "text": "Chạy thí nghiệm A/A'/B để phát hiện xem bản thân việc bật counterfactual logging có gây tác động đáng kể lên metric hay không"
+        },
+        {
+          "id": "c",
+          "text": "Lưu ý rằng counterfactual logging khiến việc sử dụng shared controls (nhóm đối chứng dùng chung) trở nên rất khó khăn vì shared controls thường chạy mà không thay đổi code"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ bật counterfactual logging cho nhóm Treatment và tắt ở nhóm Control để tiết kiệm 50% tài nguyên CPU"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án a, b, c đúng: Pitfall 3 nêu 2 giải pháp gồm (1) log timing từng model để so sánh trực tiếp (a) và (2) chạy thí nghiệm A/A'/B (b), đồng thời lưu ý counterfactual logging rất khó kết hợp với shared controls vốn không đổi code (c). Đáp án d sai nghiêm trọng vì bật counterfactual logging bất đối xứng chỉ ở Treatment sẽ gây chênh lệch độ trễ và SRM.",
+      "order_index": 16
+    },
+    {
+      "id": "9a20d784-12c5-4965-aad7-caee2fb3bbd0",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Trong thiết kế thí nghiệm A/A'/B nhằm kiểm tra tác động hiệu năng của counterfactual logging, vai trò của biến thể A' là gì và ta so sánh cặp nào để phát hiện cảnh báo?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A' là Treatment mới không có counterfactual logging; so sánh A' với B để đo doanh thu"
+        },
+        {
+          "id": "b",
+          "text": "A' là hệ thống gốc (Control) có bật counterfactual logging; nếu A (Control gốc không log counterfactual) và A' khác biệt có ý nghĩa thống kê thì cảnh báo rằng counterfactual logging đang gây tác động"
+        },
+        {
+          "id": "c",
+          "text": "A' là nhóm người dùng never-triggered; so sánh A' với A để kiểm tra Complement Analysis"
+        },
+        {
+          "id": "d",
+          "text": "A' là bản sao lưu dữ liệu của A; so sánh A' với B để loại bỏ Simpson's paradox"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: Trong A/A'/B, A là hệ thống gốc (Control), A' là hệ thống gốc có gắn counterfactual logging, và B là Treatment mới có gắn counterfactual logging. So sánh A và A' cô lập thuần túy chi phí hiệu năng của counterfactual logging — nếu có khác biệt có ý nghĩa thống kê, hệ thống sẽ phát cảnh báo. Các đáp án a, c, d định nghĩa sai hoàn toàn vai trò của A'.",
+      "order_index": 17
+    },
+    {
+      "id": "1a4478ff-7aa5-41cf-a451-5271fe6e5712",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Trong Open Question 1 (Triggering Unit), điều gì xảy ra nếu ta chỉ lấy các hành động log SAU thời điểm trigger so với việc lấy TOÀN BỘ hoạt động của người dùng từ đầu thí nghiệm (miễn là họ trigger tại một thời điểm nào đó)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ lấy hoạt động sau trigger luôn dễ tính toán hơn và giữ nguyên vẹn cấu trúc của mọi phiên (session)"
+        },
+        {
+          "id": "b",
+          "text": "Lấy toàn bộ hoạt động từ đầu thí nghiệm sẽ làm mất tính hợp lệ và gây SRM do chứa dữ liệu trước khi phơi nhiễm"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ lấy hoạt động sau trigger tạo ra các phiên bị cắt dở (partial sessions) với metric bất thường (như số click trước checkout bằng 0); lấy toàn bộ hoạt động từ đầu thí nghiệm dễ tính toán hơn nhưng đánh đổi bằng việc giảm nhẹ statistical power"
+        },
+        {
+          "id": "d",
+          "text": "Lấy toàn bộ hoạt động từ đầu thí nghiệm giúp tăng mạnh statistical power hơn so với chỉ lấy hoạt động sau trigger"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Trang 218 phân tích rõ đánh đổi ở Open Question 1: cắt chỉ lấy log sau điểm trigger tạo ra partial sessions với metric bất thường (ví dụ clicks prior to checkout = 0), trong khi lấy toàn bộ dữ liệu user từ đầu thí nghiệm nếu họ trigger ở bất kỳ lúc nào thì dễ tính toán hơn nhưng chịu một mức suy giảm nhỏ về statistical power (do lẫn thêm nhiễu tiền phơi nhiễm đối xứng ở cả 2 nhóm). Đáp án a, b, d đều mô tả sai đánh đổi này.",
+      "order_index": 18
+    },
+    {
+      "id": "75dfd0a5-06b1-4de8-894a-633f6a9018ee",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "single_choice",
+      "prompt": "Trong Open Question 2 (Plotting Metrics over Time), tại sao việc vẽ biểu đồ Treatment effect theo từng ngày cho tập người dùng đã triggered thường làm xuất hiện xu hướng giả giảm dần (false decreasing trend) từ ngày thứ 2 trở đi?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hiệu ứng mới lạ (novelty effect) luôn xảy ra ở 100% các thí nghiệm có sử dụng triggering"
+        },
+        {
+          "id": "b",
+          "text": "Vì từ ngày thứ 2 trở đi hệ thống tự động tắt tính năng counterfactual logging"
+        },
+        {
+          "id": "c",
+          "text": "Vì số lượng người dùng nhóm Control luôn tăng nhanh hơn nhóm Treatment sau ngày đầu tiên"
+        },
+        {
+          "id": "d",
+          "text": "Vì 100% người dùng ngày 1 đều trigger trong ngày 1, nhưng sang ngày 2 chỉ một phần nhỏ thực sự trigger trong ngày 2 (nhiều người đã trigger từ ngày 1 và ngày 2 chỉ ghé thăm bình thường); nếu chỉ vẽ người trigger trong ngày đó thì số từng ngày lại không khớp với số tổng thể xuyên suốt nhiều ngày"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: Trang 218 giải thích rõ cơ chế gây xu hướng giả giảm dần (false decreasing Treatment effect over time): ngày 1 có 100% user đều trigger ngay ngày đó, sang ngày 2 tỷ lệ user thực sự trigger trong ngày bị pha loãng bởi những người đã trigger ngày 1 nhưng ngày 2 chỉ ghé thăm không kích hoạt lại. Nếu chuyển sang chỉ vẽ những người vừa ghé thăm vừa trigger trong ngày, ta lại gặp bất nhất: số đơn ngày (single-day) sẽ không khớp với tổng Treatment effect xuyên suốt các ngày (overall/cross-day). Các đáp án a, b, c giải thích sai nguyên nhân.",
+      "order_index": 19
+    },
+    {
+      "id": "5ffbb7e6-0202-4186-adf0-b553ef0314be",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "multi_select",
+      "prompt": "Trong Chương 20, những kịch bản nào sau đây thuộc 5 cấp độ ví dụ về Triggering theo độ phức tạp tăng dần? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Intentional Partial Exposure (phơi nhiễm một phần có chủ đích như chỉ người dùng Mỹ, trình duyệt Edge, hoặc heavy users được định nghĩa trước thí nghiệm)"
+        },
+        {
+          "id": "b",
+          "text": "Conditional Exposure (phơi nhiễm có điều kiện khi người dùng đi tới khu vực hoặc dùng tính năng như checkout, co-editing, màn hình unsubscribe, câu trả lời thời tiết)"
+        },
+        {
+          "id": "c",
+          "text": "Coverage Increase và Coverage Change (mở rộng hoặc thay đổi tập điều kiện phủ sóng của tính năng, minh họa bằng biểu đồ Venn)"
+        },
+        {
+          "id": "d",
+          "text": "Counterfactual Triggering for Machine Learning Models (chạy cả hai mô hình phân loại/gợi ý để tìm người dùng có đầu ra khác nhau)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 đáp án a, b, c, d đều đúng và bao trọn 5 ví dụ Triggering xếp theo độ phức tạp tăng dần ở đầu Chương 20: (1) Intentional Partial Exposure, (2) Conditional Exposure, (3) Coverage Increase, (4) Coverage Change, và (5) Counterfactual Triggering for ML Models.",
+      "order_index": 20
+    },
+    {
+      "id": "93e4ceff-aef8-4578-bd63-cd7147f878b3",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "question_type": "multi_select",
+      "prompt": "Khi thiết kế và phân tích một thí nghiệm có Triggering cho thuộc tính hành vi (ví dụ phân khúc 'heavy users' có ít nhất 3 lượt truy cập trong tháng trước), những nguyên tắc nào sau đây BẮT BUỘC phải tuân thủ để đảm bảo kết quả đáng tin cậy? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Định nghĩa phân khúc (như heavy users) phải dựa hoàn toàn trên dữ liệu TRƯỚC khi thí nghiệm bắt đầu, tuyệt đối không dùng thuộc tính có thể bị Treatment làm thay đổi"
+        },
+        {
+          "id": "b",
+          "text": "Ghi log các sự kiện triggering ngay tại runtime và giữ người dùng đã triggered trong phân tích xuyên suốt thời gian còn lại của thí nghiệm"
+        },
+        {
+          "id": "c",
+          "text": "Thực hiện đủ hai kiểm tra tin cậy: kiểm tra SRM trên tập triggered và chạy Complement Analysis trên nhóm never-triggered users"
+        },
+        {
+          "id": "d",
+          "text": "Pha loãng tác động sang toàn trang bằng công thức (Δ_θ / M_ωC) × τ thay vì nhân trực tiếp phần trăm tăng trưởng của nhóm triggered với τ"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 đáp án a, b, c, d đều là nguyên tắc cốt lõi của Triggering đáng tin cậy trong Chương 20: định nghĩa thuộc tính lọc bằng dữ liệu tiền thí nghiệm để tránh thiên lệch (a), log tại runtime và giữ user suốt thời gian còn lại (b), kiểm tra SRM trên tập triggered kết hợp Complement Analysis (c), và pha loãng chính xác bằng mẫu số M_ωC (d).",
+      "order_index": 21
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "26a55995-d84f-4429-a489-42afeecd02f5",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Triggering trong A/B testing là gì và mang lại lợi ích cốt lõi nào?",
+      "back_text": "Là việc chỉ đưa vào phân tích những người dùng có (tiềm năng) sự khác biệt giữa biến thể họ nhận và biến thể đối chứng (counterfactual). Lợi ích: lọc nhiễu từ nhóm Treatment effect = 0 để tăng sensitivity (statistical power).",
+      "hint": "Lọc nhiễu, tăng độ nhạy",
+      "order_index": 1
+    },
+    {
+      "id": "131b474b-e9e1-42fc-91d8-59a91d35c6ba",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Thực hành tốt nhất về kỹ thuật để xác định tập người dùng triggered là gì?",
+      "back_text": "Ghi log các sự kiện triggering ngay tại thời điểm chạy (logged at runtime), và đảm bảo bước phân tích bao gồm ít nhất toàn bộ tập người dùng đã triggered.",
+      "hint": "Ghi nhận sự kiện runtime",
+      "order_index": 2
+    },
+    {
+      "id": "4ebf7bdf-81fe-431f-8919-243d15200f0d",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Example 1 (Intentional Partial Exposure): Xử lý 'mixed' users (vừa ở Mỹ vừa ở ngoài Mỹ) thế nào?",
+      "back_text": "Phải đưa họ vào phân tích nếu họ có thể đã thấy thay đổi, và tính TẤT CẢ hoạt động của họ sau khi phơi nhiễm (kể cả truy cập ngoài nước Mỹ) do có thể có hiệu ứng dư âm (residual effects).",
+      "hint": "Người dùng pha trộn vùng",
+      "order_index": 3
+    },
+    {
+      "id": "a6e638be-1620-4bea-bce5-c8fcf2b02476",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Quy tắc bắt buộc khi dùng thuộc tính hành vi (như heavy users) làm điều kiện Partial Exposure?",
+      "back_text": "Định nghĩa phân khúc phải được xác định chặt chẽ dựa trên dữ liệu TRƯỚC khi thí nghiệm bắt đầu (prior to experiment start), không được dùng thuộc tính có thể bị Treatment tác động.",
+      "hint": "Dữ liệu trước thí nghiệm",
+      "order_index": 4
+    },
+    {
+      "id": "0e21b9d3-31c1-4b86-96b8-5b0ec44a4215",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Example 2 (Conditional Exposure) là gì? Nêu 2 ví dụ điển hình.",
+      "back_text": "Trigger người dùng khi họ đi tới một khu vực hoặc dùng một tính năng cụ thể của sản phẩm. Ví dụ: người dùng bắt đầu checkout; người tham gia co-editing Word/Docs; người thấy màn hình unsubscribe; người tìm kiếm ra thẻ thời tiết.",
+      "hint": "Phơi nhiễm theo điều kiện",
+      "order_index": 5
+    },
+    {
+      "id": "024f42b2-f4e0-48c2-88f5-52042ed3e605",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Example 3 (Coverage Increase, Figure 20.1): Hạ ngưỡng free shipping từ $35 xuống $25 thì trigger ai, và ngoại lệ nào cần chú ý?",
+      "back_text": "Chỉ trigger người có giỏ hàng $25–$35 (tập T\\C); nhóm <$25 và >$35 có Treatment effect = 0. Ngoại lệ: nếu có banner quảng cáo khuyến mãi khác nhau giữa C và T trên site, thời điểm thấy banner lập tức là trigger point.",
+      "hint": "Tập T\\C và ngoại lệ banner",
+      "order_index": 6
+    },
+    {
+      "id": "74db85e0-f740-4595-a085-511567b402d5",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Example 4 (Coverage Change, Figure 20.2): Khi phạm vi phủ sóng thay đổi (không chỉ mở rộng), làm sao trigger đúng?",
+      "back_text": "Cả Control và Treatment đều phải đánh giá điều kiện của bên kia (counterfactual) và chỉ trigger khi hai biến thể cho kết quả khác nhau — loại trừ phần giao (C ∩ T) nơi trải nghiệm hoàn toàn giống nhau.",
+      "hint": "Loại trừ phần giao C∩T",
+      "order_index": 7
+    },
+    {
+      "id": "a16c34e0-c24b-4fb9-b8bb-0547b75f24e2",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Example 5 (Counterfactual Triggering cho ML Models): Cơ chế hoạt động và 3 đánh đổi chính là gì?",
+      "back_text": "Cả C và T đều chạy cả 2 mô hình (actual + counterfactual) và chỉ trigger khi đầu ra khác nhau. Đánh đổi: 1) Gấp đôi chi phí inference; 2) Có thể tăng latency nếu không chạy concurrently; 3) Không thấy chênh lệch tốc độ/bộ nhớ giữa 2 model.",
+      "hint": "Chạy song song hai mô hình",
+      "order_index": 8
+    },
+    {
+      "id": "a7d8842f-b702-4a4a-867d-599f673054df",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Công thức kích thước mẫu tối thiểu (Equation 20.1) với độ tin cậy 95% và power 80%?",
+      "back_text": "n = 16σ² / Δ², trong đó σ là độ lệch chuẩn của OEC metric và Δ là mức thay đổi tối thiểu muốn phát hiện (sensitivity).",
+      "hint": "Công thức cỡ mẫu tối thiểu",
+      "order_index": 9
+    },
+    {
+      "id": "b0d34fba-b7c5-4fd3-a150-a8c72633c32c",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Trong ví dụ số của Chương 20 (5% mua hàng, 10% vào checkout), Triggering giảm cỡ mẫu và thời gian chạy thế nào?",
+      "back_text": "Không triggering: cần 121.600 users. Có triggering checkout: cần 6.400 checkout users -> tổng 64.000 users (~giảm một nửa). Nhờ repeat users, thời gian đạt một nửa số user thường ÍT HƠN một nửa.",
+      "hint": "121.600 vs 64.000 người dùng",
+      "order_index": 10
+    },
+    {
+      "id": "eea79bdb-7e3b-4841-a659-686dc6dd77e2",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Optimal Triggering vs. Conservative Triggering khác nhau thế nào về tính hợp lệ và độ nhạy?",
+      "back_text": "Optimal chỉ trigger đúng người có khác biệt giữa 2 biến thể. Conservative bao gồm thêm một số người có hiệu ứng bằng 0 -> KHÔNG làm mất tính hợp lệ (does not invalidate), chỉ làm giảm statistical power đổi lấy sự đơn giản.",
+      "hint": "Tối ưu vs bảo thủ",
+      "order_index": 11
+    },
+    {
+      "id": "54ad1791-8035-4bef-b119-ca9c8cfc1ade",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Nêu 2 ví dụ thực tế áp dụng Conservative Triggering trong Chương 20.",
+      "back_text": "1) Multiple Treatments: chỉ log 1 cờ Boolean báo có khác biệt giữa các biến thể (thay vì log từng biến thể); 2) Post-hoc analysis: khi counterfactual logging lỗi, dùng trigger thô 'user-initiated checkout' để vẫn lọc 90% người không checkout.",
+      "hint": "Boolean và hậu kiểm checkout",
+      "order_index": 12
+    },
+    {
+      "id": "05599ba7-f653-4570-82d4-d6c21dd813d9",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Tại sao 'tăng 3% doanh thu trên 10% người dùng' KHÔNG mặc định bằng 0.3% doanh thu toàn trang?",
+      "back_text": "Vì tác động pha loãng (diluted impact) phụ thuộc vào tỷ trọng đóng góp của nhóm 10% đó — có thể từ 0% đến 3%. Ví dụ: nếu 10% là toàn bộ người vào checkout -> tổng tăng 3%; nếu là nhóm chỉ tiêu 10% mức trung bình -> tổng chỉ tăng 0.03%.",
+      "hint": "Biên 0% đến 3%",
+      "order_index": 13
+    },
+    {
+      "id": "b4904dcc-9aaf-4d6e-bf8d-880281388951",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Công thức ĐÚNG tính phần trăm tác động pha loãng (diluted percent impact — Eq. 20.3 & 20.4)?",
+      "back_text": "(Δ_θ × N_θC) / (M_ωC × N_ωC) = (Δ_θ / M_ωC) × τ, trong đó Δ_θ = M_θT − M_θC, M_ωC là metric toàn trang của Control, và τ = N_θC / N_ωC (hoặc (N_θC + N_θT)/(N_ωC + N_ωT)) là triggering rate.",
+      "hint": "Chia cho M_ωC nhân τ",
+      "order_index": 14
+    },
+    {
+      "id": "ae9810a4-6a63-4669-b055-0afd4d6e74f8",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Cạm bẫy của công thức pha loãng sai (Δ_θ / M_θC) × τ (Equation 20.5) là gì?",
+      "back_text": "Công thức này chỉ đúng khi tập triggered là mẫu ngẫu nhiên; nếu tập triggered bị lệch (skewed, rất phổ biến thực tế), kết quả sẽ sai lệch đi một hệ số bằng M_ωC / M_θC.",
+      "hint": "Sai lệch hệ số M_ωC/M_θC",
+      "order_index": 15
+    },
+    {
+      "id": "a0be67d3-4d45-4fd3-96ae-348e03af4891",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Lưu ý đặc biệt khi pha loãng các chỉ số dạng tỷ số (Ratio Metrics)?",
+      "back_text": "Cần công thức tinh vi hơn (Deng & Hu 2015) và dễ gặp Simpson's paradox: tỷ số cải thiện trong tập triggered nhưng tác động tổng thể sau khi pha loãng (diluted global impact) lại giảm.",
+      "hint": "Nghịch lý Simpson với ratio",
+      "order_index": 16
+    },
+    {
+      "id": "267e6d77-0f26-4b67-afe9-0d4d53de346a",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Trustworthy Triggering — Check 1 (SRM): Dấu hiệu nào báo lỗi counterfactual triggering?",
+      "back_text": "Khi thí nghiệm tổng thể (overall experiment) KHÔNG có SRM, nhưng phân tích trên tập triggered lại xuất hiện SRM -> có bias được đưa vào, thường do counterfactual triggering triển khai chưa đúng.",
+      "hint": "Overall sạch, triggered bị SRM",
+      "order_index": 17
+    },
+    {
+      "id": "37b0a2e4-3c68-4b75-9699-e4df4b9013b5",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Trustworthy Triggering — Check 2 (Complement Analysis) được thực hiện và diễn giải thế nào?",
+      "back_text": "Tạo scorecard cho nhóm never-triggered users — kết quả phải giống một A/A scorecard. Nếu nhiều metric hơn mức kỳ vọng có ý nghĩa thống kê -> điều kiện trigger bị sai (thí nghiệm đã ảnh hưởng người ngoài nhóm trigger).",
+      "hint": "Scorecard nhóm never-triggered",
+      "order_index": 18
+    },
+    {
+      "id": "3c971ca5-f3db-40e0-a4dd-353b460249e4",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Pitfall 1 (Tiny Segments): Định luật Amdahl nhắc nhở điều gì và ngoại lệ MSN là gì?",
+      "back_text": "Amdahl's law cảnh báo tối ưu phân khúc quá nhỏ (ví dụ τ = 0.001) cho tác động pha loãng rất bé. Ngoại lệ: tổng quát hóa ý tưởng nhỏ — MSN UK mở link Hotmail tab mới (+8.9% phân khúc nhỏ) -> tổng quát thành MSN US mở kết quả tìm kiếm tab mới (+5% trên >12M user).",
+      "hint": "Amdahl và ngoại lệ MSN",
+      "order_index": 19
+    },
+    {
+      "id": "4ab09e1a-2111-486b-9926-5fdf4b84d3f9",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Pitfall 2: Tại sao người dùng đã triggered phải được giữ trong phân tích suốt thời gian còn lại của thí nghiệm?",
+      "back_text": "Vì Treatment có thể tác động lên hành vi tương lai (ví dụ trải nghiệm tệ làm giảm lượt quay lại). Nếu phân tích theo ngày/phiên (by day/session), ta sẽ underestimate Treatment effect (chỉ xem triggered visits khi visits-per-user không đổi).",
+      "hint": "Giữ user suốt thí nghiệm",
+      "order_index": 20
+    },
+    {
+      "id": "c31f4bff-82b0-41f7-873e-0da192461cf0",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Pitfall 3: 2 cách xử lý tác động hiệu năng của Counterfactual Logging là gì?",
+      "back_text": "1) Ghi log trực tiếp thời gian chạy (timing) của từng mô hình để so sánh; 2) Chạy thí nghiệm A/A'/B (A = Control gốc, A' = Control + counterfactual logging, B = Treatment + counterfactual logging) để kiểm tra chênh lệch giữa A và A'.",
+      "hint": "Log timing và A/A'/B",
+      "order_index": 21
+    },
+    {
+      "id": "32831a09-8ad4-42bc-be34-ca236962676b",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Tại sao Counterfactual Logging lại gây khó khăn cho việc dùng Shared Controls?",
+      "back_text": "Vì shared controls thường được vận hành chung cho nhiều thí nghiệm mà không thay đổi mã nguồn (no code changes), nên không thể chèn thêm mã thực thi mô hình đối chứng cho từng thí nghiệm riêng lẻ.",
+      "hint": "Xung đột với shared control",
+      "order_index": 22
+    },
+    {
+      "id": "f59aae3e-3497-4cbb-aaed-7c9105efd50a",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Open Question 1 (Triggering Unit): Đánh đổi giữa lấy log sau điểm trigger vs. lấy toàn bộ dữ liệu user từ đầu thí nghiệm?",
+      "back_text": "Chỉ lấy log sau trigger gây ra partial sessions với metric bất thường (như clicks trước checkout = 0). Lấy toàn bộ dữ liệu của user từ đầu thí nghiệm (nếu họ trigger ở bất kỳ lúc nào) dễ tính toán hơn nhưng làm giảm nhẹ statistical power.",
+      "hint": "Partial session vs toàn bộ user",
+      "order_index": 23
+    },
+    {
+      "id": "ef4c091c-59fb-424f-ad64-78fbc6ebc0e3",
+      "chapter_id": "7f3a7f3a-d533-4e38-8e2f-1a14dca1b850",
+      "front_text": "Open Question 2 (Plotting Metrics over Time): Vì sao biểu đồ tập triggered theo ngày dễ tạo xu hướng giảm giả (false decreasing trend)?",
+      "back_text": "Ngày 1 có 100% user trigger trong ngày, nhưng từ ngày 2 nhiều người đã trigger ngày 1 chỉ ghé thăm bình thường -> hiệu ứng bị loãng dần. Nếu chỉ vẽ user vừa ghé thăm vừa trigger trong ngày thì số từng ngày lại không khớp với tổng thể cross-day.",
+      "hint": "Xu hướng giảm giả theo ngày",
+      "order_index": 24
+    }
+  ]
+}

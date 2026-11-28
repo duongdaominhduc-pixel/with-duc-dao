@@ -1,0 +1,689 @@
+{
+  "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+  "questions": [
+    {
+      "id": "d727539f-c21c-4095-baf0-e440aeed034c",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Trong hệ thống các chỉ số bảo vệ (guardrail metrics), Sample Ratio Mismatch (SRM) thuộc nhóm nào và phục vụ mục đích cốt lõi gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thuộc nhóm organizational guardrail metrics, giúp ngăn chặn doanh thu và tỷ lệ giữ chân sụt giảm ngoài ý muốn."
+        },
+        {
+          "id": "b",
+          "text": "Thuộc nhóm trust-related guardrail metrics, giúp đảm bảo internal validity và độ tin cậy của kết quả thí nghiệm."
+        },
+        {
+          "id": "c",
+          "text": "Thuộc nhóm success metrics, giúp đo lường trực tiếp mức độ cải thiện trải nghiệm người dùng của Treatment."
+        },
+        {
+          "id": "d",
+          "text": "Thuộc nhóm operational metrics, giúp tối ưu hóa chi phí hạ tầng máy chủ khi tăng tỷ lệ phân bổ lưu lượng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì Chương 21 phân loại guardrail metrics thành 2 nhóm: organizational (bảo vệ doanh nghiệp, Chương 7) và trust-related (đảm bảo internal validity và trustworthiness), trong đó SRM là trust-related guardrail cần có ở mọi thí nghiệm. Đáp án a nhầm sang nhóm organizational; c nhầm với chỉ số mục tiêu; d không phải vai trò của SRM.",
+      "order_index": 1
+    },
+    {
+      "id": "65a0e9d1-7df1-4365-a2c7-380e9aebde21",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Cơ sở lý thuyết và thống kê nào cho phép sử dụng Sample Ratio Mismatch (SRM) để phát hiện lỗi triển khai thí nghiệm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Việc phân bổ biến thể độc lập với Treatment; theo Law of Large Numbers tỷ lệ tiến sát thiết kế và kiểm định bằng t-test hoặc chi-squared test."
+        },
+        {
+          "id": "b",
+          "text": "Treatment luôn làm thay đổi tỷ lệ phân bổ người dùng theo hướng có lợi, nên cần hồi quy tuyến tính để điều chỉnh tỷ lệ mẫu về thiết kế ban đầu."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ số Sample Ratio luôn tuân theo phân phối chuẩn ở mọi cỡ mẫu kể cả mẫu rất nhỏ, nên mọi tỷ lệ khác 1.0 tuyệt đối đều báo hiệu hệ thống có lỗi."
+        },
+        {
+          "id": "d",
+          "text": "Quyết định gán người dùng phụ thuộc vào hành vi sau khi thấy Treatment, nên cần dùng kiểm định Bayesian P-Move để đo độ cân bằng giữa hai biến thể."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì quyết định phơi nhiễm biến thể phải độc lập với Treatment; theo Law of Large Numbers, khi cỡ mẫu lớn tỷ lệ quan sát phải tiến sát tỷ lệ thiết kế và p-value được tính bằng t-test hoặc chi-squared test. Đáp án b và d sai ở giả định độc lập; c sai vì ở mẫu nhỏ (như tung đồng xu 10 lần ra 4:6) độ lệch vẫn bình thường.",
+      "order_index": 2
+    },
+    {
+      "id": "e8ff3737-3480-4f5e-a1c5-b1a596e678aa",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Một thí nghiệm thiết kế tỷ lệ 50/50 thu được 821,588 người dùng ở Control và 815,482 người dùng ở Treatment (tỷ lệ 0.993, p-value = 1.8E-6). Cách xử lý đúng nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tiếp tục đánh giá các chỉ số thành công vì mức chênh lệch 0.7% giữa hai nhóm quá nhỏ để làm đảo ngược kết luận."
+        },
+        {
+          "id": "b",
+          "text": "Cắt bớt ngẫu nhiên 6,106 người dùng ở nhóm Control cho bằng nhóm Treatment rồi chạy lại bảng kết quả scorecard."
+        },
+        {
+          "id": "c",
+          "text": "Bác bỏ giả thuyết thí nghiệm triển khai đúng, coi các chỉ số khác không đáng tin cậy và ưu tiên điều tra tìm bug."
+        },
+        {
+          "id": "d",
+          "text": "Kéo dài thời gian chạy thí nghiệm thêm vài tuần để Law of Large Numbers tự động kéo tỷ lệ 0.993 về lại mức 1.0."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: dù tỷ lệ 0.993 nhìn có vẻ rất gần 1.0, với cỡ mẫu lớn p-value = 1.8E-6 (< 1 trên 500,000) cho thấy khả năng rất cao có bug triển khai và không được tin các chỉ số khác. Đáp án a rơi vào bẫy chủ quan theo phần trăm; b không khắc phục được thiên lệch chọn mẫu; d sai vì bug hệ thống không tự biến mất khi chạy lâu hơn.",
+      "order_index": 3
+    },
+    {
+      "id": "220fa5f1-9f82-40f9-bbbf-8adb98e8a08c",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Trong ví dụ scorecard thực tế của Bing (Scenario 2) có SRM với tỷ lệ 0.994 (p-value = 2E-5) nhưng cả 5 chỉ số thành công đều tăng mạnh (p < 0.0001 ở 4 chỉ số), điều gì xảy ra khi loại bỏ <4% người dùng bị lỗi trình duyệt Chrome cũ và phân loại bot?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả 5 chỉ số thành công vẫn tăng mạnh với p-value nhỏ hơn nữa nhờ loại bỏ được nhiễu từ trình duyệt cũ."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ số Sessions/UU đảo chiều giảm mạnh, còn 4 chỉ số phía dưới vẫn giữ nguyên mức tăng có ý nghĩa thống kê."
+        },
+        {
+          "id": "c",
+          "text": "Nhóm >96% người dùng còn lại trở nên cân bằng nhưng mức tăng của 5 chỉ số chỉ giảm nhẹ khoảng một nửa."
+        },
+        {
+          "id": "d",
+          "text": "Nhóm >96% người dùng còn lại cân bằng và cả 5 chỉ số thành công không còn biến động có ý nghĩa thống kê."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng theo Hình 21.1: chỉ một phân khúc nhỏ (<4% gồm Chrome cũ và bot phân loại sai) đã tạo ra ảo giác cải thiện mạnh ở cả 5 chỉ số; khi loại bỏ phân khúc lỗi này, phần >96% còn lại cân bằng và không có biến động có ý nghĩa thống kê nào. Các đáp án a, b, c đều mâu thuẫn với kết quả thực tế của ví dụ.",
+      "order_index": 4
+    },
+    {
+      "id": "65c6733e-bc31-4554-815d-7bc7d324a680",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "multi_select",
+      "prompt": "Những nguyên nhân nào sau đây được Chương 21 liệt kê là nguồn gốc phổ biến gây ra Sample Ratio Mismatch (SRM)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lỗi ngẫu nhiên hóa (buggy randomization) phát sinh khi ramp-up, áp dụng loại trừ chéo hoặc cân bằng hiệp biến."
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng kiểm định chi-squared test thay vì t-test để tính p-value cho tỷ lệ phân bổ mẫu ở các thí nghiệm quy mô lớn."
+        },
+        {
+          "id": "c",
+          "text": "Vấn đề trong đường ống xử lý dữ liệu (data pipeline issues), chẳng hạn như cơ chế lọc bot hoạt động lệch giữa hai biến thể."
+        },
+        {
+          "id": "d",
+          "text": "Hiệu ứng tồn dư (residual effects) khi sửa bug và đặt lại ngày bắt đầu phân tích mà không ngẫu nhiên hóa lại người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án a, c, d đều là các nguyên nhân gây SRM được nêu rõ trong mục SRM Causes (cùng với bad trigger condition và triggering theo thuộc tính bị Treatment tác động). Đáp án b sai vì cả t-test và chi-squared test đều là phương pháp hợp lệ để tính p-value cho SRM, không phải nguyên nhân gây SRM.",
+      "order_index": 5
+    },
+    {
+      "id": "eddd0b63-7d84-410e-8918-0ec48ad2496f",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Trong một thí nghiệm tại Microsoft, Treatment được bật 100% cho toàn bộ nhân viên tổ chức Microsoft Office, sau đó mới chạy thí nghiệm 10%/10% cho người dùng bên ngoài. Hậu quả của cách làm này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhóm nhân viên Office chỉ chiếm tỷ lệ quá nhỏ so với người dùng bên ngoài nên không làm thay đổi p-value của SRM."
+        },
+        {
+          "id": "b",
+          "text": "Việc bật 100% cho nội bộ khiến nhóm Control bị thiếu hụt dữ liệu lịch sử, làm kết quả Treatment trông tệ hơn thực tế."
+        },
+        {
+          "id": "c",
+          "text": "Nhóm nhân viên Office tự động bị bộ lọc bot loại bỏ ở đầu pipeline nên không ảnh hưởng đến độ tin cậy của kết quả."
+        },
+        {
+          "id": "d",
+          "text": "Nhóm nhân viên Office (heavy users) làm Treatment trông tốt giả tạo, SRM cảnh báo lỗi và hiệu ứng biến mất khi loại họ ra."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: dù số lượng nhân viên Office tương đối nhỏ so với bên ngoài, họ là heavy users nên đủ sức làm lệch kết quả khiến Treatment trông tốt giả tạo; SRM đã phát hiện ra lỗi này và khi loại người dùng nội bộ, hiệu ứng mạnh biến mất. Các đáp án a, b, c đều sai với thực tế của case study.",
+      "order_index": 6
+    },
+    {
+      "id": "5ffadc35-650c-4a3c-99a7-27627da87428",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Một nhóm phát hiện bug trong Treatment nên đã vá lỗi, giữ nguyên danh sách phân bổ người dùng (không re-randomize) và chỉ dời ngày bắt đầu phân tích (analysis start date) sang sau thời điểm vá lỗi. Vì sao thí nghiệm vẫn có thể gặp SRM?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì việc dời ngày bắt đầu phân tích luôn làm thay đổi hash seed của thuật toán phân bổ người dùng trong cơ sở dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "Vì nếu bug trước đó đủ nghiêm trọng khiến một số người dùng Treatment rời bỏ (abandon), hiệu ứng tồn dư sẽ gây lệch tỷ lệ."
+        },
+        {
+          "id": "c",
+          "text": "Vì người dùng nhóm Control cũng tự động nhận bản vá lỗi mới nên bị hệ thống tính trùng vào cả hai biến thể cùng lúc."
+        },
+        {
+          "id": "d",
+          "text": "Vì sau khi vá lỗi, quy luật số lớn không còn áp dụng cho cửa sổ thời gian phân tích ngắn hơn thiết kế ban đầu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: đây là nguyên nhân residual effects (hiệu ứng tồn dư) — những người dùng Treatment gặp bug nghiêm trọng trước khi vá có thể đã rời bỏ sản phẩm và không quay lại trong giai đoạn phân tích mới, gây ra SRM. Đáp án a, c, d đều là các giải thích sai bản chất.",
+      "order_index": 7
+    },
+    {
+      "id": "072e3e4e-0ffa-45a0-9b25-f23501875fba",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Website A chạy thí nghiệm bằng cách chuyển hướng (redirect) 50% người dùng sang website mới A'. Nếu chỉ gán những người dùng truy cập thành công vào A' là thuộc nhóm Treatment thì điều gì thường xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tỷ lệ mẫu sẽ cân bằng hoàn hảo vì cả hai website A và A' đều sử dụng chung một thuật toán băm ID người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ số SRM sẽ không bị ảnh hưởng mà chỉ làm tăng độ trễ tải trang của nhóm Control trong giai đoạn phân tích."
+        },
+        {
+          "id": "c",
+          "text": "Sẽ phát sinh SRM do redirect gây hao hụt (loss), vi phạm nguyên tắc trigger phải bao gồm mọi người dùng bị tác động."
+        },
+        {
+          "id": "d",
+          "text": "Nhóm Treatment sẽ có nhiều người dùng hơn nhóm Control vì người dùng thường tải lại trang A' nhiều lần sau redirect."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: đây là ví dụ điển hình của bad trigger condition — điều kiện trigger phải bao gồm mọi người dùng có thể bị tác động; vì redirect gây hao hụt (một số người dùng rơi rụng trước khi tới A'), chỉ tính người vào được A' sẽ khiến Treatment ít hơn Control và gây SRM. Đáp án a, b, d đều sai.",
+      "order_index": 8
+    },
+    {
+      "id": "8c134385-7135-482f-afa4-013d7afca215",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Bạn chạy chiến dịch cho người dùng không hoạt động (dormant users) dựa trên thuộc tính `dormant` trong hồ sơ. Nếu lọc tập người dùng theo thuộc tính `dormant` vào cuối thí nghiệm, SRM dễ xảy ra vì sao và cách làm đúng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Treatment làm dormant users trở thành active nên bị loại khỏi tập lọc; cần trigger theo trạng thái thuộc tính trước khi thí nghiệm bắt đầu."
+        },
+        {
+          "id": "b",
+          "text": "Thuộc tính `dormant` chỉ cập nhật cho nhóm Control vào cuối ngày; cần thay bằng mô hình machine learning cập nhật liên tục khi đang chạy."
+        },
+        {
+          "id": "c",
+          "text": "Người dùng dormant thường xóa cookie trình duyệt thường xuyên hơn; cần bỏ thuộc tính này và phân tích trên toàn bộ người dùng hệ thống."
+        },
+        {
+          "id": "d",
+          "text": "Cơ sở dữ liệu hồ sơ không đồng bộ kịp với log sự kiện; cần chờ thêm 7 ngày sau khi kết thúc thí nghiệm rồi mới lọc thuộc tính `dormant`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: nếu Treatment làm người dùng dormant trở nên active, lọc theo trạng thái cuối thí nghiệm sẽ loại chính những người chịu tác động mạnh nhất của Treatment, gây SRM; cần dùng giá trị thuộc tính trước khi thí nghiệm bắt đầu (hoặc trước khi user được gán). Đáp án b còn nguy hiểm hơn vì ML model cập nhật trong lúc chạy càng dễ bị ảnh hưởng bởi Treatment; c và d không giải quyết đúng nguyên nhân.",
+      "order_index": 9
+    },
+    {
+      "id": "099a5184-f4ef-41aa-aa5e-4509b359c3ea",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Một trang thương mại điện tử thử nghiệm ưu đãi 'giảm 50%' so với 'mua 2 tính 1' và phân tích người dùng bắt đầu từ điểm thanh toán (checkout). Điều gì sẽ gây SRM nếu đội ngũ nhắc tới ưu đãi này ngay trên trang chủ (homepage)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vi phạm giới hạn bộ nhớ đệm (cache hit rate) vì trang chủ không được phép hiển thị nội dung cá nhân hóa theo biến thể."
+        },
+        {
+          "id": "b",
+          "text": "Gây ra hiện tượng cookie clobbering do người dùng di chuyển qua nhiều trang trước khi chạm tới điểm kích hoạt thanh toán."
+        },
+        {
+          "id": "c",
+          "text": "Làm sai lệch thuật toán lọc bot vì người dùng đi từ trang chủ vào thanh toán sẽ tạo ra nhiều truy vấn nhanh dưới 1 giây."
+        },
+        {
+          "id": "d",
+          "text": "Vi phạm nguyên tắc không có khác biệt ở thượng nguồn (upstream) điểm trigger; nếu nhắc trên homepage phải phân tích từ homepage."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: một hướng debug SRM quan trọng là xác thực không có khác biệt giữa các biến thể ở thượng nguồn điểm phân bổ/trigger; nếu người dùng đã thấy ưu đãi khác nhau trên trang chủ, tỷ lệ người đi tới checkout sẽ khác nhau giữa hai nhóm, gây SRM (phải bỏ nhắc trên homepage hoặc dịch điểm phân tích lên homepage). Các đáp án a, b, c gán ghép sai khái niệm.",
+      "order_index": 10
+    },
+    {
+      "id": "a7efb993-98b1-4b82-88cd-1193902332b9",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Thí nghiệm 1 đổi màu chữ từ đen sang xanh đậm. Một thí nghiệm đồng thời (Thí nghiệm 2) đổi màu nền nhưng chỉ lọc những người dùng có màu chữ đen. Tại sao cấu hình này gây ra SRM cho Thí nghiệm 1?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Thí nghiệm 2 làm thay đổi thứ tự ưu tiên của hash seed khiến toàn bộ người dùng chữ xanh đậm bị đẩy sang nhóm Control."
+        },
+        {
+          "id": "b",
+          "text": "Vì Thí nghiệm 2 'cướp' (steals) người dùng từ Thí nghiệm 1 nhưng chỉ lấy từ biến thể có chữ màu đen, làm lệch tỷ lệ mẫu."
+        },
+        {
+          "id": "c",
+          "text": "Vì trình duyệt không thể hiển thị đồng thời hai thay đổi CSS nên tự động bỏ qua ghi nhận telemetry của nhóm chữ xanh đậm."
+        },
+        {
+          "id": "d",
+          "text": "Vì hai thí nghiệm nằm trong cùng một isolation group nên hệ thống tự động nhân đôi lượng truy cập cho biến thể chữ đen."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: trong mục Validate variant assignment, Chương 21 chỉ ra khi có các thí nghiệm đồng thời (concurrent experiments) và nhóm cách ly (isolation groups), việc Thí nghiệm 2 lọc theo chữ màu đen sẽ 'cướp' người dùng chỉ từ biến thể chữ đen của Thí nghiệm 1, dẫn đến SRM. Các đáp án a, c, d đều sai cơ chế.",
+      "order_index": 11
+    },
+    {
+      "id": "b95f85a5-adbc-413c-a96a-776b7d0c37da",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Trong một sự cố thực tế tại MSN, một Treatment thực ra rất hiệu quả trong việc tăng mức độ sử dụng nhưng kết quả phân tích lại cho thấy Treatment tệ hơn đáng kể kèm cảnh báo SRM. Nguyên nhân thực sự là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hệ thống web beacons bị quá tải do lượng click tăng cao nên làm mất dữ liệu đo lường riêng ở nhóm Treatment."
+        },
+        {
+          "id": "b",
+          "text": "Tốc độ ghi permanent cookie tăng đột biến trên các trình duyệt mới khiến người dùng tích cực bị đăng xuất khỏi phiên làm việc."
+        },
+        {
+          "id": "c",
+          "text": "Những người dùng tích cực nhất (best users) vượt ngưỡng heuristic của bộ lọc bot nên bị phân loại nhầm là bot và bị loại bỏ."
+        },
+        {
+          "id": "d",
+          "text": "Nhóm Control được chia sẻ với một thí nghiệm khác có lưu lượng lớn hơn nên kéo trung bình tương tác của Control tăng giả tạo."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: tại MSN, Treatment tăng tương tác mạnh đến mức những người dùng tốt nhất vượt ngưỡng heuristic lọc bot và bị loại khỏi phân tích (tại Bing, >50% traffic Mỹ và 90% traffic Trung Quốc/Nga bị lọc là bot); nhờ có SRM cảnh báo, đội ngũ mới tránh được kết luận sai ngược chiều. Các đáp án a, b, d nhầm sang các nguyên nhân khác.",
+      "order_index": 12
+    },
+    {
+      "id": "344fcfe6-2750-4f04-94e4-bc9fd1c49535",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "multi_select",
+      "prompt": "Khi Control được dùng chung (shared Control) và Treatment khởi chạy muộn hơn, những yếu tố nào sau đây vẫn có thể gây ra SRM ngay cả khi cửa sổ phân tích được đặt sau thời điểm Treatment bắt đầu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm tính chi-squared test không hỗ trợ so sánh hai nhóm có thời điểm khởi chạy khác nhau."
+        },
+        {
+          "id": "b",
+          "text": "Bộ nhớ đệm (caches) của biến thể mới cần thời gian để làm nóng (prime)."
+        },
+        {
+          "id": "c",
+          "text": "Ứng dụng (apps) cần thời gian để đẩy bản cập nhật (push) tới người dùng."
+        },
+        {
+          "id": "d",
+          "text": "Điện thoại của người dùng có thể đang ngoại tuyến (offline) gây ra độ trễ kích hoạt."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án b, c, d đúng theo hướng debug Exclude the initial period: khi Treatment bắt đầu muộn hơn shared Control, caches cần thời gian prime, apps cần thời gian push, và điện thoại offline gây trễ — vì vậy cần thử loại trừ giai đoạn đầu để kiểm tra SRM. Đáp án a sai vì chi-squared test chỉ kiểm định tỷ lệ mẫu quan sát, không bị giới hạn kỹ thuật như vậy.",
+      "order_index": 13
+    },
+    {
+      "id": "925224f3-a20a-4b0a-b563-a1c2243fb471",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "multi_select",
+      "prompt": "Khi điều tra nguồn gốc của một SRM bằng cách phân tách dữ liệu, những góc nhìn nào sau đây được Chương 21 khuyến nghị kiểm tra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra Sample Ratio theo từng ngày riêng lẻ để phát hiện ngày bất thường (ví dụ ramp-up hoặc thí nghiệm khác cướp traffic)."
+        },
+        {
+          "id": "b",
+          "text": "Kiểm tra Sample Ratio theo phân khúc trình duyệt (browser segment) và theo nhóm người dùng mới so với người dùng quay lại."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ kiểm tra các chỉ số doanh thu và lượt click trên từng phân khúc mà không cần tính lại Sample Ratio cho từng phân khúc."
+        },
+        {
+          "id": "d",
+          "text": "Kiểm tra giao điểm (intersection) với các thí nghiệm khác xem Treatment và Control có tỷ lệ tương đương nhau không."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án a, b, d đều là các hướng kiểm tra trực tiếp được nêu trong hai mục Look at the Sample Ratio for segments và Look at the intersection with other experiments. Đáp án c sai vì mục tiêu là tính Sample Ratio theo phân khúc để khoanh vùng nơi phát sinh sự mất cân bằng, không phải bỏ qua Sample Ratio.",
+      "order_index": 14
+    },
+    {
+      "id": "025e5504-22c2-45e6-b5c4-b35d758c7c6b",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Sau khi điều tra và hiểu rõ nguyên nhân gây SRM, khi nào bạn có thể khắc phục ngay ở giai đoạn phân tích (analysis phase) và khi nào nên chạy lại thí nghiệm (rerun)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sửa ở giai đoạn phân tích nếu là lỗi xử lý dữ liệu như lọc bot; chạy lại nếu phải bỏ một phân khúc traffic (như trình duyệt bị bug) chưa được phơi nhiễm đúng."
+        },
+        {
+          "id": "b",
+          "text": "Luôn sửa trực tiếp ở giai đoạn phân tích bằng cách loại bỏ bất kỳ phân khúc trình duyệt hay người dùng nào có SRM để tiết kiệm thời gian chạy lại thí nghiệm."
+        },
+        {
+          "id": "c",
+          "text": "Luôn bắt buộc phải hủy bỏ và chạy lại thí nghiệm từ đầu trong mọi trường hợp có SRM, kể cả khi nguyên nhân chỉ là lỗi heuristic lọc bot trong pipeline phân tích."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ cần chạy lại thí nghiệm khi p-value của SRM nhỏ hơn 1E-6; nếu p-value nằm giữa 1E-6 và 0.01 thì luôn có thể xử lý an toàn ở giai đoạn phân tích."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng theo kết luận cuối mục Debugging SRMs: nếu nguyên nhân có thể sửa sạch ở bước phân tích (như lỗi phân loại bot) thì sửa trong phân tích; nhưng nếu phải loại bỏ traffic (như bỏ một trình duyệt bị bug) nghĩa là phân khúc đó chưa được phơi nhiễm đúng với Treatment, nên chạy lại thí nghiệm sẽ tốt hơn. Đáp án b, c quá cực đoan; d đặt ngưỡng tùy tiện không có trong sách.",
+      "order_index": 15
+    },
+    {
+      "id": "e7e1009b-ee26-4630-94d3-9ac5ad15549e",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Vì sao Telemetry fidelity là một trust-related guardrail metric quan trọng trong theo dõi lượt click bằng web beacons, và làm thế nào để phát hiện vấn đề hao hụt?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Web beacons thường ghi nhận trùng lặp (>100% click thực tế); cần theo dõi bằng cách tắt hệ thống ghi log quảng cáo để giảm tải máy chủ."
+        },
+        {
+          "id": "b",
+          "text": "Web beacons vốn hao hụt (lossy, <100% click); nếu Treatment đổi loss rate sẽ làm méo kết quả, cần kiểm tra qua internal referrers hoặc dual logging."
+        },
+        {
+          "id": "c",
+          "text": "Web beacons chỉ hoạt động trên phiên bản Chrome mới nhất; cần đo độ trung thực bằng cách so sánh tỷ lệ người dùng mới và người dùng quay lại."
+        },
+        {
+          "id": "d",
+          "text": "Web beacons vi phạm trực tiếp giả định SUTVA về tài nguyên dùng chung; cần thay thế hoàn toàn bằng permanent cookies trên mỗi trang phản hồi."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: web beacons có tính lossy (<100% click được ghi lại), nên nếu Treatment làm tăng hoặc giảm loss rate thì kết quả đo sẽ sai lệch so với trải nghiệm thực; có thể đo độ hao hụt qua internal referrers hoặc dual logging (thường dùng cho ad clicks). Đáp án a sai chiều (hao hụt chứ không trùng lặp); c và d nhầm sang khái niệm khác.",
+      "order_index": 16
+    },
+    {
+      "id": "c90df55a-94ac-4733-8312-bf9a8610e76f",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "single_choice",
+      "prompt": "Một thí nghiệm tại Bing ghi thêm một permanent (non-session) cookie mang giá trị ngẫu nhiên trên mỗi trang kết quả tìm kiếm dù không hề sử dụng cookie đó, dẫn đến sụt giảm nghiêm trọng ở mọi chỉ số chính (sessions/user, queries/user, revenue/user). Hiện tượng này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Residual abandonment, xảy ra do người dùng rời bỏ trang khi thấy tốc độ tải cookie chậm hơn bình thường."
+        },
+        {
+          "id": "b",
+          "text": "Telemetry loss, xảy ra do cookie ngẫu nhiên ghi đè lên tham số internal referrer của hệ thống web beacons."
+        },
+        {
+          "id": "c",
+          "text": "Cookie clobbering, do tỷ lệ ghi permanent cookie cao kích hoạt lỗi trình duyệt (browser bugs) làm méo mó chỉ số."
+        },
+        {
+          "id": "d",
+          "text": "Covariate imbalance, xảy ra do cookie ngẫu nhiên làm thay đổi kết quả băm ID người dùng giữa các phiên tìm kiếm."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Chương 21 nêu rõ chỉ số Cookie write rate (tỷ lệ ghi permanent/non-session cookies) giúp phát hiện hiện tượng cookie clobbering, vốn gây méo mó nghiêm trọng các chỉ số do browser bugs như trong sự cố ở Bing. Các đáp án a, b, d đều nhầm tên hoặc sai nguyên nhân.",
+      "order_index": 17
+    },
+    {
+      "id": "e07c2cf8-95b1-4d30-953c-807b493cc407",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây là ĐÚNG về hai trust-related guardrail metrics là Cache hit rates và Quick queries?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cache hit rates giúp phát hiện ảnh hưởng từ tài nguyên dùng chung (shared resources) có thể vi phạm giả định SUTVA."
+        },
+        {
+          "id": "b",
+          "text": "Quick queries là hai hoặc nhiều truy vấn tìm kiếm từ cùng một người dùng gửi đến công cụ tìm kiếm trong vòng 1 giây."
+        },
+        {
+          "id": "c",
+          "text": "Quick queries là chỉ số xác nhận Treatment giúp người dùng tìm kiếm nhanh hơn nên sự gia tăng tỷ lệ này luôn là tín hiệu tích cực."
+        },
+        {
+          "id": "d",
+          "text": "Cả Google và Bing đều chưa giải thích được nguyên nhân của quick queries; nếu Treatment làm đổi tỷ lệ này, kết quả bị coi là không đáng tin cậy."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án a, b, d đều chính xác theo mục Other Trust-Related Guardrail Metrics: cache hit rates giám sát tài nguyên dùng chung liên quan đến vi phạm SUTVA; quick queries là >=2 truy vấn từ cùng user trong 1 giây, chưa rõ nguyên nhân tại cả Google lẫn Bing, và bất kỳ sự tăng/giảm tỷ lệ quick queries nào do Treatment đều khiến kết quả bị coi là không đáng tin cậy. Đáp án c sai vì hiểu nhầm ý nghĩa của quick queries.",
+      "order_index": 18
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "ae0f1159-201a-4034-9589-772e4cd222b3",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "So sánh Organizational Guardrail Metrics vs. Trust-Related Guardrail Metrics?",
+      "back_text": "- Organizational guardrails (Chương 7): bảo vệ doanh nghiệp/kinh doanh khỏi tác động tiêu cực.\n- Trust-related guardrails (Chương 21, tiêu biểu là SRM): bảo vệ internal validity và độ tin cậy (trustworthiness) của kết quả thí nghiệm.",
+      "hint": "Hai nhóm chỉ số bảo vệ",
+      "order_index": 1
+    },
+    {
+      "id": "b404c306-6be7-4d7b-b884-46ed5b0f18a3",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Sample Ratio Mismatch (SRM) là gì và dựa trên nguyên lý cốt lõi nào?",
+      "back_text": "Là sự sai lệch có ý nghĩa thống kê giữa tỷ lệ người dùng (hoặc đơn vị phân tích) quan sát được ở các biến thể so với tỷ lệ thiết kế (vd: 1:1). Nguyên lý: quyết định phơi nhiễm biến thể phải độc lập với Treatment.",
+      "hint": "Tỷ lệ mẫu độc lập Treatment",
+      "order_index": 2
+    },
+    {
+      "id": "68b99e3b-bbc6-46a3-b78d-77b811ced149",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Dùng kiểm định nào để tính p-value cho SRM và vai trò của Law of Large Numbers là gì?",
+      "back_text": "Dùng standard t-test hoặc chi-squared test. Theo Law of Large Numbers, mẫu nhỏ lệch là bình thường (vd: tung xu 10 lần ra 4:6), nhưng khi cỡ mẫu lớn tỷ lệ phải tiến sát tỷ lệ thiết kế với xác suất cao.",
+      "hint": "Kiểm định và cỡ mẫu lớn",
+      "order_index": 3
+    },
+    {
+      "id": "c3a6f426-bc21-46bc-b2cf-16005ac45608",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Tại sao không được bỏ qua SRM chỉ vì tỷ lệ chênh lệch rất nhỏ (vd: 0.993 hay 0.994 trong thiết kế 50/50)?",
+      "back_text": "Ở cỡ mẫu lớn, tỷ lệ 0.993 có p-value = 1.8E-6 (<1/500,000). Trong ví dụ Bing (tỷ lệ 0.994, p = 2E-5), <4% user bị lỗi Chrome cũ và bot đủ làm cả 5 chỉ số thành công tăng giả tạo (p < 0.0001); khi bỏ nhóm này, hiệu ứng biến mất hoàn toàn.",
+      "hint": "Bài học Scenario 1 và 2",
+      "order_index": 4
+    },
+    {
+      "id": "4f39bf59-b486-40c6-a8aa-e1f0e1bc2d75",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Tỷ lệ thí nghiệm gặp SRM tại Microsoft là bao nhiêu và nguyên tắc phản ứng đầu tiên khi p-value SRM thấp là gì?",
+      "back_text": "Khoảng 6% thí nghiệm tại Microsoft gặp SRM. Khi p-value SRM thấp: bác bỏ giả thuyết triển khai đúng, giả định có bug, và KHÔNG xem các chỉ số khác ngoại trừ để phục vụ việc debug tìm nguyên nhân.",
+      "hint": "Con số Microsoft và phản ứng",
+      "order_index": 5
+    },
+    {
+      "id": "ab3f193b-ff1f-444f-bd24-7e8f42bf12ec",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Tại sao Buggy Randomization dễ xảy ra trong thực tế dù Bernoulli randomization rất đơn giản?",
+      "back_text": "Do các cơ chế phức tạp: ramp-up (tăng dần 1% → 50%), exclusions (loại trừ chéo giữa các thí nghiệm), và cân bằng hiệp biến (hash seed). Ví dụ: bật Treatment 100% cho nội bộ MS Office (heavy users) rồi chạy 10%/10% bên ngoài làm Treatment tốt giả tạo.",
+      "hint": "Ramp-up, exclusions và MS Office",
+      "order_index": 6
+    },
+    {
+      "id": "0c082356-ccab-4072-bc5d-9ba0a7270e58",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Residual Effects (Hiệu ứng tồn dư) gây ra SRM trong tình huống nào?",
+      "back_text": "Khi sửa bug và khởi động lại (restart) thí nghiệm mà không re-randomize (chỉ dời ngày bắt đầu phân tích sang sau bản vá). Nếu bug trước đó đủ nặng khiến người dùng rời bỏ (abandon), tỷ lệ nhóm bị lỗi sẽ hụt đi gây SRM.",
+      "hint": "Sửa bug không re-randomize",
+      "order_index": 7
+    },
+    {
+      "id": "1284cce3-203b-4585-bf3c-54b533de489a",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Quy tắc thiết kế Trigger Condition là gì và vì sao thí nghiệm Redirect hay bị SRM?",
+      "back_text": "Trigger condition phải bao gồm MỌI người dùng có thể bị tác động. Khi redirect từ web A sang web mới A', quá trình redirect luôn gây hao hụt (loss); nếu chỉ tính người vào được A' là Treatment sẽ gây SRM.",
+      "hint": "Mọi người dùng bị tác động",
+      "order_index": 8
+    },
+    {
+      "id": "1047d780-ec5b-4e92-a5f5-1677c6834d6c",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Bẫy khi trigger theo thuộc tính bị thí nghiệm tác động (vd: dormant users, ML models) và cách làm đúng?",
+      "back_text": "Nếu Treatment giúp dormant users trở thành active, lọc `dormant` vào cuối thí nghiệm sẽ loại mất họ gây SRM (ML models cập nhật lúc chạy cũng rất đáng ngờ). Cách đúng: trigger theo trạng thái thuộc tính TRƯỚC khi thí nghiệm bắt đầu hoặc trước khi gán biến thể.",
+      "hint": "Trạng thái trước thí nghiệm",
+      "order_index": 9
+    },
+    {
+      "id": "d4086190-22d9-455b-bdb0-dde6c397e84c",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Debug SRM: Nguyên tắc kiểm tra thượng nguồn (upstream) điểm phân bổ/trigger là gì?",
+      "back_text": "Đảm bảo không có bất kỳ khác biệt nào giữa các biến thể trước điểm trigger. Ví dụ: thử nghiệm '50% off vs. two-for-one' tại checkout thì không được nhắc trên homepage (nếu có, phải phân tích từ homepage); hoặc thí nghiệm Bing Image ảnh hưởng lên web search inline.",
+      "hint": "Checkout vs. Homepage",
+      "order_index": 10
+    },
+    {
+      "id": "e1219314-17b2-426d-9aa0-cfffe070f1b8",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Debug SRM: Hiện tượng 'stealing users' trong concurrent experiments là gì?",
+      "back_text": "Khi nhiều thí nghiệm chạy đồng thời (với isolation groups), điều kiện lọc của thí nghiệm sau có thể 'cướp' người dùng chỉ từ một biến thể của thí nghiệm trước. Ví dụ: TN1 đổi chữ đen → xanh đậm; TN2 lọc người dùng chữ đen để đổi nền → gây SRM cho TN1.",
+      "hint": "Thí nghiệm đồng thời cướp traffic",
+      "order_index": 11
+    },
+    {
+      "id": "438cd2e4-d936-444d-87c7-64e68444e5f7",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Debug SRM: Vì sao Bot Filtering trong data pipeline hay gây SRM? Nhớ ví dụ MSN.",
+      "back_text": "Bộ lọc bot dùng heuristics (tại Bing >50% traffic Mỹ và 90% traffic Trung Quốc/Nga là bot). Tại MSN, Treatment quá hiệu quả khiến những người dùng tốt nhất (best users) vượt ngưỡng heuristic và bị loại nhầm như bot, làm kết quả trông như Treatment tệ đi kèm SRM.",
+      "hint": "Heuristics lọc bot tại MSN",
+      "order_index": 12
+    },
+    {
+      "id": "eed79e3c-9e56-48f8-a13e-7f27c3c6b3de",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Debug SRM: Tại sao cần thử loại trừ giai đoạn đầu (Exclude the initial period) khi có shared Control?",
+      "back_text": "Nếu Treatment chạy muộn hơn shared Control, vẫn xảy ra lệch dù phân tích sau khi Treatment chạy vì 3 lý do: caches cần thời gian làm nóng (prime), apps cần thời gian đẩy cập nhật (push), và điện thoại có thể offline gây trễ.",
+      "hint": "Caches, apps và điện thoại",
+      "order_index": 13
+    },
+    {
+      "id": "bd8150d9-7fd8-4cae-9449-f1386e657c8d",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Debug SRM: 3 chiều phân khúc (segments) và phép kiểm tra giao điểm (intersection) nào cần soi?",
+      "back_text": "Phân khúc: (1) Từng ngày riêng lẻ (phát hiện ramp-up hoặc thí nghiệm khác cướp traffic), (2) Trình duyệt (browser, vd: Chrome cũ), (3) Người dùng mới vs. quay lại. Giao điểm: Treatment và Control phải có tỷ lệ tương đương với các biến thể của thí nghiệm khác.",
+      "hint": "Ngày, browser, new/returning, intersection",
+      "order_index": 14
+    },
+    {
+      "id": "7df7958d-7f03-4921-af4c-6710388b5433",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Sau khi hiểu nguyên nhân SRM: Khi nào sửa ở giai đoạn phân tích vs. Khi nào chạy lại thí nghiệm?",
+      "back_text": "- Sửa ở bước phân tích (fix during analysis): khi nguyên nhân là lỗi xử lý dữ liệu có thể khôi phục sạch (vd: lỗi lọc bot).\n- Chạy lại thí nghiệm (rerun): khi phải loại bỏ traffic (vd: bỏ một trình duyệt do bug), vì phân khúc đó đã không được phơi nhiễm đúng với Treatment.",
+      "hint": "Fix in analysis vs. Rerun",
+      "order_index": 15
+    },
+    {
+      "id": "87e7793f-e448-4eef-9012-35f35c0a1566",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Telemetry Fidelity là gì và làm sao phát hiện vấn đề hao hụt của web beacons?",
+      "back_text": "Là trust-related guardrail đo độ trung thực ghi nhận sự kiện. Web beacons vốn hao hụt (lossy, <100% click); nếu Treatment đổi loss rate sẽ làm méo kết quả. Cách đo hao hụt: dùng internal referrers hoặc dual logging (như trong ad clicks).",
+      "hint": "Web beacons, referrers, dual logging",
+      "order_index": 16
+    },
+    {
+      "id": "28a06ed4-1d51-4643-a1f5-46106362ed6e",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Tại sao Cache Hit Rates được xếp vào nhóm trust-related guardrail metrics?",
+      "back_text": "Vì tài nguyên dùng chung (shared resources) giữa Control và Treatment có thể vi phạm giả định SUTVA (Chương 3). Giám sát cache hit rates giúp phát hiện yếu tố ngoài ý muốn làm ảnh hưởng độ tin cậy thí nghiệm.",
+      "hint": "Shared resources và SUTVA",
+      "order_index": 17
+    },
+    {
+      "id": "c959fc01-818b-4381-8307-0f1d1b7c8341",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Cookie Write Rate đo gì và hiện tượng Cookie Clobbering nguy hiểm thế nào?",
+      "back_text": "Đo tỷ lệ biến thể ghi permanent (non-session) cookies. Hiện tượng cookie clobbering kích hoạt lỗi trình duyệt (browser bugs) làm méo mó nặng các chỉ số. Ví dụ Bing: ghi 1 cookie ngẫu nhiên không dùng tới ở mỗi trang kết quả làm sụt giảm mạnh sessions/user, queries/user và revenue/user.",
+      "hint": "Permanent cookies và lỗi trình duyệt",
+      "order_index": 18
+    },
+    {
+      "id": "9ebf55b4-c3a8-41d1-8f69-c56a517ea473",
+      "chapter_id": "746439c8-f68a-42dd-8284-6c308fe0a71f",
+      "front_text": "Quick Queries là gì và ý nghĩa của nó với tư cách là trust-related guardrail metric?",
+      "back_text": "Là >=2 truy vấn tìm kiếm từ cùng một người dùng gửi tới công cụ tìm kiếm trong vòng 1 giây. Cả Google và Bing đều chưa giải thích được nguyên nhân, nhưng nếu Treatment làm tăng hoặc giảm tỷ lệ quick queries thì kết quả thí nghiệm bị coi là không đáng tin cậy.",
+      "hint": "Hai truy vấn trong một giây",
+      "order_index": 19
+    }
+  ]
+}
