@@ -1,35 +1,91 @@
 <script setup lang="ts">
-import { ref, nextTick, onMounted } from 'vue';
+import { ref, nextTick, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import ParallaxSky from '../components/ParallaxSky.vue';
 import { preloadHomeAssets } from '../lib/assetPreloader';
 import { verifyInviteCode, signIn, signUp } from '../services/authService';
 
+const AUTH_DRAFT_KEY = 'withducdao_auth_draft';
+
+interface AuthDraft {
+  mode?: 'signin' | 'signup';
+  signupStep?: 1 | 2;
+  verifiedGroup?: string;
+  digits?: string[];
+  regName?: string;
+  regEmail?: string;
+  loginEmail?: string;
+}
+
+function loadAuthDraft(): AuthDraft {
+  try {
+    const raw = sessionStorage.getItem(AUTH_DRAFT_KEY);
+    return raw ? (JSON.parse(raw) as AuthDraft) : {};
+  } catch {
+    return {};
+  }
+}
+
+const initialDraft = loadAuthDraft();
+
 const router = useRouter();
-const mode = ref<'signin' | 'signup'>('signin');
-const signupStep = ref<1 | 2>(1);
+const mode = ref<'signin' | 'signup'>(initialDraft.mode || 'signin');
+const signupStep = ref<1 | 2>(initialDraft.verifiedGroup ? (initialDraft.signupStep || 2) : 1);
 const preloadReady = ref(false);
 
 // Sign in fields
-const loginEmail = ref('');
+const loginEmail = ref(initialDraft.loginEmail || '');
 const loginPassword = ref('');
 const loginError = ref('');
 const loginLoading = ref(false);
 
 // Invite code (4 digits)
-const digits = ref(['', '', '', '']);
+const digits = ref(
+  Array.isArray(initialDraft.digits) && initialDraft.digits.length === 4
+    ? initialDraft.digits
+    : ['', '', '', '']
+);
 const otpInputs = ref<HTMLInputElement[]>([]);
 const codeLoading = ref(false);
 const codeError = ref('');
-const verifiedGroup = ref('');
+const verifiedGroup = ref(initialDraft.verifiedGroup || '');
 
 // Sign up fields
-const regName = ref('');
-const regEmail = ref('');
+const regName = ref(initialDraft.regName || '');
+const regEmail = ref(initialDraft.regEmail || '');
 const regPassword = ref('');
 const regError = ref('');
 const regSuccess = ref('');
 const regLoading = ref(false);
+
+watch(
+  [mode, signupStep, verifiedGroup, digits, regName, regEmail, loginEmail],
+  () => {
+    try {
+      const draft: AuthDraft = {
+        mode: mode.value,
+        signupStep: signupStep.value,
+        verifiedGroup: verifiedGroup.value,
+        digits: digits.value,
+        regName: regName.value,
+        regEmail: regEmail.value,
+        loginEmail: loginEmail.value,
+      };
+      sessionStorage.setItem(AUTH_DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      // Ignore storage quota errors
+    }
+  },
+  { deep: true }
+);
+
+function clearAuthDraft() {
+  try {
+    sessionStorage.removeItem(AUTH_DRAFT_KEY);
+  } catch {
+    // Ignore
+  }
+}
 
 onMounted(() => {
   preloadHomeAssets().then(() => {
@@ -44,9 +100,11 @@ async function switchMode(next: 'signin' | 'signup') {
   regError.value = '';
   regSuccess.value = '';
   if (next === 'signup') {
-    signupStep.value = 1;
-    await nextTick();
-    otpInputs.value[0]?.focus();
+    signupStep.value = verifiedGroup.value ? 2 : 1;
+    if (signupStep.value === 1) {
+      await nextTick();
+      otpInputs.value[0]?.focus();
+    }
   }
 }
 
@@ -112,6 +170,7 @@ async function handleSignIn() {
     loginError.value = res.message || 'Đăng nhập thất bại.';
     return;
   }
+  clearAuthDraft();
   await router.push('/');
 }
 
@@ -126,9 +185,11 @@ async function handleSignUp() {
     return;
   }
   if (res.needsEmailConfirm) {
+    loginEmail.value = regEmail.value;
     regSuccess.value = 'Đã tạo tài khoản! Vui lòng kiểm tra email để xác nhận rồi đăng nhập.';
     return;
   }
+  clearAuthDraft();
   await router.push('/');
 }
 </script>
