@@ -82,29 +82,23 @@ input:focus-visible {
   animation: floatGentle 4.5s ease-in-out infinite;
 }
 
-@keyframes catGlide {
-  0% { left: calc(100% - clamp(130px, 17vw, 250px)); transform: scaleX(1); }
-  46% { left: 8px; transform: scaleX(1); }
-  50% { left: 8px; transform: scaleX(-1); }
-  96% { left: calc(100% - clamp(130px, 17vw, 250px)); transform: scaleX(-1); }
-  100% { left: calc(100% - clamp(130px, 17vw, 250px)); transform: scaleX(1); }
-}
 @keyframes catBob {
   0%, 100% { transform: translateY(4px) rotate(-3deg); }
-  50% { transform: translateY(-16px) rotate(4deg); }
+  50% { transform: translateY(-14px) rotate(4deg); }
 }
 .cat-mover {
-  position: absolute;
-  bottom: 0;
-  left: calc(100% - clamp(130px, 17vw, 250px));
-  width: clamp(125px, 16vw, 240px);
+  position: fixed;
+  top: 0;
+  right: clamp(10px, 2.5vw, 36px);
+  z-index: 30;
+  width: clamp(105px, 12vw, 175px);
   opacity: 0;
   transition: opacity 500ms ease;
   pointer-events: none;
+  will-change: transform;
 }
 .cat-mover.is-flying {
   opacity: 1;
-  animation: catGlide 26s ease-in-out infinite;
 }
 .flying-cat {
   width: 100%;

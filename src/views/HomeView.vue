@@ -17,8 +17,35 @@ const sparkleBurstKey = ref(0);
 const line1Drawn = ref(false);
 const line2Drawn = ref(false);
 const catFlying = ref(false);
+const catX = ref(0);
+const catY = ref(110);
 const rowTops = ref<number[]>([]);
 let timers: ReturnType<typeof setTimeout>[] = [];
+let catRaf: number | null = null;
+let targetCatX = 0;
+let targetCatY = 110;
+
+function updateCatTarget() {
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  targetCatY = window.innerHeight * (0.14 + progress * 0.62);
+  targetCatX = Math.sin(progress * Math.PI * 2) * -32;
+  if (!catRaf) {
+    catRaf = requestAnimationFrame(tickCatFollow);
+  }
+}
+
+function tickCatFollow() {
+  catX.value += (targetCatX - catX.value) * 0.085;
+  catY.value += (targetCatY - catY.value) * 0.085;
+  if (Math.abs(targetCatX - catX.value) > 0.25 || Math.abs(targetCatY - catY.value) > 0.25) {
+    catRaf = requestAnimationFrame(tickCatFollow);
+  } else {
+    catX.value = targetCatX;
+    catY.value = targetCatY;
+    catRaf = null;
+  }
+}
 
 function playChibiIntro() {
   timers.forEach(clearTimeout);
@@ -58,7 +85,10 @@ function syncWoodRails() {
 
 onMounted(async () => {
   setTimeout(playChibiIntro, 300);
+  updateCatTarget();
   window.addEventListener('resize', syncWoodRails);
+  window.addEventListener('resize', updateCatTarget);
+  window.addEventListener('scroll', updateCatTarget, { passive: true });
   try {
     domains.value = await getDomainsWithStats();
   } catch (e) {
@@ -67,18 +97,30 @@ onMounted(async () => {
     loading.value = false;
     await nextTick();
     syncWoodRails();
+    updateCatTarget();
   }
 });
 
 onUnmounted(() => {
   timers.forEach(clearTimeout);
+  if (catRaf) cancelAnimationFrame(catRaf);
   window.removeEventListener('resize', syncWoodRails);
+  window.removeEventListener('resize', updateCatTarget);
+  window.removeEventListener('scroll', updateCatTarget);
 });
 </script>
 
 <template>
   <div class="min-h-[100dvh] flex flex-col">
     <ParallaxSky variant="home" />
+    <div
+      :class="{ 'is-flying': catFlying }"
+      class="cat-mover"
+      :style="{ transform: `translate3d(${catX.toFixed(1)}px, ${catY.toFixed(1)}px, 0)` }"
+      aria-hidden="true"
+    >
+      <img src="/assets/cats/flying-cat.webp" alt="" class="flying-cat" />
+    </div>
     <AppHeader />
 
     <main class="fluid-wrap relative z-10 flex-1">
@@ -176,7 +218,7 @@ onUnmounted(() => {
       </section>
 
       <section id="domains" aria-labelledby="domains-heading" class="pt-5 pb-10 md:pt-7 md:pb-14">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-6 mb-2">
+        <div class="mb-2">
           <div class="shrink-0 space-y-2 pt-1">
             <span class="inline-block font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#EEF3F8] text-[#3B66A8] font-medium">
               HANGING BOOKSHELF
@@ -187,11 +229,6 @@ onUnmounted(() => {
             <p class="text-sm sm:text-base text-[#5A6570]">
               {{ String(domains.length || 9).padStart(2, '0') }} lĩnh vực trong thư viện · 11 đầu sách &amp; tài liệu nền tảng sẵn sàng ôn tập
             </p>
-          </div>
-          <div class="flex-1 relative h-36 sm:h-40 min-w-[220px]" aria-hidden="true">
-            <div :class="{ 'is-flying': catFlying }" class="cat-mover">
-              <img src="/assets/cats/flying-cat.webp" alt="" class="flying-cat" />
-            </div>
           </div>
         </div>
 
