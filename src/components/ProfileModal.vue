@@ -24,15 +24,6 @@ const emit = defineEmits<{
   (e: 'close'): void;
 }>();
 
-const AVATAR_SWATCHES = [
-  '#3B66A8',
-  '#4B745D',
-  '#B45309',
-  '#0E7490',
-  '#9F1239',
-  '#7C3AED',
-];
-
 const { activeSkinId, activeSkin, getPoseSrc, handlePoseError } = useSkinStore();
 
 const activeTab = ref<'skins' | 'profile' | 'stats'>(props.initialTab || 'skins');
@@ -470,7 +461,7 @@ async function handleEquipSkin() {
               </div>
 
               <!-- ZONE 3 (RIGHT): Dynamic Panel per Tab -->
-              <div class="lg:col-span-4 order-3 flex flex-col justify-between gap-4">
+              <div class="lg:col-span-4 lg:self-stretch order-3 flex flex-col justify-between gap-4">
                 <!-- TAB 1: KHO SKIN (Hex/Portrait Selector + Speech Bubble + Equip CTA) -->
                 <template v-if="activeTab === 'skins'">
                   <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-4 border border-white shadow-xs">
@@ -549,65 +540,65 @@ async function handleEquipSkin() {
                   </div>
                 </template>
 
-                <!-- TAB 2: HỒ SƠ (Edit Form) -->
-                <form v-else-if="activeTab === 'profile'" class="bg-white/85 backdrop-blur-sm rounded-2xl p-5 border border-white shadow-xs space-y-4" @submit.prevent="handleSaveProfile">
-                  <div>
-                    <label for="modal-prof-name" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#5A6570] mb-1.5">
-                      Tên hiển thị (2–40 ký tự)
-                    </label>
-                    <input
-                      id="modal-prof-name"
-                      v-model="displayName"
-                      type="text"
-                      minlength="2"
-                      maxlength="40"
-                      required
-                      class="w-full h-10 px-3.5 rounded-xl border border-[rgba(30,36,43,0.16)] bg-white text-sm"
+                <!-- TAB 2: HỒ SƠ (Bottom-aligned Edit Form with Chibi Peeking on Top) -->
+                <div v-else-if="activeTab === 'profile'" class="h-full flex flex-col justify-end pt-4">
+                  <!-- Chibi Peek resting flush on top border of the card -->
+                  <div class="flex items-end justify-end pr-6 -mb-1.5 relative z-10 pointer-events-none select-none">
+                    <span class="font-serif-display text-sm font-bold text-[#3B66A8] bg-white/95 border border-[#3B66A8]/25 px-3 py-1 rounded-full shadow-xs mb-10 mr-2">
+                      Hi {{ displayName || 'bạn' }}!
+                    </span>
+                    <img
+                      :key="shownSkin.id"
+                      :src="getPoseSrc('peek', shownSkin.id)"
+                      :alt="shownSkin.name"
+                      class="h-[118px] w-auto max-w-[195px] object-contain object-bottom drop-shadow-[0_8px_14px_rgba(30,36,43,0.18)]"
+                      @error="handlePoseError($event, 'peek', shownSkin.id)"
                     />
                   </div>
 
-                  <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                      <label for="modal-prof-bio" class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#5A6570]">Châm ngôn / Note</label>
-                      <span class="font-mono text-[11px] text-[#5A6570]">{{ bio.length }}/160</span>
+                  <form class="relative z-20 bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-white shadow-sm space-y-4" @submit.prevent="handleSaveProfile">
+                    <div>
+                      <label for="modal-prof-name" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#5A6570] mb-1.5">
+                        Tên hiển thị (2–40 ký tự)
+                      </label>
+                      <input
+                        id="modal-prof-name"
+                        v-model="displayName"
+                        type="text"
+                        minlength="2"
+                        maxlength="40"
+                        required
+                        class="w-full h-10 px-3.5 rounded-xl border border-[rgba(30,36,43,0.16)] bg-white text-sm"
+                      />
                     </div>
-                    <textarea
-                      id="modal-prof-bio"
-                      v-model="bio"
-                      rows="3"
-                      maxlength="160"
-                      placeholder="Ví dụ: Ôn mỗi ngày 1 chương, không học đại!"
-                      class="w-full p-3 rounded-xl border border-[rgba(30,36,43,0.16)] bg-white text-sm resize-none"
-                    ></textarea>
-                  </div>
 
-                  <div>
-                    <span class="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#5A6570] mb-2">Màu chủ đạo</span>
-                    <div class="flex flex-wrap items-center gap-2">
-                      <button
-                        v-for="hex in AVATAR_SWATCHES"
-                        :key="hex"
-                        type="button"
-                        @click="avatarColor = hex"
-                        class="w-8 h-8 rounded-full border-2 transition-transform cursor-pointer"
-                        :class="avatarColor === hex ? 'scale-110 border-[#1E242B] ring-2 ring-[#3B66A8]/30' : 'border-white shadow-xs hover:scale-105'"
-                        :style="{ backgroundColor: hex }"
-                        :aria-label="`Chọn màu ${hex}`"
-                      ></button>
+                    <div>
+                      <div class="flex items-center justify-between mb-1.5">
+                        <label for="modal-prof-bio" class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#5A6570]">Châm ngôn / Note</label>
+                        <span class="font-mono text-[11px] text-[#5A6570]">{{ bio.length }}/160</span>
+                      </div>
+                      <textarea
+                        id="modal-prof-bio"
+                        v-model="bio"
+                        rows="3"
+                        maxlength="160"
+                        placeholder="Ví dụ: Ôn mỗi ngày 1 chương, không học đại!"
+                        class="w-full p-3 rounded-xl border border-[rgba(30,36,43,0.16)] bg-white text-sm resize-none"
+                      ></textarea>
                     </div>
-                  </div>
 
-                  <p v-if="saveError" class="text-xs font-medium text-[#B91C1C]">{{ saveError }}</p>
-                  <p v-if="saveSuccess" class="text-xs font-medium text-[#4B745D]">{{ saveSuccess }}</p>
+                    <p v-if="saveError" class="text-xs font-medium text-[#B91C1C]">{{ saveError }}</p>
+                    <p v-if="saveSuccess" class="text-xs font-medium text-[#4B745D]">{{ saveSuccess }}</p>
 
-                  <button
-                    type="submit"
-                    :disabled="saveLoading"
-                    class="w-full h-11 rounded-2xl btn-pastel text-white font-serif-display text-base font-bold cursor-pointer disabled:opacity-60"
-                  >
-                    {{ saveLoading ? 'Đang lưu...' : 'LƯU HỒ SƠ' }}
-                  </button>
-                </form>
+                    <button
+                      type="submit"
+                      :disabled="saveLoading"
+                      class="w-full h-11 rounded-2xl btn-pastel text-white font-serif-display text-base font-bold cursor-pointer disabled:opacity-60"
+                    >
+                      {{ saveLoading ? 'Đang lưu...' : 'LƯU HỒ SƠ' }}
+                    </button>
+                  </form>
+                </div>
 
                 <!-- TAB 3: THÀNH TÍCH -->
                 <div v-else class="space-y-3.5">
