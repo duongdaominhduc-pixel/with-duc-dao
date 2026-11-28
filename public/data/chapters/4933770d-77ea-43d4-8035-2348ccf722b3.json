@@ -1,0 +1,1668 @@
+{
+  "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+  "questions": [
+    {
+      "id": "7ec4e167-82ea-4766-802b-ffd356342e95",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Theo phần mở đầu và tổng kết (mục 9.14) của Chương 9, nhận định nào phản ánh ĐÚNG nhất đặc thù của các truy vấn thao tác ngày tháng giữa các hệ quản trị CSDL (RDBMS)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thao tác ngày tháng là một trong những mảng ít được chuẩn hóa nhất giữa các nhà cung cấp SQL, nhưng vẫn chia sẻ chung logic nền tảng."
+        },
+        {
+          "id": "b",
+          "text": "Hầu hết hàm xử lý ngày tháng đều tuân thủ chặt chẽ chuẩn ANSI SQL nên cú pháp chạy giống hệt nhau trên cả 5 RDBMS."
+        },
+        {
+          "id": "c",
+          "text": "Các giải pháp trong chương chỉ áp dụng cố định cho tháng và năm hiện tại, không thể điều chỉnh cho mốc thời gian khác."
+        },
+        {
+          "id": "d",
+          "text": "Chương 9 tập trung chủ yếu vào các kiểu dữ liệu ngày tháng phức tạp có múi giờ (timestamp with time zone) thay vì kiểu date đơn giản."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: mục 9.14 nhấn mạnh ngày tháng là một trong những mảng ít được chuẩn hóa nhất giữa các vendor SQL, nhưng tư duy và logic giải bài toán vẫn dùng chung được. Phương án b sai vì cú pháp hàm ngày tháng khác nhau rõ rệt giữa DB2, Oracle, PostgreSQL, MySQL và SQL Server; c sai vì tác giả khuyên tư duy 'big picture' để điều chỉnh cho bất kỳ tháng/năm nào; d sai vì phần mở đầu nêu rõ chương dùng kiểu dữ liệu date đơn giản.",
+      "order_index": 1
+    },
+    {
+      "id": "db0b672f-c163-440c-8c90-47adaf44c032",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.1 (Determining Whether a Year Is a Leap Year), nguyên lý cốt lõi đơn giản nhất mà tác giả sử dụng để xác định năm hiện tại có phải là năm nhuận hay không là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xác định ngày cuối cùng của tháng 2 trong năm hiện tại; nếu đó là ngày 29 thì năm đó là năm nhuận."
+        },
+        {
+          "id": "b",
+          "text": "Đếm tổng số ngày Chủ nhật xuất hiện trong năm hiện tại rồi so sánh với ngưỡng 53 tuần."
+        },
+        {
+          "id": "c",
+          "text": "Lấy hiệu giữa ngày 31/12 của năm hiện tại và ngày 01/01 của năm trước đó rồi chia lấy dư cho 2."
+        },
+        {
+          "id": "d",
+          "text": "Kiểm tra đồng thời điều kiện chia hết cho 4, không chia hết cho 100 hoặc chia hết cho 400 bằng hàm MOD."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Recipe 9.1 chọn cách đơn giản nhất là tìm ngày cuối cùng của tháng 2; nếu kết quả là 29 thì là năm nhuận (ngược lại là 28). Phương án d là quy tắc toán học phổ biến nhưng không phải cách Recipe 9.1 triển khai; b và c không phản ánh định nghĩa năm nhuận trong bài.",
+      "order_index": 2
+    },
+    {
+      "id": "0bc6426d-84c4-4436-8bd4-d5dd3360cfa5",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Oracle (Recipe 9.1), biểu thức `TO_CHAR(LAST_DAY(ADD_MONTHS(TRUNC(SYSDATE,'y'), 1)), 'DD')` thực hiện các bước theo đúng trình tự nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cộng 1 tháng vào SYSDATE → cắt về đầu năm tiếp theo → lấy ngày cuối tháng 1 → chuyển sang định dạng số nguyên."
+        },
+        {
+          "id": "b",
+          "text": "Lấy ngày cuối tháng hiện tại → cộng thêm 1 tháng sang tháng 2 → cắt bỏ phần giờ phút giây bằng TRUNC."
+        },
+        {
+          "id": "c",
+          "text": "Cắt về ngày 01/01 của năm hiện tại → cộng 1 tháng ra 01/02 → tìm ngày cuối tháng 2 → trích ra chuỗi ngày '28' hoặc '29'."
+        },
+        {
+          "id": "d",
+          "text": "Cắt về ngày đầu tháng hiện tại → cộng 1 năm → tìm ngày cuối cùng của năm → định dạng thành 2 chữ số ngày."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: `TRUNC(SYSDATE,'y')` đưa về 01-JAN của năm hiện tại; `ADD_MONTHS(..., 1)` chuyển sang 01-FEB; `LAST_DAY(...)` trả về 28-FEB hoặc 29-FEB; cuối cùng `TO_CHAR(..., 'DD')` trích phần ngày. Phương án d nhầm tham số `'y'` với `'mm'`; a và b sai thứ tự lồng hàm từ trong ra ngoài.",
+      "order_index": 3
+    },
+    {
+      "id": "ea461f0d-9ef0-47c6-8c23-a519e7a851aa",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp SQL Server của Recipe 9.1:\n`SELECT COALESCE(DAY(CAST(CONCAT(YEAR(GETDATE()), '-02-29') AS DATE)), 28);`\nVì sao cần bọc hàm `COALESCE(..., 28)` ở ngoài cùng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hàm `DAY()` trong SQL Server chỉ nhận tối đa đến ngày 28 nếu không chỉ định giá trị mặc định."
+        },
+        {
+          "id": "b",
+          "text": "Vì hàm `YEAR(GETDATE())` trả về NULL khi hệ thống đang ở tháng 2 của năm không nhuận."
+        },
+        {
+          "id": "c",
+          "text": "Vì trong năm không nhuận, chuỗi `'YYYY-02-29'` không tạo thành ngày hợp lệ nên khi trích `DAY(...)` sẽ không cho ra 29 (trả về NULL theo giải thích của sách), khi đó `COALESCE` trả về giá trị dự phòng 28."
+        },
+        {
+          "id": "d",
+          "text": "Vì hàm `CONCAT` luôn trả về NULL nếu một trong các đối số là kiểu số nguyên từ `YEAR()`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: theo giải thích của Recipe 9.1 cho SQL Server, năm không nhuận không có ngày 29/02 (ví dụ `2019-02-29` không phải ngày có thật) nên kết quả trích `DAY` trở thành NULL, và `COALESCE(..., 28)` thay thế NULL bằng 28. Các phương án b, d, a đều mô tả sai hành vi của `YEAR()`, `CONCAT()` và `DAY()`.",
+      "order_index": 4
+    },
+    {
+      "id": "1de5e431-f2d4-40d5-ae5d-30e8d5944dea",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 9.1 (kiểm tra năm nhuận), những phát biểu nào sau đây ĐÚNG về cách triển khai trên DB2 và PostgreSQL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL dùng `DATE_TRUNC('year', current_date)` cộng `INTERVAL '1 month'` để lấy 01/02, kết hợp `GENERATE_SERIES(0,29)` và lọc cùng tháng trước khi lấy `MAX`."
+        },
+        {
+          "id": "b",
+          "text": "DB2 dùng recursive `WITH` xuất phát từ ngày 01/02 (tính qua `DAYOFYEAR(CURRENT_DATE)`), cộng dần 1 ngày khi `MONTH(dy+1 day) = mth`, rồi lấy `MAX(DAY(dy))`."
+        },
+        {
+          "id": "c",
+          "text": "MySQL dùng `GENERATE_SERIES(0,29)` tương tự PostgreSQL thay vì dùng hàm `LAST_DAY()`."
+        },
+        {
+          "id": "d",
+          "text": "Cả DB2 và PostgreSQL đều dùng hàm `LAST_DAY()` có sẵn trực tiếp trên ngày 01/02 mà không cần sinh danh sách ngày."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b và a: DB2 dùng recursive `WITH` sinh từng ngày của tháng 2 và lấy `MAX(DAY(dy))`; PostgreSQL dùng `DATE_TRUNC('year', current_date)` + `INTERVAL '1 month'` cùng `GENERATE_SERIES(0,29)` và điều kiện `WHERE to_char(tmp2.dy+x.id,'MM') = tmp2.mth`. Phương án d sai vì Oracle và MySQL mới dùng `LAST_DAY()`; c sai vì MySQL dùng `DAY(LAST_DAY(DATE_ADD(...)))`.",
+      "order_index": 5
+    },
+    {
+      "id": "c1f9137a-7acf-44bf-a111-a0d8ca8b0e2a",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.2 (Determining the Number of Days in a Year), trình tự 3 bước chung được áp dụng trên cả 5 RDBMS để đếm số ngày trong năm hiện tại là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo bảng đệ quy sinh toàn bộ các ngày từ 01/01 đến 31/12 → dùng `COUNT(*)` để đếm tổng số dòng."
+        },
+        {
+          "id": "b",
+          "text": "Tìm ngày 31/12 của năm hiện tại → lấy `DAYOFYEAR` của ngày đó → cộng thêm 1 ngày để bù năm nhuận."
+        },
+        {
+          "id": "c",
+          "text": "Tìm ngày 01/01 của năm hiện tại → cộng thêm 1 năm để lấy ngày 01/01 của năm sau → lấy ngày 01/01 năm sau trừ đi ngày 01/01 năm hiện tại."
+        },
+        {
+          "id": "d",
+          "text": "Tìm ngày cuối tháng 2 → nhân với 12 tháng → cộng thêm phần chênh lệch cố định 29 ngày."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Recipe 9.2 nêu rõ 3 bước thống nhất trên mọi RDBMS: (1) tìm ngày đầu tiên của năm hiện tại, (2) cộng 1 năm để ra ngày đầu tiên của năm sau, (3) lấy mốc năm sau trừ mốc năm hiện tại (nhớ trừ ngày sớm hơn khỏi ngày muộn hơn). Phương án b sai vì không cần cộng 1 vào `DAYOFYEAR(31/12)`; a và d không phải giải pháp của Recipe 9.2.",
+      "order_index": 6
+    },
+    {
+      "id": "f915e7a8-6776-4fa0-80b5-f334f136fa30",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Khi không có hàm cắt đầu năm kiểu `TRUNC`/`DATE_TRUNC`, các hệ quản trị DB2, MySQL và SQL Server trong Recipe 9.2 tính ngày 01/01 của năm hiện tại bằng công thức tư duy nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ép kiểu năm hiện tại sang chuỗi rồi nối thêm `'-12-31'` và trừ đi 364 ngày."
+        },
+        {
+          "id": "b",
+          "text": "Lấy ngày hiện tại cộng với số ngày còn lại trong năm rồi trừ đi cố định 365 ngày."
+        },
+        {
+          "id": "c",
+          "text": "Lấy ngày hiện tại trừ đi số ngày của tháng hiện tại (`DAY(...)`), sau đó trừ tiếp 12 tháng."
+        },
+        {
+          "id": "d",
+          "text": "Lấy ngày hiện tại trừ đi số thứ tự ngày trong năm (`DAYOFYEAR` hoặc `DATEPART(dy, ...)`) để về 31/12 năm trước, sau đó cộng thêm 1 ngày."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: trừ đi `DAYOFYEAR(current_date)` (DB2, MySQL) hoặc `DATEPART(dy, getdate())` (SQL Server) đưa ngày hiện tại lùi về đúng 31/12 của năm trước, nên chỉ cần `+ 1` ngày là tới 01/01 của năm hiện tại. Phương án c sai về logic trừ tháng; c và d sẽ sai trong năm nhuận 366 ngày.",
+      "order_index": 7
+    },
+    {
+      "id": "8c39842c-0863-4096-b149-51a085df128f",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 9.2, những biểu thức tính số ngày trong năm nào sau đây ĐÚNG với hệ quản trị CSDL tương ứng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB2: `DAYS((curr_year + 1 YEAR)) - DAYS(curr_year)`"
+        },
+        {
+          "id": "b",
+          "text": "SQL Server: `DATEDIFF(d, dateadd(yy,1,curr_year), curr_year)` (đặt ngày lớn hơn ở tham số thứ hai để ra số dương)"
+        },
+        {
+          "id": "c",
+          "text": "MySQL: `DATEDIFF((curr_year + INTERVAL 1 YEAR), curr_year)`"
+        },
+        {
+          "id": "d",
+          "text": "Oracle: `ADD_MONTHS(TRUNC(SYSDATE,'y'), 12) - TRUNC(SYSDATE,'y')`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là a, d và c: đều khớp chính xác cú pháp trong Recipe 9.2 cho DB2, Oracle và MySQL. Phương án b sai thứ tự tham số của SQL Server `DATEDIFF(datepart, startdate, enddate)` — trong sách là `DATEDIFF(d, curr_year, DATEADD(yy,1,curr_year))`, nếu đảo ngược sẽ cho số âm (-365 hoặc -366).",
+      "order_index": 8
+    },
+    {
+      "id": "0957c755-c738-480f-937b-be7f2e41c656",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Theo Recipe 9.3 (Extracting Units of Time from a Date), hầu hết các RDBMS hiện nay đã hỗ trợ hàm chuẩn ANSI `EXTRACT` để tách thành phần thời gian, ngoại trừ hệ quản trị nào dưới đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL"
+        },
+        {
+          "id": "b",
+          "text": "SQL Server"
+        },
+        {
+          "id": "c",
+          "text": "DB2"
+        },
+        {
+          "id": "d",
+          "text": "Oracle"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Recipe 9.3 nêu rõ hầu hết các vendor đã hỗ trợ chuẩn ANSI `EXTRACT`, nhưng SQL Server là ngoại lệ và sử dụng hàm `DATEPART(unit, date)`. DB2, Oracle, PostgreSQL và MySQL đều hỗ trợ `EXTRACT` bên cạnh các hàm legacy riêng.",
+      "order_index": 9
+    },
+    {
+      "id": "d2954b65-0298-4603-93d9-564739c52b0f",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.3, để trích xuất giờ (định dạng 24h), phút và giây từ `CURRENT_TIMESTAMP` bằng hàm `DATE_FORMAT` trong MySQL, bộ ký tự định dạng (format specifiers) nào được sử dụng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`%h` (giờ 24h), `%m` (phút), `%S` (giây)"
+        },
+        {
+          "id": "b",
+          "text": "`hh24` (giờ 24h), `mi` (phút), `ss` (giây)"
+        },
+        {
+          "id": "c",
+          "text": "`%H` (giờ 24h), `%M` (phút), `%d` (giây)"
+        },
+        {
+          "id": "d",
+          "text": "`%k` (giờ 24h), `%i` (phút), `%s` (giây)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: MySQL trong Recipe 9.3 dùng `'%k'` (giờ 0..23), `'%i'` (phút 00..59), `'%s'` (giây 00..59), cùng `'%d'`, `'%m'`, `'%Y'` cho ngày, tháng, năm. Phương án a sai vì `%m` là tháng và `%h` là giờ 12h; b là format mask của Oracle/PostgreSQL `TO_CHAR`; c sai vì `%M` là tên tháng còn `%d` là ngày.",
+      "order_index": 10
+    },
+    {
+      "id": "e0bc1130-6c20-4b85-ad7c-c08233f9f123",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "Khi cần tách 6 đơn vị thời gian (hour, minute, second, day, month, year) trả về dạng số trong Recipe 9.3, những cách làm nào sau đây khớp với giải pháp trong sách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL: dùng `TO_NUMBER(TO_CHAR(CURRENT_TIMESTAMP, ...), '99')` (và `'9999'` cho năm) vì `TO_NUMBER` trong PostgreSQL cần format mask số."
+        },
+        {
+          "id": "b",
+          "text": "SQL Server: dùng `TO_CHAR(GETDATE(), 'hh24')` và `TO_NUMBER(...)` tương tự Oracle."
+        },
+        {
+          "id": "c",
+          "text": "DB2: dùng các hàm có sẵn trùng tên đơn vị như `HOUR()`, `MINUTE()`, `SECOND()`, `DAY()`, `MONTH()`, `YEAR()` (hoặc `EXTRACT`)."
+        },
+        {
+          "id": "d",
+          "text": "Oracle: kết hợp `TO_NUMBER(TO_CHAR(SYSDATE, 'hh24'|'mi'|'ss'|'dd'|'mm'|'yyyy'))`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là c, d và a: khớp đúng giải pháp Recipe 9.3 cho DB2, Oracle và PostgreSQL (lưu ý PostgreSQL truyền thêm format `'99'`/`'9999'` cho `TO_NUMBER`). Phương án b sai vì SQL Server dùng `DATEPART(hour|minute|second|day|month|year, GETDATE())`, không có `TO_CHAR`/`TO_NUMBER`.",
+      "order_index": 11
+    },
+    {
+      "id": "0129c233-6aff-4321-b7dd-b930411d15f5",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.4 (Determining the First and Last Days of a Month), lưu ý quan trọng (edge case) về thành phần giờ-phút-giây (time-of-day) khi dùng `TRUNC(SYSDATE,'mm')` và `LAST_DAY(SYSDATE)` trong Oracle là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả hai hàm đều chỉ hoạt động khi cột đầu vào đã bị ép kiểu sang `VARCHAR2` trước đó."
+        },
+        {
+          "id": "b",
+          "text": "`TRUNC(SYSDATE,'mm')` làm mất thành phần time-of-day (đưa về 00:00:00), trong khi `LAST_DAY(SYSDATE)` vẫn giữ nguyên thành phần time-of-day của `SYSDATE`."
+        },
+        {
+          "id": "c",
+          "text": "Cả `TRUNC(SYSDATE,'mm')` và `LAST_DAY(SYSDATE)` đều tự động đặt thành phần time-of-day về 23:59:59."
+        },
+        {
+          "id": "d",
+          "text": "`LAST_DAY(SYSDATE)` xóa bỏ thành phần time-of-day, còn `TRUNC(SYSDATE,'mm')` giữ nguyên giờ hiện tại."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: sách đặt hộp cảnh báo riêng ở Recipe 9.4 cho Oracle rằng `TRUNC` sẽ làm mất thành phần time-of-day, còn `LAST_DAY` giữ nguyên time-of-day của ngày truyền vào. Phương án c, d ngược hoặc sai bản chất; a sai vì cả hai đều nhận kiểu `DATE`.",
+      "order_index": 12
+    },
+    {
+      "id": "c2b7e3c7-83c6-48b6-9925-cbeaaf08e728",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong DB2 và SQL Server (Recipe 9.4), công thức tính ngày CUỐI cùng của tháng hiện tại là cộng 1 tháng vào ngày hiện tại rồi trừ đi `DAY(ngày_đã_cộng_1_tháng)`. Cơ chế số học đằng sau phép tính này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cộng 1 tháng luôn tự động làm tròn sang ngày mùng 1 của tháng tiếp theo, nên trừ đi `DAY(...)` sẽ lùi về ngày 28 hoặc 30."
+        },
+        {
+          "id": "b",
+          "text": "Trừ đi giá trị `DAY(...)` của một ngày bất kỳ luôn đưa lùi về ngày cuối cùng của tháng liền trước; nên khi áp dụng cho tháng sau (`current_date + 1 month`), ta nhận được đúng ngày cuối cùng của tháng hiện tại."
+        },
+        {
+          "id": "c",
+          "text": "Hàm `DAY()` trong DB2 và SQL Server trả về số ngày còn lại đến cuối tháng, nên cộng 1 tháng rồi trừ đi sẽ ra ngày cuối tháng hiện tại."
+        },
+        {
+          "id": "d",
+          "text": "Phép trừ `DAY(...)` sẽ chia đều số ngày của tháng sau cho tháng hiện tại để tránh lỗi năm nhuận."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: ví dụ ngày 14/03 trừ đi `DAY` (14 ngày) sẽ về ngày cuối tháng 2; do đó nếu cộng 1 tháng thành 14/04 rồi trừ đi `DAY(14/04)` (14 ngày), ta nhận được đúng 31/03 (ngày cuối tháng hiện tại). Các phương án a, d, c đều hiểu sai chức năng của hàm `DAY()` và phép cộng tháng.",
+      "order_index": 13
+    },
+    {
+      "id": "180d41af-3f30-4fdb-92a7-60cd990ea429",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong PostgreSQL (Recipe 9.4), sau khi tìm được ngày đầu tháng bằng `CAST(DATE_TRUNC('month', CURRENT_DATE) AS DATE) AS firstday`, làm thế nào để suy ra ngày cuối tháng `lastday`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`DATE_TRUNC('month', firstday + INTERVAL '31 days')`"
+        },
+        {
+          "id": "b",
+          "text": "`LAST_DAY(firstday)`"
+        },
+        {
+          "id": "c",
+          "text": "`CAST(firstday + INTERVAL '1 month' - INTERVAL '1 day' AS DATE)`"
+        },
+        {
+          "id": "d",
+          "text": "`CAST(firstday + INTERVAL '30 days' AS DATE)`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: cộng `INTERVAL '1 month'` vào ngày đầu tháng hiện tại sẽ ra ngày mùng 1 của tháng sau, sau đó trừ `INTERVAL '1 day'` sẽ lùi về chính xác ngày cuối cùng của tháng hiện tại (dù tháng có 28, 29, 30 hay 31 ngày). Phương án b sai vì PostgreSQL không có hàm `LAST_DAY()` sẵn trong giải pháp này; a trả về mùng 1 tháng sau; d sai với các tháng không có 31 ngày.",
+      "order_index": 14
+    },
+    {
+      "id": "ae6fe0bf-0007-4efd-9693-a943e35d9ece",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 9.4 (tìm ngày đầu và cuối tháng), những nhận định nào sau đây ĐÚNG khi so sánh giữa 5 hệ quản trị CSDL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SQL Server dùng hàm `LAST_DAY(GETDATE())` tương tự MySQL để tính ngày cuối tháng."
+        },
+        {
+          "id": "b",
+          "text": "Oracle (`TRUNC(SYSDATE,'mm')`) và PostgreSQL (`DATE_TRUNC('month', CURRENT_DATE)`) đều có hàm cắt trực tiếp về ngày đầu tháng."
+        },
+        {
+          "id": "c",
+          "text": "DB2, MySQL và SQL Server đều tính ngày đầu tháng theo công thức số học: lấy ngày hiện tại trừ đi `DAY(ngày_hiện_tại)` rồi cộng 1 ngày."
+        },
+        {
+          "id": "d",
+          "text": "Oracle và MySQL đều có hàm `LAST_DAY()` để lấy trực tiếp ngày cuối cùng của tháng hiện tại."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d, c và b: phản ánh chính xác sự phân nhóm cú pháp của 5 DBMS trong Recipe 9.4. Phương án a sai vì trong Recipe 9.4, SQL Server không có `LAST_DAY()` mà dùng `DATEADD(day, -DAY(DATEADD(month,1,GETDATE())), DATEADD(month,1,GETDATE()))`.",
+      "order_index": 15
+    },
+    {
+      "id": "f68d8af6-8dab-4461-b258-27498a741d5b",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp SQL Server của Recipe 9.5 (liệt kê tất cả các ngày thứ Sáu trong năm hiện tại bằng recursive `WITH`), vì sao bắt buộc phải thêm mệnh đề `OPTION (MAXRECURSION 400)` ở cuối truy vấn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì SQL Server chỉ cho phép tối đa 400 dòng kết quả trả về trong mọi truy vấn SELECT có CTE."
+        },
+        {
+          "id": "b",
+          "text": "Vì điều kiện dừng `WHERE YEAR(DATEADD(dd,1,dy)) = yr` không thể tự dừng nên phải dùng `MAXRECURSION 400` để cắt vòng lặp vô hạn."
+        },
+        {
+          "id": "c",
+          "text": "Vì hàm `DATENAME(dw, x.dy)` yêu cầu bộ nhớ đệm tối thiểu 400 vòng lặp để đọc lịch hệ thống."
+        },
+        {
+          "id": "d",
+          "text": "Vì CTE đệ quy phải lặp qua từng ngày trong năm (tối đa 366 lần cho năm nhuận), vượt quá giới hạn đệ quy mặc định của SQL Server nên phải đặt `MAXRECURSION` tối thiểu là 366."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: sách giải thích rõ cần đặt `MAXRECURSION` tối thiểu là 366 (chọn 400 cho an toàn) vì CTE sinh toàn bộ 365–366 ngày của năm, vượt giới hạn đệ quy mặc định (100) của SQL Server. Phương án a sai vì giới hạn là số lần đệ quy, không phải số dòng SELECT chung; c vô căn cứ; b sai vì bộ lọc theo năm đã đảm bảo không bao giờ vượt quá 366 dòng.",
+      "order_index": 16
+    },
+    {
+      "id": "d21733df-693c-41d8-bca0-b7a046ae35d5",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp PostgreSQL của Recipe 9.5, đặc điểm cú pháp nào sau đây là BẮT BUỘC khi khai báo CTE đệ quy để sinh toàn bộ ngày trong năm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải có từ khóa `RECURSIVE` ngay sau `WITH` (`WITH RECURSIVE cal (dy) AS (...)`)."
+        },
+        {
+          "id": "b",
+          "text": "Phải dùng `UNION` thay vì `UNION ALL` giữa phần neo (anchor) và phần đệ quy."
+        },
+        {
+          "id": "c",
+          "text": "Phải thêm mệnh đề `OPTION (MAXRECURSION 400)` tương tự SQL Server."
+        },
+        {
+          "id": "d",
+          "text": "Phải sử dụng mệnh đề `CONNECT BY LEVEL <= 366` bên trong CTE."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: phần Discussion của PostgreSQL nhấn mạnh PostgreSQL (và MySQL) yêu cầu từ khóa `RECURSIVE` trong `WITH RECURSIVE` để nhận diện CTE đệ quy. Phương án b sai vì dùng `UNION ALL`; c là cú pháp của SQL Server; d là cú pháp của Oracle.",
+      "order_index": 17
+    },
+    {
+      "id": "869144f5-36ab-4293-bc22-b4d0ff8cdbc6",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Oracle (Recipe 9.5), truy vấn sau làm gì để sinh đủ số ngày trong năm hiện tại (kể cả năm nhuận)?\n`SELECT TRUNC(SYSDATE,'y') + LEVEL - 1 dy FROM t1 CONNECT BY LEVEL <= ADD_MONTHS(TRUNC(SYSDATE,'y'), 12) - TRUNC(SYSDATE,'y')`",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ sinh ra các ngày thứ Sáu của năm hiện tại nhờ bước nhảy `LEVEL - 1` tự động bỏ qua 6 ngày còn lại."
+        },
+        {
+          "id": "b",
+          "text": "Sinh ra đúng 12 dòng đại diện cho ngày đầu tiên của 12 tháng trong năm."
+        },
+        {
+          "id": "c",
+          "text": "Sinh danh sách ngày từ năm ngoái đến năm sau rồi lọc bỏ các năm dư ở bên ngoài."
+        },
+        {
+          "id": "d",
+          "text": "Cộng dần `LEVEL - 1` (từ 0 đến 364 hoặc 365) vào ngày 01/01 năm hiện tại, với giới hạn trên tự động tính đúng 365 hoặc 366 ngày của năm đó."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: `ADD_MONTHS(TRUNC(SYSDATE,'y'), 12) - TRUNC(SYSDATE,'y')` trả về đúng số ngày của năm (365 hoặc 366), kết hợp `TRUNC(SYSDATE,'y') + LEVEL - 1` tạo ra từng ngày từ 01/01 đến 31/12; sau đó truy vấn ngoài mới lọc `WHERE TO_CHAR(dy, 'dy') = 'fri'`. Phương án a, b, c đều sai về số dòng và mục đích của `CONNECT BY`.",
+      "order_index": 18
+    },
+    {
+      "id": "0d8d6a30-6f6a-4de4-b331-15288c84e91a",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 9.5, sau khi đã sinh đủ toàn bộ các ngày `dy` trong năm hiện tại, những điều kiện lọc ngày thứ Sáu nào sau đây ĐÚNG với từng RDBMS theo giải pháp trong sách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MySQL: `WHERE DAYOFWEEK(dy) = 6`"
+        },
+        {
+          "id": "b",
+          "text": "SQL Server: `WHERE DATENAME(dw, x.dy) = 'Friday'`"
+        },
+        {
+          "id": "c",
+          "text": "DB2: `WHERE DAYNAME(dy) = 'Friday'`"
+        },
+        {
+          "id": "d",
+          "text": "Oracle: `WHERE TO_CHAR(dy, 'dy') = 'fri'`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 đáp án c, d, a, b đều khớp chính xác cú pháp trong Recipe 9.5: DB2 dùng `DAYNAME(dy) = 'Friday'`, Oracle dùng `TO_CHAR(dy, 'dy') = 'fri'`, MySQL dùng `DAYOFWEEK(dy) = 6` (vì Chủ nhật = 1 .. Thứ Sáu = 6), và SQL Server dùng `DATENAME(dw, x.dy) = 'Friday'`.",
+      "order_index": 19
+    },
+    {
+      "id": "d050782b-6d9a-4dba-80ce-6c5f4deb39bc",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp Oracle của Recipe 9.6:\n`SELECT NEXT_DAY(TRUNC(SYSDATE,'mm')-1, 'MONDAY') first_monday, NEXT_DAY(LAST_DAY(TRUNC(SYSDATE,'mm'))-7, 'MONDAY') last_monday FROM dual;`\nVì sao cần trừ `1` ngày ở biểu thức thứ nhất và trừ `7` ngày ở biểu thức thứ hai?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `TRUNC(SYSDATE,'mm')` trả về ngày mùng 2, còn `LAST_DAY` trả về ngày mùng 7 của tháng kế tiếp."
+        },
+        {
+          "id": "b",
+          "text": "Trừ 1 ngày về cuối tháng trước để không bỏ sót nếu ngày mùng 1 chính là thứ Hai; trừ 7 ngày từ cuối tháng để đảm bảo luôn còn đúng ít nhất một lần xuất hiện của bất kỳ thứ nào trước khi hết tháng."
+        },
+        {
+          "id": "c",
+          "text": "Vì hàm `NEXT_DAY` của Oracle luôn cộng thêm 1 ngày khi tìm đầu tháng và cộng thêm 7 ngày khi tìm cuối tháng."
+        },
+        {
+          "id": "d",
+          "text": "Trừ 1 ngày để chuyển sang múi giờ UTC, còn trừ 7 ngày để loại bỏ tuần lễ đầu tiên của tháng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: `NEXT_DAY(d, 'MONDAY')` luôn trả về ngày thứ Hai nghiêm ngặt sau `d`. Nếu ngày mùng 1 là thứ Hai mà gọi `NEXT_DAY(01-MM, 'MONDAY')` sẽ nhảy sang ngày 08-MM (sai), nên phải lùi 1 ngày về cuối tháng trước. Tương tự, lùi 7 ngày từ ngày cuối tháng đảm bảo khoảng 7 ngày cuối luôn chứa đúng 1 ngày thứ Hai là thứ Hai cuối tháng. Các phương án c, d, a đều sai.",
+      "order_index": 20
+    },
+    {
+      "id": "31db4f70-cadb-412e-a8dc-049e0ba87f9e",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp PostgreSQL và MySQL của Recipe 9.6 (giả lập hàm 'next day' với quy ước Chủ nhật–Thứ Bảy = 1–7, Thứ Hai = 2), khi `SIGN(weekday_num - 2)` trả về `1` (tức ngày mùng 1 rơi vào từ Thứ Ba đến Thứ Bảy), công thức cộng thêm bao nhiêu ngày vào `dy` để đến Thứ Hai đầu tiên?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`ABS(weekday_num - 2)` ngày"
+        },
+        {
+          "id": "b",
+          "text": "`7 - (weekday_num - 2)` ngày"
+        },
+        {
+          "id": "c",
+          "text": "`2 - weekday_num` ngày"
+        },
+        {
+          "id": "d",
+          "text": "`7 + (weekday_num - 2)` ngày"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: khi `weekday_num > 2` (`SIGN = 1`), ta đã đi qua Thứ Hai của tuần đó nên phải tiến sang Thứ Hai tuần kế tiếp bằng cách cộng `7 - (weekday_num - 2)` ngày (ví dụ mùng 1 là Thứ Sáu = 6 thì cộng `7 - (6 - 2) = 3` ngày sang mùng 4). Phương án a dùng cho nhánh `SIGN = -1` (mùng 1 là Chủ nhật = 1); d vượt quá 1 tuần; c cho số âm khiến lùi sang tháng trước.",
+      "order_index": 21
+    },
+    {
+      "id": "f75c2151-7515-44ef-907e-ed85e0553a94",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Sau khi đã tìm được `first_monday` (Thứ Hai đầu tiên của tháng) trong PostgreSQL và MySQL (Recipe 9.6), làm thế nào để tính `last_monday` (Thứ Hai cuối cùng của tháng) mà không cần quét các ngày trong tháng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra tháng của `first_monday + 35`: nếu trùng `mth` thì lấy `first_monday + 35`, ngược lại lấy `first_monday + 28`."
+        },
+        {
+          "id": "b",
+          "text": "Luôn cộng cố định 28 ngày vào `first_monday` vì mọi tháng đều có đúng 5 ngày Thứ Hai."
+        },
+        {
+          "id": "c",
+          "text": "Kiểm tra tháng của `first_monday + 28`: nếu vẫn trùng tháng hiện tại `mth` thì lấy `first_monday + 28`, ngược lại lấy `first_monday + 21`."
+        },
+        {
+          "id": "d",
+          "text": "Lấy ngày cuối tháng trừ đi 7 ngày rồi cộng thêm `first_monday`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: một tháng dương lịch chỉ có thể có 4 hoặc 5 lần xuất hiện của một thứ (tức cách lần đầu tiên 21 hoặc 28 ngày). Nếu `first_monday + 28` vẫn nằm trong tháng `mth` thì đó là Thứ Hai thứ 5 (cuối cùng); nếu tràn sang tháng sau thì Thứ Hai cuối cùng là `first_monday + 21`. Phương án b sai vì nhiều tháng chỉ có 4 Thứ Hai; a sai vì không tháng nào có 6 Thứ Hai (+35); d sai phép toán ngày.",
+      "order_index": 22
+    },
+    {
+      "id": "6fe0ed3b-bf37-452c-a1a7-8bb08ac7a0a1",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "So sánh các hướng tiếp cận trong Recipe 9.6 (tìm lần xuất hiện đầu tiên và cuối cùng của một thứ trong tháng), những nhận định nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giải pháp Oracle bắt buộc phải dùng recursive `CONNECT BY` để liệt kê cả 31 ngày mới tìm được `first_monday` và `last_monday`."
+        },
+        {
+          "id": "b",
+          "text": "Từ ngày Thứ Hai đầu tiên tìm được, có thể cộng 7 ngày để lấy Thứ Hai thứ 2 và cộng 14 ngày để lấy Thứ Hai thứ 3."
+        },
+        {
+          "id": "c",
+          "text": "Nếu phiên bản DB2 hoặc SQL Server cũ không hỗ trợ recursive `WITH`, tác giả gợi ý có thể áp dụng kỹ thuật số học của PostgreSQL/MySQL thay thế."
+        },
+        {
+          "id": "d",
+          "text": "DB2 và SQL Server cùng dùng chiến lược recursive `WITH` sinh mọi ngày trong tháng, dùng `CASE` gắn cờ `is_monday = 1`, rồi lấy `MIN(dy)` và `MAX(dy)`."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d, c và b: đều được nêu rõ trong phần Solution & Discussion của Recipe 9.6. Phương án a sai vì Oracle không cần `CONNECT BY` mà giải trực tiếp chỉ trong 1 câu `SELECT` nhờ hàm `NEXT_DAY` và `LAST_DAY`.",
+      "order_index": 23
+    },
+    {
+      "id": "422c6a95-2d26-4c28-b5b9-1634c0f79fa9",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.7 (Creating a Calendar), sau khi mỗi ngày trong tháng đã được tách ra thành 1 dòng với các cột `CASE dw WHEN 2 THEN dm END AS Mo ... WHEN 1 THEN dm END AS Su`, bước cuối cùng làm thế nào để gom các ngày cùng tuần thành một hàng lịch hoàn chỉnh?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng hàm tổng hợp `MAX(...)` bọc quanh từng biểu thức `CASE`, kết hợp `GROUP BY wk` và `ORDER BY wk`."
+        },
+        {
+          "id": "b",
+          "text": "Dùng `SELF JOIN` bảng lịch với chính nó 7 lần theo cột `dm`."
+        },
+        {
+          "id": "c",
+          "text": "Dùng `SUM(...)` trên cột `dw` và `GROUP BY mth`."
+        },
+        {
+          "id": "d",
+          "text": "Dùng `DISTINCT` trên 7 cột thứ trong tuần kết hợp `ORDER BY dm`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: trong mỗi tuần `wk`, mỗi cột thứ (`Mo`..`Su`) chỉ có tối đa 1 giá trị khác NULL (ngày `dm` tương ứng) và các dòng còn lại đều NULL. Hàm `MAX(...)` bỏ qua NULL và gộp gọn tất cả các ngày của cùng một tuần `wk` vào đúng 1 hàng, rồi `ORDER BY wk` xếp các tuần đúng thứ tự. Các phương án d, c, b đều không gom được thành dạng lưới lịch 7 cột x 5 hàng.",
+      "order_index": 24
+    },
+    {
+      "id": "a6567410-f280-4878-b414-980586cc27cf",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp SQL Server của Recipe 9.7, biểu thức tính số tuần `wk` được viết như sau:\n`CASE WHEN DATEPART(dw, dy) = 1 THEN DATEPART(ww, dy) - 1 ELSE DATEPART(ww, dy) END AS wk`\nMục đích của nhánh `WHEN DATEPART(dw, dy) = 1 THEN ... - 1` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đẩy ngày Chủ nhật (`dw = 1`) lùi về số tuần trước đó để khớp định dạng tuần ISO (Thứ Hai đến Chủ nhật), tránh việc Chủ nhật bị nhảy sang dòng tuần mới."
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ ngày Chủ nhật khỏi bảng lịch vì lịch doanh nghiệp chỉ hiển thị từ Thứ Hai đến Thứ Bảy."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển ngày Thứ Hai (`dw = 1`) sang tuần trước nhằm khắc phục lỗi năm nhuận của hàm `DATEPART`."
+        },
+        {
+          "id": "d",
+          "text": "Đảm bảo tuần đầu tiên của tháng luôn bắt đầu bằng chỉ số 0 thay vì chỉ số 1."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: theo mặc định trong SQL Server (`DATEPART(ww, ...)`), tuần mới bắt đầu từ Chủ nhật (`dw = 1`). Vì lịch trong Recipe 9.7 hiển thị theo chuẩn ISO (cột từ `Mo` đến `Su`), nếu không trừ 1 cho Chủ nhật thì Chủ nhật sẽ nằm ở hàng tuần kế tiếp thay vì đứng cuối hàng tuần hiện tại. Các phương án b, c, d đều sai.",
+      "order_index": 25
+    },
+    {
+      "id": "6d64efa0-3a6f-4518-b07b-b5d811b6b537",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.7, Oracle dùng `CONNECT BY LEVEL <= 31` còn PostgreSQL dùng `GENERATE_SERIES(0, 31)` để sinh các ngày từ đầu tháng. Điều kiện `WHERE curr_mth = mth` đóng vai trò gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ giữ lại duy nhất ngày hiện tại (`CURRENT_DATE`) để tô đậm trên bảng lịch."
+        },
+        {
+          "id": "b",
+          "text": "Ép các tháng có 30 ngày phải hiển thị thêm ngày 31 dưới dạng NULL ở cuối bảng."
+        },
+        {
+          "id": "c",
+          "text": "Ngăn vòng lặp `CONNECT BY` chạy sang năm sau khi tháng hiện tại là tháng 1."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ các ngày bị tràn sang tháng kế tiếp đối với những tháng có ít hơn 31 ngày (như tháng 2, 4, 6, 9, 11) hoặc ngày dư thứ 32."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: vì sinh cố định 31 dòng (Oracle) hoặc 32 dòng từ 0..31 (PostgreSQL) tính từ ngày mùng 1, với các tháng chỉ có 28, 29, 30 ngày (hoặc bước +31 ở tháng 31 ngày), các dòng cuối sẽ nhảy sang tháng sau. Điều kiện `WHERE curr_mth = mth` lọc sạch những ngày tràn tháng đó. Các phương án a, b, c đều sai.",
+      "order_index": 26
+    },
+    {
+      "id": "96d98020-504c-4545-9191-fe56a27df1f9",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "Để dựng bảng lịch tháng theo chuẩn ISO trong Recipe 9.7, những thông tin và hàm tương ứng nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Oracle và PostgreSQL đều dùng `TO_CHAR(..., 'iw')` để lấy số tuần theo chuẩn ISO."
+        },
+        {
+          "id": "b",
+          "text": "Cột `Mo` tương ứng với `dw = 1` và cột `Su` tương ứng với `dw = 7` trong toàn bộ các câu lệnh pivot của Recipe 9.7."
+        },
+        {
+          "id": "c",
+          "text": "Mỗi ngày được sinh ra cần mang theo các thuộc tính: ngày trong tháng (`dm`), tháng (`mth`), thứ trong tuần 1–7 (`dw`), và số tuần ISO (`wk`)."
+        },
+        {
+          "id": "d",
+          "text": "DB2 dùng hàm `WEEK_ISO()` để lấy số tuần ISO và `DAYOFWEEK()` để lấy thứ trong tuần (1–7 cho Sun–Sat)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là c, d và a: phản ánh đúng cấu trúc dữ liệu trung gian và hàm chuẩn ISO của DB2, Oracle và PostgreSQL trong Recipe 9.7. Phương án b sai vì quy ước `dw` trong sách là 1 = Chủ nhật (`Su`), 2 = Thứ Hai (`Mo`), ..., 7 = Thứ Bảy (`Sa`), nên câu pivot là `WHEN 2 THEN dm END AS Mo ... WHEN 1 THEN dm END AS Su`.",
+      "order_index": 27
+    },
+    {
+      "id": "e6a653e4-bb64-4a32-b28b-e8daff4e3e08",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong phần thảo luận của Recipe 9.8 (Listing Quarter Start and End Dates for the Year), tác giả nhấn mạnh lưu ý bắt buộc nào dành riêng cho recursive CTE trong PostgreSQL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải thay `UNION ALL` bằng `INTERSECT` để loại bỏ quý đầu tiên bị trùng lặp."
+        },
+        {
+          "id": "b",
+          "text": "Phải dùng `CAST(dy + INTERVAL '3 months' AS DATE)` trong nhánh đệ quy để đồng bộ kiểu dữ liệu với phần neo, nếu không `UNION ALL` sẽ báo lỗi lệch kiểu."
+        },
+        {
+          "id": "c",
+          "text": "Phải dùng `ROWNUM <= 4` trong bảng `EMP` vì PostgreSQL không hỗ trợ recursive CTE cho dữ liệu ngày."
+        },
+        {
+          "id": "d",
+          "text": "Phải dùng `OPTION (MAXRECURSION 4)` để PostgreSQL dừng đúng sau 4 quý."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: trong PostgreSQL, phép `DATE + INTERVAL '3 months'` trả về kiểu `TIMESTAMP` thay vì `DATE`. Nếu không `CAST(... AS DATE)`, kiểu dữ liệu giữa nhánh trên (`DATE`) và nhánh dưới (`TIMESTAMP`) của `UNION ALL` trong recursive CTE sẽ không khớp và gây lỗi. Phương án c (`ROWNUM` của Oracle), c (`MAXRECURSION` của SQL Server) và d (`INTERSECT`) đều sai.",
+      "order_index": 28
+    },
+    {
+      "id": "c4dd3788-7f2c-4e06-a6c2-09f85086d4dc",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.8 (DB2, PostgreSQL, MySQL, SQL Server), nếu cột trung gian `dy` sinh ra 4 mốc ngày là `01-APR`, `01-JUL`, `01-OCT` của năm hiện tại và `01-JAN` của năm kế tiếp (tức 1 ngày sau ngày kết thúc mỗi quý), công thức suy ra ngày đầu quý (`Q_start`), ngày cuối quý (`Q_end`) và số quý (`QTR`) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`Q_start = dy - 1 day`, `Q_end = dy + 3 months`, và tính số quý dựa trên `dy`."
+        },
+        {
+          "id": "b",
+          "text": "`Q_start = dy - 3 months`, `Q_end = dy - 1 day`, và tính số quý dựa trên `dy - 1 day`."
+        },
+        {
+          "id": "c",
+          "text": "`Q_start = dy - 2 months`, `Q_end = dy - 1 month`, và tính số quý dựa trên `dy - 3 months`."
+        },
+        {
+          "id": "d",
+          "text": "`Q_start = dy`, `Q_end = dy + 3 months - 1 day`, và tính số quý dựa trên `dy + 1 day`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: vì `dy` đang đứng ở ngày mùng 1 ngay sau khi mỗi quý kết thúc (ví dụ `01-APR` cho Q1), nên trừ 1 ngày (`dy - 1 day`) cho ra `31-MAR` (`Q_end`), trừ 3 tháng (`dy - 3 months`) cho ra `01-JAN` (`Q_start`), và gọi `QUARTER(dy - 1 day)` / `DATEPART(q, dy - 1 day)` sẽ ra đúng quý 1..4. Nếu gọi `QUARTER(dy)` trực tiếp sẽ bị lệch sang quý sau (ví dụ `01-APR` ra quý 2).",
+      "order_index": 29
+    },
+    {
+      "id": "1cd50332-d756-4702-9c9a-1c85b7c4fa64",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "Những kỹ thuật sinh đúng 4 dòng (cho 4 quý trong năm) nào sau đây được trình bày trong Recipe 9.8?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL, MySQL và SQL Server: dùng recursive CTE tăng biến đếm `cnt + 1` với điều kiện dừng `WHERE cnt + 1 <= 4`."
+        },
+        {
+          "id": "b",
+          "text": "Oracle: lấy 4 dòng từ bảng `EMP` với `WHERE ROWNUM <= 4`, sau đó dùng `ADD_MONTHS(TRUNC(SYSDATE,'y'), (ROWNUM-1)*3)` cho `q_start` và `ROWNUM*3` trừ 1 ngày cho `q_end`."
+        },
+        {
+          "id": "c",
+          "text": "DB2: dùng `ROW_NUMBER() OVER()` kết hợp `FETCH FIRST 4 ROWS ONLY` từ bảng `EMP` (hoặc bất kỳ bảng nào có tối thiểu 4 dòng)."
+        },
+        {
+          "id": "d",
+          "text": "Oracle: bắt buộc phải dùng `GROUP BY ROLLUP(4)` vì `ADD_MONTHS` không chấp nhận số tháng bằng 0."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c, b và a: phản ánh đầy đủ 3 kỹ thuật sinh 4 dòng của 5 DBMS trong Recipe 9.8. Phương án d sai vì `ADD_MONTHS(date, 0)` hoàn toàn hợp lệ trong Oracle (cho ra `01-JAN` khi `ROWNUM = 1`).",
+      "order_index": 30
+    },
+    {
+      "id": "bb951a16-5ae7-46f8-bce5-382b1eec0567",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.9, khi đầu vào có dạng số/chuỗi `YYYYQ` (ví dụ `20051`, `20052`, `20053`, `20054`), làm thế nào để tách được năm và tính ra tháng cuối cùng của quý tương ứng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `TO_DATE(yrq, 'YYYYQ')` trực tiếp trên cả 5 RDBMS vì mọi hệ quản trị đều hỗ trợ parse định dạng quý `'Q'`."
+        },
+        {
+          "id": "b",
+          "text": "Chia nguyên `yrq` cho 4 để ra tháng cuối quý rồi trừ đi 1 để ra tháng đầu quý."
+        },
+        {
+          "id": "c",
+          "text": "Dùng `MOD(yrq, 100)` để lấy 2 chữ số năm; dùng `SUBSTR(yrq, 1, 1)` để lấy số quý rồi nhân với 4."
+        },
+        {
+          "id": "d",
+          "text": "Dùng `SUBSTR`/`SUBSTRING(yrq, 1, 4)` để lấy 4 chữ số năm; dùng phép chia lấy dư cho 10 (`MOD(yrq, 10)` hoặc `yrq % 10`) để lấy số quý rồi nhân với 3 để ra tháng cuối quý (3, 6, 9, 12)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: `SUBSTR`/`SUBSTRING(yrq, 1, 4)` trích ra `2005`; `MOD(yrq, 10)` (DB2/Oracle/PostgreSQL/MySQL) hoặc `yrq % 10` (SQL Server) trích ra quý `1..4` (tác giả cũng lưu ý có thể dùng substring ký tự cuối thay cho modulo), rồi nhân `3` thu được tháng cuối quý là `3, 6, 9, 12`. Phương án c, b sai toán học; a sai vì `TO_DATE` không parse trực tiếp `'YYYYQ'` theo cách đó trong bài.",
+      "order_index": 31
+    },
+    {
+      "id": "db78f5b1-de6b-4ab1-8493-939045d9e729",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.9 (DB2, Oracle, PostgreSQL, SQL Server), sau khi ghép năm và tháng cuối quý để dựng thành mốc ngày `q_end` là ngày mùng 1 của tháng cuối quý (ví dụ `01-MAR-2005`, `01-JUN-2005`), công thức nào cho ra đúng `q_start` (ngày đầu quý) và ngày cuối quý thực tế?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`q_start` bằng `q_end` trừ 2 tháng; ngày cuối quý thực tế bằng `LAST_DAY(q_end)` (Oracle) hoặc `(q_end + 1 month) - 1 day` (DB2, PostgreSQL, SQL Server)."
+        },
+        {
+          "id": "b",
+          "text": "`q_start` bằng `q_end` trừ 90 ngày; ngày cuối quý thực tế bằng `q_end + 31 days`."
+        },
+        {
+          "id": "c",
+          "text": "`q_start` bằng `q_end` trừ 1 tháng; ngày cuối quý thực tế bằng `q_end + 2 months`."
+        },
+        {
+          "id": "d",
+          "text": "`q_start` bằng `q_end` trừ 3 tháng; ngày cuối quý thực tế bằng `q_end + 30 days`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: vì `q_end` đang là mùng 1 của tháng thứ 3 trong quý (ví dụ `01-MAR-2005`), trừ đi 2 tháng sẽ lùi chính xác về `01-JAN-2005` (`q_start`). Để tìm ngày cuối cùng của tháng cuối quý, chỉ cần gọi `LAST_DAY(q_end)` (Oracle) hoặc cộng 1 tháng rồi trừ 1 ngày (`31-MAR-2005`). Phương án d trừ 3 tháng sẽ nhảy về `01-DEC` năm trước; c và b đều sai số ngày/tháng.",
+      "order_index": 32
+    },
+    {
+      "id": "95ac73bd-d2f5-4b6f-ad2d-d6620e5c3e59",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "So với DB2, Oracle, PostgreSQL và SQL Server trong Recipe 9.9, điểm khác biệt đáng chú ý trong giải pháp MySQL là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MySQL áp dụng ngay `LAST_DAY(STR_TO_DATE(...))` ở truy vấn con để `q_end` là ngày cuối quý (`31-MAR-2005`), do đó ở truy vấn ngoài phải đưa `q_end` về mùng 1 bằng `ADDDATE(q_end, -DAY(q_end)+1)` trước khi trừ 2 tháng ra `q_start`."
+        },
+        {
+          "id": "b",
+          "text": "MySQL không hỗ trợ hàm `MOD()` nên phải dùng toán tử `%` tương tự SQL Server."
+        },
+        {
+          "id": "c",
+          "text": "MySQL không có hàm `LAST_DAY()` nên phải cộng 1 tháng rồi trừ 1 ngày như PostgreSQL."
+        },
+        {
+          "id": "d",
+          "text": "MySQL dùng toán tử `||` để nối chuỗi năm và tháng trước khi truyền vào `TO_DATE()`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: trong MySQL, inline view `y` tính sẵn `LAST_DAY(STR_TO_DATE(CONCAT(SUBSTR(yrq,1,4), MOD(yrq,10)*3), '%Y%m'))` nên `q_end` đã là `31-MAR`, `30-JUN`, `30-SEP`, `31-DEC`. Vì vậy khi tính `q_start`, MySQL phải lùi về mùng 1 của tháng cuối quý bằng `ADDDATE(q_end, -DAY(q_end)+1)` rồi mới trừ 2 tháng bằng `DATE_ADD(..., INTERVAL -2 MONTH)`. Các phương án b, c, d đều sai cú pháp MySQL trong sách.",
+      "order_index": 33
+    },
+    {
+      "id": "19e93e60-4ffb-45a5-bfe2-fefb841a9856",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.10 (Filling in Missing Dates — đếm số nhân viên tuyển dụng mỗi tháng từ 2000 đến 2003, kể cả tháng không có ai được tuyển), vì sao truy vấn ngoài bắt buộc dùng `LEFT JOIN` kết hợp `COUNT(e.hiredate)` thay vì `COUNT(*)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `COUNT(*)` không được phép sử dụng cùng mệnh đề `GROUP BY x.start_date` trong chuẩn SQL."
+        },
+        {
+          "id": "b",
+          "text": "Vì `COUNT(e.hiredate)` tự động loại bỏ các nhân viên trùng ngày tuyển dụng, còn `COUNT(*)` thì không."
+        },
+        {
+          "id": "c",
+          "text": "Vì `LEFT JOIN` sẽ xóa bỏ mọi dòng NULL nếu dùng `COUNT(*)` trong mệnh đề `SELECT`."
+        },
+        {
+          "id": "d",
+          "text": "Vì với tháng không có nhân viên nào được tuyển, `LEFT JOIN` vẫn giữ lại 1 dòng có `e.hiredate` là NULL; `COUNT(e.hiredate)` bỏ qua NULL và trả về `0`, trong khi `COUNT(*)` sẽ đếm cả dòng đó thành `1`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: đây là lỗi kinh điển khi làm báo cáo điền khuyết dữ liệu. `LEFT JOIN` giữ nguyên mọi tháng từ trục thời gian `x`, gán `NULL` cho các cột bảng `EMP` ở tháng không có tuyển dụng. `COUNT(e.hiredate)` chỉ đếm giá trị không NULL nên cho ra `0`, còn `COUNT(*)` đếm tổng số dòng trong nhóm nên sẽ báo sai thành `1`. Phương án a, b, c đều sai về bản chất của `COUNT` và `LEFT JOIN`.",
+      "order_index": 34
+    },
+    {
+      "id": "d1749552-2ad8-48de-9064-6bbf01263d42",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.10 (DB2, Oracle, SQL Server), khi tìm hai mốc biên từ `MIN(hiredate)` (năm 2000) và `MAX(hiredate)` (năm 2003), vì sao `end_date` được tính là `01-JAN-2004` (cộng thêm 1 năm / 12 tháng từ đầu năm lớn nhất)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì bảng `EMP` có nhân viên tuyển dụng vào ngày `01-JAN-2004` nên phải mở rộng thêm một năm."
+        },
+        {
+          "id": "b",
+          "text": "Vì hàm `MIN` và `MAX` trên cột ngày bị lệch 1 năm khi kết hợp với `DAYOFYEAR`."
+        },
+        {
+          "id": "c",
+          "text": "Để tạo biên mở trên (`start_date + 1 month < end_date` hoặc `MONTHS_BETWEEN(end_date, start_date) = 48`), đảm bảo sinh đủ toàn bộ 12 tháng của năm cuối cùng cho đến `01-DEC-2003` rồi dừng ngay trước `01-JAN-2004`."
+        },
+        {
+          "id": "d",
+          "text": "Để hiển thị thêm cả 12 tháng của năm 2004 trong báo cáo kết quả nhằm dự báo tuyển dụng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: phần Discussion giải thích rõ `end_date` (`01-JAN-2004`) lớn hơn 1 ngày so với cuối năm 2003 là có chủ đích, giúp điều kiện dừng `< end_date` (hoặc `level <= MONTHS_BETWEEN('01-JAN-2004', '01-JAN-2000')` = 48 trong Oracle) sinh tròn 48 tháng từ `01-JAN-2000` đến `01-DEC-2003`. Các phương án d, a, b đều sai.",
+      "order_index": 35
+    },
+    {
+      "id": "116c41cb-f56d-45b2-99dd-48e344ae2171",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.10, vì trục tháng `x.start_date` chỉ lưu ngày mùng 1 của mỗi tháng (ví dụ `01-FEB-2001`), điều kiện `ON` của `LEFT JOIN` với bảng `EMP` phải xử lý cột `e.hiredate` như thế nào để khớp chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển cả hai cột sang tên thứ trong tuần bằng `DAYNAME` rồi so sánh bằng."
+        },
+        {
+          "id": "b",
+          "text": "Cắt `e.hiredate` về ngày đầu tháng (như `TRUNC(e.hiredate,'mm')` ở Oracle, `e.hiredate - (DAY(hiredate)-1)` ở DB2/SQL Server) hoặc so sánh trực tiếp cặp năm–tháng (`EXTRACT(YEAR_MONTH FROM ...)` ở MySQL, `EXTRACT(month/year ...)` ở PostgreSQL)."
+        },
+        {
+          "id": "c",
+          "text": "So sánh trực tiếp `x.start_date = e.hiredate` vì toàn bộ nhân viên trong `EMP` đều được tuyển vào ngày mùng 1."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ so sánh `MONTH(x.start_date) = MONTH(e.hiredate)` và bỏ qua năm để gộp chung các năm lại."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: nếu so sánh trực tiếp `x.start_date = e.hiredate` thì mọi nhân viên tuyển vào ngày 02..31 sẽ không bao giờ khớp. Do đó cần chuẩn hóa `e.hiredate` về đầu tháng hoặc so sánh đồng thời cả tháng và năm. Phương án c, d, a đều dẫn tới kết quả đếm sai hoàn toàn.",
+      "order_index": 36
+    },
+    {
+      "id": "035e417d-0a0c-4246-b5b0-55f6a7cbc0cb",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 9.10 (điền khuyết ngày/tháng thiếu), những phát biểu nào sau đây ĐÚNG về công cụ sinh chuỗi tháng liên tục giữa các RDBMS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Oracle sử dụng `CONNECT BY LEVEL <= MONTHS_BETWEEN(end_date, start_date)` kết hợp `ADD_MONTHS(start_date, LEVEL - 1)`."
+        },
+        {
+          "id": "b",
+          "text": "DB2, PostgreSQL, MySQL và SQL Server đều sử dụng recursive CTE (`WITH` / `WITH RECURSIVE`) cộng dần từng `1 month` từ `start_date` đến trước `end_date`."
+        },
+        {
+          "id": "c",
+          "text": "Trong MySQL, hàm `EXTRACT(YEAR_MONTH FROM ...)` được dùng trực tiếp trong điều kiện `LEFT JOIN` để so khớp cặp năm–tháng."
+        },
+        {
+          "id": "d",
+          "text": "Kỹ thuật này chỉ áp dụng cho bài toán theo tháng, không thể tổng quát hóa cho từng ngày, từng tuần hay từng năm."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án đúng là b, a và c: mô tả đúng cách triển khai của 5 DBMS trong Recipe 9.10. Phương án d sai vì phần Problem nêu rõ kỹ thuật tạo chuỗi thời gian và outer join này dùng được cho mọi đơn vị: từng ngày (date), tháng (month), tuần (week) hoặc năm (year).",
+      "order_index": 37
+    },
+    {
+      "id": "ac716d21-883f-4aaa-bc92-f7ec61538080",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp Oracle và PostgreSQL của Recipe 9.11 (tìm nhân viên tuyển dụng vào tháng 2, tháng 12 hoặc ngày thứ Ba):\n`WHERE RTRIM(TO_CHAR(hiredate, 'month')) IN ('february', 'december') OR RTRIM(TO_CHAR(hiredate, 'day')) = 'tuesday'`\nVì sao bắt buộc phải sử dụng hàm `RTRIM()`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `RTRIM()` tự động chuyển toàn bộ chữ hoa sang chữ thường để khớp với `'february'`."
+        },
+        {
+          "id": "b",
+          "text": "Vì `TO_CHAR` trả về thêm ký tự xuống dòng và dấu chấm phẩy ở cuối tên tháng."
+        },
+        {
+          "id": "c",
+          "text": "Vì `TO_CHAR(..., 'month')` và `TO_CHAR(..., 'day')` đệm thêm khoảng trắng ở cuối chuỗi (trailing whitespaces) cho đủ độ dài cố định, khiến phép so sánh bằng trực tiếp với `'february'` hay `'tuesday'` bị trượt."
+        },
+        {
+          "id": "d",
+          "text": "Vì nếu không có `RTRIM()`, Oracle và PostgreSQL sẽ trả về số thứ tự tháng (02, 12) thay vì tên tháng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: `TO_CHAR` với format `'month'` hoặc `'day'` trong Oracle và PostgreSQL tự động đệm khoảng trắng phía sau (padded to longest month/day name, ví dụ 9 ký tự cho `'september'` / `'wednesday'`). Do đó phải dùng `RTRIM()` để cắt bỏ trailing whitespaces trước khi so sánh. Phương án b, a, d đều sai (chữ thường là do truyền format `'month'` viết thường, không phải do `RTRIM`).",
+      "order_index": 38
+    },
+    {
+      "id": "b8840a16-2e5a-405d-8717-cc4a77687446",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 9.11 (Searching on Specific Units of Time), những cặp hàm lọc theo tên tháng và tên thứ trong tuần nào sau đây ĐÚNG với từng RDBMS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SQL Server: `DATEPART(m, hiredate) = 'February'` và `DATEPART(dw, hiredate) = 'Tuesday'`."
+        },
+        {
+          "id": "b",
+          "text": "SQL Server: `DATENAME(m, hiredate)` và `DATENAME(dw, hiredate)`."
+        },
+        {
+          "id": "c",
+          "text": "Oracle và PostgreSQL: `RTRIM(TO_CHAR(hiredate, 'month'))` và `RTRIM(TO_CHAR(hiredate, 'day'))`."
+        },
+        {
+          "id": "d",
+          "text": "DB2 và MySQL: `MONTHNAME(hiredate)` và `DAYNAME(hiredate)`."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d, c và b: khớp hoàn toàn giải pháp Recipe 9.11 cho cả 5 DBMS. Phương án a sai vì `DATEPART` trong SQL Server trả về số nguyên (integer), muốn lấy tên chuỗi như `'February'` hay `'Tuesday'` phải dùng `DATENAME`.",
+      "order_index": 39
+    },
+    {
+      "id": "31dd6da7-9397-4e7a-8879-d4f01f3f90c7",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.12 (tìm các cặp nhân viên trong bảng `EMP` được tuyển vào cùng tháng và cùng thứ trong tuần bằng self-join `FROM emp a, emp b`), điều gì xảy ra nếu ta dùng điều kiện `a.empno != b.empno` thay vì `a.empno < b.empno`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kết quả sẽ chứa các cặp đối xứng trùng lặp (reciprocals) như vừa có FORD–SCOTT vừa có SCOTT–FORD, làm số dòng tăng gấp đôi (6 dòng thay vì 3 dòng)."
+        },
+        {
+          "id": "b",
+          "text": "Cơ sở dữ liệu báo lỗi cú pháp vì không hỗ trợ toán tử `!=` trong self-join."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn sẽ bỏ sót toàn bộ nhân viên được tuyển trong cùng một năm."
+        },
+        {
+          "id": "d",
+          "text": "Mỗi nhân viên sẽ bị tự ghép với chính mình (ví dụ SCOTT–SCOTT)."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: điều kiện `a.empno != b.empno` loại được trường hợp tự ghép với chính mình, nhưng vẫn giữ cả hai chiều `(A, B)` và `(B, A)` (trong bảng `EMP`, FORD–SCOTT–JAMES tạo ra 6 dòng thay vì 3 dòng duy nhất). Đổi sang `a.empno < b.empno` vừa ngăn tự ghép vừa loại bỏ hoàn toàn các cặp đối xứng dư thừa. Phương án d, c, b đều sai.",
+      "order_index": 40
+    },
+    {
+      "id": "19959855-13a2-461e-9d20-880edeb95656",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 9.12, những biểu thức so sánh đồng thời thứ trong tuần và tháng giữa `a.hiredate` và `b.hiredate` nào sau đây ĐÚNG với RDBMS tương ứng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB2: `(DAYOFWEEK(a.hiredate), MONTHNAME(a.hiredate)) = (DAYOFWEEK(b.hiredate), MONTHNAME(b.hiredate))`"
+        },
+        {
+          "id": "b",
+          "text": "Oracle và PostgreSQL: `TO_CHAR(a.hiredate, 'DMON') = TO_CHAR(b.hiredate, 'DMON')`"
+        },
+        {
+          "id": "c",
+          "text": "MySQL: `DATE_FORMAT(a.hiredate, '%w%M') = DATE_FORMAT(b.hiredate, '%w%M')`"
+        },
+        {
+          "id": "d",
+          "text": "SQL Server: `DATENAME(dw, a.hiredate) = DATENAME(dw, b.hiredate) AND DATENAME(m, a.hiredate) = DATENAME(m, b.hiredate)`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 đáp án a, b, c, d đều khớp chính xác cú pháp từng DBMS trong Recipe 9.12: DB2 so sánh theo cặp giá trị (tuple), Oracle/PostgreSQL dùng format `'DMON'` (thứ dạng số + tên tháng viết tắt 3 ký tự), MySQL dùng `'%w%M'` (thứ 0–6 + tên tháng), và SQL Server tách hai điều kiện `DATENAME(dw, ...)` và `DATENAME(m, ...)`.",
+      "order_index": 41
+    },
+    {
+      "id": "c59c35c8-9386-4164-bd31-5be9832f4261",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 9.13 (Identifying Overlapping Date Ranges trên bảng `EMP_PROJECT`), để phát hiện trường hợp một nhân viên bắt đầu dự án mới (`b`) trước khi kết thúc một dự án đang làm (`a`) bằng self-join `emp_project a, emp_project b`, bộ điều kiện `WHERE` chuẩn là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`a.empno = b.empno AND b.proj_end < a.proj_start AND a.proj_id < b.proj_id`"
+        },
+        {
+          "id": "b",
+          "text": "`a.empno != b.empno AND b.proj_start BETWEEN a.proj_start AND a.proj_end`"
+        },
+        {
+          "id": "c",
+          "text": "`a.empno = b.empno AND b.proj_start > a.proj_end AND a.proj_id != b.proj_id`"
+        },
+        {
+          "id": "d",
+          "text": "`a.empno = b.empno AND b.proj_start >= a.proj_start AND b.proj_start <= a.proj_end AND a.proj_id != b.proj_id`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: dự án `b` chồng lấn lên dự án `a` của cùng một nhân viên (`a.empno = b.empno`, `a.proj_id != b.proj_id`) khi ngày bắt đầu của `b` (`b.proj_start`) rơi vào khoảng từ `a.proj_start` đến `a.proj_end` (bao gồm cả hai đầu mút `>=` và `<=`). Phương án a và c kiểm tra hai dự án hoàn toàn rời nhau; b lại so sánh giữa hai nhân viên khác nhau.",
+      "order_index": 42
+    },
+    {
+      "id": "405dfba6-7a8d-438a-8fbb-9f70c1d19388",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "single_choice",
+      "prompt": "Trong phần Discussion của Recipe 9.13, tác giả đưa ra giải pháp thay thế self-join trên Oracle bằng hàm cửa sổ `LEAD(proj_start, n) OVER (PARTITION BY ename ORDER BY proj_start)`. Điều kiện tiên quyết để áp dụng giải pháp `LEAD OVER` này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các dự án của mỗi nhân viên phải có thời lượng bằng nhau tuyệt đối (ví dụ đều kéo dài 4 ngày)."
+        },
+        {
+          "id": "b",
+          "text": "Bảng `EMP_PROJECT` phải được đánh chỉ mục clustered index trên cột `PROJ_END`."
+        },
+        {
+          "id": "c",
+          "text": "Số lượng dự án tối đa của mỗi nhân viên phải cố định/biết trước (ví dụ cố định 5 dự án nên viết `LEAD` với độ lệch 1, 2, 3, 4), và hữu ích khi self-join tốn tài nguyên hơn phép sort của `LEAD`."
+        },
+        {
+          "id": "d",
+          "text": "Mỗi nhân viên chỉ được phép có tối đa 2 dự án chồng lấn liên tiếp trong cùng một tháng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: sách nêu rõ `LEAD OVER` giúp tránh self-join tốn kém khi số dự án tối đa của mỗi nhân viên là cố định (ví dụ mỗi nhân viên có tối đa 5 dự án nên cần 4 nhánh `WHEN LEAD(proj_start, 1..4) ... BETWEEN proj_start AND proj_end`, đồng thời phân vùng `PARTITION BY ename` để áp dụng cho toàn bộ nhân viên). Các phương án d, a, b đều không phải yêu cầu của kỹ thuật này.",
+      "order_index": 43
+    },
+    {
+      "id": "67e9956e-26ed-4b50-b619-026a1b851fea",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 9.13 (phát hiện dự án có khoảng ngày chồng lấn), những phát biểu nào sau đây ĐÚNG về giải pháp trên 5 RDBMS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong giải pháp `LEAD OVER` trên Oracle, nếu bỏ `PARTITION BY ename` thì truy vấn vẫn tách riêng chính xác từng nhân viên mà không bị so sánh chéo giữa các nhân viên."
+        },
+        {
+          "id": "b",
+          "text": "Logic self-join và điều kiện lọc khoảng chồng lấn giống hệt nhau trên cả 5 RDBMS; sự khác biệt duy nhất giữa 3 nhóm cú pháp là cách nối chuỗi thông điệp kết quả."
+        },
+        {
+          "id": "c",
+          "text": "DB2, PostgreSQL và Oracle dùng toán tử `||`; MySQL dùng hàm `CONCAT()`; SQL Server dùng toán tử `+` để ghép thông điệp `'project X overlaps project Y'`."
+        },
+        {
+          "id": "d",
+          "text": "Điều kiện `a.proj_id != b.proj_id` là bắt buộc để tránh một dự án tự khớp chồng lấn với chính nó."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là b, c và d: phản ánh chính xác cấu trúc giải pháp Recipe 9.13 trên cả 5 DBMS. Phương án a sai vì nếu bỏ `PARTITION BY ename` (khi không có `WHERE ename = 'KING'`), `LEAD` sẽ so sánh dự án của nhân viên này với dự án của nhân viên khác.",
+      "order_index": 44
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "95bb7600-8735-48c8-9673-b387beffc233",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Nhận định cốt lõi của Chương 9 (mục 9.14) về mức độ chuẩn hóa của thao tác ngày tháng giữa các RDBMS là gì?",
+      "back_text": "Thao tác ngày tháng là một trong những mảng ít được chuẩn hóa nhất giữa các vendor SQL (tên hàm, format mask, kiểu interval khác nhau), nhưng logic nền tảng của bài toán vẫn dùng chung được. Các recipe trong chương dùng kiểu date đơn giản và mang tính định hướng (guidelines) để mở rộng cho mọi tháng/năm.",
+      "hint": "Cú pháp khác nhau giữa vendor nhưng điều gì vẫn giống nhau?",
+      "order_index": 1
+    },
+    {
+      "id": "a6e54065-8dce-408f-878a-211083545dd0",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.1: Nguyên lý đơn giản nhất để kiểm tra một năm có phải là năm nhuận trong SQL là gì?",
+      "back_text": "Xác định ngày cuối cùng của tháng 2 trong năm đó: nếu ngày cuối tháng 2 là 29 thì đó là năm nhuận; nếu là 28 thì là năm thường.",
+      "hint": "Tập trung vào tháng đặc biệt duy nhất thay đổi số ngày.",
+      "order_index": 2
+    },
+    {
+      "id": "9d42e096-4cb8-461e-a768-3458aa88a85d",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.1: Viết công thức kiểm tra năm nhuận trên Oracle.",
+      "back_text": "`SELECT TO_CHAR(LAST_DAY(ADD_MONTHS(TRUNC(SYSDATE,'y'), 1)), 'DD') FROM t1;`\n(Đưa về 01/01 → cộng 1 tháng ra 01/02 → lấy ngày cuối tháng 2 → trích 'DD' ra 28 hoặc 29.)",
+      "hint": "Kết hợp 4 hàm: TRUNC, ADD_MONTHS, LAST_DAY, TO_CHAR.",
+      "order_index": 3
+    },
+    {
+      "id": "1af1ce62-ddc6-43b2-9535-50b35896ba6c",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.1: Cách tìm ngày cuối tháng 2 trên MySQL (không có hàm `TRUNC` đầu năm)?",
+      "back_text": "Dùng chuỗi `DATE_ADD` lồng nhau: trừ `DAYOFYEAR(CURRENT_DATE)` ngày (về 31/12 năm trước) → cộng 1 ngày (về 01/01) → cộng 1 tháng (về 01/02) → gọi `DAY(LAST_DAY(...))`.",
+      "hint": "Dùng DAYOFYEAR + DATE_ADD + LAST_DAY.",
+      "order_index": 4
+    },
+    {
+      "id": "a65cd5a1-5726-41cc-801f-fa5dca3153ed",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.1: Cơ chế kiểm tra năm nhuận trên SQL Server bằng `COALESCE` và `CAST` hoạt động ra sao?",
+      "back_text": "`SELECT COALESCE(DAY(CAST(CONCAT(YEAR(GETDATE()), '-02-29') AS DATE)), 28);`\nGhép chuỗi `'YYYY-02-29'` rồi `CAST AS DATE`; năm không nhuận không tồn tại ngày 29/02 nên kết quả trả về NULL khi trích `DAY`, và `COALESCE` trả về giá trị mặc định 28.",
+      "hint": "Thử dựng trực tiếp ngày 29/02 của năm hiện tại.",
+      "order_index": 5
+    },
+    {
+      "id": "176fd2f5-323a-49fe-90ba-2db64af7951a",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.1: So sánh cách sinh tập ngày tháng 2 để lấy `MAX` giữa DB2 và PostgreSQL.",
+      "back_text": "• DB2: dùng recursive `WITH` xuất phát từ 01/02 (qua `DAYOFYEAR`), cộng dần `+ 1 days` khi `MONTH(dy+1 day) = mth`, rồi lấy `MAX(DAY(dy))`.\n• PostgreSQL: lấy 01/02 qua `DATE_TRUNC('year', current_date) + INTERVAL '1 month'`, join `GENERATE_SERIES(0,29)` lọc cùng tháng `MM`, rồi lấy `MAX(TO_CHAR(..., 'DD'))`.",
+      "hint": "Một bên dùng CTE đệ quy, một bên dùng hàm sinh chuỗi số.",
+      "order_index": 6
+    },
+    {
+      "id": "23252c44-943c-4234-bc0c-38612bf2ffa7",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.2: Quy trình 3 bước chuẩn để tính số ngày trong năm hiện tại là gì?",
+      "back_text": "1) Tìm ngày 01/01 của năm hiện tại (`curr_year`).\n2) Cộng 1 năm vào mốc đó để lấy ngày 01/01 của năm kế tiếp.\n3) Lấy ngày 01/01 năm kế tiếp trừ đi ngày 01/01 năm hiện tại (nhớ lấy mốc muộn hơn trừ mốc sớm hơn).",
+      "hint": "Cần 2 mốc ngày mùng 1 tháng 1 liên tiếp.",
+      "order_index": 7
+    },
+    {
+      "id": "ad0b1bf2-79bb-4ed6-ad13-65f517490b83",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.2: Công thức tìm ngày 01/01 năm hiện tại trên DB2, MySQL và SQL Server khi không dùng `TRUNC`?",
+      "back_text": "Lấy ngày hiện tại trừ đi số thứ tự ngày trong năm rồi cộng 1 ngày:\n• DB2: `current_date - dayofyear(current_date) day + 1 day`\n• MySQL: `adddate(current_date, -dayofyear(current_date) + 1)`\n• SQL Server: `dateadd(d, -datepart(dy, getdate()) + 1, getdate())`",
+      "hint": "Trừ đi số ngày đã trôi qua trong năm sẽ về 31/12 năm trước.",
+      "order_index": 8
+    },
+    {
+      "id": "9b8d0fd1-0553-4a19-bccf-7a24a11b3d7d",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.2: So sánh cách tính hiệu số ngày giữa `curr_year + 1 year` và `curr_year` trên 5 RDBMS.",
+      "back_text": "• DB2: `DAYS(curr_year + 1 year) - DAYS(curr_year)`\n• Oracle: `ADD_MONTHS(TRUNC(SYSDATE,'y'), 12) - TRUNC(SYSDATE,'y')`\n• PostgreSQL: `CAST(curr_year + INTERVAL '1 year' AS DATE) - curr_year`\n• MySQL: `DATEDIFF(curr_year + INTERVAL 1 year, curr_year)`\n• SQL Server: `DATEDIFF(d, curr_year, DATEADD(yy, 1, curr_year))`",
+      "hint": "Chú ý sự khác nhau giữa phép trừ trực tiếp, DAYS() và thứ tự tham số DATEDIFF.",
+      "order_index": 9
+    },
+    {
+      "id": "253db809-a349-4158-a9b8-497d454241ee",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.3: Chuẩn ANSI để trích xuất thành phần thời gian là hàm nào, và RDBMS nào là ngoại lệ?",
+      "back_text": "Chuẩn ANSI là `EXTRACT(unit FROM timestamp/date)` (được DB2, Oracle, PostgreSQL, MySQL hỗ trợ). Ngoại lệ là SQL Server — sử dụng hàm `DATEPART(unit, date)`.",
+      "hint": "Tên hàm chuẩn ANSI bắt đầu bằng E, còn SQL Server dùng D...",
+      "order_index": 10
+    },
+    {
+      "id": "f972b4b1-1b8b-491b-86a9-7db2d5d02df1",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.3: Bảng đối chiếu hàm trích xuất 6 đơn vị thời gian dạng số (hour, minute, second, day, month, year) trên 5 RDBMS.",
+      "back_text": "• DB2: `HOUR()`, `MINUTE()`, `SECOND()`, `DAY()`, `MONTH()`, `YEAR()` (hoặc `EXTRACT`)\n• Oracle: `TO_NUMBER(TO_CHAR(SYSDATE, 'hh24'|'mi'|'ss'|'dd'|'mm'|'yyyy'))`\n• PostgreSQL: `TO_NUMBER(TO_CHAR(CURRENT_TIMESTAMP, ...), '99'|'9999')`\n• MySQL: `DATE_FORMAT(CURRENT_TIMESTAMP, '%k'|'%i'|'%s'|'%d'|'%m'|'%Y')`\n• SQL Server: `DATEPART(hour|minute|second|day|month|year, GETDATE())`",
+      "hint": "Nhớ khác biệt format mask giữa Oracle/PG và MySQL.",
+      "order_index": 11
+    },
+    {
+      "id": "232ab2cd-84c3-48a0-b058-1ae4860f7c67",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.3: Phân biệt các ký tự định dạng của MySQL `DATE_FORMAT` cho giờ 24h, phút, giây, ngày, tháng, năm 4 chữ số.",
+      "back_text": "`%k` = giờ 24h (0..23); `%i` = phút (00..59); `%s` = giây (00..59); `%d` = ngày trong tháng; `%m` = tháng dạng số; `%Y` = năm 4 chữ số.",
+      "hint": "Cẩn thận: phút trong MySQL là %i, không phải %m!",
+      "order_index": 12
+    },
+    {
+      "id": "4a7467bd-ee16-4aad-8c6a-e5986672ce15",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.4: Công thức số học tìm ngày ĐẦU tháng hiện tại trên DB2, MySQL và SQL Server?",
+      "back_text": "Trừ đi giá trị ngày trong tháng hiện tại (về ngày cuối tháng trước) rồi cộng 1 ngày:\n• DB2: `date(current_date) - day(date(current_date)) day + 1 day`\n• MySQL: `date_add(current_date, interval -day(current_date)+1 day)`\n• SQL Server: `dateadd(day, -day(getdate())+1, getdate())`",
+      "hint": "Tương tự công thức đầu năm nhưng thay DAYOFYEAR bằng DAY.",
+      "order_index": 13
+    },
+    {
+      "id": "71550958-3ae6-4e8e-9db1-d5579dab46f0",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.4: Công thức số học tìm ngày CUỐI tháng hiện tại trên DB2 và SQL Server (không có `LAST_DAY`)?",
+      "back_text": "Cộng 1 tháng vào ngày hiện tại, rồi trừ đi `DAY(...)` của chính ngày đã cộng 1 tháng đó:\n• DB2: `date(current_date) + 1 month - day(date(current_date) + 1 month) day`\n• SQL Server: `dateadd(day, -day(dateadd(month,1,getdate())), dateadd(month,1,getdate()))`",
+      "hint": "Ngày cuối tháng hiện tại chính là ngày cuối tháng liền trước của tháng sau.",
+      "order_index": 14
+    },
+    {
+      "id": "c29ce78a-aa9a-420a-8c2a-6cb932df91a6",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.4: Cách tìm ngày đầu và cuối tháng hiện tại trong PostgreSQL?",
+      "back_text": "• Ngày đầu tháng (`firstday`): `CAST(DATE_TRUNC('month', CURRENT_DATE) AS DATE)`\n• Ngày cuối tháng (`lastday`): `CAST(firstday + INTERVAL '1 month' - INTERVAL '1 day' AS DATE)`",
+      "hint": "Cắt về đầu tháng → tiến 1 tháng → lùi 1 ngày.",
+      "order_index": 15
+    },
+    {
+      "id": "8d96b6df-13cc-4c53-a6ed-61fe103c1d3e",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.4 (Edge case Oracle): Điểm khác biệt về phần giờ-phút-giây giữa `TRUNC(SYSDATE,'mm')` và `LAST_DAY(SYSDATE)`?",
+      "back_text": "`TRUNC(SYSDATE,'mm')` làm mất thành phần time-of-day (đưa về 00:00:00), trong khi `LAST_DAY(SYSDATE)` vẫn giữ nguyên thành phần time-of-day của `SYSDATE`.",
+      "hint": "Một hàm cắt sạch phần giờ, hàm kia giữ nguyên.",
+      "order_index": 16
+    },
+    {
+      "id": "9b1aef51-fd82-4c86-a91f-651d13370223",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.5: Chiến lược chung để liệt kê tất cả các ngày của một thứ cụ thể (ví dụ mọi thứ Sáu) trong năm hiện tại?",
+      "back_text": "1) Tìm ngày 01/01 của năm hiện tại.\n2) Sinh ra toàn bộ 365 (hoặc 366) ngày trong năm bằng recursive CTE hoặc `CONNECT BY`.\n3) Lọc giữ lại các dòng khớp với thứ mong muốn.",
+      "hint": "Sinh cả năm trước rồi mới lọc.",
+      "order_index": 17
+    },
+    {
+      "id": "6a3f09ad-7e47-43ba-ae85-e32c4667966a",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.5: Cú pháp Oracle dùng `CONNECT BY` để sinh toàn bộ các ngày trong năm hiện tại?",
+      "back_text": "`SELECT TRUNC(SYSDATE,'y') + LEVEL - 1 dy FROM t1 CONNECT BY LEVEL <= ADD_MONTHS(TRUNC(SYSDATE,'y'), 12) - TRUNC(SYSDATE,'y')`\nSau đó lọc `WHERE TO_CHAR(dy, 'dy') = 'fri'`.",
+      "hint": "Kết hợp TRUNC('y'), LEVEL - 1 và giới hạn số ngày trong năm.",
+      "order_index": 18
+    },
+    {
+      "id": "6ae3fd1a-77ee-470e-b901-273b9c78004b",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.5: Lưu ý cú pháp bắt buộc của recursive CTE trong PostgreSQL và cách lọc thứ Sáu bằng chuẩn ANSI `EXTRACT`?",
+      "back_text": "PostgreSQL bắt buộc dùng từ khóa `WITH RECURSIVE`. Tìm 01/01 qua `EXTRACT(doy FROM current_date)`, dừng khi `EXTRACT(year FROM dy) = EXTRACT(year FROM dy+1)`, và lọc thứ bằng `CAST(EXTRACT(dow FROM dy) AS INTEGER)`.",
+      "hint": "Từ khóa nào phải đi kèm WITH trong PostgreSQL?",
+      "order_index": 19
+    },
+    {
+      "id": "f0dffd08-0f16-4bbb-87f0-8df96a03bd8e",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.5 (Edge case SQL Server): Tại sao truy vấn recursive CTE liệt kê mọi thứ Sáu trong năm bắt buộc có `OPTION (MAXRECURSION 400)`?",
+      "back_text": "Vì giới hạn đệ quy mặc định của SQL Server là 100, trong khi sinh từng ngày của cả năm cần tới 365 hoặc 366 vòng lặp. Cần đặt `MAXRECURSION` tối thiểu là 366 (sách dùng 400).",
+      "hint": "So sánh số ngày trong năm nhuận với giới hạn đệ quy mặc định của SQL Server.",
+      "order_index": 20
+    },
+    {
+      "id": "628dccea-5746-496a-a648-ae2ef87c21b1",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.5: Đối chiếu hàm lọc thứ trong tuần (ví dụ thứ Sáu) trên 5 RDBMS.",
+      "back_text": "• DB2: `DAYNAME(dy) = 'Friday'`\n• Oracle: `TO_CHAR(dy, 'dy') = 'fri'`\n• PostgreSQL: `EXTRACT(dow FROM dy)` (hoặc `TO_CHAR`)\n• MySQL: `DAYOFWEEK(dy) = 6` (Sun=1..Fri=6)\n• SQL Server: `DATENAME(dw, dy) = 'Friday'`",
+      "hint": "Chú ý sự khác nhau giữa lọc theo tên chuỗi và lọc theo số thứ tự.",
+      "order_index": 21
+    },
+    {
+      "id": "ab028b23-67df-4eb5-9c06-05bed2f31f53",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.6: Công thức Oracle dùng `NEXT_DAY` tìm Thứ Hai đầu tiên và Thứ Hai cuối cùng của tháng hiện tại (và ý nghĩa của `-1`, `-7`)?",
+      "back_text": "• Thứ Hai đầu tiên: `NEXT_DAY(TRUNC(SYSDATE,'mm') - 1, 'MONDAY')` (lùi 1 ngày về cuối tháng trước để không bỏ sót nếu mùng 1 là Thứ Hai).\n• Thứ Hai cuối cùng: `NEXT_DAY(LAST_DAY(TRUNC(SYSDATE,'mm')) - 7, 'MONDAY')` (lùi 7 ngày từ cuối tháng để chắc chắn còn đúng 1 lần xuất hiện cuối cùng).",
+      "hint": "NEXT_DAY luôn tìm ngày nghiêm ngặt sau mốc truyền vào.",
+      "order_index": 22
+    },
+    {
+      "id": "8a8f6464-b2ba-4b45-a573-ad80c6cb1f6d",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.6: Sau khi tìm được lần xuất hiện đầu tiên hoặc cuối cùng của một thứ trong tháng, làm sao tìm lần xuất hiện thứ 2 và thứ 3?",
+      "back_text": "Vì cùng một thứ luôn cách nhau đúng 7 ngày: cộng `7` và `14` ngày vào lần đầu tiên để được lần thứ 2 và thứ 3; hoặc trừ `7` và `14` ngày từ lần cuối cùng để lùi về các lần trước đó.",
+      "hint": "Khoảng cách giữa hai ngày cùng thứ trong tuần là bao nhiêu ngày?",
+      "order_index": 23
+    },
+    {
+      "id": "60600e07-4cf3-4e73-87fb-d0754b47fb01",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.6: Giải thích 3 nhánh `CASE SIGN(weekday_num - target)` giả lập `NEXT_DAY` trên PostgreSQL (`TO_CHAR(dy,'d')`) và MySQL (`DAYOFWEEK(dy)`).",
+      "back_text": "Với Sun–Sat = 1–7 (vd Monday = 2), đặt `diff = weekday_num - target`:\n• `SIGN = 0`: `dy` chính là thứ cần tìm → trả về `dy`.\n• `SIGN = -1`: `dy` đứng trước thứ cần tìm trong tuần → `dy + ABS(diff)`.\n• `SIGN = 1`: `dy` đã qua thứ cần tìm → `dy + (7 - diff)`.",
+      "hint": "Xét dấu của hiệu giữa thứ ngày mùng 1 và thứ mục tiêu.",
+      "order_index": 24
+    },
+    {
+      "id": "efcadadf-1ce1-4fee-8955-9683c84ea6f8",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.6: Từ `first_monday`, công thức suy ra `last_monday` không cần đệ quy trong PostgreSQL và MySQL là gì?",
+      "back_text": "Kiểm tra tháng của `first_monday + 28`: nếu vẫn trùng tháng hiện tại `mth` thì `last_monday = first_monday + 28` (tháng có 5 Thứ Hai); ngược lại `last_monday = first_monday + 21` (tháng có 4 Thứ Hai).",
+      "hint": "Một tháng chỉ có thể có 4 hoặc 5 lần xuất hiện của một thứ.",
+      "order_index": 25
+    },
+    {
+      "id": "26167469-5638-4555-a548-c29c71e5efb8",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.6: Chiến lược tìm Thứ Hai đầu và cuối tháng của DB2 và SQL Server là gì? Khi nào nên đổi sang cách của PostgreSQL?",
+      "back_text": "Dùng recursive `WITH` sinh toàn bộ ngày trong tháng, gắn cờ `is_monday = 1` bằng `CASE` (`DAYNAME(dy)='Monday'` ở DB2; `DATEPART(dw,dy)=2` ở SQL Server), rồi lấy `MIN(dy)` và `MAX(dy)` nơi `is_monday = 1`. Nếu dùng phiên bản DB2/SQL Server cũ không hỗ trợ recursive `WITH`, có thể dùng cách số học `SIGN` của PostgreSQL.",
+      "hint": "Sinh cả tháng + gắn cờ + MIN/MAX.",
+      "order_index": 26
+    },
+    {
+      "id": "f9b49c80-b447-4f51-8029-26930c836570",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.7: Kiến trúc 2 bước tổng quát để dựng bảng lịch tháng (7 cột `Mo`–`Su` x ~5 hàng) bằng SQL là gì?",
+      "back_text": "Bước 1: Sinh 1 dòng cho mỗi ngày trong tháng hiện tại kèm 4 thuộc tính (`dm` ngày, `mth` tháng, `dw` thứ 1–7, `wk` số tuần ISO).\nBước 2: Pivot theo thứ trong tuần bằng 7 biểu thức `MAX(CASE dw WHEN ... THEN dm END)` kết hợp `GROUP BY wk ORDER BY wk`.",
+      "hint": "Sinh chuỗi ngày → xoay bảng (pivot) theo tuần.",
+      "order_index": 27
+    },
+    {
+      "id": "eb3e48f4-16d9-4950-8b76-94842800e81c",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.7: Tại sao trong bước pivot dựng lịch phải đặt `WHEN 2` cho `Mo` và `WHEN 1` cho `Su`, đồng thời dùng `MAX()`?",
+      "back_text": "Vì các hàm thứ trong sách đánh số 1 = Chủ nhật (`Su`), 2 = Thứ Hai (`Mo`), ..., 7 = Thứ Bảy (`Sa`), còn lịch ISO hiển thị từ Thứ Hai đến Chủ nhật. Hàm `MAX()` gộp các dòng cùng tuần `wk` lại thành 1 hàng và tự động bỏ qua các ô `NULL`.",
+      "hint": "Nhớ quy ước Sun=1..Sat=7 và vai trò gom dòng của hàm tổng hợp.",
+      "order_index": 28
+    },
+    {
+      "id": "f159ac7a-6a72-4097-9624-e39f5d628c07",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.7: Đối chiếu hàm lấy số tuần theo chuẩn ISO (`wk`) trên DB2, Oracle và PostgreSQL.",
+      "back_text": "• DB2: `WEEK_ISO(dy)`\n• Oracle: `TO_CHAR(dy, 'iw')`\n• PostgreSQL: `TO_CHAR(dy, 'iw')`",
+      "hint": "ISO week viết tắt là gì trong format mask?",
+      "order_index": 29
+    },
+    {
+      "id": "16d21b59-f6eb-4cc2-99c6-2ce9e51b0323",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.7 (Edge case SQL Server): Vì sao phải điều chỉnh `wk` bằng `CASE WHEN DATEPART(dw, dy) = 1 THEN DATEPART(ww, dy) - 1 ELSE DATEPART(ww, dy) END`?",
+      "back_text": "Vì `DATEPART(ww, ...)` của SQL Server mặc định tính Chủ nhật (`dw = 1`) là ngày đầu tuần mới. Trừ đi 1 cho Chủ nhật giúp đưa Chủ nhật về cuối hàng tuần hiện tại, khớp định dạng lịch ISO (Thứ Hai–Chủ nhật).",
+      "hint": "SQL Server mặc định tuần bắt đầu từ Chủ nhật hay Thứ Hai?",
+      "order_index": 30
+    },
+    {
+      "id": "21b03716-4bc2-4762-8247-d9ab98e0db60",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.7: Trong Oracle (`CONNECT BY LEVEL <= 31`) và PostgreSQL (`GENERATE_SERIES(0,31)`), vai trò của điều kiện `WHERE curr_mth = mth` là gì?",
+      "back_text": "Lọc bỏ những ngày bị tràn sang tháng kế tiếp đối với các tháng có 28, 29 hoặc 30 ngày (hoặc bước +31 của `GENERATE_SERIES(0,31)`).",
+      "hint": "Sinh dư 31–32 dòng từ mùng 1 tháng 2 sẽ sinh ra ngày của tháng nào?",
+      "order_index": 31
+    },
+    {
+      "id": "9c1ef491-5f24-4bb0-8153-008f34adb6a5",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.8: Ý nghĩa của cột trung gian `dy` (`01-APR`, `01-JUL`, `01-OCT`, `01-JAN` năm sau) khi tính ngày đầu và cuối 4 quý trong năm?",
+      "back_text": "`dy` là ngày mùng 1 ngay sau khi mỗi quý kết thúc. Từ đó suy ra trực tiếp:\n• `Q_start = dy - 3 months`\n• `Q_end = dy - 1 day`\n• `QTR = QUARTER(dy - 1 day)` (hoặc `DATEPART(q, dy - 1 day)`).",
+      "hint": "Đứng ở ngày đầu quý kế tiếp rồi lùi 1 ngày và lùi 3 tháng.",
+      "order_index": 32
+    },
+    {
+      "id": "e4224f79-9ef1-4805-a67f-18f3fdbd32ad",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.8: Công thức Oracle liệt kê ngày đầu và ngày cuối 4 quý trong năm bằng `ROWNUM`?",
+      "back_text": "`SELECT ROWNUM qtr, ADD_MONTHS(TRUNC(SYSDATE,'y'), (ROWNUM-1)*3) q_start, ADD_MONTHS(TRUNC(SYSDATE,'y'), ROWNUM*3) - 1 q_end FROM emp WHERE ROWNUM <= 4;`\n(Sách cũng gợi ý có thể dùng `TO_CHAR`/`TRUNC` với format `'Q'` khi làm việc với quý.)",
+      "hint": "Cộng bội số của 3 tháng vào đầu năm: 0, 3, 6, 9 và 3, 6, 9, 12 trừ 1 ngày.",
+      "order_index": 33
+    },
+    {
+      "id": "62887e67-8ed1-4ba2-98d8-66ffcca67281",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.8 (Edge case PostgreSQL): Vì sao nhánh đệ quy của CTE tạo 4 quý phải dùng `CAST(dy + INTERVAL '3 months' AS DATE)`?",
+      "back_text": "Vì trong PostgreSQL, `DATE + INTERVAL` trả về kiểu `TIMESTAMP`. Nếu không `CAST(... AS DATE)`, hai nhánh của `UNION ALL` trong recursive CTE sẽ khác kiểu dữ liệu (`DATE` vs `TIMESTAMP`) và truy vấn bị lỗi.",
+      "hint": "Phép cộng DATE + INTERVAL trong PostgreSQL trả về kiểu gì?",
+      "order_index": 34
+    },
+    {
+      "id": "a9947e9d-390a-40ba-aa76-171984882c56",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.8: So sánh các cách sinh đúng 4 dòng (4 quý) trong DB2, Oracle và nhóm PostgreSQL/MySQL/SQL Server.",
+      "back_text": "• DB2: `ROW_NUMBER() OVER()` + `FETCH FIRST 4 ROWS ONLY` từ bảng `EMP`.\n• Oracle: `FROM emp WHERE ROWNUM <= 4`.\n• PostgreSQL / MySQL / SQL Server: recursive CTE tăng `cnt + 1` với điều kiện dừng `WHERE cnt + 1 <= 4`.",
+      "hint": "Hai bên mượn bảng EMP lấy 4 dòng, ba bên còn lại dùng CTE đệ quy.",
+      "order_index": 35
+    },
+    {
+      "id": "f8d0ac9b-7bd6-456b-819e-ea1ca6832225",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.9: Với đầu vào dạng `YYYYQ` (vd `20051`..`20054`), công thức tách năm và tháng cuối quý là gì?",
+      "back_text": "• Năm: `SUBSTR(yrq, 1, 4)` (hoặc `SUBSTRING(CAST(yrq AS VARCHAR), 1, 4)` ở SQL Server).\n• Tháng cuối quý: `MOD(yrq, 10) * 3` (hoặc `yrq % 10 * 3` ở SQL Server) → cho ra 3, 6, 9, 12.",
+      "hint": "Chia lấy dư cho 10 lấy chữ số cuối rồi nhân 3.",
+      "order_index": 36
+    },
+    {
+      "id": "f734c004-b082-4b57-9886-438415ce0ef8",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.9: Sau khi dựng được mốc `q_end` là ngày mùng 1 tháng cuối quý (vd `01-MAR-2005`), cách tính `q_start` và ngày cuối quý thực tế?",
+      "back_text": "• Ngày đầu quý (`q_start`): `q_end - 2 months` (vd `01-MAR` − 2 tháng = `01-JAN`).\n• Ngày cuối quý thực tế: `LAST_DAY(q_end)` (Oracle) hoặc `(q_end + 1 month) - 1 day` (DB2, PostgreSQL, SQL Server).",
+      "hint": "Tháng cuối quý là tháng thứ 3, cần lùi mấy tháng về tháng thứ 1?",
+      "order_index": 37
+    },
+    {
+      "id": "0f15d375-8504-459f-937f-0f6935fc90ea",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.9: Điểm khác biệt trong thứ tự tính `q_end` và `q_start` của MySQL so với 4 RDBMS còn lại?",
+      "back_text": "MySQL dùng `LAST_DAY(STR_TO_DATE(CONCAT(...), '%Y%m'))` ngay từ truy vấn con nên `q_end` đã là ngày cuối quý (`31-MAR-2005`). Vì vậy khi tính `q_start`, MySQL phải đưa `q_end` về ngày mùng 1 bằng `ADDDATE(q_end, -DAY(q_end)+1)` rồi mới trừ 2 tháng bằng `DATE_ADD(..., INTERVAL -2 MONTH)`.",
+      "hint": "MySQL tính LAST_DAY trước hay sau?",
+      "order_index": 38
+    },
+    {
+      "id": "abb01405-5e89-416c-b6f9-aa9256cd29a7",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.10: Nguyên lý 3 bước để điền khuyết các tháng (hoặc ngày/tuần/năm) không có dữ liệu trong báo cáo thống kê?",
+      "back_text": "1) Xác định mốc biên thời gian (`MIN` và `MAX` ngày dữ liệu).\n2) Tự sinh trục thời gian liên tục (recursive CTE hoặc Oracle `CONNECT BY`).\n3) `LEFT JOIN` trục thời gian với bảng dữ liệu (sau khi chuẩn hóa về cùng đơn vị tháng) và đếm bằng `COUNT(e.hiredate)`.",
+      "hint": "Sinh trục thời gian → Outer Join → Count cột không NULL.",
+      "order_index": 39
+    },
+    {
+      "id": "5b9bc941-b1ce-404a-9ad2-816bece3c335",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.10 (Edge case): Tại sao phải dùng `COUNT(e.hiredate)` thay vì `COUNT(*)` sau khi `LEFT JOIN` trục tháng với bảng `EMP`?",
+      "back_text": "Với những tháng không có nhân viên nào được tuyển, `LEFT JOIN` vẫn sinh ra 1 dòng có `e.hiredate IS NULL`. `COUNT(e.hiredate)` bỏ qua giá trị NULL nên trả về đúng `0`, còn `COUNT(*)` sẽ đếm nhầm thành `1`.",
+      "hint": "Sự khác biệt khi gặp giá trị NULL giữa COUNT(col) và COUNT(*).",
+      "order_index": 40
+    },
+    {
+      "id": "94a41243-15e8-4518-86d5-4b7b49f5436a",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.10: Cách đặt biên `end_date` và điều kiện khớp tháng trong `LEFT JOIN` giữa các RDBMS?",
+      "back_text": "• Biên trên (`end_date`): đặt là `01-JAN` của năm sau `MAX(hiredate)` (`+ 1 year` / `+ 12 months`) với điều kiện dừng `< end_date` (hoặc `LEVEL <= MONTHS_BETWEEN(end_date, start_date)` ở Oracle) để phủ hết tháng 12 năm cuối.\n• Khớp tháng: `TRUNC(e.hiredate,'mm')` (Oracle), `EXTRACT(YEAR_MONTH FROM ...)` (MySQL), khớp `EXTRACT(month)` & `EXTRACT(year)` (PostgreSQL), hoặc trừ `DAY(hiredate)-1` (DB2/SQL Server).",
+      "hint": "Tại sao end_date là 01-JAN-2004 cho dữ liệu 2000–2003?",
+      "order_index": 41
+    },
+    {
+      "id": "fe27c5a4-00ca-42ce-97c2-b1dcb0b5aeba",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.11 (Edge case Oracle & PostgreSQL): Tại sao phải bọc `RTRIM()` quanh `TO_CHAR(hiredate, 'month')` và `TO_CHAR(hiredate, 'day')` khi lọc trong `WHERE`?",
+      "back_text": "Vì `TO_CHAR` với format `'month'` hoặc `'day'` trong Oracle và PostgreSQL tự động đệm khoảng trắng ở cuối chuỗi (trailing whitespaces) cho đủ độ dài tên dài nhất, nên so sánh trực tiếp với `'february'` hay `'tuesday'` sẽ không khớp nếu không `RTRIM()`.",
+      "hint": "TO_CHAR đệm ký tự gì vào cuối tên tháng/thứ?",
+      "order_index": 42
+    },
+    {
+      "id": "066d158f-4f8a-448d-80c5-c1bfb5aa33c0",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.11: Đối chiếu hàm tìm kiếm theo tên tháng và tên thứ trong tuần trên 5 RDBMS.",
+      "back_text": "• DB2 & MySQL: `MONTHNAME(hiredate)` và `DAYNAME(hiredate)`\n• Oracle & PostgreSQL: `RTRIM(TO_CHAR(hiredate, 'month'))` và `RTRIM(TO_CHAR(hiredate, 'day'))`\n• SQL Server: `DATENAME(m, hiredate)` và `DATENAME(dw, hiredate)`",
+      "hint": "3 nhóm cú pháp: MONTHNAME/DAYNAME, RTRIM(TO_CHAR), và DATENAME.",
+      "order_index": 43
+    },
+    {
+      "id": "0871659c-a6bc-422d-8588-bd64c5bc7529",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.12: Khi self-join `EMP a, EMP b` để tìm các cặp nhân viên tuyển cùng tháng và cùng thứ trong tuần, vì sao dùng `a.empno < b.empno` thay vì `a.empno != b.empno`? Và mỗi DBMS trích cặp thứ+tháng ra sao?",
+      "back_text": "• `a.empno < b.empno` vừa loại tự ghép với chính mình vừa loại các cặp đối xứng trùng lặp (như FORD–SCOTT và SCOTT–FORD; giảm 6 dòng còn 3 dòng).\n• So sánh thứ+tháng: DB2 dùng tuple `(DAYOFWEEK, MONTHNAME)`; Oracle/PostgreSQL dùng `TO_CHAR(..., 'DMON')`; MySQL dùng `DATE_FORMAT(..., '%w%M')`; SQL Server dùng `DATENAME(dw, ...)` và `DATENAME(m, ...)`.",
+      "hint": "Cách khử cặp đối xứng (reciprocals) trong self-join.",
+      "order_index": 44
+    },
+    {
+      "id": "6410c97f-9313-4ceb-965f-b89ee5afead0",
+      "chapter_id": "4933770d-77ea-43d4-8035-2348ccf722b3",
+      "front_text": "Recipe 9.13: Điều kiện phát hiện khoảng ngày chồng lấn bằng self-join và điều kiện để thay thế bằng `LEAD() OVER()` trên Oracle là gì?",
+      "back_text": "• Self-join (`emp_project a, emp_project b`): `a.empno = b.empno AND b.proj_start >= a.proj_start AND b.proj_start <= a.proj_end AND a.proj_id != b.proj_id` (nối chuỗi bằng `||` ở DB2/PG/Oracle, `CONCAT()` ở MySQL, `+` ở SQL Server).\n• Thay thế trên Oracle: dùng `LEAD(proj_start, 1..n) OVER (PARTITION BY ename ORDER BY proj_start) BETWEEN proj_start AND proj_end` khi số dự án tối đa của mỗi nhân viên cố định (vd 5 dự án → offset 1..4) và self-join tốn tài nguyên hơn sort.",
+      "hint": "Ngày bắt đầu dự án B nằm trong [start, end] của dự án A; còn LEAD cần giả định gì?",
+      "order_index": 45
+    }
+  ]
+}

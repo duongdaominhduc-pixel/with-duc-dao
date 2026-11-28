@@ -1,0 +1,923 @@
+{
+  "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+  "questions": [
+    {
+      "id": "ddfe8893-64d3-4f06-9497-362f683ebc66",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Theo Chương 13 (SQL Cookbook), thách thức phổ biến nhất khi làm việc với dữ liệu phân cấp trong RDBMS là gì và kỹ thuật nào hiện được xem là chuẩn vàng (gold standard)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Việc lưu trữ quan hệ cha-con trong bảng quan hệ khó hơn truy vấn; giải pháp chuẩn vàng là dùng chuỗi self-join lồng nhau."
+        },
+        {
+          "id": "b",
+          "text": "Việc truy vấn và hiển thị dữ liệu dưới dạng phân cấp khó hơn lưu trữ; giải pháp chuẩn vàng hiện nay là recursive CTEs."
+        },
+        {
+          "id": "c",
+          "text": "Việc đánh index cho cột khóa ngoại tự tham chiếu khó hơn truy vấn; giải pháp chuẩn vàng là mệnh đề CONNECT BY chuẩn ISO."
+        },
+        {
+          "id": "d",
+          "text": "Việc cập nhật nút lá khó hơn đọc cây phân cấp; giải pháp chuẩn vàng là tạo bảng phụ lưu từng cấp độ riêng biệt."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì tác giả nhấn mạnh rằng với dữ liệu phân cấp, truy vấn và hiển thị dưới dạng cây thường khó hơn lưu trữ, và sau khi MySQL bổ sung recursive CTEs thì recursive CTEs đã có mặt trên hầu hết RDBMS nên trở thành chuẩn vàng. Phương án a đảo ngược nhận định và gán sai chuẩn vàng; c sai vì CONNECT BY là cú pháp đặc thù của Oracle chứ không phải chuẩn ISO; d không phải nội dung chương.",
+      "order_index": 1
+    },
+    {
+      "id": "5b529446-343d-457e-ab7e-7a094a2be874",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 13.1, khi thực hiện self-join bảng EMP bằng câu lệnh `FROM emp a, emp b WHERE a.mgr = b.empno`, cơ chế xử lý 2 bước diễn ra như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sắp xếp bảng EMP theo cột MGR giảm dần trước, sau đó ghép từng dòng kề nhau có cùng phòng ban DEPTNO."
+        },
+        {
+          "id": "b",
+          "text": "Lọc trước tất cả các dòng có MGR IS NULL ở bảng a, sau đó ghép nối từng nhân viên với toàn bộ đồng nghiệp cùng cấp."
+        },
+        {
+          "id": "c",
+          "text": "Tạo tích Descartes giữa mọi cặp dòng của EMP, sau đó lọc giữ lại các cặp mà mã quản lý của bảng a khớp với mã nhân viên của bảng b."
+        },
+        {
+          "id": "d",
+          "text": "Tạo bản sao tạm của bảng EMP chỉ chứa các quản lý cấp cao nhất, sau đó thực hiện UNION ALL với danh sách nhân viên còn lại."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: bước 1 của self-join `FROM emp a, emp b` tạo tích Descartes (mọi tổ hợp EMPNO/EMPNO có thể), bước 2 dùng điều kiện equi-join `WHERE a.mgr = b.empno` để chỉ giữ lại mỗi nhân viên kèm đúng quản lý trực tiếp của họ. Các phương án a, b, d mô tả sai bản chất phép self-join.",
+      "order_index": 2
+    },
+    {
+      "id": "ab55c961-5bc4-4303-a2d9-78fd3ffb27a5",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Khi chạy truy vấn Recipe 13.1 trên bảng EMP, vì sao nhân viên KING xuất hiện trong kết quả của scalar subquery `(SELECT b.ename FROM emp b WHERE b.empno = a.mgr)` nhưng lại bị thiếu trong self-join `WHERE a.mgr = b.empno`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì scalar subquery tự động chuyển giá trị NULL thành chuỗi rỗng trước khi so sánh, còn self-join giữ nguyên NULL."
+        },
+        {
+          "id": "b",
+          "text": "Vì KING có MGR là NULL, mà trong SQL thì NULL không bao giờ bằng bất kỳ giá trị nào (kể cả chính nó) nên bị equi-join loại bỏ."
+        },
+        {
+          "id": "c",
+          "text": "Vì bảng EMP không có khóa chính trên EMPNO nên self-join tự động bỏ qua dòng đầu tiên của cây phân cấp."
+        },
+        {
+          "id": "d",
+          "text": "Vì scalar subquery luôn thực hiện phép FULL OUTER JOIN ngầm định giữa bảng ngoài và bảng trong."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: trong SQL, NULL không bao giờ bằng bất kỳ giá trị nào (kể cả chính nó), nên điều kiện equi-join `a.mgr = b.empno` loại bỏ KING (có `MGR IS NULL`); trong khi đó scalar subquery chạy cho từng dòng của `emp a` nên vẫn giữ dòng KING với cột `mgr` nhận giá trị NULL. Các phương án a, c, d đều giải thích sai quy tắc SQL.",
+      "order_index": 3
+    },
+    {
+      "id": "d5c430b8-337e-45ef-8867-b2ef17340eb1",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 13.1, những cách viết truy vấn nào sau đây sẽ trả về đầy đủ cả 14 nhân viên của bảng EMP, bao gồm cả nút gốc KING (có MGR IS NULL)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng ANSI outer join: `SELECT a.ename, b.ename mgr FROM emp a LEFT JOIN emp b ON (a.mgr = b.empno)`."
+        },
+        {
+          "id": "b",
+          "text": "Dùng self-join thông thường có điều kiện lọc bổ sung: `SELECT a.ename, b.ename mgr FROM emp a, emp b WHERE a.mgr = b.empno OR a.mgr = b.mgr`."
+        },
+        {
+          "id": "c",
+          "text": "Dùng cú pháp outer join của Oracle: `SELECT a.ename, b.ename mgr FROM emp a, emp b WHERE a.mgr = b.empno (+)`."
+        },
+        {
+          "id": "d",
+          "text": "Dùng scalar subquery trong mệnh đề SELECT: `SELECT a.ename, (SELECT b.ename FROM emp b WHERE b.empno = a.mgr) AS mgr FROM emp a`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án a, c, d đều đúng: cả ANSI LEFT JOIN, Oracle outer join `(+)` đặt phía bảng `b`, và scalar subquery đều giữ lại dòng KING với giá trị quản lý là NULL. Phương án b sai vì `a.mgr = b.mgr` vẫn không khớp khi `a.mgr` là NULL (NULL = NULL không cho kết quả TRUE) và còn tạo ra các cặp ghép sai giữa đồng nghiệp cùng quản lý.",
+      "order_index": 4
+    },
+    {
+      "id": "6fca93fc-dcd3-471c-a5a1-ea4f8b19af12",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 13.1, các hệ quản trị CSDL khác nhau chủ yếu ở cách nối chuỗi để tạo kết quả dạng `FORD works for JONES`. Những cặp RDBMS – cú pháp nối chuỗi nào sau đây đúng theo sách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB2, Oracle và PostgreSQL dùng toán tử hai gạch đứng `||` (ví dụ: `a.ename || ' works for ' || b.ename`)."
+        },
+        {
+          "id": "b",
+          "text": "MySQL dùng hàm `CONCAT(a.ename, ' works for ', b.ename)`."
+        },
+        {
+          "id": "c",
+          "text": "SQL Server dùng toán tử dấu cộng `+` (ví dụ: `a.ename + ' works for ' + b.ename`)."
+        },
+        {
+          "id": "d",
+          "text": "Oracle và SQL Server cùng dùng hàm `STRCAT(a.ename, ' works for ', b.ename)`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án a, b, c đúng hoàn toàn theo giải pháp Recipe 13.1 cho 5 RDBMS. Phương án d sai vì không có hàm `STRCAT` trong Oracle hay SQL Server (Oracle dùng `||`, SQL Server dùng `+`).",
+      "order_index": 5
+    },
+    {
+      "id": "82c28b06-e906-40fa-8a0b-75624925dd4a",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 13.2 (duyệt ngược từ MILLER lên CLARK rồi lên KING bằng recursive CTE), hai nhánh của `UNION ALL` trong `WITH x (tree, mgr, depth)` đảm nhiệm vai trò gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhánh trên tìm toàn bộ nút gốc (MGR IS NULL); nhánh dưới đệ quy tìm từng nhân viên cấp dưới qua `e.mgr = x.empno`."
+        },
+        {
+          "id": "b",
+          "text": "Nhánh trên tính sẵn tổng độ sâu của cây; nhánh dưới nối chuỗi tất cả nhân viên có cùng phòng ban với MILLER."
+        },
+        {
+          "id": "c",
+          "text": "Nhánh trên ghép bảng EMP với chính nó một lần để lấy CLARK; nhánh dưới chỉ chạy đúng một vòng để lấy KING."
+        },
+        {
+          "id": "d",
+          "text": "Nhánh trên lấy dòng khởi đầu của nút lá MILLER (`depth = 0`); nhánh dưới lặp lại việc join `x.mgr = e.empno` để tìm quản lý của quản lý và tăng `depth + 1`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: trong Recipe 13.2, phần trên của `UNION ALL` chọn đúng nút lá `WHERE ename = 'MILLER'` với `depth = 0`; phần dưới join `emp e` với CTE `x` qua `WHERE x.mgr = e.empno` để liên tục leo lên quản lý cấp trên và cộng `x.depth + 1` cho đến khi chạm nút gốc. Phương án a là hướng duyệt từ gốc xuống lá (Recipe 13.3); c và b sai cơ chế đệ quy.",
+      "order_index": 6
+    },
+    {
+      "id": "93a5639d-b5c9-4963-a8e0-1e4ff06b576c",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "So sánh điều kiện đệ quy khi duyệt cây **từ lá lên gốc** (Recipe 13.2) và duyệt **từ gốc xuống lá** (Recipe 13.3), cặp điều kiện nào sau đây phản ánh đúng chiều duyệt?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả hai chiều duyệt đều dùng chung điều kiện `x.mgr = e.empno` và chỉ đổi mệnh đề `ORDER BY` từ `ASC` sang `DESC`."
+        },
+        {
+          "id": "b",
+          "text": "Từ lá lên gốc dùng `e.mgr = x.empno` (CTE) hoặc `PRIOR empno = mgr` (Oracle); từ gốc xuống lá dùng `x.mgr = e.empno` (CTE) hoặc `PRIOR mgr = empno` (Oracle)."
+        },
+        {
+          "id": "c",
+          "text": "Từ lá lên gốc dùng `x.mgr = e.empno` (CTE) hoặc `PRIOR mgr = empno` (Oracle); từ gốc xuống lá dùng `e.mgr = x.empno` (CTE) hoặc `PRIOR empno = mgr` (Oracle)."
+        },
+        {
+          "id": "d",
+          "text": "Cả hai chiều duyệt đều dùng `PRIOR empno = mgr` trong Oracle và chỉ thay đổi vị trí của từ khóa `START WITH`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: đi từ lá lên gốc thì mã quản lý của nút hiện tại (`x.mgr` / `PRIOR mgr`) phải khớp với mã nhân viên của nút cha tiếp theo (`e.empno` / `empno`); ngược lại đi từ gốc xuống lá thì mã nhân viên của nút cha hiện tại (`x.empno` / `PRIOR empno`) phải khớp với cột quản lý của nút con tiếp theo (`e.mgr` / `mgr`). Các phương án a, b, d bị đảo ngược hoặc sai bản chất.",
+      "order_index": 7
+    },
+    {
+      "id": "bb447cd8-ba58-40e6-82e8-2eb39edd7b63",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 13.2, để chỉ giữ lại dòng đường dẫn đầy đủ `MILLER-->CLARK-->KING`, giải pháp CTE lọc `WHERE depth = 2` trong khi giải pháp Oracle lọc `WHERE level = 3`. Vì sao có sự chênh lệch số này và hạn chế của cách lọc đó là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì CTE đếm bỏ qua nút lá còn Oracle đếm cả nút lá; hạn chế là câu lệnh không chạy được nếu có nhiều hơn 10 nhân viên."
+        },
+        {
+          "id": "b",
+          "text": "Vì `LEVEL` của Oracle đếm số dấu mũi tên `'-->'` còn `depth` đếm số bảng tham gia join; hạn chế là không dùng được với `ORDER BY`."
+        },
+        {
+          "id": "c",
+          "text": "Vì CTE luôn thực hiện ít hơn 1 vòng lặp so với Oracle; hạn chế là không thể hiển thị nút gốc KING."
+        },
+        {
+          "id": "d",
+          "text": "Vì `depth` trong CTE được khởi tạo từ 0 còn pseudo-column `LEVEL` của Oracle bắt đầu từ 1; hạn chế là phải sửa bộ lọc nếu độ sâu thực tế của cây thay đổi."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: trong CTE của Recipe 13.2, MILLER có `depth = 0`, CLARK = 1, KING = 2; còn pseudo-column `LEVEL` trong Oracle bắt đầu từ 1 (MILLER = 1, CLARK = 2, KING = 3). Tác giả cũng lưu ý hạn chế: nếu CLARK có quản lý khác ngoài KING (độ sâu thay đổi), bộ lọc cứng theo `depth`/`level` sẽ phải sửa lại. Các phương án a, b, c đều sai.",
+      "order_index": 8
+    },
+    {
+      "id": "a0af84c9-ef88-4c44-ad9f-7a2e9881ad94",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp Oracle của Recipe 13.2 và 13.3, vì sao tác giả phải bọc hàm `LTRIM(..., '-->')` (hoặc `LTRIM(..., ' - ')`) bên ngoài hàm `SYS_CONNECT_BY_PATH`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `SYS_CONNECT_BY_PATH` luôn chèn thêm ký tự phân cách ở đầu chuỗi đường dẫn (ví dụ `-->MILLER-->CLARK-->KING`) nên cần `LTRIM` cắt bỏ dấu thừa bên trái."
+        },
+        {
+          "id": "b",
+          "text": "Vì `SYS_CONNECT_BY_PATH` trả về chuỗi có khoảng trắng đệm ở cả hai đầu giống kiểu CHAR cố định nên cần `LTRIM` để xóa khoảng trắng."
+        },
+        {
+          "id": "c",
+          "text": "Vì `SYS_CONNECT_BY_PATH` nối chuỗi theo thứ tự ngược từ gốc xuống lá nên cần `LTRIM` để đảo chiều ký tự."
+        },
+        {
+          "id": "d",
+          "text": "Vì Oracle yêu cầu mọi hàm phân cấp phải được bọc trong một hàm chuỗi chuẩn mới được phép dùng cùng mệnh đề `WHERE LEVEL = 3`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: `SYS_CONNECT_BY_PATH(ename, '-->')` đặt dấu phân cách ngay trước phần tử đầu tiên (tạo ra `-->MILLER`, `-->MILLER-->CLARK`, `-->MILLER-->CLARK-->KING`), nên cần `LTRIM(..., '-->')` để loại bỏ dấu `'-->'` dẫn đầu. Các phương án b, c, d sai về hành vi của `SYS_CONNECT_BY_PATH` và `LTRIM`.",
+      "order_index": 9
+    },
+    {
+      "id": "f869c650-0ca5-4f84-a9e0-f60d22501cbb",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "multi_select",
+      "prompt": "So với giải pháp recursive CTE của SQL Server trong Recipe 13.2 và 13.3, giải pháp cho MySQL cần những điểm khác biệt cú pháp nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thay mệnh đề `UNION ALL` bằng từ khóa `CONNECT BY` bên trong khối `WITH`."
+        },
+        {
+          "id": "b",
+          "text": "Bắt buộc phải thêm từ khóa `RECURSIVE` ngay sau `WITH` (`WITH RECURSIVE x ...`)."
+        },
+        {
+          "id": "c",
+          "text": "Thay toán tử nối chuỗi `+` bằng hàm `CONCAT(...)`."
+        },
+        {
+          "id": "d",
+          "text": "Dùng `CAST(... AS CHAR(100))` hoặc `CAST(... AS VARCHAR(100))` phù hợp với kiểu chuỗi khi nối đường dẫn trong CTE."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án b, c, d đúng: trong sách, MySQL bắt buộc dùng `WITH RECURSIVE`, dùng hàm `CONCAT` thay cho `+` (SQL Server) hoặc `||` (DB2), và ép kiểu chuỗi (như `cast(concat(...) as char(100))` ở 13.2 hoặc `varchar(100)` ở 13.3). Phương án a sai vì MySQL không dùng `CONNECT BY` trong recursive CTE.",
+      "order_index": 10
+    },
+    {
+      "id": "aefa1629-8443-47dd-b25a-79383af62af6",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Trong mệnh đề `CONNECT BY PRIOR mgr = empno` của Oracle (Recipe 13.2), từ khóa `PRIOR` có chức năng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giới hạn truy vấn chỉ trả về đúng 1 bản ghi quản lý liền kề trước đó và dừng đệ quy ngay lập tức."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ định rằng bảng EMP phải được ưu tiên quét bằng index trên cột MGR trước khi lọc `START WITH`."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép truy cập giá trị cột từ bản ghi trước đó trong đường duyệt phân cấp để liên kết với bản ghi tiếp theo giống như điều kiện join cha-con."
+        },
+        {
+          "id": "d",
+          "text": "Sắp xếp các dòng cùng cấp theo thứ tự xuất hiện trước đó trong bảng vật lý."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: từ khóa `PRIOR` trong Oracle cho phép truy cập giá trị từ bản ghi trước đó trong cây phân cấp (ví dụ `PRIOR mgr` lấy mã quản lý của nhân viên ở bước trước để khớp với `empno` của quản lý ở bước kế tiếp, tương đương phép join cha-con). Các phương án a, b, d sai bản chất `PRIOR`.",
+      "order_index": 11
+    },
+    {
+      "id": "486e02b9-e1dc-4155-87f2-1e7ee7fcdcb6",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 13.3 (tạo góc nhìn phân cấp toàn bảng EMP từ KING xuống tất cả nhân viên), tổ hợp mệnh đề nào sau đây đúng cho giải pháp Recursive CTE trên DB2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Anchor lọc `WHERE ename = 'KING'`; nhánh đệ quy nối `e.ename || ' - ' || x.ename` với điều kiện `WHERE x.mgr = e.empno`."
+        },
+        {
+          "id": "b",
+          "text": "Anchor lọc `WHERE mgr IS NOT NULL`; nhánh đệ quy nối `x.ename || ' - ' || e.ename` với điều kiện `WHERE e.empno = x.empno`."
+        },
+        {
+          "id": "c",
+          "text": "Anchor lọc `WHERE mgr IS NULL`; nhánh đệ quy dùng `UNION` và điều kiện `WHERE e.mgr = x.mgr`."
+        },
+        {
+          "id": "d",
+          "text": "Anchor lọc `WHERE mgr IS NULL`; nhánh đệ quy nối `x.ename || ' - ' || e.ename` với điều kiện `WHERE e.mgr = x.empno`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: Recipe 13.3 xác định nút gốc bằng `WHERE mgr IS NULL` (KING), sau đó nhánh đệ quy tìm cấp dưới qua `WHERE e.mgr = x.empno` và nối `x.ename || ' - ' || e.ename` (rồi `ORDER BY 1`). Phương án a sai chiều join (`x.mgr = e.empno` đi ngược lên) và đảo thứ tự nối chuỗi; b và c sai điều kiện gốc và điều kiện join.",
+      "order_index": 12
+    },
+    {
+      "id": "d1fc752a-aa38-4ced-b034-7ef69aebad8f",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Vì sao trong cả Recipe 13.2 và Recipe 13.3, cột chuỗi đường dẫn trong cả hai nhánh `UNION ALL` của recursive CTE đều được ép kiểu bằng `CAST(... AS VARCHAR(100))` (hoặc `CHAR(100)`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì SQL chuẩn cấm sử dụng cột `ENAME` trực tiếp trong `UNION ALL` nếu không đổi tên sang kiểu `VARCHAR(100)`."
+        },
+        {
+          "id": "b",
+          "text": "Để tự động loại bỏ các khoảng trắng thừa giữa dấu phân cách và tên nhân viên trong kết quả."
+        },
+        {
+          "id": "c",
+          "text": "Để đảm bảo kiểu dữ liệu khớp nhau giữa nhánh anchor và nhánh đệ quy, đồng thời cấp đủ độ dài chứa chuỗi đường dẫn dài ra sau mỗi lần nối đệ quy."
+        },
+        {
+          "id": "d",
+          "text": "Để buộc trình tối ưu hóa truy vấn chuyển đổi phép `UNION ALL` thành `INNER JOIN` nhằm tăng tốc độ."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: cột `ENAME` gốc có độ dài ngắn (ví dụ 10 ký tự), nên khi nối nhiều tên thành đường dẫn như `KING - JONES - FORD - SMITH`, cần `CAST` sang `VARCHAR(100)` ở cả nhánh anchor và nhánh đệ quy để đồng nhất kiểu dữ liệu của `UNION ALL` và tránh lỗi tràn/cắt cụt độ dài chuỗi. Các phương án a, b, d đều sai.",
+      "order_index": 13
+    },
+    {
+      "id": "85bfbc86-cae6-4a89-89d9-9de91244a13c",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Theo phần Discussion của Recipe 13.3, ưu điểm thực tiễn lớn nhất của việc dùng recursive `WITH` (so với viết nhiều self-join thủ công) để hiển thị cây tổ chức là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cấu trúc cây có thể thay đổi (ví dụ nút lá trở thành nút nhánh khi có thêm cấp dưới) mà hoàn toàn không cần sửa lại câu truy vấn."
+        },
+        {
+          "id": "b",
+          "text": "Câu truy vấn tự động phát hiện và xóa các bản ghi bị lỗi vòng lặp vô hạn mà không cần điều kiện dừng."
+        },
+        {
+          "id": "c",
+          "text": "Kết quả luôn được sắp xếp sẵn theo thứ tự bảng chữ cái của đường dẫn mà không cần mệnh đề `ORDER BY`."
+        },
+        {
+          "id": "d",
+          "text": "Có thể bỏ qua mệnh đề `WHERE` trong nhánh anchor mà hệ quản trị CSDL vẫn tự nhận diện nút gốc."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: tác giả chỉ rõ ưu điểm cực kỳ hữu ích của `WITH` đệ quy là khi cấu trúc phân cấp thay đổi (ví dụ leaf node trở thành branch node, cây sâu thêm nhiều tầng) thì truy vấn vẫn hoạt động chính xác mà không cần chỉnh sửa code. Phương án b sai (chương 13.5 cảnh báo vòng lặp vẫn có thể xảy ra với recursive hierarchy); c sai (vẫn cần `ORDER BY 1`); d sai (bắt buộc xác định điểm bắt đầu ở nhánh anchor).",
+      "order_index": 14
+    },
+    {
+      "id": "beac31b3-02fd-49a1-bf24-9387d6b8396e",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Trong phần Discussion của Recipe 13.3 cho Oracle, câu lệnh `SELECT LPAD('.', 2*LEVEL, '.') || ename emp_tree FROM emp START WITH mgr IS NULL CONNECT BY PRIOR empno = mgr` tạo ra kết quả hiển thị như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gộp toàn bộ tên các cấp quản lý phía trên vào cùng một dòng cách nhau bằng dấu chấm (ví dụ `KING..JONES..SCOTT`)."
+        },
+        {
+          "id": "b",
+          "text": "Trả về độ dài đường dẫn tính bằng số ký tự của từng nhánh trong cây phân cấp."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ hiển thị đúng 2 cấp đầu tiên là nút gốc và các quản lý trực tiếp dưới nút gốc."
+        },
+        {
+          "id": "d",
+          "text": "Thụt lề mỗi tên nhân viên bằng số dấu chấm tỷ lệ với `LEVEL` (ví dụ `..KING`, `....JONES`, `......SCOTT`, `........ADAMS`) để thể hiện trực quan cấp bậc lồng nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: `LPAD('.', 2*LEVEL, '.') || ename` chèn `2*LEVEL` dấu chấm vào bên trái tên nhân viên (LEVEL 1 -> 2 dấu chấm `..KING`, LEVEL 2 -> 4 dấu chấm `....JONES`, LEVEL 3 -> `......SCOTT`, LEVEL 4 -> `........ADAMS`), giúp nhìn trực quan quan hệ lồng cấp; khác với `SYS_CONNECT_BY_PATH` vốn cuộn toàn bộ đường dẫn từ gốc vào từng dòng. Các phương án a, b, c sai.",
+      "order_index": 15
+    },
+    {
+      "id": "6c06bc69-4eb6-41f4-ae18-090a33874c3c",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 13.4 (tìm tất cả nhân viên làm việc trực tiếp hoặc gián tiếp dưới quyền JONES, gồm cả JONES), mặc dù kết quả cuối chỉ `SELECT ename FROM x`, vì sao hai nhánh `UNION ALL` trong CTE vẫn phải chọn cả hai cột `ename, empno`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì không có cột `empno` thì `UNION ALL` sẽ tự động loại bỏ các nhân viên trùng chức danh."
+        },
+        {
+          "id": "b",
+          "text": "Vì mọi recursive CTE trong SQL đều bắt buộc phải trả về ít nhất 2 cột mới hợp lệ cú pháp."
+        },
+        {
+          "id": "c",
+          "text": "Vì cần `ename` để hiển thị ở kết quả cuối và cần `empno` trong CTE `x` để làm khóa join (`x.empno = e.mgr`) tìm cấp dưới ở các bước đệ quy tiếp theo."
+        },
+        {
+          "id": "d",
+          "text": "Vì cần `empno` để sắp xếp tự động danh sách nhân viên dưới quyền JONES theo thứ tự thâm niên."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: phần Discussion của Recipe 13.4 giải thích rõ cần trả về `ENAME` để hiển thị tên và `EMPNO` để dùng cho điều kiện join đệ quy `x.empno = e.mgr` nhằm tìm tiếp nhân viên cấp dưới cho đến khi hết kết quả. Các phương án a, b, d sai.",
+      "order_index": 16
+    },
+    {
+      "id": "338175ea-21f0-40e4-9fec-81b8f2c8da0b",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Để tìm tất cả nhân viên làm việc trực tiếp hoặc gián tiếp dưới quyền JONES (bao gồm cả JONES) trong Oracle (Recipe 13.4), câu truy vấn nào sau đây chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`SELECT ename FROM emp START WITH ename = 'JONES' CONNECT BY PRIOR mgr = empno`"
+        },
+        {
+          "id": "b",
+          "text": "`SELECT ename FROM emp START WITH mgr IS NULL CONNECT BY PRIOR empno = mgr WHERE ename = 'JONES'`"
+        },
+        {
+          "id": "c",
+          "text": "`SELECT ename FROM emp START WITH ename = 'JONES' CONNECT BY PRIOR empno = mgr`"
+        },
+        {
+          "id": "d",
+          "text": "`SELECT ename FROM emp START WITH mgr = 'JONES' CONNECT BY PRIOR empno = mgr`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: `START WITH ename = 'JONES'` biến JONES thành nút gốc của cây con cần duyệt, và `CONNECT BY PRIOR empno = mgr` duyệt xuống toàn bộ cấp dưới cho đến khi không còn dòng nào thỏa mãn. Phương án a duyệt ngược lên KING; b sai vị trí `WHERE` và chỉ trả về mỗi dòng JONES; d sai kiểu dữ liệu (`MGR` là mã số nhân viên chứ không phải tên `'JONES'`).",
+      "order_index": 17
+    },
+    {
+      "id": "f8afca82-0c6c-4f05-94b0-bfba897c8969",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "multi_select",
+      "prompt": "Trong mô hình phân cấp bảng EMP (Recipe 13.5), những khẳng định nào sau đây định nghĩa chính xác 3 loại nút Leaf, Branch và Root?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Leaf node (nút lá) là nhân viên không phải là quản lý (không có ai làm việc dưới quyền họ)."
+        },
+        {
+          "id": "b",
+          "text": "Branch node (nút nhánh) là nhân viên vừa là quản lý (có cấp dưới) vừa có quản lý cấp trên (`MGR IS NOT NULL`)."
+        },
+        {
+          "id": "c",
+          "text": "Một nhân viên ở cấp giữa như JONES vừa là Branch node (`IS_BRANCH = 1`) vừa là Root node (`IS_ROOT = 1`) vì họ có quản lý người khác."
+        },
+        {
+          "id": "d",
+          "text": "Root node (nút gốc) là nhân viên không có quản lý cấp trên (`MGR IS NULL`, như KING trong bảng EMP)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án a, b, d đúng hoàn toàn theo định nghĩa của Recipe 13.5. Phương án c sai vì JONES có quản lý là KING (`MGR IS NOT NULL`) nên JONES chỉ là Branch node (`IS_BRANCH = 1, IS_ROOT = 0, IS_LEAF = 0`), không phải Root node.",
+      "order_index": 18
+    },
+    {
+      "id": "b8a64aa6-87c3-4b60-b47e-ceb9836d6ace",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 13.5, tác giả phân biệt bảng EMP được mô hình hóa theo **tree hierarchy** thay vì **recursive hierarchy**. Sự khác biệt giữa hai mô hình này là gì và rủi ro chính của recursive hierarchy khi dùng `CONNECT BY` hoặc `WITH` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong tree hierarchy, `MGR` luôn nhỏ hơn `EMPNO`; còn trong recursive hierarchy, `MGR` lớn hơn `EMPNO` nên Oracle không thể tính `LEVEL`."
+        },
+        {
+          "id": "b",
+          "text": "Trong tree hierarchy, mỗi quản lý chỉ có tối đa 2 nhân viên; còn trong recursive hierarchy, một quản lý có thể có nhiều nhân viên hơn nên dễ gây lỗi tràn bộ nhớ."
+        },
+        {
+          "id": "c",
+          "text": "Trong tree hierarchy, khóa ngoại trỏ sang bảng khác; còn trong recursive hierarchy, khóa ngoại trỏ vào cùng bảng nên không dùng được `UNION ALL`."
+        },
+        {
+          "id": "d",
+          "text": "Trong tree hierarchy, nút gốc có `MGR IS NULL`; còn trong recursive hierarchy, nút gốc tự tham chiếu chính mình (`MGR = EMPNO`), dễ gây vòng lặp vô hạn (loop) nếu không viết code xử lý chặn vòng lặp."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: tác giả giải thích bảng EMP dùng tree hierarchy với `MGR IS NULL` cho nút gốc (trực quan, dễ làm việc và hiệu quả hơn với `CONNECT BY`/`WITH`); còn trong recursive hierarchy, nút gốc tự tham chiếu (`KING` có `MGR` bằng chính `EMPNO` của KING), dẫn đến nguy cơ rơi vào vòng lặp vô hạn (loop) khi chạy `CONNECT BY` hoặc `WITH` nếu không xử lý chặn vòng lặp. Các phương án a, b, c sai.",
+      "order_index": 19
+    },
+    {
+      "id": "e0ac58b0-d7cd-4c2d-a35c-3626d0948033",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp chung của Recipe 13.5 (DB2, PostgreSQL, MySQL, SQL Server), vì sao cần dùng hàm `SIGN(COUNT(*))` trong các scalar subquery `IS_LEAF` và `IS_BRANCH` thay vì chỉ dùng `COUNT(*)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì SQL chuẩn không cho phép trả về kết quả trực tiếp của `COUNT(*)` bên trong một scalar subquery thuộc mệnh đề `SELECT`."
+        },
+        {
+          "id": "b",
+          "text": "Vì `COUNT(*)` có thể trả về giá trị âm khi không tìm thấy cấp dưới nào, nên `SIGN()` chuyển số âm thành 0."
+        },
+        {
+          "id": "c",
+          "text": "Vì nếu không có `SIGN()`, `COUNT(*)` sẽ trả về 14 cho nút lá (do đếm toàn bộ bảng EMP) hoặc số lớn hơn 1 cho nút nhánh có nhiều cấp dưới, thay vì giá trị nhị phân 0 hoặc 1."
+        },
+        {
+          "id": "d",
+          "text": "Vì `SIGN()` giúp trình tối ưu hóa dừng quét bảng ngay sau khi tìm thấy dòng đầu tiên thỏa mãn điều kiện."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: đề bài yêu cầu kết quả chỉ là 1 (TRUE) hoặc 0 (FALSE). Với `IS_LEAF`, truy vấn con đếm trên bảng `EMP` (14 dòng) nên nếu không có `SIGN()`, nút lá sẽ trả về 14 thay vì 1; với `IS_BRANCH`, quản lý có nhiều cấp dưới sẽ trả về `COUNT(*) > 1`. Hàm `SIGN()` đưa mọi số dương về 1 và giữ 0 là 0. Các phương án a, b, d sai.",
+      "order_index": 20
+    },
+    {
+      "id": "e6352284-c3d8-4841-a4c1-f3ecdc5a5252",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 13.5, tác giả trình bày những kỹ thuật nào sau đây để đảm bảo kết quả phân loại nút (`IS_LEAF`, `IS_BRANCH`, `IS_ROOT`) luôn là giá trị nhị phân `0` hoặc `1`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `AVG(COUNT(*))` trong scalar subquery để chuẩn hóa mọi giá trị đếm về khoảng từ 0 đến 1."
+        },
+        {
+          "id": "b",
+          "text": "Bọc `COUNT(*)` bằng hàm `SIGN(COUNT(*))` trong scalar subquery."
+        },
+        {
+          "id": "c",
+          "text": "Thực hiện `SELECT COUNT(*) FROM t1` (bảng chỉ có đúng 1 dòng) kết hợp điều kiện `EXISTS` hoặc `NOT EXISTS` để thay cho `SIGN()`."
+        },
+        {
+          "id": "d",
+          "text": "Trong Oracle, thêm điều kiện `AND ROWNUM = 1` vào scalar subquery đếm `IS_BRANCH` để giới hạn kết quả đếm tối đa là 1."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án b, c, d đều là các kỹ thuật được tác giả trình bày trực tiếp trong Recipe 13.5 (`SIGN(COUNT(*))`, đếm từ bảng 1 dòng `T1` kèm `EXISTS`/`NOT EXISTS`, và dùng `ROWNUM = 1` cho `IS_BRANCH` trong Oracle). Phương án a không hợp lệ cú pháp SQL và không xuất hiện trong sách.",
+      "order_index": 21
+    },
+    {
+      "id": "50e594b5-92ff-405c-b282-1ad7fc4f2a9e",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Trong Oracle Database 10g trở lên (Recipe 13.5), điều kiện bắt buộc để sử dụng `CONNECT_BY_ISLEAF` và `CONNECT_BY_ROOT` là gì, và `IS_ROOT` được xác định như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc phải có mệnh đề `CONNECT BY` trong câu SQL; xác định `IS_ROOT` bằng `DECODE(ename, CONNECT_BY_ROOT(ename), 1, 0)`."
+        },
+        {
+          "id": "b",
+          "text": "Bắt buộc phải dùng chung với `WITH RECURSIVE`; xác định `IS_ROOT` bằng `CONNECT_BY_ROOT(mgr) IS NULL`."
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc phải lọc `WHERE LEVEL = 1`; xác định `IS_ROOT` bằng `SIGN(CONNECT_BY_ISLEAF)`."
+        },
+        {
+          "id": "d",
+          "text": "Không cần mệnh đề `CONNECT BY` nếu bảng đã có khóa ngoại tự tham chiếu; xác định `IS_ROOT` bằng `CONNECT_BY_ISROOT`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: tác giả lưu ý rõ để dùng `CONNECT_BY_ROOT` và `CONNECT_BY_ISLEAF` (từ Oracle 10g+) thì bắt buộc câu SQL phải có mệnh đề `CONNECT BY`. Trong giải pháp, `CONNECT_BY_ISLEAF` cho trực tiếp cột `is_leaf`, còn `DECODE(ename, connect_by_root(ename), 1, 0)` so sánh tên nhân viên hiện tại với tên nút gốc để trả về 1 nếu là gốc, 0 nếu không. Các phương án b, c, d sai.",
+      "order_index": 22
+    },
+    {
+      "id": "b2f8b772-05c6-4be2-b417-dd175560b019",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "single_choice",
+      "prompt": "Ở cuối phần Oracle của Recipe 13.5, tác giả nêu cách phụ trích xuất tên nút gốc từ chuỗi `root = LTRIM(SYS_CONNECT_BY_PATH(ename, ','), ',')` bằng biểu thức `SUBSTR(root, 1, INSTR(root, ',') - 1)`. Vì sao dòng có kết quả `NULL` lại chính là nút gốc (root row)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `SYS_CONNECT_BY_PATH` luôn trả về `NULL` tại dòng có `LEVEL = 1` nên `SUBSTR` cũng trả về `NULL`."
+        },
+        {
+          "id": "b",
+          "text": "Vì `LTRIM` xóa sạch toàn bộ tên nhân viên ở nút gốc do không có quản lý phía trước."
+        },
+        {
+          "id": "c",
+          "text": "Vì `INSTR` trong Oracle trả về `NULL` khi tìm thấy ký tự phân cách ở cuối chuỗi."
+        },
+        {
+          "id": "d",
+          "text": "Vì chuỗi `root` của nút gốc chỉ có tên `KING` (không chứa dấu phẩy `,`), khiến `INSTR(root, ',')` trả về 0, dẫn đến `SUBSTR('KING', 1, -1)` trả về `NULL`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: với dòng gốc `KING`, chuỗi sau `LTRIM` là `'KING'` (không có dấu phẩy), còn các dòng con là `'KING,JONES'`, `'KING,JONES,SCOTT'`... Do đó ở dòng `KING`, `INSTR('KING', ',')` bằng 0 -> độ dài truyền vào `SUBSTR` là `0 - 1 = -1` -> Oracle trả về `NULL`. Vì vậy dòng nào có cột `ROOT IS NULL` chính là nút gốc. Các phương án a, b, c sai.",
+      "order_index": 23
+    },
+    {
+      "id": "59007f3e-f4c9-401c-a839-b3041057e650",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "question_type": "multi_select",
+      "prompt": "Tổng hợp toàn bộ Chương 13, những nhận định nào sau đây đúng khi so sánh Recursive CTE (`WITH` / `WITH RECURSIVE`) và cú pháp phân cấp của Oracle (`CONNECT BY`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Recursive CTE là giải pháp chuẩn hóa, dùng được rộng rãi trên DB2, PostgreSQL, SQL Server, MySQL (kèm từ khóa `RECURSIVE`) và Oracle hiện đại."
+        },
+        {
+          "id": "b",
+          "text": "Oracle `CONNECT BY` chỉ hỗ trợ duyệt từ gốc xuống lá (top-down) và không thể duyệt ngược từ lá lên gốc (bottom-up)."
+        },
+        {
+          "id": "c",
+          "text": "Oracle `CONNECT BY` cho phép duyệt cây mà không cần viết phép join tường minh, đồng thời cung cấp sẵn các công cụ đặc thù như `PRIOR`, `LEVEL`, `SYS_CONNECT_BY_PATH`, `CONNECT_BY_ISLEAF` và `CONNECT_BY_ROOT`."
+        },
+        {
+          "id": "d",
+          "text": "Với các phiên bản Oracle trước 10g chưa có `CONNECT_BY_ISLEAF` và `CONNECT_BY_ROOT`, giải pháp 3 scalar subquery dùng `SIGN(COUNT(*))` vẫn chạy được không cần chỉnh sửa."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án a, c, d đều đúng với nội dung Chương 13 (từ 13.2 đến 13.6). Phương án b sai vì Recipe 13.2 đã chứng minh Oracle `CONNECT BY` duyệt ngược từ lá lên gốc dễ dàng bằng `START WITH ename = 'MILLER' CONNECT BY PRIOR mgr = empno`.",
+      "order_index": 24
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "e687780e-523d-4cc5-8d43-1830a5352a61",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Theo Chương 13, giữa lưu trữ và truy vấn/hiển thị dữ liệu phân cấp, việc nào thường khó hơn và kỹ thuật nào là 'gold standard' hiện nay?",
+      "back_text": "Truy vấn và hiển thị dữ liệu dưới dạng phân cấp thường khó hơn lưu trữ. Recursive CTEs (`WITH` / `WITH RECURSIVE`) là chuẩn vàng (gold standard) vì đã được hầu hết RDBMS (kể cả MySQL) hỗ trợ.",
+      "hint": "Nghĩ đến sự thay đổi sau khi MySQL bổ sung tính năng đệ quy.",
+      "order_index": 1
+    },
+    {
+      "id": "0ec6c208-38df-4481-a9d2-05a4dc6c382a",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Trong bảng `EMP`, quan hệ cha-con (parent-child) nhiều tầng được biểu diễn bằng hai cột nào và nút gốc có đặc điểm gì?",
+      "back_text": "Cột `MGR` tham chiếu đến chính cột `EMPNO` trong cùng bảng `EMP` (`MGR` là cha trực tiếp của `EMPNO`). Nút gốc (root node, ví dụ `KING`) không có quản lý nên có `MGR IS NULL`.",
+      "hint": "Một quản lý cũng là một nhân viên trong cùng bảng.",
+      "order_index": 2
+    },
+    {
+      "id": "7c80e031-2ed6-4d95-8ed0-e2420decbcbd",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Recipe 13.1: Nêu câu lệnh self-join cơ bản để ghép mỗi nhân viên với quản lý trực tiếp của họ trong bảng `EMP`.",
+      "back_text": "Join bảng `EMP` với chính nó qua `MGR` và `EMPNO`:\n`SELECT a.ename, b.ename AS mgr FROM emp a, emp b WHERE a.mgr = b.empno`.",
+      "hint": "Bảng `a` đại diện cho nhân viên (con), bảng `b` đại diện cho quản lý (cha).",
+      "order_index": 3
+    },
+    {
+      "id": "17c5c5a0-9a45-4be8-b9d0-4e23afa18aa5",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Recipe 13.1: So sánh cú pháp nối chuỗi (`a.ename`, `' works for '`, `b.ename`) trên 5 RDBMS (DB2, Oracle, PostgreSQL, MySQL, SQL Server).",
+      "back_text": "- **DB2, Oracle, PostgreSQL**: toán tử `||` (`a.ename || ' works for ' || b.ename`)\n- **MySQL**: hàm `CONCAT(a.ename, ' works for ', b.ename)`\n- **SQL Server**: toán tử `+` (`a.ename + ' works for ' + b.ename`)",
+      "hint": "Chia làm 3 nhóm: hai gạch đứng, hàm CONCAT, và dấu cộng.",
+      "order_index": 4
+    },
+    {
+      "id": "2cd7b2de-3b84-4d39-9053-b8fde2091264",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Giải thích cơ chế 2 bước đằng sau phép self-join `FROM emp a, emp b WHERE a.mgr = b.empno`.",
+      "back_text": "Bước 1: Tạo tích Descartes (Cartesian product) ghép mọi cặp `EMPNO`/`EMPNO` có thể. Bước 2: Lọc bằng điều kiện equi-join `a.mgr = b.empno` để chỉ giữ lại mỗi nhân viên và đúng quản lý của họ.",
+      "hint": "Điều gì xảy ra trước khi mệnh đề `WHERE` lọc kết quả?",
+      "order_index": 5
+    },
+    {
+      "id": "37c636b1-2b53-48b4-9e93-4640aec9cdcb",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Trong Recipe 13.1, kết quả giữa self-join (`WHERE a.mgr = b.empno`) và scalar subquery trong `SELECT` khác nhau ở đúng 1 dòng nào? Tại sao?",
+      "back_text": "Khác nhau ở dòng nút gốc `KING`: scalar subquery giữ lại `KING` (với `MGR` là `NULL`), còn self-join equi-join loại bỏ `KING` vì `KING` có `MGR IS NULL` và trong SQL thì `NULL` không bao giờ bằng bất kỳ giá trị nào (kể cả chính nó).",
+      "hint": "Nhớ quy tắc so sánh với `NULL` trong phép equi-join.",
+      "order_index": 6
+    },
+    {
+      "id": "035ce84d-1e02-461c-96c2-f4d828e96f33",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Để self-join bảng `EMP` vẫn hiển thị cả nút gốc `KING` (`MGR IS NULL`), viết cú pháp outer join theo chuẩn ANSI và theo cú pháp Oracle cũ.",
+      "back_text": "- **ANSI**: `SELECT a.ename, b.ename mgr FROM emp a LEFT JOIN emp b ON (a.mgr = b.empno)`\n- **Oracle**: `SELECT a.ename, b.ename mgr FROM emp a, emp b WHERE a.mgr = b.empno (+)`",
+      "hint": "Giữ tất cả dòng bên bảng nhân viên `a`, kể cả khi không khớp ở bảng quản lý `b`.",
+      "order_index": 7
+    },
+    {
+      "id": "ffce1d40-f469-491f-9fb1-1e0a81c56fd8",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Recipe 13.2: Vì sao không nên dùng chuỗi nhiều self-join để hiển thị quan hệ con-cha-ông (`MILLER-->CLARK-->KING`)?",
+      "back_text": "Một self-join chỉ đi được 1 cấp (cha-con); viết 2 self-join sẽ bị cứng đúng 3 tầng và không tổng quát khi độ sâu phân cấp thay đổi. Cần giải pháp duyệt cây tổng quát như recursive CTE hoặc `CONNECT BY`.",
+      "hint": "Điều gì xảy ra nếu cây sâu 4, 5 hoặc n tầng?",
+      "order_index": 8
+    },
+    {
+      "id": "ac71c6bc-c067-41fc-8db6-e697095e2948",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Recipe 13.2: Cấu trúc 2 phần `UNION ALL` của recursive CTE khi duyệt ngược từ lá `MILLER` lên gốc `KING` là gì?",
+      "back_text": "- **Anchor (nhánh trên)**: `SELECT cast(ename as varchar(100)), mgr, 0 FROM emp WHERE ename = 'MILLER'`\n- **Recursive (nhánh dưới)**: `SELECT cast(x.tree + '-->' + e.ename as varchar(100)), e.mgr, x.depth + 1 FROM emp e, x WHERE x.mgr = e.empno`",
+      "hint": "Bắt đầu từ nút lá (`depth = 0`) rồi liên tục tìm quản lý của dòng trước (`x.mgr = e.empno`).",
+      "order_index": 9
+    },
+    {
+      "id": "e1dd3855-0169-4996-95b4-bb7551c605b2",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Khi viết recursive CTE trong MySQL (Recipe 13.2 & 13.3), cần lưu ý những điểm cú pháp đặc thù nào so với SQL Server?",
+      "back_text": "MySQL bắt buộc có từ khóa `RECURSIVE` (`WITH RECURSIVE x (...) AS (...)`), dùng hàm `CONCAT(...)` thay cho `+`, và dùng `CAST(... AS CHAR(100))` hoặc `VARCHAR(100)` cho cột chuỗi đường dẫn.",
+      "hint": "Từ khóa nào phải đứng ngay sau `WITH` trong MySQL?",
+      "order_index": 10
+    },
+    {
+      "id": "ce90ea25-422a-4c6c-93c4-72bdd490938e",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Vì sao phải dùng `CAST(ename AS VARCHAR(100))` ở cả hai nhánh `UNION ALL` trong recursive CTE khi nối chuỗi đường dẫn phân cấp?",
+      "back_text": "Để đảm bảo kiểu dữ liệu khớp nhau giữa nhánh anchor và nhánh đệ quy, đồng thời cấp đủ độ dài để chứa chuỗi đường dẫn dài ra sau mỗi bước nối đệ quy mà không bị lỗi tràn hay cắt cụt.",
+      "hint": "Độ dài cột `ENAME` gốc có đủ chứa `KING - JONES - FORD - SMITH` không?",
+      "order_index": 11
+    },
+    {
+      "id": "0f7b31e3-e5b3-4a5d-87eb-d68e5e375f75",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "So sánh cách lọc dòng đường dẫn hoàn chỉnh `MILLER-->CLARK-->KING` giữa recursive CTE (`depth`) và Oracle (`LEVEL`) trong Recipe 13.2.",
+      "back_text": "- **Recursive CTE**: `WHERE depth = 2` (vì `depth` tự khởi tạo từ **0**: MILLER=0, CLARK=1, KING=2).\n- **Oracle**: `WHERE level = 3` (vì pseudo-column `LEVEL` bắt đầu từ **1**: MILLER=1, CLARK=2, KING=3).\n- *Lưu ý*: cả hai cách lọc cứng này đều phải sửa nếu độ sâu cây thay đổi.",
+      "hint": "Một bên đánh số từ 0, một bên đánh số từ 1.",
+      "order_index": 12
+    },
+    {
+      "id": "a46d7f57-6820-463f-8398-5d4d4be4df06",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Trong Oracle `CONNECT BY`, từ khóa `PRIOR` có ý nghĩa gì?",
+      "back_text": "`PRIOR` cho phép truy cập giá trị cột của bản ghi trước đó trong quá trình duyệt cây phân cấp, tương đương việc định nghĩa điều kiện join cha-con giữa dòng trước và dòng tiếp theo.",
+      "hint": "Nó chỉ định phía nào thuộc về bản ghi ở bước duyệt trước đó.",
+      "order_index": 13
+    },
+    {
+      "id": "e57b73ce-3ef8-4a31-94e8-a3c0011dac45",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Phân biệt điều kiện duyệt **từ lá lên gốc (bottom-up)** và **từ gốc xuống lá (top-down)** trong cả Recursive CTE và Oracle `CONNECT BY`.",
+      "back_text": "- **Lá -> Gốc (13.2)**: CTE dùng `x.mgr = e.empno`; Oracle dùng `CONNECT BY PRIOR mgr = empno`.\n- **Gốc -> Lá (13.3, 13.4)**: CTE dùng `e.mgr = x.empno`; Oracle dùng `CONNECT BY PRIOR empno = mgr`.",
+      "hint": "Xác định xem mã quản lý (`mgr`) hay mã nhân viên (`empno`) thuộc về nút đã duyệt ở bước trước.",
+      "order_index": 14
+    },
+    {
+      "id": "9ddebf2a-7886-479e-8fff-44ef399ae0ad",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Hàm `SYS_CONNECT_BY_PATH(ename, '-->')` trong Oracle hoạt động ra sao và vì sao thường đi kèm `LTRIM`?",
+      "back_text": "`SYS_CONNECT_BY_PATH` tự động cuộn (roll up) đường dẫn từ nút bắt đầu đến nút hiện tại với dấu phân cách chỉ định, nhưng luôn thêm dấu phân cách ở đầu chuỗi (ví dụ `-->MILLER-->CLARK`). Do đó cần `LTRIM(..., '-->')` để cắt dấu phân cách thừa ở bên trái.",
+      "hint": "Ký tự đầu tiên của chuỗi do `SYS_CONNECT_BY_PATH` trả về là gì?",
+      "order_index": 15
+    },
+    {
+      "id": "166566db-9499-4708-9d24-0098b2a83747",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Recipe 13.3: Làm thế nào để hiển thị toàn bộ cây nhân sự của bảng `EMP` bắt đầu từ nút gốc `KING`?",
+      "back_text": "- **Recursive CTE**: Anchor chọn `WHERE mgr IS NULL`; nhánh đệ quy nối `x.ename || ' - ' || e.ename` với `WHERE e.mgr = x.empno`, cuối cùng `ORDER BY 1`.\n- **Oracle**: `START WITH mgr IS NULL CONNECT BY PRIOR empno = mgr` kết hợp `LTRIM(SYS_CONNECT_BY_PATH(ename, ' - '), ' - ')` (không lọc `LEVEL`).",
+      "hint": "Điểm bắt đầu là điều kiện nhận diện nút gốc và không giới hạn `LEVEL`.",
+      "order_index": 16
+    },
+    {
+      "id": "15b7e8d5-48cc-4682-a75e-e9e94c97f681",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Trong Oracle (Recipe 13.3), cách định dạng cây phân cấp bằng thụt lề theo cấp bậc thay vì nối cả đường dẫn là gì?",
+      "back_text": "Dùng pseudo-column `LEVEL` kết hợp hàm `LPAD`:\n`SELECT LPAD('.', 2*LEVEL, '.') || ename emp_tree FROM emp START WITH mgr IS NULL CONNECT BY PRIOR empno = mgr`\n(Cho ra `..KING`, `....JONES`, `......SCOTT`, `........ADAMS`).",
+      "hint": "Hàm đệm ký tự bên trái kết hợp với cấp độ `LEVEL`.",
+      "order_index": 17
+    },
+    {
+      "id": "5c6a8aa1-faca-4e87-9f05-6adead46e590",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Recipe 13.4: Viết cấu trúc truy vấn tìm toàn bộ nhân viên làm việc trực tiếp hoặc gián tiếp dưới quyền `JONES` (gồm cả `JONES`).",
+      "back_text": "- **Recursive CTE**: Anchor `SELECT ename, empno FROM emp WHERE ename = 'JONES'`; nhánh đệ quy `SELECT e.ename, e.empno FROM emp e, x WHERE x.empno = e.mgr`; ngoài cùng `SELECT ename FROM x`.\n- **Oracle**: `SELECT ename FROM emp START WITH ename = 'JONES' CONNECT BY PRIOR empno = mgr`.",
+      "hint": "Biến `JONES` thành nút khởi đầu và duyệt xuống cho đến khi hết cấp dưới.",
+      "order_index": 18
+    },
+    {
+      "id": "f498422a-fd00-492f-afca-6d84cf86fc0d",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Trong Recipe 13.4, vì sao CTE `x` phải chọn cả `ename, empno` dù câu `SELECT` cuối cùng chỉ hiển thị `ename`?",
+      "back_text": "Cần `ename` để hiển thị kết quả và bắt buộc phải có `empno` trong CTE `x` để thực hiện điều kiện join đệ quy `x.empno = e.mgr` ở nhánh dưới của `UNION ALL`.",
+      "hint": "Nhánh đệ quy cần cột nào của `x` để đối chiếu với `e.mgr`?",
+      "order_index": 19
+    },
+    {
+      "id": "176cf7c6-ffaa-4355-8fc6-a7894e8139f1",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Recipe 13.5: Định nghĩa 3 loại nút trong cây phân cấp nhân sự: Root, Branch và Leaf.",
+      "back_text": "- **Root (Gốc)**: là quản lý nhưng không làm việc dưới quyền ai (`MGR IS NULL`).\n- **Branch (Nhánh)**: vừa là quản lý (có cấp dưới) vừa có quản lý cấp trên (`MGR IS NOT NULL`).\n- **Leaf (Lá)**: không phải quản lý (không có ai làm việc dưới quyền).",
+      "hint": "Xét hai tiêu chí: có quản lý cấp trên không, và có nhân viên cấp dưới không?",
+      "order_index": 20
+    },
+    {
+      "id": "c805d4d1-1823-4da8-97f0-0c73ae4245a7",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "So sánh **Tree Hierarchy** và **Recursive Hierarchy** (Recipe 13.5). Tại sao bảng `EMP` chọn Tree Hierarchy?",
+      "back_text": "- **Tree Hierarchy**: nút gốc có `MGR IS NULL` -> trực quan, dễ làm việc và hiệu quả hơn với `CONNECT BY` và `WITH`.\n- **Recursive Hierarchy**: nút gốc tự tham chiếu chính mình (`MGR = EMPNO`) -> phản trực giác và dễ gây **vòng lặp vô hạn (loop)** trong SQL nếu không viết code chặn vòng lặp.",
+      "hint": "Giá trị `MGR` của nút gốc `KING` khác nhau thế nào giữa hai mô hình?",
+      "order_index": 21
+    },
+    {
+      "id": "2881b78b-7b1f-4d3c-a782-09b09a712800",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Trong giải pháp chung của Recipe 13.5 (DB2, PostgreSQL, MySQL, SQL Server), vì sao các scalar subquery `IS_LEAF` và `IS_BRANCH` phải dùng `SIGN(COUNT(*))`?",
+      "back_text": "Vì yêu cầu trả về giá trị nhị phân `0` hoặc `1`. Nếu chỉ dùng `COUNT(*)`, `IS_LEAF` sẽ trả về `14` (số dòng của `EMP`) thay vì `1`, còn `IS_BRANCH` sẽ trả về số lớn hơn `1` với quản lý có nhiều cấp dưới. Hàm `SIGN()` chuẩn hóa mọi số dương về `1` và giữ `0` là `0`.",
+      "hint": "Hàm toán học nào biến mọi số nguyên dương thành 1 và giữ nguyên 0?",
+      "order_index": 22
+    },
+    {
+      "id": "3a74d371-3561-46d4-8d82-7c17d350254a",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Trong Recipe 13.5, có thể thay thế `SIGN(COUNT(*))` bằng kỹ thuật nào để kết quả `COUNT(*)` tự động chỉ là `0` hoặc `1`?",
+      "back_text": "Đếm trên một bảng chỉ có đúng 1 dòng (`T1`) kết hợp `NOT EXISTS` (cho `IS_LEAF`) hoặc `EXISTS` (cho `IS_BRANCH`):\n`(SELECT COUNT(*) FROM t1 d WHERE NOT EXISTS (SELECT NULL FROM emp f WHERE f.mgr = e.empno))`.",
+      "hint": "Nếu đếm dòng trên một bảng chỉ có 1 dòng thì `COUNT(*)` tối đa bằng mấy?",
+      "order_index": 23
+    },
+    {
+      "id": "15181b63-9f1d-43a9-a11e-2a5f27e9a87f",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Trong Oracle 10g+ (Recipe 13.5), hai công cụ dựng sẵn nào giúp xác định nút lá và nút gốc, và điều kiện bắt buộc để dùng chúng là gì?",
+      "back_text": "- **Nút lá**: `CONNECT_BY_ISLEAF` (trả về trực tiếp `1` hoặc `0`).\n- **Nút gốc**: `DECODE(ename, CONNECT_BY_ROOT(ename), 1, 0)`.\n- **Điều kiện bắt buộc**: câu SQL phải có mệnh đề `CONNECT BY`. (Với Oracle trước 10g, dùng giải pháp 3 scalar subquery chung).",
+      "hint": "Cả hai đều có tiền tố `CONNECT_BY_...`.",
+      "order_index": 24
+    },
+    {
+      "id": "211c58b3-0b97-4f47-ada0-d8de2a805875",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Trong giải pháp Oracle của Recipe 13.5, vì sao scalar subquery tính `IS_BRANCH` có thêm điều kiện `AND ROWNUM = 1`?",
+      "back_text": "`(SELECT COUNT(*) FROM emp e WHERE e.mgr = emp.empno AND emp.mgr IS NOT NULL AND ROWNUM = 1)` — thêm `ROWNUM = 1` đảm bảo số lượng dòng đếm được tối đa là 1, nên kết quả chỉ có thể là `1` hoặc `0` (thay cho `SIGN()`).",
+      "hint": "Không có `ROWNUM = 1`, một quản lý có 5 cấp dưới sẽ trả về số mấy?",
+      "order_index": 25
+    },
+    {
+      "id": "91133d2f-7e9e-4bde-a0b1-c0c3ab8e0839",
+      "chapter_id": "74b77ecc-e99d-4038-8557-6501d67b3bf9",
+      "front_text": "Giải thích mẹo xác định nút gốc ở cuối Recipe 13.5 (Oracle) bằng `SUBSTR(root, 1, INSTR(root, ',') - 1)` trên `root = LTRIM(SYS_CONNECT_BY_PATH(ename, ','), ',')`.",
+      "back_text": "Các dòng con có dạng `'KING,JONES'` nên `SUBSTR` cắt ra được `'KING'`. Riêng nút gốc `'KING'` không chứa dấu phẩy `,`, nên `INSTR('KING', ',')` bằng `0` -> `SUBSTR('KING', 1, -1)` trả về `NULL`. Dòng nào có kết quả `NULL` chính là nút gốc.",
+      "hint": "Khi chuỗi không có dấu phẩy `,`, `INSTR` trả về mấy và `SUBSTR(..., 1, -1)` cho ra gì?",
+      "order_index": 26
+    }
+  ]
+}

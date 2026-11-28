@@ -1,0 +1,1656 @@
+{
+  "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+  "questions": [
+    {
+      "id": "1e214a97-d288-4048-87e9-986c0c0b1633",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong bộ dữ liệu `loans`, biến phân loại `income_ver` có 3 mức: `not`, `source_only` và `verified`. Khi đưa `income_ver` vào mô hình hồi quy tuyến tính với `not` làm reference level, số lượng biến giả (indicator variables) cần tạo ra trong phương trình hồi quy là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 biến giả (mỗi mức một biến để tránh mất thông tin)"
+        },
+        {
+          "id": "b",
+          "text": "4 biến giả (gồm 3 mức và 1 biến tương tác với intercept)"
+        },
+        {
+          "id": "c",
+          "text": "2 biến giả (đại diện cho `source_only` và `verified`)"
+        },
+        {
+          "id": "d",
+          "text": "1 biến giả nhận các giá trị 0, 1 và 2"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Một biến phân loại có p mức luôn được mã hóa thành p - 1 biến giả (indicator variables); mức còn lại đóng vai trò reference level được hấp thụ vào hệ số chặn (intercept). Với p = 3, ta cần 3 - 1 = 2 biến giả (`source_only` và `verified`). Phương án a sai vì đưa đủ 3 biến giả cùng intercept sẽ gây đa cộng tuyến hoàn hảo (dummy variable trap). Phương án d sai vì mã hóa 0, 1, 2 ép buộc khoảng cách tuyến tính bằng nhau giữa các nhóm phân loại. Phương án b sai vì không cần tạo thêm biến tương tác với intercept cho một biến phân loại đơn lẻ.",
+      "order_index": 1
+    },
+    {
+      "id": "2ff57d2f-2d96-42ff-bb90-a3d7f9ee55e5",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Xét mô hình hồi quy dự đoán lãi suất vay từ tình trạng xác minh thu nhập: `interest_rate_hat = 11.10 + 1.42 * income_ver_source_only + 3.25 * income_ver_verified` (với `not` là reference level). Mức chênh lệch lãi suất trung bình dự đoán giữa nhóm `verified` so với nhóm `source_only` là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhóm `verified` cao hơn nhóm `source_only` 4.67 điểm phần trăm"
+        },
+        {
+          "id": "b",
+          "text": "Nhóm `verified` cao hơn nhóm `source_only` 1.83 điểm phần trăm"
+        },
+        {
+          "id": "c",
+          "text": "Nhóm `verified` cao hơn nhóm `source_only` 3.25 điểm phần trăm"
+        },
+        {
+          "id": "d",
+          "text": "Nhóm `verified` thấp hơn nhóm `source_only` 1.42 điểm phần trăm"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Lãi suất trung bình dự đoán của `source_only` là 11.10 + 1.42 = 12.52% và của `verified` là 11.10 + 3.25 = 14.35%, do đó hiệu số là 14.35 - 12.52 = 3.25 - 1.42 = 1.83 điểm phần trăm. Phương án c sai vì 3.25 là chênh lệch của `verified` so với reference level `not`, không phải so với `source_only`. Phương án a sai vì cộng hai hệ số thay vì lấy hiệu (một hồ sơ không thể đồng thời nhận giá trị 1 ở cả hai biến giả). Phương án d sai vì hệ số của `verified` lớn hơn `source_only`, nên lãi suất dự đoán phải cao hơn.",
+      "order_index": 2
+    },
+    {
+      "id": "2bc96588-15bc-4024-945f-7e97a072e28e",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong mô hình hồi quy đa biến đầy đủ của `loans`, hệ số ước lượng của `credit_util` (tỷ lệ sử dụng hạn mức tín dụng, nằm trong [0, 1]) là 4.8959. Cách diễn giải nào sau đây là chính xác nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi `credit_util` tăng thêm 1%, lãi suất vay chắc chắn tăng đúng 4.8959 điểm phần trăm đối với mọi khoản vay"
+        },
+        {
+          "id": "b",
+          "text": "Bất kể các biến khác thay đổi ra sao, người có `credit_util = 1` luôn có lãi suất cao hơn người có `credit_util = 0` là 4.8959 điểm phần trăm"
+        },
+        {
+          "id": "c",
+          "text": "Việc tăng `credit_util` từ 0 lên 1 trực tiếp gây ra mức tăng nhân quả 4.8959 điểm phần trăm trong lãi suất vay"
+        },
+        {
+          "id": "d",
+          "text": "Khi `credit_util` tăng từ 0 lên 1 (tăng 1 đơn vị) và giữ cố định tất cả các biến giải thích khác trong mô hình, lãi suất dự đoán tăng trung bình 4.8959 điểm phần trăm"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: Trong hồi quy đa biến, hệ số b_j biểu thị mức thay đổi trung bình (kỳ vọng) của biến phản hồi y khi x_j tăng thêm 1 đơn vị với điều kiện giữ nguyên tất cả các biến giải thích khác ('holding all other variables constant'). Phương án a sai ở cả đơn vị (1 đơn vị của `credit_util` là từ 0 lên 1, tức 100 điểm phần trăm, không phải 1%) lẫn tính tất định ('chắc chắn'). Phương án b sai vì bỏ qua điều kiện giữ cố định các biến khác. Phương án c sai vì `loans` là dữ liệu quan sát (observational data), không thể tự động kết luận quan hệ nhân quả.",
+      "order_index": 3
+    },
+    {
+      "id": "e6936c76-3a75-4134-b224-7ccf2f7bf437",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong dữ liệu `loans`, khi hồi quy đơn `interest_rate` theo `bankruptcy`, hệ số của `bankruptcy` là 0.74; nhưng trong mô hình hồi quy đa biến đầy đủ (có thêm `credit_util`, `debt_to_income`, `credit_checks`, ...), hệ số này giảm xuống còn 0.39. Nguyên nhân thống kê chính giải thích sự thay đổi này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hiện tượng collinearity (đa cộng tuyến): `bankruptcy` có tương quan với các biến giải thích khác như `credit_util` hay `credit_checks`, nên một phần hiệu ứng trước đó bị chia sẻ cho các biến này"
+        },
+        {
+          "id": "b",
+          "text": "Số bậc tự do (degrees of freedom) giảm từ 9998 xuống 9990 làm chia đôi giá trị ước lượng hệ số góc"
+        },
+        {
+          "id": "c",
+          "text": "Phương pháp bình phương tối thiểu (least squares) tự động chuẩn hóa tổng tất cả các hệ số góc về bằng 1"
+        },
+        {
+          "id": "d",
+          "text": "Biến `bankruptcy` là biến giả nhị phân nên luôn bị thu nhỏ hệ số khi kết hợp với biến định lượng"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Collinearity (tương quan giữa các biến giải thích) khiến hệ số ước lượng thay đổi khi thêm hoặc bớt biến khỏi mô hình, vì một phần thông tin về rủi ro tín dụng mà `bankruptcy` đại diện trong hồi quy đơn nay đã được giải thích bởi các biến khác. Phương án b sai vì thay đổi nhỏ ở df (9998 vs 9990) không làm thay đổi hệ số ước lượng theo cách đó. Phương án d sai vì biến giả không tự động bị thu nhỏ nếu nó độc lập với các biến khác (như trong thí nghiệm ngẫu nhiên). Phương án c sai vì OLS tối thiểu hóa SSE, không hề chuẩn hóa tổng các hệ số về 1.",
+      "order_index": 4
+    },
+    {
+      "id": "885e44da-81d0-4103-898a-5d7903f82082",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong mô hình hồi quy đa biến đầy đủ của `loans`, hệ số chặn (intercept) là 1.9251, đại diện cho lãi suất dự đoán khi tất cả biến số bằng 0 và các biến phân loại ở mức tham chiếu. Tại sao giá trị intercept này KHÔNG có ý nghĩa diễn giải thực tế?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì không tồn tại khoản vay nào có kỳ hạn `term = 0` tháng (các khoản vay chỉ có kỳ hạn 36 hoặc 60 tháng), nên đây là sự ngoại suy ngoài miền dữ liệu"
+        },
+        {
+          "id": "b",
+          "text": "Vì hệ số chặn nhỏ hơn 5% nên không đạt ý nghĩa thống kê ở mức alpha = 0.05"
+        },
+        {
+          "id": "c",
+          "text": "Vì có biến phân loại nhiều mức nên hệ số chặn không thể dùng để tính giá trị dự đoán y_hat"
+        },
+        {
+          "id": "d",
+          "text": "Vì trong hồi quy đa biến, intercept luôn bằng trung bình của biến phản hồi y chứ không phụ thuộc vào x"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Trong `loans`, `term` chỉ nhận giá trị 36 hoặc 60 tháng, nên tổ hợp mọi biến bằng 0 là bất khả thi trong thực tế; diễn giải trực tiếp intercept là ngoại suy vô nghĩa, dù nó vẫn cần thiết về mặt toán học để định vị mặt phẳng hồi quy. Phương án b sai vì giá trị 1.9251 là lãi suất ước lượng (%), không phải p-value. Phương án d sai vì intercept là giá trị dự đoán khi mọi x = 0, không phải y_bar. Phương án c sai vì intercept vẫn luôn được cộng vào phương trình khi tính y_hat.",
+      "order_index": 5
+    },
+    {
+      "id": "9ce79401-8014-4ff1-b0fc-f10624e4a769",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong bảng kết quả mô hình hồi quy đa biến `loans`, khoản vay đầu tiên có lãi suất thực tế `y_1 = 14.07%` và giá trị dự đoán từ mô hình là `y_hat_1 = 18.09%`. Phần dư (residual) `e_1` của quan sát này bằng bao nhiêu và mang ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "e_1 = -4.02; mô hình đã dự đoán cao hơn lãi suất thực tế 4.02 điểm phần trăm"
+        },
+        {
+          "id": "b",
+          "text": "e_1 = -4.02; mô hình đã dự đoán thấp hơn lãi suất thực tế 4.02 điểm phần trăm"
+        },
+        {
+          "id": "c",
+          "text": "e_1 = +4.02; mô hình đã dự đoán cao hơn lãi suất thực tế 4.02 điểm phần trăm"
+        },
+        {
+          "id": "d",
+          "text": "e_1 = +4.02; lãi suất thực tế cao hơn giá trị dự đoán 4.02 điểm phần trăm"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Phần dư luôn được định nghĩa là e_i = y_i - y_hat_i = 14.07 - 18.09 = -4.02. Dấu âm nghĩa là thực tế thấp hơn dự đoán (tức mô hình dự đoán cao hơn thực tế 4.02 điểm phần trăm). Phương án c và d sai vì đảo ngược phép trừ thành y_hat_i - y_i. Phương án b tính đúng dấu âm nhưng diễn giải ngược ý nghĩa.",
+      "order_index": 6
+    },
+    {
+      "id": "d4c2bb91-aef1-44ce-94fc-69d78e40af5a",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Một mô hình hồi quy đa biến có `n = 10,000` quan sát và `k = 9` biến giải thích hiệu dụng (sau khi mã hóa các biến phân loại). Biết phương sai phần dư `s^2_residuals = 18.53` và phương sai biến phản hồi `s^2_outcome = 25.01`. Giá trị `R^2` và `R^2_adj` lần lượt xấp xỉ bằng bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "R^2 = 0.2591 và R^2_adj = 0.2591"
+        },
+        {
+          "id": "b",
+          "text": "R^2 = 0.2584 và R^2_adj = 0.2591"
+        },
+        {
+          "id": "c",
+          "text": "R^2 = 0.2591 và R^2_adj = 0.2584"
+        },
+        {
+          "id": "d",
+          "text": "R^2 = 0.7409 và R^2_adj = 0.7416"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Ta có R^2 = 1 - 18.53 / 25.01 = 1 - 0.7409 = 0.2591. Với R^2_adj = 1 - (18.53 / 25.01) * (9999 / 9990) = 1 - 0.7409036 * 1.0009009 = 0.2584. Phương án b sai vì với k > 0, R^2_adj luôn nhỏ hơn R^2 do hệ số phạt (n-1)/(n-k-1) > 1. Phương án d sai vì quên lấy 1 trừ đi tỷ số phương sai. Phương án a sai vì bỏ qua hệ số điều chỉnh bậc tự do.",
+      "order_index": 7
+    },
+    {
+      "id": "e01830f1-302b-41c8-88fc-1f8a48d02919",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "multi_select",
+      "prompt": "Chọn TẤT CẢ các phát biểu ĐÚNG khi so sánh `R^2` và `R^2_adj` (Adjusted R-squared) trong hồi quy đa biến:",
+      "options": [
+        {
+          "id": "a",
+          "text": "R^2_adj luôn nằm trong khoảng từ 0 đến 1 và biểu diễn chính xác tỷ lệ phương sai của y được giải thích bởi mô hình"
+        },
+        {
+          "id": "b",
+          "text": "Khi thêm một biến giải thích bất kỳ vào mô hình, R^2 không bao giờ giảm, ngay cả khi biến đó hoàn toàn không liên quan đến y"
+        },
+        {
+          "id": "c",
+          "text": "Nếu biến mới thêm vào không làm giảm phương sai phần dư, R^2 giữ nguyên còn R^2_adj sẽ giảm"
+        },
+        {
+          "id": "d",
+          "text": "Khi k > 0, giá trị R^2_adj luôn nhỏ hơn R^2 vì có hệ số phạt (n - 1) / (n - k - 1) > 1"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án đúng là b, d, c: (b) Đúng vì thêm biến chỉ có thể giữ nguyên hoặc giảm SSE, nên R^2 không bao giờ giảm. (d) Đúng vì công thức R^2_adj nhân tỷ số phương sai với (n-1)/(n-k-1) > 1 khi k > 0, làm R^2_adj < R^2. (c) Đúng vì khi Var(e_i) không đổi mà k tăng lên, mẫu số n - k - 1 giảm khiến phân số trừ đi tăng lên, làm R^2_adj giảm. Phương án a sai vì R^2_adj có thể nhận giá trị âm (khi mô hình rất kém với nhiều biến thừa) và không còn mang nghĩa đơn thuần là tỷ lệ phương sai được giải thích như R^2.",
+      "order_index": 8
+    },
+    {
+      "id": "f3612e32-f427-4364-adca-440aa4a4a91a",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong bộ dữ liệu `loans`, biến `issued` có 3 mức (`Jan2018`, `Feb2018`, `Mar2018`), `income_ver` có 3 mức (`not`, `source_only`, `verified`), cùng 5 biến số/nhị phân khác (`debt_to_income`, `credit_util`, `bankruptcy`, `term`, `credit_checks`). Với `n = 10,000`, bậc tự do `df` của mô hình đầy đủ là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "df = 9,990 (vì k = 9 biến giải thích hiệu dụng và df = n - k - 1)"
+        },
+        {
+          "id": "b",
+          "text": "df = 9,991 (vì df = n - k với k = 9)"
+        },
+        {
+          "id": "c",
+          "text": "df = 9,992 (vì chỉ có 7 biến gốc trong bảng dữ liệu và df = n - 7 - 1)"
+        },
+        {
+          "id": "d",
+          "text": "df = 9,988 (vì 3 + 3 + 5 = 11 biến giải thích và df = n - 11 - 1)"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Mỗi biến phân loại 3 mức đóng góp 3 - 1 = 2 biến giả, nên tổng số biến giải thích hiệu dụng là k = 2 (`income_ver`) + 2 (`issued`) + 5 = 9. Bậc tự do của hồi quy đa biến là df = n - k - 1 = 10,000 - 9 - 1 = 9,990. Phương án c sai vì đếm số cột gốc (7) thay vì số hạng hệ số góc (9). Phương án d sai vì đếm cả reference level vào k. Phương án b sai vì quên trừ đi 1 bậc tự do cho hệ số chặn b_0.",
+      "order_index": 9
+    },
+    {
+      "id": "44302796-5590-44eb-81b1-5a1f86a23243",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "multi_select",
+      "prompt": "Chọn TẤT CẢ các phát biểu ĐÚNG về hiện tượng collinearity (đa cộng tuyến) trong nghiên cứu thống kê:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi có collinearity, giá trị ước lượng hệ số góc và p-value của một biến có thể thay đổi đáng kể tùy thuộc vào những biến nào khác có mặt trong mô hình"
+        },
+        {
+          "id": "b",
+          "text": "Collinearity làm cho giá trị R^2 của mô hình luôn bằng 0 và không thể dùng mô hình để dự đoán y_hat"
+        },
+        {
+          "id": "c",
+          "text": "Trong dữ liệu quan sát (observational data), gần như không thể tránh hoàn toàn hiện tượng collinearity giữa các biến giải thích"
+        },
+        {
+          "id": "d",
+          "text": "Thí nghiệm có thiết kế phân bổ ngẫu nhiên (randomized experiments) có thể ngăn ngừa collinearity giữa các biến được kiểm soát"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án đúng là c, d, a: (c) Đúng vì trong thực tế quan sát, các đặc trưng kinh tế - xã hội thường tương quan với nhau. (d) Đúng vì phân bổ ngẫu nhiên độc lập các yếu tố khiến tương quan giữa các biến giải thích xấp xỉ 0 (như trong thí nghiệm `resume`). (a) Đúng vì các biến tương quan chia sẻ thông tin giải thích y, nên ước lượng và sai số chuẩn thay đổi khi thêm/bớt biến. Phương án b sai vì ngay cả khi có collinearity, R^2 vẫn có thể cao và mô hình vẫn tạo ra dự đoán y_hat hữu ích.",
+      "order_index": 10
+    },
+    {
+      "id": "c41038e2-188e-4370-9684-3d428a87f91b",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Thế nào là một mô hình tiết kiệm (parsimonious model) trong lựa chọn mô hình hồi quy đa biến?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mô hình chỉ sử dụng các biến phân loại nhị phân để giảm độ phức tạp tính toán"
+        },
+        {
+          "id": "b",
+          "text": "Mô hình chứa toàn bộ mọi biến có sẵn trong bộ dữ liệu để tối đa hóa R^2"
+        },
+        {
+          "id": "c",
+          "text": "Mô hình đơn giản nhất có khả năng dự đoán và giải thích tốt nhất, loại bỏ các biến không mang lại thông tin hữu ích"
+        },
+        {
+          "id": "d",
+          "text": "Mô hình luôn chỉ giữ lại đúng 1 biến giải thích có tương quan mạnh nhất với biến phản hồi y"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Nguyên tắc parsimony ưu tiên mô hình gọn nhẹ nhất nhưng vẫn đạt hiệu quả dự đoán tốt, tránh đưa vào các biến nhiễu làm giảm độ chính xác trên dữ liệu mới. Phương án d sai vì mô hình tiết kiệm vẫn có thể gồm nhiều biến nếu tất cả đều hữu ích. Phương án b sai vì đó là full model, dễ gây quá khớp (overfitting) và tối đa hóa R^2 không đồng nghĩa dự đoán tốt hơn. Phương án a sai vì parsimony không giới hạn loại biến.",
+      "order_index": 11
+    },
+    {
+      "id": "350f8ffd-eb4e-4e50-888b-40d341e22b97",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong chiến lược backward elimination (loại trừ lùi) theo tiêu chuẩn `R^2_adj`, quy trình dừng lại khi nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi R^2 của mô hình giảm xuống dưới 0.50"
+        },
+        {
+          "id": "b",
+          "text": "Khi mô hình chỉ còn lại đúng 2 biến giải thích"
+        },
+        {
+          "id": "c",
+          "text": "Khi mọi hệ số góc trong mô hình đều mang dấu dương"
+        },
+        {
+          "id": "d",
+          "text": "Khi không còn biến đơn lẻ nào mà việc loại bỏ nó làm tăng R^2_adj so với mô hình hiện tại"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: Backward elimination theo R^2_adj bắt đầu từ full model, ở mỗi bước thử bỏ từng biến và loại biến nào cho mức tăng R^2_adj lớn nhất; quá trình dừng ngay khi việc loại bỏ bất kỳ biến nào còn lại đều không làm tăng R^2_adj. Phương án a sai vì ngưỡng R^2 = 0.50 là tùy tiện và không dùng R^2 để chọn biến. Phương án b sai vì số biến cuối cùng phụ thuộc vào dữ liệu. Phương án c sai vì hệ số góc hoàn toàn có thể âm nếu quan hệ là nghịch biến.",
+      "order_index": 12
+    },
+    {
+      "id": "4ea3e253-3125-4e99-904a-2279ab2ff06b",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong chiến lược forward selection (lựa chọn tiến) theo tiêu chuẩn `R^2_adj`, bước khởi đầu và quy tắc thêm biến ở mỗi bước là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt đầu từ mô hình không có biến nào, thêm tất cả các biến có p-value < 0.05 cùng lúc trong một bước duy nhất"
+        },
+        {
+          "id": "b",
+          "text": "Bắt đầu từ mô hình không có biến giải thích nào (R^2_adj = 0), mỗi bước thêm 1 biến giúp tăng R^2_adj nhiều nhất cho đến khi không biến nào còn lại làm tăng R^2_adj"
+        },
+        {
+          "id": "c",
+          "text": "Bắt đầu từ 1 biến ngẫu nhiên, sau đó thay thế dần bằng các biến có sai số chuẩn SE nhỏ nhất"
+        },
+        {
+          "id": "d",
+          "text": "Bắt đầu từ full model và lần lượt thêm các biến tương tác bậc hai cho đến khi R^2 đạt 1"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Forward selection theo R^2_adj khởi đầu từ mô hình rỗng (R^2_adj = 0), lần lượt thử thêm từng biến ứng viên, chọn biến làm tăng R^2_adj lớn nhất ở mỗi vòng và dừng khi không biến nào cải thiện được R^2_adj nữa. Phương án d nhầm với full model và overfitting. Phương án a sai vì stepwise thêm từng biến một (do collinearity làm p-value thay đổi sau mỗi lần thêm). Phương án c sai vì tiêu chí chọn là R^2_adj (hoặc p-value), không phải chọn ngẫu nhiên hay SE nhỏ nhất.",
+      "order_index": 13
+    },
+    {
+      "id": "33f604c0-99fb-4421-8931-befb12512b07",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong backward elimination theo tiêu chuẩn `p-value` với mức ý nghĩa `alpha = 0.05`, nếu mô hình hiện tại có 3 biến có p-value lần lượt là 0.72, 0.41 và 0.18 (các biến còn lại đều < 0.01), bước tiếp theo đúng quy trình là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ biến có p-value = 0.18 trước vì nó gần ngưỡng 0.05 nhất"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ loại bỏ duy nhất biến có p-value lớn nhất (0.72), sau đó ước lượng lại mô hình rồi mới kiểm tra lại các p-value mới"
+        },
+        {
+          "id": "c",
+          "text": "Giữ nguyên cả 3 biến vì tổng p-value của chúng lớn hơn 1"
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ đồng thời cả 3 biến (0.72, 0.41 và 0.18) trong cùng một bước để tiết kiệm thời gian"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Do hiện tượng collinearity, khi loại bỏ 1 biến, p-value của các biến còn lại có thể thay đổi mạnh (một biến từng có p = 0.18 có thể trở nên < 0.05 sau khi bỏ biến p = 0.72). Vì vậy bắt buộc loại từng biến một (biến có p-value lớn nhất) rồi fit lại mô hình. Phương án d sai vì bỏ đồng loạt có nguy cơ loại nhầm biến thực sự có ý nghĩa. Phương án a sai vì phải loại biến có bằng chứng yếu nhất (p-value lớn nhất). Phương án c vô nghĩa về mặt thống kê.",
+      "order_index": 14
+    },
+    {
+      "id": "149f8d4e-1db9-4b73-853f-6ac6ba6a4917",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Một kỹ sư khoa học dữ liệu xây dựng hệ thống gợi ý phim (movie recommendation system) với mục tiêu duy nhất là tối đa hóa độ chính xác dự đoán điểm đánh giá của người dùng, không cần diễn giải ý nghĩa từng hệ số. Nên ưu tiên tiêu chuẩn lựa chọn biến nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tiêu chuẩn R^2 thông thường để luôn giữ toàn bộ mọi biến kể cả biến nhiễu"
+        },
+        {
+          "id": "b",
+          "text": "Tiêu chuẩn R^2_adj, vì nó thường giữ lại nhiều biến hữu ích hơn cho độ chính xác dự đoán"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ chọn biến nào có hệ số góc lớn hơn 1 để tăng độ lớn giá trị dự đoán"
+        },
+        {
+          "id": "d",
+          "text": "Tiêu chuẩn p-value với alpha = 0.001 để loại bỏ càng nhiều biến càng tốt"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Theo OpenIntro Statistics mục 9.2, tiêu chuẩn R^2_adj được ưu tiên khi mục tiêu duy nhất là tối ưu độ chính xác dự đoán (như các bài toán machine learning hay gợi ý phim), dù mô hình có thể phức tạp hơn một chút. Phương án d phù hợp khi cần xác định các biến có ý nghĩa thống kê hoặc mô hình thật đơn giản, nhưng phải đánh đổi một phần độ chính xác dự đoán. Phương án a sai vì R^2 không phạt biến thừa, dẫn đến overfitting. Phương án c sai vì độ lớn hệ số góc phụ thuộc vào đơn vị đo của biến.",
+      "order_index": 15
+    },
+    {
+      "id": "eb79a0fc-f959-4383-a9c5-d0b62f4cf5b6",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Khi nào nhà nghiên cứu nên ưu tiên tiêu chuẩn `p-value` thay vì `R^2_adj` trong quá trình chọn mô hình hồi quy đa biến?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi muốn đảm bảo mô hình luôn đạt giá trị R^2_adj cao tuyệt đối trên tập huấn luyện"
+        },
+        {
+          "id": "b",
+          "text": "Khi kích thước mẫu n nhỏ hơn số lượng biến giải thích k"
+        },
+        {
+          "id": "c",
+          "text": "Khi mục tiêu chính là xác định các biến giải thích thực sự có ý nghĩa thống kê hoặc cần một mô hình đơn giản hơn, chấp nhận đánh đổi một chút độ chính xác dự đoán"
+        },
+        {
+          "id": "d",
+          "text": "Khi dữ liệu vi phạm nghiêm trọng điều kiện độc lập và tuyến tính"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Tiêu chuẩn p-value khắt khe hơn R^2_adj nên thường tạo ra mô hình gọn hơn (parsimonious hơn) và chỉ giữ các biến có bằng chứng thống kê rõ ràng, phù hợp khi trọng tâm là suy diễn ý nghĩa biến hoặc đơn giản hóa mô hình. Phương án b sai vì khi n < k không thể ước lượng hồi quy OLS chuẩn. Phương án a sai vì tiêu chuẩn p-value có thể loại bỏ biến dù biến đó làm tăng nhẹ R^2_adj. Phương án d sai vì vi phạm điều kiện mô hình làm sai lệch chính p-value.",
+      "order_index": 16
+    },
+    {
+      "id": "290a412f-d93d-49e2-b401-b1c698a534f5",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Nếu chạy cả backward elimination và forward selection theo tiêu chuẩn `R^2_adj` trên cùng một tập dữ liệu nhưng hai thuật toán hội tụ về hai mô hình khác nhau, cách xử lý được sách khuyến nghị là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ mọi biến không xuất hiện đồng thời ở cả hai mô hình"
+        },
+        {
+          "id": "b",
+          "text": "Gộp tất cả các biến xuất hiện trong cả hai mô hình thành một mô hình mới"
+        },
+        {
+          "id": "c",
+          "text": "Chọn mô hình có giá trị R^2_adj cao hơn (kèm kiểm tra điều kiện mô hình)"
+        },
+        {
+          "id": "d",
+          "text": "Luôn mặc định chọn kết quả của forward selection vì nó ít biến hơn"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Vì backward elimination và forward selection đều là thuật toán tham lam (greedy stepwise), chúng đôi khi tìm ra hai mô hình khác nhau; khi mục tiêu là R^2_adj, ta chọn mô hình có R^2_adj lớn hơn và vẫn phải kiểm tra các điều kiện mô hình. Phương án d sai vì không có quy tắc mặc định ưu tiên forward selection. Phương án b và a đều tự ý thay đổi tập biến mà không đánh giá lại R^2_adj.",
+      "order_index": 17
+    },
+    {
+      "id": "7ad9bab9-6829-43d0-9bf3-79371d999ae6",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "multi_select",
+      "prompt": "Trong bộ dữ liệu `loans`, biến `issued` (tháng phát hành: Jan2018, Feb2018, Mar2018) bị loại bỏ khi chọn mô hình (R^2_adj tăng từ 0.25843 lên 0.25854). Chọn TẤT CẢ các lưu ý ĐÚNG liên quan đến việc loại bỏ biến phân loại nhiều mức và bước tiếp theo sau model selection:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một khi mô hình đã vượt qua backward elimination theo R^2_adj, mọi điều kiện về phần dư chuẩn và phương sai không đổi chắc chắn đã được thỏa mãn"
+        },
+        {
+          "id": "b",
+          "text": "Sau khi chọn xong tập biến bằng backward elimination hoặc forward selection, vẫn bắt buộc phải kiểm tra các điều kiện của mô hình hồi quy (model conditions)"
+        },
+        {
+          "id": "c",
+          "text": "Khi đánh giá loại bỏ một biến phân loại nhiều mức như `issued`, ta loại bỏ toàn bộ nhóm biến giả của nó cùng lúc thay vì tách lẻ tùy tiện"
+        },
+        {
+          "id": "d",
+          "text": "Bậc tự do df của mô hình `loans` tăng từ 9,990 lên 9,992 sau khi bỏ biến `issued` (gồm 2 biến giả)"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án đúng là c, b, d: (c) Đúng: Trong ví dụ `loans`, toàn bộ biến `issued` (cả `Jan2018` và `Mar2018`) được xét loại bỏ cùng lúc như một yếu tố thống nhất. (b) Đúng: Sách nhấn mạnh mục 9.2 rằng model selection không thay thế cho việc kiểm tra điều kiện mô hình ở mục 9.3. (d) Đúng: Bỏ 2 biến giả làm k giảm từ 9 xuống 7, nên df = 10,000 - 7 - 1 = 9,992. Phương án a sai vì tiêu chuẩn R^2_adj không hề kiểm tra tính chuẩn, tính đồng nhất phương sai hay tính độc lập của phần dư.",
+      "order_index": 18
+    },
+    {
+      "id": "0d1aa5bc-de61-4038-8bee-209e83269025",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "multi_select",
+      "prompt": "Chọn TẤT CẢ 4 điều kiện (conditions) cốt lõi của mô hình hồi quy tuyến tính đa biến theo OpenIntro Statistics:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các phần dư độc lập với nhau (independent residuals)"
+        },
+        {
+          "id": "b",
+          "text": "Phần dư có phân phối gần chuẩn (nearly normal residuals)"
+        },
+        {
+          "id": "c",
+          "text": "Độ biến thiên (phương sai) của phần dư gần như không đổi (nearly constant variability of residuals)"
+        },
+        {
+          "id": "d",
+          "text": "Mỗi biến giải thích có quan hệ tuyến tính với biến phản hồi (each variable is linearly related to the outcome)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 phương án b, c, a, d đều đúng: Đây chính là 4 điều kiện chuẩn của mô hình hồi quy tuyến tính đa biến trong mục 9.3 (OpenIntro Statistics): (1) nearly normal residuals, (2) nearly constant variability of residuals, (3) independent residuals, và (4) linear relationship between each predictor and the outcome. Không có phương án nhiễu nào ở câu này vì cả 4 điều kiện đều bắt buộc phải nhớ đủ.",
+      "order_index": 19
+    },
+    {
+      "id": "e67539b6-a7d5-4d77-a6a5-4362b46902cf",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong 4 biểu đồ chẩn đoán mô hình hồi quy đa biến, biểu đồ **giá trị tuyệt đối của phần dư `|e_i|` theo giá trị dự đoán `y_hat_i`** được dùng chủ yếu để kiểm tra điều kiện nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Điều kiện độc lập theo trình tự thời gian thu thập dữ liệu"
+        },
+        {
+          "id": "b",
+          "text": "Điều kiện phần dư phân phối chuẩn (nearly normal residuals)"
+        },
+        {
+          "id": "c",
+          "text": "Điều kiện phương sai phần dư gần như không đổi (constant variability / homoscedasticity)"
+        },
+        {
+          "id": "d",
+          "text": "Điều kiện không có đa cộng tuyến giữa các biến giải thích"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Vẽ |e_i| theo y_hat_i giúp nhìn rõ xu hướng tăng hoặc giảm của độ phân tán phần dư khi giá trị dự đoán thay đổi (ví dụ trong `loans`, độ biến thiên phần dư tăng dần theo y_hat_i, báo hiệu phương sai không đồng nhất). Phương án b sai vì tính chuẩn kiểm tra bằng histogram hoặc normal probability plot của e_i. Phương án a sai vì tính độc lập theo thứ tự kiểm tra bằng biểu đồ e_i theo order of data collection. Phương án d sai vì biểu đồ phần dư không dùng để đo đa cộng tuyến.",
+      "order_index": 20
+    },
+    {
+      "id": "ade78210-1472-4d14-9b30-b818f18b167d",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Khi kiểm tra biểu đồ **phần dư `e_i` theo thứ tự thu thập dữ liệu (order of data collection)**, nếu phát hiện các phần dư dao động theo chu kỳ hoặc có xu hướng nối tiếp nhau rõ rệt theo thời gian, điều này báo hiệu điều gì và nên xử lý thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu hoàn toàn bình thường vì mọi mô hình hồi quy đều có phần dư dao động theo thời gian"
+        },
+        {
+          "id": "b",
+          "text": "Vi phạm điều kiện phần dư độc lập (có tương quan chuỗi); nên chuyển sang sử dụng các phương pháp chuỗi thời gian (time series methods)"
+        },
+        {
+          "id": "c",
+          "text": "Vi phạm điều kiện phân phối chuẩn; chỉ cần lấy căn bậc hai của biến phản hồi y là khắc phục xong"
+        },
+        {
+          "id": "d",
+          "text": "Chứng tỏ R^2_adj đang quá cao và cần loại bỏ biến có p-value nhỏ nhất"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Một mẫu hình (pattern) rõ rệt khi vẽ phần dư theo thứ tự thu thập dữ liệu cho thấy các quan sát liên tiếp có tương quan với nhau (vi phạm tính độc lập), khi đó sách khuyến nghị áp dụng các phương pháp phân tích chuỗi thời gian (time series). Phương án c sai vì phép biến đổi căn bậc hai không giải quyết được tự tương quan theo thời gian. Phương án a sai vì phần dư độc lập phải phân bố ngẫu nhiên không có quy luật. Phương án d sai vì không liên quan đến loại biến theo p-value nhỏ nhất.",
+      "order_index": 21
+    },
+    {
+      "id": "861a8c79-9806-49e0-8ad5-89c8322eb94e",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Khi kiểm tra biểu đồ **phần dư theo từng biến giải thích (residuals vs each predictor)** trong hồi quy đa biến, dạng biểu đồ phù hợp cho biến phân loại 2–3 mức và biến định lượng lần lượt là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Biểu đồ hộp (box plots) cho biến phân loại 2–3 mức để so sánh độ trải; biểu đồ phân tán (scatterplots) kèm đường làm mượt cho biến định lượng để phát hiện độ cong phi tuyến"
+        },
+        {
+          "id": "b",
+          "text": "Biểu đồ tròn (pie chart) cho biến phân loại và histogram cho biến định lượng"
+        },
+        {
+          "id": "c",
+          "text": "Normal probability plot cho cả biến phân loại và biến định lượng"
+        },
+        {
+          "id": "d",
+          "text": "Biểu đồ cột chồng cho biến phân loại và biểu đồ đường nối theo thứ tự bảng chữ cái cho biến định lượng"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Trong mục 9.3, với biến phân loại ít mức (2–3 mức), ta dùng box plot của phần dư theo từng nhóm để xem độ phân tán có khác biệt giữa các nhóm không; với biến định lượng, ta dùng scatterplot (thường vẽ thêm đường mượt) để phát hiện quan hệ phi tuyến hoặc thay đổi độ trải. Các phương án b, c, d không giúp kiểm tra trực tiếp tính tuyến tính và độ biến thiên của phần dư theo từng biến giải thích.",
+      "order_index": 22
+    },
+    {
+      "id": "bb88f54c-0145-4c85-89a7-518339500381",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong hồi quy đa biến với cỡ mẫu lớn (`n` rất lớn), điều kiện **phần dư gần chuẩn (nearly normal residuals)** trở nên ít nghiêm ngặt hơn (chỉ cần không có ngoại lệ cực đoan), NGOẠI TRỪ trong trường hợp nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi mô hình có nhiều hơn 3 biến giải thích phân loại"
+        },
+        {
+          "id": "b",
+          "text": "Khi cần tính giá trị hệ số xác định R^2 và R^2_adj"
+        },
+        {
+          "id": "c",
+          "text": "Khi sử dụng thuật toán backward elimination thay cho forward selection"
+        },
+        {
+          "id": "d",
+          "text": "Khi cần xây dựng khoảng dự đoán (prediction intervals) cho từng quan sát cá biệt mới"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: Với cỡ mẫu lớn, ước lượng hệ số góc và khoảng tin cậy cho trung bình khá bền vững trước độ lệch chuẩn nhờ Định lý Giới hạn Trung tâm, nhưng khoảng dự đoán (prediction intervals) cho một cá thể đơn lẻ lại phụ thuộc trực tiếp vào hình dạng phân phối thực tế của phần dư, nên điều kiện chuẩn vẫn rất quan trọng. Phương án b, a, c đều không phải ngoại lệ khiến điều kiện chuẩn trở nên bắt buộc nghiêm ngặt.",
+      "order_index": 23
+    },
+    {
+      "id": "7e47e804-d835-4617-8480-72188e6240b6",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong mục 9.3.2 (cải thiện độ phù hợp mô hình `loans`), biến `debt_to_income` bị lệch phải mạnh và có mẫu hình phần dư phi tuyến. Tại sao hai phép biến đổi `log(x)` và `1/x` bị loại bỏ ngay khi cân nhắc biến đổi `debt_to_income`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì cỡ mẫu n = 10,000 quá lớn để tính hàm logarit và nghịch đảo"
+        },
+        {
+          "id": "b",
+          "text": "Vì phép biến đổi log(x) và 1/x chỉ áp dụng được cho biến phản hồi y, không được phép áp dụng cho biến giải thích x"
+        },
+        {
+          "id": "c",
+          "text": "Vì `debt_to_income` có chứa các giá trị bằng 0, mà log(0) và 1/0 đều không xác định về mặt toán học"
+        },
+        {
+          "id": "d",
+          "text": "Vì log(x) và 1/x luôn làm giảm R^2_adj xuống giá trị âm"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Một số người vay không có nợ nên `debt_to_income = 0`, khiến log(0) và 1/0 không xác định; do đó sách loại hai phép biến đổi này và thử nghiệm sqrt(x) cùng cắt ngọn (truncation). Phương án b sai vì hoàn toàn có thể biến đổi biến giải thích x. Phương án d sai vì khi hợp lệ, các phép biến đổi này thường cải thiện độ tuyến tính và R^2_adj. Phương án a sai về mặt tính toán.",
+      "order_index": 24
+    },
+    {
+      "id": "604257b6-257c-4cd4-a86c-4346790283b4",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Khi cắt ngọn biến `debt_to_income` tại ngưỡng 50 (tạo biến `debt_to_income_50`, giữ nguyên các giá trị <= 50 và gán mọi giá trị > 50 thành 50) trong mô hình `loans`, hệ số góc của biến này tăng hơn gấp đôi từ 0.021 lên 0.048 và đồ thị phần dư phẳng hơn rõ rệt. Kết quả này chứng tỏ điều gì về các điểm có `debt_to_income` cực lớn ban đầu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Những điểm có đòn bẩy cao (high-leverage points) đó đồng thời là các điểm có ảnh hưởng mạnh (influential points), kéo lệch đường hồi quy ban đầu"
+        },
+        {
+          "id": "b",
+          "text": "Biến `debt_to_income` thực chất không có bất kỳ mối liên hệ nào với lãi suất vay"
+        },
+        {
+          "id": "c",
+          "text": "Các quan sát có `debt_to_income > 50` chắc chắn là lỗi nhập liệu cần phải xóa khỏi cơ sở dữ liệu vĩnh viễn"
+        },
+        {
+          "id": "d",
+          "text": "Phép cắt ngọn đã loại bỏ hoàn toàn hiện tượng đa cộng tuyến giữa mọi biến trong mô hình"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Sự thay đổi mạnh của hệ số ước lượng (từ 0.021 lên 0.048) khi kiểm soát các giá trị cực lớn chứng minh rằng các điểm high-leverage này là influential points đã bẻ cong độ dốc tuyến tính ban đầu. Phương án c sai vì giá trị cao có thể là dữ liệu thật (ví dụ người có thu nhập tạm thời rất thấp), cắt ngọn giữ lại quan sát chứ không mặc định xóa bỏ. Phương án d sai vì cắt ngọn một biến không triệt tiêu đa cộng tuyến toàn mô hình. Phương án b sai vì hệ số còn tăng mạnh và rõ rệt hơn.",
+      "order_index": 25
+    },
+    {
+      "id": "3c56b047-2350-49f4-b8b5-e62556a7e45c",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Câu nói nổi tiếng của George E.P. Box được trích dẫn trong mục 9.3 — *'All models are wrong, but some are useful'* — định hướng thái độ thực hành nào cho nhà phân tích khi kiểm tra điều kiện mô hình hồi quy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chấp nhận sai lệch nhỏ miễn là minh bạch báo cáo các hạn chế của mô hình, nhưng tuyệt đối không công bố kết quả nếu các điều kiện bị vi phạm nghiêm trọng"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ sử dụng mô hình khi mọi điểm dữ liệu nằm chính xác trên đường hồi quy (R^2 = 1)"
+        },
+        {
+          "id": "c",
+          "text": "Bỏ qua bước kiểm tra đồ thị phần dư vì không có mô hình nào đạt chuẩn hoàn hảo 100%"
+        },
+        {
+          "id": "d",
+          "text": "Cố tình ẩn các biểu đồ chẩn đoán có dấu hiệu phương sai không đổi để kết quả nghiên cứu thuyết phục hơn"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Mọi mô hình thống kê đều là xấp xỉ thực tế; nhà phân tích cần kiểm tra kỹ, trình bày trung thực các vi phạm nhỏ (như độ biến thiên hơi không đều), và nếu vi phạm nghiêm trọng thì không báo cáo mô hình đó mà cần cải tiến (biến đổi biến, thêm tương tác hoặc mô hình phi tuyến). Phương án c và d vi phạm chuẩn mực khoa học. Phương án b phi thực tế vì dữ liệu thực luôn có nhiễu.",
+      "order_index": 26
+    },
+    {
+      "id": "957e2716-1105-40a1-a0ad-a546e1ce2660",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong nghiên cứu tình huống `mariokart` (141 phiên đấu giá eBay), hệ số của `cond_new` (game mới = 1, cũ = 0) giảm từ $10.90 trong hồi quy đơn xuống còn $5.13 trong mô hình hồi quy đa biến đầy đủ (có thêm `wheels`, `stock_photo`, `duration`). Giải thích nào sau đây khớp với dữ liệu thực tế?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Game mới thường được bán kèm nhiều vô-lăng Wii (`wheels`) hơn game cũ, nên `wheels` là biến gây nhiễu/đa cộng tuyến gánh bớt một phần chênh lệch giá mà `cond_new` từng đại diện"
+        },
+        {
+          "id": "b",
+          "text": "Mẫu 141 phiên đấu giá quá nhỏ khiến OLS ước lượng sai dấu của biến `cond_new`"
+        },
+        {
+          "id": "c",
+          "text": "Người mua trên eBay sẵn sàng trả ít tiền hơn cho game mới khi người bán dùng ảnh thật thay vì `stock_photo`"
+        },
+        {
+          "id": "d",
+          "text": "Thời gian đấu giá (`duration`) kéo dài làm giảm giá trị thực của các đĩa game mới nguyên seal"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Trong `mariokart`, game mới có xu hướng đi kèm nhiều vô-lăng Wii hơn (`wheels` có hệ số khoảng $7.29/vô-lăng). Khi kiểm soát `wheels`, hiệu ứng thuần của tình trạng mới (`cond_new`) giảm từ $10.90 xuống $5.13. Phương án d sai vì `duration` hầu như không ảnh hưởng và bị loại khỏi mô hình. Phương án c sai vì không phải nguyên nhân chính làm giảm hệ số `cond_new`. Phương án b sai vì dấu của `cond_new` vẫn dương (+5.13).",
+      "order_index": 27
+    },
+    {
+      "id": "a41c83b4-c549-4b34-93c7-0dc536e7d094",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong nghiên cứu `mariokart`, mô hình đầy đủ có `R^2_adj = 0.7108`. Ở bước 1 của backward elimination theo `R^2_adj`, loại bỏ `duration` nâng `R^2_adj` lên `0.7128`. Ở bước 2, nếu bỏ tiếp `stock_photo`, `cond_new`, hoặc `wheels` thì `R^2_adj` lần lượt giảm xuống `0.7124`, `0.6587` và `0.3414`. Dù `stock_photo` có `p-value = 0.3085` trong mô hình đầy đủ, quyết định đúng theo tiêu chuẩn `R^2_adj` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vẫn phải loại bỏ `stock_photo` vì p-value = 0.3085 > 0.05 là không có ý nghĩa thống kê"
+        },
+        {
+          "id": "b",
+          "text": "Dừng quá trình loại trừ và GIỮ LẠI `stock_photo` cùng `cond_new` và `wheels` vì bỏ `stock_photo` làm giảm R^2_adj (từ 0.7128 xuống 0.7124)"
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ `wheels` vì nó làm thay đổi R^2_adj nhiều nhất (xuống 0.3414)"
+        },
+        {
+          "id": "d",
+          "text": "Đưa `duration` trở lại mô hình để cân bằng bậc tự do"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Đây là minh họa kinh điển trong mục 9.4 về sự khác biệt giữa tiêu chuẩn R^2_adj và p-value: theo R^2_adj, miễn là bỏ biến làm R^2_adj giảm (0.7128 -> 0.7124) thì ta giữ lại biến đó, ngay cả khi p-value > 0.05. Phương án a nhầm sang tiêu chuẩn p-value. Phương án c sai hoàn toàn vì R^2_adj giảm mạnh khi bỏ `wheels` chứng tỏ `wheels` là biến quan trọng nhất. Phương án d sai vì bỏ `duration` đã cải thiện R^2_adj.",
+      "order_index": 28
+    },
+    {
+      "id": "6ea3ea09-8130-42f6-9f79-d89f78b5adc1",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Mô hình rút gọn của `mariokart` là: `price_hat = 36.05 + 5.18 * cond_new + 1.12 * stock_photo + 7.30 * wheels`. Giá bán trung bình dự đoán cho một bộ game **đã qua sử dụng** (`cond_new = 0`), **có dùng ảnh mẫu** (`stock_photo = 1`) và **kèm 2 vô-lăng** (`wheels = 2`) là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$44.47"
+        },
+        {
+          "id": "b",
+          "text": "$56.95"
+        },
+        {
+          "id": "c",
+          "text": "$51.77"
+        },
+        {
+          "id": "d",
+          "text": "$50.65"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Thay các giá trị vào phương trình: price_hat = 36.05 + 5.18*(0) + 1.12*(1) + 7.30*(2) = 36.05 + 0 + 1.12 + 14.60 = $51.77. Phương án b ($56.95) sai vì cộng nhầm 5.18 cho `cond_new = 1`. Phương án d ($50.65) sai vì quên cộng 1.12 của `stock_photo = 1`. Phương án a ($44.47) sai vì chỉ tính 1 vô-lăng thay vì 2 vô-lăng.",
+      "order_index": 29
+    },
+    {
+      "id": "f96ac0ec-7922-46b5-8e60-201f6b01b0ed",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Khi kiểm tra 4 biểu đồ chẩn đoán của mô hình `mariokart` rút gọn (mục 9.4.3), hai hạn chế nhỏ nào được phát hiện ở biểu đồ phần dư theo từng biến giải thích?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không phát hiện bất kỳ dấu hiệu bất thường nào trên cả 4 biểu đồ chẩn đoán"
+        },
+        {
+          "id": "b",
+          "text": "Giá trị tuyệt đối phần dư |e_i| tạo hình phễu cực mạnh theo y_hat_i và có hơn 20 ngoại lệ vượt quá $100"
+        },
+        {
+          "id": "c",
+          "text": "Histogram phần dư có 2 đỉnh tách biệt hoàn toàn và phần dư tăng tuyến tính theo thứ tự phiên đấu giá"
+        },
+        {
+          "id": "d",
+          "text": "Độ biến thiên phần dư ở nhóm ảnh thật (unique photo) nhỏ hơn nhóm ảnh mẫu (stock photo), và có độ cong nhẹ (slight bowing) khi vẽ phần dư theo `wheels`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: Trong mục 9.4.3, biểu đồ histogram, |e_i| vs y_hat_i và phần dư theo thứ tự đều khá ổn, nhưng biểu đồ phần dư theo từng biến cho thấy (1) độ trải phần dư của unique photo nhỏ hơn stock photo (dấu hiệu phương sai hơi không đồng nhất) và (2) hơi cong nhẹ theo `wheels` (dấu hiệu phi tuyến nhẹ) — cả hai cần được báo cáo minh bạch. Phương án c, b mô tả sai thực tế dữ liệu `mariokart`; phương án a bỏ qua 2 phát hiện quan trọng trên.",
+      "order_index": 30
+    },
+    {
+      "id": "16cdaf36-1948-49c0-9d89-ab3e9c65d3a9",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "multi_select",
+      "prompt": "Khi diễn giải giá dự đoán `$51.77` từ mô hình `mariokart` cho một phiên đấu giá game cũ, ảnh mẫu, kèm 2 vô-lăng, chọn TẤT CẢ các nhận định ĐÚNG:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các phiên đấu giá cá biệt có cùng đặc điểm vẫn sẽ dao động xung quanh $51.77 do sai số ngẫu nhiên (residuals)"
+        },
+        {
+          "id": "b",
+          "text": "$51.77 là mức giá kỳ vọng trung bình cho các phiên đấu giá có cùng bộ đặc điểm này, không phải giá bán chắc chắn của một phiên đơn lẻ"
+        },
+        {
+          "id": "c",
+          "text": "Người bán chỉ cần mua thêm 1 vô-lăng rẻ tiền đặt vào ảnh là chắc chắn thu thêm đúng $7.30 lợi nhuận ròng"
+        },
+        {
+          "id": "d",
+          "text": "Mỗi vô-lăng Wii đi kèm tăng giá dự đoán trung bình thêm $7.30 khi giữ cố định tình trạng game và loại ảnh"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án đúng là b, a, d: (b) và (a) đúng vì y_hat ước lượng giá trị trung bình có điều kiện E(y|x), còn từng phiên đấu giá cụ thể luôn có biến thiên cá biệt. (d) đúng theo quy tắc diễn giải hệ số hồi quy đa biến. Phương án c sai vì dữ liệu eBay là dữ liệu quan sát (không đảm bảo quan hệ nhân quả trực tiếp và chưa tính chi phí hay biến thiên cá biệt).",
+      "order_index": 31
+    },
+    {
+      "id": "94b147e5-43bb-4ee1-9a01-96b0cafbb9f6",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Tại sao không nên dùng hồi quy tuyến tính thông thường (multiple linear regression) để mô hình hóa biến phản hồi nhị phân `Y_i` nhận giá trị 0 hoặc 1 (ví dụ: có được gọi phỏng vấn hay không)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hồi quy tuyến tính bắt buộc cỡ mẫu n phải nhỏ hơn 100"
+        },
+        {
+          "id": "b",
+          "text": "Vì hồi quy tuyến tính không thể tính được hệ số chặn b_0 khi y chỉ có 0 và 1"
+        },
+        {
+          "id": "c",
+          "text": "Vì phần dư sẽ không tuân theo phân phối chuẩn và mô hình có thể tạo ra xác suất dự đoán nằm ngoài khoảng [0, 1] (âm hoặc lớn hơn 1)"
+        },
+        {
+          "id": "d",
+          "text": "Vì hồi quy tuyến tính không chấp nhận các biến giải thích là biến định lượng"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Với biến phản hồi nhị phân Y_i trong {0, 1}, hàm tuyến tính không bị chặn nên có thể dự đoán xác suất < 0 hoặc > 1, đồng thời phần dư vi phạm nặng điều kiện chuẩn và phương sai không đổi. Do đó ta cần Generalized Linear Model (GLM) với hồi quy logistic. Các phương án d, b, a đều sai về mặt toán học của OLS.",
+      "order_index": 32
+    },
+    {
+      "id": "0dc53866-57fc-445e-a3a8-02321182158c",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Phép biến đổi **logit transformation** trong hồi quy logistic được định nghĩa như thế nào và ánh xạ xác suất `p_i` từ miền nào sang miền nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "logit(p_i) = p_i / (1 - p_i), ánh xạ p_i trong (0, 1) sang khoảng (0, +vô cực)"
+        },
+        {
+          "id": "b",
+          "text": "logit(p_i) = e^(p_i) / (1 + e^(p_i)), ánh xạ p_i trong (-vô cực, +vô cực) sang (0, 1)"
+        },
+        {
+          "id": "c",
+          "text": "logit(p_i) = log_e(p_i / (1 - p_i)), ánh xạ p_i trong (0, 1) sang khoảng (-vô cực, +vô cực)"
+        },
+        {
+          "id": "d",
+          "text": "logit(p_i) = log_10(p_i), ánh xạ p_i trong (0, 1) sang khoảng (-vô cực, 0)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Hàm logit là logarit tự nhiên của odds: log_e(p_i / (1 - p_i)), biến đổi xác suất p_i thuộc (0, 1) thành toàn bộ trục số thực (-inf, +inf) để khớp với miền giá trị của tổ hợp tuyến tính b_0 + b_1*x_1 + ... + b_k*x_k. Phương án d sai vì log_10(p_i) chỉ nhận giá trị âm. Phương án a là công thức odds (chưa lấy log), chỉ nằm trên (0, +inf). Phương án b là hàm nghịch đảo (inverse logit / sigmoid), không phải logit.",
+      "order_index": 33
+    },
+    {
+      "id": "f17d2a30-8a13-40f9-b7c1-cc7d523bd81a",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Cho mô hình hồi quy logistic đơn biến từ dữ liệu `resume`: `log_e(p_i / (1 - p_i)) = -2.4998 + 0.8668 * honors`. Xác suất được gọi phỏng vấn dự đoán `p_hat` đối với một hồ sơ **có danh hiệu danh dự (`honors = 1`)** xấp xỉ bằng bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0.163 (khoảng 16.3%)"
+        },
+        {
+          "id": "b",
+          "text": "0.076 (khoảng 7.6%)"
+        },
+        {
+          "id": "c",
+          "text": "0.195 (khoảng 19.5%)"
+        },
+        {
+          "id": "d",
+          "text": "0.867 (khoảng 86.7%)"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Với honors = 1, logit = -2.4998 + 0.8668 = -1.6330. Chuyển sang xác suất: p_hat = e^(-1.6330) / (1 + e^(-1.6330)) = 0.1953 / 1.1953 = 0.1634 (xấp xỉ 0.163). Phương án b (0.076) là xác suất khi honors = 0 (e^(-2.4998)/(1+e^(-2.4998))). Phương án d lấy nhầm hệ số góc 0.8668 làm xác suất. Phương án c (0.195) là giá trị odds = e^(-1.6330), quên chia cho (1 + odds).",
+      "order_index": 34
+    },
+    {
+      "id": "f1b01139-8cd4-442a-bd8e-f5ecc2d678c9",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Trong hồi quy logistic, khi một biến giải thích số `x_1` tăng thêm 1 đơn vị (giữ cố định tất cả các biến khác), đại lượng nào sau đây thay đổi một lượng **không đổi** bằng đúng `b_1`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phần dư e_i = Y_i - p_hat_i"
+        },
+        {
+          "id": "b",
+          "text": "Tỷ số odds p_hat / (1 - p_hat)"
+        },
+        {
+          "id": "c",
+          "text": "Xác suất dự đoán p_hat"
+        },
+        {
+          "id": "d",
+          "text": "Giá trị logit(p_hat), tức logarit tự nhiên của odds: log_e(p_hat / (1 - p_hat))"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: Phương trình hồi quy logistic tuyến tính theo logit(p_i), nên tăng x_1 thêm 1 đơn vị luôn làm logit(p_hat) thay đổi cố định một lượng b_1. Phương án c sai vì quan hệ giữa x_1 và p_hat là đường cong sigmoid phi tuyến, mức tăng của p_hat phụ thuộc vào điểm xuất phát. Phương án b sai vì odds thay đổi theo phép NHÂN với e^(b_1), không phải phép cộng b_1. Phương án a sai vì phần dư phụ thuộc vào cả Y_i thực tế.",
+      "order_index": 35
+    },
+    {
+      "id": "92638bec-1718-4f7d-a4a4-c84b8ee6a663",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Khi kiểm định ý nghĩa thống kê cho từng hệ số trong bảng kết quả hồi quy logistic (như Fig. 9.23 của dữ liệu `resume`), phần mềm thống kê sử dụng phân phối nào để tính `p-value`, và tiêu chí nào thay thế cho `R^2_adj` trong bước chọn mô hình (model selection)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sử dụng phân phối t (t value) với df = n - k - 1 để tính p-value; sử dụng chỉ số AIC (càng LỚN càng tốt) để chọn mô hình"
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng phân phối chuẩn (z value) để tính p-value; sử dụng chỉ số R^2_adj (càng LỚN càng tốt) để chọn mô hình"
+        },
+        {
+          "id": "c",
+          "text": "Sử dụng phân phối chuẩn (z value) để tính p-value; sử dụng chỉ số AIC (càng NHỎ càng tốt) để chọn mô hình"
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng phân phối Chi-square để tính p-value từng hệ số; sử dụng tổng bình phương phần dư SSE (càng nhỏ càng tốt) để chọn mô hình"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Hồi quy logistic dùng kiểm định z (phân phối chuẩn) cho từng hệ số thay vì phân phối t, và dùng AIC (Akaike Information Criterion — phiên bản tương đương của R^2_adj nhưng giá trị càng NHỎ thì mô hình càng tốt) trong backward elimination/forward selection. Phương án a sai ở cả phân phối t lẫn chiều của AIC. Phương án b sai vì không dùng R^2_adj cho hồi quy logistic. Phương án d sai vì từng hệ số dùng z-test và ước lượng bằng maximum likelihood chứ không phải SSE.",
+      "order_index": 36
+    },
+    {
+      "id": "a3b5dfa7-1fb8-4ba1-ad1d-c03f03ae3500",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "multi_select",
+      "prompt": "Trong nghiên cứu thí nghiệm `resume` (Bertrand & Mullainathan, 2004; n = 4,870 hồ sơ giả gửi đến các nhà tuyển dụng ở Boston và Chicago), các đặc điểm trên hồ sơ (bao gồm tên gợi ý chủng tộc/giới tính) được phân bổ ngẫu nhiên. Chọn TẤT CẢ các hệ quả thống kê ĐÚNG của thiết kế thí nghiệm ngẫu nhiên này:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các biến giải thích hầu như không bị đa cộng tuyến (collinearity), nên hệ số ước lượng gần như không đổi giữa mô hình đầy đủ và mô hình rút gọn"
+        },
+        {
+          "id": "b",
+          "text": "Mô hình có thể chỉ đích danh chính xác từng nhà tuyển dụng cụ thể nào đã có hành vi phân biệt đối xử"
+        },
+        {
+          "id": "c",
+          "text": "Trong mô hình rút gọn cho ứng viên nam ở Chicago có 14 năm kinh nghiệm, xác suất được gọi của tên gợi ý người da trắng (0.0835) cao hơn tên gợi ý người da đen (0.0553), tương ứng cần gửi nhiều hơn khoảng 50% số hồ sơ"
+        },
+        {
+          "id": "d",
+          "text": "Các biến giải thích có ý nghĩa thống kê (như chủng tộc gợi ý từ tên) cho phép rút ra kết luận nhân quả về sự phân biệt đối xử"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án đúng là d, a, c: (d) Đúng vì phân bổ ngẫu nhiên loại bỏ biến gây nhiễu, cho phép suy diễn nhân quả ở mức tổng thể. (a) Đúng vì các thuộc tính được chọn độc lập nên không có collinearity, hệ số rất ổn định khi bỏ `college_degree`. (c) Đúng theo Ví dụ 9.33–9.34: 1/0.0835 ≈ 12 hồ sơ/cuộc gọi vs 1/0.0553 ≈ 18 hồ sơ/cuộc gọi (nhiều hơn 50%). Phương án b sai vì dữ liệu thống kê chỉ chứng minh phân biệt đối xử ở cấp độ tổng thể, không thể xác định cá nhân nhà tuyển dụng nào cụ thể đã phân biệt.",
+      "order_index": 37
+    },
+    {
+      "id": "49bb011d-dd25-482f-8339-d2baa4af36b7",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Hai điều kiện bắt buộc cần kiểm tra để mô hình hồi quy logistic hợp lệ (mục 9.5.4) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "(1) Các biến phản hồi Y_i độc lập với nhau; (2) Mỗi biến giải thích x_i có quan hệ tuyến tính với logit(p_i) khi giữ cố định các biến khác"
+        },
+        {
+          "id": "b",
+          "text": "(1) Xác suất p_i có quan hệ tuyến tính trực tiếp với x_i; (2) Tỷ lệ Y_i = 1 phải đúng bằng 50%"
+        },
+        {
+          "id": "c",
+          "text": "(1) Phần dư e_i có phân phối chuẩn; (2) Phương sai của Y_i không đổi theo mọi giá trị x_i"
+        },
+        {
+          "id": "d",
+          "text": "(1) Tất cả các biến giải thích phải có phân phối chuẩn; (2) Chỉ số AIC phải nhỏ hơn 0"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Hồi quy logistic chỉ yêu cầu 2 điều kiện cốt lõi: tính độc lập giữa các quan sát Y_i và tính tuyến tính giữa mỗi biến giải thích x_i với logit(p_i) (khi giữ các biến khác cố định). Phương án c là điều kiện của hồi quy tuyến tính thông thường (không áp dụng cho biến nhị phân). Phương án b sai vì quan hệ với p_i là phi tuyến (sigmoid) và không cần cân bằng 50/50. Phương án d sai vì biến giải thích không cần phân phối chuẩn và AIC thường dương.",
+      "order_index": 38
+    },
+    {
+      "id": "f2e32a69-e8ea-4f28-a112-f5b1cc914c3e",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Khi kiểm tra độ phù hợp của mô hình hồi quy logistic bằng **calibration plot (biểu đồ hiệu chuẩn)** như Fig. 9.26, dấu hiệu nào cho thấy mô hình được hiệu chuẩn tốt (well-calibrated)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các điểm nằm phía trên đường y = x càng xa càng tốt để chứng tỏ mô hình không bao giờ bỏ sót trường hợp Y = 1"
+        },
+        {
+          "id": "b",
+          "text": "Khoảng tin cậy 95% của mọi bucket phải rộng phủ kín toàn bộ đoạn từ 0 đến 1"
+        },
+        {
+          "id": "c",
+          "text": "Tất cả các điểm trên biểu đồ đều nằm ngang trên đường y = 0.5 bất kể p_hat_i bằng bao nhiêu"
+        },
+        {
+          "id": "d",
+          "text": "Khi chia quan sát thành các nhóm (buckets) theo p_hat_i, các điểm (xác suất dự đoán trung bình, tỷ lệ quan sát thực tế) nằm sát đường chéo y = x và đường y = x nằm trong các khoảng tin cậy 95%"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án đúng là d: Calibration plot gom các quan sát theo các dải xác suất dự đoán p_hat_i rồi so sánh xác suất dự đoán trung bình với tỷ lệ xảy ra thực tế (kèm 95% CI). Nếu mô hình hiệu chuẩn tốt, dự đoán khớp thực tế nên các điểm bám sát đường thẳng y = x (nằm trong 95% CI). Phương án c cho thấy mô hình không có khả năng phân biệt. Phương án a cho thấy mô hình dự đoán thấp hơn thực tế có hệ thống (under-predicting). Phương án b xảy ra khi cỡ mẫu trong bucket quá nhỏ, không chứng tỏ mô hình tốt.",
+      "order_index": 39
+    },
+    {
+      "id": "dbc843d2-a8fc-4a56-8669-30036de655b8",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "single_choice",
+      "prompt": "Theo phân tích toán học trong mục 9.5.5 về sự phân biệt đối xử giữa hai nhóm có quy mô khác nhau (ví dụ: một công ty có 20% nữ và 80% nam; giả sử đúng 10% người ở mỗi nhóm có định kiến với nhóm kia), tỷ lệ gặp người đánh giá có định kiến mà nam giới và nữ giới phải đối mặt lần lượt là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả nam giới và nữ giới đều gặp đúng 10% người đánh giá có định kiến vì mức độ định kiến hai bên bằng nhau"
+        },
+        {
+          "id": "b",
+          "text": "Nam giới gặp 2% người đánh giá có định kiến, trong khi nữ giới gặp 8% (gấp 4 lần, bằng tỷ số (1 - p) / p)"
+        },
+        {
+          "id": "c",
+          "text": "Nam giới gặp 8% còn nữ giới gặp 2% vì nam giới chiếm tỷ lệ lớn hơn trong công ty"
+        },
+        {
+          "id": "d",
+          "text": "Cả hai nhóm đều gặp 5% người đánh giá có định kiến do tác động trung bình hóa"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Xác suất một ứng viên nam gặp người đánh giá nữ có định kiến là 0.20 * 0.10 = 0.02 (2%); xác suất một ứng viên nữ gặp người đánh giá nam có định kiến là 0.80 * 0.10 = 0.08 (8%). Tỷ số chênh lệch là (1 - p) / p = 0.80 / 0.20 = 4 lần. Kết quả này cho thấy ngay cả khi tỷ lệ định kiến hai chiều ngang nhau, nhóm thiểu số (p < 0.5) vẫn gánh chịu tác động tiêu cực thường xuyên hơn nhiều. Các phương án a, c, d tính sai xác suất hợp.",
+      "order_index": 40
+    },
+    {
+      "id": "4e236faa-c905-43cd-9204-22762df1660c",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "multi_select",
+      "prompt": "Xét bài toán lọc thư rác (spam filter) bằng hồi quy logistic (Bài tập 9.21 & 9.23). Chọn TẤT CẢ các phát biểu ĐÚNG về thiết kế mô hình và lựa chọn ngưỡng phân loại xác suất `p_hat`:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mô hình hồi quy logistic không trực tiếp xuất ra nhãn 'spam/không spam', mà xuất ra xác suất dự đoán p_hat nằm trong (0, 1); ta cần chọn một ngưỡng cắt (threshold) để phân loại"
+        },
+        {
+          "id": "b",
+          "text": "Nếu đặt ngưỡng phân loại quá thấp (ví dụ p_hat > 0.10), bộ lọc bắt được nhiều thư rác hơn nhưng làm tăng nguy cơ đánh dấu nhầm email quan trọng thành thư rác (false positives)"
+        },
+        {
+          "id": "c",
+          "text": "Trong backward elimination của bộ lọc spam bằng hồi quy logistic, ta loại bỏ biến làm giảm chỉ số AIC nhiều nhất ở mỗi bước"
+        },
+        {
+          "id": "d",
+          "text": "Vì xác suất p_hat luôn nằm trong (0, 1), mô hình lọc spam không cần kiểm tra điều kiện độc lập giữa các email"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án đúng là a, b, c: (a) Đúng vì hồi quy logistic dự đoán xác suất p_hat, việc chuyển thành quyết định nhị phân cần chọn ngưỡng phù hợp. (b) Đúng vì ngưỡng thấp đánh đổi tỷ lệ false positive cao (lọc nhầm email thật gây hại lớn cho người dùng). (c) Đúng vì logistic regression dùng AIC (càng nhỏ càng tốt) cho model selection. Phương án d sai vì điều kiện độc lập luôn bắt buộc trong hồi quy logistic.",
+      "order_index": 41
+    },
+    {
+      "id": "2061ec53-f888-4bd5-88a5-94c08ffa76d1",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "multi_select",
+      "prompt": "Dựa trên tổng kết các lỗi hiểu nhầm phổ biến về hồi quy logistic (Bài tập 9.20), chọn TẤT CẢ các phát biểu ĐÚNG:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hồi quy logistic thuộc họ Generalized Linear Model (GLM) với quy trình mô hình hóa 2 bước: phân phối xác suất cho Y_i và hàm liên kết (logit) cho tham số p_i"
+        },
+        {
+          "id": "b",
+          "text": "Không thể nhận được xác suất dự đoán p_hat nhỏ hơn 0 hoặc lớn hơn 1 từ một phương trình hồi quy logistic hợp lệ"
+        },
+        {
+          "id": "c",
+          "text": "Mỗi khi biến giải thích x_1 tăng thêm 1 đơn vị, mức tăng của xác suất p_hat KHÔNG cố định mà thay đổi tùy theo giá trị hiện tại của các biến giải thích"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ số R^2_adj là thước đo tiêu chuẩn được dùng để so sánh và chọn lọc biến giữa các mô hình hồi quy logistic"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án đúng là b, c, a: (b) Đúng vì p_hat = e^(logit)/(1 + e^(logit)) luôn nằm chặt trong (0, 1). (c) Đúng vì đường cong xác suất có dạng chữ S phi tuyến; chỉ có logit(p_hat) tăng đều theo b_1. (a) Đúng theo định nghĩa GLM ở đầu mục 9.5. Phương án d sai vì hồi quy logistic dùng AIC (thấp hơn là tốt hơn), không dùng R^2_adj.",
+      "order_index": 42
+    },
+    {
+      "id": "56da6526-19e3-4835-abd4-ceaa24730576",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "multi_select",
+      "prompt": "Chọn TẤT CẢ các phát biểu ĐÚNG về hai thuật toán chọn mô hình stepwise (backward elimination và forward selection) trong hồi quy đa biến (mục 9.2):",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả hai thuật toán đều thêm hoặc bớt từng biến một sau mỗi lần ước lượng lại mô hình"
+        },
+        {
+          "id": "b",
+          "text": "Backward elimination và forward selection không phải lúc nào cũng hội tụ về cùng một mô hình cuối cùng"
+        },
+        {
+          "id": "c",
+          "text": "Không nên dùng R^2 thông thường làm tiêu chí dừng trong stepwise vì R^2 không bao giờ giảm khi thêm biến mới"
+        },
+        {
+          "id": "d",
+          "text": "Forward selection luôn đảm bảo tìm ra mô hình có R^2_adj cao hơn backward elimination trên mọi bộ dữ liệu"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án đúng là b, c, a: (b) Đúng vì cả hai đều là chiến lược từng bước (stepwise) nên đôi khi ra hai tập biến khác nhau. (c) Đúng vì R^2 luôn giữ nguyên hoặc tăng khi thêm biến, không phạt độ phức tạp. (a) Đúng vì thay đổi 1 biến làm thay đổi ước lượng của các biến còn lại do collinearity. Phương án d sai vì không có thuật toán nào luôn vượt trội hơn; nếu kết quả khác nhau, ta so sánh R^2_adj để chọn.",
+      "order_index": 43
+    },
+    {
+      "id": "2df50e67-2a7d-47b3-84db-202f845236e4",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "question_type": "multi_select",
+      "prompt": "Khi kiểm tra 4 biểu đồ chẩn đoán trong hồi quy tuyến tính đa biến (mục 9.3), chọn TẤT CẢ các cặp ghép ĐÚNG giữa biểu đồ và vấn đề mà nó giúp phát hiện:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Biểu đồ phần dư theo thứ tự thu thập dữ liệu -> phát hiện tương quan chuỗi (vi phạm tính độc lập)"
+        },
+        {
+          "id": "b",
+          "text": "Biểu đồ |e_i| theo y_hat_i -> phát hiện phương sai phần dư thay đổi (không đồng nhất) theo giá trị dự đoán"
+        },
+        {
+          "id": "c",
+          "text": "Normal probability plot / histogram của phần dư -> phát hiện độ lệch chuẩn nặng và các ngoại lệ cực đoan"
+        },
+        {
+          "id": "d",
+          "text": "Biểu đồ phần dư theo từng biến giải thích -> chỉ dùng để tính hệ số chặn b_0 mà không phát hiện được quan hệ phi tuyến"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án đúng là c, b, a: (c), (b), (a) đều ghép chính xác chức năng của từng biểu đồ chẩn đoán theo mục 9.3. Phương án d sai vì biểu đồ phần dư theo từng biến giải thích chính là công cụ trực tiếp để phát hiện quan hệ phi tuyến (độ cong) ở biến định lượng và sự khác biệt phương sai giữa các nhóm ở biến phân loại.",
+      "order_index": 44
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "55a3d3d9-cc40-4a54-8f32-fbdcd1970396",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Phương trình tổng quát của mô hình hồi quy tuyến tính đa biến (multiple linear regression) và tiêu chí ước lượng OLS là gì?",
+      "back_text": "- Phương trình: `y_hat = b_0 + b_1*x_1 + b_2*x_2 + ... + b_k*x_k`\n- Tiêu chí ước lượng: Chọn các hệ số `b_0, ..., b_k` để tối thiểu hóa tổng bình phương phần dư `SSE = sum(e_i^2) = sum((y_i - y_hat_i)^2)`.",
+      "hint": "Nhớ ký hiệu y_hat với k biến giải thích và hàm mục tiêu SSE.",
+      "order_index": 1
+    },
+    {
+      "id": "1f44f21e-6cf9-430d-ab45-bb84a0bc95f1",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Quy tắc mã hóa một biến phân loại (categorical predictor) có `p` mức vào mô hình hồi quy đa biến là gì?",
+      "back_text": "- Tạo ra `p - 1` biến giả (indicator variables) nhận giá trị 0 hoặc 1.\n- Mức còn lại là **reference level** (mức tham chiếu), được hấp thụ vào hệ số chặn `b_0`.\n- Ví dụ: `income_ver` có 3 mức (`not`, `source_only`, `verified`) -> tạo 2 biến giả, `not` là reference level.",
+      "hint": "Số biến giả luôn ít hơn số mức đúng 1 đơn vị.",
+      "order_index": 2
+    },
+    {
+      "id": "fe58eba8-7cb3-46a8-9160-bc587cd7fa5f",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Cách diễn giải chuẩn một hệ số góc `b_j` trong hồi quy tuyến tính đa biến?",
+      "back_text": "Khi `x_j` tăng thêm 1 đơn vị và **giữ cố định tất cả các biến giải thích khác** (*holding all other variables constant*), biến phản hồi `y` được dự đoán thay đổi trung bình một lượng bằng `b_j`.\n- Với biến giả: chênh lệch trung bình giữa nhóm đó so với **reference level** khi giữ các biến khác không đổi.",
+      "hint": "Cụm từ bắt buộc trong tiếng Anh là 'holding all other variables constant'.",
+      "order_index": 3
+    },
+    {
+      "id": "a64af8cd-1564-46d6-a812-a6aa29738a38",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Tính chênh lệch trung bình dự đoán giữa hai mức không phải reference level của cùng một biến phân loại như thế nào?",
+      "back_text": "Lấy hiệu hai hệ số ước lượng của hai biến giả tương ứng.\n- Ví dụ (`loans`): `income_ver_verified` (+3.25) so với `income_ver_source_only` (+1.42) -> chênh lệch `3.25 - 1.42 = 1.83` điểm phần trăm (cao hơn).",
+      "hint": "Cả hai đều đang so với cùng một reference level, nên chỉ cần trừ hai hệ số.",
+      "order_index": 4
+    },
+    {
+      "id": "2be77f27-f8cf-401f-bf3d-53cad3fa85b5",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Công thức tính bậc tự do `df` trong hồi quy tuyến tính đa biến?",
+      "back_text": "`df = n - k - 1`\n- `n`: số quan sát.\n- `k`: tổng số biến giải thích hiệu dụng (mỗi biến phân loại `p` mức tính là `p - 1` biến).\n- Trừ thêm `1` cho hệ số chặn `b_0`.",
+      "hint": "Ví dụ `loans`: n = 10,000, k = 9 -> df = 9,990.",
+      "order_index": 5
+    },
+    {
+      "id": "f3cc3779-f0db-452b-b75a-3842c5af7b72",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Collinearity (đa cộng tuyến) là gì và nó gây ra hệ quả gì cho các hệ số hồi quy?",
+      "back_text": "- **Định nghĩa**: Hiện tượng các biến giải thích có tương quan với nhau.\n- **Hệ quả**: Hệ số ước lượng và p-value của một biến thay đổi đáng kể khi thêm hoặc bớt biến tương quan khác (ví dụ `bankruptcy` trong `loans` giảm từ 0.74 xuống 0.39; `cond_new` trong `mariokart` giảm từ 10.90 xuống 5.13).",
+      "hint": "Liên tưởng đến việc các biến giải thích 'chia sẻ' chung một phần thông tin về y.",
+      "order_index": 6
+    },
+    {
+      "id": "f466d6ac-4e8c-4e19-9e93-4a4ee4994714",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "So sánh khả năng tránh collinearity giữa **dữ liệu quan sát (observational data)** và **thí nghiệm ngẫu nhiên (randomized experiments)**.",
+      "back_text": "- **Observational data**: Gần như không thể ngăn ngừa collinearity vì các đặc trưng thực tế vốn tương quan với nhau.\n- **Randomized experiments**: Có thể thiết kế phân bổ ngẫu nhiên độc lập để ngăn ngừa collinearity (như thí nghiệm `resume`).",
+      "hint": "Nghĩ đến sự khác biệt giữa bộ dữ liệu `loans` và bộ dữ liệu `resume`.",
+      "order_index": 7
+    },
+    {
+      "id": "893915bf-6e3b-4147-864b-bcec961e88b5",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Tại sao hệ số chặn `b_0` (intercept) trong hồi quy đa biến thường không có ý nghĩa diễn giải thực tế?",
+      "back_text": "Vì `b_0` là giá trị dự đoán khi **tất cả** biến số bằng 0 và các biến phân loại ở mức tham chiếu — tổ hợp này thường không tồn tại trong thực tế (ngoại suy ngoài miền dữ liệu, ví dụ `term = 0` tháng trong `loans`). Dù vậy, `b_0` vẫn bắt buộc phải giữ trong phương trình để tính `y_hat`.",
+      "hint": "Kiểm tra xem `x = 0` có thực sự tồn tại trong dữ liệu hay không.",
+      "order_index": 8
+    },
+    {
+      "id": "88037512-f4c3-4540-974e-b352f552b8ae",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Công thức tính `R^2` và `R^2_adj` (Adjusted R-squared) theo phương sai phần dư và phương sai biến phản hồi?",
+      "back_text": "- `R^2 = 1 - Var(e_i) / Var(y_i)`\n- `R^2_adj = 1 - (s^2_residuals / s^2_outcome) * ((n - 1) / (n - k - 1))`\n- Lưu ý: Hệ số `(n - 1) / (n - k - 1) > 1` khi `k > 0` đóng vai trò hình phạt cho số lượng biến `k`.",
+      "hint": "R^2_adj nhân thêm tỷ số bậc tự do (n-1)/(n-k-1).",
+      "order_index": 9
+    },
+    {
+      "id": "1faf6497-058a-4b0d-b64f-66461cef7040",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "So sánh `R^2` vs `R^2_adj` khi thêm một biến giải thích vô ích vào mô hình hồi quy đa biến.",
+      "back_text": "- **`R^2`**: Không bao giờ giảm (giữ nguyên hoặc tăng nhẹ do khớp nhiễu), gây ảo giác lạc quan quá mức.\n- **`R^2_adj`**: Luôn nhỏ hơn `R^2` (khi `k > 0`); nếu biến mới không giảm phương sai phần dư đủ bù cho bậc tự do mất đi thì `R^2_adj` sẽ **giảm**.",
+      "hint": "Một chỉ số không bao giờ giảm, một chỉ số có cơ chế phạt biến thừa.",
+      "order_index": 10
+    },
+    {
+      "id": "97c1ce3d-8b3a-4132-9e7b-84d10572e98d",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Trong dữ liệu `loans`, tại sao người có thu nhập đã xác minh (`verified`) lại có lãi suất trung bình dự đoán CAO HƠN người không xác minh (`not`)?",
+      "back_text": "Do **biến gây nhiễu (confounding)** trong dữ liệu quan sát: tổ chức cho vay thường chỉ yêu cầu xác minh thu nhập đối với những hồ sơ có dấu hiệu rủi ro cao hơn; không phải hành động xác minh thu nhập làm tăng lãi suất.",
+      "hint": "Đây là ví dụ kinh điển về tương quan không đồng nghĩa nhân quả.",
+      "order_index": 11
+    },
+    {
+      "id": "9073a5ab-b09e-4b64-a094-1a51bfdc3902",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Phân biệt **full model** và **parsimonious model** trong lựa chọn mô hình.",
+      "back_text": "- **Full model**: Mô hình chứa toàn bộ mọi biến giải thích ứng viên (có thể chứa biến nhiễu làm giảm độ chính xác dự đoán trên dữ liệu mới).\n- **Parsimonious model**: Mô hình tiết kiệm/đơn giản nhất nhưng vẫn đạt khả năng dự đoán tốt nhất.",
+      "hint": "Parsimony = tiết kiệm, gọn nhẹ nhưng hiệu quả.",
+      "order_index": 12
+    },
+    {
+      "id": "b7bbe50c-d1cc-4552-a543-443ad3d8c6ed",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Quy trình **Backward Elimination** (loại trừ lùi) theo `R^2_adj` hoạt động như thế nào?",
+      "back_text": "1. Bắt đầu từ **full model**.\n2. Thử loại bỏ từng biến một và tính `R^2_adj`.\n3. Loại bỏ biến giúp **tăng `R^2_adj` nhiều nhất**.\n4. Lặp lại cho đến khi không còn biến nào mà việc loại bỏ nó làm tăng `R^2_adj`.",
+      "hint": "Đi ngược từ mô hình đầy đủ, bỏ dần từng biến.",
+      "order_index": 13
+    },
+    {
+      "id": "2e99cc37-4820-4743-a8ff-791a15ff8343",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Quy trình **Forward Selection** (lựa chọn tiến) theo `R^2_adj` hoạt động như thế nào?",
+      "back_text": "1. Bắt đầu từ **mô hình rỗng** (không có biến giải thích, `R^2_adj = 0`).\n2. Thử thêm từng biến ứng viên một.\n3. Thêm biến giúp **tăng `R^2_adj` nhiều nhất**.\n4. Lặp lại cho đến khi không còn biến nào làm tăng `R^2_adj`.",
+      "hint": "Đi xuôi từ mô hình trống, thêm dần từng biến.",
+      "order_index": 14
+    },
+    {
+      "id": "40d702f5-de4e-4685-ba34-d2e3918caa2b",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Quy trình **Backward Elimination** và **Forward Selection** theo tiêu chuẩn `p-value` khác gì so với tiêu chuẩn `R^2_adj`?",
+      "back_text": "- **Backward (p-value)**: Bắt đầu từ full model, loại bỏ từng biến có **p-value lớn nhất** (> alpha, thường 0.05), fit lại mô hình sau mỗi lần bỏ, dừng khi mọi biến đều có p-value < alpha.\n- **Forward (p-value)**: Bắt đầu từ mô hình rỗng, thêm từng biến có **p-value nhỏ nhất** (< alpha) cho đến khi không biến nào còn lại có p-value < alpha.",
+      "hint": "Backward bỏ p-value lớn nhất; Forward thêm p-value nhỏ nhất.",
+      "order_index": 15
+    },
+    {
+      "id": "937bd0eb-f3a4-414f-9e51-e65c9835aab4",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "So sánh tiêu chuẩn chọn mô hình theo **`R^2_adj`** vs theo **`p-value`**: Khi nào dùng cái nào?",
+      "back_text": "- **`R^2_adj`**: Thường giữ lại nhiều biến hơn -> ưu tiên khi mục tiêu duy nhất là **độ chính xác dự đoán** (ví dụ: machine learning, hệ thống gợi ý).\n- **`p-value`**: Khắt khe hơn, mô hình gọn hơn -> ưu tiên khi muốn xác định **các biến có ý nghĩa thống kê** hoặc cần mô hình đơn giản hơn.",
+      "hint": "Dự đoán tối đa (prediction) vs Giải thích/ý nghĩa thống kê (significance).",
+      "order_index": 16
+    },
+    {
+      "id": "f0cb8642-7d57-459a-bd34-a8d5814ed837",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Xử lý thế nào nếu Backward Elimination và Forward Selection theo `R^2_adj` cho ra hai mô hình khác nhau?",
+      "back_text": "Chọn mô hình nào đạt giá trị **`R^2_adj` cao hơn**, sau đó vẫn phải tiến hành kiểm tra đầy đủ các điều kiện của mô hình hồi quy (model conditions).",
+      "hint": "Hai thuật toán stepwise đều tham lam nên có thể ra 2 kết quả khác nhau.",
+      "order_index": 17
+    },
+    {
+      "id": "29cea915-2828-4e0d-9d4c-14d0da9cfbbb",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Tại sao trong backward elimination theo `p-value` ta phải loại bỏ **từng biến một** thay vì loại bỏ đồng thời tất cả các biến có `p-value > 0.05`?",
+      "back_text": "Vì hiện tượng **collinearity** làm p-value của các biến còn lại thay đổi ngay sau khi bỏ 1 biến. Một biến đang có p-value > 0.05 có thể trở nên có ý nghĩa thống kê (< 0.05) sau khi biến nhiễu mạnh nhất bị loại bỏ.",
+      "hint": "Tương quan giữa các biến làm p-value phụ thuộc vào tập biến hiện tại.",
+      "order_index": 18
+    },
+    {
+      "id": "06247501-fcdd-4922-bfca-2c76d506375b",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Liệt kê 4 điều kiện (conditions) của mô hình hồi quy tuyến tính đa biến.",
+      "back_text": "1. **Nearly normal residuals** (phần dư gần chuẩn).\n2. **Nearly constant variability** of residuals (phương sai phần dư gần như không đổi).\n3. **Independent residuals** (các phần dư độc lập).\n4. **Linearity**: Mỗi biến giải thích có quan hệ tuyến tính với biến phản hồi.",
+      "hint": "Ghi nhớ cụm từ viết tắt: Normal - Constant variance - Independent - Linear.",
+      "order_index": 19
+    },
+    {
+      "id": "95d9852a-8cf1-4bf1-b6b1-e3679d24220a",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Biểu đồ chẩn đoán 1: **Histogram / Normal probability plot của phần dư** dùng để kiểm tra gì và cần lưu ý gì khi cỡ mẫu lớn?",
+      "back_text": "- **Mục đích**: Kiểm tra điều kiện phần dư gần chuẩn và phát hiện các ngoại lệ cực đoan (extreme outliers).\n- **Lưu ý cỡ mẫu lớn**: Độ lệch nhẹ ít gây hại cho suy diễn hệ số góc, NHƯNG điều kiện chuẩn vẫn rất quan trọng nếu cần xây dựng **khoảng dự đoán (prediction intervals)**.",
+      "hint": "Ngoại lệ lớn nhất của cỡ mẫu lớn liên quan đến prediction intervals.",
+      "order_index": 20
+    },
+    {
+      "id": "1a635ce6-31e7-49d4-b10f-d27937550491",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Biểu đồ chẩn đoán 2: **Giá trị tuyệt đối phần dư `|e_i|` theo giá trị dự đoán `y_hat_i`** dùng để kiểm tra điều kiện nào?",
+      "back_text": "Kiểm tra điều kiện **phương sai phần dư không đổi (constant variability)**.\n- Nếu độ lớn `|e_i|` có xu hướng tăng hoặc giảm dần theo `y_hat_i` (như trong `loans`), điều kiện phương sai đồng nhất bị vi phạm.",
+      "hint": "Dùng giá trị tuyệt đối |e_i| để nhìn rõ xu hướng phình to hay thu nhỏ của độ phân tán.",
+      "order_index": 21
+    },
+    {
+      "id": "3e054f41-e8e4-4b43-b053-1d058ff90ba5",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Biểu đồ chẩn đoán 3: **Phần dư `e_i` theo thứ tự thu thập dữ liệu (order of data collection)** kiểm tra điều kiện nào?",
+      "back_text": "Kiểm tra điều kiện **độc lập của phần dư (independent residuals)**.\n- Nếu thấy xu hướng tăng/giảm, chu kỳ hoặc các cụm nối tiếp theo thời gian, có tương quan chuỗi và nên dùng các phương pháp **chuỗi thời gian (time series)**.",
+      "hint": "Liên quan đến trình tự thời gian và tự tương quan.",
+      "order_index": 22
+    },
+    {
+      "id": "fc14dd18-2ad0-41e9-a7a0-a7e3c4820026",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Biểu đồ chẩn đoán 4: **Phần dư `e_i` theo từng biến giải thích** được vẽ khác nhau thế nào giữa biến phân loại và biến định lượng?",
+      "back_text": "- **Biến phân loại (2–3 mức)**: Vẽ **box plots** của phần dư theo từng nhóm để kiểm tra xem độ biến thiên có khác nhau giữa các nhóm không.\n- **Biến định lượng**: Vẽ **scatterplot** (thường kèm đường làm mượt) để phát hiện độ cong phi tuyến (nonlinearity) hoặc phương sai thay đổi.",
+      "hint": "Box plot cho categorical, scatterplot cho numerical.",
+      "order_index": 23
+    },
+    {
+      "id": "12cd9e2e-d5d3-44e2-8228-9f3a96272adc",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "4 phép biến đổi biến giải thích phổ biến được xét trong mục 9.3.2 để khắc phục độ lệch phải và tính phi tuyến là gì?",
+      "back_text": "1. Logarit: `log(x)`\n2. Căn bậc hai: `sqrt(x)`\n3. Nghịch đảo: `1/x`\n4. Cắt ngọn (truncation): gán mọi giá trị vượt ngưỡng trên về đúng giá trị ngưỡng (ví dụ `debt_to_income_50`).",
+      "hint": "Gồm 3 hàm toán học quen thuộc và 1 kỹ thuật giới hạn trần.",
+      "order_index": 24
+    },
+    {
+      "id": "1f75a1d1-6af1-4efa-8e86-875a2028ba74",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Khi nào không thể dùng `log(x)` hoặc `1/x` để biến đổi một biến giải thích (như `debt_to_income` trong `loans`)?",
+      "back_text": "Khi biến giải thích có chứa giá trị **bằng 0** (hoặc số âm đối với `log(x)`), vì `log(0)` và `1/0` đều không xác định về mặt toán học.",
+      "hint": "Kiểm tra miền xác định của hàm logarit và phân số 1/x.",
+      "order_index": 25
+    },
+    {
+      "id": "4393900f-db66-4949-9dd8-b8137f85b46c",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Nhược điểm chính của việc biến đổi biến (transformation) là gì, và tại sao phép cắt ngọn (**truncation**) lại ít gặp nhược điểm này hơn?",
+      "back_text": "- **Nhược điểm chung**: Làm khó diễn giải trực tiếp hệ số góc (ví dụ tăng 1 đơn vị của `sqrt(x)` không trực quan).\n- **Ưu điểm của truncation**: Nếu chỉ ảnh hưởng đến rất ít quan sát cực đoan (như `debt_to_income > 50`), hệ số góc vẫn giữ nguyên đơn vị gốc và dễ diễn giải cho phần lớn dữ liệu.",
+      "hint": "So sánh khả năng diễn giải đơn vị của `sqrt(x)` với `debt_to_income_50`.",
+      "order_index": 26
+    },
+    {
+      "id": "88ae6522-31bf-466e-a827-d2f5c6e77563",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Thông điệp của câu nói George E.P. Box (*'All models are wrong, but some are useful'*) khi gặp vi phạm điều kiện mô hình là gì?",
+      "back_text": "- Không có mô hình nào hoàn hảo 100%; nếu vi phạm nhỏ, vẫn có thể dùng mô hình nhưng **phải báo cáo minh bạch các hạn chế**.\n- Nếu vi phạm **nghiêm trọng (grossly violated)**, tuyệt đối không công bố kết quả mà cần sửa mô hình (biến đổi biến, thêm biến tương tác hoặc đường cong phi tuyến).",
+      "hint": "Cân bằng giữa tính thực dụng và tính trung thực khoa học.",
+      "order_index": 27
+    },
+    {
+      "id": "cb43e640-c31c-4c0f-bc29-2975714526f7",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Bài học về collinearity từ nghiên cứu tình huống `mariokart` (biến `cond_new` và `wheels`) là gì?",
+      "back_text": "Hệ số của `cond_new` giảm hơn một nửa (từ **$10.90** trong hồi quy đơn xuống **$5.13** trong hồi quy đa biến) vì game mới thường bán kèm nhiều vô-lăng Wii (`wheels`, hệ số ~$7.29) hơn game cũ — `wheels` là biến gây nhiễu/đa cộng tuyến.",
+      "hint": "Nhớ mối liên hệ giữa tình trạng game mới và số lượng vô-lăng đi kèm.",
+      "order_index": 28
+    },
+    {
+      "id": "d357ea34-72b1-41fc-b068-9534ef7b6ac9",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Trong nghiên cứu `mariokart`, tại sao `stock_photo` vẫn được GIỮ LẠI trong mô hình cuối cùng dù có `p-value = 0.3085`?",
+      "back_text": "Vì quá trình chọn mô hình dùng tiêu chuẩn **`R^2_adj`**: sau khi loại `duration` (`R^2_adj = 0.7128`), nếu loại tiếp `stock_photo` thì `R^2_adj` giảm xuống `0.7124`. Do đó theo quy tắc `R^2_adj`, ta dừng lại và giữ `stock_photo`.",
+      "hint": "So sánh 0.7128 với 0.7124.",
+      "order_index": 29
+    },
+    {
+      "id": "363a8267-2073-40ed-a13b-f357d3a316c8",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Phương trình mô hình `mariokart` rút gọn cuối cùng là gì?",
+      "back_text": "`price_hat = 36.05 + 5.18 * cond_new + 1.12 * stock_photo + 7.30 * wheels`\n- Biến `duration` đã bị loại bỏ qua backward elimination theo `R^2_adj`.",
+      "hint": "Gồm 3 biến: tình trạng mới, ảnh mẫu, và số vô-lăng.",
+      "order_index": 30
+    },
+    {
+      "id": "0876a772-0a8d-4cb0-bbc5-58efe577813d",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Hai dấu hiệu bất thường nhẹ nào được phát hiện khi chẩn đoán phần dư của mô hình `mariokart`?",
+      "back_text": "1. **Phương sai hơi không đồng nhất**: Phần dư ở nhóm ảnh thật (`unique photo`) có độ phân tán nhỏ hơn nhóm ảnh mẫu (`stock photo`).\n2. **Phi tuyến nhẹ**: Phần dư vẽ theo `wheels` có độ cong nhẹ (*slight bowing*).\n-> Cả hai đều nhẹ nên mô hình vẫn hữu ích, nhưng phải báo cáo rõ ràng.",
+      "hint": "Kiểm tra biểu đồ phần dư theo từng biến `stock_photo` và `wheels`.",
+      "order_index": 31
+    },
+    {
+      "id": "685c6c37-789b-4854-a50b-2c5ddf25fc12",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Tại sao một phiên đấu giá thực tế trong `mariokart` vẫn có thể bán giá khác xa con số dự đoán `$51.77` của mô hình?",
+      "back_text": "Vì `$51.77` là **giá bán trung bình kỳ vọng** cho tất cả các phiên đấu giá có cùng đặc điểm (cũ, ảnh mẫu, 2 vô-lăng), không phải dự đoán chính xác tuyệt đối cho từng phiên cá biệt (mỗi phiên còn chịu sai số ngẫu nhiên / yếu tố không có trong mô hình).",
+      "hint": "Phân biệt giá trị trung bình dự đoán với giá trị của một quan sát đơn lẻ.",
+      "order_index": 32
+    },
+    {
+      "id": "b5c33aff-983a-4102-9fb7-5626a695d4a1",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Generalized Linear Model (GLM) hoạt động theo quy trình 2 bước như thế nào (áp dụng cho hồi quy logistic)?",
+      "back_text": "1. Mô hình hóa biến phản hồi `Y_i` bằng một phân phối xác suất phù hợp (với biến nhị phân 0/1 là phân phối nhị thức/Bernoulli với tham số `p_i`).\n2. Mô hình hóa tham số `p_i` thông qua một **phép biến đổi (hàm liên kết — logit)** của tổ hợp tuyến tính các biến giải thích.",
+      "hint": "Bước 1: phân phối của Y; Bước 2: hàm liên kết cho tham số.",
+      "order_index": 33
+    },
+    {
+      "id": "18e4377f-40af-4115-8b40-8ae178944cf2",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Công thức phép biến đổi **logit** và miền giá trị đầu vào / đầu ra của nó?",
+      "back_text": "- Công thức: `logit(p_i) = log_e(p_i / (1 - p_i)) = b_0 + b_1*x_1 + ... + b_k*x_k`\n- Ánh xạ: Từ xác suất `p_i` thuộc **`(0, 1)`** sang toàn bộ trục số thực **`(-vô cực, +vô cực)`**.",
+      "hint": "Logarit tự nhiên của odds.",
+      "order_index": 34
+    },
+    {
+      "id": "264b6df2-9059-4441-8044-b1fe389ea912",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Công thức chuyển ngược từ giá trị `logit` sang xác suất dự đoán `p_hat_i` trong hồi quy logistic?",
+      "back_text": "`p_hat_i = e^(logit) / (1 + e^(logit)) = e^(b_0 + b_1*x_1 + ... + b_k*x_k) / (1 + e^(b_0 + b_1*x_1 + ... + b_k*x_k))`\n- Đảm bảo `0 < p_hat_i < 1` với mọi giá trị đầu vào.",
+      "hint": "Dạng hàm sigmoid: e^L / (1 + e^L).",
+      "order_index": 35
+    },
+    {
+      "id": "2dd46d8d-41ed-4148-8498-6682355396e8",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "So sánh tác động khi tăng `x_1` thêm 1 đơn vị lên **`logit(p_hat)`** vs lên **xác suất `p_hat`** trong hồi quy logistic.",
+      "back_text": "- Lên **`logit(p_hat)`**: Thay đổi một lượng **cố định** bằng đúng `b_1` (tuyến tính).\n- Lên **xác suất `p_hat`**: Mức thay đổi **không cố định** (phi tuyến theo đường cong chữ S), phụ thuộc vào giá trị hiện tại của các biến giải thích.",
+      "hint": "Đường thẳng trong không gian logit, đường cong chữ S trong không gian xác suất.",
+      "order_index": 36
+    },
+    {
+      "id": "f049a8d4-8f5f-453e-895b-45dd41f855f6",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "So sánh kiểm định hệ số và tiêu chí chọn mô hình giữa **Hồi quy tuyến tính đa biến** vs **Hồi quy Logistic**.",
+      "back_text": "- **Kiểm định hệ số**: Hồi quy tuyến tính dùng **phân phối t** (`t value`); Hồi quy logistic dùng **phân phối chuẩn** (`z value`).\n- **Tiêu chí chọn mô hình**: Hồi quy tuyến tính dùng **`R^2_adj`** (càng **LỚN** càng tốt); Hồi quy logistic dùng **`AIC`** (càng **NHỎ** càng tốt).",
+      "hint": "Nhớ cặp đối lập: t vs z, và R^2_adj (cao tốt) vs AIC (thấp tốt).",
+      "order_index": 37
+    },
+    {
+      "id": "6af203f9-32b5-45ec-be55-b459c09bc402",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "**AIC (Akaike Information Criterion)** trong hồi quy logistic là gì và quy tắc chọn mô hình theo AIC?",
+      "back_text": "- Là chỉ số đánh giá chất lượng mô hình có phạt độ phức tạp (tương đương `R^2_adj` bên hồi quy tuyến tính).\n- Quy tắc: **AIC càng nhỏ càng tốt**. Trong backward elimination, ở mỗi bước loại biến giúp giảm AIC nhiều nhất (ví dụ loại `college_degree` trong `resume`).",
+      "hint": "Khác với R^2_adj, với AIC ta muốn tối thiểu hóa.",
+      "order_index": 38
+    },
+    {
+      "id": "86291ea4-87fe-4d19-8011-8e97248f76a0",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Trong thí nghiệm `resume` (Bertrand & Mullainathan, 2004), tại sao mô hình vừa cho phép **suy diễn nhân quả** vừa hầu như **không có collinearity**?",
+      "back_text": "Vì tất cả các thuộc tính trên 4,870 hồ sơ giả (tên gợi ý chủng tộc/giới tính, kinh nghiệm, bằng cấp, danh hiệu...) đều được **phân bổ ngẫu nhiên độc lập** (randomized experiment).",
+      "hint": "Nghĩ đến thiết kế thu thập dữ liệu của nghiên cứu `resume`.",
+      "order_index": 39
+    },
+    {
+      "id": "92678e65-f797-4f01-9957-dad6f355f0c9",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Phát hiện chính và giới hạn diễn giải của thí nghiệm `resume` về sự phân biệt chủng tộc trong tuyển dụng là gì?",
+      "back_text": "- **Phát hiện chính**: Cùng hồ sơ (nam, Chicago, 14 năm KN), tên gợi ý người da trắng có xác suất gọi phỏng vấn `0.0835` (~12 hồ sơ/cuộc gọi) còn tên gợi ý người da đen chỉ `0.0553` (~18 hồ sơ/cuộc gọi — phải nộp **nhiều hơn 50% số hồ sơ**).\n- **Giới hạn**: Chỉ chứng minh phân biệt ở mức tổng thể, **không thể xác định** cá nhân nhà tuyển dụng nào cụ thể đã phân biệt.",
+      "hint": "So sánh 12 hồ sơ vs 18 hồ sơ và ranh giới tổng thể vs cá biệt.",
+      "order_index": 40
+    },
+    {
+      "id": "7d6d263c-983b-46a6-9e4d-6c36dbf3d7aa",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Liệt kê 2 điều kiện cốt lõi của mô hình hồi quy logistic (mục 9.5.4).",
+      "back_text": "1. **Độc lập**: Mỗi kết quả `Y_i` độc lập với các kết quả khác.\n2. **Tuyến tính theo logit**: Mỗi biến giải thích `x_i` có quan hệ tuyến tính với `logit(p_i)` khi giữ cố định các biến giải thích khác.",
+      "hint": "Chỉ có 2 điều kiện (không yêu cầu phần dư chuẩn hay phương sai không đổi).",
+      "order_index": 41
+    },
+    {
+      "id": "ec4b6bd4-b375-40c7-b5e6-1098bd2946b8",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Quy trình 4 bước vẽ **Calibration Plot (biểu đồ hiệu chuẩn)** để chẩn đoán hồi quy logistic?",
+      "back_text": "1. Chia các quan sát thành các nhóm (buckets) dựa theo xác suất dự đoán `p_hat_i`.\n2. Tính **xác suất dự đoán trung bình** của mỗi bucket.\n3. Tính **tỷ lệ quan sát thực tế** kèm **khoảng tin cậy 95%** cho mỗi bucket.\n4. Vẽ tỷ lệ thực tế theo xác suất dự đoán trung bình: mô hình tốt nếu các điểm nằm sát đường chéo **`y = x`** (đường `y = x` nằm trong các 95% CI).",
+      "hint": "Gom bucket -> trung bình dự đoán -> tỷ lệ thực tế + 95% CI -> so với đường y = x.",
+      "order_index": 42
+    },
+    {
+      "id": "f5b1fbb4-a0bd-4069-b946-e01802bdbc38",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Quy luật toán học về phân biệt đối xử giữa hai nhóm khác quy mô (mục 9.5.5): Nếu nhóm thiểu số chiếm tỷ lệ `p < 0.5` và tỷ lệ định kiến hai chiều bằng nhau, tỷ số tần suất chịu định kiến giữa nhóm thiểu số và nhóm đa số bằng bao nhiêu?",
+      "back_text": "Bằng **`(1 - p) / p`** (luôn > 1 khi `p < 0.5`).\n- Ví dụ: 20% nữ, 80% nam, mỗi bên có 10% định kiến -> nam gặp `2%`, nữ gặp `8%` (gấp `0.80 / 0.20 = 4` lần). Nhóm thiểu số chịu tác động bất cân xứng nặng nề hơn nhiều.",
+      "hint": "Với p = 0.20 thì (1 - p) / p = 4.",
+      "order_index": 43
+    },
+    {
+      "id": "b4fd2eef-915a-4c39-a87a-cd7827cebca5",
+      "chapter_id": "1d3656c8-df19-4eec-98ec-696a756f1da1",
+      "front_text": "Sự đánh đổi (trade-off) khi chọn **ngưỡng cắt xác suất `p_hat`** để phân loại nhị phân (ví dụ bộ lọc spam trong Bài tập 9.23) là gì?",
+      "back_text": "- **Ngưỡng quá thấp**: Bắt được nhiều thư rác (ít false negative) nhưng tăng rủi ro chặn nhầm email thật quan trọng (**false positive** cao — chi phí rất lớn với người dùng).\n- **Ngưỡng quá cao**: Hầu như không chặn nhầm email thật nhưng để lọt nhiều thư rác vào hộp thư đến.",
+      "hint": "Cân bằng giữa 'bắt sót thư rác' và 'chặn nhầm thư quan trọng'.",
+      "order_index": 44
+    }
+  ]
+}

@@ -1,0 +1,730 @@
+{
+  "chapter_id": "6c6d3a35-cf1a-4d93-9052-8ba7a5d6c3b4",
+  "questions": [
+    {
+      "id": "3d780d67-5711-471f-9226-e156be1b9f76",
+      "question_type": "single_choice",
+      "prompt": "Trong câu lệnh `SELECT ename, job, sal FROM emp WHERE deptno = 10 ORDER BY sal;`, chiều sắp xếp mặc định của mệnh đề `ORDER BY` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tăng dần (`ASC`), từ giá trị lương thấp nhất đến cao nhất."
+        },
+        {
+          "id": "b",
+          "text": "Giảm dần (`DESC`), từ giá trị lương cao nhất đến thấp nhất."
+        },
+        {
+          "id": "c",
+          "text": "Theo thứ tự chèn vật lý của các bản ghi trong bảng `emp`."
+        },
+        {
+          "id": "d",
+          "text": "Báo lỗi cú pháp vì bắt buộc phải khai báo tường minh `ASC` hoặc `DESC`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Mệnh đề `ORDER BY` mặc định sắp xếp theo thứ tự tăng dần (`ASC`), do đó từ khóa `ASC` là tùy chọn (Recipe 2.1). Phương án b sai vì muốn giảm dần phải chỉ định tường minh `DESC`. Phương án c sai vì `ORDER BY sal` luôn sắp xếp theo giá trị cột `sal`, không giữ nguyên thứ tự vật lý. Phương án d sai vì SQL không bắt buộc ghi `ASC`.",
+      "order_index": 1
+    },
+    {
+      "id": "4763fd3f-4863-467e-875e-81c8cf26ff0b",
+      "question_type": "single_choice",
+      "prompt": "Cho truy vấn `SELECT ename, job, sal FROM emp WHERE deptno = 10 ORDER BY 3 DESC;`. Kết quả sẽ được sắp xếp như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sắp xếp giảm dần theo cột thứ 3 trong cấu trúc định nghĩa gốc của bảng `emp`."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ lấy 3 bản ghi có mức lương cao nhất trong phòng ban 10."
+        },
+        {
+          "id": "c",
+          "text": "Sắp xếp giảm dần theo cột `sal` vì `sal` là cột thứ 3 tính từ trái sang phải trong danh sách `SELECT`."
+        },
+        {
+          "id": "d",
+          "text": "Báo lỗi thực thi vì mệnh đề `ORDER BY` không chấp nhận hằng số nguyên."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong SQL, bạn có thể dùng số nguyên (đánh số từ 1, tính từ trái sang phải) để tham chiếu vị trí cột trong danh sách `SELECT`; ở đây cột thứ 3 là `sal` nên `ORDER BY 3 DESC` tương đương `ORDER BY sal DESC` (Recipe 2.1). Phương án a sai vì số thứ tự tham chiếu danh sách `SELECT`, không phải thứ tự cột trong bảng gốc. Phương án b sai vì `ORDER BY` không giới hạn số dòng. Phương án d sai vì sắp xếp theo vị trí cột là cú pháp hợp lệ.",
+      "order_index": 2
+    },
+    {
+      "id": "1a090d84-0383-4428-8e12-6486a85b7146",
+      "question_type": "single_choice",
+      "prompt": "Xét truy vấn `SELECT empno, deptno, sal, ename, job FROM emp ORDER BY deptno, sal DESC;`. Thứ tự sắp xếp thực tế của tập kết quả là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sắp xếp giảm dần theo cả `deptno` và `sal` vì từ khóa `DESC` áp dụng cho toàn bộ danh sách `ORDER BY`."
+        },
+        {
+          "id": "b",
+          "text": "Sắp xếp theo `deptno` tăng dần trước; trong cùng một `deptno`, các dòng được sắp xếp theo `sal` giảm dần."
+        },
+        {
+          "id": "c",
+          "text": "Sắp xếp theo `sal` giảm dần trước; nếu hai nhân viên cùng mức lương thì mới xét đến `deptno` tăng dần."
+        },
+        {
+          "id": "d",
+          "text": "Sắp xếp theo `deptno` tăng dần và bỏ qua `sal DESC` vì không thể trộn lẫn `ASC` và `DESC` trong cùng một truy vấn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Thứ tự ưu tiên trong `ORDER BY` đi từ trái sang phải và mỗi cột có chiều sắp xếp độc lập: `deptno` không ghi từ khóa nên mặc định là `ASC`, còn `sal` được sắp xếp `DESC` trong phạm vi từng nhóm `deptno` (Recipe 2.2). Phương án a sai vì `DESC` chỉ áp dụng cho cột đứng ngay trước nó (`sal`). Phương án c đảo ngược thứ tự ưu tiên. Phương án d sai vì SQL hoàn toàn cho phép kết hợp `ASC` và `DESC` trên các cột khác nhau.",
+      "order_index": 3
+    },
+    {
+      "id": "00b9b680-9974-494f-b90b-90c118f76e98",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về quy tắc sử dụng cột và số thứ tự vị trí trong mệnh đề `ORDER BY` (Recipe 2.2)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi dùng số thứ tự vị trí trong `ORDER BY`, con số đó không được vượt quá tổng số mục có trong danh sách `SELECT`."
+        },
+        {
+          "id": "b",
+          "text": "Trong truy vấn thông thường, bạn được phép `ORDER BY` theo một cột không có mặt trong danh sách `SELECT` miễn là ghi tường minh tên cột đó."
+        },
+        {
+          "id": "c",
+          "text": "Khi sắp xếp theo cột không có trong danh sách `SELECT`, bạn có thể dùng số thứ tự cột của bảng gốc thay cho tên cột."
+        },
+        {
+          "id": "d",
+          "text": "Khi truy vấn có sử dụng `GROUP BY` hoặc `DISTINCT`, bạn không thể `ORDER BY` theo các cột không nằm trong danh sách `SELECT`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Theo Recipe 2.2: (a) đúng vì số thứ tự chỉ hợp lệ trong phạm vi số mục của `SELECT`; (b) đúng vì truy vấn thường cho phép sắp xếp theo cột ngoài `SELECT` nếu nêu đích danh tên cột; (d) đúng vì `GROUP BY` và `DISTINCT` giới hạn việc sắp xếp chỉ trên các cột có trong danh sách `SELECT`. Phương án c sai vì khi sắp xếp theo cột ngoài danh sách `SELECT`, bắt buộc phải ghi rõ tên cột, không thể dùng số thứ tự.",
+      "order_index": 4
+    },
+    {
+      "id": "2ee97772-7679-48b8-bdcf-f8c503d524fd",
+      "question_type": "single_choice",
+      "prompt": "Một lập trình viên viết truy vấn `SELECT DISTINCT deptno, job FROM emp ORDER BY sal DESC;`. Điều gì sẽ xảy ra theo quy tắc SQL trong Chương 2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truy vấn chạy thành công và tự động lấy mức lương cao nhất của từng cặp `(deptno, job)` để sắp xếp."
+        },
+        {
+          "id": "b",
+          "text": "Truy vấn chạy thành công nhưng tự động bỏ qua mệnh đề `ORDER BY sal DESC`."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn chạy thành công nếu đổi `ORDER BY sal DESC` thành `ORDER BY 3 DESC`."
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn bị lỗi vì khi dùng `DISTINCT`, không được phép sắp xếp theo cột `sal` không xuất hiện trong danh sách `SELECT`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi có `DISTINCT` (hoặc `GROUP BY`), bạn không thể `ORDER BY` theo cột không nằm trong danh sách `SELECT` vì mỗi dòng kết quả đại diện cho nhiều bản ghi gốc có các giá trị `sal` khác nhau (Recipe 2.2). Phương án a và b sai vì DBMS không tự suy đoán hay âm thầm bỏ qua `ORDER BY`. Phương án c sai vì danh sách `SELECT` chỉ có 2 cột nên `ORDER BY 3` cũng vượt quá số lượng cột.",
+      "order_index": 5
+    },
+    {
+      "id": "ee5e18ef-1cbc-4f7a-9e2c-30e1e4fd0654",
+      "question_type": "single_choice",
+      "prompt": "Để sắp xếp kết quả `SELECT ename, job FROM emp` theo 2 ký tự cuối cùng của cột `job` trên Oracle, PostgreSQL, MySQL và DB2, câu lệnh chuẩn nào được dùng trong Recipe 2.3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`ORDER BY substr(job, length(job)-2)`"
+        },
+        {
+          "id": "b",
+          "text": "`ORDER BY substr(job, length(job)-1)`"
+        },
+        {
+          "id": "c",
+          "text": "`ORDER BY substring(job, len(job)-1)`"
+        },
+        {
+          "id": "d",
+          "text": "`ORDER BY right(job, length(job)-1)`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Vì chuỗi trong SQL đánh chỉ mục bắt đầu từ 1, vị trí ký tự áp chót là `length(job)-1`; với `SUBSTR` trên DB2, MySQL, Oracle và PostgreSQL, khi bỏ qua tham số thứ 3, hàm sẽ lấy toàn bộ phần còn lại đến hết chuỗi (tức 2 ký tự cuối). Phương án a sẽ lấy 3 ký tự cuối. Phương án c sai vì `SUBSTRING` và `LEN` là cú pháp của SQL Server và `SUBSTRING` bắt buộc có tham số thứ 3. Phương án d sai vì `right(job, length(job)-1)` sẽ lấy gần như toàn bộ chuỗi trừ ký tự đầu tiên.",
+      "order_index": 6
+    },
+    {
+      "id": "020cd435-d941-4492-9ab9-c89d587b8c03",
+      "question_type": "single_choice",
+      "prompt": "Vì sao lời giải cho Recipe 2.3 (sắp xếp theo 2 ký tự cuối của `job`) trên SQL Server phải viết `ORDER BY substring(job, len(job)-1, 2)` thay vì chỉ truyền 2 tham số như `SUBSTR`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm `LEN` trong SQL Server đếm từ 0 nên cần thêm tham số thứ 3 để bù độ lệch chỉ mục."
+        },
+        {
+          "id": "b",
+          "text": "Nếu không có tham số thứ 3, `SUBSTRING` trong SQL Server sẽ chỉ trả về đúng 1 ký tự duy nhất."
+        },
+        {
+          "id": "c",
+          "text": "Hàm `SUBSTRING` trong SQL Server bắt buộc phải có tham số thứ 3 chỉ định số lượng ký tự cần trích xuất."
+        },
+        {
+          "id": "d",
+          "text": "Tham số thứ 3 trong `SUBSTRING` của SQL Server dùng để chỉ định chiều sắp xếp tăng dần hay giảm dần."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khác với `SUBSTR` trên DB2/MySQL/Oracle/PostgreSQL (cho phép bỏ qua tham số thứ 3 để lấy đến cuối chuỗi), hàm `SUBSTRING` của SQL Server yêu cầu bắt buộc tham số thứ 3 quy định số ký tự cần lấy; để lấy 2 ký tự cuối, truyền giá trị `2` (hoặc bất kỳ số nguyên nào `>= 2`). Các phương án a, b, d đều mô tả sai hành vi của `LEN` và `SUBSTRING`.",
+      "order_index": 7
+    },
+    {
+      "id": "70f57376-cf02-416c-a8ec-c35eac6d2462",
+      "question_type": "multi_select",
+      "prompt": "Những hệ quản trị CSDL nào sau đây dùng chung lời giải `ORDER BY substr(job, length(job)-1)` cho bài toán sắp xếp theo 2 ký tự cuối của cột `job` trong Recipe 2.3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Oracle và PostgreSQL"
+        },
+        {
+          "id": "b",
+          "text": "SQL Server"
+        },
+        {
+          "id": "c",
+          "text": "DB2 và MySQL"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ riêng Oracle, còn PostgreSQL và MySQL bắt buộc dùng `SUBSTRING` có 3 tham số"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Recipe 2.3 nhóm chung 4 hệ quản trị DB2, MySQL, Oracle và PostgreSQL vào cùng một lời giải `ORDER BY substr(job, length(job)-1)`. Phương án b sai vì SQL Server dùng `SUBSTRING(job, LEN(job)-1, 2)`. Phương án d sai vì PostgreSQL và MySQL đều hỗ trợ `SUBSTR` với 2 tham số trong lời giải này.",
+      "order_index": 8
+    },
+    {
+      "id": "12026b79-2b4e-4dd5-84b9-89d1d6fb92a8",
+      "question_type": "single_choice",
+      "prompt": "Cho view `V` chứa cột `data` có dạng `'SMITH 20'`, `'CLARK 10'`. Trên Oracle/PostgreSQL/SQL Server, biểu thức `replace(translate(data, '0123456789', '##########'), '#', '')` trong `ORDER BY` thực hiện điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển mọi chữ số `0–9` thành `#` rồi xóa hết `#`, để lại phần chữ cái (`ENAME`) dùng làm khóa sắp xếp."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển mọi chữ cái thành `#` rồi xóa hết `#`, để lại phần chữ số (`DEPTNO`) dùng làm khóa sắp xếp."
+        },
+        {
+          "id": "c",
+          "text": "Xóa khoảng trắng giữa tên và mã phòng ban để nối liền thành chuỗi `'SMITH20'`."
+        },
+        {
+          "id": "d",
+          "text": "Thay thế toàn bộ chuỗi có chứa chữ số bằng chuỗi rỗng `''`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong Recipe 2.4, `TRANSLATE` ánh xạ từng chữ số `'0'` đến `'9'` thành `'#'` (ví dụ `'SMITH 20'` -> `'SMITH ##'`), sau đó `REPLACE(..., '#', '')` xóa toàn bộ `'#'`, giữ lại phần chữ (`'SMITH '`) để sắp xếp theo `ENAME`. Phương án b là kết quả của bước `REPLACE` lồng thêm bên ngoài. Phương án c và d mô tả sai tác dụng của `TRANSLATE` và `REPLACE`.",
+      "order_index": 9
+    },
+    {
+      "id": "e0240d0d-7a44-4c20-b9a4-f0f807554034",
+      "question_type": "single_choice",
+      "prompt": "Tiếp tục với cột `data` dạng `'SMITH 20'` trên Oracle/PostgreSQL/SQL Server, vì sao để sắp xếp theo phần số (`DEPTNO`), Recipe 2.4 lại viết `ORDER BY replace(data, replace(translate(data,'0123456789','##########'),'#',''), '')`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm `REPLACE` bên ngoài ép kiểu phần chữ số từ `VARCHAR` sang `INTEGER` để sắp xếp theo giá trị số học."
+        },
+        {
+          "id": "b",
+          "text": "Hàm `REPLACE` bên trong trả về phần số, còn `REPLACE` bên ngoài xóa dấu `#` còn sót lại."
+        },
+        {
+          "id": "c",
+          "text": "Cần gọi `REPLACE` hai lần vì một lệnh `REPLACE` chỉ xóa được tối đa một ký tự trong chuỗi."
+        },
+        {
+          "id": "d",
+          "text": "Biểu thức bên trong tách ra phần chữ cái (`'SMITH '`), sau đó `REPLACE` bên ngoài xóa phần chữ cái đó khỏi `data`, chỉ còn lại phần số (`'20'`)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Biểu thức lõi `replace(translate(data,'0123456789','##########'),'#','')` trích xuất phần chữ cái (và khoảng trắng, ví dụ `'SMITH '`). Khi đưa kết quả đó làm chuỗi cần tìm trong `replace(data, <phần_chữ>, '')`, toàn bộ phần chữ bị loại khỏi `'SMITH 20'`, chỉ còn lại `'20'` (`DEPTNO`). Phương án a sai vì `REPLACE` không ép kiểu sang số nguyên. Phương án b đảo ngược chức năng hai bước. Phương án c sai vì `REPLACE` xóa tất cả các lần xuất hiện của chuỗi con.",
+      "order_index": 10
+    },
+    {
+      "id": "ed69dfd1-6e60-4543-a2a4-89fe1c391c1e",
+      "question_type": "single_choice",
+      "prompt": "Khi áp dụng kỹ thuật `TRANSLATE` của Recipe 2.4 trên DB2, điểm khác biệt quan trọng nhất về cú pháp hàm `TRANSLATE` so với Oracle, PostgreSQL và SQL Server là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB2 chỉ nhận chuỗi đích dài 1 ký tự duy nhất nên phải viết `translate(data, '0123456789', '#')`."
+        },
+        {
+          "id": "b",
+          "text": "Thứ tự tham số bị đảo ngược: DB2 dùng `translate(chuỗi, to_chars, from_chars)`, tức `translate(data, '##########', '0123456789')`."
+        },
+        {
+          "id": "c",
+          "text": "DB2 không hỗ trợ hàm `REPLACE` nên phải thay bằng hàm `STRIP`."
+        },
+        {
+          "id": "d",
+          "text": "DB2 yêu cầu đặt tên cột ở vị trí tham số cuối cùng: `translate('0123456789', '##########', data)`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong DB2, cú pháp là `TRANSLATE(string, to_chars, from_chars)` — ngược hoàn toàn với `TRANSLATE(string, from_chars, to_chars)` của Oracle, PostgreSQL và SQL Server; vì vậy DB2 phải viết `translate(data, '##########', '0123456789')` (Recipe 2.4). Phương án a sai vì chuỗi đích vẫn cần 10 ký tự `#`. Phương án c và d đều sai so với cú pháp DB2 trong sách.",
+      "order_index": 11
+    },
+    {
+      "id": "d4b267d2-68e3-43dd-b1b9-b7ffb0327698",
+      "question_type": "multi_select",
+      "prompt": "Khi giải quyết bài toán sắp xếp dữ liệu hỗn hợp chữ và số (Recipe 2.4) trên nhiều DBMS khác nhau, những nhận định nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MySQL không hỗ trợ hàm `TRANSLATE`, nên sách không cung cấp lời giải theo kỹ thuật này cho MySQL."
+        },
+        {
+          "id": "b",
+          "text": "DB2 kiểm soát chặt việc ép kiểu ngầm định, nên khi nối `ename` với `deptno` cần ép kiểu tường minh bằng `cast(deptno as char(2))`."
+        },
+        {
+          "id": "c",
+          "text": "Oracle, PostgreSQL và SQL Server dùng chung cú pháp `translate(data, '0123456789', '##########')`."
+        },
+        {
+          "id": "d",
+          "text": "PostgreSQL không hỗ trợ toán tử nối chuỗi `||` khi tạo view `V` từ `ename` và `deptno`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Theo Recipe 2.4: (a) đúng vì MySQL thiếu hàm `TRANSLATE`; (b) đúng vì DB2 yêu cầu `cast(deptno as char(2))` khi nối `ename || ' ' || deptno`; (c) đúng vì Oracle, PostgreSQL và SQL Server dùng chung thứ tự `(data, from_chars, to_chars)`. Phương án d sai vì `||` là toán tử nối chuỗi chuẩn và hoạt động tốt trên PostgreSQL.",
+      "order_index": 12
+    },
+    {
+      "id": "ca6874e0-211a-4147-8bca-a4c62d434b42",
+      "question_type": "single_choice",
+      "prompt": "Vì sao câu lệnh đơn giản `SELECT ename, sal, comm FROM emp ORDER BY comm;` hoặc `ORDER BY comm DESC;` thường KHÔNG đáp ứng được yêu cầu kiểm soát vị trí `NULL` trong Recipe 2.5?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì mệnh đề `ORDER BY` mặc định loại bỏ toàn bộ các dòng có giá trị `NULL` khỏi tập kết quả."
+        },
+        {
+          "id": "b",
+          "text": "Vì chuẩn SQL cấm đặt tên cột có thể chứa `NULL` trong mệnh đề `ORDER BY`."
+        },
+        {
+          "id": "c",
+          "text": "Vì vị trí của `NULL` bị ràng buộc vào mặc định của từng RDBMS và tự động đảo chiều theo `ASC`/`DESC` của các giá trị không phải `NULL`."
+        },
+        {
+          "id": "d",
+          "text": "Vì `ORDER BY comm DESC` luôn đẩy tất cả các giá trị `NULL` xuống cuối bảng ở mọi hệ quản trị CSDL."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi chỉ dùng `ORDER BY comm` hoặc `ORDER BY comm DESC`, vị trí của `NULL` (đầu hay cuối) phụ thuộc vào hành vi mặc định của từng RDBMS và gắn chặt với chiều sắp xếp của các giá trị khác `NULL` — bạn không thể độc lập vừa sắp xếp giá trị thực `ASC` vừa giữ `NULL` ở đầu (hoặc `DESC` mà `NULL` ở cuối) trên mọi hệ thống. Phương án a và b sai vì `ORDER BY` vẫn giữ dòng `NULL`. Phương án d sai vì các DBMS khác nhau có mặc định ngược nhau.",
+      "order_index": 13
+    },
+    {
+      "id": "2af9690f-58e7-4548-9160-8ad94414c14b",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp dùng inline view của Recipe 2.5 (áp dụng cho DB2, MySQL, PostgreSQL, SQL Server) với cột cờ `case when comm is null then 0 else 1 end as is_null`, mệnh đề `ORDER BY` nào giúp sắp xếp các giá trị `comm` khác `NULL` TĂNG DẦN và đẩy toàn bộ `NULL` xuống CUỐI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`ORDER BY is_null DESC, comm`"
+        },
+        {
+          "id": "b",
+          "text": "`ORDER BY is_null ASC, comm`"
+        },
+        {
+          "id": "c",
+          "text": "`ORDER BY is_null DESC, comm DESC`"
+        },
+        {
+          "id": "d",
+          "text": "`ORDER BY comm, is_null DESC`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Vì `is_null = 0` khi `comm IS NULL` và `is_null = 1` khi `comm IS NOT NULL`, sắp xếp `is_null DESC` sẽ đưa nhóm `1` (không `NULL`) lên trước và đẩy nhóm `0` (`NULL`) xuống cuối; sau đó `comm` (mặc định `ASC`) sắp xếp các giá trị không `NULL` tăng dần. Phương án b đưa `NULL` lên đầu. Phương án c sắp xếp `comm` giảm dần. Phương án d đặt `comm` trước `is_null` nên không gom được `NULL` về một phía trước khi sắp xếp.",
+      "order_index": 14
+    },
+    {
+      "id": "b148c7d0-b8a6-40a9-8b84-56c30e50c2e7",
+      "question_type": "single_choice",
+      "prompt": "Trong truy vấn giải quyết `NULL` bằng inline view `SELECT ename, sal, comm FROM (SELECT ename, sal, comm, CASE WHEN comm IS NULL THEN 0 ELSE 1 END AS is_null FROM emp) x ORDER BY is_null, comm DESC;`, vai trò của cột `is_null` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Là cột mới được tự động thêm vĩnh viễn vào bảng `emp` để tăng tốc các lần sắp xếp sau."
+        },
+        {
+          "id": "b",
+          "text": "Là cột bắt buộc phải hiển thị trong danh sách `SELECT` ngoài cùng thì `ORDER BY is_null` mới hợp lệ."
+        },
+        {
+          "id": "c",
+          "text": "Là cột thay thế toàn bộ giá trị `NULL` của `comm` thành số `0` trong kết quả hiển thị."
+        },
+        {
+          "id": "d",
+          "text": "Là một cột phụ tạm thời chỉ tồn tại trong truy vấn (không làm thay đổi bảng `emp`) để tách nhóm `NULL` và `non-NULL` trước khi sắp xếp `comm`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Inline view `x` tạo ra cột phụ `is_null` chỉ tồn tại trong phạm vi truy vấn đó nhằm phân tách rõ nhóm có `NULL` (`0`) và nhóm có giá trị (`1`), giúp ta kiểm soát vị trí `NULL` độc lập với chiều sắp xếp của `comm` mà không hiển thị `is_null` ra kết quả cuối cùng (Recipe 2.5). Phương án a sai vì `SELECT` không sửa cấu trúc bảng. Phương án b sai vì truy vấn ngoài chỉ `SELECT ename, sal, comm` nhưng vẫn `ORDER BY is_null` hợp lệ. Phương án c sai vì `comm` vẫn giữ nguyên `NULL`.",
+      "order_index": 15
+    },
+    {
+      "id": "6ab397bc-b7c4-4baa-843e-fe53e753126f",
+      "question_type": "multi_select",
+      "prompt": "Với cột cờ `is_null` được định nghĩa là `CASE WHEN comm IS NULL THEN 0 ELSE 1 END`, những cặp mệnh đề `ORDER BY` và kết quả tương ứng nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`ORDER BY is_null DESC, comm` → Toàn bộ `NULL` nằm ở đầu, sau đó là các giá trị `comm` khác `NULL` sắp xếp tăng dần."
+        },
+        {
+          "id": "b",
+          "text": "`ORDER BY is_null DESC, comm DESC` → Các giá trị `comm` khác `NULL` sắp xếp giảm dần, toàn bộ `NULL` nằm ở cuối."
+        },
+        {
+          "id": "c",
+          "text": "`ORDER BY is_null, comm` → Toàn bộ `NULL` nằm ở đầu, sau đó là các giá trị `comm` khác `NULL` sắp xếp tăng dần."
+        },
+        {
+          "id": "d",
+          "text": "`ORDER BY is_null, comm DESC` → Toàn bộ `NULL` nằm ở đầu, sau đó là các giá trị `comm` khác `NULL` sắp xếp giảm dần."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Với quy ước `NULL -> 0` và `non-NULL -> 1`: `is_null DESC` đưa `1` lên trước (`NULL` xuống cuối), còn `is_null` (mặc định `ASC`) đưa `0` lên trước (`NULL` lên đầu). Do đó (b), (c), (d) đều khớp chính xác với 3 trong 4 tổ hợp của Recipe 2.5. Phương án a sai vì `is_null DESC` đẩy `NULL` xuống cuối, không phải lên đầu.",
+      "order_index": 16
+    },
+    {
+      "id": "93075e46-ee82-4b9c-a0d2-9cf72478c08c",
+      "question_type": "single_choice",
+      "prompt": "Theo Recipe 2.5, điểm khác biệt giữa Oracle và DB2 khi sử dụng phần mở rộng `NULLS FIRST` và `NULLS LAST` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB2 hỗ trợ `NULLS FIRST`/`NULLS LAST` trực tiếp trong `ORDER BY` toàn truy vấn, còn Oracle bắt buộc dùng inline view với `CASE`."
+        },
+        {
+          "id": "b",
+          "text": "Oracle hỗ trợ `NULLS FIRST`/`NULLS LAST` trực tiếp trong `ORDER BY` của toàn bộ truy vấn, còn DB2 chỉ cho phép dùng chúng trong mệnh đề `ORDER BY` của `OVER` (window functions), không dùng được cho `ORDER BY` toàn tập kết quả."
+        },
+        {
+          "id": "c",
+          "text": "Cả Oracle và DB2 đều chỉ cho phép dùng `NULLS LAST`, không hỗ trợ từ khóa `NULLS FIRST`."
+        },
+        {
+          "id": "d",
+          "text": "Oracle chỉ cho phép dùng `NULLS FIRST`/`NULLS LAST` khi đi kèm chiều giảm dần `DESC`, không dùng được với `ASC`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Recipe 2.5 chỉ rõ Oracle cung cấp phần mở rộng `NULLS FIRST` và `NULLS LAST` dùng trực tiếp trong `ORDER BY` (ví dụ `ORDER BY comm DESC NULLS FIRST`) mà không cần cột phụ; riêng DB2 (tại thời điểm viết sách) chỉ hỗ trợ `NULLS FIRST`/`NULLS LAST` trong mệnh đề `ORDER BY` của `OVER` cho window functions, không hỗ trợ ở `ORDER BY` cho toàn bộ tập kết quả. Các phương án a, c, d đều trái ngược với nội dung sách.",
+      "order_index": 17
+    },
+    {
+      "id": "8734dcf9-2cbc-4cff-a167-f954e8739ffe",
+      "question_type": "single_choice",
+      "prompt": "Để thực hiện yêu cầu của Recipe 2.6: \"Nếu `job = 'SALESMAN'` thì sắp xếp theo `comm`; ngược lại sắp xếp theo `sal`\", cách viết chuẩn nhất trong mệnh đề `ORDER BY` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`ORDER BY IF job = 'SALESMAN' THEN comm ELSE sal`"
+        },
+        {
+          "id": "b",
+          "text": "`ORDER BY comm WHERE job = 'SALESMAN', sal`"
+        },
+        {
+          "id": "c",
+          "text": "`ORDER BY CASE WHEN job = 'SALESMAN' THEN comm ELSE sal END`"
+        },
+        {
+          "id": "d",
+          "text": "`ORDER BY job = 'SALESMAN', comm, sal`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Recipe 2.6 dùng biểu thức `CASE` trực tiếp trong `ORDER BY` để tính động khóa sắp xếp cho từng dòng dữ liệu: `ORDER BY CASE WHEN job = 'SALESMAN' THEN comm ELSE sal END`. Phương án a và b sai cú pháp SQL chuẩn. Phương án d sẽ tách kết quả thành hai cụm theo `job = 'SALESMAN'` rồi mới sắp xếp, không trộn chung các dòng theo giá trị động của `comm` và `sal`.",
+      "order_index": 18
+    },
+    {
+      "id": "7b414581-4cde-40ee-b93a-faf109c177c9",
+      "question_type": "single_choice",
+      "prompt": "Áp dụng truy vấn Recipe 2.6 `SELECT ename, sal, job, comm FROM emp ORDER BY CASE WHEN job = 'SALESMAN' THEN comm ELSE sal END;` trên 3 nhân viên: `TURNER (job='SALESMAN', sal=1500, comm=0)`, `SMITH (job='CLERK', sal=800, comm=NULL)`, và `MARTIN (job='SALESMAN', sal=1250, comm=1400)`. Thứ tự xuất hiện từ trên xuống dưới sẽ là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`SMITH` -> `MARTIN` -> `TURNER`"
+        },
+        {
+          "id": "b",
+          "text": "`TURNER` -> `MARTIN` -> `SMITH`"
+        },
+        {
+          "id": "c",
+          "text": "`SMITH` -> `TURNER` -> `MARTIN`"
+        },
+        {
+          "id": "d",
+          "text": "`TURNER` -> `SMITH` -> `MARTIN`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khóa sắp xếp động được tính cho từng dòng: `TURNER` là `SALESMAN` nên lấy `comm = 0`; `SMITH` không phải `SALESMAN` nên lấy `sal = 800`; `MARTIN` là `SALESMAN` nên lấy `comm = 1400`. Sắp xếp tăng dần theo `0 < 800 < 1400` cho thứ tự `TURNER` -> `SMITH` -> `MARTIN` (Recipe 2.6). Phương án a là sắp xếp theo `sal`. Phương án b gom `SALESMAN` lại với nhau. Phương án c bỏ qua việc `TURNER` có `comm = 0`.",
+      "order_index": 19
+    },
+    {
+      "id": "f295b970-0006-474b-9604-3d84225bbf91",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về kỹ thuật sắp xếp nâng cao với `CASE` và xử lý `NULL` trong Chương 2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để dễ kiểm tra (debug) khóa sắp xếp động trong Recipe 2.6, có thể đưa biểu thức `CASE` lên danh sách `SELECT` làm cột thứ 5 (ví dụ alias `ordered`) rồi dùng `ORDER BY 5`."
+        },
+        {
+          "id": "b",
+          "text": "Biểu thức `CASE` trong `ORDER BY` chỉ cho phép trả về các cột có tên giống nhau, không thể chuyển đổi giữa `comm` và `sal`."
+        },
+        {
+          "id": "c",
+          "text": "Giải pháp dùng inline view với cột cờ `is_null` trong Recipe 2.5 cũng có thể chạy được trên Oracle, dù Oracle đã có cú pháp `NULLS FIRST`/`NULLS LAST` ngắn gọn hơn."
+        },
+        {
+          "id": "d",
+          "text": "Trong Oracle, câu lệnh `ORDER BY comm DESC NULLS FIRST` sẽ đặt các dòng có `comm IS NULL` lên đầu, tiếp theo là các giá trị `comm` giảm dần."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Theo Recipe 2.5 và 2.6: (a) đúng vì sách minh họa cách thêm `CASE ... AS ordered` vào `SELECT` và `ORDER BY 5` để quan sát trực tiếp giá trị khóa động; (c) đúng vì kỹ thuật inline view là giải pháp chuẩn, chạy được trên mọi DBMS kể cả Oracle; (d) đúng với cú pháp `NULLS FIRST` của Oracle. Phương án b sai vì mục đích cốt lõi của Recipe 2.6 là chuyển đổi linh hoạt giữa các cột (`comm` vs `sal`) tùy theo dữ liệu từng dòng.",
+      "order_index": 20
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "60c382ba-fb92-4fe2-bccd-99d97ae2651a",
+      "front_text": "Mệnh đề `ORDER BY` mặc định sắp xếp theo chiều nào, và cần thêm từ khóa nào để đảo ngược chiều sắp xếp? (Recipe 2.1)",
+      "back_text": "Mặc định `ORDER BY` sắp xếp tăng dần (`ASC`), nên `ASC` là tùy chọn. Để sắp xếp giảm dần, cần chỉ định tường minh từ khóa `DESC` (ví dụ: `ORDER BY sal DESC`).",
+      "hint": "Nghĩ đến hai từ khóa viết tắt của Ascending và Descending trong SQL.",
+      "order_index": 1
+    },
+    {
+      "id": "b207b30f-4bdd-4a42-a6fe-5eb4e4c0ad7b",
+      "front_text": "Trong `SELECT ename, job, sal FROM emp ORDER BY 3 DESC;`, con số `3` đại diện cho điều gì? (Recipe 2.1)",
+      "back_text": "Số `3` là vị trí thứ tự (ordinal position, đánh số từ 1 từ trái sang phải) của cột trong danh sách `SELECT` — ở đây tương ứng với cột `sal`.",
+      "hint": "Đếm vị trí các cột trong danh sách `SELECT`, không phải trong cấu trúc bảng gốc.",
+      "order_index": 2
+    },
+    {
+      "id": "eb7b2ab7-27bd-4d05-bbe6-275c6aff8e74",
+      "front_text": "Khi viết `ORDER BY deptno, sal DESC`, thứ tự ưu tiên và chiều sắp xếp của từng cột được xử lý ra sao? (Recipe 2.2)",
+      "back_text": "Ưu tiên từ trái sang phải và mỗi cột có chiều độc lập: sắp xếp theo `deptno` tăng dần (`ASC` mặc định) trước, sau đó trong cùng `deptno` mới sắp xếp theo `sal` giảm dần (`DESC`).",
+      "hint": "Từ khóa `DESC` chỉ gắn với cột nào đứng cạnh nó?",
+      "order_index": 3
+    },
+    {
+      "id": "4cb2f404-a96a-4b01-8601-d0f2a8932caa",
+      "front_text": "Quy tắc giới hạn khi sử dụng số thứ tự vị trí cột trong `ORDER BY` là gì? (Recipe 2.2)",
+      "back_text": "Số thứ tự vị trí trong `ORDER BY` bắt buộc không được lớn hơn tổng số mục (cột/biểu thức) có trong danh sách `SELECT`.",
+      "hint": "Điều gì xảy ra nếu `SELECT` có 3 cột nhưng viết `ORDER BY 4`?",
+      "order_index": 4
+    },
+    {
+      "id": "b2fdec20-f419-455e-8acd-5b2afbc680f3",
+      "front_text": "Có thể `ORDER BY` theo một cột không nằm trong danh sách `SELECT` không? Cần lưu ý điều kiện gì? (Recipe 2.2)",
+      "back_text": "Có thể trong truy vấn thông thường, nhưng bắt buộc phải ghi tường minh tên cột đó (không thể dùng số thứ tự vị trí).",
+      "hint": "Phân biệt giữa việc gọi đích danh tên cột với việc dùng số thứ tự 1, 2, 3.",
+      "order_index": 5
+    },
+    {
+      "id": "18c24ac0-122d-427c-b5cb-b23bba02f255",
+      "front_text": "Ngoại lệ (edge case) nào khiến bạn KHÔNG thể `ORDER BY` theo cột ngoài danh sách `SELECT`? (Recipe 2.2)",
+      "back_text": "Khi truy vấn có sử dụng `GROUP BY` hoặc `DISTINCT`, bạn không được phép sắp xếp theo các cột không xuất hiện trong danh sách `SELECT`.",
+      "hint": "Nhớ lại hai mệnh đề/từ khóa gộp nhóm hoặc loại bỏ bản ghi trùng lặp.",
+      "order_index": 6
+    },
+    {
+      "id": "61cd76ed-fae5-4e9c-ab58-95e4335e72e5",
+      "front_text": "Viết mệnh đề `ORDER BY` để sắp xếp theo 2 ký tự cuối của cột `job` trên DB2, MySQL, Oracle và PostgreSQL. (Recipe 2.3)",
+      "back_text": "`ORDER BY substr(job, length(job)-1)` — vì SQL đánh chỉ mục từ 1 nên `length(job)-1` là vị trí ký tự áp chót, và bỏ qua tham số thứ 3 sẽ lấy đến hết chuỗi.",
+      "hint": "Kết hợp hàm cắt chuỗi `SUBSTR` (2 tham số) với hàm đo độ dài `LENGTH`.",
+      "order_index": 7
+    },
+    {
+      "id": "d9d1a5ae-7b43-4df6-ab57-23431d722831",
+      "front_text": "Viết mệnh đề `ORDER BY` để sắp xếp theo 2 ký tự cuối của cột `job` trên SQL Server. (Recipe 2.3)",
+      "back_text": "`ORDER BY substring(job, len(job)-1, 2)` — SQL Server dùng `SUBSTRING` và `LEN`, đồng thời bắt buộc truyền tham số thứ 3 (số ký tự cần lấy, bất kỳ giá trị `>= 2`).",
+      "hint": "Tên hàm chuỗi và hàm độ dài của SQL Server khác gì so với Oracle/PostgreSQL, và cần mấy tham số?",
+      "order_index": 8
+    },
+    {
+      "id": "768f3ba3-d74d-44e2-9461-303b8a8622df",
+      "front_text": "So sánh sự khác nhau về tham số thứ 3 giữa `SUBSTR` (DB2/MySQL/Oracle/PostgreSQL) và `SUBSTRING` (SQL Server). (Recipe 2.3)",
+      "back_text": "`SUBSTR` cho phép bỏ qua tham số thứ 3 (tự động lấy toàn bộ phần còn lại đến hết chuỗi), còn `SUBSTRING` của SQL Server bắt buộc phải khai báo tham số thứ 3 chỉ định số ký tự cần trích xuất.",
+      "hint": "Một bên có thể viết 2 tham số, bên kia thì bắt buộc đủ 3 tham số.",
+      "order_index": 9
+    },
+    {
+      "id": "f9e8f156-430d-487b-95e1-deb7759dbbee",
+      "front_text": "Trong Recipe 2.4 (dữ liệu dạng `'SMITH 20'`), làm thế nào để tách riêng phần chữ cái (`ENAME`) dùng làm khóa sắp xếp trên Oracle, PostgreSQL và SQL Server?",
+      "back_text": "`ORDER BY replace(translate(data, '0123456789', '##########'), '#', '')` — bước 1 dùng `TRANSLATE` đổi mọi chữ số `0–9` thành `#`; bước 2 dùng `REPLACE` xóa sạch `#`.",
+      "hint": "Biến tất cả chữ số thành một ký tự đại diện duy nhất rồi xóa ký tự đó đi.",
+      "order_index": 10
+    },
+    {
+      "id": "f2de56e7-6ac4-46ea-b46f-211bf36b5540",
+      "front_text": "Trong Recipe 2.4 (dữ liệu dạng `'SMITH 20'`), làm thế nào để tách riêng phần số (`DEPTNO`) từ chuỗi hỗn hợp bằng `TRANSLATE` và `REPLACE`?",
+      "back_text": "`ORDER BY replace(data, replace(translate(data, '0123456789', '##########'), '#', ''), '')` — lồng thêm một hàm `REPLACE` bên ngoài để xóa phần chữ cái vừa trích xuất ra khỏi chuỗi `data` gốc.",
+      "hint": "Nếu bạn đã tách được phần chữ cái (`'SMITH '`), làm sao chỉ còn lại `'20'` từ `'SMITH 20'`?",
+      "order_index": 11
+    },
+    {
+      "id": "1fe42968-b7fb-49d0-a834-78108d838b08",
+      "front_text": "Thứ tự tham số của hàm `TRANSLATE` trong DB2 khác gì so với Oracle, PostgreSQL và SQL Server? (Recipe 2.4)",
+      "back_text": "DB2 đảo ngược thứ tự chuỗi đích và chuỗi nguồn: `translate(data, '##########', '0123456789')` (`to_chars` trước, `from_chars` sau), còn Oracle/PostgreSQL/SQL Server dùng `translate(data, '0123456789', '##########')` (`from_chars` trước, `to_chars` sau).",
+      "hint": "Kiểm tra vị trí của `'0123456789'` và `'##########'` trong hai nhóm DBMS.",
+      "order_index": 12
+    },
+    {
+      "id": "bb163642-aae6-40cd-ab95-67e6f33637ba",
+      "front_text": "Khi tạo chuỗi hỗn hợp từ `ename` và `deptno` trong DB2 (Recipe 2.4), cần lưu ý gì về kiểu dữ liệu?",
+      "back_text": "DB2 rất nghiêm ngặt với ép kiểu ngầm định, nên phải ép kiểu tường minh cột số thành chuỗi bằng `CAST`: `ename || ' ' || cast(deptno as char(2))`.",
+      "hint": "Không thể nối trực tiếp cột số `deptno` với chuỗi ký tự trong DB2 nếu thiếu hàm ép kiểu.",
+      "order_index": 13
+    },
+    {
+      "id": "8912e28f-fd5c-4d4c-a539-742f0e3246f3",
+      "front_text": "Vì sao Recipe 2.4 không cung cấp lời giải dùng `TRANSLATE` cho MySQL?",
+      "back_text": "Vì MySQL không hỗ trợ hàm `TRANSLATE` để ánh xạ hàng loạt từng ký tự như Oracle, PostgreSQL, SQL Server hay DB2.",
+      "hint": "Kiểm tra xem hàm ánh xạ ký tự cốt lõi của Recipe 2.4 có tồn tại trong MySQL không.",
+      "order_index": 14
+    },
+    {
+      "id": "666980c9-bff3-4066-8bbd-b272767bc4a8",
+      "front_text": "Hạn chế của việc chỉ viết `ORDER BY comm` hoặc `ORDER BY comm DESC` khi cột có chứa `NULL` là gì? (Recipe 2.5)",
+      "back_text": "Vị trí của `NULL` (đầu hay cuối) bị phụ thuộc vào mặc định của từng RDBMS và gắn chặt với chiều `ASC`/`DESC` của các giá trị không `NULL`, không thể điều khiển độc lập.",
+      "hint": "Nghĩ xem có cách nào vừa sắp xếp `comm` tăng dần vừa đặt `NULL` lên đầu trên mọi DBMS nếu không có kỹ thuật bổ trợ không.",
+      "order_index": 15
+    },
+    {
+      "id": "55cb65b7-8807-4465-8382-04f13847c048",
+      "front_text": "Nguyên lý của kỹ thuật inline view + cột cờ `is_null` trong Recipe 2.5 để kiểm soát vị trí `NULL` trên mọi DBMS là gì?",
+      "back_text": "Tạo cột phụ tạm thời trong inline view: `CASE WHEN comm IS NULL THEN 0 ELSE 1 END AS is_null`, sau đó ở truy vấn ngoài `ORDER BY is_null` trước (để cố định `NULL` ở đầu hoặc cuối) rồi mới `ORDER BY comm` (`ASC` hoặc `DESC`).",
+      "hint": "Dùng một cột nhị phân `0/1` làm khóa sắp xếp ưu tiên số 1.",
+      "order_index": 16
+    },
+    {
+      "id": "09858973-d4e6-4f51-9b74-bd8c7db043bc",
+      "front_text": "Với cột cờ `is_null` (`NULL -> 0`, `non-NULL -> 1`), viết đủ 4 tổ hợp `ORDER BY` cho (non-NULL `ASC`/`DESC` × `NULL` đầu/cuối). (Recipe 2.5)",
+      "back_text": "1) `ASC`, NULL cuối: `ORDER BY is_null DESC, comm`\n2) `DESC`, NULL cuối: `ORDER BY is_null DESC, comm DESC`\n3) `ASC`, NULL đầu: `ORDER BY is_null, comm`\n4) `DESC`, NULL đầu: `ORDER BY is_null, comm DESC`",
+      "hint": "Nhớ quy tắc: `0` là `NULL`, `1` là `non-NULL`; nên `is_null DESC` đẩy `0` xuống cuối, còn `is_null ASC` đưa `0` lên đầu.",
+      "order_index": 17
+    },
+    {
+      "id": "87e8ff8d-63b8-4661-920e-cc15d38af765",
+      "front_text": "Oracle cung cấp phần mở rộng cú pháp nào trong `ORDER BY` để kiểm soát vị trí `NULL` mà không cần inline view? (Recipe 2.5)",
+      "back_text": "Từ khóa `NULLS FIRST` và `NULLS LAST` đặt trực tiếp sau cột sắp xếp, ví dụ: `ORDER BY comm NULLS LAST` hoặc `ORDER BY comm DESC NULLS FIRST`.",
+      "hint": "Hai cụm từ khóa tiếng Anh mô tả trực tiếp vị trí đầu/cuối của `NULL`.",
+      "order_index": 18
+    },
+    {
+      "id": "9bb9e295-a9e8-41c4-a438-337788e9e898",
+      "front_text": "Lưu ý đặc biệt của DB2 đối với `NULLS FIRST` và `NULLS LAST` trong Recipe 2.5 là gì?",
+      "back_text": "DB2 cho phép dùng `NULLS FIRST` và `NULLS LAST` trong mệnh đề `ORDER BY` của `OVER` (window functions), nhưng KHÔNG cho phép dùng trong mệnh đề `ORDER BY` của toàn bộ tập kết quả truy vấn.",
+      "hint": "Phân biệt giữa `ORDER BY` của truy vấn chính và `ORDER BY` bên trong hàm cửa sổ.",
+      "order_index": 19
+    },
+    {
+      "id": "cc616feb-f1b7-4792-9091-dd7f8e0ca5aa",
+      "front_text": "Làm thế nào để sắp xếp kết quả theo cột `comm` nếu `job = 'SALESMAN'`, ngược lại sắp xếp theo `sal`? (Recipe 2.6)",
+      "back_text": "Đặt trực tiếp biểu thức `CASE` vào trong mệnh đề `ORDER BY`: `ORDER BY CASE WHEN job = 'SALESMAN' THEN comm ELSE sal END`.",
+      "hint": "Dùng biểu thức điều kiện chuẩn SQL ngay sau từ khóa `ORDER BY`.",
+      "order_index": 20
+    },
+    {
+      "id": "47d3d1e4-f1f3-439d-818b-c87ba3ba6e9e",
+      "front_text": "Làm cách nào để quan sát trực tiếp (debug) giá trị khóa sắp xếp động mà biểu thức `CASE` trong Recipe 2.6 tạo ra cho từng dòng?",
+      "back_text": "Đưa chính biểu thức `CASE` đó lên danh sách `SELECT` với một alias (ví dụ `AS ordered` ở vị trí cột thứ 5) rồi sắp xếp bằng `ORDER BY 5`.",
+      "hint": "Muốn thấy giá trị hệ thống dùng để sắp xếp, hãy hiển thị nó như một cột trong kết quả.",
+      "order_index": 21
+    },
+    {
+      "id": "85f37977-a2cd-4fad-b76a-5b2e1f1b1d5b",
+      "front_text": "Tóm tắt 3 chiến lược mở rộng sức mạnh của `ORDER BY` trong Chương 2 ngoài việc sắp xếp tên cột cơ bản.",
+      "back_text": "1) Sắp xếp theo biểu thức hàm chuỗi (`SUBSTR`/`SUBSTRING`, `TRANSLATE` + `REPLACE`) cho chuỗi con hoặc dữ liệu alphanumeric.\n2) Sắp xếp bằng inline view kết hợp cột cờ `CASE` (hoặc `NULLS FIRST/LAST` trên Oracle) để kiểm soát `NULL`.\n3) Sắp xếp bằng `CASE` trực tiếp trong `ORDER BY` cho khóa phụ thuộc dữ liệu từng dòng.",
+      "hint": "Liên kết 4 recipe nâng cao từ 2.3 đến 2.6 theo nhóm bài toán: chuỗi, `NULL`, và điều kiện theo dòng.",
+      "order_index": 22
+    }
+  ]
+}

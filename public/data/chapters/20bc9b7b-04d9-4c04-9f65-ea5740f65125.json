@@ -1,0 +1,1518 @@
+{
+  "chapter_id": "20bc9b7b-04d9-4c04-9f65-ea5740f65125",
+  "questions": [
+    {
+      "id": "d9b9e370-212d-4e13-8bf5-febfd670f1d2",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.1 (Pivoting a Result Set into One Row), để xoay kết quả đếm số nhân viên theo từng phòng ban (DEPTNO 10, 20, 30) thành một dòng duy nhất gồm 3 cột DEPTNO_10, DEPTNO_20, DEPTNO_30, tổ hợp cú pháp chuẩn nào được dùng trực tiếp trên bảng EMP?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `SUM(CASE WHEN deptno = 10 THEN 1 ELSE 0 END)` cho từng cột và bỏ mệnh đề `GROUP BY`."
+        },
+        {
+          "id": "b",
+          "text": "Dùng `COUNT(CASE WHEN deptno = 10 THEN 1 ELSE 0 END)` cho từng cột kèm theo `GROUP BY deptno`."
+        },
+        {
+          "id": "c",
+          "text": "Dùng `SUM(CASE WHEN deptno = 10 THEN 1 ELSE 0 END)` cho từng cột kèm theo `GROUP BY deptno`."
+        },
+        {
+          "id": "d",
+          "text": "Dùng `MAX(CASE WHEN deptno = 10 THEN 1 ELSE 0 END)` trực tiếp trên bảng `EMP` mà không cần inline view."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: biểu thức `CASE` đóng vai trò cờ (flag) trả về `1` nếu dòng thuộc phòng ban tương ứng và `0` nếu không; khi bỏ `GROUP BY`, `SUM(...)` cộng toàn bộ cờ trên bảng `EMP` để trả về đúng 1 dòng. Đáp án **b** sai vì `COUNT` đếm cả giá trị `0` (khác NULL) và có `GROUP BY deptno` nên trả về 3 dòng; **c** sai vì `GROUP BY deptno` tạo ra 3 dòng thay vì 1 dòng; **d** sai vì `MAX` trên cờ `1/0` chỉ trả về `1` chứ không phải số lượng nhân viên.",
+      "order_index": 1
+    },
+    {
+      "id": "2dc7bb92-3974-41dd-9a83-01e09209b7c1",
+      "question_type": "single_choice",
+      "prompt": "Ở cách tiếp cận thứ hai của Recipe 12.1, truy vấn con (inline view) tính `SELECT deptno, COUNT(*) AS empcount FROM emp GROUP BY deptno`, sau đó truy vấn ngoài bọc `MAX(CASE WHEN deptno = 10 THEN empcount ELSE NULL END)`. Vai trò cốt lõi của hàm `MAX` ở truy vấn ngoài là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tìm ra phòng ban có số lượng nhân viên cao nhất trong toàn công ty để làm chuẩn so sánh."
+        },
+        {
+          "id": "b",
+          "text": "Gộp (collapse) các dòng chứa nhiều giá trị `NULL` thành một dòng duy nhất bằng cách giữ lại giá trị không phải `NULL` duy nhất của mỗi cột."
+        },
+        {
+          "id": "c",
+          "text": "Cộng dồn các giá trị `empcount` bị trùng lặp khi `deptno` xuất hiện nhiều lần trong bảng `EMP`."
+        },
+        {
+          "id": "d",
+          "text": "Ép kiểu cột `empcount` từ kiểu đếm sang kiểu số nguyên để mệnh đề `CASE` không báo lỗi."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: trước khi áp dụng `MAX`, mỗi dòng từ inline view chỉ có đúng 1 cột mang giá trị `empcount` và các cột còn lại là `NULL`. Hàm `MAX` (bỏ qua `NULL`) gộp 3 dòng thưa đó thành 1 dòng duy nhất. Đáp án **a** sai vì mỗi cột đã được tách riêng theo từng `deptno`; **c** sai vì inline view đã `GROUP BY deptno` nên không còn trùng lặp; **d** sai vì `MAX` không dùng để ép kiểu.",
+      "order_index": 2
+    },
+    {
+      "id": "0781ed03-f208-4b9a-b852-6cbd3ef06011",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.2 (Pivoting a Result Set into Multiple Rows), điều gì sẽ xảy ra nếu ta áp dụng thẳng `SELECT MAX(CASE WHEN job='CLERK' THEN ename END) ... FROM emp` mà không dùng `ROW_NUMBER() OVER` và `GROUP BY rn`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hệ quản trị CSDL báo lỗi cú pháp vì hàm `MAX` không thể áp dụng cho cột chuỗi ký tự như `ENAME`."
+        },
+        {
+          "id": "b",
+          "text": "Truy vấn vẫn trả về đủ tất cả nhân viên nhưng các dòng bị xen kẽ nhiều khoảng trống `NULL`."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn chỉ trả về đúng 1 dòng duy nhất gồm tên nhân viên lớn nhất theo thứ tự bảng chữ cái của mỗi `JOB`, làm mất toàn bộ các nhân viên còn lại."
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn trả về tích Descartes giữa số lượng `JOB` và số lượng `ENAME` trong bảng `EMP`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là **c**: không có `GROUP BY`, `MAX(...)` gộp toàn bảng thành 1 dòng và chỉ giữ lại 1 tên nhân viên lớn nhất (ví dụ `SMITH`, `SCOTT`, `JONES`, `KING`, `WARD`), làm mất các nhân viên khác. Đáp án **a** sai vì `MAX` hoàn toàn dùng được với kiểu chuỗi; **b** sai vì không còn nhiều dòng sau khi gộp toàn bảng; **d** sai vì không có phép `CROSS JOIN` nào ở đây.",
+      "order_index": 3
+    },
+    {
+      "id": "c57a78f8-1891-45de-a949-35544626445c",
+      "question_type": "multi_select",
+      "prompt": "Trong lời giải chuẩn của Recipe 12.2, khi sử dụng `ROW_NUMBER() OVER (PARTITION BY job ORDER BY ename) AS rn` kết hợp với `GROUP BY rn` và `MAX(CASE WHEN job = ... THEN ename END)`, những nhận định nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi cặp `(rn, job)` chỉ chứa tối đa một tên nhân viên không phải `NULL`, nên hàm `MAX` chỉ đóng vai trò loại bỏ `NULL` chứ không làm mất nhân viên."
+        },
+        {
+          "id": "b",
+          "text": "Ta có thể thay hàm `MAX` bằng hàm `MIN` mà vẫn thu được kết quả tương đương về tập hợp tên nhân viên hiển thị."
+        },
+        {
+          "id": "c",
+          "text": "Kỹ thuật này vẫn an toàn ngay cả khi có hai nhân viên trùng tên (`ENAME`) và cùng chức danh (`JOB`) vì `ROW_NUMBER()` gán cho họ hai giá trị `rn` khác nhau."
+        },
+        {
+          "id": "d",
+          "text": "Ta bắt buộc phải thay `ROW_NUMBER()` bằng `DENSE_RANK()` để tránh bỏ sót nhân viên khi có hai người cùng tên trong một `JOB`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án **a**, **b**, **c** đều đúng: `ROW_NUMBER()` tạo số thứ tự duy nhất trong từng `JOB`, kể cả khi có hai người trùng tên; vì mỗi nhóm `(rn, job)` chỉ có đúng 1 giá trị khác `NULL`, việc chọn `MAX` hay `MIN` đều cho kết quả như nhau và chỉ dùng để nén bỏ `NULL`. Đáp án **d** sai vì `DENSE_RANK()` sẽ gán cùng một hạng cho hai người trùng tên, khiến `MAX` ở ngoài làm mất một người.",
+      "order_index": 4
+    },
+    {
+      "id": "406193b5-dcfc-424d-b0d5-204b50860eb8",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.3 (Reverse Pivoting a Result Set), khi chuyển một bảng/view dạng rộng (wide) có 3 cột (`DEPTNO_10`, `DEPTNO_20`, `DEPTNO_30`) thành 3 dòng bằng kỹ thuật tích Descartes (`CROSS JOIN`), điều kiện bắt buộc đối với bảng/biểu thức bảng dùng để nhân Descartes là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng dùng để `CROSS JOIN` phải có khóa ngoại tham chiếu trực tiếp đến bảng gốc `EMP_CNTS`."
+        },
+        {
+          "id": "b",
+          "text": "Bảng hoặc truy vấn con dùng để `CROSS JOIN` phải có số dòng (cardinality) tối thiểu bằng số cột cần xoay ngược thành dòng."
+        },
+        {
+          "id": "c",
+          "text": "Bảng dùng để `CROSS JOIN` phải có số cột bằng đúng số dòng của kết quả đầu ra mong muốn."
+        },
+        {
+          "id": "d",
+          "text": "Bảng dùng để `CROSS JOIN` phải được sắp xếp sẵn bằng `ORDER BY` trước khi kết hợp với `CASE`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: vì cần biến $N$ cột thành $N$ dòng, ta phải nhân Descartes với một bảng/biểu thức có ít nhất $N$ dòng (trong ví dụ là lọc `DEPT WHERE deptno <= 30` để lấy đúng 3 dòng), rồi dùng `CASE` chọn cột tương ứng cho từng dòng. Đáp án **a** sai vì `CROSS JOIN` không cần khóa ngoại; **c** sai vì điều kiện nằm ở số dòng (cardinality), không phải số cột; **d** sai vì không yêu cầu sắp xếp trước.",
+      "order_index": 5
+    },
+    {
+      "id": "30e32d8e-e045-4fb9-af2f-eb68ecb206c1",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.3, giả sử bảng `DEPT` có 4 phòng ban (10, 20, 30, 40) nhưng view `EMP_CNTS` chỉ có 3 cột (`DEPTNO_10`, `DEPTNO_20`, `DEPTNO_30`). Nếu ta viết `FROM emp_cnts CROSS JOIN dept` mà quên điều kiện `WHERE deptno <= 30`, kết quả trả về cho dòng `deptno = 40` sẽ như thế nào khi dùng `CASE dept.deptno WHEN 10 ... WHEN 20 ... WHEN 30 ... END` (không có `ELSE`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dòng `deptno = 40` bị loại bỏ tự động khỏi kết quả vì không khớp nhánh `WHEN` nào."
+        },
+        {
+          "id": "b",
+          "text": "Hệ quản trị CSDL báo lỗi runtime do biểu thức `CASE` thiếu nhánh `ELSE`."
+        },
+        {
+          "id": "c",
+          "text": "Kết quả vẫn có dòng `deptno = 40` với cột `COUNTS_BY_DEPT` mang giá trị `NULL`."
+        },
+        {
+          "id": "d",
+          "text": "Kết quả trả về dòng `deptno = 40` với cột `COUNTS_BY_DEPT` tự động gán bằng `0`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là **c**: `CROSS JOIN` vẫn sinh ra dòng cho `deptno = 40`, và trong SQL chuẩn, biểu thức `CASE` không có mệnh đề `ELSE` sẽ trả về `NULL` nếu không nhánh `WHEN` nào khớp. Đáp án **a** sai vì `CASE` trong `SELECT` không lọc bỏ dòng; **b** sai vì `ELSE` là tùy chọn; **d** sai vì mặc định của `CASE` là `NULL`, không phải `0`.",
+      "order_index": 6
+    },
+    {
+      "id": "794a9cad-d238-4adf-bf4e-6336ec547eb6",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 12.4 (Reverse Pivoting a Result Set into One Column), ta muốn gộp 3 cột `ENAME`, `JOB`, `SAL` của mỗi nhân viên thành 1 cột duy nhất kèm 1 dòng trống ngăn cách giữa các nhân viên (tổng 4 dòng/nhân viên). Những điểm kỹ thuật nào sau đây là bắt buộc và chính xác trong giải pháp dùng Recursive CTE?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cần dùng `CAST(sal AS CHAR(4))` (ép kiểu chuỗi) trong biểu thức `CASE` vì tất cả các nhánh trả về của một `CASE` phải có kiểu dữ liệu tương thích với `ENAME` và `JOB`."
+        },
+        {
+          "id": "b",
+          "text": "Hàm cửa sổ `ROW_NUMBER() OVER (PARTITION BY e.empno ORDER BY e.empno)` chạy sau mệnh đề `FROM` và `WHERE`, nên sau khi `JOIN four_rows ON 1=1`, mỗi nhân viên sẽ có chuỗi `rn` từ 1 đến 4."
+        },
+        {
+          "id": "c",
+          "text": "Nhánh `rn = 4` không được liệt kê trong `CASE` nên tự động sinh ra giá trị `NULL`, tạo thành dòng trống ngăn cách giữa các nhân viên."
+        },
+        {
+          "id": "d",
+          "text": "SQL Server và DB2 bắt buộc phải viết từ khóa `RECURSIVE` ngay sau `WITH`, còn PostgreSQL và MySQL thì không cần."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án **a**, **b**, **c** đều đúng theo Recipe 12.4: `SAL` là số nên phải `CAST` sang chuỗi để đồng nhất kiểu trong `CASE`; window function thực thi sau `FROM/WHERE` nên đánh số 1–4 trên từng nhóm `empno` sau tích Descartes; bỏ qua `WHEN 4` tạo dòng `NULL` ngăn cách. Đáp án **d** sai vì bị đảo ngược: theo sách, SQL Server và DB2 không cần từ khóa `RECURSIVE`, còn PostgreSQL, MySQL (và Oracle trong ghi chú trang 381) mới cần.",
+      "order_index": 7
+    },
+    {
+      "id": "d3aae33e-1bc0-4723-8a7f-2e2c15265c6c",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.5 (Suppressing Repeating Values from a Result Set), để chỉ hiển thị giá trị `DEPTNO` ở dòng đầu tiên của mỗi nhóm phòng ban và ẩn (để `NULL`) ở các dòng lặp lại liền sau đó, hàm cửa sổ nào là cốt lõi của lời giải chuẩn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`LAG(deptno) OVER (ORDER BY deptno)` để so sánh `deptno` của dòng hiện tại với dòng đứng ngay trước nó."
+        },
+        {
+          "id": "b",
+          "text": "`LEAD(deptno) OVER (ORDER BY deptno)` để xóa `deptno` ở dòng đầu tiên nếu dòng sau có cùng giá trị."
+        },
+        {
+          "id": "c",
+          "text": "`FIRST_VALUE(deptno) OVER (PARTITION BY deptno)` để trả về `NULL` cho mọi dòng trong phân vùng."
+        },
+        {
+          "id": "d",
+          "text": "`DENSE_RANK() OVER (ORDER BY deptno)` kết hợp với `GROUP BY deptno` để loại bỏ dòng trùng lặp."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: `LAG(deptno) OVER (ORDER BY deptno)` lấy `deptno` của dòng liền trước; nếu bằng `deptno` hiện tại thì `CASE` trả về `NULL`, ngược lại giữ nguyên `deptno`. Đáp án **b** sai vì dùng `LEAD` sẽ làm hiển thị `deptno` ở dòng cuối cùng của nhóm thay vì dòng đầu tiên; **c** sai vì `FIRST_VALUE` trả về cùng một giá trị `deptno` cho mọi dòng trong phân vùng; **d** sai vì `GROUP BY deptno` sẽ gộp mất các dòng `ENAME`.",
+      "order_index": 8
+    },
+    {
+      "id": "20197529-5b95-40d0-9755-7264a9639f12",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.5, ngoài cú pháp chuẩn dùng `CASE`, Oracle còn hỗ trợ giải pháp thay thế ngắn gọn hơn bằng hàm `DECODE` kết hợp `LAG`: `TO_NUMBER(DECODE(LAG(deptno) OVER (ORDER BY deptno), deptno, NULL, deptno))`. Vì sao truy vấn Oracle trong sách lại bọc thêm `TO_NUMBER(...)` bên ngoài `DECODE`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hàm `LAG` trong Oracle luôn trả về chuỗi `VARCHAR2` nên không thể so sánh trực tiếp với `deptno`."
+        },
+        {
+          "id": "b",
+          "text": "Để ép kiểu kết quả trả về của `DECODE` về lại kiểu số (`NUMBER`) cho cột `DEPTNO`."
+        },
+        {
+          "id": "c",
+          "text": "Vì `DECODE` trong Oracle không chấp nhận tham số thứ ba là từ khóa `NULL` nếu không có `TO_NUMBER`."
+        },
+        {
+          "id": "d",
+          "text": "Để thay thế toàn bộ giá trị `NULL` thành số `0` nhằm tránh lỗi định dạng báo cáo."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: theo giải thích của Recipe 12.5, `TO_NUMBER` được thêm vào để ép kiểu kết quả của `DECODE` thành kiểu số (vì khi kết quả đầu tiên của `DECODE` là `NULL`, Oracle mặc định suy diễn kiểu trả về là `VARCHAR2`). Đáp án **a** sai vì `LAG` giữ nguyên kiểu dữ liệu của cột đầu vào; **c** sai vì `DECODE` vẫn chấp nhận `NULL`; **d** sai vì `TO_NUMBER(NULL)` vẫn trả về `NULL`, không biến thành `0`.",
+      "order_index": 9
+    },
+    {
+      "id": "f172c80a-31fc-49fc-bbe5-bad2a5e0b097",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.6 (Pivoting a Result Set to Facilitate Inter-Row Calculations), để tính chênh lệch tổng lương giữa phòng 20 với phòng 10 (`d20_10_diff`) và giữa phòng 20 với phòng 30 (`d20_30_diff`), chiến lược thiết kế truy vấn nào giúp phép trừ trở nên đơn giản nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `SUM(CASE WHEN deptno = ... THEN sal END)` trong một inline view hoặc CTE để xoay tổng lương 3 phòng ban thành 3 cột trên cùng 1 dòng, rồi thực hiện phép trừ trực tiếp ở truy vấn ngoài."
+        },
+        {
+          "id": "b",
+          "text": "Dùng `GROUP BY deptno` lấy 3 dòng tổng lương, sau đó dùng `HAVING` để trừ trực tiếp cột `SUM(sal)` giữa các nhóm."
+        },
+        {
+          "id": "c",
+          "text": "Dùng `CROSS JOIN` bảng `EMP` với chính nó 3 lần để lấy đồng thời lương của phòng 10, 20 và 30 rồi trừ từng nhân viên."
+        },
+        {
+          "id": "d",
+          "text": "Dùng hàm `NTILE(3)` chia bảng `EMP` thành 3 nhóm rồi áp dụng `LAG` để tính hiệu giữa nhóm 2 và nhóm 1."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: khi xoay các tổng theo phòng ban từ nhiều dòng thành nhiều cột trên cùng 1 dòng (`d10_sal`, `d20_sal`, `d30_sal`) qua inline view hoặc CTE `totals_by_dept`, truy vấn ngoài chỉ cần viết `d20_sal - d10_sal` và `d20_sal - d30_sal`. Đáp án **b** sai vì `HAVING` không thực hiện phép trừ xuyên dòng giữa các nhóm khác nhau; **c** sai vì `CROSS JOIN` 3 lần gây bùng nổ dữ liệu và sai logic tổng; **d** sai vì `NTILE(3)` chia theo số dòng chứ không theo `deptno`.",
+      "order_index": 10
+    },
+    {
+      "id": "c46b4fdd-673e-4e75-9a9a-e5d9e59c7346",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.7 (Creating Buckets of Data, of a Fixed Size), để chia 14 nhân viên (sắp xếp theo `EMPNO`) vào các nhóm có kích thước cố định 5 nhân viên mỗi nhóm (nhóm cuối chứa phần dư 4 nhân viên), công thức nào sau đây hoạt động chính xác trên Oracle, PostgreSQL, MySQL và DB2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`FLOOR(ROW_NUMBER() OVER (ORDER BY empno) / 5.0)`"
+        },
+        {
+          "id": "b",
+          "text": "`CEIL(ROW_NUMBER() OVER (ORDER BY empno) / 5.0)`"
+        },
+        {
+          "id": "c",
+          "text": "`NTILE(5) OVER (ORDER BY empno)`"
+        },
+        {
+          "id": "d",
+          "text": "`MOD(ROW_NUMBER() OVER (ORDER BY empno), 5)`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: với `rn` từ 1 đến 5, `rn / 5.0` nằm trong `(0, 1]` nên `CEIL` trả về `1`; từ 6 đến 10 nằm trong `(1, 2]` nên `CEIL` trả về `2`; từ 11 đến 14 nằm trong `(2, 3]` nên `CEIL` trả về `3`. Đáp án **a** sai vì `FLOOR` cho `rn=1..4` ra nhóm `0` còn `rn=5` nhảy sang nhóm `1` (chỉ có 4 phần tử ở nhóm đầu); **c** sai vì `NTILE(5)` chia thành 5 nhóm thay vì 5 phần tử/nhóm; **d** sai vì `MOD` tạo chu kỳ 1, 2, 3, 4, 0 thay vì gom 5 dòng liên tiếp.",
+      "order_index": 11
+    },
+    {
+      "id": "0368eaee-4297-4591-8d5e-8c02b44abdc1",
+      "question_type": "single_choice",
+      "prompt": "Khi triển khai công thức chia nhóm kích thước cố định trong Recipe 12.7 (`CEIL(ROW_NUMBER() OVER (ORDER BY empno) / 5.0)`), vì sao ta nên chia cho `5.0` thay vì chia cho số nguyên `5`, và SQL Server cần thay đổi hàm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chia cho `5.0` để tránh phép chia số nguyên bị cắt phần thập phân (integer division) ở nhiều DBMS; SQL Server dùng hàm `CEILING` thay cho `CEIL`."
+        },
+        {
+          "id": "b",
+          "text": "Chia cho `5.0` vì `ROW_NUMBER()` luôn trả về kiểu `FLOAT`; SQL Server dùng hàm `ROUNDUP` thay cho `CEIL`."
+        },
+        {
+          "id": "c",
+          "text": "Chia cho `5.0` để nhóm cuối cùng tự động có đủ 5 phần tử bằng cách lặp lại dòng cuối; SQL Server dùng hàm `TRUNC` thay cho `CEIL`."
+        },
+        {
+          "id": "d",
+          "text": "Chia cho `5.0` chỉ nhằm tăng tốc độ thực thi của bộ tối ưu truy vấn; SQL Server dùng nguyên hàm `CEIL` không cần đổi."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: trong các DBMS như SQL Server, PostgreSQL, DB2, phép chia hai số nguyên (`1/5`, `2/5`...) cho kết quả `0`, làm `CEIL(0) = 0` và sai hoàn toàn nhóm; dùng `5.0` ép sang phép chia thập phân. Ngoài ra SQL Server dùng tên hàm `CEILING` thay vì `CEIL`. Các đáp án **b**, **c**, **d** đều sai về kiểu dữ liệu hoặc tên hàm.",
+      "order_index": 12
+    },
+    {
+      "id": "31cfeadb-a394-4c24-8875-43fbd5bc6152",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.8 (Creating a Predefined Number of Buckets), khi chạy `SELECT NTILE(4) OVER (ORDER BY empno) AS grp, empno, ename FROM emp` trên bảng `EMP` gồm 14 dòng, các dòng dư (stragglers) sẽ được phân bổ vào 4 nhóm như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhóm 1, 2, 3 mỗi nhóm có 3 dòng; nhóm 4 nhận toàn bộ phần dư nên có 5 dòng."
+        },
+        {
+          "id": "b",
+          "text": "Nhóm 1 và nhóm 2 mỗi nhóm có 4 dòng; nhóm 3 và nhóm 4 mỗi nhóm có 3 dòng."
+        },
+        {
+          "id": "c",
+          "text": "Nhóm 1 nhận toàn bộ phần dư nên có 5 dòng; nhóm 2, 3, 4 mỗi nhóm có 3 dòng."
+        },
+        {
+          "id": "d",
+          "text": "Nhóm 1 và nhóm 4 mỗi nhóm có 4 dòng; nhóm 2 và nhóm 3 mỗi nhóm có 3 dòng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: `NTILE` chia đều 14 dòng vào 4 nhóm (mỗi nhóm cơ bản 3 dòng, dư 2 dòng) và phân bổ từng dòng dư vào các nhóm **bắt đầu từ nhóm đầu tiên** (nhóm 1 nhận thêm 1 thành 4, nhóm 2 nhận thêm 1 thành 4, nhóm 3 và 4 giữ 3). Các đáp án **a**, **c**, **d** đều mô tả sai quy tắc phân bổ phần dư của `NTILE`.",
+      "order_index": 13
+    },
+    {
+      "id": "67113738-25ce-45d9-815f-4f9a7dfc3185",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt bản chất giữa bài toán ở Recipe 12.7 (`CEIL(ROW_NUMBER()/N.0)`) và bài toán ở Recipe 12.8 (`NTILE(K)`) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Recipe 12.7 cố định **số phần tử trong mỗi nhóm** (số lượng nhóm chưa biết trước), còn Recipe 12.8 cố định **tổng số nhóm** (số phần tử mỗi nhóm phụ thuộc tổng số dòng)."
+        },
+        {
+          "id": "b",
+          "text": "Recipe 12.7 chỉ áp dụng cho dữ liệu dạng chuỗi, còn Recipe 12.8 chỉ áp dụng cho dữ liệu dạng số nguyên và ngày tháng."
+        },
+        {
+          "id": "c",
+          "text": "Recipe 12.7 không cần mệnh đề `ORDER BY` trong hàm cửa sổ, còn Recipe 12.8 bắt buộc có cả `PARTITION BY` và `ORDER BY`."
+        },
+        {
+          "id": "d",
+          "text": "Recipe 12.7 phân bổ đều phần dư vào các nhóm đầu tiên, còn Recipe 12.8 luôn dồn phần dư vào nhóm ở giữa."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: Recipe 12.7 tạo các bucket có kích thước cố định (ví dụ 5 dòng/bucket, không biết trước có bao nhiêu bucket), còn Recipe 12.8 chia dữ liệu vào đúng $K$ bucket biết trước (ví dụ 4 bucket, kích thước mỗi bucket tự tính theo tổng số dòng). Đáp án **b** sai vì cả hai đều sắp xếp theo bất kỳ cột nào; **c** sai vì cả hai đều dùng `ORDER BY` và không bắt buộc `PARTITION BY`; **d** sai vì Recipe 12.7 dồn phần dư vào nhóm cuối, còn 12.8 (`NTILE`) phân bổ phần dư từ nhóm đầu.",
+      "order_index": 14
+    },
+    {
+      "id": "05b4e0f1-6955-4ef8-8cbd-95eb7e486e51",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 12.9 (Creating Horizontal Histograms), để vẽ biểu đồ tần suất ngang bằng ký tự `*` theo số nhân viên mỗi phòng ban (`COUNT(*)` + `GROUP BY deptno`), những cặp hệ quản trị CSDL và hàm chuỗi nào sau đây khớp chính xác với sách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB2 sử dụng `REPEAT('*', COUNT(*))`."
+        },
+        {
+          "id": "b",
+          "text": "SQL Server sử dụng `REPLICATE('*', COUNT(*))`."
+        },
+        {
+          "id": "c",
+          "text": "Oracle, PostgreSQL và MySQL sử dụng `LPAD('*', COUNT(*), '*')`."
+        },
+        {
+          "id": "d",
+          "text": "PostgreSQL bắt buộc dùng `REPLICATE('*', COUNT(*))` vì không hỗ trợ hàm `LPAD`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án **a**, **b**, **c** đều đúng theo Recipe 12.9: DB2 dùng `REPEAT`, SQL Server dùng `REPLICATE`, còn Oracle, PostgreSQL và MySQL dùng `LPAD`. Đáp án **d** sai vì PostgreSQL có hàm `LPAD` và không dùng `REPLICATE` trong lời giải của sách.",
+      "order_index": 15
+    },
+    {
+      "id": "67d014c8-150f-497b-bf8f-fd7ade970f37",
+      "question_type": "single_choice",
+      "prompt": "Khi chạy truy vấn vẽ biểu đồ ngang `SELECT deptno, LPAD('*', COUNT(*), '*') FROM emp GROUP BY deptno` trên PostgreSQL (Recipe 12.9), tại sao sách lưu ý cần ép kiểu thành `COUNT(*)::integer`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hàm `COUNT(*)` trong PostgreSQL trả về kiểu chuỗi ký tự khi kết hợp với `GROUP BY`."
+        },
+        {
+          "id": "b",
+          "text": "Vì hàm `LPAD` trong PostgreSQL yêu cầu tham số độ dài phải có kiểu `integer`, trong khi `COUNT(*)` mặc định trả về kiểu số nguyên lớn (`bigint`)."
+        },
+        {
+          "id": "c",
+          "text": "Vì nếu không có `::integer`, `LPAD` sẽ làm tròn xuống thành `0` và trả về chuỗi rỗng."
+        },
+        {
+          "id": "d",
+          "text": "Vì `::integer` giúp `LPAD` tự động sắp xếp cột `DEPTNO` theo thứ tự tăng dần."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: trong PostgreSQL, `COUNT(*)` trả về `bigint`, trong khi chữ ký của hàm `LPAD(text, integer, text)` yêu cầu tham số thứ hai là `integer`, do đó cần ép kiểu `COUNT(*)::integer` (hoặc `CAST(COUNT(*) AS INTEGER)`). Các đáp án **a**, **c**, **d** đều sai về cơ chế kiểu dữ liệu của PostgreSQL.",
+      "order_index": 16
+    },
+    {
+      "id": "36a23154-7c98-4efe-833c-48a20d85bdd3",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.10 (Creating Vertical Histograms), để vẽ biểu đồ cột đứng mọc từ dưới lên trên bằng ký tự `*` cho 3 phòng ban (`D10`, `D20`, `D30`), kỹ thuật cốt lõi được tái sử dụng từ Recipe 12.2 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `ROW_NUMBER() OVER (PARTITION BY deptno ORDER BY empno) AS rn` kết hợp `CASE` trả về `'*'` (hoặc `NULL`), sau đó `GROUP BY rn` với hàm `MAX` để gom các dấu `*` cùng tầng lên cùng một dòng."
+        },
+        {
+          "id": "b",
+          "text": "Dùng `LPAD('*', COUNT(*), '*')` kết hợp `CROSS JOIN` để tách từng ký tự `*` thành các dòng riêng biệt."
+        },
+        {
+          "id": "c",
+          "text": "Dùng `NTILE(6)` chia toàn bộ nhân viên thành 6 tầng rồi dùng `SUM` để đếm số `*` trên từng tầng."
+        },
+        {
+          "id": "d",
+          "text": "Dùng `ROLLUP(deptno)` để tự động sinh thêm các dòng đệm `NULL` ở phía trên cột thấp hơn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: `ROW_NUMBER()` đánh số 1..3 cho D10, 1..5 cho D20, 1..6 cho D30; khi `GROUP BY rn` và dùng `MAX`, mỗi tầng `rn` trở thành 1 dòng ngang trong biểu đồ đứng. Đáp án **b**, **c**, **d** đều không phải kỹ thuật của Recipe 12.10.",
+      "order_index": 17
+    },
+    {
+      "id": "5347d82d-7f1c-4e7f-86a9-253a8d4713c0",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.10, lời giải dùng `ORDER BY 1 DESC, 2 DESC, 3 DESC` để các ký tự `*` dồn xuống đáy (biểu đồ mọc từ dưới lên). Vì sao sách ghi chú rằng người dùng **SQL Server** KHÔNG nên dùng `DESC` trong mệnh đề `ORDER BY` này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì SQL Server không hỗ trợ dùng số thứ tự cột (`1, 2, 3`) đi kèm với từ khóa `DESC`."
+        },
+        {
+          "id": "b",
+          "text": "Vì SQL Server sắp xếp giá trị `NULL` đứng **trước** giá trị khác `NULL` khi sắp xếp tăng dần (`ASC`), nên dùng `ASC` sẽ đẩy các ô trống `NULL` lên đỉnh và dồn `*` xuống đáy."
+        },
+        {
+          "id": "c",
+          "text": "Vì trong SQL Server, `DESC` làm đảo ngược thứ tự cột `D10, D20, D30` thành `D30, D20, D10`."
+        },
+        {
+          "id": "d",
+          "text": "Vì SQL Server tự động sắp xếp biểu đồ theo thứ tự `rn` giảm dần ngay cả khi không viết `ORDER BY`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: thứ tự sắp xếp `NULL` khác nhau giữa các RDBMS. Oracle/PostgreSQL/DB2 mặc định xếp `NULL` ở cuối khi `ASC` (và ở đầu khi `DESC`), nên cần `DESC` để `NULL` nổi lên trên đỉnh biểu đồ. Ngược lại, SQL Server xếp `NULL` ở đầu khi `ASC`, nên dùng `ORDER BY 1, 2, 3` (không có `DESC`) mới đẩy `NULL` lên trên và giúp cột `*` mọc từ dưới lên.",
+      "order_index": 18
+    },
+    {
+      "id": "a674aae9-2a97-4df2-a518-5147803bcd8b",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.11 (Returning Non-GROUP BY Columns), nếu ta viết `SELECT ename, MAX(sal) FROM emp GROUP BY ename` với kỳ vọng tìm ra nhân viên có lương cao nhất bảng `EMP`, kết quả thực tế sẽ như thế nào và vì sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ trả về đúng 1 dòng của `KING` với lương `5000`, nhưng không hiển thị được cột `DEPTNO` và `JOB`."
+        },
+        {
+          "id": "b",
+          "text": "Trả về toàn bộ 14 dòng nhân viên vì `MAX(sal)` được tính riêng trên từng nhóm `ENAME`, biến truy vấn thành 'tìm lương cao nhất của từng nhân viên'."
+        },
+        {
+          "id": "c",
+          "text": "Báo lỗi cú pháp vì không được phép dùng cột `ENAME` vừa trong `SELECT` vừa trong `GROUP BY` khi có `MAX(sal)`."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ trả về những nhân viên có mức lương trùng nhau giữa các phòng ban."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: khi đưa `ENAME` vào `GROUP BY`, mỗi nhân viên trở thành một nhóm riêng nên `MAX(sal)` chỉ lấy chính lương của nhân viên đó, trả về cả 14 dòng. Đây chính là lý do Recipe 12.11 phải dùng hàm cửa sổ `MAX() OVER` / `MIN() OVER` trong inline view thay vì `GROUP BY` truyền thống.",
+      "order_index": 19
+    },
+    {
+      "id": "be8be40a-6c4e-4faf-a557-d887d771d0ff",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.11, để hiển thị đồng thời `DEPTNO`, `ENAME`, `JOB`, `SAL` của những nhân viên có lương cao nhất hoặc thấp nhất theo từng `DEPTNO` hoặc theo từng `JOB`, tại sao truy vấn phải đặt các hàm `MAX(sal) OVER (...)` và `MIN(sal) OVER (...)` bên trong một inline view rồi mới lọc bằng `WHERE sal IN (...)` ở truy vấn ngoài?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì không thể dùng nhiều hơn hai hàm cửa sổ khác `PARTITION BY` trong cùng một câu lệnh `SELECT` nếu không có inline view."
+        },
+        {
+          "id": "b",
+          "text": "Vì mệnh đề `WHERE` được thực thi trước hàm cửa sổ (và không được phép gọi trực tiếp hàm cửa sổ trong `WHERE`), nên phải tính trước ở inline view rồi lọc ở truy vấn ngoài."
+        },
+        {
+          "id": "c",
+          "text": "Vì biểu thức `CASE` ở truy vấn ngoài chỉ chấp nhận tên cột lấy từ inline view chứ không chấp nhận cột từ bảng gốc `EMP`."
+        },
+        {
+          "id": "d",
+          "text": "Vì toán tử `IN` chỉ hoạt động với các giá trị tổng hợp khi nguồn dữ liệu nằm trong inline view."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: trong thứ tự thực thi SQL, `WHERE` chạy trước các hàm cửa sổ trong `SELECT` và chuẩn SQL cấm đặt hàm cửa sổ trực tiếp trong `WHERE`. Do đó, cần tính `max_by_dept`, `min_by_dept`, `max_by_job`, `min_by_job` trong inline view trước, rồi lọc `WHERE sal IN (...)` ở truy vấn ngoài. Các đáp án **a**, **c**, **d** đều sai.",
+      "order_index": 20
+    },
+    {
+      "id": "dc70a74b-5598-4b25-9d54-ba45b542f2b6",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 12.12 (Calculating Simple Subtotals), để tính tổng lương theo từng `JOB` kèm một dòng tổng cộng toàn bảng (`TOTAL`), những cú pháp `ROLLUP` nào sau đây đúng với từng hệ quản trị CSDL được nêu trong sách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB2, Oracle và PostgreSQL sử dụng `GROUP BY ROLLUP(job)`."
+        },
+        {
+          "id": "b",
+          "text": "SQL Server và MySQL sử dụng `GROUP BY job WITH ROLLUP`."
+        },
+        {
+          "id": "c",
+          "text": "MySQL và PostgreSQL có thể dùng `COALESCE(job, 'TOTAL')` để gán nhãn `'TOTAL'` cho dòng tổng cộng có `job IS NULL`."
+        },
+        {
+          "id": "d",
+          "text": "SQL Server không hỗ trợ hàm `GROUPING(job)` nên chỉ có thể dùng `COALESCE`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án **a**, **b**, **c** đều đúng theo Recipe 12.12: DB2/Oracle/PostgreSQL dùng `GROUP BY ROLLUP(job)`, SQL Server/MySQL dùng `GROUP BY job WITH ROLLUP`, và `COALESCE(job, 'TOTAL')` giúp thay giá trị `NULL` ở dòng tổng cộng bằng `'TOTAL'`. Đáp án **d** sai vì trang 398 nêu rõ SQL Server cũng có thể dùng hàm `GROUPING(job)` tương tự Oracle/DB2.",
+      "order_index": 21
+    },
+    {
+      "id": "72436c6a-fc6b-4b5e-bf2e-522631ff18f7",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.12 và 12.14, hàm `GROUPING(job)` trả về giá trị nào để giúp phân biệt dòng tổng phụ/tổng cộng (superaggregate) do `ROLLUP`/`CUBE` sinh ra với dòng tổng hợp thông thường của `GROUP BY`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về `1` khi dòng là tổng phụ/tổng cộng (superaggregate) do `ROLLUP`/`CUBE` tạo ra trên cột `job`, và trả về `0` khi dòng là kết quả `GROUP BY` thông thường."
+        },
+        {
+          "id": "b",
+          "text": "Trả về `0` khi dòng là tổng cộng do `ROLLUP`/`CUBE` tạo ra, và trả về `1` khi dòng là kết quả `GROUP BY` thông thường."
+        },
+        {
+          "id": "c",
+          "text": "Trả về chuỗi `'TOTAL'` khi cột `job` là `NULL`, và trả về tên `job` khi không phải `NULL`."
+        },
+        {
+          "id": "d",
+          "text": "Trả về số lượng nhóm con đã được gộp vào dòng tổng phụ đó."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: `GROUPING(col)` trả về `1` nếu cột đó đang bị siêu tổng hợp (superaggregated — tức là `NULL` do `ROLLUP`/`CUBE` sinh ra) và trả về `0` nếu là dòng nhóm bình thường. Điều này đặc biệt quan trọng hơn `COALESCE` khi bản thân dữ liệu gốc cũng có thể chứa `NULL`. Các đáp án **b**, **c**, **d** đều sai.",
+      "order_index": 22
+    },
+    {
+      "id": "3bd8df69-b528-42f0-bd61-109691555f11",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.13 (Calculating Subtotals for All Possible Expression Combinations), truy vấn dùng `GROUP BY CUBE(deptno, job)` và ghép chuỗi bitmap `GROUPING(deptno)` với `GROUPING(job)`. Dòng có mã bitmap `'10'` đại diện cho mức tổng hợp nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`TOTAL BY DEPT AND JOB` (tổng lương theo từng cặp phòng ban và chức danh)."
+        },
+        {
+          "id": "b",
+          "text": "`TOTAL BY DEPT` (tổng lương theo từng phòng ban, cột `JOB` là `NULL`)."
+        },
+        {
+          "id": "c",
+          "text": "`TOTAL BY JOB` (tổng lương theo từng chức danh, cột `DEPTNO` là `NULL`)."
+        },
+        {
+          "id": "d",
+          "text": "`GRAND TOTAL FOR TABLE` (tổng lương toàn bộ bảng `EMP`)."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là **c**: bitmap `'10'` nghĩa là `GROUPING(deptno) = 1` (`DEPTNO` bị tổng hợp gộp thành `NULL`) và `GROUPING(job) = 0` (`JOB` đang được giữ lại để nhóm), nên đây là dòng `TOTAL BY JOB`. Ngược lại: `'00'` là theo cả `DEPTNO` và `JOB`, `'01'` là `TOTAL BY DEPT`, và `'11'` là `GRAND TOTAL FOR TABLE`.",
+      "order_index": 23
+    },
+    {
+      "id": "9c948a29-318e-49d5-9723-79a3986ef982",
+      "question_type": "multi_select",
+      "prompt": "Khi viết câu lệnh `CUBE` và nối hai giá trị `GROUPING(deptno)`, `GROUPING(job)` thành chuỗi 2 ký tự trong Recipe 12.13, những điểm khác biệt nào giữa 5 hệ quản trị CSDL là chính xác theo sách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Oracle tự động chuyển đổi ngầm định nên có thể viết thẳng `GROUPING(deptno) || GROUPING(job)` với `GROUP BY CUBE(deptno, job)`."
+        },
+        {
+          "id": "b",
+          "text": "DB2 và SQL Server cần ép kiểu tường minh `CAST(GROUPING(...) AS CHAR(1))`, trong đó DB2 nối bằng `||` còn SQL Server nối bằng `+` và dùng `GROUP BY deptno, job WITH CUBE`."
+        },
+        {
+          "id": "c",
+          "text": "PostgreSQL dùng `GROUP BY CUBE(deptno, job)` và nối hai giá trị đã `CAST` sang `CHAR(1)` bằng hàm `CONCAT(...)`."
+        },
+        {
+          "id": "d",
+          "text": "MySQL hỗ trợ `GROUP BY deptno, job WITH CUBE` tương tự SQL Server nên không cần dùng `UNION ALL`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án **a**, **b**, **c** đều mô tả chính xác khác biệt giữa Oracle, DB2, SQL Server và PostgreSQL trong Recipe 12.13. Đáp án **d** sai vì MySQL không có `CUBE`; giải pháp MySQL trong sách phải ghép 4 truy vấn `GROUP BY` khác nhau bằng `UNION ALL`.",
+      "order_index": 24
+    },
+    {
+      "id": "7150f2ea-8f5f-4325-aad9-134168602039",
+      "question_type": "single_choice",
+      "prompt": "Trong phần thảo luận của Recipe 12.13 về `GROUPING SETS`, biểu thức `GROUP BY GROUPING SETS ((deptno), (job), (deptno, job), ())` cho kết quả tương đương `CUBE(deptno, job)`. Nếu muốn giữ lại tổng theo `(DEPTNO, JOB)`, tổng theo `JOB` và tổng toàn bảng, nhưng **loại bỏ** dòng tổng phụ theo `DEPTNO`, ta cần sửa mệnh đề thành gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`GROUP BY GROUPING SETS ((deptno), (job), (deptno, job))`"
+        },
+        {
+          "id": "b",
+          "text": "`GROUP BY GROUPING SETS ((job), (deptno, job), ())`"
+        },
+        {
+          "id": "c",
+          "text": "`GROUP BY GROUPING SETS ((deptno, job), ())`"
+        },
+        {
+          "id": "d",
+          "text": "`GROUP BY GROUPING SETS ((deptno), (job), ())`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: trong `GROUPING SETS`, mỗi cặp ngoặc định nghĩa một mức nhóm độc lập và `()` đại diện cho grand total. Bỏ `(deptno)` ra khỏi danh sách sẽ loại bỏ đúng dòng tổng phụ theo `DEPTNO` mà vẫn giữ `(job)`, `(deptno, job)` và `()`. Đáp án **a** loại bỏ grand total; **c** loại bỏ cả `(deptno)` lẫn `(job)`; **d** loại bỏ chi tiết `(deptno, job)`.",
+      "order_index": 25
+    },
+    {
+      "id": "a8c583bb-ee00-417c-b4ac-67fdb10b5faa",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp thay thế `CUBE(deptno, job)` cho MySQL ở Recipe 12.13, tại sao sách dùng `UNION ALL` giữa 4 nhánh `SELECT` thay vì dùng `UNION`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì 4 nhánh tương ứng 4 mức tổng hợp hoàn toàn tách biệt (có nhãn `category` khác nhau), dùng `UNION ALL` giữ đủ dòng và tránh chi phí sắp xếp/khử trùng lặp không cần thiết của `UNION`."
+        },
+        {
+          "id": "b",
+          "text": "Vì MySQL không cho phép truyền giá trị `NULL` vào danh sách cột khi sử dụng toán tử `UNION`."
+        },
+        {
+          "id": "c",
+          "text": "Vì `UNION` sẽ tự động xóa bỏ dòng `GRAND TOTAL FOR TABLE` có cả `deptno` và `job` đều bằng `NULL`."
+        },
+        {
+          "id": "d",
+          "text": "Vì chỉ có `UNION ALL` mới cho phép mỗi nhánh có mệnh đề `GROUP BY` khác nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: 4 nhánh có cấu trúc nhóm và nhãn `category` hoàn toàn khác nhau nên không có dòng trùng lặp; dùng `UNION ALL` ghép thẳng kết quả nhanh hơn nhiều so với `UNION` (vốn phải sort/distinct toàn bộ). Các đáp án **b**, **c**, **d** đều là nhận định sai về `UNION`.",
+      "order_index": 26
+    },
+    {
+      "id": "e9d38637-1bfb-4ee1-ac46-65ebc78649bc",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.14 (Identifying Rows That Are Not Subtotals), khi chạy truy vấn trả về `deptno, job, sum(sal), grouping(deptno) AS deptno_subtotals, grouping(job) AS job_subtotals` với `GROUP BY CUBE(deptno, job)`, điều kiện nào xác định chính xác những dòng **KHÔNG phải** dòng tổng phụ/tổng cộng (tức dòng tổng hợp `GROUP BY` thường)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`deptno_subtotals = 1 AND job_subtotals = 1`"
+        },
+        {
+          "id": "b",
+          "text": "`deptno_subtotals = 0 AND job_subtotals = 0`"
+        },
+        {
+          "id": "c",
+          "text": "`deptno_subtotals = 0 OR job_subtotals = 0`"
+        },
+        {
+          "id": "d",
+          "text": "`deptno_subtotals = 1 AND job_subtotals = 0`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: chỉ những dòng có cả `GROUPING(deptno) = 0` và `GROUPING(job) = 0` mới là kết quả của `GROUP BY deptno, job` thông thường. Đáp án **a** là dòng grand total; **c** bao gồm cả các dòng subtotal theo `deptno` hoặc theo `job`; **d** là dòng subtotal theo `job`.",
+      "order_index": 27
+    },
+    {
+      "id": "f25ac69b-2ba6-4cd5-83ed-f251fd0aef42",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.15 (Using CASE Expressions to Flag Rows), để ánh xạ cột `JOB` của bảng `EMP` thành loạt cờ kiểu Boolean (`IS_CLERK`, `IS_SALES`, `IS_MGR`, `IS_ANALYST`, `IS_PREZ`) mang giá trị `1` hoặc `0` cho từng nhân viên, đặc điểm nào sau đây đúng với câu lệnh lời giải?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Viết một biểu thức `CASE WHEN job = '...' THEN 1 ELSE 0 END` cho mỗi giá trị chức danh có thể có và **không** dùng `GROUP BY`."
+        },
+        {
+          "id": "b",
+          "text": "Bắt buộc phải bọc `SUM(...)` bên ngoài mỗi biểu thức `CASE` và `GROUP BY job`."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ cần một biểu thức `CASE` duy nhất để tự động sinh động (dynamically) tất cả các cột cờ."
+        },
+        {
+          "id": "d",
+          "text": "Phải dùng `ROW_NUMBER() OVER (PARTITION BY job)` thì mới tránh được lỗi trùng lặp tên nhân viên."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: Recipe 12.15 giữ nguyên mỗi dòng là một nhân viên (không tổng hợp `GROUP BY`), tạo 5 cột cờ bằng 5 biểu thức `CASE WHEN job = ... THEN 1 ELSE 0 END` (kỹ thuật mã hóa one-hot/flag rất hữu ích để debug hoặc làm báo cáo). Đáp án **b** sẽ gộp mất từng nhân viên; **c** sai vì một `CASE` chỉ sinh ra 1 cột; **d** không cần thiết.",
+      "order_index": 28
+    },
+    {
+      "id": "5242a3b1-c036-4e9b-812a-9482302f2995",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.16 (Creating a Sparse Matrix), truy vấn ban đầu tạo ma trận thưa gồm 14 dòng (một dòng/nhân viên) và 8 cột (`D10..D30`, `CLERKS..SALES`) chứa rất nhiều `NULL`. Theo phần Discussion của sách, làm thế nào để 'nén chặt' (densify) ma trận này nhằm loại bỏ bớt các ô `NULL`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thêm mệnh đề `WHERE d10 IS NOT NULL AND d20 IS NOT NULL` vào truy vấn ban đầu."
+        },
+        {
+          "id": "b",
+          "text": "Đánh số `ROW_NUMBER() OVER (PARTITION BY deptno ORDER BY empno) AS rn` trong inline view, sau đó bọc `MAX(CASE ...)` cho từng cột và `GROUP BY rn` ở truy vấn ngoài."
+        },
+        {
+          "id": "c",
+          "text": "Thay tất cả các biểu thức `CASE` thành `COALESCE(ename, '')` để loại bỏ hoàn toàn các dòng thừa."
+        },
+        {
+          "id": "d",
+          "text": "Dùng `DISTINCT` ngay sau `SELECT` để tự động dồn các ô khác `NULL` lên đầu mỗi cột."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: tương tự kỹ thuật nén `NULL` ở Recipe 12.2, đánh số `rn` theo từng `deptno` rồi `GROUP BY rn` với `MAX(...)` sẽ rút gọn ma trận 14 dòng xuống còn 6 dòng (bằng số nhân viên lớn nhất trong 1 phòng ban là phòng 30). Đáp án **a** sẽ trả về 0 dòng vì không nhân viên nào thuộc cả phòng 10 lẫn phòng 20; **c** chỉ thay `NULL` bằng chuỗi rỗng chứ không giảm số dòng; **d** sai vì `DISTINCT` không dồn ô giữa các dòng khác nhau.",
+      "order_index": 29
+    },
+    {
+      "id": "3a702bcd-adbc-49d1-b5d5-88e579c80434",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.17 (Grouping Rows by Units of Time), bảng `TRX_LOG` ghi nhận mỗi giây 1 dòng với `TRX_ID` tăng liên tục từ 1 đến 20. Để gom các giao dịch thành từng khoảng 5 giây và lấy thời điểm bắt đầu (`TRX_START`), kết thúc (`TRX_END`) cùng tổng số giao dịch (`TOTAL`), câu lệnh nào là lời giải chuẩn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`SELECT CEIL(trx_id/5.0) AS grp, MIN(trx_date), MAX(trx_date), SUM(trx_cnt) FROM trx_log GROUP BY CEIL(trx_id/5.0)`"
+        },
+        {
+          "id": "b",
+          "text": "`SELECT NTILE(5) OVER (ORDER BY trx_id) AS grp, MIN(trx_date), MAX(trx_date), SUM(trx_cnt) FROM trx_log GROUP BY grp`"
+        },
+        {
+          "id": "c",
+          "text": "`SELECT MOD(trx_id, 5) AS grp, MIN(trx_date), MAX(trx_date), SUM(trx_cnt) FROM trx_log GROUP BY MOD(trx_id, 5)`"
+        },
+        {
+          "id": "d",
+          "text": "`SELECT CEIL(trx_id/5.0) AS grp, FIRST_VALUE(trx_date), LAST_VALUE(trx_date), SUM(trx_cnt) FROM trx_log`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: áp dụng kỹ thuật chia bucket kích thước cố định 5 dòng từ Recipe 12.7 (`CEIL(trx_id/5.0)`, hoặc `CEILING` trong SQL Server), sau đó `GROUP BY CEIL(trx_id/5.0)` cùng `MIN`, `MAX`, `SUM`. Đáp án **b** sai vì không thể `GROUP BY` trực tiếp alias của hàm cửa sổ và `NTILE(5)` chia thành 5 nhóm thay vì 5 giây/nhóm; **c** sai vì `MOD` gom các giây cách nhau 5 giây (1, 6, 11, 16) vào chung nhóm; **d** sai vì thiếu `OVER` và `GROUP BY`.",
+      "order_index": 30
+    },
+    {
+      "id": "f7b2abcf-0e89-4636-b905-4b61fe58e3be",
+      "question_type": "multi_select",
+      "prompt": "Trong phần mở rộng của Recipe 12.17, những kỹ thuật nào được sách trình bày để xử lý trường hợp bảng `TRX_LOG` **không có cột `TRX_ID`** hoặc khi cần hiển thị đồng thời **tổng lũy kế (running total)** và **tổng cả nhóm 5 giây** trên từng dòng chi tiết?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi không có `TRX_ID`, trích xuất thêm cột giờ (`hr`) từ `TRX_DATE` và chia phần phút-giây cho `5.0` rồi `GROUP BY hr, grp` để xử lý chính xác dữ liệu kéo dài qua nhiều giờ."
+        },
+        {
+          "id": "b",
+          "text": "Trên DB2 và Oracle, dùng `SUM(trx_cnt) OVER (PARTITION BY CEIL(trx_id/5.0) ORDER BY trx_date RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)` để tính tổng lũy kế trong từng nhóm 5 giây."
+        },
+        {
+          "id": "c",
+          "text": "Kết hợp thêm `SUM(trx_cnt) OVER (PARTITION BY CEIL(trx_id/5.0))` để hiện tổng cả nhóm 5 giây và `CASE WHEN MOD(trx_id, 5.0) = 0 THEN 'X' END` để đánh dấu dòng kết thúc nhóm."
+        },
+        {
+          "id": "d",
+          "text": "Khi không có `TRX_ID`, chỉ cần `GROUP BY SECOND(trx_date) / 5` mà không cần đưa cột giờ (`hr`) vào `GROUP BY`, kể cả khi log trải dài nhiều giờ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án **a**, **b**, **c** đều đúng theo trang 418–419 của Recipe 12.17. Đáp án **d** sai vì nếu bỏ qua cột giờ (`hr`), các giao dịch cùng phút/giây ở những giờ khác nhau (ví dụ 19:03:07 và 20:03:07) sẽ bị gom nhầm vào chung một nhóm.",
+      "order_index": 31
+    },
+    {
+      "id": "00c87061-37fe-4cb6-b142-34779d9a0231",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.18 (Performing Aggregations over Different Groups/Partitions Simultaneously), biểu thức `COUNT(*) OVER ()` (cặp ngoặc `OVER()` để trống) có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về giá trị `1` cho mỗi dòng vì không chỉ định cột phân vùng nào."
+        },
+        {
+          "id": "b",
+          "text": "Đếm tổng số dòng của toàn bộ tập kết quả (toàn bảng sau khi đã qua bước lọc `WHERE`)."
+        },
+        {
+          "id": "c",
+          "text": "Gây lỗi cú pháp trên mọi RDBMS vì mệnh đề `OVER` bắt buộc phải có `PARTITION BY` hoặc `ORDER BY`."
+        },
+        {
+          "id": "d",
+          "text": "Đếm lũy kế từ dòng đầu tiên đến dòng hiện tại theo thứ tự vật lý lưu trữ trên đĩa."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: theo Recipe 12.18, cặp ngoặc trống `OVER()` mang nghĩa 'toàn bộ bảng' (chính xác hơn là toàn bộ tập dòng còn lại sau mệnh đề `WHERE`), giúp ta hiển thị đồng thời tổng số nhân viên theo `DEPTNO`, theo `JOB` và toàn công ty trên cùng một dòng mà không cần self-join hay subquery. Các đáp án **a**, **c**, **d** đều sai.",
+      "order_index": 32
+    },
+    {
+      "id": "e13d286a-adbe-49b4-ae05-bf5120950942",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.18, bảng `EMP` có 14 nhân viên (trong đó phòng 10 có 3 nhân viên). Nếu ta thêm `WHERE deptno <> 10` trực tiếp vào truy vấn có cột `COUNT(*) OVER () AS total`, giá trị cột `total` sẽ là bao nhiêu, và làm thế nào nếu vẫn muốn `total` hiển thị `14` rồi mới lọc bỏ phòng 10?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`total` vẫn là `14` vì hàm cửa sổ luôn chạy trước mệnh đề `WHERE`."
+        },
+        {
+          "id": "b",
+          "text": "`total` sẽ là `11` vì hàm cửa sổ chạy sau `WHERE`; muốn lọc sau khi tính hàm cửa sổ thì phải bọc truy vấn hàm cửa sổ vào một inline view rồi đặt `WHERE deptno <> 10` ở truy vấn ngoài."
+        },
+        {
+          "id": "c",
+          "text": "`total` sẽ là `11`; muốn giữ `14` thì chỉ cần chuyển điều kiện `deptno <> 10` sang mệnh đề `HAVING` ở cùng truy vấn đó."
+        },
+        {
+          "id": "d",
+          "text": "`total` sẽ là `NULL` vì điều kiện `WHERE` làm xung đột với `OVER ()`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: hộp lưu ý quan trọng ở cuối Recipe 12.18 nhấn mạnh rằng hàm cửa sổ được đánh giá **sau `WHERE`**, nên lọc bỏ 3 nhân viên phòng 10 sẽ làm `total` giảm từ 14 xuống 11. Để lọc *sau* khi hàm cửa sổ đã tính xong, bắt buộc phải bọc vào inline view (hoặc CTE) rồi lọc ở truy vấn ngoài. Đáp án **a**, **c**, **d** đều sai về thứ tự thực thi SQL.",
+      "order_index": 33
+    },
+    {
+      "id": "a9dfb470-df0b-4f61-a55d-3cb2346806b1",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 12.19 (Performing Aggregations over a Moving Range of Values), để tính tổng lương trượt (moving sum) trong cửa sổ 90 ngày tính đến `HIREDATE` của từng nhân viên, những cú pháp đặc thù theo từng DBMS nào sau đây đúng với lời giải trong sách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Oracle cho phép đặt trực tiếp cột ngày: `SUM(sal) OVER (ORDER BY hiredate RANGE BETWEEN 90 PRECEDING AND CURRENT ROW)`."
+        },
+        {
+          "id": "b",
+          "text": "DB2 không cho phép `ORDER BY hiredate` (kiểu `DATE`) khi khung `RANGE` dùng giá trị số `90 PRECEDING`, nên phải chuyển sang `ORDER BY DAYS(hiredate)`."
+        },
+        {
+          "id": "c",
+          "text": "MySQL sử dụng cú pháp khoảng thời gian tường minh: `SUM(sal) OVER (ORDER BY hiredate RANGE INTERVAL 90 DAY PRECEDING)`."
+        },
+        {
+          "id": "d",
+          "text": "PostgreSQL và SQL Server trong lời giải của sách sử dụng scalar subquery tương quan (hoặc self-join tương đương) với điều kiện `d.hiredate BETWEEN e.hiredate - 90 AND e.hiredate`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 phát biểu **a**, **b**, **c**, **d** đều khớp chính xác với 4 nhóm lời giải trong Recipe 12.19 (trang 422–423): Oracle dùng trực tiếp `ORDER BY hiredate`, DB2 phải dùng `DAYS(hiredate)`, MySQL dùng `RANGE INTERVAL 90 DAY PRECEDING`, còn PostgreSQL và SQL Server trong sách dùng correlated scalar subquery (và minh họa thêm bằng self-join).",
+      "order_index": 34
+    },
+    {
+      "id": "00117d9b-c602-466c-a37a-0ecd7cb47d0b",
+      "question_type": "single_choice",
+      "prompt": "Trong kết quả của Recipe 12.19, có hai nhân viên cùng được tuyển vào ngày `03-DEC-2011` (một người lương `950`, một người lương `3000`). Vì sao cả hai dòng này đều hiển thị cùng một giá trị `SPENDING_PATTERN = 11700`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì khung cửa sổ `RANGE` (cũng như điều kiện `BETWEEN e.hiredate - 90 AND e.hiredate`) tính theo **giá trị logic của `HIREDATE`**, nên mọi dòng có cùng ngày `03-DEC-2011` đều nằm trong cùng cửa sổ và cùng cộng cả `950` lẫn `3000`."
+        },
+        {
+          "id": "b",
+          "text": "Vì hàm `SUM` tự động chỉ tính một lần duy nhất cho nhân viên có lương cao hơn (`3000`) và bỏ qua `950`."
+        },
+        {
+          "id": "c",
+          "text": "Vì SQL luôn ép các dòng trùng `HIREDATE` phải lấy trung bình cộng rồi nhân đôi."
+        },
+        {
+          "id": "d",
+          "text": "Vì mệnh đề `ORDER BY` trong hàm cửa sổ đã tự động loại bỏ các dòng có `HIREDATE` trùng nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: khác với `ROWS` (tính theo vị trí vật lý từng dòng), `RANGE` tính theo giá trị của cột sắp xếp (`HIREDATE`). Do đó hai nhân viên tuyển cùng ngày `03-DEC-2011` là peers trong cùng một phạm vi giá trị, nên cả hai đều nhận tổng gồm các nhân viên trong 90 ngày trước cộng cả `950` và `3000` (tổng `11700`). Tương tự với scalar subquery dùng `BETWEEN`.",
+      "order_index": 35
+    },
+    {
+      "id": "6ff2d634-1e92-4095-9967-2b8825c3ac68",
+      "question_type": "single_choice",
+      "prompt": "Trong phần thảo luận của Recipe 12.19 về DB2, ngoại lệ nào về việc dùng cột kiểu `DATE` (`HIREDATE`) trong mệnh đề `ORDER BY` của hàm cửa sổ được sách chỉ rõ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB2 hoàn toàn cấm dùng cột kiểu `DATE` trong mọi mệnh đề `ORDER BY` của hàm cửa sổ, bất kể khung cửa sổ là gì."
+        },
+        {
+          "id": "b",
+          "text": "DB2 cho phép `ORDER BY hiredate` khi dùng `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, nhưng **không** cho phép khi biên `RANGE` là một giá trị số như `90 PRECEDING`."
+        },
+        {
+          "id": "c",
+          "text": "DB2 chỉ cho phép `ORDER BY hiredate` khi đi kèm với `PARTITION BY deptno`."
+        },
+        {
+          "id": "d",
+          "text": "DB2 tự động hiểu số `90` trong `RANGE BETWEEN 90 PRECEDING` là 90 tháng chứ không phải 90 ngày."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: trang 424 giải thích rõ DB2 cho phép `ORDER BY` trên kiểu `DATE` nếu khung là `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, nhưng không cho phép nếu đặt khoảng số học như `RANGE BETWEEN 90 PRECEDING AND CURRENT ROW` — do đó phải chuyển ngày sang số ngày nguyên bằng `DAYS(hiredate)`.",
+      "order_index": 36
+    },
+    {
+      "id": "73ae4c8a-1c30-449c-945e-8a49fd0763c2",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 12.20 (Pivoting a Result Set with Subtotals), truy vấn con dùng `GROUP BY ROLLUP(deptno, mgr)` (hoặc `GROUP BY deptno, mgr WITH ROLLUP`) để tạo tổng phụ theo từng `DEPTNO` (`flag = '01'`) và tổng toàn báo cáo (`flag = '11'`). Điều gì sẽ thay đổi nếu ta đảo thứ tự thành `GROUP BY ROLLUP(mgr, deptno)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kết quả hoàn toàn không đổi vì `ROLLUP` có tính giao hoán tương tự `CUBE`."
+        },
+        {
+          "id": "b",
+          "text": "Các dòng tổng phụ sẽ đổi từ tổng theo từng `DEPTNO` sang tổng theo từng `MGR`, làm sai cấu trúc báo cáo và sai ý nghĩa cột `DEPT10`, `DEPT20`, `DEPT30` ở truy vấn ngoài."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn bị báo lỗi cú pháp vì cột nào xuất hiện trước trong `SELECT` phải đứng trước trong `ROLLUP`."
+        },
+        {
+          "id": "d",
+          "text": "Dòng tổng toàn báo cáo (`flag = '11'`) sẽ biến mất hoàn toàn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: khác với `CUBE` (sinh mọi tổ hợp), `ROLLUP(A, B)` có tính phân cấp từ phải sang trái: chỉ sinh `(A, B)`, `(A)` và `()`. Khi viết `ROLLUP(deptno, mgr)`, nó sinh tổng phụ theo `deptno` (`flag = '01'`); nếu đảo thành `ROLLUP(mgr, deptno)`, nó sẽ sinh tổng phụ theo `mgr` (khi `deptno IS NULL`), làm thay đổi hoàn toàn kết quả.",
+      "order_index": 37
+    },
+    {
+      "id": "ee9352f5-a01b-4458-9eae-6c0ca0e3d530",
+      "question_type": "multi_select",
+      "prompt": "Trong lời giải Recipe 12.20 để xoay báo cáo tổng lương theo quản lý (`MGR`) qua các phòng ban (`DEPT10`, `DEPT20`, `DEPT30`, `TOTAL`), vai trò của từng chi tiết kỹ thuật sau đây là gì? Chọn tất cả các phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mệnh đề `WHERE mgr IS NOT NULL` ở truy vấn con giúp loại trừ nhân viên không có quản lý (`KING`), đảm bảo giá trị `mgr IS NULL` duy nhất trong kết quả là dòng tổng phụ/tổng cộng do `ROLLUP` tạo ra."
+        },
+        {
+          "id": "b",
+          "text": "Ở truy vấn ngoài, `SUM(CASE deptno WHEN 10 THEN sal ELSE 0 END)` giúp hiển thị `0` thay vì `NULL` khi một quản lý không có nhân viên thuộc phòng 10."
+        },
+        {
+          "id": "c",
+          "text": "Ở truy vấn ngoài, `SUM(CASE flag WHEN '11' THEN sal ELSE NULL END) AS total` chỉ điền giá trị vào cột `TOTAL` ở đúng dòng tổng cộng cuối cùng và để trống (`NULL`) ở các dòng quản lý riêng lẻ."
+        },
+        {
+          "id": "d",
+          "text": "Mệnh đề `ORDER BY COALESCE(mgr, 9999)` ở truy vấn ngoài nhằm đảm bảo dòng tổng cộng (`mgr IS NULL`) luôn nằm ở đáy bảng bất kể quy tắc sắp xếp `NULL` của từng RDBMS."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 phát biểu **a**, **b**, **c**, **d** đều hoàn toàn chính xác theo Recipe 12.20 (trang 430–434): lọc `mgr IS NOT NULL` tránh nhầm `KING` với dòng tổng cộng của `ROLLUP`; `ELSE 0` điền số 0 cho các phòng không có nhân viên dưới quyền; kiểm tra `flag = '11'` chỉ đổ tổng vào cột `TOTAL` ở dòng cuối; và `ORDER BY COALESCE(mgr, 9999)` cố định dòng tổng ở cuối bảng trên mọi RDBMS.",
+      "order_index": 38
+    },
+    {
+      "id": "8c3e3e4b-dbc4-415c-bb87-9e62fa59fe8b",
+      "question_type": "single_choice",
+      "prompt": "Xét 3 phần mở rộng của `GROUP BY` xuất hiện trong Chương 12 với hai cột `(deptno, job)`. Khẳng định nào sau đây so sánh chính xác tập hợp các nhóm tổng hợp mà chúng tạo ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`ROLLUP(deptno, job)` tạo `(deptno, job)`, `(deptno)`, `()`; `CUBE(deptno, job)` tạo thêm cả `(job)`; còn `GROUPING SETS` cho phép liệt kê chính xác bất kỳ tập con nào trong số các nhóm đó."
+        },
+        {
+          "id": "b",
+          "text": "`ROLLUP(deptno, job)` và `CUBE(deptno, job)` luôn tạo ra đúng số lượng dòng như nhau khi chỉ có 2 cột."
+        },
+        {
+          "id": "c",
+          "text": "`GROUPING SETS` chỉ dùng được khi không cần dòng tổng toàn bảng `()`."
+        },
+        {
+          "id": "d",
+          "text": "`CUBE(deptno, job)` chỉ tạo tổng theo `(deptno)` và `(job)`, không bao gồm chi tiết `(deptno, job)`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: với 2 cột `(deptno, job)`, `ROLLUP` tạo 3 mức phân cấp `(deptno, job)`, `(deptno)`, `()`; `CUBE` tạo đủ $2^2 = 4$ tổ hợp (thêm `(job)`); còn `GROUPING SETS` linh hoạt nhất, cho phép chỉ định rõ từng tổ hợp mong muốn (kể cả `()` cho grand total). Các đáp án **b**, **c**, **d** đều sai.",
+      "order_index": 39
+    },
+    {
+      "id": "ae228d65-fc6a-4e11-8eac-0d46152c8c70",
+      "question_type": "single_choice",
+      "prompt": "So sánh giữa kỹ thuật xoay bảng (Pivoting: dòng thành cột ở Recipe 12.1, 12.2) và xoay ngược bảng (Reverse Pivoting: cột thành dòng ở Recipe 12.3, 12.4), công cụ SQL trung tâm nào phân biệt rõ nhất hai hướng biến đổi này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pivoting chủ yếu dùng `CASE` kết hợp hàm tổng hợp (`SUM`/`MAX`, thêm `ROW_NUMBER()` nếu nhiều dòng) để nén dòng thành cột; còn Reverse Pivoting dùng tích Descartes (`CROSS JOIN` với bảng/CTE đủ số dòng) kết hợp `CASE` để nhân bản dòng rồi phân rã cột."
+        },
+        {
+          "id": "b",
+          "text": "Pivoting bắt buộc dùng Recursive CTE, còn Reverse Pivoting bắt buộc dùng `CUBE` và `ROLLUP`."
+        },
+        {
+          "id": "c",
+          "text": "Pivoting không bao giờ cần biết trước tên các giá trị cột đầu ra, còn Reverse Pivoting tự động phát hiện số cột mà không cần biết trước."
+        },
+        {
+          "id": "d",
+          "text": "Pivoting chỉ dùng được trên dữ liệu số, còn Reverse Pivoting chỉ dùng được trên dữ liệu văn bản."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là **a**: Pivoting gom nhiều dòng vào các cột bằng `CASE` + aggregate (`SUM`/`MAX`, kết hợp `ROW_NUMBER()` cho nhiều dòng); Reverse Pivoting lại cần nhân bản mỗi dòng rộng thành $N$ dòng thông qua tích Descartes (`CROSS JOIN` với bảng phụ hoặc Recursive CTE có cardinality $\\ge N$) rồi dùng `CASE` tách từng cột vào từng dòng. Các đáp án **b**, **c**, **d** đều sai.",
+      "order_index": 40
+    },
+    {
+      "id": "a991863d-983c-4a04-9d4a-49baa6d459ec",
+      "question_type": "multi_select",
+      "prompt": "Trong Chương 12 (đặc biệt qua Recipes 12.2, 12.10, 12.11, 12.18), những lợi thế thực tiễn nào của hàm cửa sổ (window functions) so với `GROUP BY` truyền thống hoặc self-join được thể hiện rõ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho phép trả về các cột chi tiết không nằm trong nhóm phân vùng (như `ENAME`, `SAL`) song song với giá trị tổng hợp của phân vùng mà không làm mất dòng chi tiết."
+        },
+        {
+          "id": "b",
+          "text": "Cho phép tính toán đồng thời nhiều mức tổng hợp theo các chiều phân vùng hoàn toàn khác nhau (ví dụ vừa theo `DEPTNO`, vừa theo `JOB`, vừa toàn bảng) trong cùng một lần quét truy vấn."
+        },
+        {
+          "id": "c",
+          "text": "Tạo mã định danh duy nhất theo từng phân vùng (`ROW_NUMBER() OVER (PARTITION BY ...)`) để xoay bảng thành nhiều dòng hoặc vẽ biểu đồ cột đứng mà không làm mất bản ghi."
+        },
+        {
+          "id": "d",
+          "text": "Cho phép đặt trực tiếp biểu thức hàm cửa sổ bên trong mệnh đề `WHERE` để lọc kết quả mà không cần inline view hay CTE."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án **a**, **b**, **c** đều là những ưu điểm nổi bật của window functions được minh họa xuyên suốt Chương 12. Đáp án **d** sai vì chuẩn SQL không cho phép gọi trực tiếp hàm cửa sổ trong `WHERE` (bắt buộc phải bọc trong inline view hoặc CTE rồi lọc ở ngoài, như đã thấy ở 12.11 và 12.18).",
+      "order_index": 41
+    },
+    {
+      "id": "68f0d456-2f3a-4e55-a665-f72e32cb631b",
+      "question_type": "single_choice",
+      "prompt": "Theo tổng kết Chương 12 (12.21 Summing Up), ngoài việc trình bày báo cáo dễ đọc cho người dùng nghiệp vụ theo hình dạng khác với cách lưu trữ vật lý, các kỹ thuật xoay bảng và tổng hợp đa chiều trong chương này còn đóng vai trò quan trọng trong bài toán kiến trúc dữ liệu nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thay thế hoàn toàn các ràng buộc khóa chính và khóa ngoại trong hệ thống giao dịch OLTP."
+        },
+        {
+          "id": "b",
+          "text": "Giúp người quản trị/sở hữu CSDL xây dựng kho dữ liệu (data warehouse) phục vụ phân tích và báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Tự động chuẩn hóa mọi bảng dữ liệu lên dạng chuẩn 3NF mà không cần thiết kế lại lược đồ."
+        },
+        {
+          "id": "d",
+          "text": "Tăng tốc độ ghi (INSERT/UPDATE) của các giao dịch đồng thời trên bảng gốc."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là **b**: mục 12.21 (Summing Up) nêu rõ các kỹ thuật định hình lại dữ liệu (reshaping) và tổng hợp báo cáo không chỉ đáp ứng nhu cầu trình bày của người dùng nghiệp vụ mà còn đóng vai trò quan trọng giúp chủ sở hữu CSDL xây dựng kho dữ liệu (data warehouse). Các đáp án **a**, **c**, **d** đều không đúng.",
+      "order_index": 42
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "39c316b1-93ac-485c-ac6f-6509f872558e",
+      "front_text": "Recipe 12.1: Cú pháp chuẩn để xoay số lượng nhân viên của 3 phòng ban (10, 20, 30) từ 3 dòng thành 1 dòng duy nhất gồm 3 cột?",
+      "back_text": "Dùng `SUM` kết hợp `CASE` làm cờ (flag) và **bỏ `GROUP BY`**:\n`SELECT SUM(CASE WHEN deptno=10 THEN 1 ELSE 0 END) AS deptno_10, SUM(CASE WHEN deptno=20 THEN 1 ELSE 0 END) AS deptno_20, SUM(CASE WHEN deptno=30 THEN 1 ELSE 0 END) AS deptno_30 FROM emp;`",
+      "hint": "Mỗi `CASE` trả về `1` hoặc `0`, sau đó cộng dồn toàn bảng không phân nhóm.",
+      "order_index": 1
+    },
+    {
+      "id": "5a0401a0-a352-41d4-a942-bf3a0845e51a",
+      "front_text": "Recipe 12.1: Ở cách tiếp cận thứ 2 (dùng inline view đã `GROUP BY deptno` tính `empcount`), tại sao truy vấn ngoài lại dùng `MAX(CASE WHEN deptno=10 THEN empcount ELSE NULL END)`?",
+      "back_text": "Hàm `MAX` bỏ qua các giá trị `NULL` và giữ lại giá trị `empcount` duy nhất không phải `NULL` của từng cột, giúp gộp (collapse) nhiều dòng thưa thành đúng 1 dòng kết quả.",
+      "hint": "Nghĩ đến tác dụng loại bỏ `NULL` của hàm tổng hợp khi mỗi cột chỉ có 1 giá trị thực.",
+      "order_index": 2
+    },
+    {
+      "id": "01b331da-d6e8-4cf8-8e14-f7ea0d465ad3",
+      "front_text": "Recipe 12.2: Tại sao kỹ thuật `MAX(CASE WHEN job=... THEN ename END)` của 12.1 thất bại khi cần xoay danh sách nhân viên theo `JOB` thành nhiều dòng?",
+      "back_text": "Vì không có cột định danh dòng để `GROUP BY`, `MAX(ename)` sẽ gộp toàn bảng thành 1 dòng duy nhất và chỉ giữ lại 1 tên nhân viên lớn nhất theo bảng chữ cái cho mỗi `JOB`, làm mất toàn bộ các nhân viên còn lại.",
+      "hint": "Hàm tổng hợp không có `GROUP BY` luôn trả về bao nhiêu dòng?",
+      "order_index": 3
+    },
+    {
+      "id": "c7c506be-4920-4c57-8f75-cd30786fa0b1",
+      "front_text": "Recipe 12.2: Bước quan trọng nhất để xoay bảng thành nhiều dòng mà không làm mất bản ghi (kể cả khi trùng tên trong cùng `JOB`) là gì?",
+      "back_text": "Dùng `ROW_NUMBER() OVER (PARTITION BY job ORDER BY ename) AS rn` trong inline view để tạo mã dòng duy nhất cho mỗi cặp `(JOB, ENAME)`, sau đó ở truy vấn ngoài dùng `MAX(CASE ...)` kết hợp `GROUP BY rn`.",
+      "hint": "Cần một hàm cửa sổ đánh số thứ tự liên tiếp bắt đầu từ 1 trong mỗi `JOB`.",
+      "order_index": 4
+    },
+    {
+      "id": "eb47dcd8-d4fd-4f6b-9655-91f75f73fc14",
+      "front_text": "Recipe 12.2: Trong truy vấn xoay nhiều dòng với `GROUP BY rn`, dùng `MIN` thay cho `MAX` có làm thay đổi kết quả không? Vì sao?",
+      "back_text": "Không thay đổi. Với mỗi cặp `(rn, job)` chỉ có tối đa 1 giá trị khác `NULL`, nên `MAX` hay `MIN` chỉ đóng vai trò lọc bỏ `NULL` chứ không chọn lọc giữa nhiều tên.",
+      "hint": "Có bao nhiêu giá trị khác `NULL` trong mỗi nhóm `(rn, job)`?",
+      "order_index": 5
+    },
+    {
+      "id": "8775ddcf-7dfc-48c3-8df7-c586b8c9479c",
+      "front_text": "Recipe 12.3: Nguyên lý cốt lõi để xoay ngược (reverse pivot / unpivot) một kết quả dạng rộng ($N$ cột) thành $N$ dòng là gì?",
+      "back_text": "Tạo tích Descartes (`CROSS JOIN`) giữa bảng/view rộng với một bảng/truy vấn con có **cardinality (số dòng) tối thiểu bằng $N$** (số cột cần chuyển), sau đó dùng biểu thức `CASE` để ánh xạ mỗi dòng với đúng 1 cột tương ứng.",
+      "hint": "Để 1 dòng nở thành $N$ dòng, ta dùng phép nối nào và điều kiện số dòng ra sao?",
+      "order_index": 6
+    },
+    {
+      "id": "d7c48b65-517b-4478-ac86-2756bd267e51",
+      "front_text": "Recipe 12.3: Một hạn chế cần biết trước khi áp dụng kỹ thuật Reverse Pivot bằng `CROSS JOIN` + `CASE` là gì?",
+      "back_text": "Phải biết trước số lượng cột cần chuyển thành dòng để chuẩn bị bảng/biểu thức nhân Descartes có đủ số dòng tương ứng và viết đủ nhánh `WHEN` trong `CASE`.",
+      "hint": "SQL tĩnh có tự suy ra số cột cần unpivot hay ta phải xác định trước?",
+      "order_index": 7
+    },
+    {
+      "id": "5db888f3-edc2-44ef-96ed-1d498cbbad3c",
+      "front_text": "Recipe 12.4: Làm thế nào để xoay ngược 3 cột (`ENAME`, `JOB`, `SAL`) của mỗi nhân viên thành 1 cột duy nhất và chèn thêm 1 dòng trống ngăn cách giữa các nhân viên?",
+      "back_text": "Dùng Recursive CTE tạo 4 dòng (`id` 1..4), `JOIN ... ON 1=1` với bảng `EMP`, đánh số `ROW_NUMBER() OVER (PARTITION BY empno ORDER BY empno) AS rn`, rồi dùng `CASE rn WHEN 1 THEN ename WHEN 2 THEN job WHEN 3 THEN CAST(sal AS CHAR(4)) END` (bỏ qua `WHEN 4` để sinh dòng `NULL` ngăn cách).",
+      "hint": "Cần 4 dòng/nhân viên (3 dòng dữ liệu + 1 dòng `NULL`), ép kiểu `SAL` sang chuỗi.",
+      "order_index": 8
+    },
+    {
+      "id": "1f4f32b2-18d7-4612-800a-a9f78257883d",
+      "front_text": "Recipe 12.4: Tại sao `ROW_NUMBER() OVER (PARTITION BY e.empno ORDER BY e.empno)` sinh ra chuỗi `1, 2, 3, 4` cho mỗi nhân viên sau khi `JOIN four_rows ON 1=1`?",
+      "back_text": "Vì hàm cửa sổ luôn được thực thi **sau** mệnh đề `FROM` (gồm các phép `JOIN`) và `WHERE`. Khi tích Descartes đã nhân mỗi nhân viên lên 4 dòng, `PARTITION BY e.empno` sẽ đánh số lại 1..4 cho từng nhân viên.",
+      "hint": "Nhớ lại thứ tự thực thi giữa `FROM/JOIN/WHERE` và Window Functions.",
+      "order_index": 9
+    },
+    {
+      "id": "2314018d-5d52-46b2-9b1a-0573a96e6afe",
+      "front_text": "Recipe 12.4: Tại sao phải viết `CAST(sal AS CHAR(4))` trong biểu thức `CASE`, và khác biệt từ khóa `RECURSIVE` giữa các DBMS trong sách là gì?",
+      "back_text": "Phải `CAST` vì mọi nhánh của một biểu thức `CASE` cần kiểu dữ liệu tương thích (chuỗi như `ENAME`, `JOB`). Về CTE đệ quy: SQL Server và DB2 không cần từ khóa `RECURSIVE` sau `WITH`, còn PostgreSQL, MySQL (và Oracle theo ghi chú p.381) cần từ khóa này.",
+      "hint": "Nghĩ về tính đồng nhất kiểu dữ liệu của `CASE` và cú pháp `WITH RECURSIVE`.",
+      "order_index": 10
+    },
+    {
+      "id": "ff212e9b-e295-4d36-a5eb-78572666e7b4",
+      "front_text": "Recipe 12.5: Cú pháp chuẩn để ẩn (suppress) các giá trị `DEPTNO` lặp lại liên tiếp trong báo cáo, chỉ hiển thị ở dòng đầu tiên của mỗi nhóm?",
+      "back_text": "`SELECT CASE WHEN LAG(deptno) OVER (ORDER BY deptno) = deptno THEN NULL ELSE deptno END AS deptno, ename FROM emp;`",
+      "hint": "So sánh giá trị hiện tại với dòng liền trước bằng hàm cửa sổ nào?",
+      "order_index": 11
+    },
+    {
+      "id": "fbe8bd4b-89ab-4637-adb8-4ae31774f877",
+      "front_text": "Recipe 12.5: Trong giải pháp thay thế bằng `DECODE` của Oracle cho bài toán ẩn giá trị lặp, tại sao sách bọc `TO_NUMBER(...)` bên ngoài `DECODE`?",
+      "back_text": "`TO_NUMBER(DECODE(LAG(deptno) OVER (ORDER BY deptno), deptno, NULL, deptno))` — `TO_NUMBER` dùng để ép kiểu kết quả trả về của `DECODE` về lại kiểu số (`NUMBER`) cho cột `DEPTNO`.",
+      "hint": "Kiểu dữ liệu trả về của `DECODE` khi nhánh đầu tiên là `NULL`.",
+      "order_index": 12
+    },
+    {
+      "id": "6be64917-eb5c-4a41-badb-3f6519905b9f",
+      "front_text": "Recipe 12.6: Làm thế nào để tính dễ dàng hiệu số giữa tổng lương phòng 20 với phòng 10 và phòng 20 với phòng 30 (phép tính giữa các dòng khác nhau)?",
+      "back_text": "Xoay tổng lương từng phòng ban thành các cột trên cùng 1 dòng bằng `SUM(CASE WHEN deptno=... THEN sal END)` trong inline view hoặc CTE (`totals_by_dept`), sau đó thực hiện phép trừ trực tiếp (`d20_sal - d10_sal`, `d20_sal - d30_sal`) ở truy vấn ngoài.",
+      "hint": "Đưa các tổng nằm ở nhiều dòng lên cùng 1 dòng trước khi trừ.",
+      "order_index": 13
+    },
+    {
+      "id": "1496202a-8f36-4137-9242-d0896931fb4a",
+      "front_text": "Recipe 12.7: Công thức tạo các nhóm (buckets) có **kích thước cố định** $N$ phần tử/nhóm (ví dụ $N=5$) khi chưa biết trước tổng số nhóm?",
+      "back_text": "`CEIL(ROW_NUMBER() OVER (ORDER BY empno) / 5.0)` (SQL Server dùng `CEILING`). Chia số thứ tự cho `5.0` (số thập phân) rồi làm tròn lên số nguyên nhỏ nhất lớn hơn hoặc bằng thương số.",
+      "hint": "Kết hợp `ROW_NUMBER()`, phép chia thập phân và hàm làm tròn lên.",
+      "order_index": 14
+    },
+    {
+      "id": "b18d086f-05f7-4637-997d-849eacca3dbf",
+      "front_text": "Recipe 12.7: Tại sao công thức chia bucket phải chia cho `5.0` thay vì `5`, và hàm làm tròn lên trong SQL Server tên là gì?",
+      "back_text": "Chia cho `5.0` để tránh phép chia số nguyên bị cắt bỏ phần thập phân (integer division, ví dụ `1/5 = 0`), làm sai số nhóm. Trong SQL Server, hàm làm tròn lên là `CEILING` thay vì `CEIL`.",
+      "hint": "Điều gì xảy ra với `1/5` trong phép chia số nguyên ở SQL Server/PostgreSQL?",
+      "order_index": 15
+    },
+    {
+      "id": "3752ece1-c204-4b1d-9ce8-667548428a01",
+      "front_text": "Recipe 12.8: Cú pháp chia bảng `EMP` thành đúng 4 nhóm (predefined number of buckets) theo thứ tự `EMPNO` và quy tắc xử lý dòng dư (stragglers)?",
+      "back_text": "`SELECT NTILE(4) OVER (ORDER BY empno) AS grp, empno, ename FROM emp;`\nQuy tắc dòng dư: `NTILE` phân bổ từng dòng dư vào các nhóm **bắt đầu từ nhóm 1** (với 14 dòng / 4 nhóm: nhóm 1 và 2 có 4 dòng; nhóm 3 và 4 có 3 dòng).",
+      "hint": "Hàm cửa sổ chia phân vị theo số nhóm cho trước, phần dư ưu tiên nhóm đầu hay nhóm cuối?",
+      "order_index": 16
+    },
+    {
+      "id": "8efb71d9-9c6b-49e6-9c2f-a6fc5b84db3f",
+      "front_text": "So sánh Recipe 12.7 (`CEIL(ROW_NUMBER()/N.0)`) vs Recipe 12.8 (`NTILE(K)`): Khi nào dùng cách nào?",
+      "back_text": "- **12.7 (`CEIL + ROW_NUMBER`)**: Cố định **số phần tử mỗi nhóm** ($N$), tổng số nhóm thay đổi theo dữ liệu; phần dư dồn vào nhóm cuối.\n- **12.8 (`NTILE(K)`)**: Cố định **tổng số nhóm** ($K$), kích thước mỗi nhóm thay đổi theo dữ liệu; phần dư rải đều từ nhóm đầu tiên.",
+      "hint": "Phân biệt 'biết trước kích thước nhóm' và 'biết trước số lượng nhóm'.",
+      "order_index": 17
+    },
+    {
+      "id": "918c1b06-8469-4a1d-a7b4-50ecf6913990",
+      "front_text": "Recipe 12.9: Hàm chuỗi dùng để tạo biểu đồ tần suất ngang (Horizontal Histogram) bằng ký tự `*` trên 5 RDBMS là gì?",
+      "back_text": "- **DB2**: `REPEAT('*', COUNT(*))`\n- **Oracle, PostgreSQL, MySQL**: `LPAD('*', COUNT(*), '*')`\n- **SQL Server**: `REPLICATE('*', COUNT(*))`\n(Tất cả đều kết hợp với `GROUP BY deptno`).",
+      "hint": "Có 3 tên hàm khác nhau: `REPEAT`, `LPAD`, `REPLICATE`.",
+      "order_index": 18
+    },
+    {
+      "id": "da04269e-fef5-4ce3-88ff-f7d219bfe650",
+      "front_text": "Recipe 12.9: Lưu ý bắt buộc về kiểu dữ liệu khi dùng `LPAD('*', COUNT(*), '*')` trên PostgreSQL?",
+      "back_text": "Phải ép kiểu `COUNT(*)` sang `integer`: `LPAD('*', COUNT(*)::integer, '*')`, vì `LPAD` trong PostgreSQL yêu cầu tham số độ dài là `integer` (trong khi `COUNT(*)` trả về `bigint`).",
+      "hint": "Kiểu trả về của `COUNT(*)` khác gì với tham số độ dài của `LPAD` ở PostgreSQL?",
+      "order_index": 19
+    },
+    {
+      "id": "02618510-4ead-4aec-b331-9dfc1b4102cf",
+      "front_text": "Recipe 12.10: Nguyên lý vẽ biểu đồ cột đứng mọc từ dưới lên (Vertical Histogram) bằng ký tự `*` cho 3 phòng ban?",
+      "back_text": "Tái sử dụng kỹ thuật Recipe 12.2: đánh số `ROW_NUMBER() OVER (PARTITION BY deptno ORDER BY empno) AS rn` cùng `CASE WHEN deptno=... THEN '*' ELSE NULL END`, sau đó ở truy vấn ngoài `GROUP BY rn` với `MAX(...)` để gom dấu `*` từng tầng thành dòng ngang.",
+      "hint": "Đánh số tầng `rn` trong mỗi phòng ban rồi xoay ngang bằng `MAX` + `GROUP BY rn`.",
+      "order_index": 20
+    },
+    {
+      "id": "e3df7017-03f8-4b3c-a13c-c9064fe8428c",
+      "front_text": "Recipe 12.10: Tại sao truy vấn vẽ biểu đồ đứng cần `ORDER BY 1 DESC, 2 DESC, 3 DESC` trên Oracle/PostgreSQL/DB2, nhưng **SQL Server lại không nên dùng `DESC`**?",
+      "back_text": "Để cột `*` mọc từ dưới lên, các ô `NULL` phải nằm ở đỉnh. Oracle/PostgreSQL/DB2 xếp `NULL` ở đầu khi `DESC`; ngược lại SQL Server xếp `NULL` ở đầu khi `ASC`, nên SQL Server cần bỏ `DESC`.",
+      "hint": "Khác biệt vị trí sắp xếp `NULL` mặc định giữa SQL Server và Oracle/PostgreSQL.",
+      "order_index": 21
+    },
+    {
+      "id": "8b9fd0b4-9a2b-4ed7-958f-9df8f08bfbdc",
+      "front_text": "Recipe 12.11: Tại sao câu lệnh `SELECT ename, MAX(sal) FROM emp GROUP BY ename` không tìm ra nhân viên lương cao nhất mà lại trả về cả 14 dòng?",
+      "back_text": "Vì `GROUP BY ename` chia bảng thành 14 nhóm (mỗi nhân viên 1 nhóm), nên `MAX(sal)` chỉ tính lương cao nhất của riêng từng nhân viên thay vì toàn bảng.",
+      "hint": "`MAX(sal)` được tính trên phạm vi nhóm nào khi `GROUP BY ename`?",
+      "order_index": 22
+    },
+    {
+      "id": "d549cd84-6ea2-4443-a12e-340396f47694",
+      "front_text": "Recipe 12.11: Làm thế nào để hiển thị các cột chi tiết (`DEPTNO`, `ENAME`, `JOB`, `SAL`) cùng nhãn lương cao nhất/thấp nhất theo từng phòng ban và từng chức danh mà không làm hỏng việc phân nhóm?",
+      "back_text": "Dùng inline view tính 4 hàm cửa sổ `MAX(sal) OVER (PARTITION BY deptno)`, `MIN(sal) OVER (PARTITION BY deptno)`, `MAX(sal) OVER (PARTITION BY job)`, `MIN(sal) OVER (PARTITION BY job)`. Ở truy vấn ngoài, lọc `WHERE sal IN (max_by_dept, max_by_job, min_by_dept, min_by_job)` và dùng `CASE` gắn nhãn.",
+      "hint": "Hàm cửa sổ giữ nguyên dòng chi tiết; lọc `WHERE` phải đặt ở truy vấn ngoài.",
+      "order_index": 23
+    },
+    {
+      "id": "a0031f5c-39d1-428b-bc53-4ecb80a18d68",
+      "front_text": "Recipe 12.12: Khác biệt cú pháp `ROLLUP` giữa DB2/Oracle/PostgreSQL với SQL Server/MySQL để tính tổng lương theo `JOB` kèm tổng toàn bảng?",
+      "back_text": "- **DB2, Oracle, PostgreSQL**: `GROUP BY ROLLUP(job)`\n- **SQL Server, MySQL**: `GROUP BY job WITH ROLLUP`",
+      "hint": "Một bên viết dạng hàm `ROLLUP(...)`, một bên viết dạng hậu tố `WITH ROLLUP`.",
+      "order_index": 24
+    },
+    {
+      "id": "ccef0b80-b0c9-4508-afce-4dba70c44c0c",
+      "front_text": "Recipe 12.12: Hai cách đặt nhãn `'TOTAL'` cho dòng tổng cộng (có `job IS NULL`) sinh ra bởi `ROLLUP` là gì?",
+      "back_text": "1. Dùng `GROUPING(job)`: `CASE GROUPING(job) WHEN 0 THEN job ELSE 'TOTAL' END` (DB2, Oracle, SQL Server).\n2. Dùng `COALESCE(job, 'TOTAL')` (SQL Server, MySQL, PostgreSQL).",
+      "hint": "Một hàm chuyên biệt trả về `0/1` cho siêu tổng hợp, một hàm thay thế `NULL`.",
+      "order_index": 25
+    },
+    {
+      "id": "3b6bb7bf-b84d-4fdc-bf69-dfe625915e34",
+      "front_text": "Recipe 12.13: Ý nghĩa của 4 giá trị bitmap 2 ký tự tạo từ `GROUPING(deptno)` ghép với `GROUPING(job)` trong `CUBE(deptno, job)`?",
+      "back_text": "- `'00'`: `TOTAL BY DEPT AND JOB` (nhóm thường theo cả 2 cột)\n- `'10'`: `TOTAL BY JOB` (`deptno` bị gộp thành `NULL`)\n- `'01'`: `TOTAL BY DEPT` (`job` bị gộp thành `NULL`)\n- `'11'`: `GRAND TOTAL FOR TABLE` (cả 2 cột đều bị gộp)",
+      "hint": "`1` nghĩa là cột đó bị siêu tổng hợp (biến thành `NULL`), `0` là cột đang được giữ để nhóm.",
+      "order_index": 26
+    },
+    {
+      "id": "73fede2c-ef14-4c5b-a6f8-52f637293210",
+      "front_text": "Recipe 12.13: Khác biệt cú pháp `CUBE` và nối chuỗi `GROUPING()` giữa Oracle, DB2, SQL Server, PostgreSQL và MySQL?",
+      "back_text": "- **Oracle**: `GROUP BY CUBE(deptno, job)`, nối ngầm định `GROUPING(deptno)||GROUPING(job)`.\n- **DB2**: `GROUP BY CUBE(deptno, job)`, cần `CAST(... AS CHAR(1)) || ...`.\n- **SQL Server**: `GROUP BY deptno, job WITH CUBE`, cần `CAST(... AS CHAR(1)) + ...`.\n- **PostgreSQL**: `GROUP BY CUBE(deptno, job)`, dùng `CONCAT(CAST(... AS CHAR(1)), ...)`.\n- **MySQL**: Không có `CUBE`, phải ghép 4 truy vấn `GROUP BY` bằng `UNION ALL`.",
+      "hint": "Chú ý toán tử nối chuỗi (`||`, `+`, `CONCAT`), ép kiểu `CAST` và việc MySQL thiếu `CUBE`.",
+      "order_index": 27
+    },
+    {
+      "id": "40e6a280-961a-4206-bfae-12b940b9f1b6",
+      "front_text": "Recipe 12.13: Viết mệnh đề `GROUPING SETS` tương đương với `CUBE(deptno, job)` và cho biết cách bỏ dòng Grand Total hoặc bỏ dòng tổng phụ theo `DEPTNO`?",
+      "back_text": "- Tương đương `CUBE`: `GROUP BY GROUPING SETS ((deptno), (job), (deptno, job), ())`.\n- Bỏ Grand Total: xóa `()` khỏi danh sách.\n- Bỏ tổng phụ theo `DEPTNO`: xóa `(deptno)` khỏi danh sách.",
+      "hint": "Cặp ngoặc rỗng `()` đại diện cho mức tổng hợp nào?",
+      "order_index": 28
+    },
+    {
+      "id": "75167f99-a4e1-4610-8c22-6ff2fc0aa415",
+      "front_text": "Recipe 12.14: Làm thế nào nhận diện chính xác đâu là dòng tổng hợp thông thường (`GROUP BY` thường) và đâu là dòng tổng phụ (subtotal) khi dùng `CUBE` hoặc `ROLLUP`?",
+      "back_text": "Dùng hàm `GROUPING(col)` cho từng cột trong `CUBE`/`ROLLUP`. Dòng nào có `GROUPING(deptno) = 0` và `GROUPING(job) = 0` là dòng tổng hợp thường; cột nào có `GROUPING(...) = 1` thì dòng đó là tổng phụ/tổng cộng trên cột đó.",
+      "hint": "`GROUPING()` trả về `0` hay `1` cho dòng không phải subtotal?",
+      "order_index": 29
+    },
+    {
+      "id": "7ca4ad72-2be2-4460-a6a8-5ee06555dbc8",
+      "front_text": "Recipe 12.15: Cách tạo các cột cờ Boolean (`1`/`0`) cho từng giá trị của cột `JOB` (`IS_CLERK`, `IS_SALES`, `IS_MGR`, `IS_ANALYST`, `IS_PREZ`) trên mỗi nhân viên?",
+      "back_text": "Viết một biểu thức `CASE WHEN job = '...' THEN 1 ELSE 0 END` cho mỗi chức danh trong mệnh đề `SELECT` (không dùng `GROUP BY`). Hữu ích cho việc debug và tạo góc nhìn dữ liệu dạng cờ nhị phân.",
+      "hint": "Mỗi giá trị khả dĩ của `JOB` tương ứng với một cột `CASE` trả về `1` hoặc `0`.",
+      "order_index": 30
+    },
+    {
+      "id": "2ba4ae4b-795a-4c0a-9cf8-82a7fc91da34",
+      "front_text": "Recipe 12.16: Ma trận thưa (Sparse Matrix) trong SQL được tạo ra như thế nào và khác gì với kết quả đã xoay gọn ở Recipe 12.2?",
+      "back_text": "Dùng các biểu thức `CASE` (ví dụ `CASE deptno WHEN 10 THEN ename END`, `CASE job WHEN 'CLERK' THEN ename END`) trực tiếp trên `EMP` **không có hàm tổng hợp và không có `GROUP BY`**. Kết quả giữ nguyên 14 dòng gốc nên chứa rất nhiều ô `NULL`.",
+      "hint": "Xoay dòng thành cột nhưng không nén `NULL`.",
+      "order_index": 31
+    },
+    {
+      "id": "db6f270f-352e-4921-8758-e05873391003",
+      "front_text": "Recipe 12.16: Làm thế nào để 'nén chặt' (densify) một ma trận thưa nhằm loại bỏ bớt các dòng chứa nhiều `NULL`?",
+      "back_text": "Gán `ROW_NUMBER() OVER (PARTITION BY deptno ORDER BY empno) AS rn` trong inline view, sau đó bọc `MAX(CASE ...)` cho mọi cột và `GROUP BY rn` ở truy vấn ngoài (rút 14 dòng xuống còn 6 dòng).",
+      "hint": "Áp dụng lại kỹ thuật `ROW_NUMBER()` + `MAX` + `GROUP BY rn`.",
+      "order_index": 32
+    },
+    {
+      "id": "aa17515a-3208-4e35-bfdf-552dd2f5b986",
+      "front_text": "Recipe 12.17: Cách gom bảng log giao dịch `TRX_LOG` (có `TRX_ID` tăng mỗi giây) thành từng khoảng 5 giây để tính `TRX_START`, `TRX_END` và `TOTAL`?",
+      "back_text": "`SELECT CEIL(trx_id/5.0) AS grp, MIN(trx_date) AS trx_start, MAX(trx_date) AS trx_end, SUM(trx_cnt) AS total FROM trx_log GROUP BY CEIL(trx_id/5.0);` (SQL Server dùng `CEILING`).",
+      "hint": "Tái sử dụng công thức chia bucket 5 dòng của Recipe 12.7 cùng `MIN`, `MAX`, `SUM`.",
+      "order_index": 33
+    },
+    {
+      "id": "fb12eae8-dba0-4de7-b473-8161887d021f",
+      "front_text": "Recipe 12.17: Nếu bảng `TRX_LOG` không có cột `TRX_ID` tuần tự và dữ liệu trải dài qua nhiều giờ, làm thế nào để gom chính xác theo từng khoảng 5 giây?",
+      "back_text": "Trích xuất cả cột giờ (`hr`, ví dụ `TO_CHAR(trx_date, 'hh24')`) lẫn nhóm 5 giây từ phần phút-giây (ví dụ `CEIL(TO_NUMBER(TO_CHAR(trx_date - 1/24/60/60, 'miss')) / 5.0)` trong Oracle), rồi `GROUP BY hr, grp` để không gộp nhầm các giờ khác nhau.",
+      "hint": "Cần đưa thêm đơn vị thời gian lớn hơn (giờ) vào mệnh đề `GROUP BY`.",
+      "order_index": 34
+    },
+    {
+      "id": "f4caba95-323c-4cd5-a24c-1a042d700e8b",
+      "front_text": "Recipe 12.17: Trên DB2 và Oracle, làm thế nào để vừa giữ nguyên từng dòng log, vừa hiển thị tổng lũy kế trong nhóm 5 giây (`RUNING_TOTAL`), tổng cả nhóm (`TOTAL`), và dấu `'X'` ở dòng cuối mỗi nhóm?",
+      "back_text": "- Tổng lũy kế: `SUM(trx_cnt) OVER (PARTITION BY CEIL(trx_id/5.0) ORDER BY trx_date RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`\n- Tổng cả nhóm: `SUM(trx_cnt) OVER (PARTITION BY CEIL(trx_id/5.0))`\n- Dấu cuối nhóm: `CASE WHEN MOD(trx_id, 5.0) = 0 THEN 'X' END`",
+      "hint": "Dùng hai hàm `SUM OVER` cùng `PARTITION BY CEIL(trx_id/5.0)` (một có `ORDER BY`, một không) và `MOD`.",
+      "order_index": 35
+    },
+    {
+      "id": "806819bc-603b-4393-83e7-0da99c3fea13",
+      "front_text": "Recipe 12.18: Làm thế nào hiển thị đồng thời số nhân viên trong phòng ban (`DEPTNO_CNT`), số nhân viên cùng chức danh (`JOB_CNT`) và tổng số nhân viên toàn bảng (`TOTAL`) trên cùng một dòng mà không dùng self-join hay subquery?",
+      "back_text": "Dùng 3 hàm cửa sổ `COUNT(*) OVER` với các phân vùng khác nhau trong cùng một `SELECT`:\n`COUNT(*) OVER (PARTITION BY deptno)`, `COUNT(*) OVER (PARTITION BY job)`, và `COUNT(*) OVER ()`.",
+      "hint": "Mỗi biểu thức `OVER (...)` định nghĩa một phân vùng độc lập; ngoặc trống nghĩa là toàn bảng.",
+      "order_index": 36
+    },
+    {
+      "id": "c64304ff-dd13-49b3-bd32-d927d3a6b28d",
+      "front_text": "Recipe 12.18: Thứ tự thực thi giữa `WHERE` và hàm cửa sổ ảnh hưởng thế nào đến `COUNT(*) OVER ()`, và cách lọc *sau* khi tính hàm cửa sổ?",
+      "back_text": "Hàm cửa sổ chạy **sau `WHERE`**, nên nếu đặt `WHERE deptno <> 10` cùng truy vấn, `COUNT(*) OVER ()` giảm từ 14 xuống 11. Để lọc sau khi hàm cửa sổ đã tính xong, phải bọc truy vấn hàm cửa sổ vào inline view (hoặc CTE) rồi đặt `WHERE` ở truy vấn ngoài.",
+      "hint": "Mệnh đề nào chạy trước: `WHERE` hay Window Function?",
+      "order_index": 37
+    },
+    {
+      "id": "6111f4f4-f49c-4066-a294-1a4b4961967a",
+      "front_text": "Recipe 12.19: So sánh cú pháp tính tổng lương trượt (moving sum) trong 90 ngày theo `HIREDATE` giữa Oracle, DB2, MySQL và PostgreSQL/SQL Server trong sách?",
+      "back_text": "- **Oracle**: `SUM(sal) OVER (ORDER BY hiredate RANGE BETWEEN 90 PRECEDING AND CURRENT ROW)`\n- **DB2**: Đổi `ORDER BY hiredate` thành `ORDER BY DAYS(hiredate)`\n- **MySQL**: `SUM(sal) OVER (ORDER BY hiredate RANGE INTERVAL 90 DAY PRECEDING)`\n- **PostgreSQL & SQL Server (trong sách)**: Correlated scalar subquery `(SELECT SUM(sal) FROM emp d WHERE d.hiredate BETWEEN e.hiredate - 90 AND e.hiredate)` (hoặc self-join tương đương).",
+      "hint": "Chú ý `DAYS(hiredate)` ở DB2, `INTERVAL 90 DAY` ở MySQL, và subquery ở PG/SQL Server.",
+      "order_index": 38
+    },
+    {
+      "id": "d4a60c2e-03fe-4024-9a50-322e9c1badf4",
+      "front_text": "Recipe 12.19: Ngoại lệ của DB2 khi dùng cột kiểu `DATE` trong mệnh đề `ORDER BY` của hàm cửa sổ với `RANGE` là gì?",
+      "back_text": "DB2 cho phép `ORDER BY hiredate` (kiểu `DATE`) khi dùng `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, nhưng **không** cho phép khi biên `RANGE` là một số nguyên như `90 PRECEDING` — phải chuyển sang số ngày bằng `DAYS(hiredate)`.",
+      "hint": "So sánh khung `UNBOUNDED PRECEDING` với khung số học `90 PRECEDING`.",
+      "order_index": 39
+    },
+    {
+      "id": "2f015732-6e85-4c18-86b1-0195d944ece2",
+      "front_text": "Recipe 12.19: Tại sao hai nhân viên cùng được tuyển ngày `03-DEC-2011` (lương `950` và `3000`) lại có cùng tổng lương trượt 90 ngày là `11700`?",
+      "back_text": "Vì khung `RANGE` (và điều kiện `BETWEEN e.hiredate - 90 AND e.hiredate`) xét theo **giá trị logic của `HIREDATE`**, nên mọi dòng trùng ngày đều là peers thuộc cùng một cửa sổ và đều cộng cả hai mức lương `950` và `3000`.",
+      "hint": "Phân biệt cửa sổ theo giá trị (`RANGE`) và cửa sổ theo vị trí dòng (`ROWS`).",
+      "order_index": 40
+    },
+    {
+      "id": "acec2865-4e80-4906-ad3c-03c695600920",
+      "front_text": "Recipe 12.20: Quy trình 2 bước để tạo báo cáo xoay bảng có cả dòng tổng phụ theo phòng ban và dòng tổng cộng cuối bảng (`MGR`, `DEPT10`, `DEPT20`, `DEPT30`, `TOTAL`)?",
+      "back_text": "**Bước 1 (Inline view)**: Lọc `WHERE mgr IS NOT NULL`, chạy `GROUP BY ROLLUP(deptno, mgr)` (hoặc `WITH ROLLUP`), tạo bitmap `flag` 2 ký tự từ `GROUPING(deptno)` và `GROUPING(mgr)`.\n**Bước 2 (Truy vấn ngoài)**: `GROUP BY mgr`, xoay cột `DEPT10..30` bằng `SUM(CASE deptno WHEN ... THEN sal ELSE 0 END)` và cột `TOTAL` bằng `SUM(CASE flag WHEN '11' THEN sal ELSE NULL END)`.",
+      "hint": "Kết hợp `ROLLUP` + `GROUPING()` bitmap ở bên trong và Pivot `SUM(CASE)` ở bên ngoài.",
+      "order_index": 41
+    },
+    {
+      "id": "a33f0688-1f8f-481f-bf6e-6f4f159adcf9",
+      "front_text": "Recipe 12.20: Tại sao thứ tự cột trong `ROLLUP(deptno, mgr)` là rất quan trọng và không thể tùy tiện đổi thành `ROLLUP(mgr, deptno)`?",
+      "back_text": "Vì `ROLLUP` tổng hợp phân cấp từ phải sang trái: `ROLLUP(deptno, mgr)` sinh tổng phụ theo từng `DEPTNO` (`flag = '01'`) và tổng toàn bảng (`flag = '11'`). Đảo thành `ROLLUP(mgr, deptno)` sẽ sinh tổng phụ theo `MGR` thay vì `DEPTNO`, làm hỏng hoàn toàn bảng báo cáo xoay.",
+      "hint": "`ROLLUP(A, B)` tạo tổng phụ theo cột đứng trước (`A`) hay cột đứng sau (`B`)?",
+      "order_index": 42
+    },
+    {
+      "id": "ae1eeae4-7578-43df-8a28-b03264e288d2",
+      "front_text": "Recipe 12.20: Vai trò của `WHERE mgr IS NOT NULL` ở truy vấn con và `ORDER BY COALESCE(mgr, 9999)` ở truy vấn ngoài là gì?",
+      "back_text": "- `WHERE mgr IS NOT NULL`: loại bỏ `KING` (không có quản lý) để giá trị `mgr IS NULL` duy nhất trong báo cáo là dòng tổng phụ/tổng cộng do `ROLLUP` tạo ra.\n- `ORDER BY COALESCE(mgr, 9999)`: ép dòng tổng cộng (`mgr IS NULL`) luôn hiển thị ở cuối bảng bất kể quy tắc sắp xếp `NULL` của từng RDBMS.",
+      "hint": "Liên quan đến việc tránh nhầm `NULL` dữ liệu gốc với `NULL` của `ROLLUP`, và vị trí dòng tổng.",
+      "order_index": 43
+    },
+    {
+      "id": "cc667e96-681a-4051-b2be-cf3553dd5a70",
+      "front_text": "So sánh `ROLLUP(A, B)`, `CUBE(A, B)` và `GROUPING SETS` trong các bài toán báo cáo Chương 12?",
+      "back_text": "- `ROLLUP(A, B)`: phân cấp, sinh `(A, B)`, `(A)`, `()` (phụ thuộc thứ tự cột).\n- `CUBE(A, B)`: mọi tổ hợp, sinh `(A, B)`, `(A)`, `(B)`, `()` ($2^n$ mức).\n- `GROUPING SETS`: linh hoạt tuyệt đối, chỉ định tường minh chính xác các tổ hợp muốn tính (ví dụ bỏ `()` để bỏ grand total).",
+      "hint": "Phân cấp (hierarchical) vs Toàn tổ hợp (all combinations) vs Tùy chọn tường minh.",
+      "order_index": 44
+    },
+    {
+      "id": "6d3ec452-9a7b-48e3-862c-6f2f6eea4d79",
+      "front_text": "Mục 12.21 (Summing Up): Ngoài việc trình bày dữ liệu báo cáo theo hình dạng khác với cách lưu trữ, các kỹ thuật trong Chương 12 còn hỗ trợ trực tiếp cho bài toán kiến trúc dữ liệu nào?",
+      "back_text": "Hỗ trợ xây dựng **kho dữ liệu (data warehouse)** — nơi dữ liệu thường xuyên cần được xoay chiều, tổng hợp nhiều cấp độ và định dạng lại để phục vụ phân tích nghiệp vụ.",
+      "hint": "Nghĩ đến hệ thống kho lưu trữ chuyên dụng cho báo cáo và phân tích (OLAP).",
+      "order_index": 45
+    }
+  ]
+}
