@@ -331,7 +331,7 @@ onUnmounted(() => {
             </p>
           </div>
 
-          <div id="cat-flight-zone" ref="catZoneRef" class="w-full md:w-auto md:flex-1 relative min-h-[120px] md:min-h-[155px] select-none">
+          <div id="cat-flight-zone" ref="catZoneRef" class="w-full md:w-auto md:flex-1 relative min-h-[145px] md:min-h-[185px] select-none">
             <div
               ref="catMoverRef"
               :class="['cat-mover', { 'is-flying': catFlying, 'is-dragging': catDragging }]"
@@ -344,7 +344,7 @@ onUnmounted(() => {
               @mousedown="onCatMouseDown"
               @touchstart.passive="onCatTouchStart"
             >
-              <div class="cat-flip" :class="{ 'is-flipped': catFacingLeft }">
+              <div class="cat-flip" :class="{ 'is-flipped': !catFacingLeft }">
                 <img src="/assets/cats/flying-cat.webp" alt="" class="flying-cat" />
               </div>
             </div>
