@@ -84,7 +84,7 @@ export async function signUp(
   }
 
   try {
-    const emailRedirectTo = new URL(import.meta.env.BASE_URL || '/', window.location.origin).toString();
+    const emailRedirectTo = `${window.location.origin}${window.location.pathname}`;
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
