@@ -84,10 +84,12 @@ export async function signUp(
   }
 
   try {
+    const emailRedirectTo = new URL(import.meta.env.BASE_URL || '/', window.location.origin).toString();
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
       options: {
+        emailRedirectTo,
         data: {
           display_name: trimmedName,
           friend_group: friendGroup,

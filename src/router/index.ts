@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
 import { getSession } from '../services/authService';
+import { supabase } from '../lib/supabase';
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -40,10 +41,23 @@ const router = createRouter({
       component: () => import('../views/FlashcardView.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/',
+    },
   ],
   scrollBehavior() {
     return { top: 0 };
   },
+});
+
+// Redirect cleanly to home when Supabase finishes processing email-confirm / OAuth callback
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_IN' && session) {
+    if (window.location.hash.includes('access_token=') || router.currentRoute.value.path === '/auth') {
+      router.replace('/');
+    }
+  }
 });
 
 /** Auth-First Guard (RULE-02, VAL-F04). */
