@@ -4,6 +4,10 @@ import AppHeader from '../components/AppHeader.vue';
 import AppFooter from '../components/AppFooter.vue';
 import ParallaxSky from '../components/ParallaxSky.vue';
 import { getDomainsWithStats, resolveDomainCover, type DomainItem } from '../services/catalogService';
+import { getSession, getMyProfile, profileState } from '../services/authService';
+import { useSkinStore } from '../stores/skinStore';
+
+const { getPoseSrc, handlePoseError } = useSkinStore();
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const domains = ref<DomainItem[]>([]);
@@ -200,6 +204,11 @@ function handleResize() {
 onMounted(async () => {
   setTimeout(playChibiIntro, 300);
   window.addEventListener('resize', handleResize);
+  if (!profileState.value) {
+    getSession().then((s) => {
+      if (s?.user) getMyProfile(s.user.id);
+    });
+  }
   try {
     domains.value = await getDomainsWithStats();
   } catch (e) {
@@ -296,9 +305,9 @@ onUnmounted(() => {
                   class="chibi-stage pointer-events-auto"
                   title="Nhấn để Đức Đào chào lại nhé!"
                 >
-                  <img src="/assets/chibi-walk.webp" alt="Chibi Đức Đào bước vào" :class="{ 'is-active': activePose === 'walk' }" class="chibi-pose" />
-                  <img src="/assets/chibi-hi.webp" alt="Chibi Đức Đào vẫy tay chào" :class="{ 'is-active': activePose === 'hi' }" class="chibi-pose" />
-                  <img src="/assets/chibi-study.webp" alt="Chibi Đức Đào rủ cùng học" :class="{ 'is-active': activePose === 'study' }" class="chibi-pose" />
+                  <img :src="getPoseSrc('walk')" alt="Chibi Đức Đào bước vào" :class="{ 'is-active': activePose === 'walk' }" class="chibi-pose" @error="handlePoseError($event, 'walk')" />
+                  <img :src="getPoseSrc('hi')" alt="Chibi Đức Đào vẫy tay chào" :class="{ 'is-active': activePose === 'hi' }" class="chibi-pose" @error="handlePoseError($event, 'hi')" />
+                  <img :src="getPoseSrc('study')" alt="Chibi Đức Đào rủ cùng học" :class="{ 'is-active': activePose === 'study' }" class="chibi-pose" @error="handlePoseError($event, 'study')" />
                   <template :key="sparkleBurstKey">
                     <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting w-5 h-5 text-[#FEF08A]" style="--tx: -58px; --ty: -62px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
                     <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting w-4 h-4 text-[#93C5FD]" style="--tx: 48px; --ty: -72px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
@@ -383,7 +392,7 @@ onUnmounted(() => {
               <span class="hanging-cord" aria-hidden="true"></span>
               <div class="chibi-peek" aria-hidden="true">
                 <span class="speech-bubble">Học ngay!</span>
-                <img src="/assets/chibi-peek.webp" alt="" class="peek-img" />
+                <img :src="getPoseSrc('peek')" alt="" class="peek-img" @error="handlePoseError($event, 'peek')" />
               </div>
               <article class="hanging-frame h-full flex flex-col">
                 <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#EEF3F8]">

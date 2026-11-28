@@ -3,11 +3,12 @@
 > **Mục tiêu:** Tạo 4 bộ Skin mới cho nhân vật **Đức Đào** sao cho **đồng bộ 100% nét vẽ, tỷ lệ đầu-thân (chibi 2-head kawaii), nét viền mềm và bảng màu pastel màu nước** với bộ Skin mặc định hiện có (`Đức Đào đại học không học đại`).
 >
 > **Quy tắc file & thư mục khi tải ảnh về:**
-> Mỗi Skin gồm đúng **4 file `.webp` (hoặc `.png` nền trong suốt)** đặt vào thư mục tương ứng:
+> Mỗi Skin gồm đúng **5 file `.webp` (hoặc `.png` nền trong suốt)** đặt vào thư mục tương ứng:
 > - `public/assets/skins/<skin_id>/chibi-walk.webp`
 > - `public/assets/skins/<skin_id>/chibi-hi.webp`
 > - `public/assets/skins/<skin_id>/chibi-study.webp`
 > - `public/assets/skins/<skin_id>/chibi-peek.webp`
+> - `public/assets/skins/<skin_id>/chibi-card.webp` *(ảnh đại diện / placeholder đứng tạo dáng dễ thương lúc lựa Skin & làm Avatar)*
 
 ---
 
@@ -35,6 +36,7 @@ Hãy tạo riêng từng dáng (hoặc 4 ô lưới 2x2 tách rời rõ ràng, k
 2. `chibi-hi`: Dáng toàn thân đứng thẳng hơi nghiêng người, 1 tay giơ lên vẫy chào thân thiện, nụ cười tươi rạng rỡ, có thể thêm 1–2 ngôi sao nhỏ lấp lánh quanh tay.
 3. `chibi-study`: Dáng toàn thân đứng hoặc ngồi hơi khom ôm/mở một cuốn sách dày dễ thương (hoặc cầm bút/sổ), ánh mắt chăm chú đáng yêu.
 4. `chibi-peek`: Chỉ vẽ NỬA THÂN TRÊN + 2 BÀN TAY nhỏ đang bám vào mép dưới khung hình (như đang ló đầu lên từ sau bảng/thẻ), mắt to tròn tò mò nhìn thẳng, cười nhẹ.
+5. `chibi-card`: Ảnh chân dung/toàn thân đứng tạo dáng **siêu dễ thương làm ảnh đại diện & thẻ chọn Skin** (ví dụ: nghiêng đầu nhẹ mỉm cười, 1 tay giơ chữ V "peace sign" hoặc chống hông tự tin đáng yêu, góc nhìn chính diện cân đối ở giữa khung hình).
 ```
 
 ---

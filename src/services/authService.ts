@@ -1,5 +1,10 @@
+import { ref } from 'vue';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { DEFAULT_SKIN_ID, isValidSkinId, type SkinId } from '../lib/skinCatalog';
+import { setSkinId } from '../stores/skinStore';
+
+export const profileState = ref<UserProfile | null>(null);
 
 export interface InviteCheckResult {
   valid: boolean;
@@ -19,6 +24,16 @@ export interface UserProfile {
   display_name: string;
   friend_group: string;
   avatar_color: string;
+  bio: string;
+  equipped_skin_id: SkinId;
+}
+
+export interface StudyStats {
+  chapters_completed: number;
+  total_attempts: number;
+  total_best_score: number;
+  total_questions_scored: number;
+  total_mastered_flashcards: number;
 }
 
 /** Verify 4-digit invite code via SECURITY DEFINER RPC (VAL-D06, RULE-02). */
@@ -127,12 +142,99 @@ export async function getSession(): Promise<Session | null> {
 export async function getMyProfile(userId: string): Promise<UserProfile | null> {
   const { data } = await supabase
     .from('profiles')
-    .select('id, display_name, friend_group, avatar_color')
+    .select('id, display_name, friend_group, avatar_color, bio, equipped_skin_id')
     .eq('id', userId)
     .maybeSingle();
-  return data;
+
+  if (!data) return null;
+  const skinId = isValidSkinId(data.equipped_skin_id) ? data.equipped_skin_id : DEFAULT_SKIN_ID;
+  setSkinId(skinId);
+
+  const result: UserProfile = {
+    id: data.id,
+    display_name: data.display_name,
+    friend_group: data.friend_group,
+    avatar_color: data.avatar_color,
+    bio: data.bio || '',
+    equipped_skin_id: skinId,
+  };
+  profileState.value = result;
+  return result;
+}
+
+export async function updateMyProfile(payload: {
+  display_name: string;
+  bio: string;
+  avatar_color: string;
+  equipped_skin_id: SkinId;
+}): Promise<{ ok: boolean; profile?: UserProfile; message?: string }> {
+  const trimmedName = payload.display_name.trim();
+  const trimmedBio = payload.bio.trim();
+  if (trimmedName.length < 2 || trimmedName.length > 40) {
+    return { ok: false, message: 'Tên hiển thị phải từ 2 đến 40 ký tự.' };
+  }
+  if (trimmedBio.length > 160) {
+    return { ok: false, message: 'Giới thiệu tối đa 160 ký tự.' };
+  }
+  if (!/^#[0-9A-Fa-f]{6}$/.test(payload.avatar_color)) {
+    return { ok: false, message: 'Mã màu không hợp lệ.' };
+  }
+  if (!isValidSkinId(payload.equipped_skin_id)) {
+    return { ok: false, message: 'Skin không hợp lệ.' };
+  }
+
+  const { data, error } = await supabase.rpc('update_my_profile', {
+    p_display_name: trimmedName,
+    p_bio: trimmedBio,
+    p_avatar_color: payload.avatar_color,
+    p_equipped_skin_id: payload.equipped_skin_id,
+  });
+
+  if (error) {
+    return { ok: false, message: error.message || 'Không thể cập nhật hồ sơ.' };
+  }
+
+  const row = Array.isArray(data) ? data[0] : data;
+  const skinId = isValidSkinId(row?.equipped_skin_id) ? row.equipped_skin_id : payload.equipped_skin_id;
+  setSkinId(skinId);
+
+  const updated: UserProfile = {
+    id: row?.id || '',
+    display_name: row?.display_name || trimmedName,
+    friend_group: row?.friend_group || 'Bạn bè',
+    avatar_color: row?.avatar_color || payload.avatar_color,
+    bio: row?.bio ?? trimmedBio,
+    equipped_skin_id: skinId,
+  };
+  profileState.value = updated;
+  return {
+    ok: true,
+    profile: updated,
+  };
+}
+
+export async function getMyStudyStats(): Promise<StudyStats> {
+  const { data, error } = await supabase.rpc('get_my_study_stats');
+  if (error) {
+    return {
+      chapters_completed: 0,
+      total_attempts: 0,
+      total_best_score: 0,
+      total_questions_scored: 0,
+      total_mastered_flashcards: 0,
+    };
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    chapters_completed: Number(row?.chapters_completed || 0),
+    total_attempts: Number(row?.total_attempts || 0),
+    total_best_score: Number(row?.total_best_score || 0),
+    total_questions_scored: Number(row?.total_questions_scored || 0),
+    total_mastered_flashcards: Number(row?.total_mastered_flashcards || 0),
+  };
 }
 
 export async function signOut(): Promise<void> {
+  profileState.value = null;
   await supabase.auth.signOut();
 }

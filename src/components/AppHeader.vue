@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { getSession, getMyProfile, signOut, type UserProfile } from '../services/authService';
+import { getSession, getMyProfile, signOut, profileState } from '../services/authService';
+import { useSkinStore } from '../stores/skinStore';
 
 const router = useRouter();
-const profile = ref<UserProfile | null>(null);
+const { getPoseSrc, handlePoseError } = useSkinStore();
+const profile = computed(() => profileState.value);
 
 onMounted(async () => {
-  const session = await getSession();
-  if (session?.user) {
-    profile.value = await getMyProfile(session.user.id);
+  if (!profileState.value) {
+    const session = await getSession();
+    if (session?.user) {
+      await getMyProfile(session.user.id);
+    }
   }
 });
 
@@ -40,17 +44,37 @@ async function handleSignOut() {
         >
           Lĩnh vực
         </RouterLink>
-        <span
+        <RouterLink
           v-if="profile"
-          class="hidden sm:inline-flex h-10 px-4 rounded-full items-center gap-2 text-xs font-mono bg-white/15 border border-white/25 text-white"
+          to="/profile"
+          class="inline-flex h-10 pl-1.5 pr-3.5 rounded-full items-center gap-2 text-xs font-mono bg-white/15 hover:bg-white/25 border border-white/30 text-white no-underline transition-all"
+          title="Mở Hồ sơ & Đổi Skin Chibi"
         >
-          <span class="w-2 h-2 rounded-full bg-[#A7F3D0]" aria-hidden="true"></span>
-          {{ profile.display_name }} · {{ profile.friend_group }}
-        </span>
+          <span
+            class="w-7 h-7 rounded-full overflow-hidden border border-white/60 flex items-center justify-center shrink-0"
+            :style="{ backgroundColor: profile.avatar_color }"
+          >
+            <img
+              :src="getPoseSrc('card')"
+              alt=""
+              class="w-full h-full object-cover"
+              @error="handlePoseError($event, 'card')"
+            />
+          </span>
+          <span class="max-w-[110px] sm:max-w-none truncate">{{ profile.display_name }}</span>
+          <span class="hidden sm:inline opacity-75">· {{ profile.friend_group }}</span>
+        </RouterLink>
+        <RouterLink
+          v-else
+          to="/profile"
+          class="inline-flex h-10 px-4 rounded-full items-center text-xs font-mono bg-white/15 hover:bg-white/25 border border-white/25 text-white no-underline transition-all"
+        >
+          Hồ sơ
+        </RouterLink>
         <button
           type="button"
           @click="handleSignOut"
-          class="h-10 px-5 rounded-full bg-white text-[#3B5984] hover:bg-[#F8FAFC] text-sm font-semibold inline-flex items-center transition-all shadow-sm hover:-translate-y-0.5 cursor-pointer"
+          class="h-10 px-4 sm:px-5 rounded-full bg-white text-[#3B5984] hover:bg-[#F8FAFC] text-sm font-semibold inline-flex items-center transition-all shadow-sm hover:-translate-y-0.5 cursor-pointer"
         >
           Đăng xuất
         </button>

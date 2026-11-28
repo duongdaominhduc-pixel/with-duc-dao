@@ -4,8 +4,9 @@ import { useRoute } from 'vue-router';
 import AppHeader from '../components/AppHeader.vue';
 import AppFooter from '../components/AppFooter.vue';
 import ParallaxSky from '../components/ParallaxSky.vue';
-import { getSession } from '../services/authService';
+import { getSession, getMyProfile, profileState } from '../services/authService';
 import { getBookWithChapters, resolveBookCover, type BookItem, type ChapterItem } from '../services/catalogService';
+import { useSkinStore } from '../stores/skinStore';
 import {
   getBookLeaderboard,
   formatRelativeStudyDate,
@@ -18,6 +19,7 @@ interface RoadSegment {
 }
 
 const route = useRoute();
+const { getPoseSrc, handlePoseError } = useSkinStore();
 const book = ref<BookItem | null>(null);
 const chapters = ref<ChapterItem[]>([]);
 const loading = ref(true);
@@ -177,6 +179,9 @@ watch(expandedChapterId, () => {
 
 onMounted(async () => {
   const session = await getSession();
+  if (session?.user && !profileState.value) {
+    await getMyProfile(session.user.id);
+  }
   const res = await getBookWithChapters(String(route.params.slug || ''), session?.user?.id || null);
   if (res) {
     book.value = res.book;
@@ -453,7 +458,7 @@ onUnmounted(() => {
                         v-if="getChapterStatus(ch) === 'active'"
                         class="absolute -top-9 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3B66A8] text-white font-serif-display text-xs font-bold shadow-md animate-bounce"
                       >
-                        <img src="/assets/chibi-peek.webp" alt="" class="w-5 h-5 rounded-full object-cover bg-white" />
+                        <img :src="getPoseSrc('peek')" alt="" class="w-5 h-5 rounded-full object-cover bg-white" @error="handlePoseError($event, 'peek')" />
                         <span>Học tiếp nè!</span>
                       </div>
 
