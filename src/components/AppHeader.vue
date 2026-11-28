@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { getSession, getMyProfile, signOut, profileState } from '../services/authService';
 import { useSkinStore } from '../stores/skinStore';
+import ProfileModal from './ProfileModal.vue';
 
 const router = useRouter();
 const { getPoseSrc, handlePoseError } = useSkinStore();
 const profile = computed(() => profileState.value);
+const showProfileModal = ref(false);
 
 onMounted(async () => {
   if (!profileState.value) {
@@ -44,15 +46,16 @@ async function handleSignOut() {
         >
           Lĩnh vực
         </RouterLink>
-        <RouterLink
-          v-if="profile"
-          to="/profile"
-          class="inline-flex h-10 pl-1.5 pr-3.5 rounded-full items-center gap-2 text-xs font-mono bg-white/15 hover:bg-white/25 border border-white/30 text-white no-underline transition-all"
+        <button
+          id="open-profile-btn"
+          type="button"
+          @click="showProfileModal = true"
+          class="inline-flex h-10 pl-1.5 pr-3.5 rounded-full items-center gap-2 text-xs font-mono bg-white/15 hover:bg-white/25 border border-white/30 text-white transition-all cursor-pointer"
           title="Mở Hồ sơ & Đổi Skin Chibi"
         >
           <span
             class="w-7 h-7 rounded-full overflow-hidden border border-white/60 flex items-center justify-center shrink-0"
-            :style="{ backgroundColor: profile.avatar_color }"
+            :style="{ backgroundColor: profile?.avatar_color || '#3B66A8' }"
           >
             <img
               :src="getPoseSrc('card')"
@@ -61,16 +64,10 @@ async function handleSignOut() {
               @error="handlePoseError($event, 'card')"
             />
           </span>
-          <span class="max-w-[110px] sm:max-w-none truncate">{{ profile.display_name }}</span>
-          <span class="hidden sm:inline opacity-75">· {{ profile.friend_group }}</span>
-        </RouterLink>
-        <RouterLink
-          v-else
-          to="/profile"
-          class="inline-flex h-10 px-4 rounded-full items-center text-xs font-mono bg-white/15 hover:bg-white/25 border border-white/25 text-white no-underline transition-all"
-        >
-          Hồ sơ
-        </RouterLink>
+          <span v-if="profile" class="max-w-[110px] sm:max-w-none truncate">{{ profile.display_name }}</span>
+          <span v-else>Hồ sơ</span>
+          <span v-if="profile" class="hidden sm:inline opacity-75">· {{ profile.friend_group }}</span>
+        </button>
         <button
           type="button"
           @click="handleSignOut"
@@ -80,5 +77,7 @@ async function handleSignOut() {
         </button>
       </nav>
     </div>
+
+    <ProfileModal :open="showProfileModal" @close="showProfileModal = false" />
   </header>
 </template>
