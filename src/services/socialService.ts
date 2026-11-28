@@ -37,6 +37,64 @@ export async function getChapterLeaderboard(chapterId: string): Promise<Leaderbo
   });
 }
 
+export interface BookLeaderboardEntry {
+  display_name: string;
+  avatar_color: string;
+  total_best_score: number;
+  total_questions: number;
+  chapters_completed: number;
+  total_attempts: number;
+  last_studied_at: string;
+  percent: number;
+  initial: string;
+}
+
+export async function getBookLeaderboard(chapterIds: string[]): Promise<BookLeaderboardEntry[]> {
+  if (chapterIds.length === 0) return [];
+
+  const results = await Promise.all(chapterIds.map((id) => getChapterLeaderboard(id)));
+  const map = new Map<string, BookLeaderboardEntry>();
+
+  for (const entries of results) {
+    for (const e of entries) {
+      const key = `${e.display_name}::${e.avatar_color}`;
+      const existing = map.get(key);
+      if (!existing) {
+        map.set(key, {
+          display_name: e.display_name,
+          avatar_color: e.avatar_color,
+          total_best_score: e.best_score,
+          total_questions: e.total_questions,
+          chapters_completed: 1,
+          total_attempts: e.attempts_count,
+          last_studied_at: e.last_studied_at,
+          percent: 0,
+          initial: e.initial,
+        });
+      } else {
+        existing.total_best_score += e.best_score;
+        existing.total_questions += e.total_questions;
+        existing.chapters_completed += 1;
+        existing.total_attempts += e.attempts_count;
+        if (e.last_studied_at && (!existing.last_studied_at || e.last_studied_at > existing.last_studied_at)) {
+          existing.last_studied_at = e.last_studied_at;
+        }
+      }
+    }
+  }
+
+  return Array.from(map.values())
+    .map((item) => ({
+      ...item,
+      percent: item.total_questions > 0 ? Math.round((item.total_best_score / item.total_questions) * 100) : 0,
+    }))
+    .sort((a, b) => {
+      if (b.total_best_score !== a.total_best_score) return b.total_best_score - a.total_best_score;
+      if (b.chapters_completed !== a.chapters_completed) return b.chapters_completed - a.chapters_completed;
+      return b.percent - a.percent;
+    });
+}
+
 export function formatRelativeStudyDate(isoDate: string): string {
   if (!isoDate) return 'Gần đây';
   const target = new Date(isoDate);

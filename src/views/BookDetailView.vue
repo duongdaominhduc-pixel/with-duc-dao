@@ -6,6 +6,11 @@ import AppFooter from '../components/AppFooter.vue';
 import ParallaxSky from '../components/ParallaxSky.vue';
 import { getSession } from '../services/authService';
 import { getBookWithChapters, resolveBookCover, type BookItem, type ChapterItem } from '../services/catalogService';
+import {
+  getBookLeaderboard,
+  formatRelativeStudyDate,
+  type BookLeaderboardEntry,
+} from '../services/socialService';
 
 interface RoadSegment {
   d: string;
@@ -17,6 +22,10 @@ const book = ref<BookItem | null>(null);
 const chapters = ref<ChapterItem[]>([]);
 const loading = ref(true);
 const expandedChapterId = ref<string | null>(null);
+const sidebarTab = ref<'info' | 'leaderboard'>('info');
+const leaderboardEntries = ref<BookLeaderboardEntry[]>([]);
+const leaderboardLoading = ref(false);
+const leaderboardLoaded = ref(false);
 const pathContainerRef = ref<HTMLElement | null>(null);
 const roadSize = ref({ w: 0, h: 0 });
 const roadSegments = ref<RoadSegment[]>([]);
@@ -57,6 +66,22 @@ function getConnectorColor(idx: number): string {
 function toggleChapterDetails(chId: string) {
   expandedChapterId.value = expandedChapterId.value === chId ? null : chId;
   nextTick(measureRoad);
+}
+
+async function loadBookLeaderboard(force = false) {
+  if (leaderboardLoading.value) return;
+  if (leaderboardLoaded.value && !force) return;
+  leaderboardLoading.value = true;
+  leaderboardEntries.value = await getBookLeaderboard(chapters.value.map((c) => c.id));
+  leaderboardLoading.value = false;
+  leaderboardLoaded.value = true;
+}
+
+function switchSidebarTab(tab: 'info' | 'leaderboard') {
+  sidebarTab.value = tab;
+  if (tab === 'leaderboard') {
+    loadBookLeaderboard(false);
+  }
 }
 
 function buildRoundedSegment(x1: number, y1: number, x2: number, y2: number): string {
@@ -170,31 +195,150 @@ onUnmounted(() => {
         </nav>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          <!-- Book Summary Sidebar -->
+          <!-- Book Summary / Leaderboard Sidebar -->
           <aside class="lg:col-span-4 lg:sticky lg:top-24 bg-white/95 border border-[rgba(59,102,168,0.14)] rounded-3xl p-5 shadow-[0_18px_40px_-26px_rgba(30,36,43,0.2)]">
-            <img :src="resolveBookCover(book.slug)" :alt="book.title" class="w-full aspect-[4/3] object-cover rounded-2xl mb-5" />
-            <h1 class="font-serif-display text-3xl font-bold mb-1 text-[#1E242B]">{{ book.title }}</h1>
-            <p class="text-xs font-mono text-[#5A6570] mb-3">{{ book.author }}</p>
-            <p class="text-sm text-[#5A6570] leading-relaxed mb-5">{{ book.description }}</p>
+            <!-- Segmented Toggle -->
+            <div class="grid grid-cols-2 p-1 bg-[#EEF3F8]/80 border border-[rgba(59,102,168,0.12)] rounded-2xl mb-5" role="tablist" aria-label="Chế độ xem thông tin sách">
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="sidebarTab === 'info'"
+                @click="switchSidebarTab('info')"
+                class="h-9 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                :class="sidebarTab === 'info' ? 'bg-white text-[#1E242B] shadow-xs' : 'text-[#5A6570] hover:text-[#1E242B]'"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+                <span>Thông tin</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="sidebarTab === 'leaderboard'"
+                @click="switchSidebarTab('leaderboard')"
+                class="h-9 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                :class="sidebarTab === 'leaderboard' ? 'bg-white text-[#3B66A8] shadow-xs' : 'text-[#5A6570] hover:text-[#3B66A8]'"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+                <span>Xếp hạng</span>
+              </button>
+            </div>
 
-            <div class="grid grid-cols-2 gap-2.5 mb-5">
-              <div class="rounded-2xl bg-[#EEF3F8]/80 px-3.5 py-2.5">
-                <div class="font-mono text-lg font-bold text-[#3B66A8]">{{ totalQuestionsCount }}</div>
-                <div class="text-[11px] font-medium text-[#5A6570]">Câu hỏi Quiz</div>
+            <!-- Tab 1: Book Info -->
+            <div v-if="sidebarTab === 'info'">
+              <img :src="resolveBookCover(book.slug)" :alt="book.title" class="w-full aspect-[4/3] object-cover rounded-2xl mb-5" />
+              <h1 class="font-serif-display text-3xl font-bold mb-1 text-[#1E242B]">{{ book.title }}</h1>
+              <p class="text-xs font-mono text-[#5A6570] mb-3">{{ book.author }}</p>
+              <p class="text-sm text-[#5A6570] leading-relaxed mb-5">{{ book.description }}</p>
+
+              <div class="grid grid-cols-2 gap-2.5 mb-5">
+                <div class="rounded-2xl bg-[#EEF3F8]/80 px-3.5 py-2.5">
+                  <div class="font-mono text-lg font-bold text-[#3B66A8]">{{ totalQuestionsCount }}</div>
+                  <div class="text-[11px] font-medium text-[#5A6570]">Câu hỏi Quiz</div>
+                </div>
+                <div class="rounded-2xl bg-[#ECFDF5]/90 px-3.5 py-2.5">
+                  <div class="font-mono text-lg font-bold text-[#4B745D]">{{ totalFlashcardsCount }}</div>
+                  <div class="text-[11px] font-medium text-[#5A6570]">Flashcards</div>
+                </div>
               </div>
-              <div class="rounded-2xl bg-[#ECFDF5]/90 px-3.5 py-2.5">
-                <div class="font-mono text-lg font-bold text-[#4B745D]">{{ totalFlashcardsCount }}</div>
-                <div class="text-[11px] font-medium text-[#5A6570]">Flashcards</div>
+
+              <div>
+                <div class="flex justify-between text-xs font-mono text-[#5A6570] mb-2">
+                  <span>TIẾN ĐỘ SÁCH</span>
+                  <span class="font-semibold text-[#1E242B]">{{ completedCount }}/{{ chapters.length }} CHƯƠNG ({{ completionPercent }}%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#EEF3F8] rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-[#60A5FA] via-[#3B66A8] to-[#4B745D] rounded-full transition-all duration-500" :style="{ width: `${completionPercent}%` }"></div>
+                </div>
               </div>
             </div>
 
-            <div>
-              <div class="flex justify-between text-xs font-mono text-[#5A6570] mb-2">
-                <span>TIẾN ĐỘ SÁCH</span>
-                <span class="font-semibold text-[#1E242B]">{{ completedCount }}/{{ chapters.length }} CHƯƠNG ({{ completionPercent }}%)</span>
+            <!-- Tab 2: Friends Leaderboard -->
+            <div v-else class="space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="font-serif-display text-2xl font-bold text-[#1E242B] leading-tight">
+                    Học cùng bạn bè
+                  </h2>
+                  <p class="text-xs text-[#5A6570] mt-0.5">{{ book.title }}</p>
+                </div>
+                <button
+                  type="button"
+                  :disabled="leaderboardLoading"
+                  @click="loadBookLeaderboard(true)"
+                  class="h-8 px-2.5 rounded-xl border border-[rgba(30,36,43,0.14)] text-[11px] font-mono text-[#5A6570] hover:border-[#3B66A8] hover:text-[#3B66A8] cursor-pointer disabled:opacity-50"
+                  title="Làm mới bảng xếp hạng"
+                >
+                  ↻
+                </button>
               </div>
-              <div class="w-full h-2.5 bg-[#EEF3F8] rounded-full overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-[#60A5FA] via-[#3B66A8] to-[#4B745D] rounded-full transition-all duration-500" :style="{ width: `${completionPercent}%` }"></div>
+
+              <div v-if="leaderboardLoading" class="py-10 text-center font-mono text-xs text-[#5A6570]">
+                Đang tải bảng xếp hạng...
+              </div>
+
+              <div
+                v-else-if="leaderboardEntries.length === 0"
+                class="rounded-2xl bg-[#FAFBF7] border border-dashed border-[rgba(30,36,43,0.18)] p-6 text-center text-xs text-[#5A6570]"
+              >
+                Chưa có ai hoàn thành chương nào trong sách này — hãy là người đầu tiên!
+              </div>
+
+              <div v-else class="divide-y divide-[rgba(30,36,43,0.08)]">
+                <div
+                  v-for="(entry, idx) in leaderboardEntries"
+                  :key="`${entry.display_name}-${idx}`"
+                  class="py-3 flex items-center justify-between gap-2.5"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="w-6 h-6 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0"
+                      :class="
+                        idx === 0
+                          ? 'bg-[#FEF3C7] text-[#B45309]'
+                          : idx === 1
+                            ? 'bg-[#E2E8F0] text-[#334155]'
+                            : idx === 2
+                              ? 'bg-[#FFEDD5] text-[#C2410C]'
+                              : 'bg-[#F8FAFC] text-[#5A6570]'
+                      "
+                    >
+                      {{ idx + 1 }}
+                    </span>
+                    <span
+                      class="w-8 h-8 rounded-full text-white shadow-xs font-mono text-xs font-semibold flex items-center justify-center shrink-0"
+                      :style="{ backgroundColor: entry.avatar_color }"
+                    >
+                      {{ entry.initial }}
+                    </span>
+                    <div class="min-w-0">
+                      <p class="font-medium text-sm text-[#1E242B] truncate">{{ entry.display_name }}</p>
+                      <p class="text-[11px] font-mono text-[#5A6570] truncate">
+                        {{ entry.chapters_completed }}/{{ chapters.length }} ch · {{ formatRelativeStudyDate(entry.last_studied_at) }}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="font-mono text-xs font-bold text-[#1E242B]">
+                      {{ entry.total_best_score }}/{{ entry.total_questions }}
+                    </div>
+                    <div
+                      class="font-mono text-[10px] font-semibold"
+                      :class="entry.percent >= 80 ? 'text-[#4B745D]' : 'text-[#5A6570]'"
+                    >
+                      {{ entry.percent }}%
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </aside>
