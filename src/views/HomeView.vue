@@ -81,12 +81,12 @@ function startCatPatrol() {
       if (catX.value <= 0) {
         catX.value = 0;
         catVx = Math.abs(catVx);
-        catFacingLeft.value = false;
       } else if (catX.value >= curMaxX) {
         catX.value = curMaxX;
         catVx = -Math.abs(catVx);
-        catFacingLeft.value = true;
       }
+      // Always sync facing direction with velocity so the cat never flies backwards
+      catFacingLeft.value = catVx < 0;
       const waveAmp = Math.min(10, curMaxY * 0.35);
       const nextY = catBaseY + Math.sin(patrolTime * 2.1) * waveAmp;
       catY.value = Math.min(Math.max(nextY, 0), curMaxY);
@@ -118,8 +118,10 @@ function startCatDrag(clientX: number, clientY: number) {
     const cy = 'touches' in ev ? (ev as TouchEvent).touches[0].clientY : (ev as MouseEvent).clientY;
     const nextX = cx - rect2.left - dragOffsetX;
     const nextY = cy - rect2.top - dragOffsetY;
-    if (Math.abs(nextX - dragTargetX) > 1.5) {
-      catFacingLeft.value = nextX < dragTargetX;
+    const dx = nextX - dragTargetX;
+    if (Math.abs(dx) > 1.5) {
+      catFacingLeft.value = dx < 0;
+      catVx = (dx < 0 ? -1 : 1) * Math.abs(catVx);
     }
     [dragTargetX, dragTargetY] = clampCatPx(nextX, nextY);
   };
@@ -329,7 +331,7 @@ onUnmounted(() => {
             </p>
           </div>
 
-          <div id="cat-flight-zone" ref="catZoneRef" class="w-full md:w-auto md:flex-1 relative min-h-[96px] md:min-h-[130px] select-none">
+          <div id="cat-flight-zone" ref="catZoneRef" class="w-full md:w-auto md:flex-1 relative min-h-[120px] md:min-h-[155px] select-none">
             <div
               ref="catMoverRef"
               :class="['cat-mover', { 'is-flying': catFlying, 'is-dragging': catDragging }]"
