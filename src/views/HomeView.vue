@@ -18,61 +18,115 @@ const line1Drawn = ref(false);
 const line2Drawn = ref(false);
 const catFlying = ref(false);
 const catDragging = ref(false);
-// catX/catY are % offsets from center of the domains-stage container
-const catX = ref(78); // % from left edge
-const catY = ref(12); // % from top edge
+const catFacingLeft = ref(true);
+const catZoneRef = ref<HTMLElement | null>(null);
+const catMoverRef = ref<HTMLElement | null>(null);
+// catX/catY are px relative to #cat-flight-zone (so cat never overlaps heading text)
+const catX = ref(0);
+const catY = ref(8);
 const rowTops = ref<number[]>([]);
 let timers: ReturnType<typeof setTimeout>[] = [];
 let catRaf: number | null = null;
-let targetCatX = 78;
-let targetCatY = 12;
-// drag tracking
+let catVx = -58; // px/s, starts flying from right to left
+let catBaseY = 8;
+let dragTargetX = 0;
+let dragTargetY = 0;
 let dragOffsetX = 0;
 let dragOffsetY = 0;
+let lastFrameTime = 0;
+let patrolTime = 0;
 
-function lerp(a: number, b: number, t: number) { return a + (b - a) * t; }
-
-function tickCatLerp() {
-  catX.value = lerp(catX.value, targetCatX, 0.12);
-  catY.value = lerp(catY.value, targetCatY, 0.12);
-  if (Math.abs(targetCatX - catX.value) > 0.08 || Math.abs(targetCatY - catY.value) > 0.08) {
-    catRaf = requestAnimationFrame(tickCatLerp);
-  } else {
-    catX.value = targetCatX;
-    catY.value = targetCatY;
-    catRaf = null;
-  }
+function getCatBounds() {
+  const zone = catZoneRef.value;
+  const mover = catMoverRef.value;
+  if (!zone) return { maxX: 0, maxY: 0, zoneRect: null as DOMRect | null };
+  const zoneRect = zone.getBoundingClientRect();
+  const catW = mover?.offsetWidth || 120;
+  const catH = mover?.offsetHeight || 96;
+  return {
+    maxX: Math.max(0, zoneRect.width - catW),
+    maxY: Math.max(0, zoneRect.height - catH),
+    zoneRect,
+  };
 }
 
-function getStageRect() {
-  return document.getElementById('domains-stage')?.getBoundingClientRect() ?? null;
+function clampCatPx(x: number, y: number): [number, number] {
+  const { maxX, maxY } = getCatBounds();
+  return [Math.min(Math.max(x, 0), maxX), Math.min(Math.max(y, 0), maxY)];
 }
 
-function clampCat(px: number, py: number): [number, number] {
-  return [Math.min(Math.max(px, 2), 98), Math.min(Math.max(py, 2), 95)];
+function startCatPatrol() {
+  if (catRaf) cancelAnimationFrame(catRaf);
+  const { maxX, maxY } = getCatBounds();
+  catX.value = maxX * 0.85;
+  catBaseY = maxY * 0.35;
+  catY.value = catBaseY;
+  catVx = -58;
+  catFacingLeft.value = true;
+  lastFrameTime = performance.now();
+
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+    lastFrameTime = now;
+    const { maxX: curMaxX, maxY: curMaxY } = getCatBounds();
+
+    if (catDragging.value) {
+      catX.value += (dragTargetX - catX.value) * 0.28;
+      catY.value += (dragTargetY - catY.value) * 0.28;
+      [catX.value, catY.value] = clampCatPx(catX.value, catY.value);
+      catBaseY = catY.value;
+    } else if (curMaxX > 4) {
+      patrolTime += dt;
+      catX.value += catVx * dt;
+      if (catX.value <= 0) {
+        catX.value = 0;
+        catVx = Math.abs(catVx);
+        catFacingLeft.value = false;
+      } else if (catX.value >= curMaxX) {
+        catX.value = curMaxX;
+        catVx = -Math.abs(catVx);
+        catFacingLeft.value = true;
+      }
+      const waveAmp = Math.min(10, curMaxY * 0.35);
+      const nextY = catBaseY + Math.sin(patrolTime * 2.1) * waveAmp;
+      catY.value = Math.min(Math.max(nextY, 0), curMaxY);
+    }
+
+    if (catFlying.value) {
+      catRaf = requestAnimationFrame(tick);
+    } else {
+      catRaf = null;
+    }
+  };
+
+  catRaf = requestAnimationFrame(tick);
 }
 
 function startCatDrag(clientX: number, clientY: number) {
   if (!catFlying.value) return;
+  const { zoneRect } = getCatBounds();
+  if (!zoneRect) return;
   catDragging.value = true;
-  const rect = getStageRect();
-  if (!rect) return;
-  dragOffsetX = clientX - rect.left - (catX.value / 100) * rect.width;
-  dragOffsetY = clientY - rect.top  - (catY.value / 100) * rect.height;
+  dragOffsetX = clientX - zoneRect.left - catX.value;
+  dragOffsetY = clientY - zoneRect.top - catY.value;
+  [dragTargetX, dragTargetY] = [catX.value, catY.value];
 
   const onMove = (ev: MouseEvent | TouchEvent) => {
-    const rect2 = getStageRect();
+    const { zoneRect: rect2 } = getCatBounds();
     if (!rect2) return;
     const cx = 'touches' in ev ? (ev as TouchEvent).touches[0].clientX : (ev as MouseEvent).clientX;
     const cy = 'touches' in ev ? (ev as TouchEvent).touches[0].clientY : (ev as MouseEvent).clientY;
-    const px = ((cx - rect2.left - dragOffsetX) / rect2.width)  * 100;
-    const py = ((cy - rect2.top  - dragOffsetY) / rect2.height) * 100;
-    [targetCatX, targetCatY] = clampCat(px, py);
-    if (!catRaf) catRaf = requestAnimationFrame(tickCatLerp);
+    const nextX = cx - rect2.left - dragOffsetX;
+    const nextY = cy - rect2.top - dragOffsetY;
+    if (Math.abs(nextX - dragTargetX) > 1.5) {
+      catFacingLeft.value = nextX < dragTargetX;
+    }
+    [dragTargetX, dragTargetY] = clampCatPx(nextX, nextY);
   };
 
   const onUp = () => {
     catDragging.value = false;
+    catBaseY = catY.value;
     window.removeEventListener('mousemove', onMove);
     window.removeEventListener('touchmove', onMove as EventListener);
     window.removeEventListener('mouseup', onUp);
@@ -118,7 +172,10 @@ function playChibiIntro() {
         sparkleBurstKey.value++;
         stagePhase.value = 'idle';
         line2Drawn.value = true;
-        catFlying.value = true;
+        if (!catFlying.value) {
+          catFlying.value = true;
+          nextTick(startCatPatrol);
+        }
       }, 3750)
     );
   });
@@ -130,9 +187,17 @@ function syncWoodRails() {
   rowTops.value = [...new Set([...cards].map((c) => c.offsetTop))];
 }
 
+function handleResize() {
+  syncWoodRails();
+  if (catFlying.value) {
+    [catX.value, catY.value] = clampCatPx(catX.value, catY.value);
+    catBaseY = catY.value;
+  }
+}
+
 onMounted(async () => {
   setTimeout(playChibiIntro, 300);
-  window.addEventListener('resize', syncWoodRails);
+  window.addEventListener('resize', handleResize);
   try {
     domains.value = await getDomainsWithStats();
   } catch (e) {
@@ -147,7 +212,7 @@ onMounted(async () => {
 onUnmounted(() => {
   timers.forEach(clearTimeout);
   if (catRaf) cancelAnimationFrame(catRaf);
-  window.removeEventListener('resize', syncWoodRails);
+  window.removeEventListener('resize', handleResize);
 });
 </script>
 
@@ -251,7 +316,7 @@ onUnmounted(() => {
       </section>
 
       <section id="domains" aria-labelledby="domains-heading" class="pt-5 pb-10 md:pt-7 md:pb-14">
-        <div class="mb-2">
+        <div class="mb-2 flex flex-col md:flex-row md:items-stretch gap-3">
           <div class="shrink-0 space-y-2 pt-1">
             <span class="inline-block font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#EEF3F8] text-[#3B66A8] font-medium">
               HANGING BOOKSHELF
@@ -263,26 +328,31 @@ onUnmounted(() => {
               {{ String(domains.length || 9).padStart(2, '0') }} lĩnh vực trong thư viện · 11 đầu sách &amp; tài liệu nền tảng sẵn sàng ôn tập
             </p>
           </div>
+
+          <div id="cat-flight-zone" ref="catZoneRef" class="w-full md:w-auto md:flex-1 relative min-h-[96px] md:min-h-[130px] select-none">
+            <div
+              ref="catMoverRef"
+              :class="['cat-mover', { 'is-flying': catFlying, 'is-dragging': catDragging }]"
+              :style="{
+                left: `${catX}px`,
+                top: `${catY}px`,
+              }"
+              aria-hidden="true"
+              title="Giữ và kéo bé mèo bay quanh vùng này nhé!"
+              @mousedown="onCatMouseDown"
+              @touchstart.passive="onCatTouchStart"
+            >
+              <div class="cat-flip" :class="{ 'is-flipped': catFacingLeft }">
+                <img src="/assets/cats/flying-cat.webp" alt="" class="flying-cat" />
+              </div>
+            </div>
+          </div>
         </div>
 
         <p v-if="loadError" class="text-sm text-[#B91C1C] font-medium py-4">{{ loadError }}</p>
         <div v-else-if="loading" class="py-12 text-center font-mono text-sm text-[#5A6570]">Đang tải tủ sách từ Supabase...</div>
 
         <div v-else id="domains-stage" class="mt-4 relative">
-          <!-- Draggable flying cat -->
-          <div
-            v-if="catFlying"
-            :class="['cat-mover is-flying', { 'is-dragging': catDragging }]"
-            :style="{
-              left: `${catX}%`,
-              top:  `${catY}%`,
-            }"
-            aria-hidden="true"
-            @mousedown="onCatMouseDown"
-            @touchstart.passive="onCatTouchStart"
-          >
-            <img src="/assets/cats/flying-cat.webp" alt="" class="flying-cat" />
-          </div>
           <div class="absolute inset-x-0 -top-6 bottom-0 pointer-events-none z-0 overflow-visible" aria-hidden="true">
             <img data-parallax="-0.07" src="/assets/withducdao-clouds-pack/02-floating-clouds/cloud-02.webp" alt="" class="parallax-cloud absolute top-14 -left-12 w-56 sm:w-72 opacity-70" />
             <img data-parallax="0.08" src="/assets/withducdao-clouds-pack/02-floating-clouds/cloud-05.webp" alt="" class="parallax-cloud absolute top-36 left-[28%] w-64 sm:w-80 opacity-60" />

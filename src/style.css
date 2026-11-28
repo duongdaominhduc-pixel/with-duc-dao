@@ -84,18 +84,18 @@ input:focus-visible {
 
 @keyframes catBob {
   0%, 100% { transform: translateY(4px) rotate(-3deg); }
-  50% { transform: translateY(-14px) rotate(4deg); }
+  50% { transform: translateY(-10px) rotate(4deg); }
 }
 .cat-mover {
   position: absolute;
-  transform: translate(-50%, -50%);
   z-index: 30;
-  width: clamp(90px, 10vw, 155px);
+  width: clamp(88px, 9.5vw, 142px);
   opacity: 0;
   transition: opacity 500ms ease;
   pointer-events: none;
   will-change: left, top;
   user-select: none;
+  touch-action: none;
 }
 .cat-mover.is-flying {
   opacity: 1;
@@ -104,16 +104,25 @@ input:focus-visible {
 }
 .cat-mover.is-flying.is-dragging {
   cursor: grabbing;
-  animation: none;
+}
+.cat-flip {
+  transition: transform 240ms ease;
+}
+.cat-flip.is-flipped {
+  transform: scaleX(-1);
 }
 .flying-cat {
   width: 100%;
   height: auto;
   object-fit: contain;
+  pointer-events: none;
   filter: drop-shadow(0 12px 16px rgba(30, 36, 43, 0.18));
 }
 .cat-mover.is-flying .flying-cat {
   animation: catBob 2.2s ease-in-out infinite;
+}
+.cat-mover.is-dragging .flying-cat {
+  animation-play-state: paused;
 }
 
 @keyframes chibiWalkIn {
