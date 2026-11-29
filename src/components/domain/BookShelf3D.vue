@@ -30,17 +30,19 @@ const bookDims = computed(() =>
 // Domain switcher pill indicator
 const tabRefs = ref<Record<string, HTMLElement | null>>({});
 const tabBarRef = ref<HTMLElement | null>(null);
-const pillStyle = ref({ left: '0px', width: '0px', opacity: 0 });
+const pillStyle = ref({ left: '0px', top: '0px', width: '0px', height: '0px', opacity: 0 });
 
 function updateDomainPill() {
   const activeEl = tabRefs.value[props.currentDomainSlug];
   if (!activeEl) {
-    pillStyle.value = { left: '0px', width: '0px', opacity: 0 };
+    pillStyle.value = { left: '0px', top: '0px', width: '0px', height: '0px', opacity: 0 };
     return;
   }
   pillStyle.value = {
     left: `${activeEl.offsetLeft}px`,
+    top: `${activeEl.offsetTop}px`,
     width: `${activeEl.offsetWidth}px`,
+    height: `${activeEl.offsetHeight}px`,
     opacity: 1,
   };
 }
@@ -345,18 +347,24 @@ onUnmounted(() => {
 <template>
   <div class="flex flex-col items-center w-full select-none">
     <!-- Domain Switcher Bar -->
-    <div class="w-full max-w-5xl px-4 mb-6 md:mb-8">
+    <div class="w-full max-w-6xl px-4 mb-6 md:mb-8 flex justify-center">
       <div
         ref="tabBarRef"
         role="tablist"
         aria-label="Chuyển nhanh lĩnh vực"
-        class="relative flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-full bg-white/80 border border-[rgba(30,36,43,0.1)] shadow-[0_8px_24px_-16px_rgba(30,36,43,0.16)] backdrop-blur-sm"
+        class="relative inline-flex flex-wrap items-center justify-center gap-1.5 p-2 rounded-[24px] bg-white/85 border border-[rgba(30,36,43,0.1)] shadow-[0_8px_24px_-16px_rgba(30,36,43,0.16)] backdrop-blur-sm"
       >
         <!-- Sliding cobalt pill -->
         <span
           aria-hidden="true"
-          class="absolute top-1.5 bottom-1.5 rounded-full bg-[#3B66A8] shadow-sm transition-all duration-300 ease-out pointer-events-none"
-          :style="{ left: pillStyle.left, width: pillStyle.width, opacity: pillStyle.opacity }"
+          class="absolute rounded-full bg-[#3B66A8] shadow-sm transition-all duration-300 ease-out pointer-events-none"
+          :style="{
+            left: pillStyle.left,
+            top: pillStyle.top,
+            width: pillStyle.width,
+            height: pillStyle.height,
+            opacity: pillStyle.opacity,
+          }"
         />
         <button
           v-for="d in domains"
