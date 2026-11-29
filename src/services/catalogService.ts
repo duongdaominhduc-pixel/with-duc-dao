@@ -24,6 +24,12 @@ export interface BookItem {
   domain?: { slug: string; title: string };
 }
 
+export interface EnrichedBookItem extends BookItem {
+  chapterCount: number;
+  totalQuestions: number;
+  totalFlashcards: number;
+}
+
 export interface ChapterProgress {
   best_score: number;
   total_questions: number;
@@ -109,6 +115,62 @@ export async function getBooksByDomain(domainSlug: string): Promise<{
       official_url: b.official_url,
       order_index: b.order_index,
     }));
+
+  return {
+    domain: {
+      id: domain.id,
+      slug: domain.slug,
+      title: domain.title,
+      description: domain.description,
+      accent_color: domain.accent_color,
+      order_index: domain.order_index,
+    },
+    books,
+  };
+}
+
+/**
+ * Returns domain metadata and books enriched with chapter, quiz, and flashcard totals.
+ */
+export async function getDomainBooksEnriched(domainSlug: string): Promise<{
+  domain: Omit<DomainItem, 'bookCount'> | null;
+  books: EnrichedBookItem[];
+}> {
+  if (!domainSlug) return { domain: null, books: [] };
+
+  const catalog = await loadCatalog();
+  const domain = catalog.domains.find((d) => d.slug === domainSlug && d.is_active);
+  if (!domain) return { domain: null, books: [] };
+
+  const statsMap = new Map<string, { chapters: number; questions: number; flashcards: number }>();
+  for (const ch of catalog.chapters) {
+    const prev = statsMap.get(ch.book_id) || { chapters: 0, questions: 0, flashcards: 0 };
+    prev.chapters += 1;
+    prev.questions += ch.questionCount || 0;
+    prev.flashcards += ch.flashcardCount || 0;
+    statsMap.set(ch.book_id, prev);
+  }
+
+  const books: EnrichedBookItem[] = catalog.books
+    .filter((b) => b.domain_id === domain.id)
+    .sort((a, b) => a.order_index - b.order_index)
+    .map((b) => {
+      const stats = statsMap.get(b.id) || { chapters: 0, questions: 0, flashcards: 0 };
+      return {
+        id: b.id,
+        domain_id: b.domain_id,
+        slug: b.slug,
+        title: b.title,
+        author: b.author,
+        description: b.description,
+        cover_style: b.cover_style,
+        official_url: b.official_url,
+        order_index: b.order_index,
+        chapterCount: stats.chapters,
+        totalQuestions: stats.questions,
+        totalFlashcards: stats.flashcards,
+      };
+    });
 
   return {
     domain: {
