@@ -395,22 +395,25 @@ onUnmounted(() => {
                 <img :src="getPoseSrc('peek')" alt="" class="peek-img" @error="handlePoseError($event, 'peek')" />
               </div>
               <article class="hanging-frame h-full flex flex-col">
-                <div class="relative overflow-hidden rounded-2xl mb-4 bg-[#EEF3F8]">
-                  <img :src="resolveDomainCover(dom.slug)" :alt="`Bìa màu nước ${dom.title}`" class="w-full aspect-[4/3] object-cover" />
-                  <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 font-medium" :style="{ color: dom.accent_color }">
-                    {{ dom.bookCount > 0 ? `${String(dom.bookCount).padStart(2, '0')} Sách` : 'Chờ sách' }}
-                  </span>
-                </div>
-                <div class="px-2 pb-2 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 class="font-serif-display text-2xl font-semibold mb-1">{{ ROMAN[idx] || idx + 1 }}. {{ dom.title }}</h3>
-                    <p class="text-sm text-[#5A6570] mb-4">{{ dom.description }}</p>
-                  </div>
-                  <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
-                    <span :class="dom.slug === 'sql' ? 'text-[#4B745D]' : 'text-[#5A6570]'">
-                      {{ dom.bookCount === 0 ? 'Thư mục trống' : dom.slug === 'sql' ? 'Có chương mẫu' : 'Khung sẵn sàng' }}
+                <span class="atelier-clip" aria-hidden="true"></span>
+                <div class="atelier-sheet flex-1 flex flex-col p-3">
+                  <div class="relative overflow-hidden rounded-xl mb-3.5 bg-[#EEF3F8] border border-[rgba(30,36,43,0.06)]">
+                    <img :src="resolveDomainCover(dom.slug)" :alt="`Bìa màu nước ${dom.title}`" class="w-full aspect-[4/3] object-cover block" />
+                    <span class="absolute top-2.5 left-2.5 font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 font-medium shadow-xs" :style="{ color: dom.accent_color }">
+                      {{ dom.bookCount > 0 ? `${String(dom.bookCount).padStart(2, '0')} Sách` : 'Chờ sách' }}
                     </span>
-                    <span class="text-[#3B66A8] font-medium">{{ dom.bookCount === 0 ? 'Mở mục →' : 'Chọn sách →' }}</span>
+                  </div>
+                  <div class="px-1.5 pb-1 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 class="font-serif-display text-2xl font-semibold text-[#1E242B] mb-1">{{ ROMAN[idx] || idx + 1 }}. {{ dom.title }}</h3>
+                      <p class="text-sm text-[#5A6570] mb-4">{{ dom.description }}</p>
+                    </div>
+                    <div class="pt-3 border-t border-dashed border-[rgba(30,36,43,0.14)] flex items-center justify-between text-xs font-mono">
+                      <span :class="dom.slug === 'sql' ? 'text-[#4B745D]' : 'text-[#5A6570]'">
+                        {{ dom.bookCount === 0 ? 'Thư mục trống' : dom.slug === 'sql' ? 'Có chương mẫu' : 'Khung sẵn sàng' }}
+                      </span>
+                      <span class="text-[#3B66A8] font-medium">{{ dom.bookCount === 0 ? 'Mở mục →' : 'Chọn sách →' }}</span>
+                    </div>
                   </div>
                 </div>
               </article>
