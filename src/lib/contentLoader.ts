@@ -16,6 +16,7 @@ export interface RawBook {
   title: string;
   author: string;
   description: string;
+  cover?: string;
   cover_style: string;
   official_url?: string;
   order_index: number;
@@ -31,6 +32,7 @@ export interface RawChapter {
   summary: string;
   questionCount: number;
   flashcardCount: number;
+  content_path?: string;
 }
 
 export interface CatalogData {
@@ -88,12 +90,25 @@ export function loadChapterContent(chapterId: string): Promise<ChapterContentDat
   const existing = chapterCache.get(chapterId);
   if (existing) return existing;
 
-  const req = fetch(dataUrl(`chapters/${encodeURIComponent(chapterId)}.json`))
-    .then(async (res) => {
-      if (!res.ok) return null;
-      return (await res.json()) as ChapterContentData;
-    })
-    .catch(() => null);
+  const req = (async () => {
+    const catalog = await loadCatalog().catch(() => null);
+    const meta = catalog?.chapters.find((c) => c.id === chapterId);
+    const paths: string[] = [];
+    if (meta?.content_path) paths.push(meta.content_path);
+    paths.push(`chapters/${encodeURIComponent(chapterId)}.json`);
+
+    for (const relPath of paths) {
+      try {
+        const res = await fetch(dataUrl(relPath));
+        if (res.ok) {
+          return (await res.json()) as ChapterContentData;
+        }
+      } catch {
+        // try next fallback path
+      }
+    }
+    return null;
+  })();
 
   chapterCache.set(chapterId, req);
   return req;

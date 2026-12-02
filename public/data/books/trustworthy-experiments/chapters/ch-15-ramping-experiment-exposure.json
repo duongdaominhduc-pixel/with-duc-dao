@@ -1,0 +1,700 @@
+{
+  "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+  "chapter_number": 15,
+  "slug": "ch-15-ramping-experiment-exposure",
+  "title": "Chương 15: Ramping Experiment Exposure (Tăng dần Lưu lượng Thí nghiệm theo Khung SQR)",
+  "summary": "Hướng dẫn quy trình tăng dần lưu lượng thí nghiệm (ramping / controlled exposure) theo khung SQR (Speed, Quality, Risk) gồm 4 giai đoạn: Pre-MPR (rings, dialing up, real-time guardrails), MPR (công thức tối ưu 50/50, quy tắc 1 tuần), Post-MPR (kiểm tra tải giờ cao điểm) và Long-Term Holdout / Replication (uber holdouts, reverse experiments, bẫy 90/10 ở kịch bản 1c), cùng yêu cầu dọn dẹp sau khi ra mắt 100% (Post Final Ramp).",
+  "questions": [
+    {
+      "id": "c99aa2d8-e43c-4e8d-a237-b3da3ed719ae",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Mục đích cốt lõi của quy trình ramping (controlled exposure) là gì, và sự cố ra mắt Healthcare.gov (Levy 2014) minh họa cho bài học nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tăng dần tỷ lệ người dùng tiếp xúc với Treatment để kiểm soát rủi ro chưa biết; Healthcare.gov sập ngay ngày đầu vì rollout 100% lập tức khi hệ thống chưa chịu nổi tải thay vì mở dần theo khu vực địa lý hoặc họ A–Z."
+        },
+        {
+          "id": "b",
+          "text": "Tăng dần số lượng metrics cần theo dõi theo từng ngày; Healthcare.gov thất bại vì không có đủ dữ liệu khảo sát người dùng trước khi thiết kế giao diện."
+        },
+        {
+          "id": "c",
+          "text": "Giảm dần lưu lượng vào Control để tiết kiệm chi phí máy chủ; Healthcare.gov gặp lỗi vì giữ nhóm Control quá lớn ở mức 50% trong ngày đầu ra mắt."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ áp dụng cho các ứng dụng di động trên App Store; Healthcare.gov sập vì không dùng bản phát hành theo từng phiên bản (staged rollout) trên điện thoại."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: ramping (controlled exposure) tăng dần lưu lượng tiếp xúc với Treatment để kiểm soát rủi ro chưa biết, và Healthcare.gov là ví dụ tiêu cực kinh điển khi tung ra 100% người dùng ngay ngày đầu làm sập hệ thống (đáng lẽ có thể rollout dần theo vùng địa lý hoặc họ A–Z). Đáp án B, C, D đều mô tả sai bản chất của ramping và nguyên nhân sự cố Healthcare.gov.",
+      "order_index": 1
+    },
+    {
+      "id": "4cf5bcca-190d-4836-9c5c-b9bf1f35c64d",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Trong thực tế vận hành ramping, phát biểu nào sau đây mô tả đúng về ramping down và ngoại lệ đối với khách hàng doanh nghiệp lớn (large enterprises)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ramping down luôn phải thực hiện chậm rãi qua nhiều bước giống ramping up để tránh gây sốc cho bộ nhớ đệm, còn doanh nghiệp lớn luôn là nhóm đầu tiên nhận Treatment."
+        },
+        {
+          "id": "b",
+          "text": "Khi phát hiện Treatment xấu, ramping down thường tắt nhanh về 0% để giới hạn tác hại cho người dùng; còn các doanh nghiệp lớn thường tự kiểm soát bản cập nhật client-side nên bị loại trừ khỏi một số thí nghiệm và quá trình ramping."
+        },
+        {
+          "id": "c",
+          "text": "Ramping down chỉ được phép thực hiện sau khi thí nghiệm đã hoàn tất ít nhất một tuần ở giai đoạn MPR, còn doanh nghiệp lớn bắt buộc tham gia ở mức 50/50."
+        },
+        {
+          "id": "d",
+          "text": "Ramping quá chậm không gây tốn kém gì vì không làm hại người dùng, và doanh nghiệp lớn luôn bị ép nhận bản cập nhật tự động ngay từ Pre-MPR."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng theo trang 172: khi gặp Treatment xấu, ramping down thường tắt ngay về 0% rất nhanh để hạn chế thiệt hại; ngoài ra doanh nghiệp lớn thường tự kiểm soát cập nhật phía client nên trên thực tế bị loại khỏi một số thí nghiệm và quy trình ramping. Đáp án A và C sai về cơ chế ramping down và vai trò doanh nghiệp lớn. Đáp án D sai vì ramping quá chậm gây lãng phí thời gian và nguồn lực.",
+      "order_index": 2
+    },
+    {
+      "id": "6afaa205-fa3b-46ba-a1ed-40fad55b99fb",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "multi_select",
+      "prompt": "Khung SQR (Speed, Quality, Risk) được xây dựng xoay quanh 3 mục đích cốt lõi nào khi chạy các thí nghiệm có kiểm soát trực tuyến?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đo lường (Measure) tác động và ROI của Treatment nếu được ra mắt tới 100% người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Giảm thiểu rủi ro (Reduce risk) bằng cách giới hạn thiệt hại và chi phí cho người dùng cũng như doanh nghiệp khi có tác động tiêu cực."
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ hoàn toàn nhu cầu xây dựng nền tảng tự phục vụ (self-served platform) và công cụ tự động hóa ramping."
+        },
+        {
+          "id": "d",
+          "text": "Học hỏi (Learn) về phản ứng của người dùng theo từng phân khúc (segments), phát hiện lỗi tiềm ẩn và định hướng kế hoạch tương lai."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án A, B, D đúng theo trang 172: ba lý do chạy thí nghiệm tạo nên khung SQR là Measure (đo tác động/ROI), Reduce risk (giảm thiệt hại) và Learn (học hỏi theo phân khúc, phát hiện bug, định hướng tương lai). Đáp án C sai vì sách nhấn mạnh cần công cụ tự động hóa (automated tooling) để thực thi nguyên tắc SQR ở quy mô lớn trên nền tảng tự phục vụ.",
+      "order_index": 3
+    },
+    {
+      "id": "8f6f876c-732d-457e-af1d-7d02b9acda3b",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Theo công thức phương sai của two-sample t-test tỷ lệ với `1 / (q * (1 - q))` (Footnote 1), nếu bạn chỉ có 20% tổng lưu lượng khả dụng cho một thí nghiệm gồm 1 Control và 1 Treatment (tỷ lệ chia tối ưu), hoặc có 100% lưu lượng cho 4 variants (1 Control + 3 Treatments), mức Maximum Power Ramp (MPR) tương ứng là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10% Control / 10% Treatment cho trường hợp đầu, và 25% cho mỗi variant trong 4 variants ở trường hợp sau."
+        },
+        {
+          "id": "b",
+          "text": "15% Control / 5% Treatment cho trường hợp đầu, và 40% Control / 20% mỗi Treatment cho trường hợp sau."
+        },
+        {
+          "id": "c",
+          "text": "20% Treatment / 80% Control cho trường hợp đầu, và 50% Control / 16.7% mỗi Treatment cho trường hợp sau."
+        },
+        {
+          "id": "d",
+          "text": "5% Control / 15% Treatment cho trường hợp đầu, và 10% cho mỗi variant trong 4 variants ở trường hợp sau."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng theo Footnote 1 (tr. 172): vì phương sai tỷ lệ với `1 / (q * (1 - q))`, độ nhạy thống kê đạt cực đại khi chia đều lưu lượng khả dụng giữa các nhóm — cụ thể là 10/10 khi có 20% lưu lượng cho 2 nhóm, và 25% mỗi nhóm khi chia 100% lưu lượng cho 4 variants. Đáp án B, C, D chia lệch tỷ lệ nên làm tăng phương sai và giảm độ nhạy thống kê.",
+      "order_index": 4
+    },
+    {
+      "id": "116c00fc-a65d-4c3c-a444-33109b6251fb",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Trong 4 giai đoạn của khung SQR (Hình 15.1), cặp đánh đổi trọng tâm của Giai đoạn 1 (Pre-MPR) và Giai đoạn 2 (MPR) lần lượt là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pre-MPR đánh đổi Speed và Quality; MPR đánh đổi Quality và Risk."
+        },
+        {
+          "id": "b",
+          "text": "Pre-MPR đánh đổi Quality và Risk; MPR đánh đổi Speed và Risk."
+        },
+        {
+          "id": "c",
+          "text": "Pre-MPR đánh đổi Speed và Risk (tập trung giảm thiểu rủi ro); MPR đánh đổi Speed và Quality (tập trung đo lường chính xác)."
+        },
+        {
+          "id": "d",
+          "text": "Cả Pre-MPR và MPR đều chỉ tập trung vào mục tiêu Learn dài hạn và không có sự đánh đổi với Speed."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng theo trang 173 (Hình 15.1): Giai đoạn 1 (Pre-MPR) chủ yếu giảm thiểu rủi ro (Mitigate Risk) nên đánh đổi giữa Speed và Risk; Giai đoạn 2 (MPR) tập trung đo lường chính xác (Measure) nên đánh đổi giữa Speed và Quality. Hai giai đoạn sau (Post-MPR và Long-term holdout) là tùy chọn. Đáp án A, B, D gán nhầm mục tiêu đánh đổi của các giai đoạn.",
+      "order_index": 5
+    },
+    {
+      "id": "25ffceba-767e-44d0-a26e-655a67945ac2",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Khi sử dụng chiến lược các 'vòng' thử nghiệm (rings) ở giai đoạn Pre-MPR, nhận định nào sau đây là CHÍNH XÁC nhất về dữ liệu thu được từ các vòng đầu tiên (như whitelisted individuals, nhân viên công ty, beta users)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các vòng đầu đã có đủ statistical power để thay thế hoàn toàn giai đoạn MPR nếu không phát hiện lỗi nghiêm trọng."
+        },
+        {
+          "id": "b",
+          "text": "Vòng đầu chủ yếu cung cấp phản hồi định tính (qualitative feedback) do lưu lượng quá nhỏ, vòng sau có thể có đo lường định lượng nhưng thiếu đối chứng và các phép đo từ vòng đầu dễ bị thiên lệch (biased) vì họ là 'insiders'."
+        },
+        {
+          "id": "c",
+          "text": "Nhân viên công ty (company employees) luôn có hành vi đại diện hoàn hảo cho người dùng phổ thông nên không gây thiên lệch khi ước lượng ROI."
+        },
+        {
+          "id": "d",
+          "text": "Beta users chỉ được dùng ở giai đoạn Post-MPR để kiểm tra khả năng chịu tải của hạ tầng trong giờ cao điểm."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng theo trang 174: các vòng đầu tiên chủ yếu phục vụ thu thập phản hồi định tính vì quá ít traffic, các vòng kế tiếp có thể đo định lượng nhưng vẫn chưa có đối chứng (uncontrolled) do power thấp, và kết quả dễ bị thiên lệch vì nhóm này là insiders. Đáp án A và C sai vì insiders không đại diện cho tập người dùng chung và không đủ power. Đáp án D sai vì beta users thuộc các vòng trong Pre-MPR.",
+      "order_index": 6
+    },
+    {
+      "id": "3a8597de-bb9a-4885-b8e8-5193d61c29aa",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Vì sao việc dùng một trung tâm dữ liệu (single data center) làm một ring ở giai đoạn Pre-MPR (như Bing thường ramp 0.5–2% ở một data center trước khi mở ra toàn bộ data centers) lại đặc biệt quan trọng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để tránh hoàn toàn hiệu ứng ngày trong tuần (day-of-week effect) trước khi chuyển sang giai đoạn MPR."
+        },
+        {
+          "id": "b",
+          "text": "Để đảm bảo người dùng trong Control và Treatment không bao giờ dùng chung cùng một phiên bản ứng dụng di động."
+        },
+        {
+          "id": "c",
+          "text": "Để cô lập các tương tác tài nguyên khó phát hiện như rò rỉ bộ nhớ chậm (memory leaks / 'death by slow leak') hoặc sử dụng tài nguyên bất hợp lý (như heavy disk I/O) trước khi ảnh hưởng toàn hệ thống."
+        },
+        {
+          "id": "d",
+          "text": "Để loại bỏ sự cần thiết của các chỉ số rào chắn thời gian thực (real-time guardrail metrics)."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng theo trang 174: ring theo data center giúp cô lập các vấn đề tương tác tài nguyên khó phát hiện như memory leaks ('death by slow leak') hay heavy disk I/O; tại Bing thường ramp 0.5–2% trên một data center trước khi mở rộng sang tất cả data centers. Đáp án A sai vì day-of-week effect được xử lý ở giai đoạn MPR (chạy đủ 1 tuần). Đáp án B sai về mục đích. Đáp án D sai vì Pre-MPR vẫn cần real-time/near-real-time guardrail metrics.",
+      "order_index": 7
+    },
+    {
+      "id": "f3fbf750-659e-4b9b-876a-fb835c82b01f",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "multi_select",
+      "prompt": "Ngoài việc mở rộng dần theo các 'rings', những phương pháp nào sau đây được khuyến nghị áp dụng trong Giai đoạn 1 (Pre-MPR) để xác định rủi ro nhỏ và ramp nhanh lên MPR một cách an toàn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ nguyên mức lưu lượng 5% trong tối thiểu 2 tháng để loại bỏ hoàn toàn hiệu ứng mới lạ (novelty effect) trước khi lên MPR."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển ngay 100% lưu lượng sang Treatment trong 1 giờ cao điểm rồi mới rút về 50% ở MPR để kiểm tra khả năng chịu tải trước."
+        },
+        {
+          "id": "c",
+          "text": "Tự động tăng dần lưu lượng (automatically dialing up traffic) đến mức mục tiêu — ví dụ dành thêm 1 giờ để tăng dần lên 5% nhằm giới hạn thiệt hại nếu có lỗi nặng."
+        },
+        {
+          "id": "d",
+          "text": "Thiết lập đo lường thời gian thực hoặc gần thời gian thực (real-time / near-real-time) cho các guardrail metrics trọng yếu để phát hiện sớm rủi ro."
+        }
+      ],
+      "correct_option_ids": [
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án C và D đúng theo trang 174: cùng với 'rings', Pre-MPR dùng cơ chế tự động tăng dần lưu lượng (dialing up traffic, ví dụ mất thêm 1 giờ để đạt 5%) và đo lường real-time/near-real-time trên key guardrail metrics. Đáp án A sai vì Pre-MPR ưu tiên xác định rủi ro nhanh để sớm lên MPR, còn novelty effect được đánh giá ở MPR hoặc Long-term holdout. Đáp án B sai hoàn toàn vì tung 100% trước sẽ phá vỡ mục tiêu giảm thiểu rủi ro.",
+      "order_index": 8
+    },
+    {
+      "id": "134183fc-cdab-4e1f-b5c1-69b5752c5030",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Vì sao các tác giả khuyến nghị giữ thí nghiệm ở Giai đoạn 2 (MPR) trong khoảng 1 tuần (và lâu hơn nếu có novelty/primacy effect), thay vì chỉ chạy 1 ngày hoặc mặc định chạy thật nhiều tuần?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì chạy 1 ngày không bao giờ đạt được p-value dưới 0.05 bất kể quy mô người dùng lớn đến đâu."
+        },
+        {
+          "id": "b",
+          "text": "Vì chạy 1 ngày bị thiên lệch về heavy users và bỏ sót khác biệt giữa ngày thường với cuối tuần; ngược lại, nếu không có novelty/primacy effect thì sau 1 tuần độ chính xác tăng thêm có lợi ích giảm dần (diminishing returns) rất nhỏ."
+        },
+        {
+          "id": "c",
+          "text": "Vì hệ thống lưu trữ log chỉ có thể tổng hợp dữ liệu theo từng bội số chính xác của 7 ngày."
+        },
+        {
+          "id": "d",
+          "text": "Vì sau đúng 7 ngày mọi thí nghiệm đều tự động loại bỏ hoàn toàn các tương tác với những tính năng mới khác."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng theo trang 174–175: MPR cần đủ 1 tuần để bắt trọn các yếu tố phụ thuộc thời gian (chạy 1 ngày sẽ lệch về heavy users, và user weekdays khác weekends), đồng thời sau 1 tuần có hiện tượng diminishing returns nên độ chính xác tăng thêm rất nhỏ nếu không có xu hướng novelty/primacy. Đáp án A, C, D đều không đúng.",
+      "order_index": 9
+    },
+    {
+      "id": "faa9679a-e6ce-4b59-a088-d492fda38a7b",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Một tính năng mới đã vượt qua giai đoạn MPR 50/50 với kết quả tích cực và không còn lo ngại về trải nghiệm người dùng cuối, nhưng đội hạ tầng lo ngại các service/endpoint mới có thể quá tải khi lưu lượng tăng gấp đôi lên 100%. Họ nên xử lý thế nào trong Giai đoạn 3 (Post-MPR)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ ở mức 75% trong ít nhất 2 tuần để đo lại toàn bộ OEC nhằm phòng ngừa hiệu ứng ngày trong tuần."
+        },
+        {
+          "id": "b",
+          "text": "Tắt ngay thí nghiệm về 0% rồi khởi chạy lại từ vòng whitelisted individuals."
+        },
+        {
+          "id": "c",
+          "text": "Bỏ qua mọi bước trung gian và chuyển thẳng lên 100% vì giai đoạn MPR đã chứng minh 100% tính ổn định của hạ tầng ở mọi mức tải."
+        },
+        {
+          "id": "d",
+          "text": "Thực hiện các bước ramp trung gian ngắn (ví dụ 75%) kéo dài khoảng 1 ngày hoặc ít hơn, bao phủ các khung giờ lưu lượng cao điểm (peak traffic periods) kèm giám sát chặt trước khi lên 100%."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng theo trang 173 và 175: Post-MPR chỉ phục vụ mục đích vận hành (operational only — kiểm tra scaling của service/endpoint ở mức tải cao hơn như 75%), nên chỉ cần các bước ramp ngắn khoảng 1 ngày hoặc ít hơn, đi qua khung giờ cao điểm (peak traffic periods) với giám sát chặt. Đáp án A quá chậm không cần thiết vì đã đo xong ở MPR; Đáp án B và C đều sai quy trình.",
+      "order_index": 10
+    },
+    {
+      "id": "e95bea1a-b17e-4bff-b3fc-2ec8848647d9",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Vì sao các tác giả cảnh báo KHÔNG nên biến Long-Term Holdout (holdback) thành một bước mặc định (default step) trong quy trình ramping?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì long-term holdout luôn làm tăng tỷ lệ Sample Ratio Mismatch lên mức không thể phân tích được."
+        },
+        {
+          "id": "b",
+          "text": "Vì ngoài chi phí vận hành/cơ hội, việc cố tình trì hoãn một trải nghiệm tốt hơn cho nhóm khách hàng holdout trong khi mọi khách hàng trả tiền như nhau có thể là phi đạo đức (unethical)."
+        },
+        {
+          "id": "c",
+          "text": "Vì long-term holdout không thể phát hiện được novelty effect hoặc primacy effect."
+        },
+        {
+          "id": "d",
+          "text": "Vì các công cụ thống kê hiện đại không thể tính toán độ tin cậy cho thí nghiệm kéo dài hơn 1 tuần."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng theo trang 175: bên cạnh chi phí, việc cố tình trì hoãn trải nghiệm vượt trội đối với một nhóm người dùng (đặc biệt khi khách hàng trả mức phí như nhau) có thể vi phạm đạo đức; do đó chỉ nên chạy holdout khi thực sự hữu ích. Đáp án A, C, D đều sai vì holdout vẫn hữu ích cho novelty/primacy và hoàn toàn phân tích được về mặt thống kê.",
+      "order_index": 11
+    },
+    {
+      "id": "565093d4-64d0-442f-b514-1e05c08fd7cf",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "multi_select",
+      "prompt": "Theo chương 15, những kịch bản nào sau đây biện minh hợp lý cho việc triển khai một Long-Term Holdout?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tác động dài hạn có thể khác tác động ngắn hạn (do novelty/primacy effect, hoặc tác động ngắn hạn quá lớn cần kiểm chứng tính bền vững cho dự báo tài chính, hoặc kỳ vọng hiệu ứng trễ do adoption/discoverability)."
+        },
+        {
+          "id": "b",
+          "text": "Một chỉ số dẫn báo sớm (early indicator metric) cho thấy biến động, nhưng chỉ số đích thực sự (true-north metric) là chỉ số dài hạn như tỷ lệ giữ chân 1 tháng (one-month retention)."
+        },
+        {
+          "id": "c",
+          "text": "Việc giữ thí nghiệm lâu hơn mang lại lợi ích giảm phương sai (variance reduction)."
+        },
+        {
+          "id": "d",
+          "text": "Đội sản phẩm muốn kiểm tra nhanh xem máy chủ mới có chịu được lưu lượng giờ cao điểm trong 24 giờ tới hay không."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án A, B, C là đúng 3 kịch bản được liệt kê ở trang 175 nơi long-term holdout thực sự có giá trị. Đáp án D sai vì kiểm tra chịu tải giờ cao điểm trong <= 1 ngày thuộc về Giai đoạn 3 (Post-MPR), không phải Long-Term Holdout.",
+      "order_index": 12
+    },
+    {
+      "id": "e2c10f6b-8ea6-4d84-b828-72abeaf57baf",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Một đội sản phẩm kỳ vọng tính năng mới có hiệu ứng trễ (delayed effect — kịch bản 1c), nhưng tác động ngắn hạn hiện quá nhỏ để phát hiện ngay cả ở mức MPR (50/50). Một thành viên đề xuất chuyển sang holdout 90% Treatment / 10% Control và chạy dài hơn để 'bù' độ nhạy. Đề xuất này mắc sai lầm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không mắc sai lầm nào, vì chỉ cần kéo dài thời gian chạy lên 1 tháng thì độ nhạy ở mức 90/10 luôn vượt xa mức 50/50."
+        },
+        {
+          "id": "b",
+          "text": "Sai ở chỗ holdout 90/10 chỉ hợp lệ khi dùng cho uber holdouts chứ không dùng được cho thí nghiệm đơn lẻ."
+        },
+        {
+          "id": "c",
+          "text": "Sai ở chỗ tỷ lệ 90/10 sẽ làm phương sai của two-sample t-test giảm về 0 khiến không tính được p-value."
+        },
+        {
+          "id": "d",
+          "text": "Sai ở chỗ độ nhạy thống kê tăng thêm nhờ chạy lâu hơn thường không đủ để bù đắp mức sụt giảm độ nhạy khi chuyển từ MPR (50/50) sang 90/10; trong kịch bản 1c nên tiếp tục giữ holdout ở MPR nếu có thể."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng theo trang 176: đây là hiểu lầm phổ biến (misconception) rằng holdout lúc nào cũng phải để 90% hoặc 95% ở Treatment. Với kịch bản 1c (tác động ngắn hạn đã quá nhỏ ở MPR), cần tiếp tục giữ holdout ở MPR nếu có thể vì độ nhạy tăng thêm từ thời gian chạy dài thường không bù nổi độ nhạy bị mất khi chuyển từ MPR sang 90%. Đáp án A, B, C đều sai.",
+      "order_index": 13
+    },
+    {
+      "id": "dda804f5-fce4-408d-8471-6f3cc74cd882",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Khái niệm 'uber holdout' (hoặc 'global holdout') là gì, và Bing đã sử dụng một global holdout 10% để đo lường điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Là việc đưa 10% người dùng quay lại Control sau khi tính năng đã ra mắt 100% được vài tháng; Bing dùng để đo mức độ phàn nàn của người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Là việc tách riêng 10% nhân viên nội bộ để chạy thử tất cả tính năng chưa hoàn thiện; Bing dùng để phát hiện memory leaks."
+        },
+        {
+          "id": "c",
+          "text": "Là việc giữ một phần lưu lượng không tiếp nhận bất kỳ tính năng mới nào trong thời gian dài (thường một quý) để đo tác động tích lũy qua nhiều thí nghiệm; Bing giữ 10% người dùng ngoài mọi thí nghiệm để đo chi phí phụ trội (overhead) của nền tảng thử nghiệm."
+        },
+        {
+          "id": "d",
+          "text": "Là việc gộp 10 thí nghiệm nhỏ thành một gói phát hành duy nhất; Bing dùng để tăng tốc độ chạy từ Pre-MPR lên Post-MPR."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng theo trang 176: uber holdouts giữ một phần traffic không nhận bất kỳ feature launch nào trong thời gian dài (thường 1 quý) để đo cumulative impact; riêng Bing chạy global holdout giữ 10% người dùng ngoài mọi thí nghiệm để đo overhead của experimentation platform (Kohavi et al. 2013). Đáp án A nhầm sang reverse experiments; Đáp án B nhầm sang Pre-MPR employee/data center rings; Đáp án D không đúng khái niệm.",
+      "order_index": 14
+    },
+    {
+      "id": "58b10d47-4b41-4ea0-af9e-4fbbb695d017",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Trong chương 15, 'reverse experiment' (thí nghiệm đảo ngược) được mô tả như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Là việc chạy thí nghiệm từ 100% giảm dần xuống 50% rồi 10% trước khi quyết định có phát triển tính năng hay không."
+        },
+        {
+          "id": "b",
+          "text": "Là việc đảo nhãn giữa Control và Treatment trong hệ thống phân tích để kiểm tra xem thuật toán tính p-value có bị lỗi hay không."
+        },
+        {
+          "id": "c",
+          "text": "Là việc chặn toàn bộ khách hàng doanh nghiệp tham gia vào giai đoạn MPR nhưng cho họ tham gia ở giai đoạn Post-MPR."
+        },
+        {
+          "id": "d",
+          "text": "Là việc đưa một nhóm người dùng quay trở lại phiên bản Control sau vài tuần hoặc vài tháng kể từ khi Treatment đã được ra mắt tới 100% người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng theo trang 176: reverse experiments đưa người dùng quay lại Control sau vài tuần (hoặc vài tháng) kể từ khi Treatment đã ra mắt 100% (chi tiết hơn ở Chương 23). Đáp án A, B, C đều diễn giải sai khái niệm reverse experiment.",
+      "order_index": 15
+    },
+    {
+      "id": "aedb8e55-d00f-4049-9e88-c35eb51b5899",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Một tính năng trải qua 12 vòng lặp (iterations) tinh chỉnh và cuối cùng vòng thứ 12 cho kết quả tăng trưởng đột biến đầy bất ngờ. Theo chương 15, hành động tốt nhất để đảm bảo độ tin cậy trước khi ra mắt rộng rãi là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ra mắt ngay lập tức ở mức 100% vì trải qua nhiều vòng lặp chứng tỏ kết quả cuối cùng đã được tối ưu hóa triệt để."
+        },
+        {
+          "id": "b",
+          "text": "Giữ nguyên tập người dùng và mã nguồn cũ của vòng 12 nhưng đổi tên chỉ số OEC rồi chạy lại phân tích trên cùng dữ liệu cũ."
+        },
+        {
+          "id": "c",
+          "text": "Tái lập thí nghiệm (replicate) với một tập người dùng khác hoặc bằng phân ngẫu nhiên trực giao (orthogonal re-randomization) để loại bỏ lỗi giả (spurious errors), giảm rủi ro multiple testing và thu được ước lượng không chệch."
+        },
+        {
+          "id": "d",
+          "text": "Hạ ngưỡng p-value xuống 0.10 để đảm bảo không bỏ lỡ hiệu ứng lớn đã quan sát được ở vòng lặp thứ 12."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng theo trang 176: khi kết quả bất ngờ hoặc sau nhiều vòng lặp (khiến kết quả vòng cuối dễ bị thiên lệch hướng lên — biased upwards — do multiple testing), cần chạy replication trên tập user khác hoặc bằng orthogonal re-randomization để loại bỏ spurious errors và có ước lượng không chệch (unbiased estimate). Đáp án A, B, D đều làm tăng nguy cơ ra quyết định sai dựa trên dương tính giả.",
+      "order_index": 16
+    },
+    {
+      "id": "916bd93c-310a-4dbc-9be0-f67e9d4057e7",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "single_choice",
+      "prompt": "Sau khi một thí nghiệm đã được ramp lên 100% (Post Final Ramp), vì sao việc dọn dẹp (cleanup) lại cực kỳ quan trọng đối với hệ thống dùng kiến trúc phân nhánh mã nguồn (code fork), và nó khác gì so với kiến trúc dùng hệ thống tham số (parameter system)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Với code fork, cần xóa bỏ nhánh mã chết (dead code path) vì nếu không được bảo trì mà nền tảng thí nghiệm gặp sự cố (outage), nhánh mã chết có thể vô tình bị thực thi gây thảm họa; còn với parameter system, chỉ cần đặt giá trị tham số mới làm mặc định (default)."
+        },
+        {
+          "id": "b",
+          "text": "Với parameter system, phải xóa toàn bộ cơ sở dữ liệu cấu hình ngay lập tức; còn với code fork, nên giữ lại nhánh mã cũ vĩnh viễn để làm bản sao lưu an toàn."
+        },
+        {
+          "id": "c",
+          "text": "Cả hai kiến trúc đều không cần dọn dẹp sau khi lên 100% vì nền tảng thí nghiệm sẽ tự động xóa mã nguồn cũ khi thí nghiệm kết thúc."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ cần dọn dẹp nếu thí nghiệm có chạy giai đoạn Long-Term Holdout; nếu ra mắt thẳng sau MPR thì nhánh mã cũ không bao giờ bị kích hoạt lại."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng theo trang 176: sau khi ramp lên 100%, ở kiến trúc code fork phải dọn dẹp dead code path vì nhánh không được bảo trì có thể bất ngờ chạy lại khi hệ thống thí nghiệm gặp outage gây thảm họa; còn ở parameter system, việc dọn dẹp đơn giản chỉ là chuyển giá trị tham số mới thành default. Đáp án B, C, D đều sai với khuyến nghị vận hành an toàn của sách.",
+      "order_index": 17
+    },
+    {
+      "id": "24b0db83-e9c2-44a5-9eb3-d762f287607e",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "question_type": "multi_select",
+      "prompt": "Khi thiết kế quy trình ramping chuẩn SQR cho một tính năng mới có độ rủi ro kỹ thuật vừa phải và tác động ngắn hạn dự kiến đo được rõ ở mức 50/50, những quyết định nào sau đây tuân thủ ĐÚNG nguyên tắc của chương 15?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc chạy thêm Long-Term Holdout 2 tháng cho mọi tính năng mới ngay cả khi không có novelty/primacy effect, không có delayed effect và true-north metric đã đo được trong ngắn hạn."
+        },
+        {
+          "id": "b",
+          "text": "Bắt đầu bằng các bước Pre-MPR ngắn (rings nội bộ/1 data center, tự động dial up lưu lượng kèm real-time guardrail metrics) để nhanh chóng xác minh rủi ro thấp."
+        },
+        {
+          "id": "c",
+          "text": "Duy trì giai đoạn MPR ở mức 50/50 trong khoảng 1 tuần để bắt trọn biến động ngày thường/cuối tuần và tránh thiên lệch heavy users."
+        },
+        {
+          "id": "d",
+          "text": "Nếu hạ tầng cần kiểm tra tải ở mức lưu lượng cao hơn, chèn thêm bước Post-MPR ngắn (<= 1 ngày, phủ qua giờ cao điểm) trước khi lên 100%."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án B, C, D đều đúng chuẩn 3 giai đoạn đầu của khung SQR (Pre-MPR giảm rủi ro -> MPR 1 tuần đo chính xác -> Post-MPR ngắn kiểm tra tải vận hành nếu cần). Đáp án A sai vì chương 15 cảnh báo rõ không được biến Long-Term Holdout thành bước mặc định khi không thực sự cần thiết do chi phí và vấn đề đạo đức.",
+      "order_index": 18
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "cd70df6a-1831-4306-a7ab-14e4a6503e16",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Ramping (controlled exposure) là gì?",
+      "back_text": "Là quy trình tăng dần tỷ lệ lưu lượng người dùng tiếp xúc với Treatment mới để kiểm soát rủi ro chưa biết khi ra mắt tính năng, cho đến khi đạt mức exposure mong muốn.",
+      "hint": "Tăng dần lưu lượng an toàn",
+      "order_index": 1
+    },
+    {
+      "id": "4e17d2f8-db0c-494c-ac41-ca35cf11a824",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Sự cố ra mắt Healthcare.gov (Levy 2014) minh họa bài học gì về ramping?",
+      "back_text": "Trang web sập ngay ngày đầu vì tung ra 100% người dùng lập tức khi chưa chịu nổi tải; bài học là phải ramp dần (vd: theo khu vực địa lý hoặc họ A–Z).",
+      "hint": "Bài học rollout 100% ngày đầu",
+      "order_index": 2
+    },
+    {
+      "id": "2191534f-e517-4e77-8dc3-12f9d750e604",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Rủi ro của việc ramping quá chậm so với ramping quá nhanh là gì?",
+      "back_text": "Ramping quá chậm lãng phí thời gian và nguồn lực; ramping quá nhanh gây hại cho người dùng và tăng rủi ro ra quyết định kém tối ưu -> cần nguyên tắc và tự động hóa.",
+      "hint": "Quá chậm vs. quá nhanh",
+      "order_index": 3
+    },
+    {
+      "id": "0fe1a317-73d4-49b5-b629-d5974c8a0383",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Phân biệt Ramping up và Ramping down?",
+      "back_text": "Ramping up tăng dần lưu lượng qua nhiều bước để kiểm soát rủi ro và đo lường; Ramping down dùng khi phát hiện Treatment xấu và thường tắt ngay về 0% rất nhanh để giới hạn thiệt hại.",
+      "hint": "Tăng dần vs. tắt khẩn cấp",
+      "order_index": 4
+    },
+    {
+      "id": "53f84ca5-addc-4bc9-ba5c-e4fbf543d0db",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Tại sao các doanh nghiệp lớn (large enterprises) thường nằm ngoài quy trình ramping?",
+      "back_text": "Vì họ thường tự kiểm soát việc cập nhật phần mềm phía client (client-side updates), nên trên thực tế bị loại trừ khỏi một số thí nghiệm và ramping exposure.",
+      "hint": "Ngoại lệ khách hàng doanh nghiệp",
+      "order_index": 5
+    },
+    {
+      "id": "3ff35190-8a5c-4fde-8abc-ec8861db6a36",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Khung SQR là viết tắt của 3 yếu tố nào và gắn với 3 mục đích thí nghiệm nào?",
+      "back_text": "Speed, Quality, Risk — gắn với 3 mục đích: Measure (đo tác động/ROI nếu ra mắt 100%), Reduce risk (giảm thiệt hại khi có lỗi), và Learn (học theo phân khúc, tìm bug, định hướng tương lai).",
+      "hint": "3 trụ cột khung SQR",
+      "order_index": 6
+    },
+    {
+      "id": "422ed981-6d40-4239-a6c7-4779afb7c565",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Maximum Power Ramp (MPR) là gì và công thức phương sai trong two-sample t-test ra sao?",
+      "back_text": "MPR là mức phân bổ lưu lượng cho độ nhạy thống kê cao nhất. Với 100% traffic và 1 Treatment, phương sai tỷ lệ với `1 / (q * (1 - q))` -> tối ưu ở mức chia 50/50.",
+      "hint": "Công thức phương sai MPR",
+      "order_index": 7
+    },
+    {
+      "id": "c893731c-9773-4581-b994-fd1e3c41a930",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "MPR bằng bao nhiêu nếu chỉ có 20% traffic cho 2 nhóm (C & T), hoặc 100% traffic cho 4 variants?",
+      "back_text": "Chia đều lượng traffic khả dụng: 10/10 cho trường hợp 20% traffic (1 Control + 1 Treatment), và 25% mỗi variant cho trường hợp 4 variants trên 100% traffic.",
+      "hint": "Tính MPR theo số variants",
+      "order_index": 8
+    },
+    {
+      "id": "f1bf8145-00a1-4b78-84d4-c546b07d9f0a",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Kể tên 4 giai đoạn của quy trình Ramping theo khung SQR (Hình 15.1) và mục tiêu chính từng giai đoạn?",
+      "back_text": "1) Pre-MPR: Mitigate Risk (Speed vs. Risk); 2) MPR: Measure (Speed vs. Quality); 3) Post-MPR (tùy chọn): Mitigate Risk (chỉ vận hành/tải); 4) Long-term holdout (tùy chọn): Learn.",
+      "hint": "4 giai đoạn khung SQR",
+      "order_index": 9
+    },
+    {
+      "id": "6cc29b68-1f7c-4ff3-a1bb-cc79490550d9",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Nêu 4 loại 'rings' (vòng thử nghiệm) phổ biến trong Giai đoạn 1 (Pre-MPR)?",
+      "back_text": "1) Whitelisted individuals (team phát triển — lấy verbatim feedback); 2) Company employees (dễ thông cảm khi có bug); 3) Beta users/insiders (trung thành, thích thử sớm); 4) Data centers (cô lập lỗi tài nguyên).",
+      "hint": "4 vòng thử nghiệm Pre-MPR",
+      "order_index": 10
+    },
+    {
+      "id": "8befe541-9ed1-429d-8063-338446b37f35",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Hạn chế của dữ liệu đo được từ các vòng thử nghiệm đầu tiên (early rings) là gì?",
+      "back_text": "Vòng đầu traffic quá nhỏ chỉ lấy được phản hồi định tính; vòng sau có số liệu định lượng nhưng chưa có đối chứng (power thấp) và dễ bị thiên lệch (biased) vì họ là nhóm 'insiders'.",
+      "hint": "Thiên lệch ở vòng đầu",
+      "order_index": 11
+    },
+    {
+      "id": "ee1b27fd-ccd8-4d82-864d-f1ec4004a40e",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Ring theo Data Center trong Pre-MPR giúp phát hiện loại lỗi nào? (Kèm ví dụ tại Bing)",
+      "back_text": "Giúp cô lập tương tác tài nguyên khó phát hiện như memory leaks ('death by slow leak') hoặc heavy disk I/O. Bing thường ramp 0.5–2% ở một data center trước khi mở rộng ra tất cả data centers.",
+      "hint": "Cô lập lỗi tài nguyên server",
+      "order_index": 12
+    },
+    {
+      "id": "9771342d-5e0c-4f18-8f6f-b4251d115c78",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Ngoài 'rings', còn 2 kỹ thuật nào khác giúp Pre-MPR an toàn và nhanh chóng?",
+      "back_text": "1) Automatically dialing up traffic (tự động tăng dần, vd: mất thêm 1 giờ để lên 5% nhằm giảm thiệt hại nếu có bug nặng); 2) Đo real-time / near-real-time cho các guardrail metrics trọng yếu.",
+      "hint": "Dialing up & real-time guardrails",
+      "order_index": 13
+    },
+    {
+      "id": "15fcb9dd-138f-4138-a3ac-656c82608331",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Tại sao Giai đoạn 2 (MPR) được khuyến nghị chạy khoảng 1 tuần và không nên chạy quá ngắn hay quá dài?",
+      "back_text": "Chạy 1 ngày bị lệch về heavy users và bỏ sót khác biệt ngày thường vs. cuối tuần (time-dependent factors). Ngược lại, sau 1 tuần độ chính xác tăng thêm rất ít (diminishing returns) nếu không có novelty/primacy effect.",
+      "hint": "Quy tắc 1 tuần ở MPR",
+      "order_index": 14
+    },
+    {
+      "id": "618159fc-4fc3-4038-96dc-f7d52bf3d12f",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Giai đoạn 3 (Post-MPR) dùng để làm gì và nên kéo dài bao lâu?",
+      "back_text": "Chỉ dùng cho mục đích vận hành (operational only) khi lo ngại hạ tầng/service/endpoint chưa chịu nổi tải khi tăng lên 100% (vd: dừng ở 75%). Chỉ nên kéo dài <= 1 ngày, phủ qua giờ cao điểm (peak traffic periods).",
+      "hint": "Kiểm tra tải giờ cao điểm",
+      "order_index": 15
+    },
+    {
+      "id": "c1bd3bdb-5ebc-4bcf-bb5a-4c10be89eeba",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Tại sao KHÔNG nên biến Long-Term Holdout (holdback) thành bước mặc định?",
+      "back_text": "Ngoài chi phí, việc cố tình trì hoãn một trải nghiệm tốt hơn cho nhóm holdout (đặc biệt khi khách hàng trả tiền như nhau) có thể là phi đạo đức (unethical).",
+      "hint": "Chi phí và đạo đức holdout",
+      "order_index": 16
+    },
+    {
+      "id": "a3d0ca83-856f-4457-b723-b04faa634fb3",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "3 kịch bản thực sự nên dùng Long-Term Holdout là gì?",
+      "back_text": "1) Tác động dài hạn khác ngắn hạn (novelty/primacy; tác động lớn cần kiểm chứng dự báo tài chính; hoặc delayed effect do adoption/discoverability); 2) Early indicator có tác động nhưng true-north metric dài hạn (vd: 1-month retention); 3) Giữ lâu giúp variance reduction.",
+      "hint": "3 trường hợp dùng holdout",
+      "order_index": 17
+    },
+    {
+      "id": "63f5f53a-4d78-4622-a19c-aeefde3b55d8",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Vì sao trong kịch bản 1c (hiệu ứng trễ, tác động ngắn hạn quá nhỏ ở MPR) KHÔNG nên chuyển holdout sang tỷ lệ 90/10?",
+      "back_text": "Vì độ nhạy thống kê tăng thêm nhờ chạy lâu hơn thường không đủ bù đắp lượng độ nhạy bị mất khi giảm từ MPR (50/50) xuống 90/10; nên tiếp tục giữ holdout ở MPR nếu có thể.",
+      "hint": "Bẫy holdout 90/10 kịch bản 1c",
+      "order_index": 18
+    },
+    {
+      "id": "95a1586a-7ae0-4e32-b2dd-a0d67b6b80e5",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Phân biệt Uber holdout (Global holdout), Reverse experiment và Replication?",
+      "back_text": "Uber holdout giữ một phần traffic ngoài mọi feature launch (thường 1 quý; Bing giữ 10% đo platform overhead). Reverse experiment đưa user về Control sau vài tuần/tháng kể từ khi lên 100%. Replication chạy lại trên tập user khác hoặc bằng orthogonal re-randomization để loại bỏ spurious errors và upward bias do multiple testing.",
+      "hint": "Biến thể holdout và replication",
+      "order_index": 19
+    },
+    {
+      "id": "cc1288c1-f3c4-4986-a85b-38c97c400a54",
+      "chapter_id": "30fba230-4bb9-448a-8566-f61a666490f5",
+      "front_text": "Post Final Ramp cleanup khác nhau thế nào giữa kiến trúc Code Fork và Parameter System?",
+      "back_text": "Code fork bắt buộc phải xóa dead code path vì nhánh không bảo trì có thể vô tình chạy lại khi hệ thống thí nghiệm gặp outage gây thảm họa. Parameter system đơn giản hơn nhiều: chỉ cần đặt giá trị tham số mới làm mặc định (default).",
+      "hint": "Dọn dẹp sau khi lên 100%",
+      "order_index": 20
+    }
+  ]
+}

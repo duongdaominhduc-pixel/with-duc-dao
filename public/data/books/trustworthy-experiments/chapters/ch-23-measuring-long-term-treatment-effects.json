@@ -1,0 +1,793 @@
+{
+  "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+  "chapter_number": 23,
+  "slug": "ch-23-measuring-long-term-treatment-effects",
+  "title": "Chương 23: Measuring Long-Term Treatment Effects (Đo lường Tác động Dài hạn)",
+  "summary": "Giải thích các nguyên nhân khiến tác động dài hạn khác với tác động ngắn hạn, các mục tiêu đo lường dài hạn, thách thức của thử nghiệm chạy dài và bốn phương pháp thiết kế/phân tích thay thế (Cohort Analysis, Post-Period Analysis, Time-Staggered Treatments, Holdback & Reverse Experiments).",
+  "questions": [
+    {
+      "id": "0fc3abe2-9191-4168-b51d-f6fadb1d6c64",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Trong thử nghiệm trực tuyến (online controlled experiments), tác động dài hạn (long-term effect) được định nghĩa về mặt lý thuyết và thường được quy ước trong thực tế như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Là tác động trung bình cộng trong 1–2 tuần đầu; thực tế thường đo bằng số lượng người dùng mới đăng ký tài khoản."
+        },
+        {
+          "id": "b",
+          "text": "Là tác động tiệm cận (asymptotic effect) của Treatment; thực tế thường tính từ 3+ tháng hoặc theo số lần tiếp xúc (exposures)."
+        },
+        {
+          "id": "c",
+          "text": "Là tác động tích lũy do tăng kích thước mẫu (sample size); thực tế được xác định ngay khi p-value giảm xuống dưới mức 0.01."
+        },
+        {
+          "id": "d",
+          "text": "Là sự chênh lệch doanh thu giữa hai quý tài chính liên tiếp; thực tế chỉ áp dụng cho các sản phẩm bán theo hợp đồng năm."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì long-term effect được định nghĩa lý thuyết là asymptotic effect (có thể tính bằng năm) và thực tế thường quy ước 3+ tháng hoặc theo ngưỡng số lần tiếp xúc (ví dụ ≥ 10 lần). A nhầm với short-term effect (1–2 tuần); C nhầm với khác biệt do sample size (vốn bị loại trừ khỏi phạm vi chương); D bó hẹp sai vào hợp đồng năm.",
+      "order_index": 1
+    },
+    {
+      "id": "77ba2f2b-8f44-44c4-8b54-56f4bcf82bef",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Một công cụ tìm kiếm thử nghiệm thuật toán mới khiến chất lượng kết quả tìm kiếm giảm sút, nhưng trong tuần đầu tiên chỉ số query share lại tăng mạnh. Kịch bản nào phản ánh đúng bản chất tác động dài hạn của thay đổi này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Người dùng tìm kiếm lại nhiều hơn trong ngắn hạn vì không thấy kết quả tốt, nhưng dài hạn query share sẽ giảm khi họ chuyển sang công cụ khác."
+        },
+        {
+          "id": "b",
+          "text": "Người dùng nhanh chóng thích nghi với kết quả mới nên query share sẽ duy trì mức tăng cao ổn định như tuần đầu tiên về dài hạn."
+        },
+        {
+          "id": "c",
+          "text": "Mức tăng query share ngắn hạn chứng tỏ thuật toán mới đã tạo ra hiệu ứng khám phá (discoverability) tích cực và nên triển khai ngay."
+        },
+        {
+          "id": "d",
+          "text": "Do query share tăng cùng chiều với trải nghiệm người dùng, doanh thu quảng cáo tìm kiếm chắc chắn sẽ tăng trưởng bền vững sau 3 tháng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng theo ví dụ kinh điển của Kohavi et al. (2012): kết quả tìm kiếm kém buộc người dùng phải gõ lại truy vấn (tăng query share ngắn hạn), nhưng dài hạn họ sẽ bỏ sang đối thủ. B, C, D đều diễn giải nhầm sự gia tăng truy vấn ngắn hạn thành tín hiệu tích cực bền vững.",
+      "order_index": 2
+    },
+    {
+      "id": "1aab48a9-d292-4ef1-8539-7397c4726237",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Một tòa soạn báo trực tuyến chạy A/B test để chọn tiêu đề cho một bản tin nóng chỉ tồn tại vài giờ, đồng thời muốn biết liệu phong cách tiêu đề giật gân ('catchy') có tốt hơn phong cách hài hước ('funny') hay không. Nhận định nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả hai bài toán đều cần đo long-term effect trong ít nhất 3 tháng để tránh sai lệch do tính mùa vụ của độc giả."
+        },
+        {
+          "id": "b",
+          "text": "Cả hai bài toán đều thuộc nhóm short life-span changes nên chỉ cần tối ưu click ngắn hạn mà không cần quan tâm dài hạn."
+        },
+        {
+          "id": "c",
+          "text": "Thử nghiệm cho từng bản tin vài giờ nằm ngoài phạm vi đo dài hạn, nhưng việc chọn phong cách tiêu đề là một giả thuyết dài hạn hợp lệ."
+        },
+        {
+          "id": "d",
+          "text": "Thử nghiệm cho từng bản tin vài giờ cần đo dài hạn để xây dựng OEC, còn phong cách tiêu đề chỉ có tác động trong vài ngày đầu."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì thay đổi có vòng đời ngắn (short life span như một tiêu đề tin tức vài giờ) bị loại trừ khỏi bài toán đo tác động dài hạn, nhưng câu hỏi chiến lược về phong cách tiêu đề ('catchy' vs 'funny') lại là giả thuyết dài hạn hợp lệ vì tăng tương tác ban đầu có thể đi kèm tăng tỷ lệ rời bỏ dài hạn. A, B và D đánh đồng hoặc đảo ngược hai loại bài toán này.",
+      "order_index": 3
+    },
+    {
+      "id": "f08b1f9c-5c68-4587-ac8d-614fb66f5e13",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Khi ra mắt một tính năng hoàn toàn mới, tỷ lệ tương tác trong tuần đầu rất thấp vì người dùng đã quen giao diện cũ và chưa nhận ra tính năng đó, nhưng sau nhiều tuần tỷ lệ sử dụng tăng vọt rồi ổn định. Hiện tượng này minh họa cho cơ chế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Software rot do giả định hệ thống trong mã nguồn bị lỗi thời dần theo môi trường vận hành."
+        },
+        {
+          "id": "b",
+          "text": "User-learned effects kết hợp discoverability và quá trình thích nghi để tiến tới điểm cân bằng (equilibrium point)."
+        },
+        {
+          "id": "c",
+          "text": "Delayed experience and measurement do độ trễ giữa giao dịch trực tuyến và trải nghiệm ngoại tuyến."
+        },
+        {
+          "id": "d",
+          "text": "System-learned effect do thuật toán học máy cá nhân hóa tự động ghi nhớ lịch sử tương tác cũ."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì đây là biểu hiện điển hình của user-learned effects: người dùng cần thời gian để khám phá tính năng (discoverability) và vượt qua thói quen cũ (primed in old feature) trước khi đạt equilibrium point. A là xuống cấp phần mềm; C là trễ trải nghiệm offline (như đặt phòng Airbnb); D là hệ thống ghi nhớ trạng thái chứ không phải hành vi học của người dùng.",
+      "order_index": 4
+    },
+    {
+      "id": "802ef1e2-84b3-42e8-8b62-fd3034f5a8b1",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Trên một nền tảng gợi ý kết nối bạn bè (như LinkedIn 'People You May Know'), một thuật toán mới giúp tăng mạnh số lượt kết nối trong 2 tuần đầu nhưng hiệu quả giảm dần xuống mức cân bằng thấp hơn sau vài tháng. Nguyên nhân cốt lõi nào giải thích hiện tượng này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quy định bảo vệ dữ liệu như GDPR tự động xóa toàn bộ danh sách gợi ý kết nối của nhóm Treatment sau 30 ngày."
+        },
+        {
+          "id": "b",
+          "text": "Hợp đồng thường niên (annual contracts) khiến người dùng chỉ tạo kết nối mới vào thời điểm gia hạn cuối năm."
+        },
+        {
+          "id": "c",
+          "text": "Survivorship bias khiến những người dùng có ít bạn bè bị loại khỏi tập mẫu của nhóm Control ngay từ tuần thứ ba."
+        },
+        {
+          "id": "d",
+          "text": "Giới hạn nguồn cung (supply constraints): số người quen thực tế của mỗi người dùng là hữu hạn nên thuật toán mới chỉ tốt ban đầu nhờ sự đa dạng/mới mẻ."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng: trong hệ thống gợi ý kết nối hoặc sàn giao dịch hai chiều (two-sided marketplaces), nguồn cung bị giới hạn (mỗi người chỉ quen một số lượng người hữu hạn). Thuật toán mới có thể vượt trội ban đầu nhờ hiển thị các gợi ý mới/đa dạng (diversity), nhưng về dài hạn tụt xuống mức cân bằng thấp hơn vì cạn nguồn cung. A, B, C không phản ánh cơ chế supply constraints này.",
+      "order_index": 5
+    },
+    {
+      "id": "cbf73f51-7dc6-47dd-a5f7-75d1ff804f64",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Tại sao một thử nghiệm cải tiến quy trình đặt phòng trên Airbnb hoặc Booking.com thường không thể đánh giá đầy đủ tác động lên tỷ lệ giữ chân khách hàng (user retention) chỉ trong 1–2 tuần?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì cookie trình duyệt luôn bị xóa sau đúng 7 ngày trên mọi nền tảng đặt phòng trực tuyến."
+        },
+        {
+          "id": "b",
+          "text": "Vì các nền tảng đặt phòng không thể tính toán OEC ngắn hạn do thiếu công thức kiểm định hai mẫu t-test."
+        },
+        {
+          "id": "c",
+          "text": "Vì tồn tại độ trễ (delayed experience and measurement) nhiều tháng giữa lúc đặt phòng online và trải nghiệm offline thực tế tại điểm đến."
+        },
+        {
+          "id": "d",
+          "text": "Vì người dùng đặt phòng trực tuyến luôn có tỷ lệ novelty effect âm trong tuần đầu tiên của mọi thử nghiệm."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: với các dịch vụ như Airbnb hay Booking.com, có thể mất nhiều tháng giữa trải nghiệm đặt phòng online và lúc khách hàng thực sự đến lưu trú (trải nghiệm offline), và chính trải nghiệm trễ này quyết định retention. A sai về thực tế cookie; B và D là lập luận không có cơ sở trong tài liệu.",
+      "order_index": 6
+    },
+    {
+      "id": "6a710be0-0847-4ac5-ac6f-ff9ed8eb2aae",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "multi_select",
+      "prompt": "Những yếu tố nào sau đây thuộc nhóm thay đổi hệ sinh thái (Ecosystem change) có thể làm tác động dài hạn khác với tác động ngắn hạn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tính mùa vụ (Seasonality), chẳng hạn thí nghiệm thẻ quà tặng hoạt động khác nhau giữa dịp Giáng sinh và ngày thường."
+        },
+        {
+          "id": "b",
+          "text": "Chính sách chính phủ (Government policies) như quy định GDPR làm thay đổi dữ liệu được phép dùng để nhắm mục tiêu quảng cáo."
+        },
+        {
+          "id": "c",
+          "text": "Bối cảnh cạnh tranh (Competitive landscape) khi đối thủ ra mắt tính năng tương tự làm giảm giá trị tính năng của bạn."
+        },
+        {
+          "id": "d",
+          "text": "Thiên lệch sống sót (Survivorship bias) do người dùng nhóm Treatment rời bỏ sản phẩm nhiều hơn nhóm Control trong quá trình thí nghiệm."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án A, B, C đều là các yếu tố thuộc nhóm Ecosystem change (cùng với launching other new features, concept drift và software rot). D sai vì survivorship bias là thách thức về mặt đo lường/thiết kế trong long-running experiment, không phải yếu tố thay đổi hệ sinh thái ngoại sinh.",
+      "order_index": 7
+    },
+    {
+      "id": "65759227-f0d3-4dc9-a0db-a62452fd2239",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Trong nhóm yếu tố Ecosystem change, sự khác biệt chính giữa Concept drift và Software rot là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Concept drift xảy ra khi đối thủ sao chép tính năng; còn Software rot xảy ra khi người dùng quên cách dùng tính năng cũ."
+        },
+        {
+          "id": "b",
+          "text": "Concept drift là sự suy giảm của mô hình ML khi phân phối dữ liệu thay đổi mà không huấn luyện lại; còn Software rot là tính năng xuống cấp do không bảo trì khi giả định hệ thống trong code mất hiệu lực."
+        },
+        {
+          "id": "c",
+          "text": "Concept drift chỉ ảnh hưởng đến thử nghiệm ngắn hạn 1–2 tuần; còn Software rot chỉ xảy ra khi phân nhóm người dùng bằng cookie."
+        },
+        {
+          "id": "d",
+          "text": "Concept drift là lỗi hệ thống ghi nhớ lịch sử click quảng cáo; còn Software rot là sự cố sập ứng dụng (product crashes) lặp đi lặp lại."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B phân biệt chính xác: Concept drift liên quan đến mô hình machine learning bị suy giảm hiệu năng khi phân phối dữ liệu nền thay đổi mà không được refresh; Software rot xảy ra khi tính năng đã ra mắt không được bảo trì nên xuống cấp khi các giả định hệ thống trong code trở nên không còn đúng. A, C, D đều mô tả sai định nghĩa của hai thuật ngữ.",
+      "order_index": 8
+    },
+    {
+      "id": "5cca1651-26b0-42dd-94e6-bf0e8f33b657",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Một đội ngũ muốn đo tác động dài hạn của một số thử nghiệm quảng cáo tìm kiếm để rút ra nguyên lý chung và thiết kế một short-term metric dự báo được dài hạn cho các thử nghiệm tương lai. Mục tiêu này thuộc nhóm nào và cần lưu ý gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thuộc mục tiêu Generalization; cần cô lập (isolate) tác động dài hạn khỏi các yếu tố ngoại sinh, đặc biệt là các cú sốc lớn khó lặp lại."
+        },
+        {
+          "id": "b",
+          "text": "Thuộc mục tiêu Attribution; cần gộp chung mọi cú sốc ngoại sinh và cạnh tranh để dự báo chính xác ngân sách tài chính của từng nhóm."
+        },
+        {
+          "id": "c",
+          "text": "Thuộc mục tiêu Institutional learning; chỉ cần đo tỷ lệ click tuần đầu để phát hiện các tiêu đề mang tính click-bait."
+        },
+        {
+          "id": "d",
+          "text": "Thuộc mục tiêu Attribution; cần bỏ qua hoàn toàn các yếu tố nội sinh như user-learned effects để tránh tác động cộng dồn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: ngoại suy sang các thử nghiệm khác, rút ra nguyên lý chung hoặc xây dựng short-term metric dự báo dài hạn chính là mục tiêu Generalization, và khi đó cần tách biệt tác động khỏi các yếu tố ngoại sinh (exogenous shocks) khó lặp lại. B sai vì Attribution dùng cho đánh giá mục tiêu team/dự báo tài chính (phải tính cả yếu tố nội sinh lẫn ngoại sinh); C mô tả Institutional learning; D mô tả sai Attribution.",
+      "order_index": 9
+    },
+    {
+      "id": "c29e879a-82ad-42cb-b0b9-2f6f6c7db4cc",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Cách phân tích một thử nghiệm chạy dài (long-running experiment) để đo tác động dài hạn khác với cách phân tích A/B test thông thường ở điểm cốt lõi nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thay vì dùng nhóm Control cố định, ta luôn đổi vai trò giữa nhóm Treatment và Control sau mỗi tuần chạy thử nghiệm."
+        },
+        {
+          "id": "b",
+          "text": "Thay vì kiểm định thống kê trên dữ liệu tuần cuối, ta chỉ cộng dồn tổng doanh thu của cả hai nhóm trong suốt 3 tháng."
+        },
+        {
+          "id": "c",
+          "text": "Thay vì đo lường percent-delta, ta chỉ đếm số lượng tính năng mới được các đội ngũ khác ra mắt trong cùng giai đoạn."
+        },
+        {
+          "id": "d",
+          "text": "Thay vì đo tác động trung bình trên toàn bộ giai đoạn Treatment, ta so sánh percent-delta ở tuần đầu (pΔ1) với percent-delta ở tuần cuối (pΔT)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng theo Hình 23.1: long-running experiment đo riêng short-term effect ở tuần đầu (pΔ1) và long-term effect ở tuần cuối (pΔT), khác với phân tích thí nghiệm thông thường lấy average effect trên toàn bộ khoảng thời gian Treatment. A, B, C đều mô tả sai quy trình phân tích.",
+      "order_index": 10
+    },
+    {
+      "id": "29cd5cb4-04e0-4db6-874a-5e0939180789",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "multi_select",
+      "prompt": "Trong một long-running experiment, những nguyên nhân nào sau đây dẫn đến hiện tượng pha loãng tác động (Treatment effect dilution) ở tuần cuối pΔT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Người dùng truy cập qua nhiều thiết bị hoặc điểm vào (web và app) trong khi thử nghiệm chỉ ghi nhận một phần, làm giảm liều lượng tiếp xúc (dosage)."
+        },
+        {
+          "id": "b",
+          "text": "Việc sử dụng ngưỡng kiểm định Type II error thấp hơn 20% khi so sánh hai nhóm người dùng trong tuần đầu tiên."
+        },
+        {
+          "id": "c",
+          "text": "Phân nhóm bằng cookie khiến cookie bị xóa hoặc lỗi trình duyệt (cookie churn/clobbering), làm người dùng từng ở Treatment bị phân lại sang Control."
+        },
+        {
+          "id": "d",
+          "text": "Hiệu ứng mạng (network effects) không được cô lập hoàn toàn khiến tác động rò rỉ (leak) ngày càng rộng từ Treatment sang Control theo thời gian."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án A, C, D đều là các nguồn gây dilution được nêu rõ trong chương: đa thiết bị (ảnh hưởng khi dosage matters), cookie churn/clobbering làm trộn nhóm, và network leakage lan rộng theo thời gian. B sai vì việc chỉnh ngưỡng Type II error là lựa chọn thống kê trong phương pháp Time-Staggered Treatments, không gây pha loãng tác động.",
+      "order_index": 11
+    },
+    {
+      "id": "623d6367-6c54-46f6-a77e-2072bcc2264d",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Một thử nghiệm chạy dài 4 tháng gặp tình trạng nhiều người dùng không thích tính năng mới ở nhóm Treatment đã bỏ sản phẩm, hoặc một lỗi kỹ thuật làm tỷ lệ cookie churn ở nhóm Treatment khác nhóm Control. Hệ quả nào sau đây xảy ra ở tuần cuối pΔT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kết quả pΔT trở nên chính xác hơn vì chỉ giữ lại nhóm người dùng trung thành nhất để đánh giá giá trị cốt lõi."
+        },
+        {
+          "id": "b",
+          "text": "pΔT bị thiên lệch sống sót (survivorship bias) và tình trạng này cũng thường kích hoạt cảnh báo SRM (Sample Ratio Mismatch)."
+        },
+        {
+          "id": "c",
+          "text": "Tác động mạng (network leakage) tự động bị triệt tiêu hoàn toàn do số lượng người dùng ở nhóm Treatment giảm xuống."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ số pΔ1 ở tuần đầu tiên sẽ tự động bị thay đổi hồi tố để bù trừ cho lượng người dùng đã rời bỏ ở tuần cuối."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: khi tỷ lệ sống sót (survival rate) hoặc cookie churn khác nhau giữa Treatment và Control, pΔT chỉ phản ánh tập mẫu bị lệch gồm những người còn ở lại (survivorship bias), đồng thời làm lệch tỷ lệ mẫu và kích hoạt cảnh báo SRM. A ngộ nhận bias thành ưu điểm; C và D hoàn toàn sai về mặt thống kê.",
+      "order_index": 12
+    },
+    {
+      "id": "5fcd71ea-7327-4007-8e38-09c43d5774d5",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Một nhóm chạy thử nghiệm gửi thông báo đẩy (push notification) trong 3 tháng: tuần đầu pΔ1 tăng +12% số phiên truy cập, nhưng đến tuần cuối pΔT chỉ còn +2%. Vì sao ta KHÔNG được vội kết luận chênh lệch này hoàn toàn do người dùng đã chán thông báo của tính năng đó?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì trong mọi thử nghiệm dài hạn, pΔT luôn phải lớn hơn pΔ1 theo định luật Roy Amara nên số liệu +2% chắc chắn là lỗi ghi log."
+        },
+        {
+          "id": "b",
+          "text": "Vì phép đo percent-delta không thể áp dụng cho chỉ số số phiên truy cập (sessions) khi thời gian thử nghiệm vượt quá 2 tuần."
+        },
+        {
+          "id": "c",
+          "text": "Vì sự sụt giảm có thể đến từ các tính năng mới khác (như các team khác cũng bắt đầu gửi push notification làm xói mòn hiệu quả) hoặc yếu tố ngoại sinh như tính mùa vụ."
+        },
+        {
+          "id": "d",
+          "text": "Vì pΔ1 luôn đo system-learned effect còn pΔT luôn đo user-learned effect nên hai con số này không có chung đơn vị đo."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: khi so sánh pΔ1 và pΔT (time-extrapolated effect), chênh lệch có thể bị nhiễu bởi sự tương tác với các tính năng mới ra mắt trong cùng giai đoạn (ví dụ các team khác cũng gửi notification làm xói mòn tác động ban đầu) hoặc yếu tố ngoại sinh (seasonality, thay đổi quần thể). A hiểu sai câu nói của Roy Amara thành quy luật toán học cứng; B và D đều sai.",
+      "order_index": 13
+    },
+    {
+      "id": "a13e46bc-28d5-4538-ad78-68d9c2d70cb3",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Phương pháp Cohort Analysis giúp giảm thiểu dilution và survivorship bias bằng cách xây dựng một nhóm người dùng cố định (stable cohort) trước khi chạy thử nghiệm. Tuy nhiên, phương pháp này sẽ KÉM hiệu quả nhất trong trường hợp nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi cohort được chọn dựa trên logged-in user IDs ổn định và có thể theo dõi xuyên suốt đa thiết bị."
+        },
+        {
+          "id": "b",
+          "text": "Khi thử nghiệm chỉ kéo dài đúng 3 tháng và không có thay đổi nào về bối cảnh cạnh tranh."
+        },
+        {
+          "id": "c",
+          "text": "Khi đội ngũ kết hợp Cohort Analysis với Post-Period Analysis để đo riêng learning effect."
+        },
+        {
+          "id": "d",
+          "text": "Khi định danh của cohort dựa trên cookie trong bối cảnh tỷ lệ cookie churn cao."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng: hiệu quả của Cohort Analysis phụ thuộc sống còn vào độ ổn định của cohort; theo Dmitriev et al. (2016), nếu ID dựa trên cookie và cookie churn rate cao thì phương pháp này không hiệu chỉnh tốt được sai lệch. A là điều kiện lý tưởng để phương pháp hoạt động tốt; B không phải điểm yếu; C thậm chí là cách kết hợp được khuyến nghị.",
+      "order_index": 14
+    },
+    {
+      "id": "6bf1565d-b461-4d8f-81ba-399a0a10c793",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Để đảm bảo định danh ổn định trong Cohort Analysis, bạn chỉ phân tích nhóm người dùng đã đăng nhập (logged-in users). Vấn đề nào phát sinh và kỹ thuật nào được dùng để cải thiện?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phát sinh vấn đề external validity (kết quả khó tổng quát cho toàn quần thể gồm cả non-logged-in users); có thể cải thiện bằng weighting adjustment based on stratification."
+        },
+        {
+          "id": "b",
+          "text": "Phát sinh vấn đề network leakage sang đối thủ; có thể cải thiện bằng cách chuyển từ logged-in IDs sang phân nhóm ngẫu nhiên theo địa chỉ IP."
+        },
+        {
+          "id": "c",
+          "text": "Phát sinh vấn đề concept drift của hệ thống đăng nhập; có thể cải thiện bằng cách rút ngắn thử nghiệm xuống còn 3 ngày."
+        },
+        {
+          "id": "d",
+          "text": "Phát sinh vấn đề tăng chi phí cơ hội (opportunity cost); có thể cải thiện bằng cách giữ 90% người dùng ở nhóm Control."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: chỉ phân tích logged-in users gây lo ngại về external validity vì hành vi họ khác non-logged-in users. Giải pháp là phân tầng người dùng (ví dụ theo mức độ tương tác trước thử nghiệm: high/medium/low) rồi tính trung bình có trọng số theo phân phối quần thể (weighting adjustment based on stratification), dù vẫn mang hạn chế giống observational studies. B, C, D chẩn đoán sai vấn đề và giải pháp.",
+      "order_index": 15
+    },
+    {
+      "id": "cfa67b63-1eae-4d20-9c76-de44b4736171",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây là ĐÚNG về phương pháp Post-Period Analysis (đo A/A trong giai đoạn [T, T+1] sau khi kết thúc giai đoạn thử nghiệm T)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu việc tắt Treatment (ramp down) gây trải nghiệm xấu, ta vẫn có thể áp dụng bằng cách triển khai (ramp up) Treatment cho 100% người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Phương pháp này giúp cô lập hiệu quả tác động khỏi các yếu tố ngoại sinh thay đổi theo thời gian và tương tác với các tính năng mới khác."
+        },
+        {
+          "id": "c",
+          "text": "Phương pháp này loại bỏ hoàn toàn hiện tượng pha loãng tác động (dilution) và thiên lệch sống sót (survivorship bias) mà không cần hiệu chỉnh thêm."
+        },
+        {
+          "id": "d",
+          "text": "Trong giai đoạn hậu kỳ [T, T+1], cả nhóm Treatment cũ và nhóm Control cũ đều tiếp xúc với cùng một bộ tính năng giống hệt nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án A, B, D đều đúng: Post-Period Analysis cho cả hai nhóm thấy cùng một bộ tính năng (qua ramp down hoặc ramp up lên 100%), nhờ đó cô lập tốt khỏi yếu tố ngoại sinh và tương tác tính năng mới. C sai vì phương pháp này vẫn chịu ảnh hưởng của dilution và survivorship bias (cần hiệu chỉnh hoặc kết hợp với Cohort Analysis).",
+      "order_index": 16
+    },
+    {
+      "id": "6ecbae9d-d58d-4a69-8815-54dc8a7a18f6",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "multi_select",
+      "prompt": "Trong Post-Period Analysis, việc ngoại suy tác động dài hạn từ các thử nghiệm ngắn hạn mới chỉ hợp lý khi system-learned effect bằng 0. Những tình huống nào sau đây là ví dụ của system-learned effect khác 0?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Người dùng tự nhận ra chất lượng quảng cáo kém trong giai đoạn Treatment nên chủ động giảm tần suất click vào quảng cáo ở giai đoạn hậu kỳ."
+        },
+        {
+          "id": "b",
+          "text": "Treatment khuyến khích người dùng cập nhật hồ sơ (profile) và thông tin đã cập nhật này vẫn lưu lại trong hệ thống sau khi thử nghiệm kết thúc."
+        },
+        {
+          "id": "c",
+          "text": "Nhiều người dùng nhóm Treatment khó chịu với email nên đã hủy đăng ký (opt-out/unsubscribe) và không còn nhận email trong giai đoạn hậu kỳ."
+        },
+        {
+          "id": "d",
+          "text": "Mô hình ML cá nhân hóa ghi nhớ việc người dùng nhóm Treatment từng click nhiều quảng cáo nên tiếp tục hiển thị nhiều quảng cáo hơn ngay cả khi đã quay về Control."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án B, C, D đều là các ví dụ kinh điển của system-learned effect (trạng thái dai dẳng được hệ thống lưu giữ: cập nhật profile, opt-out/unsubscribe, mô hình cá nhân hóa ghi nhớ lịch sử, hoặc chạm impression limits). A sai vì đó là user-learned effect (người dùng tự học và thay đổi hành vi, không phải hệ thống lưu trạng thái).",
+      "order_index": 17
+    },
+    {
+      "id": "b2918816-a9d0-4998-84e3-f062931f84b6",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Để trả lời câu hỏi 'chạy thử nghiệm bao lâu là đủ lâu?', tại sao cách nhìn đường xu hướng (trend line) chờ đến khi ổn định thường thất bại, và phương pháp Time-Staggered Treatments giải quyết bằng cách nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì đường xu hướng không vẽ được trên tập mẫu lớn; Time-Staggered Treatments chia đôi thời gian chạy để giảm chi phí tính toán máy chủ."
+        },
+        {
+          "id": "b",
+          "text": "Vì đường xu hướng luôn đi ngang từ tuần thứ hai; Time-Staggered Treatments dùng hai tính năng hoàn toàn khác nhau để tìm tính năng tăng trưởng nhanh hơn."
+        },
+        {
+          "id": "c",
+          "text": "Vì đường xu hướng bị biến động sự kiện lớn và hiệu ứng ngày trong tuần (day-of-week effect) lấn át; Time-Staggered Treatments chạy hai bản Treatment giống nhau lệch thời điểm (T0, T1) rồi kiểm định sự hội tụ T1(t) - T0(t)."
+        },
+        {
+          "id": "d",
+          "text": "Vì đường xu hướng chỉ đo được khi có logged-in ID; Time-Staggered Treatments yêu cầu giữ 10% người dùng ở Control vĩnh viễn để làm mốc."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: 'poor man's approach' (nhìn trend line ổn định) thất bại vì biến động ngoại lai và day-of-week effect lấn át xu hướng dài hạn. Time-Staggered Treatments khởi chạy T0 ở t=0 và T1 ở t=1; tại t>1 chúng đóng vai trò như một A/A test chỉ khác thời lượng tiếp xúc, cho phép dùng two-sample t-test kiểm tra khi nào T1(t) - T0(t) hội tụ rồi mới áp dụng post-period method. A, B, D sai bản chất.",
+      "order_index": 18
+    },
+    {
+      "id": "5a358115-90c2-4705-ad93-6e6a665f630b",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "multi_select",
+      "prompt": "Khi triển khai phương pháp Time-Staggered Treatments (T0 bắt đầu tại t=0, T1 bắt đầu tại t=1), những lưu ý thống kê và điều kiện thực tế nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có thể cần kiểm soát tỷ lệ sai lầm loại II (Type II error rate) thấp hơn mức 20% thông thường, ngay cả khi phải chấp nhận tăng Type I error rate lên trên 5%."
+        },
+        {
+          "id": "b",
+          "text": "Phương pháp dựa trên giả định rằng độ chênh lệch T1(t) - T0(t) là một hàm giảm dần theo thời gian t."
+        },
+        {
+          "id": "c",
+          "text": "Khoảng cách thời gian (time gap) giữa T0 và T1 cần đủ lớn để hiệu ứng học tập kịp bộc lộ sự khác biệt ngay khi T1 bắt đầu."
+        },
+        {
+          "id": "d",
+          "text": "Cần giữ Type I error rate cực nhỏ (dưới 0.1%) và chấp nhận Type II error rate trên 50% để đảm bảo kết thúc thử nghiệm càng sớm càng tốt."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án A, B, C đều đúng: để không kết luận nhầm rằng hai nhóm đã hội tụ khi thực ra vẫn còn khác biệt có ý nghĩa thực tiễn, ta ưu tiên giảm Type II error (<20%, tăng power) dù phải đánh đổi tăng Type I error (>5%); đồng thời cần giả định T1(t)-T0(t) giảm dần và có time gap đủ lớn giữa T0 và T1. D ngược hoàn toàn với khuyến nghị thống kê của phương pháp.",
+      "order_index": 19
+    },
+    {
+      "id": "008070ed-e56d-488d-9434-c4a602506e34",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "question_type": "single_choice",
+      "prompt": "Một sàn giao dịch hai chiều (two-sided marketplace) có nguồn cung hạn chế muốn đo tác động dài hạn của một cải tiến thuật toán khớp lệnh (không thay đổi giao diện hiển thị) nhưng chịu áp lực phải ra mắt sớm cho toàn bộ người dùng. Phương pháp nào phù hợp nhất và vì sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reverse experiment (ra mắt 100%, sau vài tuần/tháng kéo ngược 10% về Control): giúp thị trường/mạng lưới kịp đạt trạng thái cân bằng mới và ít gây bối rối vì thay đổi không lộ diện trên giao diện."
+        },
+        {
+          "id": "b",
+          "text": "Holdback experiment (giữ 10% ở Control từ đầu): đảm bảo độ nhạy thống kê (statistical power) cao tối đa và loại bỏ hoàn toàn chi phí cơ hội."
+        },
+        {
+          "id": "c",
+          "text": "Long-running experiment 50/50 truyền thống: đáp ứng tốt nhất áp lực ra mắt sớm và giúp toàn bộ thị trường tiếp cận tính năng mới ngay lập tức."
+        },
+        {
+          "id": "d",
+          "text": "Reverse experiment với một thay đổi giao diện thật rõ rệt: giúp người dùng bị kéo ngược về Control nhận ra ngay sự khác biệt để tăng độ nhạy đo lường."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: Reverse experiment cho phép toàn bộ thị trường nhận Treatment trước để network effects hoặc nguồn cung (supply) đạt new equilibrium, đồng thời tránh được nhược điểm lớn nhất của nó (gây bối rối cho người dùng) vì đây là thay đổi thuật toán ngầm, không phải visible change. B sai vì Holdback có nhóm Control nhỏ (10%) nên giảm statistical power và vẫn còn chi phí cơ hội; C không giải quyết được áp lực ra mắt 100%; D biến nhược điểm của Reverse experiment thành ưu điểm sai lầm.",
+      "order_index": 20
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "796a71fb-5b64-4b8b-ac56-83f864938d9c",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Định luật Roy Amara (Roy Amara's Law) nói gì về tác động công nghệ?",
+      "back_text": "Con người thường đánh giá quá cao tác động của một công nghệ trong ngắn hạn và đánh giá thấp tác động của nó trong dài hạn.",
+      "hint": "Ngắn hạn vs dài hạn",
+      "order_index": 1
+    },
+    {
+      "id": "a7ba2f66-4e24-4229-8725-3721a49115ef",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Long-term effect được định nghĩa thế nào về mặt lý thuyết và quy ước thực tế?",
+      "back_text": "Lý thuyết: tác động tiệm cận (asymptotic effect) của Treatment (có thể tính bằng năm). Thực tế: thường tính từ 3+ tháng hoặc theo số lần tiếp xúc (vd: tiếp xúc tính năng mới ≥ 10 lần).",
+      "hint": "Tiệm cận và ngưỡng thực tế",
+      "order_index": 2
+    },
+    {
+      "id": "b373b57d-b2d8-47d2-a8ce-dfc1ac4222bb",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Nêu 3 ví dụ kinh điển khi tác động ngắn hạn ngược chiều tác động dài hạn.",
+      "back_text": "1) Tăng giá: tăng doanh thu ngắn hạn, giảm dài hạn do khách bỏ đi. 2) Kết quả tìm kiếm kém: tăng query share ngắn hạn (tìm lại), giảm dài hạn (chuyển đối thủ). 3) Tăng quảng cáo kém chất lượng: tăng clicks/doanh thu ngắn hạn, giảm clicks & searches dài hạn.",
+      "hint": "Giá, tìm kiếm, quảng cáo",
+      "order_index": 3
+    },
+    {
+      "id": "800fe49b-8ad4-486f-afae-be18bd7e06ac",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Short life-span change vs. Long-term hypothesis (ví dụ tiêu đề tin tức)?",
+      "back_text": "Thay đổi vòng đời ngắn (tiêu đề một bản tin chỉ sống vài giờ) nằm ngoài bài toán đo dài hạn. Ngược lại, giả thuyết về phong cách tiêu đề ('catchy' vs 'funny') là giả thuyết dài hạn vì tăng tương tác đầu có thể dẫn tới tăng rời bỏ về sau.",
+      "hint": "Vòng đời ngắn vs chiến lược",
+      "order_index": 4
+    },
+    {
+      "id": "4aec2a4f-0670-4664-863d-e4e3496bbe07",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Đo lường tác động dài hạn đóng vai trò gì đối với OEC (Overall Evaluation Criterion)?",
+      "back_text": "OEC phải đo được trong ngắn hạn nhưng có tác động nhân quả tới mục tiêu dài hạn. Đo lường dài hạn cung cấp dữ liệu để cải tiến và thiết kế các short-term metrics dự báo tốt mục tiêu dài hạn.",
+      "hint": "Thiết kế short-term metric",
+      "order_index": 5
+    },
+    {
+      "id": "f362b6a6-63b1-409b-b2ac-e394e8763f32",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "User-learned effects là gì? Nêu 3 biểu hiện thường gặp.",
+      "back_text": "Là sự thay đổi hành vi khi người dùng học và thích nghi với thay đổi cho đến khi đạt equilibrium point: 1) Bỏ sản phẩm/giảm click sau trải nghiệm xấu lặp lại (crashes, ad kém); 2) Discoverability (mất thời gian khám phá tính năng hay); 3) Primacy/Novelty effect (quen tính năng cũ hoặc tò mò lúc đầu).",
+      "hint": "Học, khám phá, điểm cân bằng",
+      "order_index": 6
+    },
+    {
+      "id": "4f46d14c-a577-40de-8343-55b1839adc86",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Network effects và Supply constraints làm chậm tác động dài hạn như thế nào?",
+      "back_text": "Tính năng mạng xã hội (vd: Live Video) cần thời gian lan truyền qua bạn bè. Trong two-sided marketplaces (Airbnb, eBay, Uber), tính năng mới kích cầu nhanh nhưng nguồn cung (supply) bắt kịp chậm nên doanh thu dài hạn mất thời gian mới hiện thực hóa.",
+      "hint": "Lan truyền mạng và cung cầu",
+      "order_index": 7
+    },
+    {
+      "id": "ff2eab95-52cd-4625-90fc-f09b0b83cb76",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Vì sao thuật toán gợi ý mới (vd: LinkedIn 'People You May Know') có thể tốt lúc đầu nhưng giảm về dài hạn?",
+      "back_text": "Do giới hạn nguồn cung (supply constraints): số người quen của mỗi người dùng là hữu hạn. Thuật toán mới thắng ban đầu nhờ tính mới/đa dạng (diversity), nhưng dài hạn tụt xuống mức cân bằng thấp hơn khi cạn nguồn cung.",
+      "hint": "Nguồn cung hữu hạn và diversity",
+      "order_index": 8
+    },
+    {
+      "id": "89a898ce-2c6e-4f02-b01f-959f1713ab6d",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Delayed experience and measurement là gì? Cho 2 ví dụ.",
+      "back_text": "Là độ trễ thời gian trước khi người dùng trải nghiệm trọn vẹn Treatment. Ví dụ: 1) Airbnb/Booking.com: cách nhiều tháng từ lúc đặt phòng online đến khi lưu trú offline (ảnh hưởng retention); 2) Annual contracts: quyết định gia hạn chỉ xảy ra vào cuối năm.",
+      "hint": "Độ trễ offline và hợp đồng",
+      "order_index": 9
+    },
+    {
+      "id": "9faf85e1-d764-4493-b28a-7e669de1af79",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Liệt kê 6 yếu tố thuộc nhóm Ecosystem change làm thay đổi tác động dài hạn.",
+      "back_text": "1) Launching other new features; 2) Seasonality (tính mùa vụ); 3) Competitive landscape (đối thủ); 4) Government policies (vd: GDPR); 5) Concept drift; 6) Software rot.",
+      "hint": "6 biến động môi trường",
+      "order_index": 10
+    },
+    {
+      "id": "4946ed8f-1638-4d68-8087-1c14dedf39fe",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "So sánh Concept drift vs. Software rot.",
+      "back_text": "Concept drift: hiệu năng mô hình ML giảm dần khi phân phối dữ liệu thay đổi mà không huấn luyện lại. Software rot: tính năng đã ship không được bảo trì nên xuống cấp khi các giả định hệ thống trong code mất hiệu lực.",
+      "hint": "Mô hình ML vs mã nguồn",
+      "order_index": 11
+    },
+    {
+      "id": "c9d1d8ab-824d-485f-b120-e99bd4f3a9c7",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "3 lý do chính để đo lường tác động dài hạn là gì?",
+      "back_text": "1) Attribution: quy kết tác động cho mục tiêu team và dự báo tài chính; 2) Institutional learning: hiểu nguyên nhân chênh lệch ngắn-dài hạn để cải tiến sản phẩm; 3) Generalization: ngoại suy sang thí nghiệm khác và xây short-term metric dự báo dài hạn.",
+      "hint": "Quy kết, học hỏi, tổng quát",
+      "order_index": 12
+    },
+    {
+      "id": "cfa4625d-5fce-462c-8e78-31addc5ef143",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Yếu tố nội sinh (endogenous) vs. ngoại sinh (exogenous) khác nhau thế nào giữa Attribution và Generalization?",
+      "back_text": "Attribution phải tính cả yếu tố nội sinh (user-learned effects) và ngoại sinh (cạnh tranh, compounding impacts). Ngược lại, Generalization cần cô lập (isolate) tác động khỏi các yếu tố ngoại sinh, nhất là các cú sốc lớn khó lặp lại.",
+      "hint": "Gộp chung vs cô lập",
+      "order_index": 13
+    },
+    {
+      "id": "21d7aaba-55bd-4e87-92cc-5a87545eded6",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Phân tích Long-Running Experiment (pΔ1 vs pΔT) khác gì phân tích A/B test thông thường?",
+      "back_text": "A/B test thông thường đo tác động trung bình trên toàn bộ giai đoạn Treatment. Long-running experiment so sánh riêng percent-delta tuần đầu (pΔ1 — short-term effect) với percent-delta tuần cuối (pΔT — long-term effect).",
+      "hint": "Tuần đầu cuối vs trung bình",
+      "order_index": 14
+    },
+    {
+      "id": "65cf97e2-433a-4225-9303-677c26be8a1c",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "3 nguyên nhân chính gây Treatment effect dilution trong Long-Running Experiment?",
+      "back_text": "1) Multi-device / multiple entry points (chỉ tiếp xúc một phần thời gian T — quan trọng khi dosage matters); 2) Cookie churn/clobbering (user ở Treatment bị phân lại sang Control); 3) Network leakage (tác động rò rỉ từ Treatment sang Control lan rộng theo thời gian).",
+      "hint": "Đa thiết bị, cookie, rò rỉ",
+      "order_index": 15
+    },
+    {
+      "id": "dc210f12-6ca3-406d-b429-8f71872fc296",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Survivorship bias trong Long-Running Experiment là gì và đi kèm cảnh báo nào?",
+      "back_text": "Xảy ra khi tỷ lệ người dùng trụ lại đến cuối thí nghiệm khác nhau giữa Treatment và Control (vd: user ghét tính năng bỏ đi, hoặc bug làm lệch cookie churn), làm lệch pΔT và thường kích hoạt cảnh báo SRM (Sample Ratio Mismatch).",
+      "hint": "Lệch tỷ lệ sống sót, SRM",
+      "order_index": 16
+    },
+    {
+      "id": "8de275a8-e571-4878-b567-da1458154fbe",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Tại sao không thể vội quy kết chênh lệch (pΔT - pΔ1) là do bản thân Treatment?",
+      "back_text": "Vì ngoài dilution và survivorship bias, chênh lệch theo thời gian có thể do tương tác với tính năng mới khác (vd: các team khác cũng gửi push notification làm xói mòn hiệu quả) hoặc yếu tố ngoại sinh như seasonality và thay đổi quần thể nền.",
+      "hint": "Nhiễu ngoại sinh, tính năng mới",
+      "order_index": 17
+    },
+    {
+      "id": "7727dae6-68dd-4975-9e59-0b7a2b2d9f7c",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Method #1: Cohort Analysis hoạt động ra sao và điểm yếu lớn nhất khi dùng cookie là gì?",
+      "back_text": "Tạo một nhóm cố định (stable cohort) trước thí nghiệm (vd: theo logged-in user IDs) rồi chỉ phân tích trên cohort này → giảm tốt dilution và survivorship bias. Điểm yếu: nếu định danh bằng cookie có cookie churn rate cao thì không hiệu chỉnh bias hiệu quả.",
+      "hint": "Nhóm cố định, ổn định ID",
+      "order_index": 18
+    },
+    {
+      "id": "0686973b-80ec-4d5e-9a68-717de19e4be4",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "External validity trong Cohort Analysis là gì và cách khắc phục ra sao?",
+      "back_text": "Cohort ổn định (vd: chỉ logged-in users) có thể không đại diện cho toàn quần thể (khác non-logged-in users). Khắc phục bằng weighting adjustment based on stratification (phân tầng theo engagement trước thí nghiệm rồi tính trung bình có trọng số), dù vẫn có hạn chế như observational studies.",
+      "hint": "Tính đại diện và phân tầng",
+      "order_index": 19
+    },
+    {
+      "id": "ed7ffa08-0b75-41d8-90d7-146a8fa05520",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Method #2: Post-Period Analysis hoạt động thế nào (kể cả khi không thể tắt Treatment)?",
+      "back_text": "Sau thời gian T, tắt Treatment (ramp down) — hoặc bật cho 100% user (ramp up) nếu tắt gây hại UX — rồi đo chênh lệch pΔL trong giai đoạn [T, T+1] khi cả hai nhóm thấy cùng một bộ tính năng (A/A measurement). Cô lập tốt yếu tố ngoại sinh nhưng vẫn chịu dilution & survivorship bias.",
+      "hint": "Đo A/A hậu kỳ",
+      "order_index": 20
+    },
+    {
+      "id": "a335b8e9-d3cb-4068-8564-4e0110723a00",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "User-learned effect vs. System-learned effect trong Post-Period Analysis (và điều kiện ngoại suy)?",
+      "back_text": "User-learned: người dùng học và đổi hành vi (vd: giảm click quảng cáo). System-learned: hệ thống lưu trạng thái từ giai đoạn Treatment (cập nhật profile, opt-out email, ML personalization nhớ lịch sử click, impression limits). Ngoại suy dài hạn chỉ hợp lý khi system-learned effect = 0.",
+      "hint": "Người học vs hệ thống",
+      "order_index": 21
+    },
+    {
+      "id": "de3721ab-7a9f-40d2-88f8-608954ba8a80",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Method #3: Time-Staggered Treatments giải quyết vấn đề gì và cơ chế ra sao?",
+      "back_text": "Giải quyết câu hỏi 'bao lâu là đủ lâu?' (vì nhìn trend line bị day-of-week effect và sự kiện lớn làm nhiễu). Chạy 2 bản Treatment giống nhau lệch thời điểm: T0 (t=0) và T1 (t=1). Tại t>1, chúng là A/A test khác thời lượng tiếp xúc; dùng two-sample t-test xem T1(t) - T0(t) đã hội tụ chưa rồi chạy post-period.",
+      "hint": "Lệch thời điểm, kiểm hội tụ",
+      "order_index": 22
+    },
+    {
+      "id": "ef5b3cad-a29f-463c-83c6-279a737e6b7d",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "Lưu ý thống kê (Type I vs Type II error) và điều kiện time gap trong Time-Staggered Treatments?",
+      "back_text": "Cần kiểm soát Type II error rate thấp hơn mức 20% thông thường (tăng power để tránh kết luận nhầm đã hội tụ) dù phải tăng Type I error rate lên >5%. Giả định T1(t)-T0(t) giảm dần theo t và phải để time gap giữa T0 và T1 đủ lớn để hiệu ứng học tập kịp tạo khác biệt.",
+      "hint": "Giảm Type II, time gap",
+      "order_index": 23
+    },
+    {
+      "id": "f17e267c-9ef0-4d84-b273-c5bfe902c562",
+      "chapter_id": "da4b6fb7-6983-4158-9eb7-323f0393fc2d",
+      "front_text": "So sánh Method #4: Holdback Experiment vs. Reverse Experiment.",
+      "back_text": "Holdback: ra mắt 90%, giữ 10% Control trong vài tuần/tháng → giảm chi phí cơ hội nhưng giảm statistical power/sensitivity. Reverse: ra mắt 100% trước rồi kéo ngược 10% về Control sau vài tuần/tháng → giúp network/supply đạt new equilibrium, nhưng gây bối rối nếu là visible change.",
+      "hint": "Giữ 10% vs kéo ngược",
+      "order_index": 24
+    }
+  ]
+}

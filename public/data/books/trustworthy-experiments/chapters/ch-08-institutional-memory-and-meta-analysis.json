@@ -1,0 +1,641 @@
+{
+  "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+  "chapter_number": 8,
+  "slug": "ch-08-institutional-memory-and-meta-analysis",
+  "title": "Chương 8: Institutional Memory and Meta-Analysis (Ký ức Tổ chức & Phân tích Tổng hợp)",
+  "summary": "Chương 8 trình bày khái niệm Institutional Memory — 'nhật ký số' lưu trữ toàn bộ lịch sử thí nghiệm (cả được launch lẫn không được launch) cùng metadata bắt buộc khi tổ chức bước vào giai đoạn trưởng thành Fly — và 5 nhóm ứng dụng thực tiễn của Meta-Analysis: củng cố Experiment culture, cải thiện Experiment best practices, dẫn dắt Future innovations, nâng cao chất lượng Metrics (sensitivity, related metrics/early indicators, Bayesian priors), và thực hiện Empirical research (Microsoft, LinkedIn PYMK, Airbnb selection bias).",
+  "questions": [
+    {
+      "id": "2d43a45e-7987-4ace-9479-8883c97ac367",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Trong khung trưởng thành thử nghiệm (Experimentation Maturity Model), Institutional Memory trở nên đặc biệt quan trọng ở giai đoạn nào và có bản chất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giai đoạn Fly; là nhật ký số lưu giữ dữ liệu phong phú của mọi thí nghiệm trong quá khứ, bao gồm cả các thay đổi được launch lẫn không được launch."
+        },
+        {
+          "id": "b",
+          "text": "Giai đoạn Crawl; là kho lưu trữ mã nguồn các tính năng đã vượt qua kiểm định thống kê để tái sử dụng cho lần phát hành tiếp theo."
+        },
+        {
+          "id": "c",
+          "text": "Giai đoạn Walk; là bảng tổng hợp riêng các thí nghiệm thắng lớn giúp ban lãnh đạo phê duyệt ngân sách cho nền tảng A/B testing."
+        },
+        {
+          "id": "d",
+          "text": "Giai đoạn Run; là hệ thống sao lưu nhật ký truy cập thô (raw logs) của người dùng nhằm phục vụ kiểm toán dữ liệu định kỳ."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì chương 8 nêu rõ Institutional Memory ngày càng quan trọng khi tổ chức bước vào giai đoạn 'Fly' và đóng vai trò như một 'digital journal' ghi lại toàn bộ lịch sử thí nghiệm, bất kể thay đổi đó có được launch hay không. Đáp án b sai về cả giai đoạn (Crawl mới xây dựng nền tảng cơ bản) lẫn phạm vi (chỉ lưu tính năng thắng). Đáp án c sai vì bỏ sót các thí nghiệm thất bại/trung tính và gắn sai giai đoạn Walk. Đáp án d sai vì Institutional Memory lưu thông tin cấp thí nghiệm (metadata, scorecard, quyết định), không đơn thuần là kho sao lưu raw logs.",
+      "order_index": 1
+    },
+    {
+      "id": "21a821aa-b724-4a45-b9a4-aeaefedda452",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "multi_select",
+      "prompt": "Khi xây dựng Institutional Memory trên một centralized experimentation platform, những thông tin nào sau đây được khuyến nghị bắt buộc lưu trữ cho mỗi thí nghiệm? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chủ sở hữu thí nghiệm (owners), thời điểm bắt đầu, thời gian chạy, cùng mô tả và ảnh chụp màn hình (screen shots) nếu thay đổi có yếu tố trực quan."
+        },
+        {
+          "id": "b",
+          "text": "Danh sách toàn bộ mã định danh cá nhân (PII) của người dùng thuộc nhóm Treatment để có thể liên hệ khảo sát lại sau này."
+        },
+        {
+          "id": "c",
+          "text": "Tóm tắt tác động lên các metrics, bao gồm một definitive scorecard thể hiện cả triggered impact và overall impact."
+        },
+        {
+          "id": "d",
+          "text": "Giả thuyết nền tảng (hypothesis) của thí nghiệm, quyết định cuối cùng đã được đưa ra và lý do cho quyết định đó."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án a, c và d đều là các hạng mục metadata cốt lõi được tác giả khuyến nghị ghi nhận cho mỗi trang trong Institutional Memory (owners, thời gian chạy, mô tả/screenshots, definitive scorecard có cả triggered và overall impact, hypothesis, quyết định và lý do). Đáp án b sai vì chương 8 không yêu cầu lưu PII người dùng trong Institutional Memory; việc này cũng đi ngược nguyên tắc bảo vệ quyền riêng tư trong thử nghiệm.",
+      "order_index": 2
+    },
+    {
+      "id": "4ca108ad-6270-43db-8df3-81ecfcc6433a",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Meta-analysis tại Microsoft (và tương tự ở LinkedIn) cho thấy khoảng 1/3 thí nghiệm cải thiện key metrics, 1/3 làm giảm và 1/3 không có tác động đáng kể; còn ở các lĩnh vực tối ưu cao như Bing và Google, tỷ lệ thành công chỉ khoảng 10–20%. Ý nghĩa thực tiễn quan trọng nhất của thống kê này đối với Experiment culture là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các đội sản phẩm nên giảm mạnh số lượng thí nghiệm mỗi quý và chỉ triển khai các ý tưởng đã được lãnh đạo cấp cao phê duyệt."
+        },
+        {
+          "id": "b",
+          "text": "Nếu không có thử nghiệm để đánh giá khách quan, tổ chức sẽ launch cả thay đổi tích cực lẫn tiêu cực khiến chúng triệt tiêu tác động của nhau."
+        },
+        {
+          "id": "c",
+          "text": "Tỷ lệ thành công thấp chứng tỏ nền tảng thử nghiệm bị thiếu statistical power và cần nới lỏng ngưỡng p-value lên trên 0.05."
+        },
+        {
+          "id": "d",
+          "text": "Các công ty đã tối ưu tốt như Bing hay Google không còn thu được lợi ích đáng kể từ việc tiếp tục chạy A/B testing hằng ngày."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì tác giả nhấn mạnh bài học khiêm tốn từ thống kê 1/3 và 10–20%: thiếu đánh giá khách quan bằng controlled experiments sẽ dẫn tới việc phát hành đồng thời cả tính năng tốt lẫn tính năng xấu, tự triệt tiêu thành quả ('canceling impact from each other'). Đáp án a sai vì trực giác lãnh đạo (HiPPO) không thể thay thế bằng chứng thực nghiệm. Đáp án c sai vì tỷ lệ thắng thấp phản ánh độ khó của việc tạo giá trị thực chứ không phải lý do để nới lỏng p-value (gây tăng false positives). Đáp án d sai vì chính nhờ hàng trăm cải tiến nhỏ (inch-by-inch) qua thí nghiệm mà Bing Ads vẫn tăng trưởng doanh thu mạnh giai đoạn 2013–2015.",
+      "order_index": 3
+    },
+    {
+      "id": "a7ab435a-3477-46dd-a00f-e908aeea8cb5",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Trong các buổi họp rút kinh nghiệm sự cố (outage postmortems), việc yêu cầu trả lời câu hỏi 'Sự cố này có liên quan đến thay đổi nào không được chạy thí nghiệm hay không?' giúp thay đổi văn hóa tổ chức theo cơ chế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giúp tự động hóa việc rollback mã nguồn ngay lập tức mà không cần đội ngũ kỹ sư tham gia điều tra nguyên nhân gốc rễ."
+        },
+        {
+          "id": "b",
+          "text": "Khuyến khích các nhóm bỏ qua giai đoạn kiểm thử thủ công (QA) vì mọi lỗi phần mềm đều đã được phát hiện bằng A/B test."
+        },
+        {
+          "id": "c",
+          "text": "Giúp mọi người nhận ra thí nghiệm đóng vai trò như một lưới an toàn (safety net), đồng thời tăng tính minh bạch và trách nhiệm giải trình giữa các nhóm."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ hoàn toàn nhu cầu theo dõi các chỉ số guardrail metrics trong quá trình ramp-up thí nghiệm."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì chương 8 chỉ rõ khi outage postmortems bắt buộc xem xét sự cố nào đến từ thay đổi không qua thí nghiệm, văn hóa tổ chức chuyển biến do mọi người thấy rõ thí nghiệm là một 'safety net', và việc phân tách dữ liệu theo team giúp nâng cao accountability. Đáp án a sai vì postmortem là hoạt động văn hóa và quy trình sau sự cố, không phải cơ chế auto-rollback. Đáp án b sai vì thí nghiệm bổ trợ chứ không thay thế hoàn toàn QA. Đáp án d sai vì guardrail metrics vẫn tối quan trọng để phát hiện sớm rủi ro.",
+      "order_index": 4
+    },
+    {
+      "id": "7216371b-ba4e-49cd-9ea5-34ef610fde32",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Để củng cố văn hóa thử nghiệm, vì sao bên cạnh các con số tổng hợp quy mô lớn (như biểu đồ tăng trưởng doanh thu tích lũy inch-by-inch của Bing Ads giai đoạn 2013–2015), tổ chức vẫn nên chia sẻ định kỳ các thí nghiệm có kết quả thắng lớn (big wins) hoặc gây bất ngờ (surprising results)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì biểu đồ tổng hợp tích lũy thường chứa sai số làm tròn nên không thể trình bày trước lãnh đạo cấp cao."
+        },
+        {
+          "id": "b",
+          "text": "Vì các thí nghiệm nhỏ lẻ không tạo ra giá trị đáng kể cho OEC nên chỉ cần truyền thông những đột phá lớn."
+        },
+        {
+          "id": "c",
+          "text": "Vì chỉ những thí nghiệm có kết quả bất ngờ mới đủ điều kiện lưu vào Institutional Memory để chạy meta-analysis."
+        },
+        {
+          "id": "d",
+          "text": "Vì trong khi số liệu giúp nắm bắt bức tranh ở quy mô lớn, con người lại dễ liên hệ và ghi nhớ hơn thông qua các ví dụ cụ thể."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng theo lập luận trực tiếp trong sách: 'While numbers are great at helping organizations gain insights at-scale, people relate to concrete examples', nên việc chia sẻ đều đặn các big wins hoặc surprising results giúp lan tỏa văn hóa hiệu quả. Đáp án a sai vì biểu đồ Bing Ads được đánh giá là rất thuyết phục ('powerful plot'). Đáp án b sai vì nhiều chiến thắng nhỏ cộng dồn (inch-by-inch) chính là nguồn đóng góp lớn cho mục tiêu tổ chức. Đáp án c sai vì Institutional Memory phải lưu mọi thí nghiệm, không phân biệt lớn nhỏ hay bất ngờ.",
+      "order_index": 5
+    },
+    {
+      "id": "1374d971-05ef-4f0f-9633-2910908b5eca",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Thông qua meta-analysis lịch trình tăng lưu lượng (ramp schedules) của các thí nghiệm lịch sử, LinkedIn đã phát hiện vấn đề gì và triển khai giải pháp nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phát hiện nhiều thí nghiệm mất quá nhiều thời gian ở các giai đoạn ramp đầu trong khi số khác bỏ qua internal beta ramp; họ đã xây dựng tính năng auto-ramp để chuẩn hóa."
+        },
+        {
+          "id": "b",
+          "text": "Phát hiện phần lớn thí nghiệm ramp quá nhanh lên 100% chỉ trong vài phút gây quá tải máy chủ; họ đã cấm hoàn toàn việc chạy thí nghiệm vào cuối tuần."
+        },
+        {
+          "id": "c",
+          "text": "Phát hiện tỷ lệ người dùng bị lặp giữa các nhóm Treatment quá cao; họ đã chuyển toàn bộ nền tảng sang kiến trúc single-layer thay vì overlapping."
+        },
+        {
+          "id": "d",
+          "text": "Phát hiện chi phí lưu trữ logs tăng đột biến ở giai đoạn internal beta; họ đã loại bỏ hoàn toàn bước internal beta khỏi quy trình chuẩn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì khi phân tích ramp schedules, LinkedIn nhận ra hai thái cực sai lệch chuẩn thực hành (tốn quá nhiều thời gian ở early ramp phases hoặc bỏ qua hẳn internal beta ramp phase) và giải quyết bằng tính năng tự động hóa 'auto-ramp' (Xu, Duan & Huang 2018). Đáp án b sai về cả nguyên nhân lẫn giải pháp. Đáp án c sai vì đây là vấn đề thiết kế layer phân bổ lưu lượng, không phải phát hiện từ ramp schedules của LinkedIn. Đáp án d sai vì internal beta ramp là thực hành tốt được khuyến nghị giữ lại và chuẩn hóa, không phải loại bỏ.",
+      "order_index": 6
+    },
+    {
+      "id": "8bac4f1b-9272-4be0-af19-28678f30e52e",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "multi_select",
+      "prompt": "Khi số lượng người tham gia chạy thí nghiệm trong công ty tăng nhanh, meta-analysis thuộc nhóm 'Experiment best practices' hỗ trợ tổ chức theo những cách nào dưới đây? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động viết lại giả thuyết sản phẩm cho các đội ngũ chưa có kinh nghiệm thiết kế thí nghiệm."
+        },
+        {
+          "id": "b",
+          "text": "Tổng hợp thống kê mức độ tuân thủ thực hành chuẩn (như internal beta ramp, đủ statistical power) và phân tách theo từng team để nâng cao accountability."
+        },
+        {
+          "id": "c",
+          "text": "Cung cấp bằng chứng định lượng giúp lãnh đạo quyết định có nên đầu tư xây dựng công cụ tự động hóa (automation) nhằm lấp đầy các lỗ hổng quy trình lớn nhất hay không."
+        },
+        {
+          "id": "d",
+          "text": "Thay thế hoàn toàn vai trò của data scientists trong việc xác định OEC và kiểm định các mô hình thống kê mới."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án b và c đúng vì mục Experiment best practices nêu rõ meta-analysis giúp kiểm tra việc tuân thủ (internal beta ramp, đủ power), báo cáo thống kê theo từng team để tăng accountability, và định hướng quyết định đầu tư vào automation (như auto-ramp ở LinkedIn). Đáp án a sai vì meta-analysis đánh giá mức độ tuân thủ quy trình chứ không tự viết giả thuyết sản phẩm. Đáp án d sai vì data scientists vẫn cần thiết để thiết kế OEC và mô hình thống kê.",
+      "order_index": 7
+    },
+    {
+      "id": "cfdd725f-369d-445e-9edf-26987a02ec10",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Một quản lý sản phẩm mới gia nhập công ty tra cứu Institutional Memory và thấy một ý tưởng tính năng mình định đề xuất đã từng chạy A/B test thất bại cách đây 3 năm. Theo Chương 8, cách tiếp cận đúng đắn nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ vĩnh viễn ý tưởng đó khỏi backlog vì kết quả thí nghiệm lịch sử luôn giữ nguyên tính đúng đắn theo thời gian."
+        },
+        {
+          "id": "b",
+          "text": "Bỏ qua hoàn toàn kết quả cũ và triển khai trực tiếp lên 100% người dùng để tiết kiệm thời gian thử nghiệm lại."
+        },
+        {
+          "id": "c",
+          "text": "Tham khảo bài học từ lần thất bại trước để tránh lặp lại sai lầm cũ, đồng thời cân nhắc thử nghiệm lại nếu môi trường vĩ mô (macro environment) đã thay đổi."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ giữ lại ý tưởng nếu lần thất bại trước đó có p-value nằm trong khoảng từ 0.05 đến 0.10."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì mục Future innovations chỉ rõ danh mục lịch sử giúp người mới tránh lặp lại sai lầm cũ, nhưng đồng thời nhấn mạnh: 'Changes that did not work in the past, perhaps because of macro environment changes may be worth trying again'. Đáp án a sai vì hành vi người dùng và bối cảnh vĩ mô thay đổi theo thời gian. Đáp án b sai vì triển khai thẳng 100% không qua thử nghiệm là cực kỳ rủi ro. Đáp án d sai vì quyết định thử lại phụ thuộc vào sự thay đổi của bối cảnh/giả định, không phải một ngưỡng p-value tùy tiện.",
+      "order_index": 8
+    },
+    {
+      "id": "7db41a01-80a0-4372-a944-8c85f95d4949",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Sau khi thực hiện rất nhiều thí nghiệm tối ưu hóa trên Search Engine Results Page (SERP), meta-analysis mang lại lợi ích trực tiếp nào khi đội ngũ muốn bổ sung một phần tử mới lên trang này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ hoàn toàn nhu cầu chạy A/B test cho phần tử mới vì mô hình dự đoán từ quá khứ đã chính xác tuyệt đối."
+        },
+        {
+          "id": "b",
+          "text": "Cho phép dự đoán tác động của các yếu tố như spacing, bolding, line length, thumbnails lên metrics, từ đó thu hẹp không gian các thí nghiệm cần chạy."
+        },
+        {
+          "id": "c",
+          "text": "Đảm bảo mọi mẫu giao diện lấy từ GoodUI.org đều sẽ tăng doanh thu mà không cần kiểm chứng lại trên sản phẩm nội bộ."
+        },
+        {
+          "id": "d",
+          "text": "Tự động điều chỉnh tỷ lệ chia lưu lượng Control/Treatment dựa trên độ dài dòng chữ của từng truy vấn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng theo ví dụ về SERP trong sách: sau nhiều thí nghiệm tối ưu cùng một trang, bạn có thể dự đoán tác động của spacing, bolding, line length, thumbnails lên metrics và thu hẹp không gian thí nghiệm ('narrow the space of experiments to run') khi thêm phần tử mới. Đáp án a sai vì meta-analysis giúp thu hẹp không gian thử nghiệm chứ không xóa bỏ nhu cầu chạy thí nghiệm. Đáp án c sai vì GoodUI.org tổng hợp các UI patterns thắng lặp lại để gợi ý ý tưởng, không bảo đảm 100% thắng trên mọi sản phẩm. Đáp án d sai vì không liên quan đến cơ chế phân bổ lưu lượng.",
+      "order_index": 9
+    },
+    {
+      "id": "b12fda2b-8418-48b0-8907-7b5078c7ed6b",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Trong nhóm ứng dụng 'Future innovations', việc phân tích tính không đồng nhất của thí nghiệm theo quốc gia (experiment heterogeneity across countries) giúp đội ngũ sản phẩm đạt được điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đơn giản hóa việc thiết lập một giao diện duy nhất giống hệt nhau trên toàn cầu nhằm giảm chi phí bảo trì."
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ các quốc gia có lưu lượng truy cập nhỏ khỏi toàn bộ báo cáo tài chính của công ty."
+        },
+        {
+          "id": "c",
+          "text": "Tự động khắc phục lỗi Sample Ratio Mismatch (SRM) phát sinh do sự khác biệt múi giờ giữa các máy chủ."
+        },
+        {
+          "id": "d",
+          "text": "Khám phá các insight ẩn về cách người dùng ở từng quốc gia phản ứng khác nhau với tính năng, từ đó tùy biến trải nghiệm người dùng phù hợp hơn."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì chương 8 nêu rõ phân tích heterogeneity across countries giúp phát hiện các insight ẩn về phản ứng khác biệt của từng quốc gia với các tính năng, qua đó xây dựng trải nghiệm người dùng tùy biến ('customized') tốt hơn. Đáp án a sai vì đi ngược mục tiêu tùy biến theo thị trường. Đáp án b sai vì không nhằm loại bỏ thị trường khỏi báo cáo tài chính. Đáp án c sai vì heterogeneity theo quốc gia không phải công cụ sửa lỗi SRM.",
+      "order_index": 10
+    },
+    {
+      "id": "2e80c373-e3c7-4665-a039-4b23f7bd570b",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "multi_select",
+      "prompt": "Về chủ đề 'Metric sensitivity' trong meta-analysis cho Metrics, những nhận định nào sau đây là chính xác? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một metric mà không có thí nghiệm nào làm nó dịch chuyển có ý nghĩa thống kê thì không phải là một metric tốt cho thử nghiệm."
+        },
+        {
+          "id": "b",
+          "text": "Độ nhạy của metric không chỉ phụ thuộc vào phương sai (variance) mà còn phụ thuộc vào khả năng một thay đổi ngoại sinh (exogenous change) có thể tác động lên metric đó, như trường hợp DAU khó dịch chuyển trong thí nghiệm ngắn hạn."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ cần chọn metric có variance thấp nhất trong log quan sát là đủ, không cần kiểm tra xem metric đó phản ứng ra sao trên các thí nghiệm lịch sử."
+        },
+        {
+          "id": "d",
+          "text": "Tổ chức có thể xây dựng một tập hợp các thí nghiệm đáng tin cậy (corpus of trusted experiments) để đánh giá metrics mới và so sánh các phương án định nghĩa khác nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án a, b và d đều chính xác theo mục Metric sensitivity (trang 114): một metric không bao giờ dịch chuyển có ý nghĩa thống kê là metric kém; độ nhạy chịu ảnh hưởng bởi cả variance lẫn khả năng chịu tác động từ exogenous change (ví dụ DAU khó dịch chuyển ngắn hạn); và ta có thể dùng corpus of trusted experiments để đánh giá metric mới/so sánh định nghĩa (Dmitriev & Wu 2016). Đáp án c sai vì variance thấp nhưng không phản ứng với thay đổi thực tế (hoặc không gắn với giá trị) vẫn là metric kém.",
+      "order_index": 11
+    },
+    {
+      "id": "413f7e5a-4f00-40d2-a74f-0a747e64c5d9",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Trên LinkedIn, người dùng truy cập thường xuyên hơn (nhiều sessions) thường cũng gửi nhiều tin nhắn hơn (messages). Tuy nhiên, tại sao Chương 8 cảnh báo rằng tương quan giữa các metrics (metric-to-metric correlation) KHÔNG đồng nghĩa với mối quan hệ liên đới trong thí nghiệm (related metrics in experiments)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì tương quan ở mức người dùng có thể do yếu tố chung (như mức độ tích cực của người dùng), nên khi chạy thí nghiệm tác động lên một metric, sessions và messages không nhất thiết dịch chuyển cùng nhau."
+        },
+        {
+          "id": "b",
+          "text": "Vì hệ số tương quan Pearson chỉ tính được trên dữ liệu định tính, trong khi thí nghiệm A/B chỉ sử dụng các chỉ số nhị phân."
+        },
+        {
+          "id": "c",
+          "text": "Vì trong mọi thí nghiệm trực tuyến, nếu hai metric tương quan dương ở dữ liệu quan sát thì chúng bắt buộc sẽ dịch chuyển ngược chiều nhau khi có can thiệp."
+        },
+        {
+          "id": "d",
+          "text": "Vì các metric tương quan cao sẽ luôn gây ra lỗi Sample Ratio Mismatch nếu xuất hiện đồng thời trên cùng một scorecard."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì chương 8 nhấn mạnh sự khác biệt giữa 'movement of metrics in experiments' và 'metric-to-metric correlation': dù người dùng hay vào LinkedIn cũng hay nhắn tin hơn (tương quan quan sát), trong thực tế thí nghiệm thì sessions và messages không nhất thiết cùng tăng/giảm. Đáp án b sai về kiến thức thống kê cơ bản. Đáp án c sai vì hai metric không 'bắt buộc ngược chiều', mà đơn giản là không nhất thiết di chuyển cùng nhau. Đáp án d sai vì tương quan giữa các metrics không gây ra SRM.",
+      "order_index": 12
+    },
+    {
+      "id": "8d041cd3-77f1-4cfa-a4aa-0719ef9a71c9",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Trong nhóm ứng dụng Meta-Analysis cho Metrics, khái niệm 'early indicators' (chỉ số sớm) dùng để chỉ loại metric nào và hữu ích nhất trong tình huống nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Là các chỉ số kỹ thuật như CPU hoặc độ trễ máy chủ chỉ dùng để tắt khẩn cấp thí nghiệm trong giờ đầu tiên."
+        },
+        {
+          "id": "b",
+          "text": "Là các chỉ số đo lường mức độ hài lòng thu thập qua khảo sát trước khi bắt đầu viết mã cho tính năng mới."
+        },
+        {
+          "id": "c",
+          "text": "Là các metrics thường phát ra tín hiệu sớm (leading signals) cho những metrics quan trọng nhưng chậm dịch chuyển (slow-moving metrics) vốn cần thiết cho việc ra quyết định."
+        },
+        {
+          "id": "d",
+          "text": "Là các metrics chỉ được tính toán trên nhóm người dùng mới đăng ký tài khoản trong 24 giờ đầu tiên."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng theo định nghĩa trong mục Related metrics: early indicators là một dạng related metrics trong thí nghiệm có xu hướng phát tín hiệu dẫn trước ('leading signals') cho các slow-moving metrics rất quan trọng trong ra quyết định (như cách LinkedIn khai thác trong Chen, Liu & Xu 2019). Đáp án a mô tả guardrail/NRT monitoring chứ không phải early indicators của slow-moving metrics. Đáp án b và d đều sai định nghĩa.",
+      "order_index": 13
+    },
+    {
+      "id": "97b2dbcf-512a-4ec1-8387-fad33858fdc9",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Khi áp dụng phương pháp tiếp cận Bayesian để đánh giá thí nghiệm dựa trên phân phối biến động metric từ các thí nghiệm lịch sử (probabilistic priors), nhận định nào sau đây phản ánh đúng giới hạn (edge case) được nêu trong Chương 8?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phân phối lịch sử luôn là prior tối ưu cho mọi mảng sản phẩm miễn là công ty đã chạy trên 100 thí nghiệm."
+        },
+        {
+          "id": "b",
+          "text": "Phân phối lịch sử là prior hợp lý cho các sản phẩm đã trưởng thành (matured products), nhưng với các mảng sản phẩm đang thay đổi nhanh chóng (evolving rapidly) thì chưa rõ quá khứ có đại diện tốt cho tương lai hay không."
+        },
+        {
+          "id": "c",
+          "text": "Phương pháp Bayesian không cần dữ liệu lịch sử mà chỉ sử dụng phân phối chuẩn tắc N(0,1) làm prior cho mọi thí nghiệm trực tuyến."
+        },
+        {
+          "id": "d",
+          "text": "Phân phối lịch sử chỉ phù hợp với sản phẩm mới ra mắt đang tăng trưởng nhanh, còn sản phẩm trưởng thành thì dữ liệu quá khứ đã lỗi thời."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì tác giả phân biệt rõ hai bối cảnh: với 'matured products', biến động metric lịch sử là nguồn prior distribution hợp lý (Deng 2015); nhưng với 'product areas evolving rapidly', chưa chắc phân phối thực nghiệm quá khứ đại diện hợp lý cho tương lai. Đáp án a sai vì bỏ qua tốc độ biến đổi của sản phẩm. Đáp án c sai vì trái với mục đích xây dựng empirical priors từ Institutional Memory. Đáp án d đảo ngược hoàn toàn kết luận trong sách.",
+      "order_index": 14
+    },
+    {
+      "id": "7dbd84bf-5088-4117-90a3-760446ef53bb",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "single_choice",
+      "prompt": "Nghiên cứu thực nghiệm của Saint-Jacques et al. (2018) phân tích 700 thí nghiệm trên thuật toán 'People You May Know' (PYMK) tại LinkedIn (2014–2016) — tận dụng cơ chế ngẫu nhiên hóa thí nghiệm như một biến công cụ (instrumental variable) — đã đưa ra bằng chứng nhân quả nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ những kết nối mạnh nhất (strongest connections) có tần suất tương tác cao nhất mới thực sự giúp người dùng tìm được việc làm."
+        },
+        {
+          "id": "b",
+          "text": "Thuật toán PYMK chỉ giúp tăng số lượng lời mời kết bạn chứ không có bất kỳ tác động nhân quả nào tới cơ hội việc làm."
+        },
+        {
+          "id": "c",
+          "text": "Các kết nối hoàn toàn xa lạ không có bạn chung luôn mang lại cơ hội việc làm cao hơn gấp đôi so với mọi loại kết nối khác."
+        },
+        {
+          "id": "d",
+          "text": "Không phải những kết nối mạnh nhất giúp người dùng tìm được việc làm, mà là những kết nối đạt sự cân bằng giữa độ mạnh và tính đa dạng (strength and diversity)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng theo nội dung trang 115: qua 700 thí nghiệm PYMK tại LinkedIn (2014–2016), Saint-Jacques et al. (2018) tìm thấy bằng chứng nhân quả rằng không phải 'strongest connections' mà chính những kết nối dung hòa giữa 'strength and diversity' mới giúp người dùng tìm được việc làm. Đáp án a trái ngược trực tiếp với phát hiện nghiên cứu. Đáp án b và c đều bịa đặt và không khớp với kết quả được trích dẫn trong sách.",
+      "order_index": 15
+    },
+    {
+      "id": "eeaed730-0e0e-471c-b86d-9b590f37e8f7",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "question_type": "multi_select",
+      "prompt": "Khi tổng hợp tác động (aggregate impact) từ nhiều thí nghiệm đã được launch vào sản phẩm — vấn đề được Lee & Shen (2018) nghiên cứu trên nền tảng thí nghiệm của Airbnb — đâu là các nhận định đúng về hiện tượng thiên lệch chọn mẫu (statistical selection bias / winner's curse)? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thiên lệch phát sinh vì trong một nhóm thí nghiệm được chạy, tổ chức thường chỉ chọn launch những thí nghiệm cho kết quả thành công có ý nghĩa thống kê."
+        },
+        {
+          "id": "b",
+          "text": "Thiên lệch này khiến tổng tác động ước tính khi cộng dồn đơn thuần luôn thấp hơn nhiều so với tác động thực tế của các tính năng."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ cần loại bỏ các thí nghiệm chạy dưới 7 ngày là sẽ triệt tiêu hoàn toàn selection bias mà không cần phương pháp hiệu chỉnh thống kê."
+        },
+        {
+          "id": "d",
+          "text": "Cần áp dụng phương pháp hiệu chỉnh thống kê (correction method) dựa trên phân tích kho thí nghiệm lịch sử để ước lượng chính xác hơn tổng tác động."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "d"
+      ],
+      "explanation": "Đáp án a và d đúng vì Lee & Shen (2018) chỉ ra rằng việc chỉ chọn launch các thí nghiệm có 'significant successful results' tạo ra statistical selection bias (winner's curse) khi cộng dồn tác động, và họ đã đề xuất một correction method dựa trên dữ liệu thí nghiệm của Airbnb. Đáp án b sai vì selection bias ở đây làm ước lượng tổng tác động bị phóng đại lên (overestimate), không phải thấp hơn thực tế. Đáp án c sai vì thời gian chạy không triệt tiêu được thiên lệch do cơ chế chỉ chọn người thắng để launch.",
+      "order_index": 16
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "e91fd1cd-331a-4f1d-9f3c-8cb0ad98389d",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Institutional Memory là gì và trở nên đặc biệt quan trọng ở giai đoạn trưởng thành nào?",
+      "back_text": "Là 'nhật ký số' (digital journal) lưu lịch sử mọi thí nghiệm và thay đổi (cả được launch lẫn không được launch); đặc biệt quan trọng khi tổ chức bước vào giai đoạn trưởng thành 'Fly'.",
+      "hint": "Nhật ký lịch sử, giai đoạn",
+      "order_index": 1
+    },
+    {
+      "id": "9f19e911-cebb-44ea-9fb6-a69c332149db",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Meta-Analysis trong bối cảnh thử nghiệm trực tuyến (Chương 8) là gì?",
+      "back_text": "Là việc khai thác (mining) và tổng hợp dữ liệu từ toàn bộ kho thí nghiệm lịch sử trong Institutional Memory để tìm quy luật tổng quát, củng cố văn hóa, tối ưu quy trình, cải tiến sản phẩm/metrics và nghiên cứu thực nghiệm.",
+      "hint": "Khai thác dữ liệu lịch sử",
+      "order_index": 2
+    },
+    {
+      "id": "81262454-6395-49e8-bb80-f8a631c8cf91",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Những metadata cơ bản nào cần lưu cho mỗi thí nghiệm trong Institutional Memory?",
+      "back_text": "Chủ sở hữu (owners), thời điểm bắt đầu, thời gian chạy, mô tả, ảnh chụp màn hình (nếu có thay đổi trực quan), tóm tắt tác động lên metrics, giả thuyết (hypothesis), quyết định đã đưa ra và lý do.",
+      "hint": "Các trường thông tin bắt buộc",
+      "order_index": 3
+    },
+    {
+      "id": "d0e28703-a130-4b5b-952f-a9ef765a8a44",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Definitive scorecard lưu trong Institutional Memory cần thể hiện hai loại tác động nào?",
+      "back_text": "Cần thể hiện cả triggered impact (tác động trên nhóm người dùng bị kích hoạt) và overall impact (tác động tổng thể trên toàn bộ người dùng).",
+      "hint": "Hai phạm vi tác động",
+      "order_index": 4
+    },
+    {
+      "id": "0a86b52a-4d7e-49c0-bf4d-c64ada78cddb",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Liệt kê 5 nhóm ứng dụng chính của Meta-Analysis từ Institutional Memory.",
+      "back_text": "1) Experiment culture; 2) Experiment best practices; 3) Future innovations; 4) Metrics; 5) Empirical research.",
+      "hint": "Năm nhóm ứng dụng chính",
+      "order_index": 5
+    },
+    {
+      "id": "1080dbc7-cb9e-4a27-a570-db0494332428",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Thống kê tỷ lệ thành công của thí nghiệm tại Microsoft/LinkedIn và tại các lĩnh vực tối ưu cao (Bing, Google) là bao nhiêu?",
+      "back_text": "Microsoft & LinkedIn: ~1/3 tăng key metrics, 1/3 giảm, 1/3 không đáng kể. Bing & Google: tỷ lệ thành công chỉ khoảng 10–20%. Thiếu thử nghiệm sẽ dễ launch cả thay đổi tốt lẫn xấu làm triệt tiêu nhau.",
+      "hint": "Tỷ lệ thắng tại Big Tech",
+      "order_index": 6
+    },
+    {
+      "id": "dce00410-1d9a-48a6-94fd-5573d72e7449",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Ví dụ Bing Ads (2013–2015) và việc chia sẻ big wins/surprising results phục vụ mục tiêu nào trong Experiment culture?",
+      "back_text": "Biểu đồ Bing Ads chứng minh tăng trưởng doanh thu đến từ cộng dồn hàng trăm thắng lợi nhỏ (inch-by-inch), còn việc chia sẻ big wins/surprising results cung cấp ví dụ cụ thể giúp mọi người dễ đồng cảm và tin vào văn hóa thử nghiệm.",
+      "hint": "Tăng trưởng tích lũy, ví dụ",
+      "order_index": 7
+    },
+    {
+      "id": "22207377-39e5-4c9f-a006-5705fd9a4d27",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Đưa câu hỏi 'Sự cố có gắn với thay đổi không được thử nghiệm không?' vào outage postmortems tạo ra thay đổi văn hóa gì?",
+      "back_text": "Giúp tổ chức nhận thức rõ thí nghiệm là một lưới an toàn (safety net), đồng thời phân tách thống kê theo team giúp nâng cao trách nhiệm giải trình (accountability).",
+      "hint": "Lưới an toàn sau sự cố",
+      "order_index": 8
+    },
+    {
+      "id": "490c0267-6e93-4549-ba73-bfa221bc6e60",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "LinkedIn đã phát hiện điều gì khi meta-analysis ramp schedules và đã xây dựng giải pháp nào?",
+      "back_text": "Phát hiện nhiều thí nghiệm mất quá lâu ở giai đoạn ramp đầu trong khi số khác bỏ qua internal beta ramp; họ đã xây dựng tính năng tự động hóa auto-ramp để thực thi best ramping practices.",
+      "hint": "Chuẩn hóa lịch trình ramp",
+      "order_index": 9
+    },
+    {
+      "id": "256ece35-7d3b-4099-8a77-e7e3c1a6bfba",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Khi nào một ý tưởng/thay đổi từng thất bại trong Institutional Memory vẫn đáng để thử nghiệm lại?",
+      "back_text": "Khi môi trường vĩ mô (macro environment) đã thay đổi, khiến giả định hoặc bối cảnh dẫn đến thất bại trước đây không còn giữ nguyên.",
+      "hint": "Khi bối cảnh vĩ mô đổi",
+      "order_index": 10
+    },
+    {
+      "id": "ac3ee029-f5f1-47e4-a0b3-06c113d928df",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Meta-analysis trên trang SERP và nguồn như GoodUI.org hỗ trợ Future innovations như thế nào?",
+      "back_text": "GoodUI.org tổng hợp các UI patterns thắng lặp lại; còn meta-analysis trên SERP giúp dự đoán tác động của spacing, bolding, line length, thumbnails để thu hẹp không gian thí nghiệm khi thêm phần tử mới.",
+      "hint": "Mẫu UI, thu hẹp không gian",
+      "order_index": 11
+    },
+    {
+      "id": "dd776ee7-421b-45bb-a824-36677f5db14a",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Phân tích 'experiment heterogeneity across countries' mang lại giá trị gì?",
+      "back_text": "Giúp phát hiện các insight ẩn về cách người dùng ở từng quốc gia phản ứng khác nhau với tính năng, từ đó tùy biến (customize) trải nghiệm người dùng tốt hơn cho từng thị trường.",
+      "hint": "Phản ứng khác nhau theo vùng",
+      "order_index": 12
+    },
+    {
+      "id": "9ea655a8-2327-45c9-a096-a3b838c75675",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Ngoài variance, yếu tố nào khác quyết định Metric sensitivity? Cho ví dụ minh họa trong Chương 8.",
+      "back_text": "Khả năng một thay đổi ngoại sinh (exogenous change) có thể tác động lên metric đó. Ví dụ: DAU (Daily Active Users) rất khó dịch chuyển trong các thí nghiệm ngắn hạn.",
+      "hint": "Ngoài phương sai còn gì?",
+      "order_index": 13
+    },
+    {
+      "id": "46fa042f-c688-409f-99a8-b3afb29f5adf",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Tập hợp các thí nghiệm đáng tin cậy (corpus of trusted experiments) được dùng để làm gì trong nhóm Metrics?",
+      "back_text": "Dùng để đánh giá các metrics mới (như độ nhạy) và so sánh hiệu quả giữa các phương án định nghĩa metric khác nhau (Dmitriev & Wu 2016).",
+      "hint": "Bộ chuẩn kiểm định metric",
+      "order_index": 14
+    },
+    {
+      "id": "122daf9a-bf8a-49a2-a85f-9fc1fcfc34d8",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Sự khác biệt giữa 'related metrics in experiments' và 'metric-to-metric correlation' là gì? (Ví dụ LinkedIn)",
+      "back_text": "Hai metric có thể tương quan cao ở mức quan sát (người dùng vào LinkedIn nhiều cũng gửi nhiều tin nhắn), nhưng trong thí nghiệm (sessions và messages) chúng không nhất thiết dịch chuyển cùng nhau.",
+      "hint": "Tương quan khác cùng dịch chuyển",
+      "order_index": 15
+    },
+    {
+      "id": "6645055e-3773-410d-a03c-3d98dca951eb",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Early indicators là gì trong phân tích các related metrics?",
+      "back_text": "Là các metrics có xu hướng phát ra tín hiệu dẫn trước (leading signals) cho những metrics chậm dịch chuyển (slow-moving metrics) vốn rất quan trọng trong ra quyết định.",
+      "hint": "Tín hiệu sớm, chỉ số chậm",
+      "order_index": 16
+    },
+    {
+      "id": "3d06a7bf-38b6-49e4-ba6a-92a9719fc4f6",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Khi nào dữ liệu biến động metric lịch sử phù hợp để làm probabilistic prior cho phương pháp Bayesian, và khi nào cần thận trọng?",
+      "back_text": "Phù hợp cho các sản phẩm đã trưởng thành (matured products); cần thận trọng với các mảng sản phẩm đang thay đổi nhanh chóng (evolving rapidly) vì quá khứ chưa chắc đại diện cho tương lai.",
+      "hint": "Phân biệt theo độ trưởng thành",
+      "order_index": 17
+    },
+    {
+      "id": "acace4d3-dbde-4596-9157-f71bc5c21b5d",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Azevedo et al. (2019) đã khai thác kho thí nghiệm của Microsoft như thế nào, và vai trò đặc biệt của randomization trong nghiên cứu thực nghiệm là gì?",
+      "back_text": "Họ phân tích hàng nghìn thí nghiệm tại Microsoft để đề xuất chiến lược thử nghiệm tối ưu nhằm tăng innovation productivity; ngoài ra, experiment randomization còn đóng vai trò là một instrumental variable (biến công cụ) rất tốt.",
+      "hint": "Năng suất và biến công cụ",
+      "order_index": 18
+    },
+    {
+      "id": "1f8a9fe1-67cc-4324-8f0e-8164ed93e01c",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Nghiên cứu của Saint-Jacques et al. (2018) trên 700 thí nghiệm PYMK tại LinkedIn (2014–2016) rút ra kết luận nhân quả gì?",
+      "back_text": "Không phải những kết nối mạnh nhất (strongest connections) giúp người dùng tìm được việc làm, mà là những kết nối đạt sự cân bằng giữa độ mạnh và tính đa dạng (strength and diversity).",
+      "hint": "Bằng chứng nhân quả từ PYMK",
+      "order_index": 19
+    },
+    {
+      "id": "1a91858d-f358-4144-bbd4-a0a8a7a6582e",
+      "chapter_id": "87de92f2-4af5-46b0-a6de-cbb6eadac010",
+      "front_text": "Lee & Shen (2018) đã nghiên cứu vấn đề thống kê nào trên nền tảng thí nghiệm của Airbnb?",
+      "back_text": "Họ nghiên cứu statistical selection bias (winner's curse) xảy ra khi chỉ chọn launch các thí nghiệm có kết quả thắng có ý nghĩa thống kê rồi cộng dồn tác động, và đề xuất phương pháp hiệu chỉnh (correction method).",
+      "hint": "Thiên lệch khi cộng dồn",
+      "order_index": 20
+    }
+  ]
+}

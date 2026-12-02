@@ -1,0 +1,954 @@
+{
+  "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+  "chapter_number": 11,
+  "slug": "ch-11-advanced-searching",
+  "title": "Chương 11: Advanced Searching (Tìm kiếm nâng cao)",
+  "summary": "Tìm kiếm nâng cao (Recipes 11.1–11.12): phân trang kết quả (pagination bằng ROW_NUMBER/LIMIT OFFSET/OFFSET FETCH), bỏ qua n dòng đầu, kết hợp logic OR trong điều kiện OUTER JOIN, tìm các cặp dòng đối xứng (reciprocal rows tránh trùng lặp bằng điều kiện <), lấy Top N bản ghi có xử lý đồng hạng (DENSE_RANK vs RANK vs ROW_NUMBER), tìm bản ghi lớn nhất/nhỏ nhất bằng MIN/MAX OVER(), truy vấn giá trị dòng trước/sau bằng LAG/LEAD, dịch chuyển giá trị dòng (shifting/wrap-around), xếp hạng kết quả, loại bỏ trùng lặp không dùng DISTINCT (ROW_NUMBER/GROUP BY), tìm Knight Values (kết hợp tổng hợp phân vùng với giá trị chi tiết theo mốc mới nhất), và lập dự báo đơn giản bằng kỹ thuật tổ hợp bảng.",
+  "questions": [
+    {
+      "id": "bc19fd34-de72-405b-96c2-24540b313b62",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.1 (Paginating Through a Result Set), vì sao bắt buộc phải dùng mệnh đề `ORDER BY` bên trong `ROW_NUMBER() OVER (ORDER BY sal)` trước khi lọc dải bản ghi bằng `WHERE rn BETWEEN 1 AND 5`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì SQL không có khái niệm mặc định về dòng đầu tiên, dòng cuối cùng hay dòng kế tiếp nên phải áp đặt thứ tự để xác định chính xác từng trang kết quả."
+        },
+        {
+          "id": "b",
+          "text": "Vì toán tử `BETWEEN` trong mệnh đề `WHERE` chỉ hoạt động hợp lệ khi tập dữ liệu nguồn đã được sắp xếp vật lý theo khóa chính của bảng."
+        },
+        {
+          "id": "c",
+          "text": "Vì hàm cửa sổ `ROW_NUMBER()` sẽ trả về giá trị `NULL` cho các dòng trùng lương nếu không chỉ định cột sắp xếp trong `OVER()`."
+        },
+        {
+          "id": "d",
+          "text": "Vì các hệ quản trị CSDL quan hệ tự động xóa các bản ghi trùng lặp mỗi khi câu lệnh phân trang không có mệnh đề `ORDER BY`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì theo bản chất quan hệ của SQL, tập kết quả không có thứ tự cố định (không có khái niệm first, last hay next), nên bắt buộc phải áp đặt thứ tự bằng `ORDER BY` để phân trang nhất quán. Các phương án b, c, d sai vì `BETWEEN` không yêu cầu sắp xếp theo khóa chính, `ROW_NUMBER()` không trả về `NULL` cho dòng trùng, và việc thiếu `ORDER BY` không gây xóa bản ghi trùng lặp.",
+      "order_index": 1
+    },
+    {
+      "id": "457f94c8-53aa-457f-bd44-61f9f1e1983e",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Khi phân trang trong Oracle bằng `ROWNUM` thay cho `ROW_NUMBER() OVER` (Recipe 11.1), vì sao câu truy vấn buộc phải có thêm một tầng subquery (tổng cộng 3 tầng `SELECT`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Oracle không cho phép dùng bí danh cột `rn` ngay trong cùng một tầng truy vấn có chứa hàm tổng hợp."
+        },
+        {
+          "id": "b",
+          "text": "Vì cần một subquery trong cùng để sắp xếp `ORDER BY sal`, subquery kế tiếp để gán `ROWNUM`, và `SELECT` ngoài cùng để lọc dải `BETWEEN`."
+        },
+        {
+          "id": "c",
+          "text": "Vì `ROWNUM` trong Oracle chỉ hoạt động trên các bảng đã tạo chỉ mục (index), nên cần thêm một tầng subquery để giả lập chỉ mục tạm."
+        },
+        {
+          "id": "d",
+          "text": "Vì mệnh đề `WHERE rn BETWEEN 6 AND 10` không thể đọc trực tiếp cột `sal` nếu không tách riêng cột này ra ở tầng truy vấn thứ hai."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì `ROWNUM` được gán trước khi sắp xếp và không lọc được trực tiếp theo dải bắt đầu lớn hơn 1: tầng trong cùng phải `ORDER BY sal`, tầng giữa gán `ROWNUM rn` trên dữ liệu đã sắp xếp, và tầng ngoài cùng mới lọc `WHERE rn BETWEEN 6 AND 10`. Các phương án a, c, d sai vì câu truy vấn không dùng hàm tổng hợp, `ROWNUM` không đòi hỏi chỉ mục và không bị hạn chế đọc cột `sal`.",
+      "order_index": 2
+    },
+    {
+      "id": "d1cb29ba-b87b-48dc-9551-f7ccbf832033",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.2 (Skipping n Rows from a Table), để bỏ qua các dòng chẵn và chỉ giữ các dòng lẻ sau khi đánh số thứ tự `rn` bằng `ROW_NUMBER() OVER`, cú pháp phép chia lấy dư (modulo) giữa các DBMS khác nhau như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB2, MySQL, PostgreSQL và Oracle dùng hàm `MOD(rn, 2) = 1`, trong khi SQL Server dùng toán tử phần trăm `rn % 2 = 1`."
+        },
+        {
+          "id": "b",
+          "text": "Oracle và SQL Server dùng hàm `MOD(rn, 2) = 1`, trong khi DB2, MySQL và PostgreSQL bắt buộc dùng toán tử `rn % 2 = 1`."
+        },
+        {
+          "id": "c",
+          "text": "PostgreSQL và MySQL dùng toán tử `rn % 2 = 1`, trong khi DB2, Oracle và SQL Server chỉ hỗ trợ hàm `REMAINDER(rn, 2) = 1`."
+        },
+        {
+          "id": "d",
+          "text": "DB2 và Oracle dùng toán tử `rn % 2 = 1`, trong khi MySQL, PostgreSQL và SQL Server cùng dùng hàm chuẩn `MOD(rn, 2) = 1`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì sách nêu rõ hàm modulo là `MOD` cho DB2, MySQL, PostgreSQL và Oracle (`WHERE mod(rn,2) = 1`), còn SQL Server dùng toán tử `%`. Các phương án b, c, d gán sai nhóm DBMS hoặc đưa vào hàm `REMAINDER` không được dùng trong giải pháp chuẩn của chương.",
+      "order_index": 3
+    },
+    {
+      "id": "e62793ba-ab64-43eb-b775-57581a0068f5",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "multi_select",
+      "prompt": "Khi giải bài toán bỏ qua dòng cách quãng trong bảng `EMP` (Recipe 11.2: lấy nhân viên thứ 1, 3, 5...) bằng `ROW_NUMBER() OVER (ORDER BY ename) rn`, những nhận định nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải áp đặt thứ tự trên tập kết quả trước, nếu không sẽ không có cơ sở xác định đâu là dòng thứ nhất, thứ hai hay thứ tư."
+        },
+        {
+          "id": "b",
+          "text": "`ROW_NUMBER() OVER` gán số thứ tự liên tiếp không có đồng hạng (no ties), kể cả khi cột `ENAME` có các giá trị trùng nhau."
+        },
+        {
+          "id": "c",
+          "text": "Có thể thay `ROW_NUMBER()` bằng `DENSE_RANK()` mà kết quả vẫn luôn đảm bảo bỏ qua chính xác từng dòng xen kẽ dù có trùng tên."
+        },
+        {
+          "id": "d",
+          "text": "Mệnh đề lọc `WHERE mod(rn, 2) = 1` phải đặt ở truy vấn ngoài bao bọc inline view tính `rn`, thay vì đặt trực tiếp cùng tầng với window function."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án a, b và d đúng: SQL cần áp đặt thứ tự để định nghĩa vị trí dòng; `ROW_NUMBER()` luôn gán số duy nhất không có tie (ngay cả khi trùng `ENAME`); và phải bọc `ROW_NUMBER()` trong inline view rồi mới lọc `rn` ở truy vấn ngoài. Phương án c sai vì nếu có tên trùng nhau, `DENSE_RANK()` sẽ gán cùng một hạng cho các dòng trùng, làm hỏng nhịp bỏ qua cách dòng.",
+      "order_index": 4
+    },
+    {
+      "id": "0dd6956e-7cf6-48f6-86d7-4be4682931f7",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.3, bạn viết truy vấn `SELECT e.ename, d.deptno, d.dname, d.loc FROM dept d LEFT JOIN emp e ON (d.deptno = e.deptno) WHERE e.deptno = 10 OR e.deptno = 20`. Vì sao kết quả vẫn bị mất thông tin phòng ban 30 và 40?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì bảng `DEPT` nằm bên trái của `LEFT JOIN` nên chỉ trả về các phòng ban có ít nhất một nhân viên khớp với điều kiện `ON`."
+        },
+        {
+          "id": "b",
+          "text": "Vì điều kiện `WHERE e.deptno = 10 OR e.deptno = 20` được áp dụng sau khi join, loại bỏ các dòng có `e.deptno` là `NULL` hoặc khác 10 và 20."
+        },
+        {
+          "id": "c",
+          "text": "Vì toán tử `OR` trong SQL có độ ưu tiên cao hơn `LEFT JOIN`, khiến hệ quản trị CSDL tự động chuyển câu lệnh thành `CROSS JOIN`."
+        },
+        {
+          "id": "d",
+          "text": "Vì bảng `EMP` không có nhân viên nào thuộc phòng ban 30 nên `LEFT JOIN` không thể ghép nối dữ liệu cho phòng ban 30 và 40."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì mệnh đề `WHERE` lọc kết quả sau khi `LEFT JOIN` hoàn tất: phòng ban 30 có `e.deptno = 30` còn phòng ban 40 có `e.deptno IS NULL`, cả hai đều không thỏa `e.deptno = 10 OR e.deptno = 20` nên bị loại bỏ (biến outer join thành hiệu ứng như inner join). Các phương án a, c, d sai về bản chất hoạt động của `LEFT JOIN`, độ ưu tiên toán tử và dữ liệu bảng `EMP` (phòng 30 thực tế vẫn có nhân viên).",
+      "order_index": 5
+    },
+    {
+      "id": "2b8473b3-6527-4159-a1f6-5b7ba165fb20",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 11.3 (Incorporating OR Logic When Using Outer Joins), hai cách tiếp cận nào trả về đúng nhân viên phòng 10 và 20 đồng thời vẫn giữ nguyên thông tin phòng ban 30 và 40 (với `ENAME` là `NULL`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển điều kiện `AND (e.deptno = 10 OR e.deptno = 20)` vào bên trong mệnh đề `ON` của `LEFT JOIN`."
+        },
+        {
+          "id": "b",
+          "text": "Lọc trước bảng `EMP` trong một inline view với `WHERE deptno IN (10, 20)` rồi `LEFT JOIN` bảng neo `DEPT` với inline view đó."
+        },
+        {
+          "id": "c",
+          "text": "Đổi `LEFT JOIN` thành `RIGHT JOIN` và giữ nguyên điều kiện `WHERE e.deptno = 10 OR e.deptno = 20` ở truy vấn ngoài."
+        },
+        {
+          "id": "d",
+          "text": "Giữ nguyên inner join `FROM dept d, emp e` và thêm mệnh đề `GROUP BY d.deptno` để giữ lại các phòng ban bị thiếu."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Đáp án a và b đúng vì đây là hai giải pháp chuẩn trong Recipe 11.3: đưa điều kiện lọc `EMP` vào mệnh đề `ON` hoặc lọc trước `EMP` trong inline view trước khi `LEFT JOIN` với bảng neo (anchor table) `DEPT`. Phương án c sai vì đổi sang `RIGHT JOIN` và lọc ở `WHERE` vẫn làm mất phòng 30 và 40; phương án d sai vì `GROUP BY` không thể khôi phục các dòng đã bị inner join loại bỏ.",
+      "order_index": 6
+    },
+    {
+      "id": "d5280190-8798-47be-81ad-f40135cdfa09",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.4 (Determining Which Rows Are Reciprocals), câu lệnh tìm các cặp điểm đối ứng là:\n`SELECT DISTINCT v1.* FROM V v1, V v2 WHERE v1.test1 = v2.test2 AND v1.test2 = v2.test1 AND v1.test1 <= v1.test2`\nVì sao điều kiện cuối cùng dùng `v1.test1 <= v1.test2` thay vì dùng dấu nhỏ hơn nghiêm ngặt `<`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để chỉ giữ lại một đại diện duy nhất cho mỗi cặp đảo ngược như `(70, 90)` và đồng thời vẫn giữ được cặp có hai điểm bằng nhau như `(20, 20)`."
+        },
+        {
+          "id": "b",
+          "text": "Để ép hệ quản trị CSDL tự động sắp xếp kết quả theo thứ tự tăng dần của cột `TEST1` mà không cần viết thêm mệnh đề `ORDER BY`."
+        },
+        {
+          "id": "c",
+          "text": "Vì dấu `<` không cho phép self-join giữa hai bí danh `v1` và `v2` trên cùng một view `V` trong chuẩn SQL."
+        },
+        {
+          "id": "d",
+          "text": "Để loại bỏ toàn bộ các dòng có giá trị `TEST1` bằng `TEST2` khỏi tích Đề-các ngay trước khi áp dụng từ khóa `DISTINCT`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì `v1.test1 <= v1.test2` vừa loại bỏ nửa đối xứng dư thừa (ví dụ giữ `(70, 90)`, bỏ `(90, 70)`), vừa bảo toàn cặp đối ứng tự thân có hai giá trị bằng nhau như `(20, 20)`. Nếu dùng `<` sẽ làm mất `(20, 20)`. Phương án b, c, d sai vì điều kiện `WHERE` không đảm bảo thứ tự sắp xếp, `<` hoàn toàn hợp lệ trong self-join và mục tiêu của đề là giữ lại `(20, 20)` chứ không phải loại bỏ nó.",
+      "order_index": 7
+    },
+    {
+      "id": "0a144f24-3e15-44a2-bcc8-6f04841ab510",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.4, view `V` chứa hai dòng giống hệt nhau là `(20, 20)`. Nếu chạy self-join `SELECT v1.* FROM V v1, V v2 WHERE v1.test1 = v2.test2 AND v1.test2 = v2.test1 AND v1.test1 <= v1.test2` mà QUÊN từ khóa `DISTINCT`, hiện tượng gì sẽ xảy ra với cặp `(20, 20)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cặp `(20, 20)` sẽ xuất hiện đúng 1 lần vì điều kiện `v1.test1 <= v1.test2` tự động khử trùng lặp."
+        },
+        {
+          "id": "b",
+          "text": "Cặp `(20, 20)` sẽ xuất hiện 4 lần do hai dòng `(20, 20)` ở `v1` ghép chéo với hai dòng `(20, 20)` ở `v2` trong tích Đề-các."
+        },
+        {
+          "id": "c",
+          "text": "Cặp `(20, 20)` sẽ bị loại bỏ hoàn toàn vì hai dòng giống nhau không được coi là đối ứng khi self-join."
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn sẽ báo lỗi biên dịch vì không thể thực hiện self-join trên bảng có các dòng trùng lặp hoàn toàn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì self-join tạo ra tích Đề-các: 2 dòng `(20, 20)` ở `v1` nhân với 2 dòng `(20, 20)` ở `v2` tạo thành 4 dòng `(20, 20)` đều thỏa `v1.test1 <= v1.test2`. Do đó `DISTINCT` là bắt buộc để rút gọn về 1 dòng duy nhất. Các phương án a, c, d sai vì `<=` không khử trùng lặp, cặp `(20, 20)` vẫn khớp điều kiện join, và self-join không cấm bảng có dòng trùng.",
+      "order_index": 8
+    },
+    {
+      "id": "226178ea-e535-4193-9fd4-7f72b86e78b6",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.5 (Selecting the Top n Records), bảng `EMP` có KING (5000), SCOTT (3000), FORD (3000), JONES (2975), BLAKE (2850), CLARK (2450). Nếu dùng `DENSE_RANK() OVER (ORDER BY sal DESC) dr` và lọc `WHERE dr <= 5`, kết quả trả về khác gì so với dùng `ROW_NUMBER() OVER (ORDER BY sal DESC)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`DENSE_RANK()` trả về 6 dòng ứng với 5 mức lương phân biệt cao nhất (bao gồm cả SCOTT, FORD và CLARK), còn `ROW_NUMBER()` trả về đúng 5 dòng bất kể đồng hạng."
+        },
+        {
+          "id": "b",
+          "text": "`DENSE_RANK()` trả về đúng 5 dòng và bỏ qua CLARK vì SCOTT và FORD đã chiếm hai vị trí, còn `ROW_NUMBER()` trả về 6 dòng."
+        },
+        {
+          "id": "c",
+          "text": "`DENSE_RANK()` trả về 4 dòng vì bỏ qua cả hai dòng đồng hạng 3000, còn `ROW_NUMBER()` chỉ trả về nhân viên có lương duy nhất."
+        },
+        {
+          "id": "d",
+          "text": "Cả hai hàm đều trả về đúng 5 dòng giống hệt nhau vì điều kiện lọc đều là `<= 5` sau khi sắp xếp `ORDER BY sal DESC`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì `DENSE_RANK()` gán cùng hạng 2 cho SCOTT và FORD (mỗi tie chỉ tính là 1 thứ hạng), nên JONES hạng 3, BLAKE hạng 4, CLARK hạng 5 — tổng cộng 6 dòng nhưng đúng 5 mức lương phân biệt. Ngược lại, `ROW_NUMBER()` không cho phép tie nên luôn trả về đúng 5 dòng. Các phương án b, c, d mô tả sai hành vi xử lý tie của hai hàm.",
+      "order_index": 9
+    },
+    {
+      "id": "a00fda5f-9c4d-411d-b02b-31091f700837",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.6 (Finding Records with the Highest and Lowest Values), truy vấn trên DB2, Oracle và SQL Server dùng `MIN(sal) OVER () min_sal` và `MAX(sal) OVER () max_sal` trong inline view rồi lọc `WHERE sal IN (min_sal, max_sal)`. Cặp ngoặc rỗng `OVER ()` có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ tính `MIN` và `MAX` trên từng phòng ban riêng biệt mà không cần khai báo `PARTITION BY deptno`."
+        },
+        {
+          "id": "b",
+          "text": "Áp dụng hàm `MIN` và `MAX` trên toàn bộ tập kết quả của bảng `EMP` và gắn hai giá trị cực trị đó vào từng dòng mà không gom nhóm."
+        },
+        {
+          "id": "c",
+          "text": "Giới hạn cửa sổ tính toán chỉ gồm dòng hiện tại và dòng liền trước nó để so sánh cục bộ."
+        },
+        {
+          "id": "d",
+          "text": "Bỏ qua mọi giá trị `SAL` bị trùng lặp trước khi tính mức lương cao nhất và thấp nhất."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì khi không có `PARTITION BY` hay `ORDER BY` bên trong `OVER ()`, cửa sổ bao trùm toàn bộ tập kết quả, giúp mỗi dòng đều mang theo cả `min_sal` (800) và `max_sal` (5000) để lọc bằng `WHERE sal IN (min_sal, max_sal)`. Các phương án a, c, d sai vì `OVER ()` rỗng không phân vùng theo phòng ban, không giới hạn 2 dòng cục bộ và không loại bỏ trùng lặp.",
+      "order_index": 10
+    },
+    {
+      "id": "400b02b6-98b9-4026-a653-0a525c3f330f",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.7 (Investigating Future Rows), bạn chạy truy vấn:\n`SELECT ename, sal, hiredate, LEAD(sal) OVER (ORDER BY hiredate) next_sal FROM emp`\nVới nhân viên được tuyển muộn nhất là ADAMS (`12-JAN-83`, lương 1100), giá trị `NEXT_SAL` sẽ là gì và điều kiện `WHERE sal < next_sal` xử lý dòng này ra sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`NEXT_SAL` tự động quay vòng về mức lương của nhân viên đầu tiên (SMITH, 800), nên ADAMS không thỏa `sal < next_sal`."
+        },
+        {
+          "id": "b",
+          "text": "`NEXT_SAL` mang giá trị `0` theo mặc định của `LEAD()`, nên ADAMS bị loại vì `1100 < 0` là sai."
+        },
+        {
+          "id": "c",
+          "text": "`NEXT_SAL` là `NULL` vì không có dòng nào sau ADAMS, và phép so sánh `1100 < NULL` không trả về TRUE nên ADAMS bị loại."
+        },
+        {
+          "id": "d",
+          "text": "Câu lệnh báo lỗi runtime (out-of-bounds) khi `LEAD()` cố gắng đọc dòng kế tiếp ở dòng cuối cùng của bảng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì khi không có dòng tiếp theo (và không truyền giá trị mặc định ở tham số thứ 3), `LEAD()` trả về `NULL`; mọi phép so sánh `< NULL` đều cho kết quả UNKNOWN (không thỏa `WHERE`) nên ADAMS không xuất hiện trong kết quả cuối. Các phương án a, b, d sai vì `LEAD()` không tự wrap-around, không trả về `0` mặc định và không gây lỗi out-of-bounds.",
+      "order_index": 11
+    },
+    {
+      "id": "ff3bd5ae-d226-4f03-b7e9-f0f32405e0d6",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.7, khi bảng `EMP` có nhiều nhân viên tuyển cùng một ngày (`HIREDATE` trùng nhau) và bạn muốn so sánh lương của mỗi người với người được tuyển vào ngày kế tiếp (bỏ qua người tuyển cùng ngày), giải pháp nâng cao dùng `LEAD(sal, cnt - rn + 1) OVER (ORDER BY hiredate)`. Nếu có 5 nhân viên tuyển cùng ngày, người đứng thứ 2 (`rn = 2`) cần bước nhảy bao nhiêu dòng để tới đúng người tuyển ngày kế tiếp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhảy 4 dòng (tính theo công thức `5 - 2 + 1 = 4`)."
+        },
+        {
+          "id": "b",
+          "text": "Nhảy 5 dòng vì mọi nhân viên trong nhóm trùng đều phải nhảy bằng đúng `cnt`."
+        },
+        {
+          "id": "c",
+          "text": "Nhảy 3 dòng vì chỉ cần bỏ qua 3 người đứng sau trong cùng ngày đó."
+        },
+        {
+          "id": "d",
+          "text": "Nhảy 2 dòng (tính theo công thức `rn`) vì `LEAD` tự động cộng thêm các dòng trùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: với `cnt = 5` (tổng số dòng trùng `HIREDATE`) và `rn = 2` (thứ tự trong phân vùng `PARTITION BY hiredate`), khoảng cách tới dòng đầu tiên của `HIREDATE` kế tiếp là `cnt - rn + 1 = 5 - 2 + 1 = 4` (vượt qua các dòng `rn = 3, 4, 5` và hạ cánh ở dòng kế tiếp). Các phương án b, c, d sai vì nhảy 5 dòng sẽ vượt lố 1 dòng, nhảy 3 dòng chỉ tới dòng `rn = 5` cùng ngày, và `LEAD` không tự cộng dòng trùng.",
+      "order_index": 12
+    },
+    {
+      "id": "e8a1452b-0cdb-4a09-bc8b-b5b4dee75a3d",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.8 (Shifting Row Values), bạn cần hiển thị cột `FORWARD` (lương kế tiếp) và `REWIND` (lương liền trước) với quy tắc cuộn vòng (wrap-around): người lương cao nhất có `FORWARD` là lương thấp nhất, người lương thấp nhất có `REWIND` là lương cao nhất. Biểu thức nào thực hiện đúng yêu cầu này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`COALESCE(LEAD(sal) OVER (ORDER BY sal), MIN(sal) OVER ())` cho `FORWARD` và `COALESCE(LAG(sal) OVER (ORDER BY sal), MAX(sal) OVER ())` cho `REWIND`."
+        },
+        {
+          "id": "b",
+          "text": "`COALESCE(LEAD(sal) OVER (ORDER BY sal), MAX(sal) OVER ())` cho `FORWARD` và `COALESCE(LAG(sal) OVER (ORDER BY sal), MIN(sal) OVER ())` cho `REWIND`."
+        },
+        {
+          "id": "c",
+          "text": "`COALESCE(LAG(sal) OVER (ORDER BY sal), MIN(sal) OVER ())` cho `FORWARD` và `COALESCE(LEAD(sal) OVER (ORDER BY sal), MAX(sal) OVER ())` cho `REWIND`."
+        },
+        {
+          "id": "d",
+          "text": "`LEAD(sal, 1, 0) OVER (ORDER BY sal)` cho `FORWARD` và `LAG(sal, 1, 0) OVER (ORDER BY sal)` cho `REWIND`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: `LEAD(sal) OVER (ORDER BY sal)` trả về `NULL` ở dòng lương cao nhất (KING), nên `COALESCE` thay bằng `MIN(sal) OVER ()` (800); tương tự `LAG(sal)` trả về `NULL` ở dòng lương thấp nhất (SMITH), nên `COALESCE` thay bằng `MAX(sal) OVER ()` (5000). Phương án b bị đảo ngược `MIN`/`MAX`, phương án c đảo ngược `LEAD`/`LAG`, và phương án d thay `NULL` bằng `0` thay vì cuộn vòng.",
+      "order_index": 13
+    },
+    {
+      "id": "370e0048-5cde-4fc3-8053-44c2d7c051c3",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 11.8, khi mở rộng bước nhảy với `LEAD(sal, 3) OVER (ORDER BY sal) forward` và `LAG(sal, 5) OVER (ORDER BY sal) rewind` trên bảng `EMP` (14 dòng, không dùng `COALESCE`), những nhận định nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cột `FORWARD` sẽ trả về `NULL` cho 3 dòng có mức lương cao nhất (cuối danh sách) vì không còn đủ 3 dòng phía sau."
+        },
+        {
+          "id": "b",
+          "text": "Cột `REWIND` sẽ trả về `NULL` cho 5 dòng có mức lương thấp nhất (đầu danh sách) vì không còn đủ 5 dòng phía trước."
+        },
+        {
+          "id": "c",
+          "text": "Tham số số nguyên thứ hai trong `LEAD` và `LAG` quy định số dòng cần nhảy tới hoặc lùi lại, với giá trị mặc định là 1 nếu bỏ trống."
+        },
+        {
+          "id": "d",
+          "text": "Khi truyền bước nhảy lớn hơn 1, `LEAD` và `LAG` tự động kích hoạt chế độ cuộn vòng (wrap-around) về đầu hoặc cuối bảng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án a, b và c đúng: `LEAD(sal, 3)` nhảy tới 3 dòng nên 3 dòng cuối (SCOTT, FORD, KING) bị `NULL`; `LAG(sal, 5)` lùi 5 dòng nên 5 dòng đầu bị `NULL`; và offset mặc định là 1. Phương án d sai vì `LEAD` và `LAG` không bao giờ tự cuộn vòng khi vượt biên mà chỉ trả về `NULL` (trừ khi bạn chủ động xử lý bằng `COALESCE` hoặc giá trị mặc định).",
+      "order_index": 14
+    },
+    {
+      "id": "489d4b63-0a46-4a24-ac8c-39f556c0a584",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.9 (Ranking Results), bạn muốn xếp hạng mức lương bảng `EMP` tăng dần sao cho hai mức lương 1250 cùng đứng hạng 4, và mức lương kế tiếp 1300 đứng hạng 5 (không nhảy cóc sang hạng 6). Bạn nên chọn window function nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`ROW_NUMBER() OVER (ORDER BY sal)` vì hàm này luôn đánh số liên tiếp không bao giờ bỏ trống thứ hạng."
+        },
+        {
+          "id": "b",
+          "text": "`RANK() OVER (ORDER BY sal)` vì hàm này gán cùng thứ hạng cho các dòng trùng nhau và giữ nguyên số thứ hạng kế tiếp."
+        },
+        {
+          "id": "c",
+          "text": "`DENSE_RANK() OVER (ORDER BY sal)` vì hàm này cho phép đồng hạng (ties) và tăng hạng kế tiếp lên đúng 1 đơn vị mà không tạo khoảng trống."
+        },
+        {
+          "id": "d",
+          "text": "`COUNT(*) OVER (ORDER BY sal)` vì hàm này đếm tích lũy các mức lương phân biệt theo thứ tự tăng dần."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì `DENSE_RANK() OVER (ORDER BY sal)` cho phép đồng hạng (hai dòng 1250 cùng hạng 4) và không nhảy cóc (dòng 1300 nhận hạng 5). Phương án a sai vì `ROW_NUMBER()` không cho phép đồng hạng (1250 sẽ nhận hạng 4 và 5); phương án b sai vì `RANK()` sẽ nhảy cóc từ 4 sang 6; phương án d sai vì `COUNT(*) OVER (ORDER BY sal)` đếm tổng số dòng chứ không tạo thứ hạng dày đặc.",
+      "order_index": 15
+    },
+    {
+      "id": "61c86b36-01fe-4f59-b028-f1014249074c",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.10 (Suppressing Duplicates), ngoài `DISTINCT` và `GROUP BY`, tác giả trình bày cách dùng `ROW_NUMBER() OVER (PARTITION BY job ORDER BY job) rn` rồi lọc `WHERE rn = 1`. Lưu ý nào về mệnh đề `ORDER BY` bên trong `OVER(...)` của giải pháp này là chính xác theo sách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`ORDER BY` trong `ROW_NUMBER() OVER` là bắt buộc ở hầu hết RDBMS (ngoại trừ DB2), nhưng thực tế không ảnh hưởng kết quả vì chỉ cần giữ lại một dòng đại diện cho mỗi `job`."
+        },
+        {
+          "id": "b",
+          "text": "`ORDER BY` trong `ROW_NUMBER() OVER` là tùy chọn trên mọi RDBMS và chỉ nên thêm vào khi muốn sắp xếp danh sách `job` theo thứ tự bảng chữ cái."
+        },
+        {
+          "id": "c",
+          "text": "`ORDER BY job` bắt buộc phải khớp với cột khóa chính `empno` thì `PARTITION BY job` mới reset số thứ tự về 1 khi đổi nghề nghiệp."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ riêng Oracle yêu cầu bắt buộc có `ORDER BY` trong `ROW_NUMBER()`, còn SQL Server và DB2 đều cho phép bỏ qua hoàn toàn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì sách nêu rõ: `PARTITION BY job` sẽ reset `rn` về 1 mỗi khi gặp `job` mới, còn `ORDER BY` là bắt buộc khi dùng `ROW_NUMBER() OVER` (ngoại trừ DB2) nhưng không làm thay đổi kết quả cuối khi bạn chỉ lấy một dòng đại diện cho mỗi `job`. Các phương án b, c, d mâu thuẫn trực tiếp với quy tắc cú pháp và ngoại lệ DB2 nêu trong Recipe 11.10.",
+      "order_index": 16
+    },
+    {
+      "id": "4b809ad7-6c7e-455d-a705-955977ac0546",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "multi_select",
+      "prompt": "Khi đánh giá hai phương án truyền thống `DISTINCT` và `GROUP BY` để loại bỏ trùng lặp trong Recipe 11.10, những nhận định nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Từ khóa `DISTINCT` được áp dụng lên toàn bộ danh sách cột trong mệnh đề `SELECT`, nên thêm cột `DEPTNO` vào `SELECT DISTINCT job, deptno` sẽ trả về từng cặp `(JOB, DEPTNO)` phân biệt."
+        },
+        {
+          "id": "b",
+          "text": "`GROUP BY` có thể dùng để khử trùng lặp cột `JOB`, nhưng `GROUP BY` và `DISTINCT` là hai mệnh đề rất khác nhau và không thể thay thế tùy tiện cho nhau."
+        },
+        {
+          "id": "c",
+          "text": "`DISTINCT` chỉ tác động lên cột đứng ngay sau nó, nên `SELECT DISTINCT job, deptno` vẫn chỉ trả về đúng 5 dòng ứng với 5 giá trị `JOB`."
+        },
+        {
+          "id": "d",
+          "text": "Trong chuẩn SQL, `DISTINCT` được tất cả các RDBMS hỗ trợ và thường là cơ chế đơn giản nhất để khử trùng lặp trong tập kết quả."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án a, b và d đúng: `DISTINCT` được hỗ trợ rộng rãi và dễ dùng nhất, nhưng luôn áp dụng lên toàn bộ `SELECT` list (nên `SELECT DISTINCT job, deptno` trả về 9 cặp thay vì 5 dòng `job`); còn `GROUP BY` tuy có thể khử trùng lặp nhưng khác biệt bản chất và không thể thay thế lẫn nhau với `DISTINCT`. Phương án c sai vì `DISTINCT` không bao giờ chỉ tác động lên riêng cột đầu tiên.",
+      "order_index": 17
+    },
+    {
+      "id": "9e52873c-1bbb-4d0d-8514-539c18d89eb9",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.11 (Finding Knight Values), vì sao kết quả cột `LATEST_SAL` (mức lương của nhân viên được tuyển gần nhất trong mỗi phòng ban, gắn cho mọi nhân viên cùng phòng ban) lại được gọi là \"knight value\"?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì cách tìm giá trị giống nước đi chữ L (\"up and over\") của quân mã trên bàn cờ: nhảy tới dòng có `HIREDATE` mới nhất trong nhóm, rồi rẽ sang cột `SAL` của dòng đó để lấy giá trị."
+        },
+        {
+          "id": "b",
+          "text": "Vì câu truy vấn luôn phải chạy hai vòng lặp lồng nhau giống thuật toán mã đi tuần (knight's tour) để duyệt qua mọi bảng trong CSDL."
+        },
+        {
+          "id": "c",
+          "text": "Vì kỹ thuật này chỉ áp dụng được khi bảng dữ liệu có đúng 8 cột và được sắp xếp theo thứ tự xen kẽ tăng giảm."
+        },
+        {
+          "id": "d",
+          "text": "Vì đây là tên gọi chính thức của một hàm cửa sổ chuẩn ISO SQL (`KNIGHT_VALUE() OVER`) được giới thiệu để thay thế cho `MAX()`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: thuật ngữ \"knight value\" do Kay Young (đồng nghiệp của tác giả) đặt ra vì đường đi tìm giá trị giống quân mã cờ vua — nhảy lên dòng có `HIREDATE` lớn nhất trong từng `DEPTNO` rồi rẽ ngang sang cột `SAL` của chính dòng đó. Các phương án b, c, d sai vì không liên quan đến thuật toán mã đi tuần, không giới hạn 8 cột và không tồn tại hàm SQL nào tên `KNIGHT_VALUE()`.",
+      "order_index": 18
+    },
+    {
+      "id": "8c1c638e-9bea-417f-9f74-1eb6e68902d5",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.11 (giải pháp cho DB2 và SQL Server), vì sao inline view `X` dùng biểu thức `CASE WHEN hiredate = MAX(hiredate) OVER (PARTITION BY deptno) THEN sal ELSE 0 END latest_sal`, rồi truy vấn ngoài mới dùng `MAX(latest_sal) OVER (PARTITION BY deptno)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì DB2 và SQL Server không cho phép dùng `PARTITION BY deptno` trên cột ngày tháng nếu không chuyển đổi sang số 0 trước."
+        },
+        {
+          "id": "b",
+          "text": "Để chỉ dòng có `HIREDATE` mới nhất trong mỗi phòng ban mang giá trị `SAL` khác 0 (các dòng khác bằng 0), giúp `MAX(latest_sal) OVER (PARTITION BY deptno)` ở ngoài lan truyền đúng mức lương đó cho cả phòng ban."
+        },
+        {
+          "id": "c",
+          "text": "Để tính tổng lương của tất cả nhân viên được tuyển trong năm gần nhất và chia trung bình cho toàn bộ phòng ban."
+        },
+        {
+          "id": "d",
+          "text": "Vì `CASE` không thể trả về giá trị `NULL` bên trong inline view của DB2 và SQL Server nên bắt buộc thay bằng 0 để tránh lỗi cú pháp."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: bước 1 gán `SAL` cho dòng có `HIREDATE` lớn nhất trong mỗi `DEPTNO` và `0` cho mọi dòng còn lại; bước 2 bọc trong inline view và dùng `MAX(latest_sal) OVER (PARTITION BY deptno)` để lấy giá trị khác 0 đó hiển thị trên mọi dòng thuộc cùng phòng ban. Các phương án a, c, d sai vì `PARTITION BY` dùng bình thường với cột ngày, truy vấn không tính tổng/trung bình và `CASE` hoàn toàn trả về được `NULL`.",
+      "order_index": 19
+    },
+    {
+      "id": "88a8b6d8-9982-4641-9185-75d4ce7faba5",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp Oracle của Recipe 11.11, nếu bạn BỎ mệnh đề `KEEP (DENSE_RANK LAST ORDER BY hiredate)` và chỉ viết `MAX(sal) OVER (PARTITION BY deptno) latest_sal`, kết quả sẽ bị sai lệch như thế nào ở phòng ban 10 (KING lương 5000 tuyển 17-NOV-2006; MILLER lương 1300 tuyển 23-JAN-2007)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cột `LATEST_SAL` sẽ trả về `5000` (mức lương cao nhất của phòng ban 10) thay vì `1300` (mức lương của nhân viên tuyển gần nhất MILLER)."
+        },
+        {
+          "id": "b",
+          "text": "Cột `LATEST_SAL` sẽ trả về `NULL` cho toàn bộ phòng ban 10 vì Oracle không biết nên sắp xếp theo cột nào."
+        },
+        {
+          "id": "c",
+          "text": "Cột `LATEST_SAL` vẫn trả về `1300` nhưng mất đi thứ tự sắp xếp theo `HIREDATE` giảm dần ở kết quả cuối."
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn báo lỗi cú pháp vì hàm `MAX(sal)` trong Oracle không thể đi kèm `OVER (PARTITION BY deptno)` khi thiếu mệnh đề `KEEP`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: nếu không có `KEEP`, `MAX(sal) OVER (PARTITION BY deptno)` chỉ lấy mức lương cao nhất trong phòng ban (5000 ở DEPTNO 10). Mệnh đề `KEEP` cho phép xếp hạng theo một chiều (`HIREDATE`) và tổng hợp `MAX` trên một chiều khác (`SAL`) mà không cần thêm join hay inline view. Các phương án b, c, d sai vì câu lệnh không trả về `NULL`, không ra 1300 và hoàn toàn hợp lệ về cú pháp.",
+      "order_index": 20
+    },
+    {
+      "id": "daac8088-fc3b-4a60-9239-c5deee1e2b22",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "multi_select",
+      "prompt": "Trong Oracle (Recipe 11.11), hai cách viết biểu thức window function với mệnh đề `KEEP` nào dưới đây trả về cùng một kết quả chính xác cho cột `LATEST_SAL` (lương của nhân viên tuyển gần nhất theo từng phòng ban)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`MAX(sal) KEEP (DENSE_RANK LAST ORDER BY hiredate) OVER (PARTITION BY deptno)`"
+        },
+        {
+          "id": "b",
+          "text": "`MAX(sal) KEEP (DENSE_RANK FIRST ORDER BY hiredate DESC) OVER (PARTITION BY deptno)`"
+        },
+        {
+          "id": "c",
+          "text": "`MAX(sal) KEEP (DENSE_RANK FIRST ORDER BY hiredate ASC) OVER (PARTITION BY deptno)`"
+        },
+        {
+          "id": "d",
+          "text": "`MAX(sal) KEEP (ROW_NUMBER LAST ORDER BY hiredate) OVER (PARTITION BY deptno)`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Đáp án a và b đúng: sách minh họa trực tiếp hai cách viết tương đương này — xếp tăng dần theo `HIREDATE` rồi giữ `LAST`, hoặc xếp giảm dần (`ORDER BY hiredate DESC`) rồi giữ `FIRST`. Phương án c sai vì `FIRST ORDER BY hiredate ASC` sẽ lấy lương của nhân viên tuyển sớm nhất (cũ nhất); phương án d sai vì mệnh đề `KEEP` của Oracle chỉ dùng `DENSE_RANK`, không dùng `ROW_NUMBER`.",
+      "order_index": 21
+    },
+    {
+      "id": "fb4c65ba-258e-4185-a6d5-0793548f48a8",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.12 (Generating Simple Forecasts), để biến mỗi đơn hàng (có `ORDER_DATE` và `PROCESS_DATE`) thành 3 dòng dự báo tuần tự các mốc: (1) chưa xác minh/chưa giao, (2) đã xác minh (`VERIFIED = PROCESS_DATE + 1`), (3) đã giao (`SHIPPED = PROCESS_DATE + 2`), kiến trúc giải pháp chung là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo tích Đề-các (Cartesian product) giữa tập đơn hàng với tập sinh 3 dòng `(1, 2, 3)` để nhân bản mỗi đơn thành 3 dòng, rồi dùng `CASE` gán `VERIFIED` khi `n >= 2` và `SHIPPED` khi `n = 3`."
+        },
+        {
+          "id": "b",
+          "text": "Dùng `LEFT JOIN` giữa bảng đơn hàng với chính nó 3 lần và áp dụng hàm `LEAD(process_date, 2)` để tính hai cột `VERIFIED` và `SHIPPED`."
+        },
+        {
+          "id": "c",
+          "text": "Dùng `GROUP BY ROLLUP(order_date, process_date)` để tự động chèn thêm 2 dòng tổng phụ cho mỗi đơn hàng rồi đổi tên thành `VERIFIED` và `SHIPPED`."
+        },
+        {
+          "id": "d",
+          "text": "Chạy 3 câu lệnh `INSERT` tuần tự vào bảng tạm rồi dùng `UNION` để ghép lại thành 3 dòng cho mỗi đơn hàng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: mọi giải pháp của Recipe 11.12 đều gồm 2 bước cốt lõi — tạo tích Đề-các với tập sinh 3 dòng (`n = 1, 2, 3`) để nhân 3 số dòng cho mỗi đơn hàng, sau đó dùng `CASE WHEN n >= 2 THEN process_date + 1 ELSE NULL END` cho `VERIFIED` và `CASE WHEN n = 3 THEN process_date + 2 ELSE NULL END` cho `SHIPPED`. Các phương án b, c, d không phải kiến trúc giải pháp của Recipe 11.12.",
+      "order_index": 22
+    },
+    {
+      "id": "a4ef2b69-a814-420e-a3ab-28ba8ff5f48a",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp Oracle của Recipe 11.12 (Generating Simple Forecasts), tác giả dùng `WITH nrows AS (SELECT level n FROM dual CONNECT BY level <= 3)` và kết hợp với `SYSDATE`. Vì sao tác giả bọc `CONNECT BY` bên trong mệnh đề `WITH`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Oracle cấm sử dụng `CONNECT BY` trực tiếp trên bảng `DUAL` nếu không đặt bên trong một CTE `WITH`."
+        },
+        {
+          "id": "b",
+          "text": "Để có thể tái sử dụng tập 3 dòng sinh ra từ `CONNECT BY` (vừa tạo tập `ORDERS`, vừa tạo tích Đề-các) mà không phải gọi lại `CONNECT BY` lần thứ hai."
+        },
+        {
+          "id": "c",
+          "text": "Vì `SYSDATE` chỉ có thể cộng thêm số nguyên `level` khi nằm trong câu truy vấn gọi từ một CTE `WITH`."
+        },
+        {
+          "id": "d",
+          "text": "Để buộc Oracle chuyển truy vấn phân cấp `CONNECT BY` thành hàm `GENERATE_SERIES` tương tự PostgreSQL."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: sách giải thích rõ rằng việc dùng mệnh đề `WITH` cho phép tái sử dụng kết quả trả về từ `CONNECT BY` (tập `nrows` gồm 1, 2, 3) ở cả inline view `ORDERS` lẫn tích Đề-các bên ngoài mà không phải gọi lại `CONNECT BY`. Các phương án a, c, d sai vì Oracle cho phép chạy `CONNECT BY` trực tiếp trên `DUAL`, `SYSDATE + n` không cần `WITH`, và Oracle không có `GENERATE_SERIES`.",
+      "order_index": 23
+    },
+    {
+      "id": "ccc020e1-4b89-41e8-a5e9-c475cad20427",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 11.12, PostgreSQL sử dụng cơ chế sinh dòng và hàm lấy ngày hiện tại nào để tạo tập đơn hàng và tích Đề-các?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng hàm `GENERATE_SERIES(1, 3)` để sinh tập giá trị `1, 2, 3` và dùng `CURRENT_DATE` làm ngày hiện tại."
+        },
+        {
+          "id": "b",
+          "text": "Dùng `CONNECT BY LEVEL <= 3` trên bảng `DUAL` để sinh dòng và dùng `SYSDATE` làm ngày hiện tại."
+        },
+        {
+          "id": "c",
+          "text": "Dùng `WITH RECURSIVE` trên bảng `T1` để sinh dòng và dùng `GETDATE()` làm ngày hiện tại."
+        },
+        {
+          "id": "d",
+          "text": "Dùng hàm `ROW_NUMBER() OVER ()` để tự động sinh 3 dòng trống và dùng `CURDATE()` làm ngày hiện tại."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: giải pháp PostgreSQL dùng `generate_series(1,3) gs(id)` và `generate_series(1,3) gs(n)` kết hợp với `current_date`. Phương án b là cú pháp của Oracle, phương án c pha trộn MySQL (`WITH RECURSIVE`) và SQL Server (`GETDATE()`), còn phương án d sai vì `ROW_NUMBER()` không tự sinh dòng mới và `CURDATE()` là của MySQL.",
+      "order_index": 24
+    },
+    {
+      "id": "19806d4d-7bc6-4368-89c0-596543a9d691",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 11.12, khi đối chiếu giải pháp dùng recursive CTE giữa DB2, SQL Server và MySQL, những điểm khác biệt nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB2 và SQL Server có cấu trúc recursive `WITH` giống hệt nhau, chỉ khác hàm lấy ngày hiện tại: DB2 dùng `CURRENT_DATE` còn SQL Server dùng `GETDATE()`."
+        },
+        {
+          "id": "b",
+          "text": "MySQL dùng hàm ngày hiện tại là `CURDATE()` và bắt buộc phải chèn thêm từ khóa `RECURSIVE` ngay sau `WITH` để khai báo CTE đệ quy."
+        },
+        {
+          "id": "c",
+          "text": "SQL Server bắt buộc phải viết `WITH RECURSIVE nrows(n) AS (...)` giống MySQL, nếu thiếu `RECURSIVE` sẽ báo lỗi cú pháp."
+        },
+        {
+          "id": "d",
+          "text": "Sách ghi chú rằng MySQL không hỗ trợ một hàm tích hợp riêng cho việc tự động sinh dòng (như `GENERATE_SERIES` của PostgreSQL)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án a, b và d đúng theo phần Solution và Discussion của Recipe 11.12: DB2 dùng `CURRENT_DATE`, SQL Server dùng `GETDATE()` với cùng cấu trúc `WITH nrows(n) AS (...)`; MySQL dùng `CURDATE()`, bắt buộc có từ khóa `RECURSIVE` sau `WITH`, và không có hàm tự động sinh dòng tích hợp. Phương án c sai vì SQL Server dùng `WITH` trực tiếp không có từ khóa `RECURSIVE`.",
+      "order_index": 25
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "398f3b2f-474f-480e-91b4-12950c3e0b1e",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Chương 11 (Advanced Searching): Vì sao phân trang (pagination) được xem là một bài toán tìm kiếm (searching problem)?",
+      "back_text": "Bài toán phân trang gồm 2 nửa đều mang bản chất tìm kiếm:\n1) Xác định (tìm kiếm) toàn bộ tập bản ghi cần hiển thị.\n2) Liên tục tìm kiếm dải bản ghi của trang kế tiếp khi người dùng cuộn/chuyển trang.",
+      "hint": "Tách thành 2 nửa: toàn bộ tập kết quả và từng trang hiển thị",
+      "order_index": 1
+    },
+    {
+      "id": "bbca38f2-7fac-4094-b81e-194c713a6f01",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.1 (Paginating Through a Result Set): Viết mẫu câu lệnh SQL chuẩn dùng window function để lấy các dòng từ 6 đến 10 theo thứ tự lương tăng dần từ bảng `EMP`.",
+      "back_text": "```sql\nSELECT sal\n  FROM (\n    SELECT ROW_NUMBER() OVER (ORDER BY sal) AS rn, sal\n      FROM emp\n  ) x\n WHERE rn BETWEEN 6 AND 10;\n```\nNguyên lý: SQL không có khái niệm mặc định về first/last/next nên bắt buộc áp đặt thứ tự bằng `ORDER BY` trong `ROW_NUMBER() OVER`.",
+      "hint": "Inline view gán `rn` bằng `ROW_NUMBER()` rồi lọc `BETWEEN`",
+      "order_index": 2
+    },
+    {
+      "id": "0d4ae475-eeff-4b18-8106-80eaddd7cf0a",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.1 (Oracle): So với `ROW_NUMBER() OVER`, cách phân trang bằng `ROWNUM` trong Oracle có đặc điểm cấu trúc gì?",
+      "back_text": "Bắt buộc phải viết **thêm 1 tầng subquery** (tổng cộng 3 tầng `SELECT`):\n- Tầng trong cùng: `SELECT sal FROM emp ORDER BY sal` (sắp xếp trước).\n- Tầng giữa: `SELECT sal, rownum rn FROM (...)` (gán số dòng).\n- Tầng ngoài cùng: `WHERE rn BETWEEN 6 AND 10` (lọc trang).",
+      "hint": "3 tầng lồng nhau: Sắp xếp -> Gán ROWNUM -> Lọc BETWEEN",
+      "order_index": 3
+    },
+    {
+      "id": "9a8f0a93-e0ee-4ecd-a2e0-46c640fba608",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.2 (Skipping n Rows from a Table): Viết mẫu câu lệnh lấy cách dòng (nhân viên thứ 1, 3, 5... theo `ENAME` tăng dần) bằng `ROW_NUMBER()` và hàm `MOD`.",
+      "back_text": "```sql\nSELECT ename\n  FROM (\n    SELECT ROW_NUMBER() OVER (ORDER BY ename) rn, ename\n      FROM emp\n  ) x\n WHERE MOD(rn, 2) = 1;\n```\n`ROW_NUMBER()` không tạo tie ngay cả khi trùng tên, sau đó phép chia lấy dư chọn các dòng lẻ.",
+      "hint": "Gán số thứ tự bằng `ROW_NUMBER()` rồi lọc số dư bằng 1",
+      "order_index": 4
+    },
+    {
+      "id": "95e9919a-a11b-4ab7-8462-b347888d8746",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.2 (DBMS): Khác biệt cú pháp phép chia lấy dư (modulo) giữa 5 hệ quản trị CSDL là gì?",
+      "back_text": "- **DB2, MySQL, PostgreSQL, Oracle**: dùng hàm `MOD(rn, 2) = 1`.\n- **SQL Server**: dùng toán tử phần trăm `%` (`rn % 2 = 1`).",
+      "hint": "4 hãng dùng hàm `MOD`, 1 hãng dùng ký hiệu `%`",
+      "order_index": 5
+    },
+    {
+      "id": "54a21239-d8a0-4faf-bbed-87a6a61e9f96",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.3 (OR Logic in Outer Joins): Vì sao đặt `WHERE e.deptno = 10 OR e.deptno = 20` sau `FROM dept d LEFT JOIN emp e ON (d.deptno = e.deptno)` lại làm mất phòng ban 30 và 40?",
+      "back_text": "Vì mệnh đề `WHERE` lọc **sau khi** `LEFT JOIN` hoàn tất. Các dòng phòng ban 30 (`e.deptno = 30`) và 40 (`e.deptno IS NULL`) không thỏa điều kiện `e.deptno = 10 OR e.deptno = 20` nên bị loại bỏ, biến outer join thành hiệu ứng như inner join.",
+      "hint": "Thứ tự thực thi: `WHERE` chạy sau `LEFT JOIN` và loại bỏ `NULL`",
+      "order_index": 6
+    },
+    {
+      "id": "56447b73-8961-490e-80a4-67ce283ea567",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.3: Hai cách viết đúng để lọc nhân viên phòng 10 hoặc 20 mà vẫn giữ nguyên thông tin phòng ban 30 và 40 khi `LEFT JOIN` từ `DEPT` sang `EMP`?",
+      "back_text": "1) **Đưa điều kiện `OR` vào mệnh đề `ON`**:\n`LEFT JOIN emp e ON (d.deptno = e.deptno AND (e.deptno = 10 OR e.deptno = 20))`\n2) **Lọc `EMP` trước trong inline view**:\n`LEFT JOIN (SELECT ename, deptno FROM emp WHERE deptno IN (10, 20)) e ON (e.deptno = d.deptno)`\nVì `DEPT` là bảng neo (anchor table), mọi phòng ban đều được giữ lại.",
+      "hint": "Lọc trong `ON` hoặc lọc trước trong inline view",
+      "order_index": 7
+    },
+    {
+      "id": "7b28cf5e-aefb-4de5-ab39-f668cdb8ffb3",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.4 (Determining Which Rows Are Reciprocals): Viết câu truy vấn self-join tìm duy nhất một đại diện cho mỗi cặp điểm đối ứng `(TEST1, TEST2)` từ view `V`.",
+      "back_text": "```sql\nSELECT DISTINCT v1.*\n  FROM V v1, V v2\n WHERE v1.test1 = v2.test2\n   AND v1.test2 = v2.test1\n   AND v1.test1 <= v1.test2;\n```",
+      "hint": "Self-join đảo chéo hai cột + `DISTINCT` + bất đẳng thức `<=`",
+      "order_index": 8
+    },
+    {
+      "id": "eefe9b25-9350-4d1d-a192-f75ab87bcdb8",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.4 (Edge Cases): Trong truy vấn tìm dòng đối ứng, nêu rõ vai trò riêng biệt của `DISTINCT` và điều kiện `v1.test1 <= v1.test2` (vì sao dùng `<=` thay vì `<`)?",
+      "back_text": "- **`DISTINCT`**: loại bỏ các dòng trùng lặp sinh ra từ tích Đề-các (ví dụ 2 dòng `(20, 20)` self-join sẽ sinh ra 4 dòng `(20, 20)`).\n- **`v1.test1 <= v1.test2`**: chỉ giữ 1 chiều duy nhất của cặp đảo ngược (giữ `(70, 90)`, bỏ `(90, 70)`), đồng thời nhờ có dấu `=` nên **vẫn giữ được cặp hai giá trị bằng nhau** như `(20, 20)`.",
+      "hint": "Khử nhân bản tích Đề-các và giữ cặp đối xứng bằng nhau `(20, 20)`",
+      "order_index": 9
+    },
+    {
+      "id": "3321f67e-cd0a-496a-814f-d6f504f4c026",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.5 (Selecting the Top n Records): Viết câu lệnh chọn các nhân viên thuộc Top 5 mức lương cao nhất trong `EMP` có tính đến trường hợp đồng hạng lương.",
+      "back_text": "```sql\nSELECT ename, sal\n  FROM (\n    SELECT ename, sal,\n           DENSE_RANK() OVER (ORDER BY sal DESC) dr\n      FROM emp\n  ) x\n WHERE dr <= 5;\n```",
+      "hint": "Inline view dùng `DENSE_RANK() OVER (ORDER BY sal DESC)` rồi lọc `dr <= 5`",
+      "order_index": 10
+    },
+    {
+      "id": "f66736d4-ef56-47d5-a50d-137720431d02",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.5 (So sánh): Khác biệt kết quả giữa `DENSE_RANK() OVER` và `ROW_NUMBER() OVER` khi chọn Top 5 bản ghi có giá trị đồng hạng (ties)?",
+      "back_text": "- **`DENSE_RANK()`**: mỗi giá trị đồng hạng chỉ tính là 1 thứ hạng -> số dòng trả về **có thể nhiều hơn 5** (ví dụ 6 dòng), nhưng luôn có đúng **5 mức giá trị phân biệt**.\n- **`ROW_NUMBER()`**: không cho phép tie -> luôn trả về **chính xác 5 dòng** bất kể có trùng giá trị hay không.",
+      "hint": "5 giá trị phân biệt (>= 5 dòng) vs đúng 5 dòng",
+      "order_index": 11
+    },
+    {
+      "id": "ac09901d-2333-49af-929e-57a012a6a0d1",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.6 (Finding Highest and Lowest Values): Cách dùng window function tìm đồng thời nhân viên có lương cao nhất và thấp nhất trên DB2, Oracle và SQL Server?",
+      "back_text": "```sql\nSELECT ename\n  FROM (\n    SELECT ename, sal,\n           MIN(sal) OVER () min_sal,\n           MAX(sal) OVER () max_sal\n      FROM emp\n  ) x\n WHERE sal IN (min_sal, max_sal);\n```\n`OVER ()` rỗng tính cực trị trên toàn bộ bảng và gắn lên mọi dòng.",
+      "hint": "`MIN(sal) OVER ()` và `MAX(sal) OVER ()` kết hợp `WHERE sal IN (...)`",
+      "order_index": 12
+    },
+    {
+      "id": "317bad9d-7f1b-46a4-ba89-3a5175fb41e0",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.7 (Investigating Future Rows): Viết câu lệnh tìm nhân viên có lương thấp hơn nhân viên được tuyển ngay sau họ (trường hợp không xét trùng ngày tuyển).",
+      "back_text": "```sql\nSELECT ename, sal, hiredate\n  FROM (\n    SELECT ename, sal, hiredate,\n           LEAD(sal) OVER (ORDER BY hiredate) next_sal\n      FROM emp\n  ) alias\n WHERE sal < next_sal;\n```\n`LEAD()` mặc định nhìn trước 1 dòng theo thứ tự `ORDER BY hiredate`.",
+      "hint": "Dùng `LEAD(sal) OVER (ORDER BY hiredate)` trong inline view",
+      "order_index": 13
+    },
+    {
+      "id": "7e5e4913-19f0-4612-975e-a34aa11be721",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.7 (Edge case trùng `HIREDATE`): Giải thích công thức bước nhảy động `LEAD(sal, cnt - rn + 1) OVER (ORDER BY hiredate)` khi muốn bỏ qua các nhân viên tuyển cùng ngày.",
+      "back_text": "Trong inline view trong cùng:\n- `cnt = COUNT(*) OVER (PARTITION BY hiredate)`: tổng số nhân viên trùng ngày tuyển đó.\n- `rn = ROW_NUMBER() OVER (PARTITION BY hiredate ORDER BY empno)`: thứ tự của nhân viên trong nhóm trùng ngày.\nKhoảng cách tới ngày tuyển kế tiếp là **`cnt - rn + 1`** (ví dụ 5 người trùng ngày thì người thứ 1 nhảy `5 - 1 + 1 = 5` dòng).",
+      "hint": "Tổng số trùng (`cnt`) trừ thứ hạng trong nhóm (`rn`) cộng 1",
+      "order_index": 14
+    },
+    {
+      "id": "1ff736ed-6057-47dd-ab26-096e71983005",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.8 (Shifting Row Values): Viết câu lệnh lấy lương kế tiếp (`FORWARD`) và lương liền trước (`REWIND`) có cuộn vòng (wrap-around) khi chạm hai đầu bảng.",
+      "back_text": "```sql\nSELECT ename, sal,\n       COALESCE(LEAD(sal) OVER (ORDER BY sal), MIN(sal) OVER ()) forward,\n       COALESCE(LAG(sal) OVER (ORDER BY sal), MAX(sal) OVER ()) rewind\n  FROM emp;\n```\nLương cao nhất có `LEAD` là `NULL` -> bọc `MIN(sal) OVER ()`; lương thấp nhất có `LAG` là `NULL` -> bọc `MAX(sal) OVER ()`.",
+      "hint": "`COALESCE` kết hợp `LEAD`/`MIN OVER ()` và `LAG`/`MAX OVER ()`",
+      "order_index": 15
+    },
+    {
+      "id": "fe3c8716-b500-4fb3-9b6f-edf7c586c3bd",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.8 (Mở rộng): Làm thế nào để dịch chuyển 3 dòng về phía trước và 5 dòng về phía sau bằng `LEAD` và `LAG`, và điều gì xảy ra ở các dòng biên?",
+      "back_text": "Truyền tham số offset vào đối số thứ hai:\n- `LEAD(sal, 3) OVER (ORDER BY sal)`\n- `LAG(sal, 5) OVER (ORDER BY sal)`\nCác dòng không đủ số dòng phía sau (3 dòng cuối) hoặc phía trước (5 dòng đầu) sẽ nhận giá trị `NULL`.",
+      "hint": "Đối số thứ hai là bước nhảy offset; vượt biên trả về `NULL`",
+      "order_index": 16
+    },
+    {
+      "id": "05157d32-8b54-48ff-8c05-4ee327311bc9",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.9 (Ranking Results): Kể tên 3 window function xếp hạng chính trong SQL và cho biết hàm nào phù hợp để xếp hạng cho phép đồng hạng (ties) mà không nhảy cóc thứ hạng.",
+      "back_text": "- 3 hàm xếp hạng: **`DENSE_RANK() OVER`**, **`ROW_NUMBER() OVER`**, **`RANK() OVER`**.\n- Để cho phép đồng hạng và không nhảy cóc (ví dụ 4, 4, 5): dùng **`DENSE_RANK() OVER (ORDER BY sal)`**.",
+      "hint": "Ba hàm ranking; chọn hàm \"dày đặc\" không có khoảng trống",
+      "order_index": 17
+    },
+    {
+      "id": "3d086bef-7de0-432a-aafe-05062864bd08",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.10 (Suppressing Duplicates): Cách khử trùng lặp cột `JOB` bằng `ROW_NUMBER() OVER` và lưu ý DBMS về mệnh đề `ORDER BY` trong kỹ thuật này?",
+      "back_text": "```sql\nSELECT job\n  FROM (\n    SELECT job, ROW_NUMBER() OVER (PARTITION BY job ORDER BY job) rn\n      FROM emp\n  ) x\n WHERE rn = 1;\n```\n`PARTITION BY job` reset `rn` về 1 khi đổi `job`. Mệnh đề `ORDER BY` là **bắt buộc** khi dùng `ROW_NUMBER()` (ngoại trừ **DB2**) dù không ảnh hưởng kết quả cuối.",
+      "hint": "`PARTITION BY job` + `WHERE rn = 1`; ngoại lệ không bắt buộc `ORDER BY` ở DB2",
+      "order_index": 18
+    },
+    {
+      "id": "61763ebf-6d6a-47dd-b304-7c78cd2ef2eb",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.10 (Edge case & So sánh): Hai lưu ý quan trọng khi dùng `DISTINCT` và `GROUP BY` để khử trùng lặp là gì?",
+      "back_text": "1) **`DISTINCT`** áp dụng lên **toàn bộ danh sách cột `SELECT`**: thêm cột (như `SELECT DISTINCT job, deptno`) sẽ trả về từng cặp `(JOB, DEPTNO)` phân biệt chứ không chỉ từng `JOB`.\n2) **`GROUP BY`** tuy có thể khử trùng lặp, nhưng `GROUP BY` và `DISTINCT` là hai mệnh đề rất khác nhau và **không thể thay thế tùy tiện cho nhau**.",
+      "hint": "Phạm vi toàn bộ `SELECT` list và tính không tương đương tùy tiện",
+      "order_index": 19
+    },
+    {
+      "id": "4dd1a683-cfee-4178-8f99-5d89b2a96b6b",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.11 (Finding Knight Values): \"Knight value\" (giá trị quân mã) trong SQL là gì?",
+      "back_text": "Là giá trị cần lấy bằng đường đi giống quân mã cờ vua (\"up and over\" — hình chữ L): trước tiên xác định (nhảy tới) một dòng thỏa điều kiện ở một cột (ví dụ dòng có `HIREDATE` mới nhất trong từng `DEPTNO`), sau đó rẽ ngang sang một cột khác (`SAL`) của chính dòng đó để lấy giá trị gắn cho cả nhóm.",
+      "hint": "Đường đi \"up and over\" của quân mã: định vị dòng theo cột A, lấy giá trị ở cột B",
+      "order_index": 20
+    },
+    {
+      "id": "5a2189d6-a622-4dd4-b8f0-18346ab8be1b",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.11 (DB2 & SQL Server): Tóm tắt kỹ thuật 2 bước để tìm `LATEST_SAL` (lương của người tuyển gần nhất trong mỗi `DEPTNO`) không dùng `KEEP`.",
+      "back_text": "1) **Inline view**: dùng `CASE WHEN hiredate = MAX(hiredate) OVER (PARTITION BY deptno) THEN sal ELSE 0 END latest_sal` để chỉ dòng tuyển gần nhất mang giá trị `SAL` khác 0.\n2) **Truy vấn ngoài**: dùng `MAX(latest_sal) OVER (PARTITION BY deptno)` để lan truyền giá trị khác 0 đó cho mọi dòng trong cùng phòng ban.",
+      "hint": "`CASE ... ELSE 0` ở trong, `MAX(...) OVER (PARTITION BY deptno)` ở ngoài",
+      "order_index": 21
+    },
+    {
+      "id": "c11b0ebb-ff08-4d2b-b943-e5acc19172e8",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.11 (Oracle): Viết 2 cách tương đương dùng mệnh đề `KEEP` của Oracle để lấy lương của nhân viên tuyển gần nhất theo từng phòng ban.",
+      "back_text": "1) Xếp tăng dần và giữ cuối:\n`MAX(sal) KEEP (DENSE_RANK LAST ORDER BY hiredate) OVER (PARTITION BY deptno)`\n2) Xếp giảm dần và giữ đầu:\n`MAX(sal) KEEP (DENSE_RANK FIRST ORDER BY hiredate DESC) OVER (PARTITION BY deptno)`",
+      "hint": "`DENSE_RANK LAST ORDER BY hiredate` vs `DENSE_RANK FIRST ORDER BY hiredate DESC`",
+      "order_index": 22
+    },
+    {
+      "id": "ba9d7937-4d69-4ca9-b45c-aa41c078710b",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.11 (So sánh trong Oracle): Sự khác biệt giữa `MAX(sal) OVER (PARTITION BY deptno)` khi KHÔNG có và CÓ mệnh đề `KEEP (DENSE_RANK LAST ORDER BY hiredate)`?",
+      "back_text": "- **Không có `KEEP`**: trả về mức lương cao nhất trong cả phòng ban (ví dụ 5000 của KING ở phòng 10).\n- **Có `KEEP`**: xếp hạng theo một chiều (`HIREDATE`) và áp dụng hàm tổng hợp `MAX` lên chiều khác (`SAL`) tại dòng cuối cùng -> trả về 1300 của MILLER mà không cần thêm join hay inline view.",
+      "hint": "Lương cao nhất phòng ban vs lương của người tuyển muộn nhất",
+      "order_index": 23
+    },
+    {
+      "id": "48eff9aa-096d-4cc7-8aa8-9321c6130734",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.12 (Generating Simple Forecasts): Tóm tắt kiến trúc 2 bước để biến mỗi đơn hàng thành 3 dòng dự báo tiến trình (`ORDER_DATE`, `PROCESS_DATE`, `VERIFIED`, `SHIPPED`).",
+      "back_text": "1) **Tích Đề-các (Cartesian product)**: ghép tập đơn hàng (`orders`) với tập sinh 3 dòng `n = 1, 2, 3` để tạo 3 dòng cho mỗi đơn.\n2) **Biểu thức `CASE`**:\n- `VERIFIED`: `CASE WHEN n >= 2 THEN process_date + 1 ELSE NULL END`\n- `SHIPPED`: `CASE WHEN n = 3 THEN process_date + 2 ELSE NULL END`",
+      "hint": "Cartesian product nhân 3 dòng + `CASE` theo ngưỡng `n >= 2` và `n = 3`",
+      "order_index": 24
+    },
+    {
+      "id": "4896431e-7dd9-4c7b-ac38-23b4f74a90c3",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.12 (DBMS): So sánh cơ chế sinh 3 dòng `(1, 2, 3)` để tạo tích Đề-các trên 5 RDBMS.",
+      "back_text": "- **DB2 & SQL Server**: Recursive CTE `WITH nrows(n) AS (SELECT 1 FROM t1 UNION ALL SELECT n+1 FROM nrows WHERE n+1 <= 3)`.\n- **MySQL**: Recursive CTE nhưng bắt buộc có từ khóa `WITH RECURSIVE` (không có hàm tự động sinh dòng tích hợp).\n- **Oracle**: `WITH nrows AS (SELECT level n FROM dual CONNECT BY level <= 3)`.\n- **PostgreSQL**: Hàm `GENERATE_SERIES(1, 3)`.",
+      "hint": "Recursive `WITH` / `WITH RECURSIVE` / `CONNECT BY` / `GENERATE_SERIES`",
+      "order_index": 25
+    },
+    {
+      "id": "a825a2cd-039f-467e-b2fe-3fa79710072d",
+      "chapter_id": "1684e789-3345-43ed-8808-9b2fd5f27a04",
+      "front_text": "Recipe 11.12 (DBMS): Liệt kê chính xác hàm lấy ngày hiện tại được dùng trong Recipe 11.12 trên từng RDBMS (DB2, SQL Server, MySQL, Oracle, PostgreSQL).",
+      "back_text": "- **DB2**: `CURRENT_DATE`\n- **PostgreSQL**: `CURRENT_DATE`\n- **SQL Server**: `GETDATE()`\n- **MySQL**: `CURDATE()`\n- **Oracle**: `SYSDATE`",
+      "hint": "2 hãng dùng `CURRENT_DATE`, 3 hãng còn lại có hàm riêng",
+      "order_index": 26
+    }
+  ]
+}

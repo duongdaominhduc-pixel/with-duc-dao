@@ -1,0 +1,1161 @@
+{
+  "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+  "chapter_number": 3,
+  "slug": "ch-03-twymans-law-and-trustworthiness",
+  "title": "Chương 3: Twyman's Law and Experimentation Trustworthiness (Định luật Twyman & Độ tin cậy thí nghiệm)",
+  "summary": "Chương 3 trình bày Định luật Twyman và các nguyên tắc bảo đảm độ tin cậy trong thí nghiệm trực tuyến có đối chứng: nhận diện sai lầm thống kê (thiếu power, 4 hiểu lầm p-value theo Goodman, peeking, multiple testing & FDR, quy tắc chồng lấn 29% của Confidence Intervals), các mối đe dọa Internal Validity (vi phạm SUTVA, Survivorship Bias, Intention-to-Treat, Sample Ratio Mismatch và 7 nguyên nhân thực tế), các mối đe dọa External Validity (Primacy vs. Novelty effects và cách phát hiện), phân tích phân khúc (CATEs và hiện tượng di cư người dùng), Simpson's Paradox cùng Sure-Thing Principle, và xây dựng văn hóa hoài nghi lành mạnh.",
+  "questions": [
+    {
+      "id": "d6425bf9-0449-4255-9dcd-5ce31e74eb64",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Nội dung cốt lõi của Twyman's Law trong phân tích dữ liệu và thí nghiệm trực tuyến là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bất kỳ con số hoặc kết quả nào trông quá thú vị hay bất thường đều rất có khả năng là kết quả của một lỗi nào đó."
+        },
+        {
+          "id": "b",
+          "text": "Bất kỳ thí nghiệm nào có kích thước mẫu đủ lớn đều sẽ đạt ý nghĩa thống kê nếu chạy đủ lâu."
+        },
+        {
+          "id": "c",
+          "text": "Khi một chỉ số mục tiêu bị dùng làm KPI thưởng phạt, nó sẽ mất đi giá trị đo lường ban đầu."
+        },
+        {
+          "id": "d",
+          "text": "Hiệu ứng thực tế của một tính năng mới luôn nhỏ hơn ít nhất một nửa so với dự đoán ban đầu của nhóm sản phẩm."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì Twyman's Law (do William Anthony Twyman đề xuất) khẳng định mọi con số trông quá thú vị hoặc khác biệt thường là sai do lỗi instrumentation, mất/trùng dữ liệu hoặc lỗi tính toán. Đáp án b sai vì nó mô tả sai lệch về kích thước mẫu và p-value, không phải Twyman's Law. Đáp án c sai vì đó là nội dung của Goodhart's Law. Đáp án d sai vì dù nhiều ý tưởng thất bại, Twyman's Law nói về sự hoài nghi trước các con số bất thường chứ không đặt tỷ lệ suy giảm cố định.",
+      "order_index": 1
+    },
+    {
+      "id": "7d51b76d-b2a2-48fd-8d30-fcbeffd1f5bc",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Trong thực tế vận hành thí nghiệm, nhóm sản phẩm thường phản ứng bất đối xứng như thế nào trước các kết quả cực đoan, và cách tiếp cận phòng thủ (tương tự `assert()` trong lập trình) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Họ nghi ngờ kết quả dương bất ngờ nhưng vội vàng công nhận kết quả âm bất ngờ; giải pháp là tăng ngưỡng p-value lên 0.10."
+        },
+        {
+          "id": "b",
+          "text": "Họ có xu hướng bịa câu chuyện ăn mừng khi thấy kết quả dương bất ngờ nhưng tìm lỗi để bác bỏ khi thấy kết quả âm; giải pháp là chạy các kiểm tra toàn vẹn tự động như phát hiện user xuất hiện ở cả hai biến thể."
+        },
+        {
+          "id": "c",
+          "text": "Họ luôn bỏ qua cả kết quả dương lẫn kết quả âm nếu vượt quá 5% thay đổi; giải pháp là xóa thủ công các giá trị ngoại lai trước khi chạy t-test."
+        },
+        {
+          "id": "d",
+          "text": "Họ ưu tiên tin vào trực giác của lãnh đạo khi số liệu mâu thuẫn; giải pháp là chỉ đo lường một chỉ số duy nhất để tránh tranh cãi."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: tác giả chỉ rõ con người dễ ăn mừng và thêu dệt câu chuyện khi thấy kết quả dương bất ngờ, còn khi thấy kết quả âm thì tìm hạn chế của nghiên cứu để bác bỏ; do đó cần các bài kiểm tra toàn vẹn giống `assert()` (như kiểm tra user bị trùng ở cả Control và Treatment hay tỷ lệ chia mẫu lệch). Đáp án a sai vì đảo ngược xu hướng tâm lý thực tế và tăng p-value làm tăng dương tính giả. Đáp án c sai vì không được tự ý bỏ qua kết quả lớn mà phải điều tra nguyên nhân. Đáp án d sai vì đi ngược lại tinh thần data-driven và kiểm chứng tính toàn vẹn dữ liệu.",
+      "order_index": 2
+    },
+    {
+      "id": "eff2539f-c593-44a6-818a-2dab085b03ba",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Một thí nghiệm A/B kết thúc với p-value = 0.24 (không có ý nghĩa thống kê ở ngưỡng 0.05). Kết luận nào sau đây là chính xác nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tính năng mới chắc chắn không có bất kỳ tác động nào lên người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Xác suất để giả thuyết không (Null hypothesis) đúng là 24%."
+        },
+        {
+          "id": "c",
+          "text": "Dữ liệu không đủ bằng chứng để bác bỏ Null hypothesis; có khả năng thí nghiệm bị thiếu lực thống kê (underpowered) hoặc hiệu ứng bị pha loãng do phân tích trên toàn bộ người dùng."
+        },
+        {
+          "id": "d",
+          "text": "Cần tiếp tục chạy thí nghiệm thêm và kiểm tra p-value mỗi ngày cho đến khi p-value nhỏ hơn 0.05."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì trong khung NHST, không đạt ý nghĩa thống kê không chứng minh Treatment effect bằng 0; thí nghiệm có thể bị underpowered (như đánh giá 115 A/B test tại GoodUI.org cho thấy phần lớn thiếu power) hoặc hiệu ứng trên tập nhỏ bị pha loãng khi phân tích toàn tập. Đáp án a sai vì đồng nhất không có ý nghĩa thống kê với không có hiệu ứng. Đáp án b sai vì p-value không phải xác suất Null hypothesis đúng. Đáp án d sai vì hành động đó là peeking at p-values gây sai lệch nghiêm trọng.",
+      "order_index": 3
+    },
+    {
+      "id": "bbc1ca04-fae5-45bf-8cda-b637f0d575a7",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Một tính năng mới chỉ ảnh hưởng đến 5% người dùng truy cập trang thanh toán, nhưng nhóm phân tích lại tính chỉ số OEC trên toàn bộ 100% người dùng ghé thăm website. Rủi ro lớn nhất của cách làm này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo ra Sample Ratio Mismatch (SRM) ngay lập tức do tỷ lệ người dùng không cân bằng."
+        },
+        {
+          "id": "b",
+          "text": "Làm tăng tỷ lệ dương tính giả (Type I error) lên gấp 5 đến 10 lần."
+        },
+        {
+          "id": "c",
+          "text": "Vi phạm giả định SUTVA vì nhóm 95% người dùng sẽ giao tiếp và làm nhiễu nhóm 5%."
+        },
+        {
+          "id": "d",
+          "text": "Hiệu ứng thực sự (dù lớn trên nhóm 5%) bị pha loãng (diluted) bởi 95% người dùng không bị tác động, làm giảm statistical power và khiến hiệu ứng không thể phát hiện được."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: chương 3 nhấn mạnh nếu thí nghiệm chỉ tác động một tập con nhỏ, cần phân tích riêng tập bị tác động (impacted subset); nếu gộp cả tập không bị tác động sẽ làm pha loãng hiệu ứng khiến không phát hiện được trên tổng thể. Đáp án a sai vì phân tích toàn tập không tự gây ra SRM. Đáp án c sai vì việc không bị tác động không tạo ra sự can thiệp giữa các đơn vị (SUTVA). Đáp án b sai vì pha loãng làm tăng âm tính giả (giảm power), không phải tăng dương tính giả 5–10 lần (đó là hệ quả của peeking).",
+      "order_index": 4
+    },
+    {
+      "id": "ccd3e14b-47a2-41aa-8d91-41da52dcd1b5",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Định nghĩa chính xác về p-value trong kiểm định giả thuyết cho thí nghiệm có đối chứng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xác suất để giá trị trung bình của Treatment khác với giá trị trung bình của Control dựa trên dữ liệu thu thập được."
+        },
+        {
+          "id": "b",
+          "text": "Xác suất thu được kết quả quan sát chính xác bằng giá trị hiện tại, giả định rằng Treatment có hiệu ứng thực."
+        },
+        {
+          "id": "c",
+          "text": "Xác suất xảy ra lỗi dương tính giả (false positive) nếu ta quyết định bác bỏ Null hypothesis."
+        },
+        {
+          "id": "d",
+          "text": "Xác suất thu được kết quả bằng hoặc cực đoan hơn kết quả đã quan sát, với điều kiện giả định rằng Null hypothesis là đúng."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng theo định nghĩa chuẩn: p-value là xác suất quan sát được kết quả bằng hoặc cực đoan hơn thực tế, *với giả định Null hypothesis là đúng* (conditioning on the Null hypothesis là điểm cốt lõi). Đáp án a sai vì đó là lỗi diễn giải phổ biến nhất mà sách cảnh báo. Đáp án b sai vì p-value tính dưới giả định Null đúng và phải bao gồm cả các giá trị cực đoan hơn. Đáp án c sai vì đó là hiểu lầm số 4 trong danh sách của Goodman (2008).",
+      "order_index": 5
+    },
+    {
+      "id": "d846db83-9327-4b70-bc09-a4f70b7fc9ab",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "multi_select",
+      "prompt": "Theo danh sách hiểu lầm về p-value của Goodman (2008) được trích dẫn trong Chương 3, những phát biểu nào sau đây là SAI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu p-value = 0.05, giả thuyết không (Null hypothesis) chỉ có 5% khả năng là đúng."
+        },
+        {
+          "id": "b",
+          "text": "Nếu p-value = 0.05 và ta bác bỏ Null hypothesis, xác suất mắc lỗi dương tính giả (false positive) chỉ là 5%."
+        },
+        {
+          "id": "c",
+          "text": "Việc tính p-value luôn phụ thuộc vào các giả định ngầm như thu thập dữ liệu ngẫu nhiên và không thực hiện phân tích trung gian làm thay đổi cách chọn kiểm định."
+        },
+        {
+          "id": "d",
+          "text": "p-value = 0.05 có nghĩa là dữ liệu quan sát được sẽ chỉ xuất hiện đúng 5% số lần dưới Null hypothesis (không tính các giá trị cực đoan hơn)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các phát biểu a, b, d đều là 3 trong 4 hiểu lầm kinh điển về p-value theo Goodman (2008): (a) sai vì p-value được tính dưới điều kiện Null đúng chứ không phải xác suất Null đúng; (b) sai vì để tính false positive rate cần dùng định lý Bayes với xác suất tiên nghiệm (prior probability), như ví dụ biến chì thành vàng có 100% false positive; (d) sai vì định nghĩa p-value phải bao gồm các kết quả bằng *hoặc cực đoan hơn*. Phát biểu c là ĐÚNG (theo Greenland et al. 2016), nên không được chọn.",
+      "order_index": 6
+    },
+    {
+      "id": "2967609d-9e29-448d-8478-65232a076875",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Ví dụ thí nghiệm 'biến chì thành vàng bằng phản ứng hóa học' với phép đo nhiễu trong Chương 3 nhằm minh họa điều gì về p-value?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi Null hypothesis chắc chắn đúng (không thể biến chì thành vàng bằng hóa chất), 100% các lần bác bỏ ở ngưỡng p < 0.05 đều là false positive; muốn tính false positive rate phải dùng định lý Bayes kèm prior probability."
+        },
+        {
+          "id": "b",
+          "text": "Phép đo có nhiễu luôn làm cho p-value lớn hơn 0.05 nên không bao giờ bác bỏ được Null hypothesis."
+        },
+        {
+          "id": "c",
+          "text": "Cần giảm ngưỡng p-value xuống 0.001 để biến false positive rate về đúng 0%."
+        },
+        {
+          "id": "d",
+          "text": "Định lý Bayes chứng minh rằng p-value bằng đúng xác suất hậu nghiệm của giả thuyết thay thế."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: vì phản ứng hóa học không thể đổi số hiệu nguyên tử của chì (82) sang vàng (79), mọi lần bác bỏ Null đều là dương tính giả (100% false positive) bất kể p-value = 0.05; để tính tỷ lệ dương tính giả thực sự cần Bayes Theorem và prior probability. Đáp án b sai vì do nhiễu, vẫn có 5% số lần thí nghiệm cho p < 0.05. Đáp án c sai vì dù hạ ngưỡng xuống 0.001, khi Null chắc chắn đúng thì mọi lần bác bỏ vẫn là 100% false positive. Đáp án d sai vì p-value không bằng xác suất hậu nghiệm.",
+      "order_index": 7
+    },
+    {
+      "id": "27c0bc9d-121d-4b9c-b995-8a5214167c87",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Việc liên tục theo dõi p-value trong quá trình thí nghiệm đang chạy (peeking at p-values) gây ra hệ quả gì, và Google, LinkedIn, Microsoft giải quyết vấn đề này chủ yếu bằng cách nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Làm giảm độ nhạy thí nghiệm 5–10 lần; họ giải quyết bằng cách tăng kích thước nhóm Control lên 90%."
+        },
+        {
+          "id": "b",
+          "text": "Gây ra Sample Ratio Mismatch; họ giải quyết bằng cách tự động ẩn scorecard nếu có hơn 2 lần xem báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Gây thiên lệch nghiêm trọng (5–10 lần) trong việc tuyên bố kết quả có ý nghĩa thống kê; họ giải quyết bằng cách xác định trước thời lượng thí nghiệm cố định (ví dụ 1 tuần) trước khi kết luận."
+        },
+        {
+          "id": "d",
+          "text": "Không gây sai lệch nếu kích thước mẫu lớn hơn 100,000 người dùng; họ giải quyết bằng cách chỉ chạy kiểm định trên nhóm heavy users."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: peeking tạo ra bài toán kiểm định bội làm sai lệch kết luận ý nghĩa thống kê gấp 5–10 lần. Chương 3 nêu 2 giải pháp: (1) dùng sequential tests với always valid p-values hoặc Bayesian testing (Optimizely áp dụng), và (2) dùng thời lượng thí nghiệm xác định trước như 1 tuần (Google, LinkedIn, Microsoft áp dụng). Đáp án a sai vì peeking tăng dương tính giả chứ không giảm độ nhạy. Đáp án b sai vì peeking không gây SRM. Đáp án d sai vì mẫu lớn không loại bỏ được sai lệch do peeking.",
+      "order_index": 8
+    },
+    {
+      "id": "6d890703-dedc-42e6-a6ae-cacf35d016ad",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "multi_select",
+      "prompt": "Vấn đề kiểm định nhiều giả thuyết (multiple comparisons problem) — khi ta chọn p-value nhỏ nhất làm chệch ước lượng p-value và effect size — có thể biểu hiện qua những tình huống nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xem xét đồng thời hàng chục hoặc hàng trăm chỉ số (metrics) trong cùng một thí nghiệm."
+        },
+        {
+          "id": "b",
+          "text": "Phân tích sâu qua nhiều phân khúc người dùng khác nhau (quốc gia, trình duyệt, người dùng mới/cũ)."
+        },
+        {
+          "id": "c",
+          "text": "Chạy lặp lại nhiều phiên bản (iterations) của một thí nghiệm không có tác động (như A/A test chạy 20 lần có thể cho p < 0.05 do ngẫu nhiên)."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ đánh giá duy nhất một chỉ số OEC đã định sẵn sau khi hết thời lượng 1 tuần cố định."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đều là các biểu hiện chính thức của multiple comparisons problem được liệt kê trong Chương 3 (cùng với việc peeking qua thời gian), và False Discovery Rate (FDR) là khái niệm cốt lõi để xử lý. Đáp án d sai vì đánh giá 1 chỉ số OEC duy nhất tại 1 thời điểm định sẵn là cách thực hành chuẩn để *tránh* multiple testing.",
+      "order_index": 9
+    },
+    {
+      "id": "567ee81e-a397-401b-b19b-f0896ea40fd5",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Khi so sánh riêng lẻ khoảng tin cậy 95% (95% Confidence Interval) của nhóm Control và nhóm Treatment, nhận định nào sau đây là ĐÚNG theo quy tắc thống kê của van Belle (2008)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu hai khoảng tin cậy 95% chồng lấn lên nhau dù chỉ một chút thì sự khác biệt chắc chắn không có ý nghĩa thống kê."
+        },
+        {
+          "id": "b",
+          "text": "Khoảng tin cậy 95% của hiệu số (Treatment effect) không có mối liên hệ toán học nào với p-value."
+        },
+        {
+          "id": "c",
+          "text": "Nếu hai khoảng tin cậy 95% không chồng lấn nhau thì vẫn chưa thể kết luận p-value < 0.05 cho đến khi kiểm tra độ chồng lấn dưới 5%."
+        },
+        {
+          "id": "d",
+          "text": "Hai khoảng tin cậy 95% có thể chồng lấn tới 29% nhưng hiệu số (delta) vẫn có ý nghĩa thống kê; ngược lại, nếu chúng không chồng lấn thì chắc chắn có ý nghĩa thống kê với p-value < 0.05."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: theo van Belle (2008), hai khoảng tin cậy 95% riêng lẻ của Control và Treatment có thể chồng lấn tới 29% mà sự khác biệt vẫn có ý nghĩa thống kê; còn chiều ngược lại thì luôn đúng — nếu hai 95% CI không chồng lấn, chắc chắn Treatment effect có ý nghĩa thống kê (p < 0.05). Đáp án a sai vì đây chính là hiểu lầm phổ biến nhất. Đáp án c sai vì không chồng lấn đã đảm bảo p < 0.05. Đáp án b sai vì có tính đối ngẫu (duality): 95% CI của Treatment effect không chứa 0 tương đương p < 0.05.",
+      "order_index": 10
+    },
+    {
+      "id": "18d9dd70-8177-4312-be2c-cdd2d20c69c5",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Sau khi chạy xong một thí nghiệm, ta tính được khoảng tin cậy 95% cho Treatment effect là [+1.2%, +3.8%]. Cách diễn giải nào sau đây là chuẩn xác theo thống kê tần suất (frequentist)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có đúng 95% xác suất giá trị Treatment effect thực sự nằm trong khoảng [+1.2%, +3.8%]."
+        },
+        {
+          "id": "b",
+          "text": "95% người dùng trong nhóm Treatment có mức cải thiện nằm từ 1.2% đến 3.8%."
+        },
+        {
+          "id": "c",
+          "text": "Với khoảng cụ thể này, giá trị thực hoặc nằm hoàn toàn bên trong (100%) hoặc hoàn toàn bên ngoài (0%); con số 95% chỉ tần suất các khoảng tin cậy 95% được tính từ nhiều nghiên cứu lặp lại sẽ bao phủ giá trị thực."
+        },
+        {
+          "id": "d",
+          "text": "Vì khoảng này không chứa 0 nên xác suất Null hypothesis đúng nhỏ hơn 5%."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng theo Greenland et al. (2016) trích trong Chương 3: đối với một khoảng tin cậy cụ thể đã tính ra, Treatment effect thực là hằng số nên nó hoặc nằm trong khoảng (100%) hoặc không (0%); mức tin cậy 95% mô tả tần suất dài hạn của quy trình xây dựng CI qua nhiều nghiên cứu. Đáp án a sai vì gán xác suất 95% cho một khoảng cố định cụ thể. Đáp án b sai vì CI ước lượng tham số trung bình (effect), không phải phân phối của từng cá nhân. Đáp án d sai vì lặp lại hiểu lầm về p-value (không phải xác suất Null đúng).",
+      "order_index": 11
+    },
+    {
+      "id": "90442973-748c-4281-a588-8f223a86cb26",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt cốt lõi giữa Internal Validity (tính hợp lệ nội tại) và External Validity (tính hợp lệ ngoại tại) trong thí nghiệm có đối chứng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Internal Validity đánh giá tính đúng đắn của kết quả trong chính thí nghiệm đó, còn External Validity đánh giá khả năng tổng quát hóa kết quả sang các quần thể khác hoặc theo thời gian."
+        },
+        {
+          "id": "b",
+          "text": "Internal Validity chỉ áp dụng cho thí nghiệm nội bộ nhân viên công ty, còn External Validity áp dụng cho người dùng bên ngoài."
+        },
+        {
+          "id": "c",
+          "text": "Internal Validity đo lường độ mạnh của hiệu ứng (effect size), còn External Validity đo lường độ tin cậy thống kê (p-value)."
+        },
+        {
+          "id": "d",
+          "text": "Internal Validity liên quan đến novelty và primacy effects, còn External Validity liên quan đến SRM và SUTVA."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng theo định nghĩa trong Chương 3: Internal Validity là tính đúng đắn của kết quả thí nghiệm mà không cố gắng tổng quát hóa, còn External Validity là mức độ có thể tổng quát hóa sang quần thể khác (quốc gia, trang web khác) và qua thời gian. Đáp án b sai vì nhầm nghĩa đen của từ 'internal/external'. Đáp án c sai vì nhầm sang khái niệm ý nghĩa thực tiễn và ý nghĩa thống kê. Đáp án d sai vì đảo ngược hoàn toàn các mối đe dọa của hai loại validity.",
+      "order_index": 12
+    },
+    {
+      "id": "4b703aa2-cbe2-4213-a8b7-3060b5bd68f5",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "multi_select",
+      "prompt": "Giả định SUTVA (Stable Unit Treatment Value Assumption) cho rằng hành vi của một đơn vị thí nghiệm không bị ảnh hưởng bởi việc phân bổ biến thể của các đơn vị khác. Những tình huống nào sau đây VI PHẠM SUTVA?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thử nghiệm thay đổi màu sắc nút thanh toán trên một trang thương mại điện tử độc lập mà không có tương tác giữa người mua hay tranh chấp tài nguyên."
+        },
+        {
+          "id": "b",
+          "text": "Tính năng mới trên mạng xã hội hoặc công cụ gọi peer-to-peer như Skype tạo ra hiệu ứng lan tỏa (spillover) giữa người dùng Treatment và bạn bè họ ở Control."
+        },
+        {
+          "id": "c",
+          "text": "Thị trường hai phía (như đấu giá quảng cáo, Airbnb, Uber) khi việc hạ giá ở nhóm Treatment làm thay đổi nguồn cung hoặc giá đấu thầu tác động đến nhóm Control."
+        },
+        {
+          "id": "d",
+          "text": "Lỗi rò rỉ bộ nhớ (memory leak) hoặc crash máy chủ ở nhóm Treatment trên hạ tầng CPU/cache dùng chung làm chậm hoặc đánh sập luôn trải nghiệm của người dùng Control."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án b, c, d đều là các tình huống vi phạm SUTVA kinh điển trong Chương 3: (b) tương tác trực tiếp qua mạng xã hội/Skype/co-authoring; (c) thị trường hai phía ảnh hưởng qua phía đối diện; (d) tài nguyên dùng chung (CPU, bộ nhớ, cache) khiến lỗi ở Treatment kéo sập cả Control làm delta biến mất. Đáp án a không vi phạm SUTVA vì người dùng độc lập với nhau.",
+      "order_index": 13
+    },
+    {
+      "id": "539f1fc7-e4cd-4743-a3c5-8754801fc30c",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Trong một thí nghiệm thực tế được kể ở Chương 3, code của nhóm Treatment chứa bug làm crash máy chủ dùng chung cho cả Control và Treatment. Điều gì xảy ra với chỉ số chênh lệch (delta) giữa Treatment và Control?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Delta sẽ cực kỳ âm vì chỉ có người dùng Treatment gặp lỗi crash."
+        },
+        {
+          "id": "b",
+          "text": "Delta sẽ dương giả tạo vì người dùng Control bị loại khỏi tập dữ liệu phân tích."
+        },
+        {
+          "id": "c",
+          "text": "Delta trên các chỉ số chính trông gần như không khác biệt vì crash máy chủ đánh sập cả người dùng Control, khiến cả hai nhóm đều chịu thiệt hại tương tự nhau."
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống sẽ tự động sửa lỗi SUTVA bằng cách áp dụng phương pháp Intention-to-Treat."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: khi Treatment làm crash máy chủ dùng chung, người dùng Control trên cùng máy cũng bị ảnh hưởng theo; do cả hai quần thể đều suy giảm tương tự nhau nên chênh lệch (delta) giữa Treatment và Control gần như bằng 0, che giấu hoàn toàn sự cố nghiêm trọng. Đáp án a và b sai vì cả hai nhóm cùng chịu ảnh hưởng của máy chủ dùng chung. Đáp án d sai vì Intention-to-Treat dùng cho non-random attrition, không xử lý được vi phạm SUTVA do tài nguyên dùng chung.",
+      "order_index": 14
+    },
+    {
+      "id": "6cf4d328-e98e-4e42-92dc-0be384419d23",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Vì sao việc chỉ phân tích dữ liệu của những người dùng đã hoạt động liên tục trong 2 tháng gây ra Survivorship Bias, và bài học từ nhà thống kê Abraham Wald trong Thế chiến II minh họa điều này như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhóm hoạt động lâu dễ bị nhiễu bởi bot; Wald khuyên nên bọc giáp thêm ở phần cánh máy bay nơi có nhiều lỗ đạn nhất."
+        },
+        {
+          "id": "b",
+          "text": "Phân tích chỉ trên nhóm 'sống sót' bỏ qua những người dùng đã rời bỏ vì trải nghiệm tệ; tương tự, Wald chỉ ra cần bọc giáp ở những vị trí KHÔNG có lỗ đạn trên máy bay quay về, vì máy bay trúng đạn ở đó đã bị rơi."
+        },
+        {
+          "id": "c",
+          "text": "Người dùng lâu năm luôn có phản ứng tiêu cực với thay đổi mới (primacy effect); Wald khuyên nên loại bỏ các máy bay cũ khỏi mẫu thống kê."
+        },
+        {
+          "id": "d",
+          "text": "Thời gian 2 tháng quá dài làm tăng phương sai mẫu; Wald chứng minh mật độ lỗ đạn tuân theo phân phối chuẩn nên không cần bọc giáp."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: chỉ xét người dùng còn hoạt động sau thời gian dài tạo ra survivorship bias vì bỏ sót nhóm đã rời bỏ; Abraham Wald nhận ra lỗ đạn phân bố gần như đồng đều, nên các vùng không có vết đạn trên máy bay trở về mới là vùng chí mạng (máy bay trúng đạn ở đó đã không thể quay về để kiểm tra). Đáp án a sai vì ngược hoàn toàn với kết luận của Wald. Đáp án c và d sai vì gán ghép sai khái niệm primacy effect và phân phối chuẩn.",
+      "order_index": 15
+    },
+    {
+      "id": "49ec0d33-aae5-4681-a4d7-f9856d3b1530",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Một nền tảng quảng cáo triển khai A/B test: nhóm Treatment được đề xuất tính năng tối ưu chiến dịch tự động, nhưng chỉ 30% nhà quảng cáo trong nhóm Treatment chọn bật tính năng này. Để tránh selection bias, ta nên phân tích như thế nào theo nguyên tắc Intention-to-Treat (ITT)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ so sánh 30% nhà quảng cáo đã bật tính năng với toàn bộ nhóm Control."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển 70% nhà quảng cáo không bật tính năng sang nhóm Control rồi mới so sánh."
+        },
+        {
+          "id": "c",
+          "text": "Giữ nguyên phân bổ ngẫu nhiên ban đầu (toàn bộ 100% nhóm Treatment, bất kể họ có thực thi tối ưu hay không) để so sánh với nhóm Control."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ 70% nhà quảng cáo có mức chi tiêu thấp nhất ở nhóm Control để cân bằng kích thước với 30% ở nhóm Treatment."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: khi có sự tự chọn hoặc rời bỏ không ngẫu nhiên (non-random attrition), phân tích chỉ những người tham gia sẽ gây selection bias và thường thổi phồng (overstate) Treatment effect; Intention-to-Treat sử dụng phân bổ ban đầu (initial assignment) để đo hiệu ứng của *lời đề nghị/ý định điều trị*. Đáp án a sai vì gây selection bias (những người chủ động tối ưu thường khác biệt sẵn). Đáp án b sai vì phá vỡ tính ngẫu nhiên hóa. Đáp án d sai vì cắt tỉa chủ quan nhóm Control tạo thiên lệch nghiêm trọng.",
+      "order_index": 16
+    },
+    {
+      "id": "34c39f9e-179d-48bf-8b64-0a151e7c2e5a",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Trong một thí nghiệm quy mô lớn được thiết kế chia đều 50/50 (tỷ lệ kỳ vọng 1.0), khi nào hệ thống thí nghiệm cần phát cảnh báo Sample Ratio Mismatch (SRM) nghiêm trọng và hành động khuyến nghị là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi tỷ lệ mẫu lệch dưới 0.99 hoặc trên 1.01 với p-value rất thấp (ví dụ < 0.001); hệ thống nên phát cảnh báo mạnh và ẩn các scorecards/báo cáo kết quả."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ khi tỷ lệ mẫu lệch quá 10% (dưới 0.90 hoặc trên 1.10); hệ thống chỉ cần gắn ghi chú nhỏ và vẫn cho phép ra quyết định launch."
+        },
+        {
+          "id": "c",
+          "text": "Khi p-value của chỉ số OEC nhỏ hơn 0.001; hệ thống nên tự động xóa bớt user ở nhóm nhiều hơn để đưa tỷ lệ về đúng 1.0."
+        },
+        {
+          "id": "d",
+          "text": "Khi tổng số người dùng nhỏ hơn 10,000; hệ thống nên chạy thêm 1 tuần để tỷ lệ tự cân bằng lại."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: với số lượng mẫu lớn, tỷ lệ < 0.99 hoặc > 1.01 cho thiết kế 1.0 thường báo hiệu lỗi nghiêm trọng; hệ thống nên cảnh báo mạnh và ẩn scorecards/reports nếu p-value của tỷ lệ thấp (ví dụ < 0.001). Đáp án b sai vì ngay cả chênh lệch rất nhỏ (< 1%, như vụ MSN tỷ lệ 0.992) cũng đủ làm đảo chiều Treatment effect. Đáp án c sai vì SRM kiểm tra tỷ lệ số lượng đơn vị mẫu chứ không phải OEC, và không được tự ý xóa mẫu. Đáp án d sai vì mẫu lớn càng làm chênh lệch nhỏ trở nên cực kỳ bất thường về mặt xác suất.",
+      "order_index": 17
+    },
+    {
+      "id": "81c31553-794d-4300-bfec-24dab82a519e",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "multi_select",
+      "prompt": "Tại sao việc triển khai A/B test bằng cách chuyển hướng trình duyệt (browser redirect) chỉ riêng cho nhóm Treatment sang một trang mới lại thường xuyên gây ra SRM và sai lệch kết quả?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khác biệt hiệu năng: người dùng Treatment phải chịu thêm độ trễ chuyển hướng (có thể tới hàng trăm mili-giây), ảnh hưởng tiêu cực đến các chỉ số chính."
+        },
+        {
+          "id": "b",
+          "text": "Trình duyệt tự động chặn toàn bộ cookie của nhóm Control mỗi khi có lệnh chuyển hướng xảy ra ở nhóm Treatment."
+        },
+        {
+          "id": "c",
+          "text": "Hành vi của Bots: một số bot không đi theo thẻ meta `http-equiv=\"REFRESH\"`, trong khi bot khác lại xem trang mới là trang chưa khám phá và crawl sâu hơn."
+        },
+        {
+          "id": "d",
+          "text": "Tính bất đối xứng (asymmetry): người dùng bookmark hoặc chia sẻ link trang Treatment cho bạn bè, gây nhiễm bẩn (contamination) vì trang Treatment thường không kiểm tra lại quyền ngẫu nhiên hóa."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án a, c, d là đúng cả 3 lý do được phân tích trong Chương 3 về browser redirects (giải pháp là ưu tiên server-side, hoặc nếu bắt buộc phải redirect thì redirect cả Control và Treatment để chịu cùng một 'penalty'). Đáp án b sai vì trình duyệt của người dùng Control hoàn toàn không bị tác động bởi lệnh redirect của người dùng Treatment.",
+      "order_index": 18
+    },
+    {
+      "id": "e374e0f9-64a4-4c80-95f6-65c707bb5604",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Tracking click bằng web beacon (ảnh 1x1 GIF) vốn bị mất mát dữ liệu (lossy), nhưng bình thường vẫn chấp nhận được trong A/B test. Khi nào thì tính chất lossy này trở thành nguyên nhân gây ra SRM?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi tỷ lệ mất dữ liệu của cả Control và Treatment cùng ở mức 5% như nhau."
+        },
+        {
+          "id": "b",
+          "text": "Khi website có lượng truy cập quá lớn khiến file ảnh 1x1 GIF không thể tải về bộ nhớ đệm của máy chủ."
+        },
+        {
+          "id": "c",
+          "text": "Khi web beacon được gửi qua giao thức HTTPS thay vì HTTP cho toàn bộ website."
+        },
+        {
+          "id": "d",
+          "text": "Khi Treatment làm thay đổi tỷ lệ mất mát beacon (ví dụ đặt web beacon ở vị trí khác trên trang gây khác biệt thời gian tải), khiến những người dùng ít hoạt động (như chỉ có 1 click) xuất hiện với tỷ lệ khác nhau giữa hai nhóm."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: nếu tỷ lệ mất beacon là như nhau giữa các biến thể thì thường không gây vấn đề, nhưng nếu Treatment tác động đến tỷ lệ mất (ví dụ đổi vị trí web beacon trên trang gây lệch timing), người dùng chỉ có 1 click sẽ bị ghi nhận khác nhau giữa hai nhóm dẫn đến SRM. Đáp án a và c sai vì ảnh hưởng đồng đều lên cả hai biến thể. Đáp án b sai vì không phải cơ chế gây SRM được nêu trong sách.",
+      "order_index": 19
+    },
+    {
+      "id": "afdff85a-453a-40f2-9bca-563b861ba8df",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "multi_select",
+      "prompt": "Những tình huống nào sau đây minh họa cho hiệu ứng tồn dư / mang sang (residual or carryover effects) có thể gây SRM hoặc làm sai lệch kết quả khi chạy lại thí nghiệm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một thí nghiệm có bug nghiêm trọng bị tạm dừng để sửa lỗi rồi chạy tiếp trên cùng tập người dùng mà không re-randomize, khiến tác động tiêu cực cũ vẫn kéo dài nhiều tháng."
+        },
+        {
+          "id": "b",
+          "text": "Thuật toán 'People You May Know' tại LinkedIn rất hiệu quả làm tăng lượt truy cập; khi dừng và khởi động lại thí nghiệm, hiệu ứng tích cực tồn dư từ đợt trước đủ mạnh để tạo ra SRM."
+        },
+        {
+          "id": "c",
+          "text": "Chiến dịch giáo dục dùng browser cookie đếm tối đa 3 lần hiển thị thông điệp cho Treatment; khi khởi động lại thí nghiệm, người dùng Treatment cũ đã có `count > 0` nên thấy ít lần hơn hoặc không thấy nữa."
+        },
+        {
+          "id": "d",
+          "text": "Chạy thí nghiệm độc lập trên hai quốc gia Mỹ và Canada với tỷ lệ phân bổ giống hệt nhau 50/50."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Cả a, b, c đều là các ví dụ thực tế về residual/carryover effects trong Chương 3 (giải pháp là chạy pre-experiment A/A test và chủ động re-randomize, dù cần lưu ý việc re-randomize có thể phá vỡ tính nhất quán trải nghiệm của một số user). Đáp án d sai vì chạy đồng thời ở hai quốc gia cùng tỷ lệ 50/50 không tạo ra carryover effect.",
+      "order_index": 20
+    },
+    {
+      "id": "a7e49b90-f929-49a0-a3e9-05d696ba8ce4",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Nhóm marketing chạy A/B test nội dung email với tỷ lệ chia ngẫu nhiên 50/50 chuẩn xác, nhưng tỷ lệ mở email lại xuất hiện SRM rõ rệt. Khi điều tra, họ thấy thời điểm mở email của hai nhóm tập trung ở hai khung giờ khác nhau. Nguyên nhân khả dĩ nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Time-of-Day Effects: để tiện lập trình, hệ thống đã gửi email cho toàn bộ nhóm Control trước (trong giờ làm việc) rồi mới gửi cho nhóm Treatment (sau giờ làm việc)."
+        },
+        {
+          "id": "b",
+          "text": "Hàm băm Jenkins SpookyHash không tương thích với địa chỉ email."
+        },
+        {
+          "id": "c",
+          "text": "Người dùng nhóm Treatment gặp hiệu ứng Novelty Effect ngay trong giờ đầu tiên."
+        },
+        {
+          "id": "d",
+          "text": "Vi phạm SUTVA do người dùng nhóm Control chuyển tiếp email cho nhóm Treatment."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: đây là ví dụ thực tế về Time-of-Day Effects trong Chương 3 — dù ngẫu nhiên hóa chuẩn, việc gửi hàng loạt cho Control trước (giờ làm việc) và Treatment sau (ngoài giờ làm việc) làm lệch hành vi mở email và gây ra SRM. Đáp án b sai vì Jenkins SpookyHash là hàm băm tốt được Microsoft sử dụng (trái với Fowler-Noll-Vo ở Yahoo! gặp lỗi khi chồng lấp nhiều lớp). Đáp án c sai vì novelty effect là suy giảm theo nhiều ngày, không gây SRM do lệch khung giờ gửi. Đáp án d sai vì không giải thích việc thời điểm mở email tách biệt theo khung giờ.",
+      "order_index": 21
+    },
+    {
+      "id": "8c6ee0d0-513f-44ac-873f-fca26a683541",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Trong hệ thống thí nghiệm chồng lấp (overlapping experiments) và kích hoạt có điều kiện (triggering), phát biểu nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm băm Fowler-Noll-Vo (FNV) đảm bảo phân phối hoàn hảo cho mọi số lượng thí nghiệm chồng lấp, còn MD5 bị cấm dùng vì phân phối lệch."
+        },
+        {
+          "id": "b",
+          "text": "Hàm băm phi mật mã như Jenkins SpookyHash chậm hơn MD5 nên không nên dùng cho hệ thống lớn."
+        },
+        {
+          "id": "c",
+          "text": "Hàm băm FNV tại Yahoo! từng thất bại khi mở rộng sang overlapping experiments; ngoài ra, nếu điều kiện triggering dựa trên thuộc tính biến đổi theo thời gian bị Treatment tác động (như trạng thái 'không hoạt động 3 tháng'), vòng lặp sau sẽ bị SRM."
+        },
+        {
+          "id": "d",
+          "text": "Triggering chỉ nên áp dụng cho thuộc tính thay đổi sau khi thí nghiệm kết thúc để tối ưu hóa độ nhạy."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Chương 3 dẫn chứng Zhao et al. (2016) cho thấy FNV đủ cho single-layer nhưng thất bại ở overlapping experiments (MD5 tốt nhưng chậm, Microsoft dùng Jenkins SpookyHash); đồng thời nếu triggering dựa trên thuộc tính thay đổi theo thời gian bị chính Treatment ảnh hưởng (ví dụ email kéo user không hoạt động 3 tháng quay lại hoạt động), lần chạy tiếp theo sẽ bị SRM. Đáp án a và b sai vì đảo ngược tính chất của FNV, MD5 và Jenkins SpookyHash. Đáp án d sai vì triggering tuyệt đối không được phụ thuộc vào thuộc tính bị Treatment làm thay đổi.",
+      "order_index": 22
+    },
+    {
+      "id": "54abef90-9cf5-4837-9192-bfdaf9a9eebe",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Trong case study tại cổng thông tin MSN (tăng số slide Info Pane từ 12 lên 16), kết quả ban đầu cho thấy mức độ tương tác giảm mạnh kèm SRM (tỷ lệ 0.992, p = 0.0000007). Sau khi điều tra, nguyên nhân thực sự và kết quả sau khi sửa lỗi là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Do trình duyệt IE7 không tải được slide thứ 13–16; sau khi sửa, mức độ tương tác không thay đổi (0%)."
+        },
+        {
+          "id": "b",
+          "text": "Do Treatment làm tăng tương tác quá mạnh khiến những người dùng tích cực nhất (heavy users) bị bộ lọc bot phân loại nhầm là bot và bị loại khỏi phân tích; sau khi sửa bộ lọc, kết quả đảo chiều thành tăng +3.3%."
+        },
+        {
+          "id": "c",
+          "text": "Do lượng bot tại Mỹ chiếm trên 90% lưu lượng MSN tràn vào nhóm Control; sau khi lọc thêm, kết quả giảm sâu hơn thành -5.0%."
+        },
+        {
+          "id": "d",
+          "text": "Do hàm băm chia sai tỷ lệ ngay từ đầu; sau khi chạy lại, kết quả giữ nguyên mức giảm ban đầu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: vì Treatment thực sự tăng tương tác mạnh, nhóm heavy users vượt ngưỡng heuristic nên bị data pipeline loại nhầm là bot, gây SRM (0.992) và làm kết quả trông như giảm; khi sửa bot filtering, kết quả đảo ngược hoàn toàn thành +3.3%. Điều này minh họa SRM thường do thiếu các đơn vị cực kỳ tốt (heavy users) hoặc cực kỳ tệ (0 clicks). Đáp án a sai vì nhầm với ví dụ lỗi JS trên IE7 ở phần Segment Differences. Đáp án c sai về tỷ lệ bot (ở Bing, Mỹ >50%, còn Trung Quốc và Nga >90%) và sai kết quả. Đáp án d sai về nguyên nhân gốc.",
+      "order_index": 23
+    },
+    {
+      "id": "3fe305b1-0548-4fb9-b265-3a26132bf90f",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Khi đánh giá External Validity của một thí nghiệm thành công tại Mỹ, đâu là nhận định chính xác về khả năng tổng quát hóa theo quần thể và theo thời gian?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tổng quát hóa sang quần thể khác thường đáng ngờ nhưng dễ giải quyết bằng cách chạy lại thí nghiệm ở thị trường mới; tổng quát hóa theo thời gian khó hơn và đôi khi cần giữ một holdout experiment trong nhiều tháng."
+        },
+        {
+          "id": "b",
+          "text": "Holdout experiment chỉ dùng để đo khác biệt giữa các trình duyệt, không dùng để đo hiệu ứng dài hạn."
+        },
+        {
+          "id": "c",
+          "text": "Nếu thí nghiệm không có SRM thì tự động đảm bảo cả Internal Validity lẫn External Validity trên toàn cầu và dài hạn."
+        },
+        {
+          "id": "d",
+          "text": "Tổng quát hóa sang quốc gia khác thường rất đáng tin cậy không cần chạy lại, còn tổng quát hóa theo thời gian thì dễ dàng kiểm chứng bằng t-test sau 1 ngày."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: Chương 3 khẳng định tổng quát hóa giữa các quần thể (quốc gia/trang web khác) thường không đảm bảo nhưng giải pháp đơn giản là chạy lại thí nghiệm ở thị trường đó; còn tổng quát hóa theo thời gian khó hơn nhiều (vì có primacy và novelty effects) nên đôi khi phải duy trì holdout experiment nhiều tháng. Đáp án d sai vì đảo ngược độ khó. Đáp án c sai vì không có SRM chỉ hỗ trợ Internal Validity, không đảm bảo External Validity. Đáp án b sai vì holdout experiment được nhắc đến chính để đo long-term effects.",
+      "order_index": 24
+    },
+    {
+      "id": "7a542782-d1b5-476b-a69f-a0694605c411",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Một công ty thay đổi link Outlook.com trên thanh điều hướng MSN để mở trực tiếp ứng dụng Outlook Mail. Tuần đầu tiên, số lượt click tăng vọt 28%, nhưng tỷ lệ người dùng click lại giảm dần rõ rệt qua từng ngày. Hiện tượng này minh họa cho khái niệm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Primacy effect: người dùng đã quen tính năng cũ nên hiệu ứng tăng dần theo thời gian khi họ thích nghi."
+        },
+        {
+          "id": "b",
+          "text": "Novelty effect (hoặc hiệu ứng không bền vững do bối rối): lượt click tăng đột biến ban đầu (người dùng bối rối click nhiều lần vì Outlook.com không mở) nhưng hiệu ứng suy giảm nhanh theo thời gian."
+        },
+        {
+          "id": "c",
+          "text": "Simpson's Paradox: do công ty thay đổi tỷ lệ phân bổ lưu lượng giữa ngày thường và cuối tuần."
+        },
+        {
+          "id": "d",
+          "text": "Survivorship Bias: do những người dùng không thích Outlook Mail đã gỡ trình duyệt."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: trong ví dụ MSN Outlook Mail ở mục Novelty Effects, lượt click tăng 28% không phải vì người dùng thích app mà vì họ bối rối khi Outlook.com không mở nên click lặp lại nhiều lần, và biểu đồ theo thời gian (Figure 3.5) cho thấy tỷ lệ click giảm rõ rệt — đặc trưng của hiệu ứng không bền vững/novelty. Đáp án a sai vì primacy effect là hiệu ứng ban đầu thấp/âm rồi cải thiện dần khi người dùng học cách dùng mới (hoặc ML học dần). Đáp án c và d sai vì không phải nguyên nhân trong tình huống này.",
+      "order_index": 25
+    },
+    {
+      "id": "0729d1a5-d200-4e52-9c04-b74861a92edc",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "multi_select",
+      "prompt": "Phân tích thí nghiệm tiêu chuẩn giả định Treatment effect không đổi theo thời gian. Những cách nào sau đây được Chương 3 khuyến nghị để phát hiện Primacy Effects và Novelty Effects?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dừng thí nghiệm ngay lập tức vào ngày đầu tiên khi hiệu ứng đang ở mức cao nhất để tránh bị suy giảm."
+        },
+        {
+          "id": "b",
+          "text": "Vẽ biểu đồ mức độ sử dụng hoặc Treatment effect (Delta%) theo từng ngày để kiểm tra xem có xu hướng tăng dần hay giảm dần hay không."
+        },
+        {
+          "id": "c",
+          "text": "Tách riêng nhóm người dùng xuất hiện trong 1–2 ngày đầu tiên (cohort ngày đầu) và vẽ biểu đồ Treatment effect của riêng nhóm đó theo thời gian."
+        },
+        {
+          "id": "d",
+          "text": "Nếu phát hiện xu hướng tăng/giảm rõ rệt theo thời gian, cần chạy thí nghiệm dài hơn để xác định thời điểm Treatment effect ổn định (hoặc kết luận ý tưởng tệ nếu đã rõ ràng)."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án b, c, d đều là các phương pháp phát hiện và xử lý primacy/novelty effects được nêu trực tiếp trong mục 'Detecting Primacy and Novelty Effects'. Đáp án a sai nghiêm trọng vì dừng thí nghiệm ở ngày đầu vừa mắc lỗi peeking, vừa bỏ qua day-of-week effect, vừa bị đánh lừa hoàn toàn bởi novelty effect.",
+      "order_index": 26
+    },
+    {
+      "id": "6d247de7-7f57-47de-bed6-05741ef27425",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "multi_select",
+      "prompt": "Về việc phân tích theo phân khúc (Segment Differences) và Heterogeneous Treatment Effects (CATEs), những nhận định nào sau đây là ĐÚNG theo Chương 3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sự chênh lệch CTR quảng cáo di động của Bing giữa iOS, Windows Phone và Android thực chất bắt nguồn từ sự khác nhau về cơ chế tracking click (redirect vs. web beacon) và lỗi ghi nhận thao tác vuốt (swipe) thành click trên Windows Phone."
+        },
+        {
+          "id": "b",
+          "text": "Phân tích sâu theo phân khúc trình duyệt giúp phát hiện lỗi tương thích JavaScript nghiêm trọng trên Internet Explorer 7 mà điểm số trung bình tổng thể không thể hiện rõ."
+        },
+        {
+          "id": "c",
+          "text": "Có thể áp dụng các kỹ thuật Machine Learning như Decision Trees và Random Forests để tự động tìm kiếm các phân khúc có Treatment effect khác biệt (CATEs), nhưng bắt buộc phải hiệu chỉnh cho multiple hypothesis testing."
+        },
+        {
+          "id": "d",
+          "text": "Khi tìm thấy một phân khúc bất kỳ có p-value = 0.04 trong tổng số 50 phân khúc được quét, có thể kết luận ngay phân khúc đó có hiệu ứng thực mà không cần hiệu chỉnh thống kê."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Cả a, b, c đều chính xác dựa trên các case study và hướng dẫn trong mục Segment Differences (Bing mobile CTR, IE7 JavaScript bug, Decision Trees/Random Forests tìm CATEs kèm lưu ý multiple testing). Đáp án d sai vì quét 50 phân khúc ở ngưỡng 0.05 chắc chắn tạo ra nhiều dương tính giả nếu không hiệu chỉnh multiple hypothesis testing.",
+      "order_index": 27
+    },
+    {
+      "id": "cf40263b-b087-4f96-8f40-01ab689e28bf",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Nhóm sản phẩm chia toàn bộ người dùng thành 2 phân khúc loại trừ nhau: 'Dùng tính năng F' (trung bình 20 sessions/user) và 'Không dùng tính năng F' (trung bình 10 sessions/user). Trong thí nghiệm, `sessions-per-user` TĂNG ở cả hai phân khúc. Tại sao ta vẫn CHƯA được ăn mừng, và nguyên tắc phân khúc đúng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì đây là Simpson's Paradox do tỷ lệ ramp-up thay đổi; cần lấy trung bình cộng đơn giản của hai phân khúc."
+        },
+        {
+          "id": "b",
+          "text": "Vì việc chia thành 2 phân khúc luôn làm giảm một nửa statistical power; cần gộp thành 4 phân khúc nhỏ hơn."
+        },
+        {
+          "id": "c",
+          "text": "Vì phân khúc 'Dùng tính năng F' luôn bị vi phạm giả định phân phối chuẩn; cần xóa nhóm 15 sessions/user khỏi dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Vì sự di cư người dùng (migration) do Treatment tác động (ví dụ người có 15 sessions/user ngừng dùng F chuyển sang nhóm không dùng F) có thể làm trung bình cả 2 nhóm cùng tăng trong khi tổng thể lại giảm hoặc đi ngang; nên dùng chỉ số tổng hợp (aggregate) và lý tưởng nhất là chỉ phân khúc theo thuộc tính xác định TRƯỚC thí nghiệm."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: Chương 3 giải thích rõ hiện tượng này khác với Simpson's Paradox — nó xảy ra do user migration giữa các phân khúc khi thuộc tính phân khúc bị Treatment tác động (rút người 15 sessions khỏi nhóm trung bình 20 làm nhóm 20 tăng, đẩy vào nhóm trung bình 10 làm nhóm 10 cũng tăng, nhưng tổng thể có thể giảm/ngang/tăng). Giải pháp là đánh giá trên aggregate và chỉ phân khúc theo giá trị xác định *trước* thí nghiệm. Đáp án a sai vì nhầm với Simpson's Paradox. Đáp án c và b sai về bản chất toán học.",
+      "order_index": 28
+    },
+    {
+      "id": "0c4c389f-379b-40cc-81d0-f620bee18881",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "single_choice",
+      "prompt": "Trong một thí nghiệm ramp-up: Thứ 6 chia 99% Control / 1% Treatment (Conversion rate: T = 2.30% > C = 2.02%); Thứ 7 chia 50% Control / 50% Treatment (Conversion rate: T = 1.20% > C = 1.00%). Khi gộp chung dữ liệu 2 ngày, Treatment lại có tỷ lệ chuyển đổi THẤP hơn Control (1.20% vs. 1.68%). Nguyên nhân toán học và hướng giải quyết theo Judea Pearl là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Do lỗi làm tròn số trong SQL; cần chuyển sang dùng số thực dấu phẩy động 64-bit."
+        },
+        {
+          "id": "b",
+          "text": "Đây là Simpson's Paradox do trung bình có trọng số (ngày Thứ 7 có tỷ lệ chuyển đổi chung thấp nhưng chiếm trọng số áp đảo trong nhóm Treatment); dữ liệu quan sát đơn thuần không tự giải quyết được mà cần dựa vào mô hình nhân quả (causal model) để chọn phân tích gộp hay phân tích theo phân khúc."
+        },
+        {
+          "id": "c",
+          "text": "Đây là lỗi SUTVA do khách hàng Thứ 6 quay lại mua vào Thứ 7; cần loại bỏ hoàn toàn dữ liệu Thứ 7."
+        },
+        {
+          "id": "d",
+          "text": "Đây là bằng chứng cho thấy Treatment thực sự tệ hơn Control theo nguyên lý Sure-Thing Principle."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: đây là bảng 3.1 kinh điển về Simpson's Paradox — vì trọng số nhóm Treatment dồn vào Thứ 7 (ngày có conversion rate nền thấp hơn nhiều), gộp dữ liệu làm đảo chiều kết quả. Theo Judea Pearl (2009), dữ liệu quan sát thuần túy không tự quyết định được nên dùng aggregate hay subpopulation mà cần causal model. Đáp án a và c sai nguyên nhân. Đáp án d sai vì Sure-Thing Principle khẳng định ngược lại: nếu hành động tăng xác suất sự kiện ở mọi quần thể con thì nó phải tăng xác suất ở toàn thể (tức Treatment thực sự tốt hơn ở đây).",
+      "order_index": 29
+    },
+    {
+      "id": "a3b95ccd-27f4-4d01-b327-a761003f4fa9",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "question_type": "multi_select",
+      "prompt": "Ngoài việc thay đổi tỷ lệ phân bổ trong quá trình ramp-up, những tình huống thực tế nào sau đây cũng có thể dẫn đến Simpson's Paradox khi gộp dữ liệu thí nghiệm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lấy mẫu không đồng đều theo trình duyệt (ví dụ lấy mẫu Opera và Firefox ở tỷ lệ cao hơn các trình duyệt khác) rồi gộp chung kết quả."
+        },
+        {
+          "id": "b",
+          "text": "Chạy thí nghiệm ở nhiều quốc gia với tỷ lệ Treatment khác nhau (ví dụ Mỹ 1% Treatment, Canada 50% Treatment) rồi tổng hợp chung."
+        },
+        {
+          "id": "c",
+          "text": "Chạy một thí nghiệm duy nhất ở tỷ lệ cố định 50/50 trên tất cả mọi phân khúc, quốc gia và ngày trong tuần mà không có sự thay đổi trọng số phân bổ nào."
+        },
+        {
+          "id": "d",
+          "text": "Chạy 50/50 cho đại đa số người dùng nhưng chỉ cho 1% nhóm khách hàng VIP (top 1% chi tiêu) tham gia thí nghiệm để giữ ổn định, sau đó gộp chung hai nhóm."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Cả a, b, d đều là các ví dụ thực tế gây Simpson's Paradox được liệt kê ở trang 55–56 (cùng với ví dụ nâng cấp từng data center DC1 và DC2). Điểm chung của chúng là gộp dữ liệu được thu thập với các tỷ lệ phân bổ (percentages) khác nhau. Đáp án c sai vì khi tỷ lệ phân bổ đồng nhất 50/50 trên mọi phân khúc và thời kỳ thì không xảy ra đảo chiều trọng số kiểu Simpson's Paradox.",
+      "order_index": 30
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "391a4bf7-6716-4876-951e-13d77284686f",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Twyman's Law phát biểu điều gì trong phân tích dữ liệu?",
+      "back_text": "Bất kỳ con số hay kết quả nào trông thú vị hoặc bất thường đều rất có khả năng là sai (thường do lỗi instrumentation, mất/trùng dữ liệu hoặc lỗi tính toán).",
+      "hint": "Quy luật hoài nghi số liệu",
+      "order_index": 1
+    },
+    {
+      "id": "41f64765-e13c-4983-8245-8594494002c8",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Con người thường có phản ứng tâm lý bất đối xứng nào khi thấy kết quả thí nghiệm bất ngờ?",
+      "back_text": "Khi thấy kết quả dương bất ngờ thì vội tạo câu chuyện và ăn mừng; khi thấy kết quả âm bất ngờ thì cố tìm điểm yếu của nghiên cứu để bác bỏ.",
+      "hint": "Thiên kiến xác nhận kết quả",
+      "order_index": 2
+    },
+    {
+      "id": "6d9cf392-42a2-49d1-8dd9-cb534faaffc0",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Tư duy `assert()` (defensive programming) áp dụng vào thí nghiệm trực tuyến như thế nào?",
+      "back_text": "Chạy các kiểm tra toàn vẹn tự động để bắt cờ đỏ: ví dụ người dùng xuất hiện ở cả hai biến thể hoặc tỷ lệ chia mẫu lệch xa thiết kế.",
+      "hint": "Kiểm tra ràng buộc toàn vẹn",
+      "order_index": 3
+    },
+    {
+      "id": "a3e4a67b-29fb-4a42-8022-34c7d73bd7ff",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Tại sao không được kết luận 'không có Treatment effect' khi p-value > 0.05?",
+      "back_text": "Vì thí nghiệm có thể bị thiếu lực thống kê (underpowered — không đủ mẫu), hoặc hiệu ứng bị pha loãng khi phân tích trên toàn bộ người dùng thay vì tập con bị tác động.",
+      "hint": "Thiếu lực thống kê NHST",
+      "order_index": 4
+    },
+    {
+      "id": "8254919f-2bb0-4436-ba6b-228a0a028dc9",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Phân tích trên toàn bộ người dùng thay vì tập con bị tác động (impacted subset) gây ra rủi ro gì?",
+      "back_text": "Hiệu ứng thực sự (dù lớn trên nhóm nhỏ) bị pha loãng (diluted) bởi nhóm không bị ảnh hưởng, làm giảm power và khó phát hiện trên tổng thể.",
+      "hint": "Pha loãng hiệu ứng mẫu",
+      "order_index": 5
+    },
+    {
+      "id": "8d1bdc32-347a-44df-922f-dc05b5287b2c",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Định nghĩa chính xác của p-value là gì?",
+      "back_text": "Là xác suất thu được kết quả bằng hoặc cực đoan hơn kết quả đã quan sát, với giả định rằng Null hypothesis là đúng.",
+      "hint": "Điều kiện Null hypothesis đúng",
+      "order_index": 6
+    },
+    {
+      "id": "f571cf5f-e7d5-46b4-b683-66d561606563",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Hiểu lầm 1 & 2 về p-value theo Goodman (2008) là gì?",
+      "back_text": "1) Nhầm p = 0.05 là Null có 5% cơ hội đúng. 2) Nhầm p > 0.05 nghĩa là không có khác biệt (thực tế CI chứa 0 và nhiều giá trị khác, 0 không có xác suất cao hơn).",
+      "hint": "Hai hiểu lầm đầu Goodman",
+      "order_index": 7
+    },
+    {
+      "id": "5cdb463a-91a1-455a-a59d-de7d12657ed6",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Hiểu lầm 3 & 4 về p-value theo Goodman (2008) là gì?",
+      "back_text": "3) Quên cụm 'hoặc cực đoan hơn' trong định nghĩa p-value. 4) Nhầm p = 0.05 nghĩa là xác suất dương tính giả khi bác bỏ Null chỉ là 5% (cần Bayes Theorem & prior).",
+      "hint": "Hai hiểu lầm sau Goodman",
+      "order_index": 8
+    },
+    {
+      "id": "f8061210-b9bf-424f-aca2-c0747d0f66e3",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Ví dụ 'biến chì thành vàng bằng hóa chất' minh họa điều gì về False Positive Rate?",
+      "back_text": "Vì phản ứng hóa học không thể đổi số hiệu nguyên tử (82 sang 79), Null chắc chắn đúng nên 100% lần bác bỏ ở p < 0.05 đều là false positive; cần Bayes Theorem và prior probability.",
+      "hint": "Xác suất tiên nghiệm Bayes",
+      "order_index": 9
+    },
+    {
+      "id": "f9e33404-42d7-47af-bed3-a330b140c773",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Hậu quả của việc xem trộm p-value liên tục (peeking at p-values) là gì?",
+      "back_text": "Tạo ra bài toán kiểm định bội (multiple hypothesis testing), làm sai lệch nghiêm trọng (gấp 5–10 lần) tỷ lệ tuyên bố kết quả có ý nghĩa thống kê.",
+      "hint": "Sai lệch dương tính giả",
+      "order_index": 10
+    },
+    {
+      "id": "ea9c7b73-f542-43d5-aca5-312e8b315b97",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Hai giải pháp thay thế cho việc peeking at p-values là gì?",
+      "back_text": "1) Dùng sequential tests với always valid p-values hoặc Bayesian testing (Optimizely áp dụng). 2) Xác định trước thời lượng thí nghiệm cố định như 1 tuần (Google, LinkedIn, Microsoft áp dụng).",
+      "hint": "Hai giải pháp chống peeking",
+      "order_index": 11
+    },
+    {
+      "id": "7b4c728e-47c8-4d26-8e5a-910ef331d30f",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Bốn biểu hiện phổ biến của Multiple Comparisons Problem trong A/B testing là gì?",
+      "back_text": "1) Xem nhiều metrics, 2) Xem p-value qua thời gian (peeking), 3) Xem nhiều phân khúc (segments), 4) Chạy nhiều lần lặp (iterations) của thí nghiệm.",
+      "hint": "Bốn nguồn kiểm định bội",
+      "order_index": 12
+    },
+    {
+      "id": "778c0b1c-a773-4108-9113-00ce65082a70",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Khái niệm thống kê cốt lõi nào được dùng để xử lý Multiple Hypothesis Tests?",
+      "back_text": "False Discovery Rate (FDR — Hochberg & Benjamini 1995), giúp kiểm soát tỷ lệ phát hiện giả khi thực hiện nhiều kiểm định đồng thời.",
+      "hint": "Kiểm soát phát hiện giả",
+      "order_index": 13
+    },
+    {
+      "id": "b9fb0175-d00f-437a-8d5a-e8da3fa7b8b0",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Quy tắc chồng lấn 29% (van Belle 2008) về Confidence Intervals nói gì?",
+      "back_text": "Hai khoảng tin cậy 95% riêng lẻ của Control và Treatment có thể chồng lấn tới 29% mà delta vẫn có ý nghĩa thống kê. Ngược lại, nếu chúng không chồng lấn thì chắc chắn p < 0.05.",
+      "hint": "Overlap giữa hai 95% CI",
+      "order_index": 14
+    },
+    {
+      "id": "0f584490-2839-4ae7-88b7-a708815b45b4",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Diễn giải đúng con số 95% trong một khoảng tin cậy 95% (95% CI) đã tính ra là gì?",
+      "back_text": "Với một CI cụ thể, giá trị thực hoặc nằm hoàn toàn bên trong (100%) hoặc bên ngoài (0%). 95% là tần suất các 95% CI tính từ nhiều nghiên cứu lặp lại sẽ chứa giá trị thực.",
+      "hint": "Tần suất dài hạn của CI",
+      "order_index": 15
+    },
+    {
+      "id": "b985521a-8a94-4854-82de-a35bcf4c03e8",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Phân biệt Internal Validity và External Validity?",
+      "back_text": "Internal Validity là tính đúng đắn của kết quả trong chính thí nghiệm đó. External Validity là khả năng tổng quát hóa kết quả sang quần thể khác (quốc gia, site khác) và qua thời gian.",
+      "hint": "Nội tại và ngoại tại",
+      "order_index": 16
+    },
+    {
+      "id": "a730c6cc-3e23-436a-839a-7ed78bd22c4b",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Giả định SUTVA (Stable Unit Treatment Value Assumption) là gì?",
+      "back_text": "Giả định rằng các đơn vị thí nghiệm không can thiệp lẫn nhau: hành vi của mỗi người dùng chỉ phụ thuộc vào biến thể họ được gán, không bị ảnh hưởng bởi biến thể của người khác.",
+      "hint": "Không can thiệp lẫn nhau",
+      "order_index": 17
+    },
+    {
+      "id": "6acb117a-47e5-47e9-8061-0de3f871db8a",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Kể tên 5 bối cảnh thường gây vi phạm SUTVA trong thực tế?",
+      "back_text": "1) Mạng xã hội (spillover), 2) Công cụ gọi P2P (Skype), 3) Đồng soạn thảo tài liệu (Office/Google Docs), 4) Thị trường hai phía (Airbnb, Uber, đấu giá), 5) Tài nguyên dùng chung (CPU, cache, storage).",
+      "hint": "Năm nguồn vi phạm SUTVA",
+      "order_index": 18
+    },
+    {
+      "id": "1bdf9420-4fd9-4d10-bf68-04abd4f1e920",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Survivorship Bias trong phân tích thí nghiệm là gì và gắn với ví dụ nào của Abraham Wald?",
+      "back_text": "Là thiên kiến khi chỉ phân tích nhóm 'sống sót' (ví dụ user còn hoạt động sau 2 tháng). Wald chỉ ra cần bọc giáp nơi KHÔNG có lỗ đạn trên máy bay quay về vì máy bay trúng đạn ở đó đã rơi.",
+      "hint": "Thiên kiến sống sót máy bay",
+      "order_index": 19
+    },
+    {
+      "id": "d530638f-647e-46f3-8c6c-9305917817e6",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Nguyên tắc Intention-to-Treat (ITT) hoạt động như thế nào và giải quyết vấn đề gì?",
+      "back_text": "Phân tích dựa trên phân bổ ngẫu nhiên ban đầu (initial assignment) bất kể người dùng có thực sự sử dụng/tuân thủ Treatment hay không, giúp tránh selection bias khi có non-random attrition.",
+      "hint": "Chống selection bias khi rời bỏ",
+      "order_index": 20
+    },
+    {
+      "id": "452680b2-0322-4162-b0e0-feb55a15ed81",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Sample Ratio Mismatch (SRM) là gì và ngưỡng cảnh báo cho mẫu lớn là bao nhiêu?",
+      "back_text": "Là tình trạng tỷ lệ người dùng giữa các biến thể lệch khỏi thiết kế ban đầu. Với mẫu lớn thiết kế 1:1, tỷ lệ < 0.99 hoặc > 1.01 (p-value < 0.001) là dấu hiệu lỗi nghiêm trọng và cần ẩn scorecard.",
+      "hint": "Lệch tỷ lệ mẫu thiết kế",
+      "order_index": 21
+    },
+    {
+      "id": "8e0f9720-fcd0-4d89-9eab-bbb2000ea783",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Tại sao dùng browser redirect cho riêng nhóm Treatment lại gây SRM, và giải pháp là gì?",
+      "back_text": "Do 3 lý do: 1) Độ trễ hiệu năng thêm hàng trăm ms, 2) Bots xử lý redirect khác nhau, 3) Bất đối xứng khi user bookmark/share link gây contamination. Giải pháp: dùng server-side hoặc redirect cả hai nhóm.",
+      "hint": "Ba lỗi của browser redirect",
+      "order_index": 22
+    },
+    {
+      "id": "ac25fe68-c98d-4c35-af30-a2a46d4588a9",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Lossy instrumentation (web beacons 1x1 GIF) gây ra SRM trong tình huống nào?",
+      "back_text": "Khi Treatment làm thay đổi tỷ lệ mất mát beacon (hoặc đặt beacon ở vị trí khác trên trang gây lệch thời gian), khiến user ít tương tác (1 click) xuất hiện với tỷ lệ khác nhau giữa hai nhóm.",
+      "hint": "Mất mát tracking click lệch",
+      "order_index": 23
+    },
+    {
+      "id": "9f04192a-69b1-4371-ac9c-f26fd8ea892d",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Residual / Carryover effects gây SRM như thế nào và cách phòng tránh?",
+      "back_text": "Bug cũ, hiệu ứng quá mạnh từ đợt chạy trước (như LinkedIn PYMK) hoặc cookie đếm số lần hiển thị còn sót lại làm lệch đợt chạy sau. Cách xử lý: chạy pre-experiment A/A test và chủ động re-randomize.",
+      "hint": "Di chứng thí nghiệm trước",
+      "order_index": 24
+    },
+    {
+      "id": "a7754681-5f9c-4ddf-bee4-9912701abff3",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Bài học về hàm băm ngẫu nhiên hóa (hash function) từ Yahoo! và Microsoft là gì?",
+      "back_text": "Hàm Fowler-Noll-Vo (FNV) tại Yahoo! đủ cho 1 lớp nhưng lỗi phân phối khi mở rộng sang overlapping experiments. MD5 tốt nhưng chậm; Microsoft dùng hàm phi mật mã Jenkins SpookyHash.",
+      "hint": "FNV, MD5 và SpookyHash",
+      "order_index": 25
+    },
+    {
+      "id": "03a6c9aa-c2b6-4b4b-955f-a32e6aa65ef5",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Triggering bị Treatment tác động và Time-of-Day Effects gây SRM như thế nào?",
+      "back_text": "Triggering: dùng thuộc tính biến đổi theo thời gian bị Treatment làm thay đổi (ví dụ user hết trạng thái 'inactive 3 tháng'). Time-of-Day: gửi email cho Control trước (giờ làm) và Treatment sau (ngoài giờ).",
+      "hint": "Triggering và khung giờ gửi",
+      "order_index": 26
+    },
+    {
+      "id": "22ac4833-28a2-4b76-95e9-4958b2dc0a2e",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Case study bot filtering tại MSN (Info Pane 12 lên 16 slide) rút ra bài học gì về SRM?",
+      "back_text": "SRM nhỏ (tỷ lệ 0.992) có thể đảo ngược hoàn toàn kết quả: Treatment tăng tương tác quá mạnh khiến heavy users bị lọc nhầm là bot; sau khi sửa bộ lọc, kết quả đảo từ giảm mạnh sang tăng +3.3%.",
+      "hint": "Đảo chiều kết quả vì bot",
+      "order_index": 27
+    },
+    {
+      "id": "a707dc56-3ac9-4c27-b6ef-c4ad473dadfe",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Phân biệt Primacy Effects và Novelty Effects?",
+      "back_text": "Primacy effect: người dùng quen tính năng cũ (primed) nên cần thời gian thích nghi (hoặc ML cần thời gian học). Novelty effect: hiệu ứng mới lạ thu hút ban đầu nhưng không bền vững, giảm nhanh theo thời gian.",
+      "hint": "Quen cũ và mới lạ",
+      "order_index": 28
+    },
+    {
+      "id": "59d63737-c3bb-4417-b3a2-6123edb3edc7",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Hai cách chính để phát hiện Primacy Effects và Novelty Effects là gì?",
+      "back_text": "1) Vẽ biểu đồ usage hoặc Treatment effect (Delta%) theo thời gian để xem xu hướng tăng/giảm. 2) Tách riêng cohort người dùng xuất hiện trong 1–2 ngày đầu tiên và theo dõi Treatment effect của họ theo thời gian.",
+      "hint": "Biểu đồ xu hướng và cohort",
+      "order_index": 29
+    },
+    {
+      "id": "b77063ce-96f0-41d1-befb-48f491070549",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Heterogeneous Treatment Effects (CATEs) là gì và cần lưu ý gì khi dùng ML tìm phân khúc?",
+      "back_text": "CATEs (Conditional Average Treatment Effects) là Treatment effect khác nhau ở từng phân khúc (như lỗi JS trên IE7). Có thể dùng Decision Trees / Random Forests để tìm, nhưng phải hiệu chỉnh multiple hypothesis testing.",
+      "hint": "Hiệu ứng không đồng nhất",
+      "order_index": 30
+    },
+    {
+      "id": "f7ca6646-551d-47e1-b17e-6b05cbb26c11",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Tại sao phân tích theo phân khúc bị Treatment tác động có thể làm cả 2 phân khúc đều tăng nhưng tổng thể lại giảm?",
+      "back_text": "Do user migration (di cư người dùng) giữa các phân khúc (khác Simpson's Paradox). Khắc phục bằng cách dùng chỉ số tổng hợp (aggregate) và lý tưởng là chỉ phân khúc theo thuộc tính cố định TRƯỚC thí nghiệm.",
+      "hint": "Di cư giữa các phân khúc",
+      "order_index": 31
+    },
+    {
+      "id": "7caded32-f5b2-4247-95d1-83bdd645e367",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Simpson's Paradox là gì và Sure-Thing Principle (Judea Pearl) nói gì về nó?",
+      "back_text": "Simpson's Paradox xảy ra khi gộp dữ liệu có tỷ lệ phân bổ khác nhau (như khi ramp-up) làm kết quả tổng thể đảo chiều so với từng giai đoạn/phân khúc. Theo Pearl, cần causal model để quyết định; Sure-Thing Principle khẳng định nếu hành động tăng xác suất E ở mọi quần thể con thì phải tăng E ở toàn thể.",
+      "hint": "Trọng số ramp-up và nhân quả",
+      "order_index": 32
+    },
+    {
+      "id": "57f72a67-47d7-4730-bf2e-381f802ede20",
+      "chapter_id": "78ca298f-19da-4743-8d83-79e05cc42e85",
+      "front_text": "Vì sao các tổ chức thường ngại đầu tư vào độ tin cậy thí nghiệm, và ví dụ SumAll (Peter Borden 2014) nhắc nhở điều gì?",
+      "back_text": "Vì đây là 'đầu tư vào điều chưa biết' — xây dựng các kiểm tra có thể làm vô hiệu hóa kết quả thắng. Tại SumAll, sau 6 tháng A/B test, hầu hết kết quả 'thắng' không tạo ra tăng trưởng thực; data scientist giỏi phải giữ sự hoài nghi lành mạnh và áp dụng Twyman's Law.",
+      "hint": "Hoài nghi lành mạnh SumAll",
+      "order_index": 33
+    }
+  ]
+}

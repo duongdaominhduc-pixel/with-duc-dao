@@ -42,31 +42,18 @@ Bước 3 — Thiết kế Flashcard chuẩn Active Recall:
 - `hint`: Gợi ý 2–6 từ (không làm lộ đáp án).
 - Đảm bảo Flashcard phủ hết các khái niệm/cú pháp/bẫy cốt lõi trong chương.
 
-YÊU CẦU ĐỊNH DẠNG & ĐÓNG GÓI FILE .ZIP (BẮT BUỘC CHÍNH XÁC 100%):
+YÊU CẦU ĐỊNH DẠNG & XUẤT FILE (BẮT BUỘC CHÍNH XÁC 100%):
 1. Sinh 1 UUID v4 hợp lệ làm `chapter_id` (đúng format `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`, chữ thường).
 2. Sinh UUID v4 riêng, không trùng nhau cho từng `question.id` và `flashcard.id`.
-3. Tạo đúng 1 file `<chapter_slug>.zip` chứa 2 file JSON đặt trực tiếp ở thư mục gốc của zip:
-   - `meta.json`
-   - `<chapter_id>.json`
+3. Xuất ra ĐÚNG 1 file JSON tự mô tả đặt tên là `<chapter_slug>.json` (hoặc gói vào `<chapter_slug>.zip` chứa file `<chapter_slug>.json` ở thư mục gốc) để tôi đặt trực tiếp vào `public/data/books/<book_slug>/chapters/<chapter_slug>.json`:
 
-4. Schema `meta.json`:
-{
-  "domain_slug": "<domain_slug>",
-  "book_slug": "<book_slug>",
-  "chapter": {
-    "id": "<chapter_id>",
-    "chapter_number": <số nguyên>,
-    "slug": "<chapter_slug>",
-    "title": "<chapter_title>",
-    "summary": "Tóm tắt súc tích 1-2 câu về toàn bộ nội dung trọng tâm của chương.",
-    "questionCount": <đúng bằng questions.length>,
-    "flashcardCount": <đúng bằng flashcards.length>
-  }
-}
-
-5. Schema `<chapter_id>.json`:
+4. Schema `<chapter_slug>.json`:
 {
   "chapter_id": "<chapter_id>",
+  "chapter_number": <số nguyên>,
+  "slug": "<chapter_slug>",
+  "title": "<chapter_title>",
+  "summary": "Tóm tắt súc tích 1-2 câu về toàn bộ nội dung trọng tâm của chương.",
   "questions": [
     {
       "id": "<uuid-v4>",
@@ -96,17 +83,16 @@ YÊU CẦU ĐỊNH DẠNG & ĐÓNG GÓI FILE .ZIP (BẮT BUỘC CHÍNH XÁC 100%
   ]
 }
 
-6. Tự kiểm tra (Validation) trước khi xuất zip:
+5. Tự kiểm tra (Validation) trước khi xuất file:
    - JSON hợp lệ 100% (UTF-8, không markdown fence bên trong file, không trailing comma).
-   - Mọi `chapter_id` trong `meta.json`, `<chapter_id>.json`, từng question và từng flashcard phải giống hệt nhau.
-   - `questionCount === questions.length`, `flashcardCount === flashcards.length`.
+   - Mọi `chapter_id` ở root, từng question và từng flashcard phải giống hệt nhau.
    - `single_choice` có đúng 1 phần tử trong `correct_option_ids`; `multi_select` có >= 2 phần tử.
    - `order_index` đánh số liên tục `1, 2, 3, ...`.
    - Không có kiến thức nào trong tài liệu chương bị bỏ sót.
 
 ĐẦU RA CHO TÔI:
 - Trình bày ngắn gọn bảng tổng kết: Số câu hỏi đã tạo, Số flashcard đã tạo, và danh sách các mục kiến thức trong chương đã được bao phủ.
-- Cung cấp link tải trực tiếp file `<chapter_slug>.zip`.
+- Cung cấp link tải trực tiếp file `<chapter_slug>.json` (hoặc `<chapter_slug>.zip`).
 ```
 
 ---

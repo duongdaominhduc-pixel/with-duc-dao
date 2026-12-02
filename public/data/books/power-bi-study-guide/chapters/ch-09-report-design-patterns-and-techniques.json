@@ -1,0 +1,1184 @@
+{
+  "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+  "chapter_number": 9,
+  "slug": "ch-09-report-design-patterns-and-techniques",
+  "title": "Chương 9: Report Design Patterns and Techniques (Mẫu thiết kế báo cáo, UX & Paginated Reports)",
+  "summary": "Chương này hệ thống hóa các nguyên lý thiết kế báo cáo Power BI gắn với nhận thức thị giác (F/Z reading patterns, Data-to-Ink Ratio, Gestalt principles, chọn biểu đồ và bố cục trang), kỹ thuật điều hướng chuyên sâu (Drilldown, Drillthrough, Cross-report drillthrough, Tooltip pages), tích hợp Paginated Reports bằng URL động có tham số, cùng checklist tối ưu UX, hiệu năng và khả năng tiếp cận (Accessibility).",
+  "questions": [
+    {
+      "id": "d6f81ac6-b09d-43da-86a2-942c37b1fd16",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Trong triết lý thiết kế báo cáo cân bằng giữa Form, Fit và Function, điều nào quan trọng nhất cần xác định TRƯỚC khi bắt đầu vẽ visual?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chọn sẵn bộ màu thương hiệu, font chữ và hiệu ứng bo góc cho toàn bộ các trang báo cáo."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển đổi mọi bảng số dạng lưới truyền thống sang biểu đồ tương tác để chuẩn hóa trải nghiệm hiện đại."
+        },
+        {
+          "id": "c",
+          "text": "Xác định rõ đối tượng mục tiêu, chức năng kinh doanh cần hỗ trợ, chỉ số cốt lõi và mức độ chi tiết phù hợp."
+        },
+        {
+          "id": "d",
+          "text": "Xây dựng trước các bookmarks và custom visuals phức tạp nhằm tạo ấn tượng trực quan cho người xem."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Báo cáo dù đẹp đến đâu cũng vô nghĩa nếu không đáp ứng đúng nhu cầu của người tiêu dùng dữ liệu. Trước khi thiết kế, cần làm rõ đối tượng (audience), mục đích/phạm vi, business metrics, mức độ chi tiết (summary/detail) và business function. Các lựa chọn còn lại đều sa vào hình thức hoặc áp đặt định dạng mà bỏ qua bối cảnh sử dụng thực tế.",
+      "order_index": 1
+    },
+    {
+      "id": "1370de6d-4390-4744-abad-5adabee74c0c",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Bạn thiết kế lại báo cáo quản lý vật tư cho nhóm kỹ sư và kế toán tài chính vốn quen làm việc trên bảng số. Khi bạn trình bày bản mẫu nhiều màu sắc và data bars, họ phản hồi gay gắt rằng chỉ muốn xem con số dạng bảng. Cách xử lý phù hợp nhất theo tinh thần của Chương 9 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ nguyên bản mẫu nhiều màu sắc và tổ chức đào tạo bắt buộc để thay đổi thói quen của nhóm người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ hoàn toàn Power BI khỏi dự án và yêu cầu nhóm người dùng tự truy vấn cơ sở dữ liệu bằng Excel."
+        },
+        {
+          "id": "c",
+          "text": "Tôn trọng nhu cầu của đối tượng mục tiêu bằng cách cung cấp bảng/ma trận số rõ ràng, đồng thời kết hợp đường dẫn điều hướng từ tổng hợp xuống chi tiết khi phù hợp."
+        },
+        {
+          "id": "d",
+          "text": "Ẩn toàn bộ bảng chi tiết ở trang chính và chỉ cho phép họ xem dữ liệu qua các biểu đồ cột và thẻ KPI."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Chương 9 nhấn mạnh không thể ép buộc thay đổi văn hóa làm việc của các nhóm như kỹ sư hay kế toán ('you can lead a horse to water, but you can't force it to drink'). Giải pháp khéo léo là đáp ứng nhu cầu xem số liệu dạng grid (table/matrix hoặc paginated report) song song với góc nhìn tổng hợp và điều hướng xuống chi tiết, thay vì áp đặt hoặc từ bỏ nền tảng.",
+      "order_index": 2
+    },
+    {
+      "id": "dc05409d-4bf4-4f30-8fb1-76b9a9de5329",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt cốt lõi giữa mẫu đọc F (F pattern) và mẫu đọc Z (Z / lawnmower pattern) khi áp dụng vào bố cục trang báo cáo Power BI là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mẫu F phù hợp với trang nhiều chữ hoặc dạng bảng/ma trận phân cấp; mẫu Z phù hợp khi sắp xếp các cụm visual rời rạc dạng 'hòn đảo'."
+        },
+        {
+          "id": "b",
+          "text": "Mẫu F chỉ áp dụng cho thiết bị di động theo chiều dọc; mẫu Z chỉ áp dụng cho màn hình máy tính tỷ lệ 16:9."
+        },
+        {
+          "id": "c",
+          "text": "Mẫu F bắt đầu từ góc trên bên phải đi sang trái; mẫu Z bắt đầu từ góc trên bên trái đi xuống góc dưới bên phải."
+        },
+        {
+          "id": "d",
+          "text": "Mẫu F ưu tiên đặt các KPI quan trọng ở góc dưới bên trái; mẫu Z ưu tiên đặt các KPI quan trọng ở chính giữa trang."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Người đọc theo mẫu F quét ngang trên cùng, quét một phần ở giữa rồi đi thẳng xuống dọc mép trái — rất hợp với nội dung text-heavy hoặc table/matrix có hierarchies. Mẫu Z quét như máy đánh chữ (trái → phải, chéo xuống trái → phải) — phù hợp khi bố trí các 'islands of visuals'. Cả hai đều bắt đầu từ góc trên bên trái trong văn hóa đọc trái-sang-phải.",
+      "order_index": 3
+    },
+    {
+      "id": "9f631d07-38f3-4440-84b4-9d227a486454",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Theo nguyên lý phân bổ không gian từ các nghiên cứu chuyển động mắt (eye-movement studies), bạn nên đặt logo công ty và các KPI tóm tắt quan trọng nhất ở đâu trên một trang báo cáo chuẩn quốc tế (đọc trái sang phải)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt logo công ty ở góc trên bên trái để nhận diện thương hiệu ngay lập tức, và đặt các KPI tóm tắt ở góc dưới bên phải."
+        },
+        {
+          "id": "b",
+          "text": "Đặt logo công ty kích thước lớn ở chính giữa tiêu đề trên cùng, còn các KPI đặt trải đều ở chân trang báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Đặt các KPI và thông tin tóm tắt quan trọng nhất ở góc trên bên trái, còn logo công ty đặt nhỏ gọn ở góc trên bên phải."
+        },
+        {
+          "id": "d",
+          "text": "Đặt bộ lọc slicer ở góc trên bên trái, đặt bảng chi tiết ở giữa trên cùng và đặt các KPI tóm tắt ở cạnh phải."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Góc trên bên trái là 'prime real estate' (vị trí vàng) vì mắt người đọc luôn bắt đầu tại đây, và giá trị không gian giảm dần về phía góc dưới bên phải. Do đó cần ưu tiên đặt summary/KPI quan trọng nhất ở góc trên bên trái và tránh lãng phí vị trí này cho logo (logo nên đặt nhỏ, tinh tế ở góc trên bên phải).",
+      "order_index": 4
+    },
+    {
+      "id": "0b70fd23-b25c-4c44-a7a6-292b5e99de80",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Theo nghiên cứu của Nielsen Norman Group được trích dẫn trong chương, mẫu chuyển động mắt F và Z thay đổi như thế nào đối với người đọc ngôn ngữ từ phải sang trái (right-to-left readers)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Người đọc từ phải sang trái không tuân theo mẫu F hay Z mà quét ngẫu nhiên từ trung tâm trang ra xung quanh."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ mẫu Z bị đảo ngược còn mẫu F luôn giữ nguyên hướng trái sang phải trên mọi ngôn ngữ và văn hóa."
+        },
+        {
+          "id": "c",
+          "text": "Mẫu F và Z vẫn áp dụng nhưng theo chiều đảo ngược (từ phải sang trái), và cần cân nhắc chuẩn chung của tổ chức quốc tế."
+        },
+        {
+          "id": "d",
+          "text": "Người đọc từ phải sang trái luôn đọc từ dưới lên trên nên phải đảo ngược toàn bộ trục tung của các biểu đồ."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Nghiên cứu của Nielsen Norman Group cho thấy mẫu F và Z vẫn áp dụng với người đọc phải-sang-trái nhưng ở dạng đảo ngược (inverse). Tuy nhiên, trong môi trường doanh nghiệp quốc tế, cần thận trọng không làm khó nhóm khán giả còn lại và cân nhắc chuẩn theo đối tượng trung vị (median audience) của tổ chức.",
+      "order_index": 5
+    },
+    {
+      "id": "a7b43b87-971c-4f86-a73e-002b7cb70fc0",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "multi_select",
+      "prompt": "Theo khái niệm Data-to-Ink Ratio của Edward Tufte, những hành động nào sau đây giúp GIẢM 'chart junk' và nâng cao tỷ lệ mực biểu diễn dữ liệu trên báo cáo? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tăng độ tương phản của khung viền và tiêu đề để người xem nhận ra ranh giới visual trước khi thấy số liệu."
+        },
+        {
+          "id": "b",
+          "text": "Giảm độ đậm của màu nền và dùng đường viền mảnh, bóng đổ tinh tế thay cho viền đen dày 5px."
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ các hiệu ứng 3D, đường lưới đậm và các chi tiết trang trí không giúp dữ liệu dễ đọc hơn."
+        },
+        {
+          "id": "d",
+          "text": "Bỏ tiêu đề thừa trên từng visual nếu ngữ cảnh trang báo cáo đã giải thích rõ mục đích của visual đó."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Data-to-Ink Ratio đo tỷ lệ pixel dành cho dữ liệu so với các yếu tố trang trí (chart junk). Loại bỏ hiệu ứng 3D/trang trí thừa (c), làm nhẹ nền và viền (b), và lược bỏ tiêu đề dư thừa khi trang đã rõ ngữ cảnh (d) đều giúp dữ liệu nổi bật. Ngược lại, làm khung viền nổi bật hơn số liệu (a) vi phạm trực tiếp quy tắc 3 giây và làm giảm Data-to-Ink Ratio.",
+      "order_index": 6
+    },
+    {
+      "id": "9ecc9ffa-690a-4c0e-b744-02a4a45ecc0e",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Mục đích cốt lõi của 'Quy tắc 3 giây' (Three-second rule / test) khi đánh giá một visual hoặc trang báo cáo là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đảm bảo truy vấn DAX của mọi visual trên trang phải hoàn tất thời gian tải dưới 3 giây."
+        },
+        {
+          "id": "b",
+          "text": "Đảm bảo người dùng có thể thực hiện tối đa 3 cú nhấp chuột để đi từ trang tổng hợp đến trang chi tiết."
+        },
+        {
+          "id": "c",
+          "text": "Kiểm tra xem sau khi nhìn lướt 3 giây, mắt người đọc ghi nhận ngay giá trị/xu hướng dữ liệu hay bị phân tâm bởi viền, nền và trang trí."
+        },
+        {
+          "id": "d",
+          "text": "Giới hạn mỗi tooltip page chỉ hiển thị đúng 3 giây rồi tự động đóng lại để tránh che khuất biểu đồ."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Quy tắc 3 giây là bài kiểm tra nhận thức thị giác: nhìn vào biểu đồ/trang trong 3 giây rồi quay đi để xem bạn nhớ lại dữ liệu và xu hướng, hay chỉ ấn tượng với viền dày, nền xám và đường lưới. Nó đánh giá hiệu quả của Data-to-Ink Ratio, không phải độ trễ DAX, số lần click hay thời gian hiển thị tooltip.",
+      "order_index": 7
+    },
+    {
+      "id": "8f070c20-44a1-42bc-b143-a145b41298c5",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Một nhà phân tích dùng Column chart hiển thị 'Sales Volume by Product Color' và sắp xếp các cột tăng dần theo giá trị doanh số từ trái sang phải, đặt cạnh một Column chart chuỗi thời gian theo ngày. Rủi ro nhận thức nào có thể xảy ra theo nguyên lý Gestalt?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Não người xem tự vẽ đường xu hướng nối đỉnh các cột và lầm tưởng có sự tiến triển hay tương quan liên tục giữa các màu sản phẩm."
+        },
+        {
+          "id": "b",
+          "text": "Power BI sẽ tự động chuyển trục X của biểu đồ Product Color sang kiểu dữ liệu Continuous Date và báo lỗi."
+        },
+        {
+          "id": "c",
+          "text": "Màu xanh của các cột sẽ khiến người mù màu không thể phân biệt được chiều cao của các hình chữ nhật."
+        },
+        {
+          "id": "d",
+          "text": "Việc sắp xếp tăng dần làm giảm tốc độ truy vấn DAX vì VertiPaq chỉ tối ưu cho thứ tự giảm dần."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Nguyên lý Gestalt khiến não tự tìm mẫu và vẽ đường xu hướng nối đỉnh cột. Khi biểu đồ cột phân loại (categorical) được sắp xếp theo giá trị — đặc biệt khi đặt cùng trang với biểu đồ cột theo thời gian — nó tạo ra ảo giác tiến triển (illusion of progression) không có thật. Để tránh bẫy này, có thể sắp xếp danh mục theo bảng chữ cái (alphabetically) và tránh dùng cùng kiểu biểu đồ cột cho cả hai trên cùng trang.",
+      "order_index": 8
+    },
+    {
+      "id": "8e553561-5e5f-4f2a-a7ae-db6e5c691501",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Trong trực quan hóa dữ liệu, đâu là sự khác biệt đúng giữa Value Segmentation và Series, cùng lựa chọn biểu đồ tương ứng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Value Segmentation biểu diễn sự thay đổi liên tục theo thời gian nên dùng Area chart; Series so sánh danh mục rời rạc nên dùng Bar chart."
+        },
+        {
+          "id": "b",
+          "text": "Value Segmentation chỉ áp dụng cho dữ liệu định lượng liên tục; Series chỉ áp dụng cho dữ liệu phân loại có ít hơn 5 giá trị."
+        },
+        {
+          "id": "c",
+          "text": "Value Segmentation bắt buộc phải dùng Pie chart để thấy tỷ trọng; Series bắt buộc phải dùng Column chart ngang."
+        },
+        {
+          "id": "d",
+          "text": "Value Segmentation nhóm giá trị rời rạc để so sánh (vd: theo màu sản phẩm); Series thể hiện tiến triển liên tục qua các kỳ, phù hợp nhất với Line hoặc Area chart."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Value segmentation là việc nhóm giá trị để so sánh giữa các hạng mục rời rạc (như Product Color), trong khi Series biểu diễn chuỗi giá trị liên tục tiến triển từ kỳ này sang kỳ khác (như theo Date). Column chart dùng được cho series, nhưng Line chart hoặc Area chart hiệu quả hơn để thể hiện tiến triển theo thời gian.",
+      "order_index": 9
+    },
+    {
+      "id": "477b22ca-52e3-4971-bdf4-b1d7cb518f5c",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Khi bạn chuyển biểu đồ chuỗi thời gian (giá trị dao động từ 2.5 đến 4.7) sang Area chart trong Power BI, trục Y mặc định ở chế độ Auto (bắt đầu từ ~2.5). Nhận định nào sau đây là chính xác nhất về cách trình bày này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trục Y luôn phải bắt đầu từ 0 trong mọi lĩnh vực, kể cả biểu đồ biến động giá cổ phiếu trên thị trường chứng khoán."
+        },
+        {
+          "id": "b",
+          "text": "Đặt mốc 0 trên trục Y sẽ tự động ẩn các giá trị ngoại lai (outliers) nằm gần mức trung bình của chuỗi."
+        },
+        {
+          "id": "c",
+          "text": "Chế độ Auto làm sai lệch kết quả tính toán của các DAX measures hiển thị trên data labels của Area chart."
+        },
+        {
+          "id": "d",
+          "text": "Chế độ Auto tạo góc nhìn phóng đại độ dốc tăng trưởng; cần cân nhắc đặt mốc 0 và luôn hiển thị rõ giá trị trục Y để người đọc hiểu đúng phạm vi."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mặc định Auto của trục Y lấy giá trị nhỏ nhất làm đáy (2.5) khiến mức tăng lên 4.7 trông rất dốc (exaggerated view). Đặt trục Y bắt đầu từ 0 cho thấy biên độ tăng thực tế ôn hòa hơn. Tuy nhiên không phải lúc nào cũng cấm bỏ mốc 0 (ví dụ chứng khoán quen xem biến động min-max); điều cốt lõi là hiển thị rõ giá trị trục Y và truyền đạt trung thực.",
+      "order_index": 10
+    },
+    {
+      "id": "9234f534-2b7f-45ab-b687-144ea090dea1",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Vì sao việc sử dụng Bar chart (biểu đồ thanh ngang) với trục Y chứa các mốc ngày tháng (Dates) được xem là một ví dụ thiết kế tồi cho báo cáo chuỗi thời gian?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Power BI không hỗ trợ sắp xếp cột Date theo thứ tự thời gian trên trục Y của Bar chart."
+        },
+        {
+          "id": "b",
+          "text": "Vì Bar chart ngang tiêu tốn nhiều bộ nhớ VertiPaq hơn khi truy vấn bảng Date dimension."
+        },
+        {
+          "id": "c",
+          "text": "Vì Bar chart ngang không thể hiển thị data labels và đường xu hướng trung bình như Column chart."
+        },
+        {
+          "id": "d",
+          "text": "Vì nhận thức của người đọc quen hình dung dòng thời gian trôi từ trái sang phải; dùng trục dọc đi ngược trực giác đó."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Não bộ con người quen hình dung tiến trình thời gian chạy ngang từ trái sang phải. Việc đặt ngày tháng dọc theo trục Y trong Bar chart gây trái tự nhiên cho phân tích chuỗi thời gian; nên thay bằng Column chart, Line chart hoặc Area chart.",
+      "order_index": 11
+    },
+    {
+      "id": "80db30fd-a892-4ad4-bb9c-ddcf004f788b",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "multi_select",
+      "prompt": "Những lý do nào khiến Pie chart thường KHÔNG phải lựa chọn tốt để so sánh dữ liệu chính xác? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Não người khó ước lượng và so sánh các góc/diện tích hình tròn hơn nhiều so với chiều dài/chiều cao dọc hay ngang."
+        },
+        {
+          "id": "b",
+          "text": "Khi có nhiều hơn 4 danh mục hoặc các giá trị gần bằng nhau, người xem rất khó phân biệt lát nào lớn hơn kể cả khi có nhãn."
+        },
+        {
+          "id": "c",
+          "text": "Pie chart trong Power BI không hỗ trợ tính năng cross-filtering và drillthrough sang trang khác."
+        },
+        {
+          "id": "d",
+          "text": "Pie chart chiếm nhiều diện tích màn hình để biểu diễn ít dữ liệu nên có Data-to-Ink Ratio thấp."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Pie chart chỉ phù hợp cho 2–4 giá trị có sự chênh lệch rõ khi chỉ cần ước lượng tỷ trọng xấp xỉ. Nó gặp hạn chế lớn về nhận thức góc tròn (a), kém hiệu quả khi nhiều danh mục hoặc giá trị sát nhau (b), và tốn diện tích màn hình nên Data-to-Ink Ratio thấp (d). Pie chart vẫn hỗ trợ cross-filtering/drillthrough bình thường nên (c) sai.",
+      "order_index": 12
+    },
+    {
+      "id": "5e2ceae9-d526-4720-933f-93b0be97fdeb",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Bạn cần trình bày tỷ trọng xấp xỉ của 3 nhóm tài khoản (Income, Expense, Taxation) đồng thời hiển thị thêm chỉ số tổng hợp 'Plan Amount Net' mà không tốn thêm diện tích trang. Kỹ thuật nào trong Chương 9 giải quyết tốt bài toán này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng Pie chart tiêu chuẩn và chèn 'Plan Amount Net' vào phần chú thích (footnote) ở cuối trang."
+        },
+        {
+          "id": "b",
+          "text": "Tạo hai Pie chart đặt cạnh nhau, một cái cho 3 nhóm tài khoản và một cái chỉ có 1 lát cắt cho 'Plan Amount Net'."
+        },
+        {
+          "id": "c",
+          "text": "Dùng Stacked bar chart 100% và bật thêm thanh cuộn ngang để xem chỉ số 'Plan Amount Net'."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển Pie chart thành Donut chart và đặt chồng một Card visual (đã tắt nền để trong suốt) hiển thị 'Plan Amount Net' vào lỗ trống ở giữa."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Chuyển Pie thành Donut chart và đặt đè một Card visual có nền trong suốt (transparent background) vào khoảng trống trung tâm giúp hiển thị thêm dữ liệu liên quan trên cùng diện tích màn hình, qua đó tăng Data-to-Ink Ratio mà không gây rối mắt.",
+      "order_index": 13
+    },
+    {
+      "id": "c439739c-d686-44c1-8e20-16217e80bf3c",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Khi thiết kế một trang báo cáo nền sáng (light motif) với nhiều visual, làm thế nào để đạt trạng thái 'Goldilocks' (tạo hiệu ứng 'island' vừa đủ tách bạch mà không sinh chart junk)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt nền canvas màu trắng hoàn toàn và bỏ toàn bộ viền, bóng đổ của mọi visual để giao diện phẳng tuyệt đối."
+        },
+        {
+          "id": "b",
+          "text": "Thêm viền đen dày 5px, bo góc lớn và bóng đổ đậm cho từng visual trên nền trắng để ranh giới thật sắc nét."
+        },
+        {
+          "id": "c",
+          "text": "Đặt nền canvas màu xám nhạt (5%–10% gray, không quá 20%), đặt nền trắng đục (transparency 0%) cho các visual dữ liệu, tắt nền cho text box/slicer, và dùng bo góc/bóng đổ rất tinh tế."
+        },
+        {
+          "id": "d",
+          "text": "Tô màu nền mỗi visual bằng một màu thương hiệu đậm khác nhau để người dùng dễ phân biệt từng khu vực."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Báo cáo 'too soft' (trắng trên nền trắng không viền - a) khó phân biệt ranh giới; báo cáo 'too hard' (viền đen 5px đậm - b) tạo chart junk gây xao nhãng. Trạng thái 'Goldilocks' dùng nền canvas xám nhạt 5%–10% (tối đa 20%), visual dữ liệu nền trắng đục (0% transparency), text box/slicer trong suốt để tạo hiệu ứng 'island' gọn gàng.",
+      "order_index": 14
+    },
+    {
+      "id": "f218213d-e35c-42b9-b485-da6479507c75",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Khi áp dụng một ảnh nền chuẩn (tạo bằng PowerPoint và xuất ra định dạng PNG) vào Canvas background của trang báo cáo Power BI, bạn cần cấu hình hai thuộc tính nào để ảnh hiển thị đúng tỷ lệ và không bị mờ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt Image fit = Normal và Transparency = 50%."
+        },
+        {
+          "id": "b",
+          "text": "Đặt Image fit = Tile và Transparency = 20%."
+        },
+        {
+          "id": "c",
+          "text": "Đặt Image fit = Fit và Transparency = 100%."
+        },
+        {
+          "id": "d",
+          "text": "Đặt Image fit = Fill và Transparency = 0%."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi áp dụng ảnh nền PNG vào Canvas background trong Power BI, mặc định Transparency thường cao (100% sẽ làm ảnh biến mất). Bạn cần đặt Image fit = Fill để ảnh phủ kín khung hình và giảm Transparency xuống 0% để ảnh hiển thị đúng sắc độ tinh tế đã thiết kế.",
+      "order_index": 15
+    },
+    {
+      "id": "6be602f0-5de6-4f23-9163-6883e383a8c5",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Đặc điểm nào phân biệt rõ nhất Drilldown navigation với Drillthrough navigation trong Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Drilldown cho phép khám phá các cấp độ chi tiết của một hierarchy ngay trong CÙNG MỘT visual và trên cùng một trang; Drillthrough chuyển sang một trang hoặc báo cáo khác đã lọc theo ngữ cảnh."
+        },
+        {
+          "id": "b",
+          "text": "Drilldown chỉ hoạt động trên biểu đồ đường (Line chart); Drillthrough chỉ hoạt động trên bảng (Table) và ma trận (Matrix)."
+        },
+        {
+          "id": "c",
+          "text": "Drilldown tự động thêm nút 'Back' ở góc trên bên trái trang; Drillthrough chỉ dùng menu chuột phải để quay lại."
+        },
+        {
+          "id": "d",
+          "text": "Drilldown yêu cầu cấu hình trong mục Page information của trang đích; Drillthrough chỉ cần kéo hierarchy vào trục visual."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Drilldown hoạt động ngay bên trong một visual (như Line chart hay Matrix có hierarchy ở trục/hàng/cột), giữ toàn bộ trải nghiệm trên cùng một trang. Ngược lại, Drillthrough đưa người dùng sang một target page (hoặc target report) khác kèm ngữ cảnh lọc, đồng thời tự động sinh nút Back trên trang đích.",
+      "order_index": 16
+    },
+    {
+      "id": "9aea9e88-6f46-4e26-a79c-4cfcc17da4bb",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Bạn cấu hình trang đích Drillthrough với trường 'Manufacturer' trong vùng 'Drill through from' và BẬT công tắc 'Keep all filters'. Trên trang nguồn đang có slicer lọc Year = 2022. Khi người dùng chuột phải vào thanh 'Fabrikam, Inc.' trên biểu đồ và chọn Drill through, trang đích sẽ nhận những bộ lọc nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ lọc Manufacturer = 'Fabrikam, Inc.', còn slicer Year = 2022 trên trang nguồn bị bỏ qua hoàn toàn."
+        },
+        {
+          "id": "b",
+          "text": "Lọc cả Manufacturer = 'Fabrikam, Inc.' và Year = 2022 được truyền từ bộ lọc của trang nguồn."
+        },
+        {
+          "id": "c",
+          "text": "Không nhận bộ lọc nào vì bạn chưa kéo trường 'Year' vào vùng 'Drill through from' của trang đích."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ lọc Year = 2022 và hiển thị toàn bộ danh sách các nhà sản xuất để người dùng chọn lại."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi bật 'Keep all filters' trong Page information của trang đích Drillthrough, Power BI sẽ truyền không chỉ giá trị của trường kích hoạt drillthrough (Manufacturer = Fabrikam, Inc.) mà cả tất cả các bộ lọc đang áp dụng trên trang nguồn (Year = 2022) sang trang đích.",
+      "order_index": 17
+    },
+    {
+      "id": "50ce9ef8-762e-4a9b-99cc-144579dec3bc",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Khi thiết lập Drillthrough trong Power BI Desktop, thao tác nào là BẮT BUỘC để thấy mục 'Drill through from', và Power BI sẽ tự động thêm phần tử nào lên trang đích?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chọn một visual bất kỳ trên trang đích rồi mở Format pane; Power BI tự động thêm một thanh slicer lọc."
+        },
+        {
+          "id": "b",
+          "text": "Chọn chính trang báo cáo đích (không chọn visual nào) rồi mở Format pane → Page information; Power BI tự động thêm nút 'Back' ở góc trên bên trái."
+        },
+        {
+          "id": "c",
+          "text": "Chọn trang nguồn rồi mở Model view; Power BI tự động thêm một Bookmark quay về trang chủ."
+        },
+        {
+          "id": "d",
+          "text": "Chọn visual nguồn rồi mở Filters pane; Power BI tự động thêm một thẻ Card hiển thị bộ lọc hiện tại."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Để cấu hình Drillthrough, bạn phải chọn chính trang đích (nhấp vào vùng trống canvas, không chọn visual), vào Format pane → Page information và kéo trường vào vùng 'Drill through from'. Ngay khi thêm trường, Power BI tự động tạo một nút 'Back' ở góc trên bên trái trang đích (có thể di chuyển để tránh đè visual).",
+      "order_index": 18
+    },
+    {
+      "id": "4b1dcea2-6b51-4514-9015-5d3e6f8f0bf9",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Bạn đã thiết kế Cross-report drillthrough giữa Report A (nguồn) và Report B (đích) bằng cùng một trường dữ liệu, rồi publish cả hai lên cùng một workspace. Tuy nhiên, khi chuột phải vào visual trên Report A trong Power BI Service, tùy chọn Drill through sang Report B vẫn KHÔNG xuất hiện. Bước nào bị thiếu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chưa bật 'Allow this report to receive drillthrough from other reports' trong trang Settings của Report B (target report) trên Power BI Service."
+        },
+        {
+          "id": "b",
+          "text": "Chưa tạo một Power BI Dashboard ghim cả hai visual của Report A và Report B lên cùng một màn hình."
+        },
+        {
+          "id": "c",
+          "text": "Chưa chuyển kiểu trang của Report B từ Drillthrough sang Tooltip trong Canvas settings."
+        },
+        {
+          "id": "d",
+          "text": "Chưa đồng bộ tất cả các slicers giữa Report A và Report B bằng Sync slicers pane."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Cross-report drillthrough đòi hỏi hai báo cáo phải nằm trong cùng workspace VÀ bạn phải vào trang Settings của target report (Report B) trên Power BI Service để bật tùy chọn 'Allow this report to receive drillthrough from other reports' dưới mục 'Cross-report drillthrough'.",
+      "order_index": 19
+    },
+    {
+      "id": "b912e510-5937-4c90-9391-f877e7d2d807",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về Custom Tooltip Pages trong Power BI? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tooltip page lý tưởng để hiển thị bảng chi tiết hàng trăm dòng giúp người dùng cuộn và xuất ra Excel."
+        },
+        {
+          "id": "b",
+          "text": "Vì Tooltip nổi lên nhanh khi di chuột và có diện tích nhỏ (mặc định 240×320 px), nội dung nên tối giản, thường chỉ chứa 1 visual hoặc cụm rất nhỏ."
+        },
+        {
+          "id": "c",
+          "text": "Trên source visual, nên chọn tường minh tên Tooltip page thay vì để 'Auto' để luôn chắc chắn trang nào được hiển thị."
+        },
+        {
+          "id": "d",
+          "text": "Cơ chế truyền ngữ cảnh lọc (filter context) từ visual nguồn sang Tooltip page giống với Drillthrough page."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Tooltip page dùng chung cơ chế truyền filter như Drillthrough (d), cần thiết kế nhỏ gọn tối giản vì chỉ hiện nhanh khi hover (b), và trên visual nguồn nên chọn tường minh trang thay vì để 'Auto' (vì 'Auto' chỉ lấy trang tooltip đầu tiên - c). Người dùng không thể tương tác cuộn bảng lớn trong tooltip; nhu cầu xem nhiều chi tiết thuộc về Drillthrough page hoặc Paginated Report (a sai).",
+      "order_index": 20
+    },
+    {
+      "id": "25389c0f-b205-4034-9105-8a75eeaf6e87",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Bạn đã tạo một trang mới tên 'Mfr Tooltip', đặt Page type = Tooltip trong Page information và đặt Canvas settings → Type = Tooltip. Bước tiếp theo cần làm trên visual nguồn (Line chart) để hiển thị đúng trang 'Mfr Tooltip' khi di chuột là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vào Format Properties pane của visual nguồn → bật Tooltips → đổi Type từ Default sang Report page → chọn 'Mfr Tooltip' ở mục Page."
+        },
+        {
+          "id": "b",
+          "text": "Vào Filters pane của visual nguồn → kéo trang 'Mfr Tooltip' vào mục Filters on this visual."
+        },
+        {
+          "id": "c",
+          "text": "Vào View ribbon → bật Sync slicers và liên kết Line chart với trang 'Mfr Tooltip'."
+        },
+        {
+          "id": "d",
+          "text": "Vào Page information của trang chứa Line chart → kéo các trường trục X vào mục Drill through from."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Sau khi cấu hình xong trang Tooltip, bạn phải chọn source visual, mở Format Properties pane → mục Tooltips, chuyển Type từ 'Default' sang 'Report page', sau đó chọn tường minh trang 'Mfr Tooltip' trong danh sách Page (tránh để Auto nếu báo cáo có nhiều tooltip pages).",
+      "order_index": 21
+    },
+    {
+      "id": "7ffb3341-9f25-4769-94dd-6f6245641a1b",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Kịch bản kinh doanh nào sau đây là lý do phù hợp NHẤT để triển khai Paginated Report thay vì chỉ dùng Power BI Interactive Report?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ban lãnh đạo cần khám phá xu hướng doanh thu bằng cross-filtering và lọc động trực tiếp trên màn hình 16:9."
+        },
+        {
+          "id": "b",
+          "text": "Bộ phận vận hành cần một danh sách chi tiết giao dịch dài nhiều trang, định dạng chuẩn từng pixel (pixel-perfect) để in ấn hoặc xuất trọn vẹn ra PDF/Excel."
+        },
+        {
+          "id": "c",
+          "text": "Nhóm phân tích cần nhúng nhiều biểu đồ nhỏ gọn vào cửa sổ nổi khi di chuột qua từng điểm dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Công ty muốn người dùng tự kéo thả trường tạo báo cáo tương tác ngay trên trình duyệt bằng Copilot."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khẩu quyết của Chương 9 là: dùng Power BI Interactive Report cho tổng hợp và tương tác, còn dùng Paginated Report khi cần danh sách dài dạng cột, chi tiết giao dịch vượt giới hạn màn hình và định dạng pixel-perfect để phân trang, in ấn hoặc xuất PDF/Excel.",
+      "order_index": 22
+    },
+    {
+      "id": "ffe778a1-6da2-4e6a-a78c-27fcbb2884a8",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Một Paginated Report được xuất bản lên Power BI Service có địa chỉ gốc `https://app.powerbi.com/groups/<ws_id>/rdlreports/<rpt_id>`. Cú pháp query string nào sau đây truyền ĐÚNG hai tham số `Year = 2016` và `Country = United States`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`?Year=2016&Country=United States`"
+        },
+        {
+          "id": "b",
+          "text": "`?rp:Year=2016&rp:Country=United States`"
+        },
+        {
+          "id": "c",
+          "text": "`&rp:Year=2016?rp:Country=United States`"
+        },
+        {
+          "id": "d",
+          "text": "`?filter=Year/2016&filter=Country/United States`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong URL của Paginated Report trên Power BI Service, dấu `?` ngăn cách địa chỉ gốc (`/rdlreports/<id>`) với chuỗi tham số, mỗi tham số PHẢI có tiền tố `rp:`, và các cặp tham số nối nhau bằng `&` (`?rp:Year=2016&rp:Country=United States`). Trình duyệt tự xử lý mã hóa khoảng trắng thành `%20`. Cú pháp không có tiền tố `rp:` là của SSRS cũ hoặc sai chuẩn Power BI Service.",
+      "order_index": 23
+    },
+    {
+      "id": "35464bf8-9680-47be-b7dc-b32aee7d5282",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "multi_select",
+      "prompt": "Xét measure DAX `Sales Detail Report Link` dùng để tạo đường dẫn động từ ma trận Power BI sang Paginated Report:\n```dax\nIF( HASONEVALUE('Date'[Year]) && HASONEVALUE('Sales Territory'[Country]),\n    vReportAddress & \"?rp:Year=\" & vYear & \"&rp:Country=\" & vCountry,\n    BLANK()\n)\n```\nNhững phát biểu nào sau đây ĐÚNG về thiết kế này? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm `HASONEVALUE()` giúp đảm bảo link chỉ sinh ra ở dòng chi tiết có đúng 1 Year và 1 Country, trả về `BLANK()` ở dòng tổng (Total) để tránh tạo link thiếu tham số."
+        },
+        {
+          "id": "b",
+          "text": "Trong DAX bắt buộc phải tự thay khoảng trắng bằng `%20` bằng hàm `SUBSTITUTE()`, nếu không trình duyệt sẽ báo lỗi 404."
+        },
+        {
+          "id": "c",
+          "text": "Nên lưu phần địa chỉ gốc (`vReportAddress`) vào một bảng cấu hình riêng như `ReportAddress` để dễ thay đổi workspace/report ID mà không sửa code DAX."
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc phải đặt thuộc tính `Data category = Web URL` cho measure trên thẻ Measure tools để ma trận hiển thị thành liên kết bấm được."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "`HASONEVALUE()` ngăn link hiện ở cấp tổng hợp (a); đặt `Data category = Web URL` là bắt buộc để Power BI render link/icon bấm được (d); tách `ReportAddress` ra bảng cấu hình giúp giải pháp linh hoạt giữa các môi trường (c). Chương 9 nêu rõ trình duyệt tự động xử lý escape characters như `%20` nên không cần tự mã hóa thủ công trong DAX (b sai).",
+      "order_index": 24
+    },
+    {
+      "id": "34645502-5b5d-4f0e-92d7-6af277b8bda0",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Trong Power BI Report Builder (công cụ thiết kế Paginated Reports), thuật ngữ 'Dataset' ở khung bên trái có ý nghĩa gì, và dễ bị nhầm với khái niệm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Là toàn bộ mô hình ngữ nghĩa (Semantic Model) được nhúng vào file .rdl; dễ nhầm với bảng dữ liệu trong Excel."
+        },
+        {
+          "id": "b",
+          "text": "Là các truy vấn (queries) và định nghĩa trường trả về dữ liệu từ Data Source khi báo cáo chạy; dễ nhầm với tên gọi cũ của Power BI Semantic Model."
+        },
+        {
+          "id": "c",
+          "text": "Là chuỗi kết nối (connection string) tới máy chủ cơ sở dữ liệu; dễ nhầm với Data Source trong Power Query."
+        },
+        {
+          "id": "d",
+          "text": "Là danh sách các tham số đầu vào (Parameters) dùng để lọc báo cáo; dễ nhầm với Slicer trong Power BI Desktop."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đây là bẫy thuật ngữ kinh điển được cảnh báo trong Chương 9: trước năm 2024 Power BI từng gọi Semantic Model là 'dataset', nhưng trong SSRS / Paginated Reports, 'Dataset' là các câu truy vấn (queries) cùng định nghĩa cột trả dữ liệu về từ 'Data Source' mỗi khi báo cáo thực thi.",
+      "order_index": 25
+    },
+    {
+      "id": "7f238cda-4d6c-4577-9122-a6767674eb19",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "multi_select",
+      "prompt": "Khi quyết định nguồn dữ liệu cho Paginated Report ('To Model or Not to Model?'), những lợi ích nào đạt được khi kết nối Paginated Report trực tiếp tới Power BI Semantic Model thay vì truy vấn SQL trực tiếp? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các con số đến từ một nguồn chân lý duy nhất (single version of the truth)."
+        },
+        {
+          "id": "b",
+          "text": "Dữ liệu hiển thị trên Power BI Interactive Report và Paginated Report luôn đồng bộ với nhau."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép truy cập các chi tiết giao dịch không hề tồn tại trong semantic model mà không làm tăng dung lượng model."
+        },
+        {
+          "id": "d",
+          "text": "Các quy tắc bảo mật mức dòng (Row-Level Security - RLS) đã định nghĩa trong semantic model được tự động tuân thủ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Dùng Semantic Model làm nguồn cho Paginated Report (sinh truy vấn DAX/MDX) mang lại 3 lợi ích cốt lõi: single version of the truth (a), dữ liệu đồng bộ giữa hai loại báo cáo (b), và kế thừa RLS (d). Ngược lại, (c) là ưu điểm của việc truy vấn SQL trực tiếp tới cơ sở dữ liệu quan hệ khi không muốn nhồi dữ liệu giao dịch vào semantic model.",
+      "order_index": 26
+    },
+    {
+      "id": "ea222618-1ac3-4213-a4a2-5ac2a7ef499e",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "multi_select",
+      "prompt": "Theo mục hướng dẫn thiết kế khả năng tiếp cận (Accessibility) cuối Chương 9, những hạng mục nào người thiết kế báo cáo Power BI cần thực hiện và kiểm thử? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thiết lập thứ tự lớp hiển thị (visual layer order) và thứ tự điều hướng bàn phím (tab order)."
+        },
+        {
+          "id": "b",
+          "text": "Kiểm tra độ tương phản màu sắc, phông chữ và khả năng phân biệt đối với các dạng mù màu (color blindness)."
+        },
+        {
+          "id": "c",
+          "text": "Xem và kiểm thử báo cáo trên nhiều kích thước màn hình, trình duyệt và ngữ cảnh sử dụng khác nhau."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ sử dụng bảng màu đen trắng tuyệt đối cho mọi báo cáo doanh nghiệp để đảm bảo ai cũng đọc được."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Accessibility trong Power BI yêu cầu thiết lập visual layer order & tab order (a), kiểm tra contrast/màu sắc/font chữ kể cả cho người mù màu (b), và kiểm thử đa thiết bị/trình duyệt (c). Không cần ép mọi báo cáo phải là đen trắng (d), mà chỉ cần chọn bảng màu có độ tương phản tốt và thân thiện với color blindness.",
+      "order_index": 27
+    },
+    {
+      "id": "66150163-647c-439b-acbb-316b9fb9321d",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Một trang báo cáo tương tác hiện có 12 visual phức tạp, kích thước canvas bị kéo dài dọc để người dùng cuộn cả trang, và biểu đồ đường hiển thị 14 đường chuỗi trong Legend. Theo Report Visual Design Checklist, bộ điều chỉnh nào là ĐÚNG chuẩn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ nguyên tỷ lệ 16:9 và tách nội dung sang nhiều trang để tránh cuộn trang; giới hạn trang còn tối đa 5 key interactive visuals; dùng Top N (thường là Top 5) cho Legend."
+        },
+        {
+          "id": "b",
+          "text": "Tăng kích thước canvas lên 21:9 để chứa đủ 12 visual trên một màn hình; giữ nguyên 14 đường chuỗi nhưng thu nhỏ cỡ chữ xuống 8pt."
+        },
+        {
+          "id": "c",
+          "text": "Giữ nguyên 12 visual trên một trang nhưng chuyển toàn bộ sang Custom visuals và dùng Bookmarks để ẩn bớt 7 visual."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển tỷ lệ trang sang dạng khổ dọc A4 để cuộn tự nhiên như trang web và bật thanh cuộn bên trong từng visual."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Report Visual Design Checklist khuyến nghị: (1) tránh thay đổi tỷ lệ mặc định 16:9 và tránh mở rộng canvas để cuộn cả trang — hãy tách sang nhiều trang; (2) giữ số lượng key interactive visuals từ 5 trở xuống để đảm bảo hiệu năng; (3) giới hạn Legend bằng Top N (thường là Top 5) và tránh thanh cuộn bên trong visual.",
+      "order_index": 28
+    },
+    {
+      "id": "2cf2c8ed-b296-4ca7-9fc4-efb72909e6dc",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "single_choice",
+      "prompt": "Người dùng yêu cầu bổ sung 8 tiêu chí lọc khác nhau cho một trang báo cáo. Theo Report Visual Design Checklist của Chương 9, cách thiết kế nào tối ưu nhất về không gian và trải nghiệm người dùng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt cả 8 slicers thành một cột dọc ở cạnh phải trang để nhường góc trên bên trái cho biểu đồ."
+        },
+        {
+          "id": "b",
+          "text": "Không lạm dụng quá nhiều slicers trên canvas; giữ lại vài slicer quan trọng nhất đặt ở trên cùng (ưu tiên để dropdown không che slicer khác) hoặc bên trái, và hướng dẫn người dùng dùng Filters pane cho các bộ lọc bổ sung."
+        },
+        {
+          "id": "c",
+          "text": "Đặt tất cả 8 slicers chồng lên nhau ở góc trên bên trái và tạo 8 bookmarks riêng lẻ để bật/tắt từng slicer."
+        },
+        {
+          "id": "d",
+          "text": "Ẩn hoàn toàn Filters pane trên Power BI Service vì người dùng cuối chỉ nên lọc dữ liệu qua slicers trên canvas."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Checklist nêu rõ: không lạm dụng slicers; khi cần nhiều tùy chọn lọc hãy khuyến khích dùng Filters pane. Với các slicers cần thiết, đặt nhất quán ở trên cùng (top — được ưu tiên để tránh dropdown sổ xuống che khuất các slicer bên dưới) hoặc ở cạnh trái, và có thể dùng text measure để hiển thị các lựa chọn slicer hiện tại.",
+      "order_index": 29
+    },
+    {
+      "id": "d052376b-5c43-4802-bf6a-598366626360",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "question_type": "multi_select",
+      "prompt": "Những nguyên tắc nào sau đây nằm trong Report Visual Design Checklist ở cuối Chương 9? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ưu tiên dùng các tính năng dựng sẵn (filters, slicers, drilldown, drillthrough, tooltips) thay vì lạm dụng bookmarks và custom visuals phức tạp."
+        },
+        {
+          "id": "b",
+          "text": "Dùng bookmarks tiết kiệm; nếu phải dùng nhiều bookmarks thì cần đặt tên tường minh cho các visual và các bước để dễ bảo trì."
+        },
+        {
+          "id": "c",
+          "text": "Bật modern visual headers, nhưng tắt visual headers trên các visual không cần tính năng drilldown hoặc drillthrough."
+        },
+        {
+          "id": "d",
+          "text": "Dùng conditional formatting (như data bars và background color) trong table/matrix để làm nổi bật ngoại lệ và tăng khả năng đọc."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 ý đều là khuyến nghị trực tiếp trong Report Visual Design Checklist (pp. 405–406): ưu tiên tính năng built-in (a), kiểm soát và đặt tên rõ ràng khi dùng bookmarks (b), quản lý modern visual headers hợp lý (c), và tận dụng conditional formatting để nhấn mạnh ngoại lệ trong table/matrix (d).",
+      "order_index": 30
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "083e87b2-7625-4755-bcff-c08da4396e8f",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Ba trụ cột cần cân bằng khi thiết kế báo cáo Power BI là gì? (Form, Fit, Function)",
+      "back_text": "- **Form**: bố cục, thẩm mỹ trực quan.\n- **Fit**: định dạng/mức chi tiết khớp với nhu cầu kinh doanh (visual tương tác, bảng số hay kết hợp).\n- **Function**: tính năng và khả năng đáp ứng tác vụ công việc.\n*Quy tắc*: Đừng sa đà vào chi tiết trang trí tầm thường mà quên mục tiêu người dùng.",
+      "hint": "Ba chữ F trong thiết kế",
+      "order_index": 1
+    },
+    {
+      "id": "78a65740-a37f-427d-820b-0459b3982832",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "6 câu hỏi cốt lõi cần tự hỏi TRƯỚC khi bắt đầu thiết kế một báo cáo?",
+      "back_text": "1. Vai trò của mình (creator hay consumer)?\n2. Đối tượng mục tiêu (audience) & nhu cầu thông tin?\n3. Mục đích cụ thể hay tổng quát (in-scope vs out-of-scope)?\n4. Những business metrics nào cần đưa vào?\n5. Mức độ chi tiết (summary, detail, hay cả hai)?\n6. Business function nào được hỗ trợ?",
+      "hint": "Vai trò, đối tượng, phạm vi, chỉ số",
+      "order_index": 2
+    },
+    {
+      "id": "62ea10cb-d46f-45b9-86f4-798431f4cee0",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Left brainers vs Right brainers trong dự án BI hiện đại",
+      "back_text": "- **Left brainers** (bán cầu trái): logic, tuyến tính, hướng quy trình — mạnh về database, ETL, mô hình hóa.\n- **Right brainers** (bán cầu phải): sáng tạo, trừu tượng, thẩm mỹ — mạnh về UI/visual report design.\n*Mẹo*: Nếu bạn là left brainer, hãy nhờ right brainer góp ý (second opinion) ở bước tinh chỉnh giao diện.",
+      "hint": "Hai bán cầu não trong BI",
+      "order_index": 3
+    },
+    {
+      "id": "1e0866fa-e998-4892-a926-271fe34ec173",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Cách ứng xử đúng khi thiết kế báo cáo cho nhóm 'spreadsheet people' (kỹ sư, kế toán)?",
+      "back_text": "Không ép buộc bỏ bảng số để thay hoàn toàn bằng biểu đồ màu sắc ('We don't trust pretty reports!'). Hãy cung cấp **cả hai**: góc nhìn tổng hợp trực quan (summary) kèm bảng/ma trận rõ ràng hoặc đường dẫn điều hướng xuống chi tiết (drillthrough / paginated report).",
+      "hint": "Cân bằng bảng số và trực quan",
+      "order_index": 4
+    },
+    {
+      "id": "9537fa5b-3e02-4c81-a1ea-a22e0f1578bd",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "F Reading Pattern: đường quét mắt và loại báo cáo phù hợp?",
+      "back_text": "Mắt quét ngang trên cùng (trái → phải), quét ngang một phần ở giữa, rồi đi thẳng xuống dọc mép trái (dễ bỏ sót phần dưới/góc dưới phải).\n- **Phù hợp với**: báo cáo nhiều chữ (text-heavy) hoặc dạng bảng/ma trận (table/matrix) có phân cấp (hierarchies).",
+      "hint": "Mẫu đọc cho trang dạng bảng",
+      "order_index": 5
+    },
+    {
+      "id": "465e6a62-db12-49cf-a4b8-ec588763dee6",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Z ('Lawnmower') Reading Pattern: đường quét mắt và bố cục phù hợp?",
+      "back_text": "Mắt bắt đầu ở góc trên trái → quét sang phải → chéo về bên trái ở dưới → quét sang phải (giống máy đánh chữ).\n- **Phù hợp với**: trang bố trí nhiều cụm visual rời rạc dạng 'hòn đảo' (islands of visuals).",
+      "hint": "Mẫu đọc kiểu máy đánh chữ",
+      "order_index": 6
+    },
+    {
+      "id": "df22dbba-daa1-4014-ba5b-e00f15566f16",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Vị trí 'Prime Real Estate' trên trang báo cáo nằm ở đâu và nên đặt logo công ty ở đâu?",
+      "back_text": "- **Góc trên bên trái (top left)**: vị trí giá trị nhất → đặt thông tin tóm tắt (summary) và các KPI quan trọng nhất.\n- **Góc trên bên phải (top right)**: đặt logo công ty nhỏ gọn, không phô trương.\n- Giá trị không gian giảm dần về phía góc dưới bên phải.",
+      "hint": "Góc vàng và vị trí logo",
+      "order_index": 7
+    },
+    {
+      "id": "22486b9a-8fab-4b98-adf5-23e8bd234731",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Mẫu đọc F và Z thay đổi thế nào với người đọc từ phải sang trái (Right-to-Left)?",
+      "back_text": "Theo nghiên cứu của **Nielsen Norman Group**, mẫu F và Z vẫn áp dụng nhưng theo **chiều đảo ngược (inverse)**.\n*Lưu ý*: Trong doanh nghiệp quốc tế, cần cân nhắc thiết kế theo đối tượng trung vị (median audience) và văn hóa chung để không làm khó nhóm khán giả khác.",
+      "hint": "Nghiên cứu Nielsen Norman Group",
+      "order_index": 8
+    },
+    {
+      "id": "c0fe3adc-49b7-4fa3-b7d5-7d5818e25d2f",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Data-to-Ink Ratio và 'Chart Junk' (Edward Tufte) là gì?",
+      "back_text": "- **Data-to-Ink Ratio**: tỷ lệ 'mực' (pixel) dùng để biểu diễn **dữ liệu thực** so với tổng lượng mực của visual.\n- **Chart Junk**: các yếu tố phi dữ liệu (viền dày, nền đậm, đường lưới, hiệu ứng 3D, trang trí thừa) không giúp dữ liệu dễ đọc hơn.\n*Mục tiêu*: Tối đa hóa tỷ lệ mực cho dữ liệu.",
+      "hint": "Nguyên lý của Edward Tufte",
+      "order_index": 9
+    },
+    {
+      "id": "c6ac6755-1982-4786-8242-65cbf103ce1b",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Quy tắc 3 giây (Three-Second Rule / Test) dùng để kiểm tra điều gì?",
+      "back_text": "Nhìn lướt vào visual/trang báo cáo trong **3 giây** rồi quay đi: bạn nhớ ngay các **giá trị và xu hướng dữ liệu**, hay chỉ ấn tượng với khung viền đậm, nền xám và đường lưới?\n- Nếu thấy trang trí trước thấy dữ liệu → cần giảm chart junk ngay.",
+      "hint": "Bài kiểm tra trực giác 3 giây",
+      "order_index": 10
+    },
+    {
+      "id": "e012e630-b82e-43a0-a08b-5b6fc470c2b0",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Nguyên lý Gestalt (Gestalt Principles) hoạt động thế nào trên biểu đồ cột chuỗi thời gian?",
+      "back_text": "Gestalt là tập hợp quy tắc tâm lý giải thích cách não tự tổ chức hình ảnh phức tạp thành nhóm/mẫu đơn giản.\n- Trên Column chart theo ngày, thay vì thấy các hình chữ nhật rời rạc, não tự vẽ **đường tưởng tượng nối đỉnh các cột**, biến chúng thành một xu hướng (trend) tăng/giảm liên tục.",
+      "hint": "Não tự nối đỉnh cột",
+      "order_index": 11
+    },
+    {
+      "id": "61722400-b388-4462-8f9a-9d311b69e175",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Bẫy Gestalt khi dùng Column chart cho dữ liệu phân loại (vd: Product Color) là gì và cách khắc phục?",
+      "back_text": "- **Bẫy**: Sắp xếp các cột phân loại theo giá trị (tăng/giảm dần) tạo ảo giác có sự tiến triển/tương quan liên tục giữa các màu (illusion of progression).\n- **Khắc phục**: (1) Sắp xếp danh mục theo thứ tự bảng chữ cái (alphabetically); (2) Tránh đặt cùng kiểu Column chart phân loại và chuỗi thời gian trên cùng một trang.",
+      "hint": "Ảo giác tiến triển trên danh mục",
+      "order_index": 12
+    },
+    {
+      "id": "b5370edf-a0cc-43df-9de9-54827a166ffe",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Value Segmentation vs Series trong trực quan hóa dữ liệu",
+      "back_text": "- **Value Segmentation**: nhóm giá trị rời rạc để so sánh giữa các hạng mục (vd: theo Product Color) → hợp Column/Bar chart.\n- **Series**: chuỗi giá trị liên tục tiến triển qua từng kỳ (vd: theo Date) → **Line chart** hoặc **Area chart** thể hiện xu hướng hiệu quả hơn Column chart.",
+      "hint": "So sánh danh mục vs chuỗi liên tục",
+      "order_index": 13
+    },
+    {
+      "id": "84c79e3a-047b-4b14-82f4-83b8c6c3d1a3",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Bẫy trục Y 'Auto range scale' vs 'Zero range scale' trên Line/Area chart?",
+      "back_text": "- **Auto** (mặc định): đáy trục Y là giá trị nhỏ nhất (vd 2.5 → 4.7), làm phóng đại độ dốc tăng trưởng (exaggerated view).\n- **Zero (bắt đầu từ 0)**: phản ánh đúng tỷ lệ biến động thực.\n*Ngoại lệ*: Biểu đồ chứng khoán quen xem biến động min–max, nhưng luôn phải hiện rõ giá trị trục Y để giao tiếp trung thực.",
+      "hint": "Đáy trục Y và độ dốc giả",
+      "order_index": 14
+    },
+    {
+      "id": "46cc507b-5e4e-4c2a-82e7-ae2032de12bd",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Tại sao KHÔNG nên dùng Bar chart (thanh ngang) với ngày tháng (Dates) trên trục Y?",
+      "back_text": "Vì nhận thức của người đọc quen hình dung **thời gian trôi ngang từ trái sang phải**.\n- Đặt ngày tháng theo chiều dọc trên trục Y là định dạng trái tự nhiên cho báo cáo chuỗi thời gian; hãy thay bằng **Column, Line, hoặc Area chart**.",
+      "hint": "Chiều dòng thời gian tự nhiên",
+      "order_index": 15
+    },
+    {
+      "id": "ded061d4-5691-4b5a-8179-6530c007d031",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Khi nào NÊN và KHÔNG NÊN dùng Pie Chart?",
+      "back_text": "- **Nên dùng**: chỉ có **2–4 giá trị** chênh lệch rõ rệt và chỉ cần ước lượng **tỷ trọng xấp xỉ**.\n- **Không nên dùng**: nhiều hơn 4 giá trị, các giá trị gần bằng nhau (não rất kém so sánh góc tròn), hoặc cần độ chính xác cao → thay bằng **Column/Bar chart**.",
+      "hint": "Giới hạn số lát cắt và góc tròn",
+      "order_index": 16
+    },
+    {
+      "id": "5e493839-54f4-4b72-8500-9ae86433027e",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Kỹ thuật Donut Chart + Transparent Card Overlay có tác dụng gì?",
+      "back_text": "Pie chart có Data-to-Ink Ratio thấp vì tốn nhiều diện tích cho ít giá trị. Đổi sang **Donut chart** và đặt đè một **Card visual đã tắt nền (transparent)** vào lỗ trống ở giữa để hiển thị thêm 1 measure liên quan (vd: Plan Amount Net) → biểu diễn nhiều dữ liệu hơn trên cùng diện tích mà không gây rối.",
+      "hint": "Tận dụng lỗ trống giữa Donut",
+      "order_index": 17
+    },
+    {
+      "id": "96390292-c042-4927-b805-de41b6399179",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Nguyên lý 'Goldilocks Report' và hiệu ứng 'Island' khi thiết kế trang báo cáo?",
+      "back_text": "- *Too soft*: visual trắng không viền trên nền trắng → khó thấy ranh giới.\n- *Too hard*: viền đen dày 5px, bóng đậm → thành chart junk.\n- *Just right (Goldilocks)*: tạo hiệu ứng **'island'** bằng nền canvas xám nhạt, visual nền trắng đục và viền/bo góc/bóng đổ rất tinh tế để dữ liệu tự tỏa sáng.",
+      "hint": "Ba trạng thái quá mềm, quá cứng, vừa vặn",
+      "order_index": 18
+    },
+    {
+      "id": "3e2f58a5-c163-4a97-9135-6dddf36b7dae",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Thông số màu nền Canvas và độ trong suốt (Transparency) khuyến nghị cho Light Motif?",
+      "back_text": "- **Canvas background**: màu xám nhạt **5% đến 10% gray** (tuyệt đối không đậm quá **20%**).\n- **Visual dữ liệu**: nền trắng đục (**transparency = 0%**).\n- **Text box & Slicer**: tắt nền (**transparent**) để hòa vào khung trang.",
+      "hint": "Tỷ lệ màu xám và độ trong suốt",
+      "order_index": 19
+    },
+    {
+      "id": "f1d05290-e19c-4711-b0b7-2dd14ce6cd19",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Cách tạo và áp dụng Canvas Background Image chuẩn bằng PowerPoint?",
+      "back_text": "1. Bố trí visual → chụp màn hình trang → dán vừa slide trống PowerPoint làm khung dẫn.\n2. Vẽ hình chữ nhật **không viền**, tô nền tinh tế phủ vùng tiêu đề/panel bên, căn sát mép slide.\n3. Xóa ảnh chụp, thêm logo nhỏ gọn, xuất ra file **PNG**.\n4. Trong Power BI Canvas background: đặt `Image fit = Fill` và `Transparency = 0%`.",
+      "hint": "PowerPoint PNG, Fill, 0%",
+      "order_index": 20
+    },
+    {
+      "id": "c3de95d3-9c7e-42f9-bb10-e39753917ee5",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "So sánh Drilldown Navigation vs Drillthrough Navigation",
+      "back_text": "- **Drilldown**: đi lên/xuống các cấp của **hierarchy** ngay trong **cùng một visual** và **cùng một trang** (vd: Line chart, Matrix mở rộng như File Explorer).\n- **Drillthrough**: nhảy từ một phần tử trên source visual sang **một trang khác hoặc báo cáo khác** đã được lọc theo ngữ cảnh của phần tử đó.",
+      "hint": "Cùng visual vs sang trang khác",
+      "order_index": 21
+    },
+    {
+      "id": "72d4fd7b-f2cd-4fec-8993-f4e7515130cf",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Cách kích hoạt Drillthrough trên trang đích và hiệu ứng tự động đi kèm?",
+      "back_text": "1. Chọn chính **trang đích** (không chọn visual) → mở **Format pane → Page information**.\n2. Kéo một hoặc nhiều trường vào vùng **Drill through from**.\n- **Hiệu ứng tự động**: Power BI tự thêm một **nút 'Back'** ở góc trên bên trái trang đích (có thể di chuyển tránh đè visual).",
+      "hint": "Page information và nút tự động",
+      "order_index": 22
+    },
+    {
+      "id": "6a435478-4cbc-4f96-acd0-9f0b1b0d22d3",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Công tắc 'Keep all filters' trong Drillthrough / Tooltip Page có tác dụng gì?",
+      "back_text": "- **Bật (On)**: truyền **tất cả** các bộ lọc đang áp dụng trên trang nguồn (kể cả slicers như Year = 2022) cùng với giá trị trường kích hoạt sang trang đích.\n- **Tắt (Off)**: chỉ truyền duy nhất giá trị của trường được khai báo trong `Drill through from` / `Show tooltip on`.",
+      "hint": "Truyền toàn bộ hay một bộ lọc",
+      "order_index": 23
+    },
+    {
+      "id": "50ea3d65-dfe9-47c4-bd36-178758eb3a38",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Hai điều kiện bắt buộc để Cross-Report Drillthrough hoạt động trên Power BI Service?",
+      "back_text": "1. Cả báo cáo nguồn và báo cáo đích phải được publish lên **cùng một workspace** và dùng chung trường lọc.\n2. Vào trang **Settings của báo cáo đích (target report)** trên Power BI Service, bật **'Allow this report to receive drillthrough from other reports'** trong mục *Cross-report drillthrough*.",
+      "hint": "Cùng workspace và cài đặt target report",
+      "order_index": 24
+    },
+    {
+      "id": "25eae8ee-ec9a-4bcd-b085-fdfba5bd70d6",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Tooltip Page vs Drillthrough Page: giống nhau điểm nào và khi nào chọn cái nào?",
+      "back_text": "- **Giống nhau**: dùng chung cơ chế truyền ngữ cảnh lọc từ visual nguồn.\n- **Tooltip Page**: cửa sổ nhỏ nổi nhanh khi **hover chuột** → chỉ dùng cho 1 visual/cụm tối giản xem lướt.\n- **Drillthrough Page**: chuyển hẳn sang trang mới khi **chuột phải chọn** → dùng khi cần nhiều ngữ cảnh, tương tác hoặc bảng chi tiết.",
+      "hint": "Hover nhanh vs chuyển trang chi tiết",
+      "order_index": 25
+    },
+    {
+      "id": "e4072399-5e5e-4f7b-9c3f-b3e2f127b07c",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "3 bước cấu hình Custom Tooltip Page (và lưu ý tùy chọn 'Auto' vs chọn tường minh)?",
+      "back_text": "1. **Trang Tooltip → Page information**: đặt `Page type = Tooltip`, thêm trường vào `Show tooltip on`.\n2. **Canvas settings → Type**: chọn `Tooltip` (mặc định 240×320 px) hoặc `Custom`.\n3. **Source visual → Format Properties → Tooltips**: đổi `Type = Report page`, nên **chọn tường minh tên trang** thay vì `Auto` (vì `Auto` chỉ lấy trang tooltip đầu tiên).",
+      "hint": "Page type, Canvas settings, Report page",
+      "order_index": 26
+    },
+    {
+      "id": "190df652-406b-4ddb-a175-62f38b572974",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Khi nào dùng Power BI Interactive Reports vs Paginated Reports?",
+      "back_text": "- **Power BI Interactive Reports**: phân tích tổng hợp (summary), khám phá trực quan, tương tác cross-filtering trên 1 màn hình.\n- **Paginated Reports**: danh sách dài dạng cột (rosters/lists), chi tiết mức giao dịch, định dạng **pixel-perfect** để phân trang, in ấn hoặc xuất trọn vẹn ra **PDF / Excel**.",
+      "hint": "Summary & tương tác vs danh sách dài",
+      "order_index": 27
+    },
+    {
+      "id": "6cf708fb-84af-41cd-9e8f-cf82eeb29538",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Cấu trúc URL truyền tham số cho Paginated Report trên Power BI Service?",
+      "back_text": "`https://app.powerbi.com/groups/<workspace_id>/rdlreports/<report_id>?rp:<Param1>=<Val1>&rp:<Param2>=<Val2>`\n- `/groups/` → Workspace ID; `/rdlreports/` → Report ID.\n- `?` mở đầu chuỗi tham số; mỗi tham số có tiền tố **`rp:`**; nối nhiều tham số bằng **`&`**.\n- Trình duyệt tự mã hóa khoảng trắng (`%20`).",
+      "hint": "/rdlreports/ và tiền tố rp:",
+      "order_index": 28
+    },
+    {
+      "id": "f292a3de-32b3-44b6-82d3-ff6b5ba003d6",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Hai lưu ý bắt buộc khi viết Measure DAX tạo link động sang Paginated Report?",
+      "back_text": "1. Dùng **`HASONEVALUE()`** kiểm tra các trường tham số (vd: Year & Country) để chỉ trả URL ở dòng chi tiết và trả **`BLANK()`** ở dòng Total.\n2. Đặt thuộc tính **`Data category = Web URL`** trên thẻ *Measure tools* để bảng/ma trận hiển thị thành liên kết bấm được.\n*Mẹo*: Lưu URL gốc vào bảng cấu hình (`ReportAddress`) thay vì hardcode.",
+      "hint": "HASONEVALUE và Data category",
+      "order_index": 29
+    },
+    {
+      "id": "0d648366-4957-4c88-8189-cc2ea905dc00",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Bẫy thuật ngữ: 'Dataset' trong Paginated Reports khác gì với thuật ngữ 'Dataset' cũ của Power BI?",
+      "back_text": "- Trong Power BI trước đây, 'dataset' là tên gọi cũ của **Semantic Model**.\n- Trong **Paginated Reports (Power BI Report Builder / SSRS)**, **Datasets** là các **truy vấn (queries) và định nghĩa trường** lấy dữ liệu từ Data Source mỗi khi báo cáo chạy (còn 'Report items' tương đương 'Visuals').",
+      "hint": "Query trong Report Builder vs Model",
+      "order_index": 30
+    },
+    {
+      "id": "e1a06cb9-bf13-4c62-be43-14402fefb2f4",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Paginated Reports: 'To Model or Not to Model?' — Khi nào dùng Semantic Model vs SQL trực tiếp?",
+      "back_text": "- **Dùng Semantic Model** (sinh DAX/MDX): đảm bảo *single version of the truth*, dữ liệu đồng bộ với interactive report, và **kế thừa RLS**.\n- **Dùng SQL trực tiếp từ DB quan hệ**: khi dữ liệu chi tiết giao dịch không có trong model → tạo trải nghiệm drillthrough-to-details mà không làm phình to semantic model.",
+      "hint": "RLS/đồng bộ vs chi tiết giao dịch",
+      "order_index": 31
+    },
+    {
+      "id": "f9e496d2-c765-4274-96dd-950d1c2cdefc",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "4 nhóm vai trò người dùng báo cáo cần phân biệt và công cụ thu thập yêu cầu được khuyến nghị?",
+      "back_text": "- **4 nhóm vai trò**: Executive leader, Management leader, Operational user, Research or analysis (cần xác định rõ **decision maker**).\n- **Công cụ thu thập yêu cầu**: dùng **visual wireframes** kết hợp **backlog** tác vụ rời rạc để quản lý phạm vi và tiến độ thiết kế lặp.",
+      "hint": "4 vai trò và visual wireframes",
+      "order_index": 32
+    },
+    {
+      "id": "f0d2167e-d66b-471a-bbe9-5af16b278ba1",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Checklist thiết kế khả năng tiếp cận (Accessibility) cho báo cáo Power BI?",
+      "back_text": "1. Thiết lập **visual layer order** (thứ tự lớp).\n2. Thiết lập **tab order** (thứ tự phím Tab).\n3. Kiểm thử trên nhiều màn hình, trình duyệt và ngữ cảnh.\n4. Kiểm tra độ tương phản (contrast), màu sắc, phông chữ.\n5. Kiểm tra độ tương phản cho các dạng **mù màu (color blindness)**.",
+      "hint": "Layer order, tab order, mù màu",
+      "order_index": 33
+    },
+    {
+      "id": "09976d53-2779-459f-9998-58b4f3ce0038",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Các giới hạn vàng về Canvas, Legend và số lượng Visual trong Report Visual Design Checklist?",
+      "back_text": "- **Tỷ lệ khung hình**: giữ nguyên mặc định **16:9**.\n- **Cuộn trang**: tránh mở rộng canvas để cuộn cả trang (hãy tách nhiều trang) và tránh thanh cuộn trong visual.\n- **Legend**: giới hạn bằng **Top N** (thường là **Top 5**).\n- **Hiệu năng**: giữ số lượng **key interactive visuals ≤ 5** mỗi trang.",
+      "hint": "16:9, Top 5, ≤ 5 visuals",
+      "order_index": 34
+    },
+    {
+      "id": "e1f40f0f-2d27-4064-8617-04c60a4b2a3b",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Best practices về Slicers vs Filters Pane (số lượng & vị trí đặt)?",
+      "back_text": "- **Không lạm dụng slicers**: nếu cần nhiều bộ lọc, hãy khuyến khích dùng **Filters pane**.\n- **Vị trí đặt slicer**: nhất quán giữa các trang — ưu tiên đặt **ở trên cùng (top)** để dropdown không che các slicer khác, hoặc đặt ở **cạnh trái (lefthand side)**.\n- Dùng **text type measures** để hiển thị lựa chọn slicer hiện tại nếu cần.",
+      "hint": "Top ưu tiên hơn trái; Filters pane",
+      "order_index": 35
+    },
+    {
+      "id": "0342f411-34e6-44a0-9dd6-5af886908e20",
+      "chapter_id": "4e6011e3-db44-43e4-a644-2f7fdc378f7b",
+      "front_text": "Best practices cho Bookmarks và Visual Headers trong Report Visual Design Checklist?",
+      "back_text": "- **Bookmarks**: ưu tiên tính năng built-in trước; dùng bookmarks tiết kiệm và **đặt tên tường minh cho visual và các bước** nếu dùng nhiều.\n- **Visual Headers**: bật **modern visual headers**, nhưng **tắt visual headers** trên các visual không cần drilldown hoặc drillthrough.",
+      "hint": "Đặt tên tường minh; tắt khi không drill",
+      "order_index": 36
+    }
+  ]
+}

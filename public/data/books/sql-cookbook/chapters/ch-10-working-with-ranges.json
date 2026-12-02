@@ -1,0 +1,867 @@
+{
+  "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+  "chapter_number": 10,
+  "slug": "ch-10-working-with-ranges",
+  "title": "Chương 10: Working with Ranges (Làm việc với khoảng dữ liệu)",
+  "summary": "Làm việc với khoảng dữ liệu (Recipes 10.1–10.5): nhận diện khoảng giá trị liên tiếp (range of continuous values) bằng LEAD/LAG, tìm hiệu giữa các dòng trong cùng nhóm/phân vùng (PARTITION BY + LEAD/LAG/COALESCE), tìm điểm bắt đầu và kết thúc của chuỗi liên tiếp (gaps and islands bằng kỹ thuật đánh cờ + SUM OVER hoặc hiệu số thứ tự), điền giá trị còn thiếu vào chuỗi khoảng (range filling với outer join/generate_series), và sinh dãy số nguyên liên tiếp bằng Recursive CTE, CONNECT BY LEVEL hoặc bảng pivot.",
+  "questions": [
+    {
+      "id": "d8b7209f-983b-48a3-bc0a-6a57f438a30b",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 10.1 (Locating a Range of Consecutive Values), để tìm các dự án mà ngày kết thúc (PROJ_END) trùng với ngày bắt đầu (PROJ_START) của dự án kế tiếp theo thứ tự PROJ_ID, cấu trúc truy vấn chuẩn bằng window function là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng LEAD(proj_start) OVER (ORDER BY proj_id) trong một inline view (hoặc CTE), sau đó lọc WHERE next_proj_start = proj_end ở truy vấn ngoài."
+        },
+        {
+          "id": "b",
+          "text": "Dùng LEAD(proj_end) OVER (ORDER BY proj_id) trực tiếp trong mệnh đề WHERE của truy vấn chính để so sánh với proj_start."
+        },
+        {
+          "id": "c",
+          "text": "Dùng ROW_NUMBER() OVER (PARTITION BY proj_start ORDER BY proj_end) trong truy vấn chính rồi lọc các dòng có thứ tự bằng 1."
+        },
+        {
+          "id": "d",
+          "text": "Dùng SUM(proj_end) OVER (ORDER BY proj_id) trong inline view và nhóm theo proj_start bằng GROUP BY ở truy vấn ngoài."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì LEAD(proj_start) OVER (ORDER BY proj_id) kéo giá trị PROJ_START của dòng kế tiếp lên dòng hiện tại, sau đó truy vấn ngoài lọc WHERE next_proj_start = proj_end. Phương án b sai vì không thể đặt window function trực tiếp trong WHERE và đảo ngược cột cần lấy; c và d dùng sai hàm window và sai logic so sánh liên tiếp.",
+      "order_index": 1
+    },
+    {
+      "id": "556811d7-102f-47d7-a335-3ce4a8de8b09",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Vì sao trong Recipe 10.1, tác giả nhấn mạnh phải bọc hàm LEAD(proj_start) OVER (ORDER BY proj_id) trong một inline view (hoặc CTE) trước khi áp dụng điều kiện lọc WHERE?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hàm LEAD chỉ hoạt động trên các bảng ảo được tạo bởi inline view chứ không thể đọc trực tiếp từ bảng gốc hoặc view V."
+        },
+        {
+          "id": "b",
+          "text": "Vì window function được đánh giá sau mệnh đề FROM và WHERE; lọc sớm trong cùng truy vấn sẽ loại bớt dòng trước khi LEAD tính toán."
+        },
+        {
+          "id": "c",
+          "text": "Vì mệnh đề ORDER BY bên trong OVER() bắt buộc phải nằm trong subquery thì hệ quản trị CSDL mới sắp xếp đúng PROJ_ID."
+        },
+        {
+          "id": "d",
+          "text": "Vì bộ tối ưu hóa SQL luôn thực thi window function trước mệnh đề FROM nên cần inline view để trì hoãn việc nạp dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: theo thứ tự thực thi SQL, window function chạy sau FROM và WHERE. Ví dụ nếu lọc WHERE proj_id IN (1, 4) ngay trong truy vấn chứa LEAD, các dòng 2 và 3 sẽ bị loại trước khi LEAD chạy, làm sai lệch kết quả. Phương án a, c, d đều hiểu sai quy tắc đánh giá window function trong SQL.",
+      "order_index": 2
+    },
+    {
+      "id": "68f68448-f3c5-46ee-abb8-e2954ba9b548",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trên view V của Recipe 10.1 (các dự án PROJ_ID 1–4 nối tiếp nhau từ 01-JAN đến 05-JAN, còn PROJ_ID 5 cô lập từ 06-JAN đến 07-JAN), truy vấn dùng LEAD cơ bản chỉ trả về PROJ_ID 1, 2, 3. Để bao gồm cả PROJ_ID 4 mà vẫn loại bỏ PROJ_ID 5, cần điều chỉnh truy vấn thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đổi điều kiện lọc ở truy vấn ngoài thành WHERE next_start IS NULL OR proj_end = next_start để giữ lại mọi dòng cuối chuỗi."
+        },
+        {
+          "id": "b",
+          "text": "Thay đổi tham số bước nhảy của LEAD thành LEAD(proj_start, 2) OVER (ORDER BY proj_id) và giữ nguyên điều kiện WHERE proj_end = next_start."
+        },
+        {
+          "id": "c",
+          "text": "Bổ sung thêm LAG(proj_end) OVER (ORDER BY proj_id) AS last_end vào inline view và lọc WHERE proj_end = next_start OR proj_start = last_end."
+        },
+        {
+          "id": "d",
+          "text": "Thêm mệnh đề PARTITION BY proj_start vào hàm LEAD(proj_start) OVER (...) để hệ thống tự giữ lại dòng cuối mỗi khoảng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: PROJ_ID 4 không nối tiếp với dòng sau nó (PROJ_ID 5), nhưng ngày bắt đầu của nó (04-JAN) trùng với PROJ_END của dòng trước (PROJ_ID 3). Khi kết hợp cả LEAD(proj_start) và LAG(proj_end) với điều kiện OR, cả PROJ_ID 1, 2, 3, 4 đều được giữ lại còn PROJ_ID 5 cô lập vẫn bị loại. Phương án b nhảy cách 2 dòng làm sai logic; a sẽ giữ nhầm cả dòng cuối cô lập; d chia nhóm sai bản chất.",
+      "order_index": 3
+    },
+    {
+      "id": "7397d226-2db4-4ef5-b8aa-67388841fba1",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây là ĐÚNG khi sử dụng hàm LEAD OVER để giải bài toán tìm khoảng giá trị liên tiếp trong Recipe 10.1?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giúp tránh phải viết self-join tốn kém và rườm rà như cách tiếp cận trước khi có window functions."
+        },
+        {
+          "id": "b",
+          "text": "Trả về NULL cho giá trị next_proj_start tại dòng cuối cùng của tập dữ liệu sau khi sắp xếp."
+        },
+        {
+          "id": "c",
+          "text": "Yêu cầu chỉ định mệnh đề ORDER BY trong OVER() để xác định rõ thứ tự dòng kế tiếp."
+        },
+        {
+          "id": "d",
+          "text": "Tự động bao gồm các dự án đơn lẻ không nối tiếp với dự án trước hoặc sau nó vào tập kết quả."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, c, b đều đúng: LEAD OVER loại bỏ nhu cầu self-join, yêu cầu ORDER BY để xác định thứ tự dòng tiếp theo, và trả về NULL ở dòng cuối cùng vì không có dòng kế tiếp. Phương án d sai vì điều kiện WHERE next_proj_start = proj_end sẽ loại bỏ các dòng đơn lẻ (cô lập) lẫn dòng cuối chuỗi.",
+      "order_index": 4
+    },
+    {
+      "id": "06f620ae-b585-4b40-99ab-13258d91a926",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 10.2 (Finding Differences Between Rows in the Same Group or Partition), để tính chênh lệch lương (SAL - NEXT_SAL) giữa mỗi nhân viên và người được tuyển ngay sau đó trong cùng phòng ban, biểu thức window function chuẩn là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FIRST_VALUE(sal) OVER (PARTITION BY deptno ORDER BY hiredate)"
+        },
+        {
+          "id": "b",
+          "text": "LAG(sal) OVER (PARTITION BY hiredate ORDER BY deptno)"
+        },
+        {
+          "id": "c",
+          "text": "LEAD(hiredate) OVER (PARTITION BY deptno ORDER BY sal)"
+        },
+        {
+          "id": "d",
+          "text": "LEAD(sal) OVER (PARTITION BY deptno ORDER BY hiredate)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: PARTITION BY deptno phân vùng theo từng phòng ban, ORDER BY hiredate sắp xếp theo thứ tự tuyển dụng, và LEAD(sal) lấy mức lương của nhân viên tuyển kế tiếp trong cùng phòng ban. Phương án b đảo ngược cột phân vùng và lấy dòng trước; c lấy sai cột ngày tuyển; a luôn trả về lương của người tuyển đầu tiên.",
+      "order_index": 5
+    },
+    {
+      "id": "098513f4-df7b-404b-b6e7-b44ba1c3e8b1",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 10.2, nhân viên được tuyển muộn nhất ở mỗi phòng ban sẽ có NEXT_SAL là NULL. Để hiển thị chuỗi 'N/A' tại cột DIFF thay vì NULL, thao tác nào là bắt buộc khi kết hợp với COALESCE (hoặc NVL trong Oracle)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển chuỗi 'N/A' sang kiểu số nguyên bằng CAST('N/A' AS INT) để cùng kiểu dữ liệu với biểu thức sal - next_sal."
+        },
+        {
+          "id": "b",
+          "text": "Đặt trực tiếp chuỗi 'N/A' làm giá trị mặc định thứ ba trong LEAD(sal, 1, 'N/A') rồi thực hiện phép trừ sal - next_sal."
+        },
+        {
+          "id": "c",
+          "text": "Ép kiểu kết quả số (sal - next_sal) sang kiểu chuỗi ký tự (ví dụ CAST(sal - next_sal AS CHAR) hoặc TO_CHAR) trước khi thay NULL bằng 'N/A'."
+        },
+        {
+          "id": "d",
+          "text": "Bọc toàn bộ mệnh đề PARTITION BY trong hàm COALESCE để tự động chuyển mọi dòng NULL thành chuỗi 'N/A'."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: COALESCE/NVL yêu cầu các đối số tương thích kiểu dữ liệu, nên phải ép kiểu hiệu số (sal - next_sal) sang kiểu ký tự (CAST(... AS CHAR) hoặc TO_CHAR(...)) rồi mới thay NULL bằng 'N/A'. Phương án a gây lỗi chuyển đổi chuỗi sang số; b gây lỗi kiểu dữ liệu khi trừ số cho chuỗi 'N/A'; d sai cú pháp SQL.",
+      "order_index": 6
+    },
+    {
+      "id": "57addc53-e5e2-4e6c-9600-5e8a2c19f699",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 10.2, điều gì xảy ra nếu có 5 nhân viên trong cùng một phòng ban đều có chung ngày tuyển dụng (HIREDATE = 17-NOV-2006) mà truy vấn chỉ dùng LEAD(sal) mặc định?",
+      "options": [
+        {
+          "id": "a",
+          "text": "LEAD(sal) tự động gộp cả 5 nhân viên trùng ngày lại và nhảy thẳng đến lương của nhân viên có HIREDATE lớn hơn kế tiếp."
+        },
+        {
+          "id": "b",
+          "text": "LEAD(sal) chỉ nhìn trước 1 dòng (offset = 1) nên so sánh lương của nhân viên này với người trùng ngày kế tiếp thay vì người tuyển vào ngày sau đó."
+        },
+        {
+          "id": "c",
+          "text": "Hàm LEAD trả về NULL cho cả 5 nhân viên trùng ngày vì không xác định được duy nhất một dòng kế tiếp."
+        },
+        {
+          "id": "d",
+          "text": "Hệ quản trị CSDL báo lỗi xung đột thứ tự (ambiguous order) và từ chối thực thi câu lệnh chứa hàm LEAD."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: mặc định LEAD(sal) dùng offset = 1 và không tự động bỏ qua các dòng trùng giá trị ORDER BY, do đó nhân viên đầu tiên ngày 17-NOV-2006 sẽ bị so sánh với nhân viên thứ hai cùng ngày thay vì MILLER (23-JAN-2007). Phương án d, a, c đều mô tả sai hành vi thực tế của hàm LEAD.",
+      "order_index": 7
+    },
+    {
+      "id": "46407a9e-4bc9-4a50-bed6-6197b3b570b2",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Để khắc phục trường hợp nhiều nhân viên trùng HIREDATE trong cùng phòng ban ở Recipe 10.2, tác giả tính trước cnt = COUNT(*) OVER (PARTITION BY deptno, hiredate) và rn = ROW_NUMBER() OVER (PARTITION BY deptno, hiredate ORDER BY sal). Biểu thức khoảng nhảy (offset) truyền vào LEAD(sal, offset) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "cnt - rn"
+        },
+        {
+          "id": "b",
+          "text": "rn - cnt + 1"
+        },
+        {
+          "id": "c",
+          "text": "cnt + rn - 1"
+        },
+        {
+          "id": "d",
+          "text": "cnt - rn + 1"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: với 5 nhân viên trùng ngày (cnt = 5, rn từ 1 đến 5), công thức cnt - rn + 1 tạo ra các khoảng nhảy lần lượt là 5, 4, 3, 2, 1, giúp cả 5 dòng đều nhảy chính xác đến dòng đầu tiên có HIREDATE lớn hơn kế tiếp. Phương án c nhảy quá xa; b tạo offset âm (lỗi); a cho offset = 0 ở dòng thứ 5 (trỏ về chính nó).",
+      "order_index": 8
+    },
+    {
+      "id": "77e3c55e-e4fe-46a8-9d20-bcebda9734de",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây là ĐÚNG về kỹ thuật giải quyết bài toán Recipe 10.2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc phải sử dụng Oracle NVL kết hợp LPAD thì mới có thể thay thế giá trị NULL bằng chuỗi 'N/A' trên mọi hệ quản trị CSDL."
+        },
+        {
+          "id": "b",
+          "text": "Có thể dùng CTE (mệnh đề WITH) hoặc inline view để tách bước tính LEAD; việc lựa chọn chủ yếu phụ thuộc vào độ dễ đọc của truy vấn."
+        },
+        {
+          "id": "c",
+          "text": "Mệnh đề PARTITION BY deptno giúp thiết lập lại (reset) phạm vi tính toán của LEAD cho từng phòng ban độc lập."
+        },
+        {
+          "id": "d",
+          "text": "Khi dùng ROW_NUMBER() OVER (PARTITION BY deptno, hiredate ORDER BY sal) để xử lý trùng ngày, cột sắp xếp phụ (như sal hay empno) mang tính tùy ý vì mọi dòng trùng ngày đều nhảy tới cùng một người kế tiếp."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án b, c, d đều đúng theo phần Discussion của Recipe 10.2. Phương án a sai vì chuẩn chung dùng COALESCE(CAST(sal - next_sal AS CHAR), 'N/A'), còn NVL và LPAD chỉ là cú pháp/tùy chọn định dạng riêng trong Oracle.",
+      "order_index": 9
+    },
+    {
+      "id": "9dc264b1-1ae6-4e8d-8149-773ca10bffe7",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 10.3 (Locating the Beginning and End of a Range of Consecutive Values — bài toán Gaps and Islands), quy trình 3 bước chuẩn để gộp mỗi khoảng dự án liên tiếp thành 1 dòng (PROJ_GRP, PROJ_START, PROJ_END) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng LAG(proj_end) gắn cờ bắt đầu nhóm (0/1) -> tính running SUM(flag) để gán mã nhóm PROJ_GRP -> GROUP BY proj_grp với MIN(proj_start) và MAX(proj_end)."
+        },
+        {
+          "id": "b",
+          "text": "Dùng ROW_NUMBER() đánh số toàn bảng -> lấy PROJ_ID trừ đi ROW_NUMBER() -> lọc WHERE hiệu bằng 0 rồi dùng DISTINCT."
+        },
+        {
+          "id": "c",
+          "text": "Dùng SELF JOIN nối PROJ_END = PROJ_START -> áp dụng HAVING COUNT(*) > 1 -> dùng FIRST_VALUE và LAST_VALUE."
+        },
+        {
+          "id": "d",
+          "text": "Dùng LEAD(proj_start) lọc các dòng liên tiếp -> tính COUNT(*) OVER () -> GROUP BY proj_id với MIN(proj_start) và MAX(proj_end)."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: bước 1 dùng LAG(proj_end) so sánh với proj_start để gắn cờ flag (0 nếu nối tiếp, 1 nếu bắt đầu nhóm mới); bước 2 dùng SUM(flag) OVER (ORDER BY proj_id) tạo mã nhóm PROJ_GRP; bước 3 gom nhóm theo PROJ_GRP lấy MIN(proj_start) và MAX(proj_end). Các phương án d, b, c không giải được bài toán gộp khoảng ngày nối tiếp kèm giữ lại các đảo 1 dòng.",
+      "order_index": 10
+    },
+    {
+      "id": "c16b4e8c-6bc6-4f5f-88e1-66c8dee6e91a",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trong bước 1 của Recipe 10.3: CASE WHEN LAG(proj_end) OVER (ORDER BY proj_id) = proj_start THEN 0 ELSE 1 END AS flag, giá trị flag bằng bao nhiêu tại dòng đầu tiên (PROJ_ID = 1) và tại một dự án cô lập (ví dụ PROJ_ID = 5)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bằng 0 ở dòng đầu tiên vì không có khoảng trống phía trước, và bằng 1 ở dòng cô lập vì bị ngắt quãng."
+        },
+        {
+          "id": "b",
+          "text": "Đều bằng 1, vì ở dòng đầu tiên LAG trả về NULL (so sánh = không đúng) còn ở dòng cô lập thì prior_proj_end khác proj_start."
+        },
+        {
+          "id": "c",
+          "text": "Bằng 1 ở dòng đầu tiên để mở nhóm 1, và bằng 0 ở dòng cô lập để gộp chung vào nhóm ngay phía trước."
+        },
+        {
+          "id": "d",
+          "text": "Bằng NULL ở dòng đầu tiên do LAG trả về NULL, và bằng 0 ở dòng cô lập để không tăng số thứ tự nhóm."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: tại PROJ_ID = 1, LAG(proj_end) trả về NULL nên điều kiện NULL = proj_start không đúng (UNKNOWN), biểu thức rơi vào nhánh ELSE 1 để khởi tạo nhóm 1. Tại dự án cô lập PROJ_ID = 5, PROJ_END của dòng 4 (05-JAN) khác PROJ_START của dòng 5 (06-JAN) nên cũng nhận flag = 1, bắt đầu một nhóm mới riêng biệt.",
+      "order_index": 11
+    },
+    {
+      "id": "c7b98757-d350-4c8d-b3ba-fda680a06449",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "So sánh Recipe 10.1 và Recipe 10.3 khi chạy trên cùng dữ liệu view V (14 dự án gồm 3 chuỗi liên tiếp và 2 dự án cô lập là PROJ_ID 5 và 10), điểm khác biệt cốt lõi nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Recipe 10.1 giữ lại tất cả các dự án cô lập thành nhóm riêng, còn Recipe 10.3 tự động loại bỏ PROJ_ID 5 và 10 khỏi kết quả."
+        },
+        {
+          "id": "b",
+          "text": "Cả hai recipe đều trả về đúng 5 dòng kết quả tương ứng với 5 khoảng thời gian, chỉ khác nhau ở tên cột hiển thị."
+        },
+        {
+          "id": "c",
+          "text": "Recipe 10.1 liệt kê từng dòng riêng lẻ có dự án kế tiếp nối liền (bỏ dòng cuối chuỗi và dự án cô lập), còn Recipe 10.3 gộp mỗi khoảng (kể cả dự án cô lập) thành 1 dòng chứa ngày bắt đầu và kết thúc."
+        },
+        {
+          "id": "d",
+          "text": "Recipe 10.1 dùng LAG kết hợp GROUP BY để tìm ngày bắt đầu, còn Recipe 10.3 chỉ dùng duy nhất hàm LEAD mà không cần gom nhóm."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Recipe 10.1 (dùng LEAD) trả về 9 dòng chi tiết (1,2,3,6,7,8,11,12,13), bỏ qua dòng cuối chuỗi (4,9,14) và dòng cô lập (5,10). Ngược lại, Recipe 10.3 (dùng LAG + running SUM + MIN/MAX) trả về 5 dòng đại diện cho 5 nhóm (islands), bao gồm cả 2 dự án cô lập PROJ_ID 5 và 10. Các phương án d, a, b đều đảo ngược hoặc sai sự thật.",
+      "order_index": 12
+    },
+    {
+      "id": "699474f4-077d-425b-b724-866043920b50",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "multi_select",
+      "prompt": "Giả sử khi áp dụng Recipe 10.3 trên một tập 6 dự án đã sắp xếp theo PROJ_ID (1 đến 6), bước 1 sinh ra dãy giá trị flag lần lượt là: 1, 0, 0, 1, 1, 0. Những kết luận nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bước 2 với SUM(flag) OVER (ORDER BY proj_id) sẽ gán mã nhóm PROJ_GRP lần lượt là 1, 1, 1, 2, 3, 3."
+        },
+        {
+          "id": "b",
+          "text": "Dự án có PROJ_ID = 3 và PROJ_ID = 4 nối tiếp liên tục với nhau nên được gộp chung vào nhóm 1."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn cuối cùng sau GROUP BY proj_grp sẽ trả về đúng 3 dòng tương ứng với 3 khoảng dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Dự án có PROJ_ID = 4 là một khoảng cô lập chỉ gồm duy nhất 1 dòng (thuộc nhóm PROJ_GRP = 2)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án a, c, d đều đúng: tổng tích lũy của [1, 0, 0, 1, 1, 0] là [1, 1, 1, 2, 3, 3], tạo thành 3 nhóm (nhóm 1 gồm ID 1–3; nhóm 2 chỉ có ID 4; nhóm 3 gồm ID 5–6). Phương án b sai vì PROJ_ID = 4 có flag = 1, chứng tỏ có khoảng trống giữa dự án 3 và 4.",
+      "order_index": 13
+    },
+    {
+      "id": "2b016611-b21f-41d4-9705-dc35feb71729",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 10.4 (Filling in Missing Values in a Range of Values), để đếm số nhân viên được tuyển theo từng năm trong suốt 10 năm liên tiếp và hiển thị 0 cho các năm không có nhân viên nào, chiến lược SQL chuẩn là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng COUNT(DISTINCT hiredate) OVER (PARTITION BY deptno) trên bảng EMP để hệ thống tự động điền các năm trống trong thập kỷ."
+        },
+        {
+          "id": "b",
+          "text": "Truy vấn trực tiếp bảng EMP với GROUP BY EXTRACT(YEAR FROM hiredate) và thêm mệnh đề HAVING COUNT(*) >= 0 để ép hiển thị các năm thiếu."
+        },
+        {
+          "id": "c",
+          "text": "Sinh trước một tập dòng chứa đủ 10 năm (inline view X), thực hiện LEFT JOIN với kết quả GROUP BY theo năm từ bảng EMP (inline view Y), rồi dùng COALESCE(cnt, 0)."
+        },
+        {
+          "id": "d",
+          "text": "Dùng INNER JOIN giữa bảng EMP và bảng pivot T10 theo cột năm, sau đó dùng hàm LEAD để nội suy giá trị 0 cho các năm bị thiếu."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: không thể đếm trực tiếp một năm không tồn tại dòng nào trong bảng EMP. Cần tạo đủ bộ khung 10 năm trước (X), LEFT OUTER JOIN với bảng đếm theo năm (Y), và chuyển NULL thành 0 bằng COALESCE. Phương án b không thể sinh ra năm không có trong EMP; d dùng INNER JOIN sẽ làm mất các năm trống; a không giải quyết được năm bị thiếu.",
+      "order_index": 14
+    },
+    {
+      "id": "aede854f-b0a7-49f1-83e7-5fc80676386d",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 10.4, tác giả dùng biểu thức toán học min_year - MOD(min_year, 10) + offset (với offset chạy từ 0 đến 9). Vai trò của phần min_year - MOD(min_year, 10) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tính số năm còn thiếu giữa năm tuyển dụng nhỏ nhất và năm tuyển dụng lớn nhất trong bảng EMP."
+        },
+        {
+          "id": "b",
+          "text": "Trừ đi đúng 10 năm kể từ min_year nhằm lùi phạm vi thống kê về thập kỷ liền trước."
+        },
+        {
+          "id": "c",
+          "text": "Lấy chữ số hàng đơn vị của min_year để làm bước nhảy cho mỗi năm trong tập kết quả 10 dòng."
+        },
+        {
+          "id": "d",
+          "text": "Làm tròn xuống năm bắt đầu của thập kỷ chứa min_year (tức năm tận cùng bằng chữ số 0) để làm mốc cộng thêm 0..9."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: MOD(min_year, 10) lấy phần dư khi chia cho 10 (chữ số hàng đơn vị), nên min_year - MOD(min_year, 10) luôn đưa về năm đầu thập kỷ (ví dụ 1981 -> 1980, 2005 -> 2000), sau đó cộng offset 0..9 sẽ sinh ra trọn vẹn 10 năm của thập kỷ đó. Phương án a, c, b đều giải thích sai bản chất phép chia lấy dư.",
+      "order_index": 15
+    },
+    {
+      "id": "7b598b2f-b21c-4080-a969-285227837f06",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Khi triển khai Recipe 10.4 trên SQL Server so với DB2, Oracle, PostgreSQL và MySQL, tổ hợp đặc thù cú pháp nào sau đây chỉ thuộc về giải pháp SQL Server trong sách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng toán tử % 10 thay cho hàm MOD(), dùng SELECT TOP (10) để giới hạn 10 dòng, và bắt buộc có ORDER BY trong ROW_NUMBER() OVER (ORDER BY hiredate)."
+        },
+        {
+          "id": "b",
+          "text": "Dùng bảng pivot T10 kết hợp EXTRACT(YEAR FROM hiredate) và hàm MOD(CAST(min_year AS INT), 10)."
+        },
+        {
+          "id": "c",
+          "text": "Dùng hàm MOD() kết hợp FETCH FIRST 10 ROWS ONLY và cho phép viết ROW_NUMBER() OVER () không cần ORDER BY."
+        },
+        {
+          "id": "d",
+          "text": "Dùng bảng giả DUAL kết hợp WHERE ROWNUM <= 10 và hàm TO_NUMBER(TO_CHAR(hiredate, 'YYYY'))."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: trong Recipe 10.4, SQL Server dùng toán tử modulo %, giới hạn dòng bằng TOP (10), và yêu cầu bắt buộc có ORDER BY bên trong ROW_NUMBER() OVER (...). Phương án c là cú pháp của DB2; d là của Oracle; b là của PostgreSQL và MySQL.",
+      "order_index": 16
+    },
+    {
+      "id": "42863232-caf5-452b-85f7-9b1dc356da4f",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "multi_select",
+      "prompt": "Những cặp ghép nào sau đây giữa hệ quản trị CSDL và kỹ thuật sinh 10 năm / trích xuất năm trong Recipe 10.4 là ĐÚNG theo sách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL và MySQL: dùng bảng pivot T10 (id - 1 AS rn), scalar subquery lấy min year, và EXTRACT(YEAR FROM hiredate)."
+        },
+        {
+          "id": "b",
+          "text": "DB2: dùng bảng EMP làm nguồn pivot với FETCH FIRST 10 ROWS ONLY, hàm YEAR(...) và ROW_NUMBER() OVER () - 1."
+        },
+        {
+          "id": "c",
+          "text": "MySQL: dùng mệnh đề MODEL kết hợp RULES ITERATE (10) trên bảng DUAL để sinh đủ 10 năm."
+        },
+        {
+          "id": "d",
+          "text": "Oracle: dùng bảng EMP với WHERE rownum <= 10, hàm EXTRACT(YEAR FROM ...) và TO_NUMBER(TO_CHAR(hiredate, 'YYYY'))."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án b, d, a đều khớp chính xác với giải pháp từng DBMS trong Recipe 10.4. Phương án c sai vì mệnh đề MODEL trên bảng DUAL là tính năng đặc thù của Oracle (và được giới thiệu ở Recipe 10.5), không tồn tại trong MySQL.",
+      "order_index": 17
+    },
+    {
+      "id": "b50194d8-327e-4ca1-8eff-3e87cf2f4be4",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 10.5 (Generating Consecutive Numeric Values), mục đích chính của việc xây dựng một 'row source generator' động thay vì dùng các bảng pivot cố định như T10, T100, T500 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thay thế hoàn toàn khóa chính AUTO_INCREMENT / IDENTITY khi chèn dữ liệu mới vào các bảng giao dịch."
+        },
+        {
+          "id": "b",
+          "text": "Sinh động một dãy số nguyên liên tiếp có kích thước tùy ý tại thời điểm truy vấn mà không phụ thuộc vào bảng pivot dựng sẵn có số dòng giới hạn."
+        },
+        {
+          "id": "c",
+          "text": "Giảm dung lượng lưu trữ của chỉ mục (index) trên bảng EMP bằng cách nén các giá trị khóa ngoại trùng lặp."
+        },
+        {
+          "id": "d",
+          "text": "Tự động chuyển đổi toàn bộ các câu lệnh LEFT JOIN thành INNER JOIN nhằm tăng tốc độ thực thi báo cáo."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: các bảng pivot tĩnh như T10, T100, T500 có số dòng cố định nên sẽ bất tiện khi cần số lượng dòng thay đổi linh hoạt (phục vụ pivot, sinh dãy ngày, tách chuỗi). Row source generator sinh chuỗi số động theo nhu cầu. Các phương án a, c, d không liên quan đến mục tiêu của Recipe 10.5.",
+      "order_index": 18
+    },
+    {
+      "id": "70566f69-6909-46f1-a0db-f993a4698cb8",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Xét giải pháp Recursive CTE trong Recipe 10.5 (DB2 và SQL Server): WITH x (id) AS (SELECT 1 UNION ALL SELECT id + 1 FROM x WHERE id + 1 <= 10) SELECT * FROM x. Hai thành phần thiết yếu để truy vấn chạy đúng và không lặp vô hạn là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mệnh đề ORDER BY id bên trong CTE và từ khóa DISTINCT ở nhánh khởi tạo ban đầu."
+        },
+        {
+          "id": "b",
+          "text": "Từ khóa UNION (thay vì UNION ALL) để loại trùng và mệnh đề GROUP BY id ở cuối truy vấn ngoài."
+        },
+        {
+          "id": "c",
+          "text": "Nhánh neo (anchor) trả về 1 dòng khởi tạo ban đầu và điều kiện dừng WHERE trong nhánh đệ quy sau UNION ALL."
+        },
+        {
+          "id": "d",
+          "text": "Bảng pivot T10 đặt trong mệnh đề FROM của nhánh đệ quy và hàm MAX(id) ở truy vấn ngoài."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Recursive CTE cần một truy vấn neo trả về dòng khởi đầu (SELECT 1) để làm gốc cho đệ quy, và một điều kiện dừng (WHERE id + 1 <= 10) trong nhánh sau UNION ALL để chấm dứt quá trình lặp. Nếu thiếu điều kiện dừng, truy vấn sẽ lặp vô hạn (hoặc chạm ngưỡng max recursion). Các phương án b, a, d đều sai về cơ chế Recursive CTE.",
+      "order_index": 19
+    },
+    {
+      "id": "849ce0fe-3d45-407f-97af-f6a371e439ab",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp Oracle của Recipe 10.5 dùng mệnh đề MODEL trên bảng DUAL: RULES ITERATE (10) (array[iteration_number] = iteration_number + 1), vì sao phải viết iteration_number + 1 và điều gì xảy ra nếu bỏ từ khóa ITERATE (10)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì DIMENSION BY (0 idx) tự động trừ 1 vào mọi phần tử; nếu bỏ ITERATE thì hệ thống mặc định lặp 100 lần."
+        },
+        {
+          "id": "b",
+          "text": "Vì ITERATION_NUMBER bắt đầu từ 1 nên cộng 1 giúp bỏ qua dòng tiêu đề; nếu bỏ ITERATE thì Oracle tự lặp vô hạn."
+        },
+        {
+          "id": "c",
+          "text": "Vì mảng array trong Oracle MODEL không cho phép lưu giá trị chẵn ở vị trí đầu; nếu bỏ ITERATE thì truy vấn trả về 0 dòng."
+        },
+        {
+          "id": "d",
+          "text": "Vì ITERATION_NUMBER bắt đầu từ 0 (chạy từ 0 đến 9 nên cộng 1 ra 1..10); nếu bỏ ITERATE thì chỉ trả về 1 dòng vì bảng DUAL chỉ có 1 dòng."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: trong Oracle MODEL, biến hệ thống ITERATION_NUMBER là bộ đếm 0-based (0..9 khi ITERATE(10)), nên cần + 1 để sinh dãy 1..10. Ngoài ra, vì DUAL chỉ có 1 dòng, nếu không có ITERATE để lặp tường minh thì chỉ có duy nhất 1 dòng được trả về. Các phương án b, c, a đều sai quy tắc hoạt động của Oracle MODEL.",
+      "order_index": 20
+    },
+    {
+      "id": "4b3ba784-e8c0-4a21-98b9-2cfcfd0a14e9",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "single_choice",
+      "prompt": "Trên PostgreSQL (Recipe 10.5), câu lệnh SELECT id FROM generate_series((SELECT min(deptno) FROM emp), (SELECT max(deptno) FROM emp), 5) x(id) (với min(deptno) = 10, max(deptno) = 30) sẽ trả về kết quả nào và thể hiện ưu điểm gì của GENERATE_SERIES?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về các dòng 10, 15, 20, 25, 30; chứng minh GENERATE_SERIES hỗ trợ tham số bước nhảy (step) và nhận trực tiếp giá trị động từ subquery."
+        },
+        {
+          "id": "b",
+          "text": "Trả về đúng 5 dòng liên tiếp từ 10 đến 14 vì tham số thứ ba quy định tổng số dòng tối đa cần sinh."
+        },
+        {
+          "id": "c",
+          "text": "Báo lỗi cú pháp vì GENERATE_SERIES chỉ chấp nhận hằng số nguyên cố định cho tham số bắt đầu và kết thúc."
+        },
+        {
+          "id": "d",
+          "text": "Trả về 10, 20, 30 vì GENERATE_SERIES tự động lọc chỉ giữ lại các giá trị thực sự tồn tại trong cột deptno của bảng EMP."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: GENERATE_SERIES(start, stop [, step]) sinh chuỗi từ 10 đến 30 với bước nhảy 5 (cho 10, 15, 20, 25, 30), đồng thời cho phép truyền tham số start/stop động từ scalar subquery tại thời điểm chạy thay vì hard-code. Phương án c, b, d hiểu sai chức năng tham số thứ ba và khả năng nhận subquery của hàm.",
+      "order_index": 21
+    },
+    {
+      "id": "69b8c29b-9370-423a-90c5-c5151fbf9ae3",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "question_type": "multi_select",
+      "prompt": "Tổng hợp kiến thức từ Recipe 10.5 và mục 10.6 (Summing Up), những phát biểu nào sau đây là ĐÚNG về kỹ thuật sinh dãy số và làm việc với khoảng dữ liệu trong SQL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Oracle sử dụng mệnh đề MODEL với DIMENSION BY, MEASURES và RULES ITERATE trên bảng DUAL để sinh dãy số động."
+        },
+        {
+          "id": "b",
+          "text": "DB2 và SQL Server sử dụng Recursive CTE kết hợp UNION ALL để tạo bộ sinh dòng số nguyên liên tiếp."
+        },
+        {
+          "id": "c",
+          "text": "Kỹ thuật sinh chuỗi số động chỉ áp dụng cho bài toán đếm số nguyên, không thể dùng để sinh dãy ngày hay hỗ trợ tách chuỗi."
+        },
+        {
+          "id": "d",
+          "text": "PostgreSQL cung cấp sẵn hàm set-returning GENERATE_SERIES(start, stop [, step]) với step mặc định bằng 1."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án d, a, b đều đúng theo Recipe 10.5. Phương án c sai vì tác giả nêu rõ bộ sinh dòng (row source generator) là công cụ nền tảng cho nhiều tác vụ khác như pivoting, sinh dãy ngày tháng và tách/phân tích chuỗi ký tự.",
+      "order_index": 22
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "95f0e978-721b-4358-bbf6-2480a2479441",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "Chương 10 (Working with Ranges) tập trung giải quyết 5 nhóm bài toán cốt lõi nào?",
+      "back_text": "1) 10.1: Tìm khoảng giá trị liên tiếp (LEAD/LAG).\n2) 10.2: Tìm chênh lệch giữa các dòng trong cùng nhóm/partition.\n3) 10.3: Tìm điểm đầu và cuối của khoảng liên tiếp (Gaps and Islands).\n4) 10.4: Điền các giá trị còn thiếu trong một khoảng (LEFT JOIN + COALESCE).\n5) 10.5: Sinh chuỗi số nguyên liên tiếp động (Row source generator).",
+      "hint": "5 recipe từ 10.1 đến 10.5",
+      "order_index": 1
+    },
+    {
+      "id": "2661e09e-9f62-48b8-9e57-06b9ce2ad783",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.1] Cú pháp chuẩn để tìm các dự án có PROJ_END trùng với PROJ_START của dự án kế tiếp theo thứ tự PROJ_ID là gì?",
+      "back_text": "SELECT proj_id, proj_start, proj_end\nFROM (\n  SELECT proj_id, proj_start, proj_end,\n         LEAD(proj_start) OVER (ORDER BY proj_id) AS next_proj_start\n  FROM V\n) alias\nWHERE next_proj_start = proj_end;",
+      "hint": "Dùng LEAD OVER bọc trong inline view rồi lọc WHERE",
+      "order_index": 2
+    },
+    {
+      "id": "5df577f0-4c91-4cc8-9743-3b7153aa4088",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.1] Tại sao bắt buộc phải đặt LEAD OVER trong inline view hoặc CTE trước khi lọc bằng WHERE?",
+      "back_text": "Vì theo thứ tự thực thi SQL, window function được đánh giá SAU mệnh đề FROM và WHERE. Nếu lọc WHERE trực tiếp trong cùng truy vấn, các dòng bị loại sẽ biến mất trước khi LEAD nhìn sang dòng kế tiếp, làm sai lệch kết quả (hoặc báo lỗi cú pháp nếu đặt LEAD ngay trong WHERE).",
+      "hint": "Thứ tự đánh giá FROM -> WHERE -> Window Function",
+      "order_index": 3
+    },
+    {
+      "id": "451398ca-4f21-4874-a24a-a3c06a2adde4",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.1 - Edge case] Làm thế nào để giữ lại cả dòng cuối cùng của một chuỗi liên tiếp (ví dụ PROJ_ID = 4) mà vẫn loại bỏ dòng cô lập (PROJ_ID = 5)?",
+      "back_text": "Kết hợp cả LEAD(proj_start) và LAG(proj_end) OVER (ORDER BY proj_id) trong inline view, sau đó lọc:\nWHERE proj_end = next_start OR proj_start = last_end.\nDòng cuối chuỗi thỏa proj_start = last_end nên được giữ lại, còn dòng cô lập không thỏa cả hai điều kiện.",
+      "hint": "Nhìn cả phía trước (LEAD) lẫn phía sau (LAG) với toán tử OR",
+      "order_index": 4
+    },
+    {
+      "id": "b4332d41-2a70-4e2d-82b3-6903f01e0be7",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.1 - A vs B] So sánh ưu điểm của LEAD OVER với phương pháp Self-Join truyền thống khi tìm các dòng liên tiếp?",
+      "back_text": "• Self-Join: phải tự nối bảng với chính nó (thường tốn chi phí và khó đọc).\n• LEAD OVER: chỉ cần quét tập dữ liệu theo thứ tự ORDER BY để lấy giá trị dòng kế tiếp, tránh được self-join, gọn gàng và nhất quán trên DB2, Oracle, PostgreSQL, SQL Server, MySQL.",
+      "hint": "Tránh tự nối bảng nhưng vẫn cần áp đặt thứ tự",
+      "order_index": 5
+    },
+    {
+      "id": "d5280576-d08d-4a78-bfb4-1ffea137877a",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.2] Cú pháp tính chênh lệch lương (SAL - NEXT_SAL) giữa mỗi nhân viên và người được tuyển ngay sau đó trong cùng phòng ban là gì?",
+      "back_text": "WITH next_sal_tab AS (\n  SELECT deptno, ename, sal, hiredate,\n         LEAD(sal) OVER (PARTITION BY deptno ORDER BY hiredate) AS next_sal\n  FROM emp\n)\nSELECT deptno, ename, sal, hiredate,\n       COALESCE(CAST(sal - next_sal AS CHAR), 'N/A') AS diff\nFROM next_sal_tab;",
+      "hint": "PARTITION BY phòng ban, ORDER BY ngày tuyển",
+      "order_index": 6
+    },
+    {
+      "id": "103780f9-bf36-4c8a-b37c-911537b6643a",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.2] Tại sao phải ép kiểu (CAST / TO_CHAR) khi muốn hiển thị 'N/A' cho nhân viên tuyển muộn nhất ở mỗi phòng ban?",
+      "back_text": "Vì kết quả sal - next_sal có kiểu số (và là NULL ở dòng cuối mỗi partition), còn 'N/A' là chuỗi ký tự. COALESCE (hoặc NVL trong Oracle) yêu cầu các đối số cùng/tương thích kiểu dữ liệu, nên cần ép kiểu sang chuỗi trước: COALESCE(CAST(sal - next_sal AS CHAR), 'N/A') hoặc Oracle NVL(TO_CHAR(sal - next_sal), 'N/A').",
+      "hint": "Tính tương thích kiểu dữ liệu trong COALESCE / NVL",
+      "order_index": 7
+    },
+    {
+      "id": "8c734a1c-8e8c-4d4c-962a-7816caad3bbb",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.2 - A vs B] Giữa CTE (mệnh đề WITH) và Inline View khi tách bước tính LEAD, sự khác biệt chính trong thực tế là gì?",
+      "back_text": "Cả CTE và inline view đều hoạt động tương đương trên các RDBMS hiện đại cho bài toán này; việc chọn CTE hay inline view chủ yếu dựa trên mức độ dễ đọc (readability) và cấu trúc rõ ràng của truy vấn.",
+      "hint": "Không khác biệt về tính đúng đắn, chủ yếu là khả năng đọc",
+      "order_index": 8
+    },
+    {
+      "id": "ce43a0bb-c745-4bcb-962d-5bf528717489",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.2 - Edge case] Hạn chế của hàm LEAD(sal) mặc định khi nhiều nhân viên trong cùng phòng ban có trùng HIREDATE là gì?",
+      "back_text": "LEAD(sal) mặc định dùng offset = 1 và không bỏ qua các dòng trùng giá trị ORDER BY. Do đó, nó sẽ so sánh lương với nhân viên trùng ngày kế tiếp thay vì nhảy tới nhân viên có ngày tuyển lớn hơn tiếp theo.",
+      "hint": "Offset mặc định bằng 1 không tự nhảy qua dòng trùng",
+      "order_index": 9
+    },
+    {
+      "id": "53a6644a-1daf-4d85-8be0-7de5799cfa9d",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.2 - Công thức] Cách tính khoảng nhảy động (dynamic offset) cho LEAD để bỏ qua các nhân viên trùng HIREDATE trong cùng phòng ban?",
+      "back_text": "1) Tính cnt = COUNT(*) OVER (PARTITION BY deptno, hiredate).\n2) Tính rn = ROW_NUMBER() OVER (PARTITION BY deptno, hiredate ORDER BY sal) (cột ORDER BY phụ tùy ý).\n3) Dùng LEAD(sal, cnt - rn + 1) OVER (PARTITION BY deptno ORDER BY hiredate).\nVí dụ 5 người trùng ngày có offset lần lượt là 5, 4, 3, 2, 1 nên đều nhảy tới cùng người tuyển kế tiếp.",
+      "hint": "Tổng số dòng trùng trừ số thứ tự hiện tại cộng 1",
+      "order_index": 10
+    },
+    {
+      "id": "6fea8d16-d56e-40aa-bb96-150c870094ce",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.3] Quy trình 3 bước chuẩn để giải bài toán Gaps and Islands (hợp nhất khoảng liên tiếp thành PROJ_GRP, ngày bắt đầu và ngày kết thúc) là gì?",
+      "back_text": "Bước 1: Dùng LAG(proj_end) OVER (ORDER BY proj_id) so sánh với proj_start để gắn cờ flag (0 nếu nối tiếp, 1 nếu mở nhóm mới).\nBước 2: Dùng running SUM(flag) OVER (ORDER BY proj_id) để gán mã nhóm PROJ_GRP.\nBước 3: GROUP BY proj_grp để lấy MIN(proj_start) và MAX(proj_end).",
+      "hint": "Gắn cờ (LAG) -> Tổng tích lũy (SUM) -> Gom nhóm (MIN/MAX)",
+      "order_index": 11
+    },
+    {
+      "id": "49538095-82ac-49ff-add8-7d4c85370295",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.3 - Cơ chế] Trong biểu thức CASE WHEN LAG(proj_end) OVER (ORDER BY proj_id) = proj_start THEN 0 ELSE 1 END, chuyện gì xảy ra ở dòng đầu tiên và ở dòng cô lập?",
+      "back_text": "• Dòng đầu tiên (PROJ_ID = 1): LAG trả về NULL -> phép so sánh = không đúng -> rơi vào ELSE 1 để khởi tạo nhóm 1.\n• Dòng cô lập (ví dụ PROJ_ID = 5, 10): prior_proj_end != proj_start -> nhận flag = 1, tạo thành một nhóm (island) riêng gồm 1 dòng.",
+      "hint": "Nhánh ELSE 1 xử lý cả dòng đầu tiên lẫn điểm đứt gãy",
+      "order_index": 12
+    },
+    {
+      "id": "339b8aae-0b44-4005-9a4d-37191b445c5a",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.3 - Cơ chế] Tại sao SUM(flag) OVER (ORDER BY proj_id) lại tạo ra đúng mã nhóm PROJ_GRP cho từng island?",
+      "back_text": "Vì mọi dòng nối tiếp bên trong cùng một island đều có flag = 0 nên tổng tích lũy không đổi (giữ nguyên mã nhóm). Chỉ khi gặp khoảng trống (gap) mới xuất hiện flag = 1, làm tổng tích lũy tăng thêm 1 và mở sang mã nhóm mới.",
+      "hint": "flag = 0 giữ nguyên tổng, flag = 1 tăng mã nhóm lên 1",
+      "order_index": 13
+    },
+    {
+      "id": "7df0cce0-ae63-4233-8430-9a6620bddadc",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[A vs B] So sánh Recipe 10.1 và Recipe 10.3 trên cùng bảng dự án V?",
+      "back_text": "• Recipe 10.1: Dùng LEAD, trả về từng dòng riêng lẻ có dòng kế tiếp nối liền; loại bỏ dòng cuối mỗi chuỗi và các dự án cô lập.\n• Recipe 10.3: Dùng LAG + running SUM + GROUP BY MIN/MAX, thu gọn mỗi chuỗi liên tiếp (kể cả dự án cô lập 1 dòng) thành 1 dòng duy nhất gồm ngày bắt đầu và ngày kết thúc.",
+      "hint": "Liệt kê dòng nối tiếp (10.1) vs Gộp biên độ từng island (10.3)",
+      "order_index": 14
+    },
+    {
+      "id": "ff86cac2-e13f-4a6a-b407-ec82e99497bd",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.4] Nguyên lý cốt lõi để đếm số nhân viên tuyển theo năm trong cả thập kỷ mà vẫn hiển thị 0 cho các năm không có dữ liệu?",
+      "back_text": "1) Sinh trước tập dòng chứa đủ toàn bộ các năm trong khoảng cần xét (inline view X).\n2) Dùng LEFT JOIN nối X với kết quả GROUP BY theo năm từ bảng EMP (inline view Y).\n3) Bọc cột đếm bằng COALESCE(y.cnt, 0) để đổi NULL thành 0.",
+      "hint": "Tạo khung đủ giá trị -> LEFT JOIN -> COALESCE",
+      "order_index": 15
+    },
+    {
+      "id": "644db333-799b-46f0-a300-c932fbac7f55",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.4 - Công thức] Biểu thức min_year - MOD(min_year, 10) + offset (offset = 0..9) hoạt động như thế nào?",
+      "back_text": "MOD(min_year, 10) tách ra chữ số hàng đơn vị của min_year. Lấy min_year trừ đi phần dư này sẽ làm tròn xuống năm bắt đầu thập kỷ (tận cùng bằng 0, ví dụ 1981 -> 1980). Cộng thêm offset từ 0 đến 9 sẽ tạo ra đủ 10 năm liên tiếp của thập kỷ đó.",
+      "hint": "Trừ phần dư chia 10 để về mốc đầu thập kỷ",
+      "order_index": 16
+    },
+    {
+      "id": "a9bf2db2-33c9-4278-91b0-e134b8af0776",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.4 - DB2] Các cú pháp đặc trưng dùng để sinh 10 năm và lấy năm trong DB2 là gì?",
+      "back_text": "• Dùng bảng EMP làm nguồn pivot kết hợp FETCH FIRST 10 ROWS ONLY.\n• Trích năm bằng hàm YEAR(min(hiredate) OVER()).\n• Dùng hàm MOD(..., 10) và ROW_NUMBER() OVER() - 1 (DB2 cho phép OVER() trống trong ROW_NUMBER).",
+      "hint": "YEAR(), MOD(), FETCH FIRST 10 ROWS ONLY",
+      "order_index": 17
+    },
+    {
+      "id": "1cd813d2-2de2-4329-a496-9b8c304b360e",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.4 - Oracle] Các cú pháp đặc trưng dùng để sinh 10 năm và trích năm trong Oracle là gì?",
+      "back_text": "• Dùng bảng EMP kết hợp điều kiện WHERE rownum <= 10 và offset là rownum - 1.\n• Lấy năm nhỏ nhất bằng EXTRACT(YEAR FROM min(hiredate) OVER()) và dùng MOD(..., 10).\n• Ở nhánh đếm Y, trích năm từ HIREDATE bằng TO_NUMBER(TO_CHAR(hiredate, 'YYYY')).",
+      "hint": "ROWNUM <= 10, EXTRACT, TO_NUMBER(TO_CHAR(...))",
+      "order_index": 18
+    },
+    {
+      "id": "46412ba2-ad9a-4a3b-8a49-def02fc017fd",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.4 - PostgreSQL & MySQL] Cách sinh khung 10 năm và xử lý phép chia dư trong PostgreSQL và MySQL có điểm gì đáng chú ý?",
+      "back_text": "• Dùng bảng pivot T10 (10 dòng) với id - 1 AS rn làm offset.\n• Dùng scalar subquery (SELECT min(extract(year from hiredate)) FROM emp) thay vì window function.\n• Dùng MOD(CAST(min_year AS INT), 10) và EXTRACT(YEAR FROM hiredate).",
+      "hint": "Bảng T10, scalar subquery và MOD(CAST(... AS INT), 10)",
+      "order_index": 19
+    },
+    {
+      "id": "4e26c6f1-129c-43ee-8c5d-e0d415fc793b",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.4 - SQL Server] 3 điểm khác biệt cú pháp quan trọng của SQL Server trong Recipe 10.4 là gì?",
+      "back_text": "1) Giới hạn 10 dòng bằng SELECT TOP (10) trên bảng EMP.\n2) Dùng toán tử % 10 thay vì hàm MOD(..., 10).\n3) Bắt buộc phải có mệnh đề ORDER BY bên trong ROW_NUMBER() OVER (ORDER BY hiredate) - 1 (khác với DB2).",
+      "hint": "TOP (10), toán tử %, và ORDER BY bắt buộc trong ROW_NUMBER",
+      "order_index": 20
+    },
+    {
+      "id": "a5e6dd6f-7325-4c44-9144-f935f01e1d65",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.5] 'Row source generator' là gì và tại sao nó hữu ích hơn bảng pivot tĩnh (T10, T100, T500)?",
+      "back_text": "Là kỹ thuật sinh động một tập dòng chứa chuỗi số nguyên liên tiếp ngay trong truy vấn mà không cần lưu sẵn bảng pivot cố định. Nó cho phép sinh số lượng dòng tùy ý theo dữ liệu thực tế, phục vụ pivoting, sinh dãy ngày tháng hoặc tách chuỗi.",
+      "hint": "Sinh dòng động không bị giới hạn số dòng sẵn có",
+      "order_index": 21
+    },
+    {
+      "id": "c762ad1e-431d-46a8-bedb-0f78f4114dff",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.5 - DB2 & SQL Server] Viết cú pháp Recursive CTE sinh dãy số 1..10 và nêu 2 thành phần bắt buộc?",
+      "back_text": "WITH x (id) AS (\n  SELECT 1\n  UNION ALL\n  SELECT id + 1 FROM x WHERE id + 1 <= 10\n)\nSELECT * FROM x;\n• 2 thành phần bắt buộc: (1) nhánh neo trả về 1 dòng khởi đầu (SELECT 1) và (2) điều kiện dừng WHERE để tránh lặp vô hạn.",
+      "hint": "WITH + UNION ALL + điều kiện dừng WHERE",
+      "order_index": 22
+    },
+    {
+      "id": "dc272416-0bf9-4aa0-bd3b-84f845cd7cb4",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.5 - Oracle] Cấu trúc mệnh đề MODEL trên bảng DUAL để sinh dãy số 1..10 gồm những phần nào?",
+      "back_text": "SELECT array id FROM dual\nMODEL\n  DIMENSION BY (0 idx)\n  MEASURES (1 array)\n  RULES ITERATE (10) (\n    array[iteration_number] = iteration_number + 1\n  );\n• DIMENSION BY: chỉ số mảng; MEASURES: mảng giá trị dòng; RULES ITERATE (10): vòng lặp sinh 10 dòng.",
+      "hint": "MODEL -> DIMENSION BY -> MEASURES -> RULES ITERATE",
+      "order_index": 23
+    },
+    {
+      "id": "4f8f9e9d-be34-421c-8f6c-7d1c15973031",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.5 - Oracle Edge case] Trong Oracle MODEL, biến ITERATION_NUMBER bắt đầu từ số mấy và điều gì xảy ra nếu bỏ ITERATE?",
+      "back_text": "• ITERATION_NUMBER là bộ đếm 0-based (từ 0 đến 9 với ITERATE(10)), nên phải gán iteration_number + 1 để thu được dãy 1..10.\n• Nếu bỏ ITERATE, truy vấn chỉ trả về 1 dòng duy nhất vì bảng nguồn DUAL chỉ có 1 dòng.",
+      "hint": "0-based counter và kích thước bảng DUAL",
+      "order_index": 24
+    },
+    {
+      "id": "bcd232fc-f630-40d3-85e8-afdfed79c898",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.5 - PostgreSQL] Cú pháp và tính năng nổi bật của hàm GENERATE_SERIES là gì?",
+      "back_text": "Cú pháp: SELECT id FROM generate_series(start, stop [, step]) x(id);\n• Tham số step là tùy chọn (mặc định = 1).\n• Hỗ trợ truyền giá trị động từ scalar subquery, ví dụ:\ngenerate_series((SELECT min(deptno) FROM emp), (SELECT max(deptno) FROM emp), 5) -> trả về 10, 15, 20, 25, 30.",
+      "hint": "Hàm set-returning có step tùy chọn và nhận subquery",
+      "order_index": 25
+    },
+    {
+      "id": "7e8c4ce7-060a-471c-8b22-f9c5fc424fdc",
+      "chapter_id": "ad85fa06-47be-46d0-bdc9-c1fee845af0a",
+      "front_text": "[Recipe 10.5 - A vs B] So sánh 3 cơ chế sinh chuỗi số nguyên liên tiếp động giữa các DBMS trong Chương 10?",
+      "back_text": "• DB2 & SQL Server: Recursive CTE (WITH ... UNION ALL ... WHERE).\n• Oracle: Mệnh đề MODEL trên bảng DUAL với DIMENSION BY, MEASURES, RULES ITERATE.\n• PostgreSQL: Hàm dựng sẵn GENERATE_SERIES(start, stop [, step]) ngắn gọn nhất và nhận trực tiếp subquery.",
+      "hint": "Recursive CTE vs MODEL vs GENERATE_SERIES",
+      "order_index": 26
+    }
+  ]
+}

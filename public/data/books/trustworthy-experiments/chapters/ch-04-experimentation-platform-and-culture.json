@@ -1,0 +1,1225 @@
+{
+  "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+  "chapter_number": 4,
+  "slug": "ch-04-experimentation-platform-and-culture",
+  "title": "Chương 4: Experimentation Platform and Culture (Nền tảng & Văn hóa Thí nghiệm)",
+  "summary": "Chương 4 trình bày toàn diện hai trụ cột để mở rộng quy mô thí nghiệm có kiểm soát trực tuyến (online controlled experiments): văn hóa tổ chức và hạ tầng kỹ thuật. Về mặt tổ chức, chương giới thiệu mô hình trưởng thành 4 pha (Crawl, Walk, Run, Fly), vai trò cam kết đa cấp của lãnh đạo để vượt qua sự ngạo mạn (Hubris) và Semmelweis Reflex, quy trình đào tạo vừa lúc (just-in-time) như checklist và cuộc họp rà soát thí nghiệm, văn hóa chính trực tri thức (intellectual integrity) cùng khung đánh giá Build vs. Buy. Về mặt kỹ thuật, chương phân tích sâu 4 thành phần cốt lõi của nền tảng thí nghiệm — định nghĩa và quản lý vòng đời, triển khai (atomicity và 3 kiến trúc code fork, parameterized, config passed down), instrumentation và counterfactual logging, mở rộng phân bổ biến thể (Single-Layer/Numberline so với Concurrent/Overlapping gồm Full Factorial, Nested và Constraints-based/Graph-coloring), và phân tích tự động (cooking data, computation, visualization, per-metric views và phân nhóm metric theo tier/function).",
+  "questions": [
+    {
+      "id": "b5fd3f68-d9b6-44b9-be10-2e29d268a4b0",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Câu nói của Mike Moran mở đầu Chương 4 — \"If you have to kiss a lot of frogs to find a prince, find more frogs and kiss them faster and faster\" — nhấn mạnh lợi ích nào của một nền tảng thí nghiệm (experimentation platform) dễ sử dụng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giúp đảm bảo mọi ý tưởng sản phẩm mới khi đưa vào thí nghiệm đều đạt xác suất thành công cao hơn so với trước đây."
+        },
+        {
+          "id": "b",
+          "text": "Giảm chi phí thử nghiệm các ý tưởng mới và rút ngắn vòng lặp học hỏi, từ đó đẩy nhanh tốc độ đổi mới sáng tạo."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép đội ngũ sản phẩm bỏ qua bước xây dựng giả thuyết ban đầu để triển khai trực tiếp nhiều thay đổi cùng lúc."
+        },
+        {
+          "id": "d",
+          "text": "Thay thế hoàn toàn vai trò của đánh giá định tính và chiến lược sản phẩm bằng việc thử nghiệm ngẫu nhiên liên tục."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì tác giả nhấn mạnh rằng làm cho thí nghiệm có kiểm soát dễ chạy sẽ giảm chi phí thử ý tưởng mới và tạo vòng phản hồi tích cực (virtuous feedback loop) để học nhanh và thúc đẩy đổi mới. Đáp án a sai vì nền tảng không làm tăng tỷ lệ thắng của từng ý tưởng riêng lẻ mà giúp thử được nhiều ý tưởng hơn. Đáp án c sai vì giả thuyết rõ ràng vẫn là nền tảng của thí nghiệm khoa học. Đáp án d sai vì chương vẫn nêu rõ controlled experiments chỉ đánh giá nhiều (nhưng không phải mọi) ý tưởng và cần kết hợp với chiến lược.",
+      "order_index": 1
+    },
+    {
+      "id": "4a0ebd8e-fd2b-442c-b67b-59e1cf04aade",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Theo quy tắc ước lượng (rule of thumb) trong mô hình trưởng thành thí nghiệm 4 pha (Crawl, Walk, Run, Fly) của Fabijan et al., tần suất chạy thí nghiệm thay đổi như thế nào qua từng pha?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tăng gấp 4–5 lần qua mỗi pha: Crawl khoảng 10/năm, Walk khoảng 50/năm, Run khoảng 250/năm và Fly đạt hàng nghìn/năm."
+        },
+        {
+          "id": "b",
+          "text": "Tăng tuyến tính thêm 100 thí nghiệm mỗi pha: Crawl khoảng 50/năm, Walk khoảng 150/năm, Run khoảng 250/năm và Fly khoảng 350/năm."
+        },
+        {
+          "id": "c",
+          "text": "Tăng gấp đôi sau mỗi pha: Crawl khoảng 25/năm, Walk khoảng 50/năm, Run khoảng 100/năm và Fly đạt trên 200/năm."
+        },
+        {
+          "id": "d",
+          "text": "Tăng gấp 10 lần qua mỗi pha: Crawl khoảng 1/năm, Walk khoảng 10/năm, Run khoảng 100/năm và Fly đạt trên 1.000/năm."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: sách nêu quy tắc ước lượng là pha Crawl chạy khoảng 1 lần/tháng (~10/năm), tăng 4–5 lần mỗi pha sang Walk (~1 lần/tuần, ~50/năm), Run (hàng ngày, ~250/năm) và Fly (hàng nghìn/năm). Các đáp án b, c, d sai vì đưa ra hệ số nhân (tuyến tính, 2x, 10x) và mốc tần suất không khớp với mô hình trong sách.",
+      "order_index": 2
+    },
+    {
+      "id": "fa910f5f-ec59-4d7d-8de5-84e9ab5630ce",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Một công ty thương mại điện tử đã hoàn thiện instrumentation cơ bản và chạy thành công vài thí nghiệm đầu tiên. Hiện tại họ tập trung định nghĩa các standard metrics, chạy A/A tests và kiểm tra Sample Ratio Mismatch (SRM) để củng cố niềm tin trước khi mở rộng quy mô. Công ty này đang ở pha nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pha Crawl, vì họ vẫn đang xây dựng hạ tầng thu thập dữ liệu tiên quyết."
+        },
+        {
+          "id": "b",
+          "text": "Pha Run, vì họ đã có bộ metrics toàn diện và đang chuẩn hóa OEC."
+        },
+        {
+          "id": "c",
+          "text": "Pha Walk, vì trọng tâm là chuẩn hóa metrics, chạy nhiều thí nghiệm hơn và xác thực độ tin cậy qua A/A và SRM."
+        },
+        {
+          "id": "d",
+          "text": "Pha Fly, vì họ đã tự động hóa quy trình kiểm tra độ tin cậy cho toàn bộ tổ chức."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì trong pha Walk, mục tiêu chuyển từ điều kiện tiên quyết sang định nghĩa standard metrics, thúc đẩy tổ chức chạy nhiều thí nghiệm hơn và cải thiện độ tin cậy bằng xác thực instrumentation, chạy A/A tests và SRM tests. Đáp án a sai vì Crawl mới dừng ở xây dựng instrumentation và năng lực data science cơ bản cho vài thí nghiệm đầu tiên. Đáp án b sai vì Run tập trung vào quy mô lớn và chuẩn hóa OEC đánh giá hầu hết thay đổi. Đáp án d sai vì Fly nhấn mạnh feature teams tự phân tích, tự động hóa quy mô lớn và institutional memory.",
+      "order_index": 3
+    },
+    {
+      "id": "6ecf0bee-9a71-49e8-8b70-9482cb806465",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Trong 3 giai đoạn văn hóa học cách thí nghiệm (Kohavi 2010), hiện tượng \"Semmelweis Reflex\" thường xuất hiện ở giai đoạn nào và biểu hiện ra sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ở giai đoạn Hubris, khi lãnh đạo hoàn toàn không thu thập bất kỳ dữ liệu nào vì tin rằng công cụ đo lường quá tốn kém."
+        },
+        {
+          "id": "b",
+          "text": "Ở giai đoạn Fly, khi tổ chức chạy quá nhiều thí nghiệm đồng thời dẫn đến bỏ qua các cảnh báo từ guardrail metrics."
+        },
+        {
+          "id": "c",
+          "text": "Ở giai đoạn Fundamental understanding, khi các mô hình nhân quả quá phức tạp khiến đội ngũ kỹ sư từ chối cập nhật hệ thống."
+        },
+        {
+          "id": "d",
+          "text": "Ở giai đoạn Measurement and control, khi tổ chức đã bắt đầu đo lường nhưng vẫn phụ thuộc vào HiPPO và bác bỏ tri thức mới trái với chuẩn mực cũ."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: sau Hubris (không cần đo lường vì tin HiPPO), tổ chức bước vào giai đoạn Measurement and control — bắt đầu đo key metrics và kiểm soát khác biệt, nhưng vẫn phụ thuộc mạnh vào HiPPO, chuẩn mực và niềm tin cố hữu nên có xu hướng bác bỏ tri thức mới mâu thuẫn (Semmelweis Reflex). Đáp án a sai vì Hubris là giai đoạn tiền đo lường. Đáp án c sai vì Fundamental understanding là giai đoạn cuối khi đã hiểu nguyên nhân và mô hình thực sự hiệu quả. Đáp án b sai vì Fly là pha trưởng thành của nền tảng, không phải giai đoạn định nghĩa Semmelweis Reflex.",
+      "order_index": 4
+    },
+    {
+      "id": "a67da227-37fc-4160-80db-e79224e89843",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "multi_select",
+      "prompt": "Theo Chương 4, sự cam kết (buy-in) của lãnh đạo ở nhiều cấp độ cần thể hiện qua những hành động nào sau đây để xây dựng văn hóa thí nghiệm vững mạnh?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thiết lập mục tiêu dựa trên sự cải thiện của metrics thay vì mục tiêu chỉ cần hoàn thành và ship tính năng X hay Y."
+        },
+        {
+          "id": "b",
+          "text": "Tập trung toàn bộ nguồn lực vào việc mua hoặc xây dựng nền tảng kỹ thuật, sau đó để các đội tự hình thành động cơ sử dụng."
+        },
+        {
+          "id": "c",
+          "text": "Duy trì danh mục dự án cân bằng giữa các dự án high-risk/high-reward và các dự án cải thiện tăng dần (incremental gain)."
+        },
+        {
+          "id": "d",
+          "text": "Hỗ trợ các thí nghiệm phục vụ học hỏi dài hạn (long-term learning), chẳng hạn chỉ để thu thập dữ liệu hoặc đo lường ROI."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án a, c, d đều đúng và được nêu trực tiếp trong danh sách hành động của lãnh đạo (đặt mục tiêu theo cải thiện metrics, cân bằng danh mục high-risk/high-reward với incremental, hỗ trợ long-term learning và đo ROI). Đáp án b sai vì sách nhấn mạnh lãnh đạo không thể chỉ cung cấp nền tảng và công cụ mà phải tạo ra động lực (incentives), quy trình và trao quyền phù hợp, đặc biệt ở pha Crawl và Walk.",
+      "order_index": 5
+    },
+    {
+      "id": "d0b66ecb-6938-428d-81f3-165f64aae056",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Đâu là sự chuyển dịch văn hóa cốt lõi nhưng đặc biệt khó khăn đối với các đội ngũ lớn, lâu năm khi chuyển sang văn hóa ra quyết định dựa trên dữ liệu (data-informed)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển từ thói quen ship tính năng miễn là nó không làm hại key metrics, sang KHÔNG ship tính năng trừ khi nó thực sự cải thiện key metrics."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển từ việc chạy thí nghiệm trên 100% người dùng sang chỉ chạy trên nhóm nhân viên nội bộ để giảm rủi ro."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển từ việc dùng một OEC duy nhất sang đánh giá hàng trăm metric độc lập để mọi nhóm đều thấy kết quả tích cực."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển từ việc kiểm tra p-value ở cuối thí nghiệm sang theo dõi liên tục hàng giờ để ra quyết định dừng sớm hơn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: sách chỉ rõ bước ngoặt văn hóa căn bản là khi các nhóm chuyển từ \"ship nếu không làm hại key metrics\" sang \"KHÔNG ship trừ khi cải thiện key metrics\" (dùng thí nghiệm như một rào chắn/guardrail), điều này rất khó với các đội ngũ lớn lâu năm. Đáp án b sai vì thí nghiệm cần đánh giá trên người dùng thực. Đáp án c sai vì quá nhiều metric rời rạc gây cherry-picking và multiple testing. Đáp án d sai vì nhìn trộm (peeking) làm tăng sai lệch dương tính giả và p-hacking.",
+      "order_index": 6
+    },
+    {
+      "id": "9981cc05-8576-4d41-adbc-fc1c05dc1c33",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Trong ví dụ về quy trình đào tạo vừa lúc (just-in-time) tại Google Search, vì sao bảng checklist thiết kế thí nghiệm lại gắn liên kết tới một công cụ power calculator, và điều gì xảy ra khi tổ chức đã đủ trưởng thành?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì power calculator tự động chọn OEC thay cho chuyên gia; checklist sau đó trở thành quy định bắt buộc vĩnh viễn cho mọi nhóm."
+        },
+        {
+          "id": "b",
+          "text": "Vì power calculator giúp loại bỏ hoàn toàn nhu cầu kiểm tra SRM; checklist sau đó chỉ áp dụng cho các nhóm làm việc trên ứng dụng di động."
+        },
+        {
+          "id": "c",
+          "text": "Vì việc dạy tất cả mọi người tự tính power analysis chuẩn xác là không thực tế; khi tổ chức đã nâng trình độ đủ cao, quy trình checklist tường minh không còn cần thiết nữa."
+        },
+        {
+          "id": "d",
+          "text": "Vì Google không tổ chức bất kỳ lớp học nội bộ nào nên dùng checklist thay thế; khi lên pha Fly, checklist được chuyển sang cho lãnh đạo điền."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: sách giải thích rằng cố gắng dạy mọi người tự thực hiện power analysis là không thực tế nên checklist dẫn tới power calculator để đảm bảo thí nghiệm đủ power, và khi tổ chức Search đã đủ trưởng thành (up-leveled), họ không còn cần quy trình checklist tường minh này nữa. Đáp án a sai vì power calculator không chọn OEC và checklist không tồn tại vĩnh viễn. Đáp án b sai vì power calculator không thay thế SRM. Đáp án d sai vì Google cũng có lớp học (dù không đều đặn) và checklist do người làm thí nghiệm điền.",
+      "order_index": 7
+    },
+    {
+      "id": "269235f9-6dd7-4544-8daf-72f17d096a19",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Khi tổ chức các cuộc họp rà soát kết quả thí nghiệm định kỳ (experiment review meetings), yếu tố nào sau đây quyết định cuộc họp mang lại hiệu quả học hỏi liên nhóm thay vì trở nên kém năng suất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các nhóm tham gia phải đến từ những dòng sản phẩm hoàn toàn khác nhau để mở rộng góc nhìn đa ngành."
+        },
+        {
+          "id": "b",
+          "text": "Cuộc họp nên bỏ qua bước kiểm tra độ tin cậy dữ liệu để tập trung tối đa thời gian vào quyết định launch hay no-launch."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ đưa các thí nghiệm thành công vào thảo luận để xây dựng động lực và tránh gây áp lực tâm lý cho đội ngũ kỹ sư."
+        },
+        {
+          "id": "d",
+          "text": "Các nhóm tham gia cần làm việc trên cùng một sản phẩm, dùng chung bộ metrics và OEC, và nên áp dụng từ cuối pha Walk hoặc pha Run."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: tác giả quan sát thấy cuộc họp rà soát giúp các nhóm học lẫn nhau hiệu quả khi họ làm cùng một sản phẩm, dùng chung metrics và OEC để có ngữ cảnh chung, và mô hình này bắt đầu hiệu quả từ cuối pha Walk hoặc pha Run (nếu các nhóm quá đa dạng hoặc công cụ chưa trưởng thành sẽ kém hiệu quả). Đáp án a sai ngược với điều kiện chia sẻ ngữ cảnh chung. Đáp án b sai vì chuyên gia luôn phải kiểm tra trustworthiness (đặc biệt lỗi instrumentation) trước khi bàn launch/no-launch. Đáp án c sai vì cuộc họp cũng là nơi phân tích thí nghiệm thất bại để tinh chỉnh ý tưởng hoặc quyết định dừng.",
+      "order_index": 8
+    },
+    {
+      "id": "40c3aee0-d989-4a4a-ae6b-03f54cb4ce4b",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "multi_select",
+      "prompt": "Để xây dựng văn hóa chính trực tri thức (intellectual integrity) — nơi bài học quan trọng hơn việc kết quả đẹp hay có ship tính năng hay không — những thực hành nào sau đây được Chương 4 khuyến nghị?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ẩn các guardrail metrics khỏi dashboard chung và chỉ gửi riêng cho quản lý cấp cao nhằm tránh gây hoang mang cho nhóm phát triển."
+        },
+        {
+          "id": "b",
+          "text": "Tính toán nhiều metrics và hiển thị nổi bật OEC, guardrail cùng các metric liên quan trên dashboard để các nhóm không thể cherry-pick kết quả."
+        },
+        {
+          "id": "c",
+          "text": "Gửi bản tin (newsletters) hoặc email chia sẻ các kết quả bất ngờ — bao gồm cả thất bại lẫn thành công — cùng các phân tích tổng hợp (meta-analyses)."
+        },
+        {
+          "id": "d",
+          "text": "Đón nhận việc học hỏi từ các ý tưởng thất bại vì phần lớn ý tưởng sẽ thất bại, coi đó là đầu vào cải thiện thí nghiệm tiếp theo."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án b, c, d đều đúng vì đều trực tiếp tạo sự minh bạch và đề cao giá trị học hỏi: chống cherry-picking bằng dashboard đầy đủ, lan tỏa bài học qua newsletter/meta-analysis, và xem thất bại là cơ hội cải tiến. Đáp án a sai vì che giấu guardrail metrics đi ngược lại nguyên tắc minh bạch hoàn toàn (full transparency) của intellectual integrity.",
+      "order_index": 9
+    },
+    {
+      "id": "9632b2d8-66f1-492e-aba7-8cc16049034b",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Khi một Treatment tác động tiêu cực tới các metrics quan trọng, vì sao tác giả cảnh báo rằng biện pháp cực đoan \"tự động chặn cứng (blocking) không cho launch\" có thể phản tác dụng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hệ thống tự động không bao giờ tính được mức độ giảm của metric một cách chính xác theo thời gian thực."
+        },
+        {
+          "id": "b",
+          "text": "Vì một văn hóa lành mạnh nơi các metrics được xem xét kỹ và các quyết định gây tranh cãi được thảo luận công khai sẽ hiệu quả hơn là cấm đoán cứng nhắc."
+        },
+        {
+          "id": "c",
+          "text": "Vì chặn launch sẽ tự động xóa toàn bộ log của thí nghiệm đó, làm mất dữ liệu cho institutional memory."
+        },
+        {
+          "id": "d",
+          "text": "Vì mọi Treatment làm giảm guardrail metric đều vẫn cần được triển khai 100% để đo hiệu ứng dài hạn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: sách đề xuất làm cho việc launch Treatment gây hại trở nên khó hơn (từ cảnh báo, thông báo tới người phụ trách metric, tới chặn launch), nhưng lưu ý rõ rằng thái cực blocking có thể phản tác dụng vì tốt hơn hết là xây dựng văn hóa xem xét metrics và thảo luận cởi mở những quyết định gây tranh cãi. Đáp án a, c, d đều sai về mặt kỹ thuật và đi ngược nội dung sách.",
+      "order_index": 10
+    },
+    {
+      "id": "30429440-01e0-46ca-bda5-a134104718bc",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Theo biểu đồ tăng trưởng thí nghiệm của Bing, Google, LinkedIn và Microsoft Office (Figure 4.1), tốc độ tăng trưởng số lượng thí nghiệm chỉ bắt đầu chậm lại khi nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi tổ chức đạt mốc 365 thí nghiệm mỗi năm và hết lưu lượng truy cập (traffic) cho các bài kiểm tra mới."
+        },
+        {
+          "id": "b",
+          "text": "Khi các công ty bắt đầu áp dụng phương pháp đếm mỗi đợt ramp-up là một thí nghiệm riêng biệt."
+        },
+        {
+          "id": "c",
+          "text": "Khi tổ chức đạt văn hóa \"test everything\" và nút thắt chuyển sang năng lực biến ý tưởng thành mã nguồn có thể triển khai thí nghiệm."
+        },
+        {
+          "id": "d",
+          "text": "Khi tổ chức chuyển từ việc dùng nền tảng nội bộ sang nền tảng của bên thứ ba để giảm chi phí vận hành."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: sách nêu rõ ở những năm đầu tăng trưởng bị chậm bởi năng lực nền tảng (Office tăng >600% năm 2018 nhờ dùng lại nền tảng của Bing), còn khi tổ chức đạt văn hóa \"test everything\", tăng trưởng chậm lại vì yếu tố giới hạn lúc này là khả năng chuyển hóa ý tưởng thành code để triển khai thí nghiệm. Đáp án a sai vì mốc >365/năm chỉ là Year-1, sau đó còn tăng gấp ~10 lần lên >20.000/năm. Đáp án b sai vì sự khác nhau về cách đếm chỉ là ghi chú giải thích số liệu, không phải nguyên nhân tăng trưởng chậm lại. Đáp án d sai vì các công ty này đều tự xây nền tảng nội bộ.",
+      "order_index": 11
+    },
+    {
+      "id": "c8315c67-1533-471b-a2c7-8202635d0193",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "multi_select",
+      "prompt": "Khi cân nhắc quyết định Build vs. Buy (tự xây hay mua nền tảng bên thứ ba), những hạn chế kỹ thuật thực tế nào của nhiều giải pháp bên ngoài mà tổ chức cần kiểm tra kỹ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giải pháp dựa trên JavaScript không phù hợp cho các thí nghiệm backend, khó mở rộng nhiều thí nghiệm đồng thời và có thể làm chậm tốc độ tải trang."
+        },
+        {
+          "id": "b",
+          "text": "Khó hỗ trợ các metrics phức tạp cần phân phiên (sessionization) hoặc các thống kê phân vị (percentiles) vốn rất nhạy khi đo độ trễ phần đuôi (tail latency)."
+        },
+        {
+          "id": "c",
+          "text": "Các nền tảng bên thứ ba luôn yêu cầu doanh nghiệp phải ở pha Fly với hàng nghìn thí nghiệm mỗi năm mới có thể tích hợp."
+        },
+        {
+          "id": "d",
+          "text": "Các hệ thống WYSIWYG thường buộc đội ngũ phải lập trình lại (re-implement) tính năng cho phiên bản chính thức sau thí nghiệm, dễ tạo hàng đợi tồn đọng ở quy mô lớn."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án a, b, d đều đúng và được liệt kê rõ trong phần đánh giá tính năng của nền tảng bên ngoài (giới hạn JS với backend & tốc độ trang, thiếu sessionization & percentiles, hạn chế re-implementation của WYSIWYG). Đáp án c sai vì ngược lại, giải pháp bên ngoài thường được cân nhắc ở giai đoạn đầu (như pha Walk) để chứng minh giá trị trước khi quyết định đầu tư tự xây.",
+      "order_index": 12
+    },
+    {
+      "id": "f00984e9-e967-496d-9c2d-06085cecdb0f",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Một công ty mua công cụ A/B testing bên thứ ba và yêu cầu ứng dụng client ghi log đồng thời vào cả hệ thống nội bộ lẫn hệ thống của nhà cung cấp (dual-logging). Rủi ro lớn nhưng thường bị đánh giá thấp của cách làm này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu log sẽ tự động bị mã hóa hai lần khiến không thể đọc được trên trình duyệt."
+        },
+        {
+          "id": "b",
+          "text": "Dual-logging buộc công ty phải chạy toàn bộ thí nghiệm theo thiết kế Full Factorial thay vì Single-Layer."
+        },
+        {
+          "id": "c",
+          "text": "Dual-logging khiến nền tảng không thể gán được mã định danh người dùng (user ID) cho các thí nghiệm."
+        },
+        {
+          "id": "d",
+          "text": "Số liệu thống kê tổng hợp giữa hai hệ thống dễ bị sai lệch (diverge) và thiếu công cụ đối chiếu (reconcile), làm suy giảm niềm tin vào độ tin cậy của hệ thống."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: sách cảnh báo rằng dual-logging, sự sai lệch giữa summary statistics của hai nơi và bài toán đối chiếu (reconcile) là những phức tạp thường bị đánh giá thấp, đã từng làm giảm niềm tin và gây nghi ngờ về độ tin cậy giữa các hệ thống. Các đáp án a, c, b đều là nhận định sai, không liên quan tới hệ quả của dual-logging.",
+      "order_index": 13
+    },
+    {
+      "id": "a145a58a-d2f7-429f-a644-707b9931681c",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Khi đánh giá yếu tố \"quỹ đạo nhu cầu thí nghiệm\" (Trajectory of Your Experimentation Needs) trong quyết định Build vs. Buy, nguyên tắc tư duy đúng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dự đoán số lượng thí nghiệm tổ chức sẽ chạy khi thực sự đón nhận văn hóa thí nghiệm, vì việc chuyển đổi nền tảng khi mở rộng rất tốn công; tuy nhiên có thể dùng giải pháp ngoài trước để chứng minh giá trị nếu chưa sẵn sàng đầu tư."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ căn cứ vào số lượng thí nghiệm đang chạy ở thời điểm hiện tại để tránh lãng phí ngân sách hạ tầng."
+        },
+        {
+          "id": "c",
+          "text": "Luôn tự xây nền tảng nội bộ ngay từ ngày đầu tiên ở pha Crawl bất kể nguồn lực kỹ thuật hay nhu cầu tích hợp."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ mua nền tảng bên ngoài nếu tổ chức cần tích hợp sâu vào quy trình continuous deployment và debugging phức tạp."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: sách nhấn mạnh đầu tư hạ tầng là bài toán dự phóng (anticipation) xem tổ chức sẽ chạy bao nhiêu thí nghiệm khi thực sự đón nhận, vì tích hợp rồi lại phải chuyển đổi khi mở rộng rất tốn công; đồng thời nếu tổ chức chưa sẵn sàng cam kết xây dựng, dùng giải pháp ngoài để chứng minh tác động trước là hợp lý. Đáp án b sai vì sách nói rõ không chỉ dựa trên số lượng hiện tại. Đáp án c sai vì sách không khuyến nghị mọi công ty đều tự xây. Đáp án d sai vì tích hợp sâu vào cấu hình/triển khai và debugging phức tạp lại là lý do nghiêng về tự xây (khó làm với bên thứ ba).",
+      "order_index": 14
+    },
+    {
+      "id": "47bbd06b-0c11-4e62-9250-73c325894f87",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Mục tiêu cốt lõi của một Experimentation Platform là gì, và 4 thành phần cấp cao của nó (theo kiến trúc tại Bing, LinkedIn, Google) bao gồm những gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ hoàn toàn vai trò của kỹ sư phần mềm; gồm 4 thành phần: Idea Funnel, Survey Engine, Feature Flags và BI Dashboard."
+        },
+        {
+          "id": "b",
+          "text": "Biến thí nghiệm thành tự phục vụ (self-service) với chi phí biên tối thiểu; gồm 4 thành phần: Definition/Setup/Management, Deployment, Instrumentation và Analysis."
+        },
+        {
+          "id": "c",
+          "text": "Tối đa hóa số lượng biến thể trong mỗi thí nghiệm; gồm 4 thành phần: Code Forking, Traffic Splitting, Bot Filtering và Alerting."
+        },
+        {
+          "id": "d",
+          "text": "Đảm bảo mọi thí nghiệm đều có p-value dưới 0.05; gồm 4 thành phần: Hypothesis Registry, Power Calculator, Hashing Service và Institutional Memory."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: mục tiêu của nền tảng là biến thí nghiệm thành self-service và giảm tối đa chi phí biên (incremental cost) của việc chạy một thí nghiệm đáng tin cậy, gồm 4 thành phần cấp cao: (1) Experiment definition, setup, and management, (2) Experiment deployment, (3) Experiment instrumentation, và (4) Experiment analysis. Các đáp án a, c, d đều nêu sai mục tiêu hoặc liệt kê sai 4 thành phần cốt lõi.",
+      "order_index": 15
+    },
+    {
+      "id": "0d2136d9-8afb-4940-8e13-77b4f6acf970",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "multi_select",
+      "prompt": "Trong thành phần Experiment Definition, Set-up, and Management, vì sao nền tảng cần cho phép một thí nghiệm có nhiều vòng lặp (multiple iterations) được quản lý dưới cùng một thí nghiệm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để chạy đồng thời nhiều iteration khác nhau của cùng một thí nghiệm trên cùng một nhóm người dùng nhằm tăng gấp đôi sample size."
+        },
+        {
+          "id": "b",
+          "text": "Để tiến hóa tính năng dựa trên kết quả thí nghiệm, bao gồm cả việc sửa các lỗi (bugs) được phát hiện trong quá trình chạy."
+        },
+        {
+          "id": "c",
+          "text": "Để né tránh việc phải sinh mã định danh (ID) cho từng biến thể khi ghi log instrumentation."
+        },
+        {
+          "id": "d",
+          "text": "Để triển khai mở rộng dần (progressive rollout) tới đối tượng rộng hơn thông qua các vòng (rings) định sẵn hoặc tăng dần tỷ lệ % người dùng bên ngoài."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án b và d đúng: sách nêu rõ hai lý do cần multiple iterations là (1) tiến hóa tính năng / sửa bug dựa trên kết quả và (2) rollout dần qua các rings (như nhóm dev, toàn bộ nhân viên công ty) hoặc tăng % dân số bên ngoài. Đáp án a sai vì nhìn chung chỉ nên có MỘT iteration đang chạy (active) cho mỗi thí nghiệm tại một thời điểm (trừ khi các nền tảng khác nhau cần iteration riêng). Đáp án c sai vì nền tảng vẫn cần tự động sinh và gắn cả experiment IDs, variant IDs lẫn iteration IDs cho instrumentation.",
+      "order_index": 16
+    },
+    {
+      "id": "260d178e-844d-41f5-a68c-81490e344865",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Về phân quyền khởi chạy (start) và dừng (stop) thí nghiệm trong nền tảng quản lý, cơ chế nào được Chương 4 khuyến nghị và vì sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ chủ sở hữu thí nghiệm (experiment owner) mới được quyền cả start lẫn stop để đảm bảo tính nhất quán trách nhiệm."
+        },
+        {
+          "id": "b",
+          "text": "Bất kỳ ai cũng có thể start thí nghiệm để tăng tốc độ tự phục vụ, nhưng chỉ quản lý cấp cao mới được quyền stop."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ experiment owner hoặc người có quyền đặc biệt mới được start để tránh lỗi con người, nhưng bất kỳ ai cũng có thể stop (kèm cảnh báo cho owner) do tính bất đối xứng của việc gây hại cho người dùng."
+        },
+        {
+          "id": "d",
+          "text": "Cả thao tác start và stop đều phải chờ cuộc họp experiment review meeting hàng tuần phê duyệt trước khi thực hiện."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: để phòng ngừa lỗi con người, thường chỉ owner hoặc người có quyền đặc biệt được start thí nghiệm; ngược lại, do tính bất đối xứng khi gây hại cho người dùng (asymmetry of harming users), bất kỳ ai cũng có thể stop thí nghiệm và hệ thống sẽ gửi cảnh báo để owner nắm được. Các đáp án a, b, d đều sai nguyên tắc an toàn vận hành này.",
+      "order_index": 17
+    },
+    {
+      "id": "5a31b6c1-c507-4100-a6f4-c0e52f370506",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "multi_select",
+      "prompt": "Khi tổ chức tiến lên pha Fly với hàng nghìn thí nghiệm chạy ở quy mô lớn, ngoài các bước kiểm tra cơ bản trước khi go-live, nền tảng cần bổ sung những tính năng nào để tăng độ an toàn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động hóa quy trình phát hành và tăng dần lưu lượng (automated release and ramp-up)."
+        },
+        {
+          "id": "b",
+          "text": "Bắt buộc mọi thí nghiệm đều phải chạy ở chế độ Single-Layer thủ công để tránh xung đột hoàn toàn."
+        },
+        {
+          "id": "c",
+          "text": "Giám sát và cảnh báo gần thời gian thực (near-real-time monitoring and alerting) để phát hiện sớm thí nghiệm lỗi."
+        },
+        {
+          "id": "d",
+          "text": "Tự động phát hiện và tắt (automated detection and shutdown) các thí nghiệm gây tác động xấu."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án a, c, d đúng: sách liệt kê đúng 3 khả năng này ở pha Fly giúp tăng an toàn thí nghiệm ở quy mô lớn. Đáp án b sai vì Single-Layer thủ công không thể mở rộng quy mô lên pha Fly.",
+      "order_index": 18
+    },
+    {
+      "id": "a9e6d167-53b9-4c76-bde9-1dd76d99364a",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Trong kiến trúc nền tảng thí nghiệm, nhận định nào sau đây là CHÍNH XÁC nhất về Variant Assignment Service?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc phải triển khai như một máy chủ độc lập (distinct server) tách biệt hoàn toàn với client và server ứng dụng."
+        },
+        {
+          "id": "b",
+          "text": "Nên dùng các hàm băm khác nhau giữa client và server để tăng tính ngẫu nhiên khi phân bổ người dùng."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ nên trả về mã variant assignment chứ không bao giờ được trả về toàn bộ cấu hình tham số vì sẽ gây nghẽn mạng."
+        },
+        {
+          "id": "d",
+          "text": "Có thể là một server riêng hoặc nhúng trực tiếp vào client/server qua thư viện dùng chung, nhưng bắt buộc duy trì một implementation duy nhất để tránh sai lệch (divergence) và bug."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: sách nêu Variant Assignment Service không nhất thiết là server riêng mà có thể tích hợp trực tiếp vào client hoặc server qua shared library, nhưng dù theo giao diện nào thì một implementation duy nhất (single implementation) là tối quan trọng để ngăn sai lệch ngoài ý muốn và lỗi. Đáp án a sai vì không bắt buộc là server riêng. Đáp án c sai vì nó có thể trả về toàn bộ cấu hình kèm parameter values vì lý do hiệu năng. Đáp án b sai vì dùng hàm băm khác nhau sẽ phá vỡ tính nhất quán và gây divergence.",
+      "order_index": 19
+    },
+    {
+      "id": "80de8880-e9e7-4a9a-a644-0a14bd621595",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Một truy vấn tìm kiếm duy nhất của người dùng gọi đồng thời hàng trăm máy chủ, mỗi máy chủ xử lý một phần chỉ mục tìm kiếm tách biệt. Nếu đang thử nghiệm thuật toán xếp hạng mới mà các máy chủ không chuyển sang iteration mới cùng lúc (thiếu atomicity), giải pháp kiến trúc nào được Chương 4 đề xuất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để dịch vụ cha (parent service) thực hiện variant assignment rồi truyền kết quả phân bổ đó xuống các dịch vụ con (child services)."
+        },
+        {
+          "id": "b",
+          "text": "Tạm dừng toàn bộ lưu lượng truy cập web trong 5 phút mỗi khi bắt đầu một iteration mới."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ chạy thí nghiệm thuật toán xếp hạng ở phía client (trình duyệt) thay vì ở phía server."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ tất cả các truy vấn gọi quá 10 máy chủ ra khỏi tập dữ liệu phân tích."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: để giải quyết bài toán atomicity khi một request gọi nhiều server xử lý các phần rời nhau của chỉ mục tìm kiếm, parent service thực hiện variant assignment một lần và truyền xuống các child services để mọi server đều dùng cùng thuật toán. Đáp án b sai vì gây gián đoạn dịch vụ không cần thiết. Đáp án c sai vì thuật toán xếp hạng chỉ mục tìm kiếm chạy ở backend. Đáp án d sai vì làm sai lệch mẫu và không giải quyết trải nghiệm không nhất quán của người dùng.",
+      "order_index": 20
+    },
+    {
+      "id": "67d53c7e-269f-4bf6-a760-62aeab1626c4",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Khi quyết định vị trí gọi Variant Assignment trong luồng xử lý request, điều gì xảy ra nếu bạn muốn nhắm mục tiêu (targeting) theo \"tuổi tài khoản\" (account age) hoặc cho phép gán variant ở nhiều điểm khác nhau trong luồng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tuổi tài khoản luôn có sẵn ở traffic front door nên phải gán sớm nhất có thể; gán ở nhiều điểm giúp đơn giản hóa hệ thống ở pha Walk."
+        },
+        {
+          "id": "b",
+          "text": "Việc cần tra cứu (look-up) thông tin như tuổi tài khoản có thể đẩy điểm gán variant xuống muộn hơn trong luồng; nếu gán ở nhiều điểm thì bắt buộc phải có đảm bảo tính trực giao (orthogonality guarantees) để điểm trước không làm chệch điểm sau."
+        },
+        {
+          "id": "c",
+          "text": "Không thể dùng tuổi tài khoản để gán variant; mọi hệ thống ở pha Fly đều chỉ được phép có duy nhất một điểm gán ở đầu luồng."
+        },
+        {
+          "id": "d",
+          "text": "Nếu gán ở nhiều điểm thì điểm gán sau sẽ tự động ghi đè điểm gán trước nên không cần quan tâm đến sự thiên lệch (bias)."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: nếu chỉ có user request thì chỉ có user ID, language, device; muốn dùng thêm thông tin như account age hay tần suất truy cập thì cần look-up, đẩy variant assignment xuống muộn hơn. Ở pha Walk/đầu Run nên chỉ dùng 1 điểm gán cho đơn giản; nếu có nhiều điểm gán thì phải có orthogonality guarantees để assignment sớm không làm bias assignment muộn. Các đáp án a, c, d đều trái ngược với hướng dẫn trong sách.",
+      "order_index": 21
+    },
+    {
+      "id": "3d8df46d-0361-437a-aaab-c517e4e51a6f",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "So sánh Kiến trúc 1 (code fork dùng `if (variant == Treatment)`) với Kiến trúc 3 (gán variant sớm ở đầu luồng và truyền `config` chứa toàn bộ tham số xuống dưới, dùng `config.getParam(...)`), sự đánh đổi (trade-off) cốt lõi giữa hai kiến trúc này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiến trúc 1 chỉ dùng được cho ứng dụng di động; Kiến trúc 3 chỉ dùng được cho giao diện web frontend."
+        },
+        {
+          "id": "b",
+          "text": "Kiến trúc 1 có hiệu năng cao hơn với hàng nghìn tham số nhưng khó xử lý triggering; Kiến trúc 3 dễ xử lý triggering nhất nhưng gây nợ kỹ thuật lớn nhất."
+        },
+        {
+          "id": "c",
+          "text": "Kiến trúc 1 dễ xử lý triggering vì gán variant sát chỗ đổi code nhưng dễ tích tụ technical debt; Kiến trúc 3 giảm technical debt và tối ưu hiệu năng tốt hơn (nhờ cache) nhưng xử lý triggering khó hơn."
+        },
+        {
+          "id": "d",
+          "text": "Cả hai kiến trúc đều không thể kiểm soát giá trị mặc định của tham số hệ thống nên chỉ phù hợp cho pha Crawl."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Kiến trúc 1 gán variant ngay sát vị trí thay đổi code nên nhóm Control và Treatment chỉ chứa người dùng bị ảnh hưởng (triggering dễ), nhưng các nhánh code fork nhanh chóng tạo technical debt và khó gộp lại. Kiến trúc 3 bỏ cả `getVariant()`, truyền `config` có default settings từ đầu luồng nên tối ưu hiệu năng tốt hơn (dễ cache khi có hàng trăm-nghìn tham số) và giảm code debt, đổi lại việc xử lý triggering khó hơn. Đáp án b đảo ngược ưu nhược điểm. Đáp án a và d sai với mô tả thực tế (Google, Bing dùng Kiến trúc 3 ở quy mô lớn).",
+      "order_index": 22
+    },
+    {
+      "id": "44714338-afd3-474f-a8db-5bd5a11957e4",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Microsoft Office sử dụng tùy chọn đầu tiên của Kiến trúc 2 (hệ thống tham số hóa vẫn giữ nhánh code fork) đã triển khai cơ chế sáng tạo nào để hạn chế nợ kỹ thuật (technical debt) từ các nhánh code thí nghiệm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động xóa mọi nhánh code thí nghiệm sau đúng 7 ngày chạy bất kể kết quả thí nghiệm ra sao."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ cho phép nhóm hạ tầng trung tâm viết code thay đổi giao diện thay vì các feature teams."
+        },
+        {
+          "id": "c",
+          "text": "Cấm hoàn toàn việc tạo nhánh code fork trên toàn bộ mã nguồn Office và chuyển sang dùng công cụ WYSIWYG."
+        },
+        {
+          "id": "d",
+          "text": "Truyền một mã lỗi (bug ID) làm tham số thí nghiệm để hệ thống tự động phát cảnh báo sau 3 tháng nhắc kỹ sư gỡ bỏ các nhánh code thí nghiệm cũ."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: sách nêu rõ trong khi Google chuyển từ Kiến trúc 1 sang 3 và Bing dùng Kiến trúc 3, Microsoft Office dùng tùy chọn 1 của Kiến trúc 2 nhưng xây dựng cơ chế truyền bug ID làm experiment parameter, kích hoạt cảnh báo sau 3 tháng để nhắc kỹ sư dọn dẹp các nhánh code thí nghiệm. Các đáp án a, c, b đều là chi tiết bịa đặt không có trong sách.",
+      "order_index": 23
+    },
+    {
+      "id": "e41602c2-059e-4e55-afde-4954e8b26ea0",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Bất kể chọn kiến trúc triển khai nào, làm thế nào để một tổ chức đo lường chính xác chi phí và tác động hiệu năng (độ trễ trang, mức dùng CPU, chi phí máy chủ) của chính nền tảng thí nghiệm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy một phần lưu lượng truy cập (traffic) nằm hoàn toàn bên ngoài nền tảng thí nghiệm như một thí nghiệm riêng để đo tác động của nền tảng."
+        },
+        {
+          "id": "b",
+          "text": "So sánh tốc độ trang web trước và sau khi cài đặt nền tảng thí nghiệm cách nhau 6 tháng."
+        },
+        {
+          "id": "c",
+          "text": "Tắt toàn bộ logging của nền tảng trong 1 tuần rồi đo lại mức tiêu thụ CPU trung bình."
+        },
+        {
+          "id": "d",
+          "text": "Hỏi ý kiến đội ngũ kỹ sư hạ tầng về mức độ chậm đi ước lượng của các dịch vụ backend."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: sách khuyến nghị chạy một phần traffic bên ngoài nền tảng thí nghiệm — bản thân việc này chính là một thí nghiệm để đo tác động của nền tảng về site speed latency, CPU utilization, machine cost hoặc các yếu tố khác. Đáp án b sai vì so sánh trước-sau qua 6 tháng bị nhiễu bởi nhiều yếu tố thời gian và thay đổi khác. Đáp án c sai vì tắt logging chỉ đo được một phần và làm mất dữ liệu quan trọng. Đáp án d sai vì dựa trên ước lượng chủ quan thay vì đo lường kiểm chứng.",
+      "order_index": 24
+    },
+    {
+      "id": "a4d40e10-7f27-4897-9339-466901eeb331",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "multi_select",
+      "prompt": "Về thành phần Experiment Instrumentation ở các pha trưởng thành, những phát biểu nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ cần thiết lập basic instrumentation một lần duy nhất ở pha Crawl, không cần cập nhật thêm khi ra mắt tính năng mới."
+        },
+        {
+          "id": "b",
+          "text": "Mọi request và tương tác cần ghi nhận cả variant ID lẫn iteration ID, vì khi bắt đầu hoặc ramp-up không phải mọi server/client đều đổi Treatment đồng thời."
+        },
+        {
+          "id": "c",
+          "text": "Counterfactual logging (ghi lại điều gì sẽ xảy ra nếu người dùng ở variant khác) rất hữu ích ở pha Run/Fly và đặc biệt cần thiết trong kiến trúc parameterized gán sớm, nhưng tốn hiệu năng nên cần quy định khi nào mới áp dụng."
+        },
+        {
+          "id": "d",
+          "text": "Nếu sản phẩm có nơi cho người dùng gửi phản hồi (user feedback), cần log cả nội dung phản hồi lẫn variant IDs để biết phản hồi gắn với biến thể nào."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án b, c, d đều đúng và được nêu trực tiếp trong mục Experiment Instrumentation. Đáp án a sai vì sách nhấn mạnh khi thử nghiệm tính năng mới, bắt buộc phải cập nhật basic instrumentation để phản ánh các tính năng mới đó thì mới phân tích đúng được, và lãnh đạo phải đảm bảo instrumentation luôn được rà soát, cải thiện.",
+      "order_index": 25
+    },
+    {
+      "id": "9813bdb2-2d72-4227-a08e-598d6da2b140",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Trong phương pháp phân bổ biến thể Single-Layer (hay Numberline), hiện tượng \"carry-over effects\" xảy ra khi các thí nghiệm trước làm nhiễm bẩn các bucket cho thí nghiệm sau. Giải pháp phổ biến được Chương 4 nêu ra để xử lý vấn đề này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ nguyên thứ tự các bucket liên tiếp nhưng giảm thời gian chạy thí nghiệm xuống còn 1 ngày."
+        },
+        {
+          "id": "b",
+          "text": "Tái ngẫu nhiên hóa hoặc xáo trộn (re-randomization / shuffling) các bucket sau mỗi thí nghiệm để các bucket không còn nằm liên tiếp như cũ."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển sang phân bổ bucket thủ công bằng email giữa các nhóm thay vì dùng hàm băm."
+        },
+        {
+          "id": "d",
+          "text": "Tăng tổng số bucket từ 1.000 lên 10.000 nhưng giữ cố định ánh xạ người dùng vào cùng nhóm bucket cũ."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: sách chỉ rõ giải pháp phổ biến cho carry-over effects là re-randomization hoặc shuffling các bucket với mỗi thí nghiệm để chúng không còn liên tiếp nhau (contiguous). Đáp án a sai vì rút ngắn thời gian còn 1 ngày vừa không hết carry-over vừa thiếu chu kỳ tuần. Đáp án c sai vì quản lý thủ công không giải quyết carry-over và không mở rộng được. Đáp án d sai vì nếu người dùng vẫn ánh xạ cố định vào cùng nhóm bucket cũ thì tác động tồn dư từ thí nghiệm trước vẫn đi theo họ.",
+      "order_index": 26
+    },
+    {
+      "id": "e287b5ee-36bb-40ff-a431-f6275832215c",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Khi chuyển từ Single-Layer sang hệ thống thí nghiệm đồng thời đa lớp (Concurrent / Overlapping Experiments), nền tảng làm thế nào để đảm bảo các thí nghiệm ở các layer khác nhau là trực giao (orthogonal) với nhau, và điều này kéo theo yêu cầu gì cho production code?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng chung đúng hàm băm `f(UID) % 1000` cho mọi layer; production code chỉ cần xử lý một variant ID duy nhất."
+        },
+        {
+          "id": "b",
+          "text": "Chia nhỏ user ID theo quốc gia vào từng layer cố định; production code chỉ cần đọc biến quốc gia để chọn variant."
+        },
+        {
+          "id": "c",
+          "text": "Đưa thêm `layer ID` vào hàm băm (ví dụ `f(UID, layer_i) % 1000`); cả production code lẫn instrumentation phải xử lý được một vector các variant IDs."
+        },
+        {
+          "id": "d",
+          "text": "Đổi ngẫu nhiên `UID` của người dùng ở mỗi lần tải trang; production code không cần lưu trạng thái gán biến thể."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: để đảm bảo tính trực giao giữa các layer, cần thêm `layer ID` vào quá trình băm gán bucket (`f(UID, layer_i) % 1000`); vì mỗi request được gán variant một lần cho từng layer nên cả production code và instrumentation đều phải xử lý một vector of variant IDs. Đáp án a sai vì dùng cùng `f(UID)` sẽ làm các layer trùng khớp nhau (không trực giao). Đáp án b sai vì chia theo quốc gia làm mất tính đại diện toàn cục. Đáp án d sai vì đổi UID mỗi lần tải trang phá vỡ tính nhất quán trải nghiệm người dùng.",
+      "order_index": 27
+    },
+    {
+      "id": "2750aa5c-65e0-4749-8d66-db6d2834197b",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Nhận định nào sau đây mô tả ĐÚNG về thiết kế nền tảng Full Factorial (mỗi thí nghiệm gắn một layer ID riêng và mọi người dùng tham gia đồng thời tất cả thí nghiệm)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hoàn toàn ngăn chặn được va chạm trải nghiệm (collisions) như chữ màu xanh đặt trên nền màu xanh nhờ tính trực giao giữa các layer."
+        },
+        {
+          "id": "b",
+          "text": "Nếu phát hiện có tương tác giữa hai thí nghiệm, ta vẫn có thể phân tích từng thí nghiệm hoàn toàn độc lập mà không bị sai lệch kết quả."
+        },
+        {
+          "id": "c",
+          "text": "Không cho phép các iteration của cùng một thí nghiệm dùng chung hash ID, nên người dùng luôn bị nhảy nhóm khi ramp-up."
+        },
+        {
+          "id": "d",
+          "text": "Dễ mở rộng phi tập trung và giữ được toàn bộ traffic (tối đa statistical power), nhưng không tránh được va chạm/tương tác giữa các thí nghiệm; lưu ý rằng không phải mọi tương tác đều đối kháng (antagonistic)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: Full Factorial cho phép mở rộng phi tập trung dễ dàng và hưởng toàn bộ traffic (maximum power), nhưng nhược điểm chính là không ngăn được collisions/interactions (như chữ xanh + nền xanh), và sách lưu ý thêm rằng không phải mọi interaction đều đối kháng (đôi khi ở cả hai Treatment lại tốt hơn tổng từng cái). Đáp án a sai vì tính trực giao không ngăn người dùng rơi vào cả hai Treatment xung đột. Đáp án c sai vì các iteration của cùng 1 thí nghiệm thường dùng chung hash ID để giữ trải nghiệm nhất quán. Đáp án b sai vì khi có tương tác đáng kể, kết quả đo độc lập có thể bị sai lệch.",
+      "order_index": 28
+    },
+    {
+      "id": "2ae0ba36-cfd6-4896-9d9d-7e43827b6ce9",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Để ngăn chặn trải nghiệm xấu do va chạm giữa các thí nghiệm đồng thời, thiết kế Nested platform design khác với Constraints-based platform design ở điểm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nested chia tham số hệ thống vào các layer cố định (ví dụ header, body, backend, ranking) sao cho thí nghiệm dễ xung đột nằm cùng một layer; còn Constraints-based để người làm thí nghiệm khai báo ràng buộc và hệ thống dùng thuật toán graph-coloring để tách chúng."
+        },
+        {
+          "id": "b",
+          "text": "Nested chỉ chạy một thí nghiệm duy nhất trên toàn công ty tại một thời điểm; còn Constraints-based chạy mọi thí nghiệm song song không cần kiểm soát."
+        },
+        {
+          "id": "c",
+          "text": "Nested dùng thuật toán graph-coloring để phân bổ traffic động; còn Constraints-based chia cố định tham số theo giao diện header và footer."
+        },
+        {
+          "id": "d",
+          "text": "Nested chỉ áp dụng được cho hệ thống backend không có giao diện; còn Constraints-based chỉ áp dụng được cho màu sắc và phông chữ trên frontend."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: trong Nested design (Tang et al. 2010), các tham số hệ thống được phân hoạch thành các layer (như header, body, backend, ranking) để các thí nghiệm có nguy cơ gây trải nghiệm xấu khi kết hợp phải nằm chung layer và bị ngăn chạy cùng lúc cho 1 user ngay từ thiết kế. Trong Constraints-based design (Kohavi et al. 2013), người làm thí nghiệm khai báo ràng buộc và hệ thống dùng thuật toán graph-coloring để không hiển thị 2 thí nghiệm chung mối lo ngại cho cùng 1 user. Đáp án c đảo ngược hai khái niệm; đáp án b và d sai về bản chất.",
+      "order_index": 29
+    },
+    {
+      "id": "5ff69742-cd16-4a10-8882-d82ea5f3326b",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "multi_select",
+      "prompt": "Trong bước Data Processing — thường được gọi là \"cooking the data\" — của quy trình Experimentation Analytics, những tác vụ nào sau đây thuộc về giai đoạn này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sắp xếp (sorting) và ghép nối (joining) các tệp log phát sinh từ nhiều hệ thống khác nhau."
+        },
+        {
+          "id": "b",
+          "text": "Tô màu (color-coding) mức độ có ý nghĩa thống kê trên bảng dashboard để báo cáo cho lãnh đạo."
+        },
+        {
+          "id": "c",
+          "text": "Làm sạch dữ liệu (cleansing), phân phiên (sessionizing) và làm giàu dữ liệu (enriching)."
+        },
+        {
+          "id": "d",
+          "text": "Tính toán p-values và khoảng tin cậy (confidence intervals) cho từng phân khúc người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Đáp án a và c đúng: sách định nghĩa data processing (cooking the data) bao gồm sorting và joining các log từ nhiều hệ thống, cleansing, sessionizing và enriching dữ liệu để đưa về trạng thái sử dụng được. Đáp án b thuộc giai đoạn Data Visualization (bước 3). Đáp án d thuộc giai đoạn Data Computation (bước 2).",
+      "order_index": 30
+    },
+    {
+      "id": "254ce7e7-f5c8-4aec-adde-767bb30bb041",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "single_choice",
+      "prompt": "Mặc dù hệ thống phân tích tự động (data computation) có thể tính toán đồng thời OEC, phân khúc (segments), p-values và các kiểm tra độ tin cậy trong cùng một bước, quy trình xem kết quả thí nghiệm bắt buộc phải tuân theo thứ tự nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xem các phân khúc (segments) có thay đổi mạnh nhất trước, rồi mới xem OEC tổng thể và cuối cùng là SRM."
+        },
+        {
+          "id": "b",
+          "text": "Xem các kiểm tra độ tin cậy (trustworthiness checks, như SRM) trước tiên, sau đó mới kiểm tra OEC và đi sâu vào phân khúc."
+        },
+        {
+          "id": "c",
+          "text": "Xem OEC trước tiên; nếu OEC tăng có ý nghĩa thống kê thì có thể bỏ qua bước kiểm tra SRM để tiết kiệm thời gian."
+        },
+        {
+          "id": "d",
+          "text": "Xem các debug metrics trước tiên rồi mới kiểm tra xem hệ thống data cooking đã được kiểm thử hay chưa."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: sách nhấn mạnh dù data computation tính tất cả trong một bước, khi thực sự xem dữ liệu thí nghiệm, bạn BẮT BUỘC phải xem trustworthiness checks (như SRM) trước khi xem OEC, làm segmentation, v.v. (và trước đó nữa, bản thân quy trình data cooking & computation phải được kiểm thử kỹ). Các đáp án a, c, d đều sai thứ tự và dễ dẫn tới quyết định sai trên dữ liệu không đáng tin cậy.",
+      "order_index": 31
+    },
+    {
+      "id": "2c719dcb-6846-4dcf-9087-0fc167c66629",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "question_type": "multi_select",
+      "prompt": "Khi tổ chức bước vào pha Run và Fly với hàng nghìn metrics, những thực hành và tính năng trực quan hóa (visualization) nào sau đây giúp duy trì độ tin cậy và lan tỏa tri thức trong công ty?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phân nhóm metrics theo cấp độ (tier: company-wide, product-specific, feature-specific) hoặc theo chức năng (function: OEC, goal, guardrail, quality, debug)."
+        },
+        {
+          "id": "b",
+          "text": "Cung cấp tùy chọn ngưỡng p-value nhỏ hơn mức chuẩn 0.05 trên công cụ để đối phó với bài toán multiple testing và lọc nhanh các metric thay đổi quan trọng nhất."
+        },
+        {
+          "id": "c",
+          "text": "Khóa cố định ngưỡng p-value ở mức 0.05 cho toàn bộ hàng nghìn metrics để đảm bảo mọi biến động nhỏ nhất đều được đánh dấu đỏ."
+        },
+        {
+          "id": "d",
+          "text": "Tạo góc nhìn theo từng metric (per-metric views) trên toàn bộ các thí nghiệm để stakeholders theo dõi sức khỏe toàn cục và thúc đẩy trao đổi giữa experiment owners và metric owners."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án a, b, d đều đúng và được nêu trực tiếp ở cuối Chương 4 (phân nhóm theo tier hoặc function, cho phép dùng p-value threshold nhỏ hơn 0.05 để giải quyết multiple testing, và per-metric views tăng tính minh bạch và kết nối experiment owners với metric owners). Đáp án c sai vì với hàng nghìn metrics, giữ cố định p-value = 0.05 sẽ tạo ra hàng loạt dương tính giả (false positives) do multiple testing.",
+      "order_index": 32
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "f44adbd0-bd33-4df2-b3e6-6f99a19f053f",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Câu nói của Mike Moran mở đầu Chương 4 nhấn mạnh vai trò gì của nền tảng thí nghiệm?",
+      "back_text": "\"Find more frogs and kiss them faster and faster\" — làm thí nghiệm dễ chạy giúp giảm chi phí thử ý tưởng mới và tạo vòng phản hồi tích cực (virtuous feedback loop) thúc đẩy đổi mới.",
+      "hint": "Chi phí thử ý tưởng",
+      "order_index": 1
+    },
+    {
+      "id": "579e3801-0b46-42df-bb89-60375752b892",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "4 pha của Experimentation Maturity Model (Fabijan et al. 2017) và tần suất thí nghiệm ước lượng?",
+      "back_text": "Mỗi pha tăng 4–5 lần: Crawl (~10/năm, hàng tháng) -> Walk (~50/năm, hàng tuần) -> Run (~250/năm, hàng ngày) -> Fly (hàng nghìn/năm).",
+      "hint": "4 pha, hệ số 4–5x",
+      "order_index": 2
+    },
+    {
+      "id": "b9a75797-eb22-4d21-8afc-54dbde0fb185",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Mục tiêu trọng tâm của pha Crawl là gì?",
+      "back_text": "Xây dựng điều kiện tiên quyết (instrumentation và năng lực data science cơ bản để tính summary statistics) và chạy thành công vài thí nghiệm đầu tiên tạo đà tiến lên.",
+      "hint": "Điều kiện tiên quyết",
+      "order_index": 3
+    },
+    {
+      "id": "b8f766a3-5dbc-4f19-8b6b-6b018ff3035a",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Mục tiêu trọng tâm của pha Walk là gì?",
+      "back_text": "Định nghĩa standard metrics, thúc đẩy tổ chức chạy nhiều thí nghiệm hơn và củng cố niềm tin qua xác thực instrumentation, A/A tests và SRM tests.",
+      "hint": "Chuẩn hóa, kiểm tin cậy",
+      "order_index": 4
+    },
+    {
+      "id": "9b1813af-ec66-4559-aca1-ddff46cfc56b",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Mục tiêu trọng tâm của pha Run là gì?",
+      "back_text": "Chạy thí nghiệm ở quy mô lớn với bộ metric toàn diện, thống nhất bộ metric hoặc chuẩn hóa OEC phản ánh tradeoffs, và dùng thí nghiệm đánh giá hầu hết tính năng mới.",
+      "hint": "Quy mô lớn và OEC",
+      "order_index": 5
+    },
+    {
+      "id": "900286eb-9fa4-46ea-892b-3c37df920dd3",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Mục tiêu trọng tâm của pha Fly là gì?",
+      "back_text": "A/B testing trở thành chuẩn mực cho mọi thay đổi; feature teams tự phân tích hầu hết thí nghiệm không cần data scientists; tập trung vào automation và institutional memory.",
+      "hint": "Automation và institutional memory",
+      "order_index": 6
+    },
+    {
+      "id": "cfa7c5fd-d4c5-4d01-8b0e-eebd17198f4f",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "3 giai đoạn văn hóa học cách thí nghiệm của tổ chức (Kohavi 2010) là gì?",
+      "back_text": "1) Hubris (ngạo mạn, tin vào HiPPO, không cần đo); 2) Measurement and control (bắt đầu đo nhưng vẫn dễ mắc Semmelweis Reflex); 3) Fundamental understanding (hiểu rõ nguyên nhân và mô hình vận hành hiệu quả).",
+      "hint": "3 nấc văn hóa thí nghiệm",
+      "order_index": 7
+    },
+    {
+      "id": "ef88c4a0-69f0-4459-b55e-5f9881ffed22",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Semmelweis Reflex trong văn hóa thí nghiệm là gì?",
+      "back_text": "Xu hướng phản xạ bác bỏ các tri thức hoặc bằng chứng thực nghiệm mới khi chúng mâu thuẫn với niềm tin, chuẩn mực cố hữu hoặc ý kiến của HiPPO.",
+      "hint": "Bác bỏ bằng chứng mới",
+      "order_index": 8
+    },
+    {
+      "id": "626df108-4875-46ec-a092-5521adb862a5",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Bước ngoặt văn hóa cốt lõi nào xảy ra khi lãnh đạo đặt mục tiêu theo metrics thay vì ship tính năng?",
+      "back_text": "Chuyển từ \"ship tính năng khi nó không làm hại key metrics\" sang \"KHÔNG ship tính năng trừ khi nó cải thiện key metrics\" (dùng thí nghiệm làm guardrail).",
+      "hint": "Tiêu chuẩn mới để ship",
+      "order_index": 9
+    },
+    {
+      "id": "2dfcd371-0ff6-4d96-b1a9-f5074a34c139",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Ngoài quyết định ship/no-ship, lãnh đạo cần hỗ trợ loại thí nghiệm dài hạn (long-term learning) nào?",
+      "back_text": "Chạy thí nghiệm chỉ để thu thập dữ liệu, đo lường tác động và đánh giá ROI của các sáng kiến, cũng như chuỗi thí nghiệm dài định hướng chiến lược (như Bing từ bỏ tích hợp mạng xã hội sau 2 năm).",
+      "hint": "Học dài hạn và ROI",
+      "order_index": 10
+    },
+    {
+      "id": "0303bf78-e16a-4666-9ced-0b132968f088",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Quy trình đào tạo vừa lúc (just-in-time) khi thiết kế thí nghiệm tại Google Search hoạt động ra sao?",
+      "back_text": "Người làm thí nghiệm điền checklist (từ giả thuyết, mức thay đổi quan tâm tới power analysis có gắn link công cụ power calculator) để chuyên gia review; khi tổ chức đủ trưởng thành thì bỏ checklist tường minh.",
+      "hint": "Checklist và power calculator",
+      "order_index": 11
+    },
+    {
+      "id": "055ab32b-1338-403d-a36c-e9bf4e12ad19",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Thứ tự ưu tiên của chuyên gia trong Experiment Review Meetings là gì?",
+      "back_text": "Kiểm tra độ tin cậy (trustworthiness) trước tiên — thường phát hiện lỗi instrumentation, nhất là với người mới — rồi mới thảo luận khuyến nghị launch/no-launch và rút bài học từ thất bại.",
+      "hint": "Kiểm tra trước bàn launch",
+      "order_index": 12
+    },
+    {
+      "id": "467a56b3-20b9-4091-b512-9c0676fdf6f8",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Điều kiện để cuộc họp Experiment Review liên nhóm phát huy hiệu quả và nên bắt đầu ở pha nào?",
+      "back_text": "Các đội phải làm cùng một sản phẩm và dùng chung metrics/OEC để có ngữ cảnh chung; thường bắt đầu hiệu quả từ cuối pha Walk hoặc pha Run.",
+      "hint": "Ngữ cảnh chung liên nhóm",
+      "order_index": 13
+    },
+    {
+      "id": "b1249ca4-a8d4-4c7e-a524-8939d40b07df",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Văn hóa chính trực tri thức (Intellectual Integrity) đặt điều gì lên hàng đầu và chống cherry-picking bằng cách nào?",
+      "back_text": "Đặt bài học (learning) lên trên kết quả đẹp hay việc có ship hay không; chống cherry-picking bằng cách tính nhiều metrics và hiển thị nổi bật OEC, guardrail cùng các metric liên quan trên dashboard.",
+      "hint": "Học hỏi, chống cherry-picking",
+      "order_index": 14
+    },
+    {
+      "id": "46301a3a-47ce-4433-804b-e413f9a3aa98",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Vì sao biện pháp tự động chặn cứng (blocking) mọi launch làm giảm metric quan trọng có thể phản tác dụng?",
+      "back_text": "Cực đoan này kém hiệu quả hơn việc xây dựng văn hóa nơi các metrics được xem xét cẩn thận và những quyết định gây tranh cãi được thảo luận công khai, minh bạch.",
+      "hint": "Cảnh báo hay chặn cứng?",
+      "order_index": 15
+    },
+    {
+      "id": "e902b0af-30d0-4b86-a766-bb502dc4f661",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Khi tổ chức đạt văn hóa \"test everything\", yếu tố nào trở thành nút thắt giới hạn tốc độ tăng trưởng thí nghiệm?",
+      "back_text": "Năng lực chuyển hóa ý tưởng thành mã nguồn (code) có thể triển khai trong các thí nghiệm có kiểm soát (thay vì năng lực của nền tảng như giai đoạn đầu).",
+      "hint": "Nút thắt mới ở quy mô",
+      "order_index": 16
+    },
+    {
+      "id": "a0467e30-7f05-4a81-8417-ec82db14089b",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "4 câu hỏi cốt lõi khi đánh giá Build vs. Buy nền tảng thí nghiệm là gì?",
+      "back_text": "1) Nền tảng ngoài có đủ tính năng cần thiết không? 2) Chi phí tự xây là bao nhiêu? 3) Quỹ đạo nhu cầu thí nghiệm tương lai ra sao? 4) Có cần tích hợp sâu vào hệ thống cấu hình & triển khai nội bộ không?",
+      "hint": "4 tiêu chí build/buy",
+      "order_index": 17
+    },
+    {
+      "id": "a9ec0962-f8c3-459e-abc0-36090352bc80",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Nêu 3 hạn chế kỹ thuật phổ biến của các nền tảng thí nghiệm bên thứ ba dựa trên JavaScript/WYSIWYG?",
+      "back_text": "1) Không chạy được cho backend và thêm JS làm chậm tốc độ tải trang; 2) Thiếu metrics phức tạp (sessionization, percentiles) và institutional memory; 3) WYSIWYG buộc phải code lại tính năng sau thí nghiệm.",
+      "hint": "Nhược điểm JS và WYSIWYG",
+      "order_index": 18
+    },
+    {
+      "id": "401dc262-322a-451c-9ba5-f387ae35bbb3",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Rủi ro của dual-logging khi sử dụng nền tảng thí nghiệm bên thứ ba là gì?",
+      "back_text": "Ghi log song song ở hai nơi thường làm số liệu thống kê tổng hợp sai lệch (diverge) trong khi thiếu công cụ đối chiếu (reconcile), gây xói mòn niềm tin vào độ tin cậy của hệ thống.",
+      "hint": "Rủi ro log hai nơi",
+      "order_index": 19
+    },
+    {
+      "id": "cd4a1c54-68b1-4e27-adcb-6749d36439fd",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "4 thành phần cấp cao của một Experimentation Platform (Bing, LinkedIn, Google) là gì?",
+      "back_text": "1) Experiment definition, setup, and management (UI/API); 2) Experiment deployment (variant assignment & parameterization); 3) Experiment instrumentation (logs); 4) Experiment analysis (metrics, statistical tests, visualization).",
+      "hint": "4 trụ cột nền tảng",
+      "order_index": 20
+    },
+    {
+      "id": "1b919ca9-c895-47ab-9142-bf654bacf2d5",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Hai lý do nền tảng quản lý cần hỗ trợ nhiều vòng lặp (multiple iterations) dưới cùng một thí nghiệm?",
+      "back_text": "1) Tiến hóa tính năng và sửa bug dựa trên kết quả thí nghiệm; 2) Rollout dần qua các rings định sẵn (nhóm dev, nhân viên) hoặc tăng % người dùng bên ngoài. Thường chỉ 1 iteration active tại một thời điểm.",
+      "hint": "Lý do cần nhiều vòng lặp",
+      "order_index": 21
+    },
+    {
+      "id": "fb80d4d1-8b97-474d-a0da-2577a6a36ee7",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Quy tắc phân quyền bất đối xứng giữa Start và Stop thí nghiệm là gì và vì sao?",
+      "back_text": "Chỉ experiment owner hoặc người có quyền đặc biệt mới được Start (tránh lỗi con người), nhưng bất kỳ ai cũng có thể Stop (kèm cảnh báo gửi owner) do tính bất đối xứng khi gây hại người dùng.",
+      "hint": "Quyền khởi chạy và dừng",
+      "order_index": 22
+    },
+    {
+      "id": "b4638fb6-8d57-4ced-b8fa-f5fa885077d8",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "3 tính năng an toàn nâng cao nền tảng cần hỗ trợ ở pha Fly là gì?",
+      "back_text": "1) Tự động hóa release và ramp-up; 2) Giám sát và cảnh báo gần thời gian thực (near-real-time); 3) Tự động phát hiện và tắt (automated detection & shutdown) thí nghiệm lỗi.",
+      "hint": "An toàn quy mô pha Fly",
+      "order_index": 23
+    },
+    {
+      "id": "3178ac73-c8f6-4996-b93a-72de2017b776",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Hai tính chất bắt buộc của Variant Assignment và nguyên tắc triển khai Variant Assignment Service là gì?",
+      "back_text": "Phân bổ phải nhất quán (consistent) cho cùng user và độc lập (independent) giữa các user (dùng hàm băm `f(ID)`). Service có thể là server riêng hoặc shared library nhưng bắt buộc là một single implementation để tránh divergence và bug.",
+      "hint": "Yêu cầu dịch vụ gán",
+      "order_index": 24
+    },
+    {
+      "id": "2343b883-873a-4954-a9dd-5e9bf4966683",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Atomicity trong Experiment Deployment là gì và cách giải quyết khi một request gọi nhiều server?",
+      "back_text": "Atomicity là việc mọi server có chuyển sang iteration mới đồng thời hay không. Với web service gọi nhiều server (như tìm kiếm phân mảnh index), parent service sẽ gán variant một lần rồi truyền xuống các child services.",
+      "hint": "Đồng bộ chuyển đổi server",
+      "order_index": 25
+    },
+    {
+      "id": "84f763ac-27de-4838-beaf-12a9f8acace3",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "So sánh nhanh 3 kiến trúc triển khai Treatment trong production code?",
+      "back_text": "1) Code fork (`if variant`): dễ triggering nhưng technical debt cao; 2) Parameterized system (`variant.getParam`): giảm code debt, vẫn dễ triggering (Office kèm bug ID nhắc dọn sau 3 tháng); 3) Config passed down (`config.getParam`): hiệu năng cao & ít nợ code (Google, Bing) nhưng triggering khó hơn.",
+      "hint": "Code fork, Parameter, Config",
+      "order_index": 26
+    },
+    {
+      "id": "57bd63a2-d728-4160-9f68-51167f7b1835",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Làm thế nào để đo lường tác động hiệu năng và chi phí của chính nền tảng thí nghiệm?",
+      "back_text": "Chạy một phần traffic nằm ngoài nền tảng thí nghiệm như một thí nghiệm riêng để đo tác động của nền tảng lên độ trễ trang (latency), CPU utilization và chi phí máy chủ.",
+      "hint": "Đo chi phí nền tảng",
+      "order_index": 27
+    },
+    {
+      "id": "c5a8cb7d-b09d-435f-b8e2-9db8b74e2a55",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Vì sao phải log cả iteration ID bên cạnh variant ID trong Experiment Instrumentation?",
+      "back_text": "Vì khi thí nghiệm bắt đầu hoặc ramp-up, không phải tất cả server hay client đều chuyển đổi Treatment cho người dùng tại cùng một thời điểm.",
+      "hint": "Chuyển đổi không đồng thời",
+      "order_index": 28
+    },
+    {
+      "id": "d72a947c-f30e-4ad6-920b-a971053030c3",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Counterfactual logging là gì và cần lưu ý gì khi triển khai ở pha Run/Fly?",
+      "back_text": "Là việc ghi lại \"điều gì đã xảy ra nếu người dùng ở variant khác\" (VD: log kết quả Control cho user Treatment). Cần thiết trong kiến trúc parameterized gán sớm để làm triggering, nhưng tốn hiệu năng nên cần quy định rõ khi nào mới dùng.",
+      "hint": "Log kịch bản đối chứng",
+      "order_index": 29
+    },
+    {
+      "id": "1853cd51-1723-4ccb-97fb-5ede25b0cfa0",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Phương pháp Single-Layer (Numberline) hoạt động ra sao và giải quyết carry-over effects thế nào?",
+      "back_text": "Dùng hàm băm `f(UID) % 1000` chia traffic thành các bucket rời nhau (mỗi user chỉ ở 1 thí nghiệm). Khắc phục carry-over effects bằng cách re-randomization / shuffling các bucket cho mỗi thí nghiệm để chúng không còn liên tiếp.",
+      "hint": "Xử lý carry-over bucket",
+      "order_index": 30
+    },
+    {
+      "id": "9dc3e2d9-2b8b-4ab2-940d-06103b92cba9",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Cách đảm bảo tính trực giao (orthogonality) giữa các layer trong Concurrent/Overlapping Experiments?",
+      "back_text": "Thêm `layer ID` vào hàm băm gán bucket: `f(UID, layer_i) % 1000`. Khi đó mỗi request được gán variant cho từng layer, đòi hỏi cả production code và instrumentation xử lý một vector of variant IDs.",
+      "hint": "Trực giao giữa các lớp",
+      "order_index": 31
+    },
+    {
+      "id": "b87d16a5-9671-44ac-af50-680232662cf3",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Ưu và nhược điểm chính của Full Factorial Platform Design là gì?",
+      "back_text": "Ưu: mở rộng phi tập trung dễ dàng và mỗi thí nghiệm hưởng tối đa traffic (maximum power). Nhược: không ngăn được collisions/interactions (VD: chữ xanh + nền xanh), làm trải nghiệm tệ và sai lệch kết quả nếu phân tích độc lập.",
+      "hint": "Ưu nhược Full Factorial",
+      "order_index": 32
+    },
+    {
+      "id": "4198a1bb-16e6-41d0-a4ca-a0cabcef39d1",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "Phân biệt Nested Platform Design và Constraints-based Platform Design?",
+      "back_text": "Nested (Google) phân hoạch tham số hệ thống vào các layer (header, body, backend, ranking) để thí nghiệm dễ xung đột nằm chung layer. Constraints-based (Microsoft) để người làm thí nghiệm khai báo ràng buộc và dùng thuật toán graph-coloring để tách chúng.",
+      "hint": "Chia lớp vs Graph-coloring",
+      "order_index": 33
+    },
+    {
+      "id": "3bf3bb7c-5673-4d0c-b6b5-45819c4e8ff7",
+      "chapter_id": "e9264e80-b405-4020-b89e-93745523cfd0",
+      "front_text": "3 bước của Experimentation Analytics và cách xử lý hàng nghìn metrics ở pha Run/Fly?",
+      "back_text": "3 bước: Data Processing (cooking the data: sort/join, clean, sessionize, enrich) -> Data Computation (phải xem trustworthiness checks như SRM trước OEC) -> Data Visualization (relative change, color-coding, per-metric views). Với hàng nghìn metrics: nhóm theo tier hoặc function và dùng ngưỡng p-value < 0.05 để đối phó multiple testing.",
+      "hint": "Quy trình phân tích dữ liệu",
+      "order_index": 34
+    }
+  ]
+}

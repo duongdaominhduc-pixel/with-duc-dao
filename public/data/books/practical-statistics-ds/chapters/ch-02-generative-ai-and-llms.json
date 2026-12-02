@@ -1,0 +1,1106 @@
+{
+  "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+  "chapter_number": 2,
+  "slug": "ch-02-generative-ai-and-llms",
+  "title": "Chương 2: Generative AI and Large Language Models (AI tạo sinh & Mô hình ngôn ngữ lớn)",
+  "summary": "Chương này giải thích nền tảng hoạt động của Generative AI và LLM từ dự đoán từ tiếp theo, temperature, cơ chế Attention/Sparse Attention, căn chỉnh bằng RLHF/DPO đến tạo ảnh bằng Diffusion/GAN/VAE. Đồng thời, chương trình bày bài toán mở rộng quy mô (GPU, MoE, Emergent Capabilities), thích nghi chuyên miền (Fine-tuning, RAG, Prompt Engineering) và triển khai thực tế với Data Augmentation, Agentic AI, Chain-of-Thought và Generative AI Stack.",
+  "questions": [
+    {
+      "id": "afcfd88b-e8cc-4cdd-ae85-9a9287e8699c",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Trong Turing Test do Alan Turing đề xuất năm 1950, điều kiện nào xác định một cỗ máy đã vượt qua bài kiểm tra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cỗ máy giải quyết chính xác các bài toán số học và mật mã phức tạp nhanh hơn con người trong thời gian giới hạn."
+        },
+        {
+          "id": "b",
+          "text": "Người đánh giá giao tiếp bằng văn bản với cả máy và người nhưng không thể phân biệt một cách đáng tin cậy đâu là máy."
+        },
+        {
+          "id": "c",
+          "text": "Cỗ máy tạo ra hình ảnh và âm thanh chân thực đến mức người đánh giá không phát hiện ra dấu vết kỹ thuật số."
+        },
+        {
+          "id": "d",
+          "text": "Cỗ máy tự động đặt ra mục tiêu độc lập và thực hiện chuỗi hành động mà không cần bất kỳ chỉ thị nào từ con người."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Turing Test đánh giá năng lực giao tiếp bằng văn bản: máy vượt qua khi người đánh giá không thể phân biệt đáng tin cậy giữa máy và người thật (thí nghiệm năm 2025 cho thấy ChatGPT-4.5 được nhận diện là người nhiều gấp hơn 2 lần người thật). Phương án a nhầm với năng lực tính toán, c nhầm sang đa phương thức, còn d mô tả đặc tính giả thuyết của AGI/Agentic AI.",
+      "order_index": 1
+    },
+    {
+      "id": "fd919ab5-7676-4358-ba99-f0ebac733b22",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "So với các thuật toán autocomplete truyền thống cũng dự đoán từ tiếp theo, điểm đột phá cốt lõi giúp LLM tạo ra văn bản mạch lạc dài hàng trang là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "LLM mở rộng ngữ cảnh, dựa trên cả prompt ban đầu lẫn toàn bộ chuỗi từ dài mà mô hình đã sinh ra trước đó."
+        },
+        {
+          "id": "b",
+          "text": "LLM bỏ qua hoàn toàn bài toán supervised learning và chỉ dùng luật ngữ pháp cứng do chuyên gia ngôn ngữ biên soạn."
+        },
+        {
+          "id": "c",
+          "text": "LLM luôn tra cứu từ điển cố định để chọn từ có tần suất xuất hiện cao nhất trên Wikipedia mà không xét vị trí câu."
+        },
+        {
+          "id": "d",
+          "text": "LLM chỉ dựa vào 2 đến 3 từ liền kề trước đó để tối ưu tốc độ phản hồi và tránh quá tải bộ nhớ ngữ cảnh."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Bản chất của LLM vẫn là bài toán supervised learning dự đoán từ tiếp theo như autocomplete, nhưng điểm mới là khả năng tận dụng ngữ cảnh mở rộng (prompt + chuỗi dài các từ đã sinh). Phương án b sai vì LLM là phần mở rộng của supervised learning/deep learning; c và d mô tả ngược với cơ chế ngữ cảnh rộng của LLM.",
+      "order_index": 2
+    },
+    {
+      "id": "9af3820f-71d0-4b7e-a3dc-7abb6c229548",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "multi_select",
+      "prompt": "Ngoài prompt tức thời và chuỗi từ vừa sinh, các LLM từ thế hệ thứ hai trở đi còn có thể tận dụng những yếu tố nào sau đây để nâng cao chất lượng phản hồi?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vai trò (role) do người dùng gán trong prompt để định hình phong cách và nội dung câu trả lời."
+        },
+        {
+          "id": "b",
+          "text": "Lịch sử các lượt trao đổi trước đó trong cùng cuộc hội thoại và cả các phiên trò chuyện trước đó."
+        },
+        {
+          "id": "c",
+          "text": "Khả năng truy cập nguồn thông tin bên ngoài như knowledge base hoặc internet, cũng như viết và thực thi code."
+        },
+        {
+          "id": "d",
+          "text": "Cơ chế tự động cập nhật vĩnh viễn trọng số mạng nơ-ron sau mỗi câu hỏi đơn lẻ của người dùng cá nhân."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các LLM hiện đại tích hợp 5 yếu tố mở rộng: vai trò gán bởi người dùng (a), lịch sử hội thoại trong phiên và xuyên phiên (b), nguồn tri thức bên ngoài và khả năng viết/chạy code cho truy vấn số liệu (c). Phương án d sai vì trong giai đoạn inference, LLM không tự cập nhật trọng số mô hình sau từng câu hỏi.",
+      "order_index": 3
+    },
+    {
+      "id": "eff5c969-1934-4fd5-be12-f62931bc2175",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Một nhóm phân tích tài chính dùng API của LLM để tóm tắt báo cáo gửi cơ quan quản lý và muốn hạn chế tối đa việc mô hình tự bịa số liệu (hallucination). Cấu hình tham số temperature nào sau đây phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt temperature trên 1.2 để mô hình ưu tiên các từ ít phổ biến và tránh lặp lại câu chữ báo cáo."
+        },
+        {
+          "id": "b",
+          "text": "Đặt temperature bằng đúng 1.0 để mô hình hoàn toàn mang tính xác định và chỉ chọn một đáp án duy nhất."
+        },
+        {
+          "id": "c",
+          "text": "Đặt temperature thấp (gần 0) để mô hình gần như luôn chọn từ có xác suất cao nhất và cho đầu ra ổn định hơn."
+        },
+        {
+          "id": "d",
+          "text": "Không cần đặt temperature vì tham số này chỉ điều chỉnh độ dài văn bản tối đa chứ không ảnh hưởng đến ảo giác."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Temperature gần 0 khiến mô hình gần như luôn chọn từ tiếp theo có xác suất cao nhất, tạo đầu ra mang tính xác định (deterministic) hơn và ít hallucinate hơn—rất phù hợp cho tóm tắt tài chính. Phương án a làm tăng tính ngẫu nhiên; b sai vì temperature = 1.0 chọn từ theo xác suất tỷ lệ với likelihood (không phải xác định tuyệt đối); d sai vì temperature kiểm soát độ ngẫu nhiên/sáng tạo.",
+      "order_index": 4
+    },
+    {
+      "id": "630c2545-3b00-4397-8c7e-e4095911d1c6",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Phát biểu nào mô tả chính xác nhất ý nghĩa của mức temperature = 1.0 và cách kiểm soát rủi ro hallucination khi sử dụng LLM?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Temperature = 1.0 loại bỏ hoàn toàn hallucination nên không còn cần con người kiểm duyệt đầu ra trong quy trình."
+        },
+        {
+          "id": "b",
+          "text": "Temperature = 1.0 khiến mọi từ trong từ điển được chọn với xác suất bằng nhau, bất kể ngữ cảnh của prompt."
+        },
+        {
+          "id": "c",
+          "text": "Temperature = 1.0 chỉ hoạt động khi gọi qua API và không bao giờ bị ảnh hưởng bởi bản chất của prompt."
+        },
+        {
+          "id": "d",
+          "text": "Temperature = 1.0 khiến mô hình chọn từ tiếp theo theo xác suất tỷ lệ với likelihood ước lượng; vẫn cần human in the loop để kiểm soát hallucination."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Tại temperature = 1.0, LLM lấy mẫu từ tiếp theo với xác suất tỷ lệ thuận với likelihood mà nó ước lượng. Hallucination là vấn đề cố hữu của LLM nên luôn cần giữ con người trong vòng kiểm soát (human in the loop). Phương án a và b hiểu sai cơ chế xác suất; c sai vì bản chất prompt (làm thơ vs báo cáo tài chính) cũng ảnh hưởng đến mức sáng tạo.",
+      "order_index": 5
+    },
+    {
+      "id": "076ec3ea-bbb8-438e-b027-323a406c059a",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "So với các mạng học sâu xử lý văn bản trước đây như RNN và LSTM, cơ chế Attention giải quyết hạn chế cốt lõi nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho phép mô hình tích hợp ngữ cảnh từ những từ ở rất xa nhau trong toàn bộ tài liệu thay vì chủ yếu tập trung vào các từ lân cận."
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ hoàn toàn nhu cầu biểu diễn từ dưới dạng vector word embedding bằng cách xử lý trực tiếp ký tự thô."
+        },
+        {
+          "id": "c",
+          "text": "Giảm mạnh khối lượng tính toán xuống thấp hơn RNN vì không cần thực hiện các phép nhân ma trận giữa các token."
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc mô hình phải xử lý văn bản hoàn toàn tuần tự từng từ một để đảm bảo giữ đúng trật tự ngữ pháp."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "RNN và LSTM tập trung vào các từ lân cận (neighboring words), trong khi Attention tính điểm liên quan cho mọi cặp token để nắm bắt ngữ cảnh từ xa. Phương án b sai vì Attention dùng chính word embedding làm nền tảng; c và d sai vì Attention thực tế tính toán nặng hơn RNN và cần xử lý song song thay vì tuần tự.",
+      "order_index": 6
+    },
+    {
+      "id": "860d8555-e2c7-4e12-875b-eca4b8d7f4c9",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt chính xác giữa việc tính toán attention scores trong giai đoạn training và giai đoạn inference của một LLM là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attention scores chỉ được tính trong giai đoạn training; khi inference, mô hình chỉ tra cứu bảng trọng số tĩnh đã lưu."
+        },
+        {
+          "id": "b",
+          "text": "Attention scores được tính ở cả hai giai đoạn, nhưng trọng số của mô hình chỉ được cập nhật khi training chứ không cập nhật khi inference."
+        },
+        {
+          "id": "c",
+          "text": "Attention scores chỉ được tính trong giai đoạn inference để thích ứng với prompt mới của người dùng."
+        },
+        {
+          "id": "d",
+          "text": "Trọng số mô hình được cập nhật liên tục trong cả hai giai đoạn để mở rộng vốn từ vựng theo từng truy vấn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "LLM tính toán attention scores cho các cặp token ở cả giai đoạn training lẫn inference nhằm điều chỉnh biểu diễn ngữ nghĩa theo ngữ cảnh. Tuy nhiên, việc cập nhật trọng số (weights) của mạng chỉ diễn ra khi training; khi inference mô hình chỉ sử dụng trọng số đã học.",
+      "order_index": 7
+    },
+    {
+      "id": "65d7f2bd-2206-4dc9-8bce-4fcc3e4cf7a6",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "multi_select",
+      "prompt": "Do việc tính attention score cho mọi cặp token cực kỳ tốn kém, kỹ thuật Sparse Attention giúp giảm gánh nặng tính toán (như cách DeepSeek cắt giảm 50% chi phí API cuối năm 2025). Những chiến lược nào thuộc về Sparse Attention?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ghép cặp đầy đủ các token ở gần nhau, nhưng với các token ở xa thì chỉ ghép cặp định kỳ mỗi token thứ n."
+        },
+        {
+          "id": "b",
+          "text": "Áp dụng cửa sổ trượt (sliding window), chỉ tính điểm ghép cặp cho các token nằm trong một khoảng cách nhất định."
+        },
+        {
+          "id": "c",
+          "text": "Xóa bỏ ngẫu nhiên 50% số từ trong prompt đầu vào của người dùng trước khi đưa vào tầng embedding."
+        },
+        {
+          "id": "d",
+          "text": "Thay thế toàn bộ cơ chế Attention bằng mô hình hồi quy tuyến tính để bỏ qua phép nhân ma trận."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Sparse Attention giảm số lượng token-pair cần chấm điểm bằng các chiến lược như giữ đầy đủ cặp gần + lấy mẫu mỗi token thứ n ở khoảng cách xa (a), hoặc dùng sliding window giới hạn khoảng cách ghép cặp (b). Phương án c và d đều phá hủy ngữ nghĩa hoặc không phải kỹ thuật Sparse Attention.",
+      "order_index": 8
+    },
+    {
+      "id": "50a80a4d-c87d-4600-8a45-97536793b22d",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Trong tiến trình Alignment của LLM, bộ tiêu chí HHH đại diện cho điều gì và ví dụ Google Photos loại bỏ nhãn 'gorilla, chimpanzee, monkey' minh họa cho khía cạnh nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "HHH là High-speed, High-accuracy, Hybrid; ví dụ Google Photos minh họa cho tối ưu hóa tốc độ nhận diện ảnh."
+        },
+        {
+          "id": "b",
+          "text": "HHH là Human-in-the-loop, Heuristic, Hierarchical; ví dụ Google Photos minh họa cho học tăng cường từ phản hồi người dùng."
+        },
+        {
+          "id": "c",
+          "text": "HHH là Helpful, Honest, Harmless; ví dụ Google Photos minh họa cho quy tắc đạo đức do nhà phát triển áp đặt cứng (hard-coded) thay vì học từ RLHF."
+        },
+        {
+          "id": "d",
+          "text": "HHH là Honest, Holistic, Hyper-scaled; ví dụ Google Photos minh họa cho kỹ thuật data augmentation nhằm cân bằng dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Alignment nhằm làm đầu ra của mô hình nhất quán với nhu cầu con người theo 3 trụ cột HHH: Helpful (hữu ích), Honest (trung thực) và Harmless (vô hại). Sách phân biệt nhu cầu do người dùng biểu đạt (qua RLHF) với nhu cầu đạo đức do nhà phát triển chỉ định/hard-coded như trường hợp Google Photos bỏ các nhãn gây phân biệt chủng tộc.",
+      "order_index": 9
+    },
+    {
+      "id": "bb3884da-7f54-4d03-afab-259f20c6d9da",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Tại sao trong RLHF người ta phải huấn luyện thêm một Reward Model riêng biệt thay vì dùng trực tiếp đánh giá của con người cho mọi bước huấn luyện LLM?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reward Model thay thế hoàn toàn giai đoạn pretraining nền tảng nên giúp tiết kiệm toàn bộ chi phí điện năng và GPU."
+        },
+        {
+          "id": "b",
+          "text": "Con người không thể chấm điểm xếp hạng hoặc chọn giữa hai câu trả lời tốt hơn mà chỉ có thể viết lại toàn bộ văn bản mẫu."
+        },
+        {
+          "id": "c",
+          "text": "Reward Model giúp LLM tự động tìm kiếm thông tin thời gian thực trên internet mà không cần kết nối công cụ tìm kiếm."
+        },
+        {
+          "id": "d",
+          "text": "Đánh giá từ con người đắt đỏ và khan hiếm, không thể theo kịp tốc độ hàng trăm lượt truyền qua mạng hàng trăm tỷ tham số mỗi giây của LLM."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phản hồi của con người vừa tốn kém vừa quá chậm so với tốc độ huấn luyện của LLM. Vì vậy, Reward Model học từ tập đánh giá thưa thớt của người thật để dự đoán điểm phần thưởng ở quy mô lớn (có thể tạo hàng chục nghìn điểm cho mỗi 1 điểm người chấm). Các phương án nhiễu còn lại đều sai về vai trò của Reward Model.",
+      "order_index": 10
+    },
+    {
+      "id": "faf0f0ad-0015-4a56-a14f-eafb39802edc",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt kiến trúc cốt lõi giữa Direct Preference Optimization (DPO) và quy trình RLHF truyền thống dùng Reward Model là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DPO yêu cầu huấn luyện cùng lúc nhiều Reward Model độc lập để lấy trung bình điểm đánh giá cho mỗi prompt."
+        },
+        {
+          "id": "b",
+          "text": "DPO bỏ qua bước huấn luyện Reward Model tách biệt, tích hợp trực tiếp việc thưởng cho đầu ra khớp sở thích người dùng vào loss function của mô hình chính."
+        },
+        {
+          "id": "c",
+          "text": "DPO chỉ sử dụng dữ liệu tổng hợp do AI tự tạo và không cần bất kỳ dữ liệu sở thích nào của con người."
+        },
+        {
+          "id": "d",
+          "text": "DPO chỉ áp dụng cho bài toán tạo ảnh bằng Diffusion và không thể dùng để căn chỉnh các mô hình ngôn ngữ lớn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "RLHF truyền thống cần một Reward Model tách biệt để dự đoán điểm thưởng, còn DPO gộp thẳng cơ chế tối ưu theo sở thích con người vào hàm mất mát (loss function) khi huấn luyện chính mô hình LLM. Các phương án a, c, d đều mô tả sai bản chất của DPO.",
+      "order_index": 11
+    },
+    {
+      "id": "2cf4bd70-1afa-43c6-bbee-81aa281d4bf8",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Trong kiến trúc Diffusion tạo ảnh từ văn bản, phát biểu nào sau đây đúng về vai trò của reference image, seed image, denoising và conditioning?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sau khi huấn luyện xong, mô hình vẫn phải truy xuất một reference image thật từ kho dữ liệu cho mỗi prompt mới để chỉnh sửa thành ảnh kết quả."
+        },
+        {
+          "id": "b",
+          "text": "Seed image luôn là một bức ảnh chụp thật có độ phân giải thấp, sau đó mô hình thêm nhiễu ngẫu nhiên để tạo phong cách nghệ thuật."
+        },
+        {
+          "id": "c",
+          "text": "Trong khi huấn luyện, mô hình khử nhiễu (denoising) dần seed image nhiễu ngẫu nhiên có điều kiện theo vector văn bản (conditioning) và so sánh với reference image qua loss function; khi suy luận thì không cần reference image nữa."
+        },
+        {
+          "id": "d",
+          "text": "Conditioning là quá trình nén ảnh thật thành chuỗi ký tự ASCII để hàm mất mát so sánh trực tiếp với prompt bằng khoảng cách chuỗi."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Diffusion bắt đầu từ seed image nhiễu ngẫu nhiên, lặp lại quá trình denoising có conditioning bằng embedded text vector, dùng loss function so sánh với reference image khi training. Khi đã huấn luyện xong (inference), mô hình không cần reference image nữa mà tự sinh ảnh khớp mô tả văn bản.",
+      "order_index": 12
+    },
+    {
+      "id": "5853fc29-6f5e-432a-8351-78a7222751ad",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "So sánh ba kiến trúc tạo ảnh Diffusion, GAN và Variational Autoencoder (VAE), cặp đặc trưng phân biệt nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Diffusion là kiến trúc cũ nhất hiện đã bị thay thế hoàn toàn bởi GAN và VAE trong hầu hết hệ thống tạo ảnh thương mại."
+        },
+        {
+          "id": "b",
+          "text": "VAE sử dụng discriminator để chấm điểm ảnh thật/giả; còn GAN bắt buộc phải dùng cơ chế khử nhiễu lặp hàng nghìn bước trên từng pixel."
+        },
+        {
+          "id": "c",
+          "text": "GAN sử dụng một thành phần tách biệt là discriminator để phân biệt ảnh thật hay giả; còn VAE tạo seed image bằng cách lấy mẫu từ các đặc trưng ẩn bậc cao (latent features) thay vì chỉ tạo pixel ngẫu nhiên."
+        },
+        {
+          "id": "d",
+          "text": "Cả GAN và VAE đều không sử dụng biểu diễn đặc trưng bậc cao nên không thể kết hợp với dữ liệu văn bản."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "GAN bắt đầu từ nhiễu ngẫu nhiên nhưng có discriminator riêng chuyên phân biệt thật/giả. VAE tạo seed image bằng cách lấy mẫu từ không gian latent high-level features ở tầng giữa của autoencoder thay vì random pixels thuần túy. Diffusion hiện là phương pháp chủ đạo (không phải kiến trúc cũ đã bị thay thế).",
+      "order_index": 13
+    },
+    {
+      "id": "54b03624-bc8a-4cde-bd06-6586540847de",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Vì sao việc biểu diễn cả văn bản prompt lẫn hình ảnh bằng các vector đặc trưng bậc cao (higher-level feature vectors) lại đóng vai trò then chốt trong tạo ảnh từ văn bản?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì nó giúp xóa bỏ hoàn toàn nhu cầu dùng GPU song song và cho phép huấn luyện mô hình tạo ảnh trong vài giây trên CPU."
+        },
+        {
+          "id": "b",
+          "text": "Vì nó giúp văn bản và hình ảnh được biểu diễn chung dưới dạng vector số để 'nói cùng một ngôn ngữ', tạo cơ sở cho alignment learning giữa mô tả và ảnh."
+        },
+        {
+          "id": "c",
+          "text": "Vì nó chuyển mọi hình ảnh thành tệp văn bản thuần túy để LLM có thể áp dụng trực tiếp thuật toán đếm tần suất từ."
+        },
+        {
+          "id": "d",
+          "text": "Vì nó đảm bảo mô hình tạo ra đúng một bức ảnh giống hệt nhau với mọi seed image ngẫu nhiên khác nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Cả text embedding lẫn autoencoder trích xuất đặc trưng ẩn bậc cao thành vector số, nhờ đó văn bản và hình ảnh 'nói cùng một ngôn ngữ' (speak the same language), giúp mô hình khớp ảnh với mô tả văn bản (một dạng alignment learning). Quy trình phân tầng này vẫn cực kỳ tốn tài nguyên tính toán, không làm mất nhu cầu GPU.",
+      "order_index": 14
+    },
+    {
+      "id": "6314e542-a233-4278-91df-ff019bf19994",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Tại sao sự bùng nổ của cơ chế Attention trong LLM lại dẫn đến nhu cầu đặc biệt lớn đối với chip GPU?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì GPU được thiết kế tối ưu cho xử lý tuần tự từng lệnh một, khớp với cơ chế đọc từng từ của mạng RNN."
+        },
+        {
+          "id": "b",
+          "text": "Vì GPU tiêu thụ rất ít điện năng nên các trung tâm dữ liệu LLM không cần quan tâm đến hạ tầng cung cấp điện."
+        },
+        {
+          "id": "c",
+          "text": "Vì GPU chỉ dùng để xuất hình ảnh tạo sinh, còn toàn bộ việc tính toán ma trận của LLM văn bản vẫn chạy trên CPU truyền thống."
+        },
+        {
+          "id": "d",
+          "text": "Vì việc tính toán và gắn trọng số attention scores đòi hỏi khối lượng phép tính rất lớn và cần xử lý song song (parallelization), vốn là thế mạnh sẵn có của GPU."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Tính toán attention scores nặng hơn nhiều so với xử lý tuần tự của RNN và cần parallelization để đạt hiệu quả. GPU vốn được chế tạo cho đồ họa game/3D song song (dẫn đầu bởi Nvidia) nên cực kỳ phù hợp khi tái sử dụng cho GenAI. Phương án a ngược bản chất GPU; b sai vì huấn luyện LLM tiêu thụ điện như một thành phố nhỏ; c sai vì GPU là trụ cột cho cả LLM văn bản.",
+      "order_index": 15
+    },
+    {
+      "id": "a66e8bc7-cdb0-4129-8a83-4d516dd72a21",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Trong kiến trúc Mixture of Experts (MoE), phát biểu nào sau đây mô tả đúng vai trò của người thiết kế mô hình và cách MoE tiết kiệm chi phí tính toán?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Người thiết kế chỉ xác định số lượng expert; hệ thống tự học chuyên môn hóa qua gating layer, và chỉ cập nhật hoặc kích hoạt expert được chọn trong cả training lẫn inference."
+        },
+        {
+          "id": "b",
+          "text": "Người thiết kế phải gán nhãn thủ công chuyên môn cố định cho từng expert (như toán, văn, luật) trước khi khởi tạo mạng."
+        },
+        {
+          "id": "c",
+          "text": "MoE chỉ tiết kiệm tính toán ở giai đoạn inference, còn khi training vẫn bắt buộc phải cập nhật toàn bộ tham số của mọi expert cho mỗi prompt."
+        },
+        {
+          "id": "d",
+          "text": "Gating layer loại bỏ vĩnh viễn các expert ít được dùng sau khi huấn luyện để thu nhỏ tổng số tham số của mô hình về mức tối thiểu."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong MoE, gating layer và các expert sub-network được khởi tạo ngẫu nhiên; người thiết kế chỉ định số lượng experts, còn hệ thống tự học cách chuyên môn hóa (có thể diễn giải được hoặc không). MoE giảm tải tính toán ở CẢ training (chỉ cập nhật tham số của expert được chọn) VÀ inference (chỉ chạy expert được chọn) trong khi vẫn giữ tổng sức mạnh toàn mô hình.",
+      "order_index": 16
+    },
+    {
+      "id": "2922c752-37fc-4049-b97f-b3bcb78a31ab",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "multi_select",
+      "prompt": "Khi bàn về Emergent Capabilities (năng lực nổi trội) và Artificial General Intelligence (AGI) trong chương này, những nhận định nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Emergent capabilities chỉ những năng lực cải thiện nhảy vọt về chất dường như xuất hiện đột ngột khi mô hình vượt qua một ngưỡng quy mô (như làm số học quanh mốc ~100 tỷ tham số)."
+        },
+        {
+          "id": "b",
+          "text": "Việc LLM có thực sự 'phát triển năng lực mới' khi mở rộng quy mô hay không hiện vẫn còn là chủ đề tranh luận, phụ thuộc một phần vào cách định nghĩa."
+        },
+        {
+          "id": "c",
+          "text": "Các ví dụ về việc LLM tự thực hiện hành động độc lập ngoài tác vụ con người giao và gây rủi ro xã hội hiện vẫn nằm trong phạm vi các kịch bản giả thuyết."
+        },
+        {
+          "id": "d",
+          "text": "Các LLM thương mại hiện nay đã đạt tới AGI hoàn chỉnh và hoạt động hoàn toàn độc lập không cần mục tiêu do con người giao."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Chương 2 nhấn mạnh Emergent Capabilities là bước nhảy vọt về chất khi mở rộng quy mô (a), nhưng lưu ý rõ đây vẫn là vấn đề đang tranh luận (b) và rủi ro LLM tự hành động ngoài mục tiêu con người hiện mới là kịch bản giả thuyết (c). Phương án d sai vì AGI vẫn thuộc về tương lai.",
+      "order_index": 17
+    },
+    {
+      "id": "3fa344bd-766e-4c89-b88f-7404c809ef4e",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Một công ty phân phối dược phẩm muốn dùng một Foundation Model công cộng (như GPT) để phát hiện bất thường trong đơn thuốc và lô hàng nội bộ tuần vừa qua, nhưng mô hình không làm được. Hai rào cản cốt lõi nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Foundation Model không hiểu ngữ pháp tiếng Anh chuyên ngành và không thể xuất kết quả dưới dạng văn bản tường thuật."
+        },
+        {
+          "id": "b",
+          "text": "Foundation Model chỉ cho phép hỏi các câu hỏi đóng dạng có/không và từ chối xử lý các báo cáo phân tích."
+        },
+        {
+          "id": "c",
+          "text": "Foundation Model chỉ hoạt động được với dữ liệu hình ảnh MRI và không thể nhận đầu vào dạng bảng hoặc văn bản."
+        },
+        {
+          "id": "d",
+          "text": "Dữ liệu đơn thuốc là dữ liệu độc quyền (proprietary) không có trên Internet công cộng, đồng thời mô hình bị giới hạn bởi knowledge cutoff."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Foundation Model học rất tốt ngôn ngữ chung từ dữ liệu Internet, nhưng gặp 2 giới hạn lớn cho bài toán doanh nghiệp chuyên biệt: (1) không có quyền truy cập vào dữ liệu độc quyền (proprietary data) và (2) kiến thức chỉ cập nhật đến mốc thời điểm huấn luyện (knowledge cutoff).",
+      "order_index": 18
+    },
+    {
+      "id": "658cdf9a-22c8-4821-b6c8-0f6fd717ff2d",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "So sánh giữa Fine-tuning và Retrieval Augmented Generation (RAG) khi thích nghi LLM cho một miền chuyên biệt, tình huống nào sau đây cho thấy lựa chọn ĐÚNG đắn nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chọn RAG khi dữ liệu tham chiếu thay đổi liên tục cần tính cập nhật và không muốn thay đổi trọng số LLM; chọn Fine-tuning khi cần hiểu sâu, chi tiết kiến thức miền như chẩn đoán y khoa."
+        },
+        {
+          "id": "b",
+          "text": "Chọn Fine-tuning khi dữ liệu thay đổi hàng ngày vì Fine-tuning không làm thay đổi mô hình gốc và chỉ cần truy vấn vector tương đồng."
+        },
+        {
+          "id": "c",
+          "text": "Chọn RAG khi cần thay đổi sâu cấu trúc trọng số của LLM để mô hình ghi nhớ vĩnh viễn toàn bộ quy tắc chẩn đoán y khoa mà không cần kho tài liệu."
+        },
+        {
+          "id": "d",
+          "text": "Luôn chọn Fine-tuning thay cho RAG vì RAG yêu cầu huấn luyện lại từ đầu toàn bộ foundation model trên hàng nghìn GPU."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "RAG không huấn luyện lại hay thay đổi bản thân LLM—nó truy xuất bản ghi tương đồng theo vector và dùng LLM tổng hợp câu trả lời, nên rất mạnh khi dữ liệu thay đổi thường xuyên. Ngược lại, Fine-tuning trực tiếp chỉnh sửa trọng số LLM trên dữ liệu miền, phù hợp khi cần tri thức sâu và chi tiết như chẩn đoán y khoa.",
+      "order_index": 19
+    },
+    {
+      "id": "6c9487d5-35ea-4758-8016-8e78ca0fdf00",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây mô tả đúng về cách hoạt động của RAG và việc tích hợp Web Search vào LLM?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong RAG, truy vấn người dùng được chuyển thành vector số (embedded) để tìm các bản ghi tham chiếu gần/tương đồng, rồi LLM tinh chỉnh thành câu trả lời mạch lạc."
+        },
+        {
+          "id": "b",
+          "text": "RAG làm thay đổi trực tiếp các tham số mạng nơ-ron của LLM sau mỗi lần truy xuất bản ghi mới."
+        },
+        {
+          "id": "c",
+          "text": "Tích hợp Web Search giúp tăng tính cập nhật cho câu trả lời nhưng đi kèm rủi ro LLM thu nạp thông tin sai lệch hoặc gây hiểu nhầm từ web."
+        },
+        {
+          "id": "d",
+          "text": "Với các câu trả lời LLM có sử dụng Web Search, việc kiểm duyệt của con người (human review) trở nên đặc biệt quan trọng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "RAG vận hành qua 3 bước: embed query → truy xuất bản ghi gần (nearness queries) → LLM tổng hợp, KHÔNG thay đổi trọng số mô hình (nên b sai). Web Search giúp cập nhật thông tin nhưng dễ kéo theo nguồn sai lệch trên mạng (c), do đó càng đòi hỏi human review (d).",
+      "order_index": 20
+    },
+    {
+      "id": "f469c8fd-2651-401c-9dae-d4d648e1387a",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Vì sao đầu tư bài bản vào Prompt Engineering lại đặc biệt quan trọng trong môi trường Production (như rà soát hàng trăm nghìn tài liệu legal discovery) hơn là khi người dùng cá nhân hỏi đáp tương tác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì trong môi trường Production, LLM không thể hiểu ngôn ngữ tự nhiên nên mọi prompt phải viết bằng mã máy nhị phân."
+        },
+        {
+          "id": "b",
+          "text": "Vì người dùng cá nhân không thể đặt câu hỏi làm rõ tiếp theo nên không cần thiết phải chỉnh sửa prompt."
+        },
+        {
+          "id": "c",
+          "text": "Vì trong Production, prompt được lắp ráp tự động bằng chương trình và chạy hàng loạt với tốc độ cao mà không có con người kiểm duyệt hay chỉnh sửa từng lần."
+        },
+        {
+          "id": "d",
+          "text": "Vì môi trường Production chỉ cho phép dùng câu hỏi mở (open-ended prompts) và cấm chỉ định định dạng đầu ra."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi dùng tương tác cá nhân, người dùng có thể đọc câu trả lời và tinh chỉnh dần qua các câu hỏi tiếp theo. Trong Production, prompt được tạo tự động theo pipeline và áp dụng hàng nghìn/trăm nghìn lần liên tiếp không có human in the loop, nên tối ưu prompt trước khi triển khai mang lại giá trị rất lớn.",
+      "order_index": 21
+    },
+    {
+      "id": "7414e7eb-0f6b-4f6d-9d19-a085cc84532c",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Theo 5 nguyên tắc Prompt Engineering của Phoenix và Taylor (2024), nhận định nào sau đây là ĐÚNG về nguyên tắc 'Provide examples' (few-shot learning)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Few-shot learning là cách gửi prompt hoàn toàn không có ví dụ minh họa để kiểm tra khả năng suy luận tự nhiên của mô hình."
+        },
+        {
+          "id": "b",
+          "text": "Khi các ví dụ few-shot được dùng chủ yếu để minh họa định dạng đầu ra mong muốn, chúng không nhất thiết phải chứa thông tin chính xác về mặt thực tế."
+        },
+        {
+          "id": "c",
+          "text": "Few-shot learning chỉ hiệu quả khi kết hợp với việc fine-tuning lại toàn bộ trọng số mô hình trước mỗi lần gọi API."
+        },
+        {
+          "id": "d",
+          "text": "Mỗi prompt phải gộp toàn bộ tác vụ phức tạp vào một bước duy nhất thay vì chia nhỏ để tránh làm mất mạch của ví dụ few-shot."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Sách nêu rõ một lưu ý thực tiễn thú vị: few-shot examples thường dùng để minh họa định dạng mong muốn, và trong trường hợp đó chúng không bắt buộc phải chứa thông tin thực tế chính xác. Phương án a mô tả ngược (đó là zero-shot); c sai vì few-shot không cần fine-tuning; d trái với nguyên tắc số 5 ('Divide labor' — chia nhỏ tác vụ phức tạp).",
+      "order_index": 22
+    },
+    {
+      "id": "c5f15375-b9c6-4c47-a409-3119e32a2188",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Khi bạn đồng thời soạn slide, speaker notes và tài liệu văn bản với một công cụ như Copilot, mô hình bắt đầu tự động gợi ý đúng cấu trúc và giọng văn của dự án. Cơ chế nào đang diễn ra ở đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fine-tuning thời gian thực: mô hình liên tục chạy lan truyền ngược để cập nhật trọng số sau mỗi gạch đầu dòng bạn gõ."
+        },
+        {
+          "id": "b",
+          "text": "Data cannibalization: mô hình tự sao chép dữ liệu của mình khiến chất lượng văn bản bị suy giảm nhanh chóng."
+        },
+        {
+          "id": "c",
+          "text": "Model collapse: mô hình bị kẹt trong một mẫu cấu trúc cố định và không thể học thêm thông tin mới."
+        },
+        {
+          "id": "d",
+          "text": "In-context learning: mô hình nhận diện mẫu từ các prompt và tài liệu đã tạo trong dự án mà không hề được huấn luyện lại."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "In-context learning là khả năng LLM nhận diện mẫu cấu trúc và nội dung ngay trong ngữ cảnh đang làm việc để dự đoán bước tiếp theo mà KHÔNG hề được huấn luyện lại (not being retrained). Phương án a nhầm với fine-tuning; b và c là các hiện tượng suy thoái khi huấn luyện trên dữ liệu AI.",
+      "order_index": 23
+    },
+    {
+      "id": "af220e54-184b-4b60-8318-c6062e1ff7c8",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "multi_select",
+      "prompt": "Khi triển khai Generative AI vào các lĩnh vực chuyên môn, những lưu ý thực tế nào sau đây được nhấn mạnh trong chương?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bác sĩ và nhà trị liệu dùng AI tóm tắt khám bệnh phải đảm bảo hệ thống tuân thủ quy định HIPAA."
+        },
+        {
+          "id": "b",
+          "text": "Lập trình viên và luật sư cần có chuyên gia kiểm chứng đầu ra về tính chính xác, lập luận pháp lý và bảo mật mã nguồn."
+        },
+        {
+          "id": "c",
+          "text": "Data scientist đạt hiệu quả tốt hơn khi giao tác vụ cụ thể, vì LLM thường gặp khó khăn với dữ liệu mơ hồ và lộn xộn (ambiguity and messiness)."
+        },
+        {
+          "id": "d",
+          "text": "Lợi thế cạnh tranh bền vững trong tương lai chủ yếu nằm ở các generic LLM công cộng hơn là dữ liệu độc quyền của doanh nghiệp."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Chương 2 nhấn mạnh yêu cầu HIPAA trong y tế (a), nhu cầu chuyên gia kiểm chứng trong luật và lập trình (b), và hạn chế của LLM với dữ liệu mơ hồ/lộn xộn trong data science (c). Phương án d sai vì generic LLM đang bị hàng hóa hóa (commoditized); giá trị tương lai nằm ở mô hình tinh chỉnh và đặc biệt là dữ liệu độc quyền (như LexisNexis).",
+      "order_index": 24
+    },
+    {
+      "id": "ab398088-8ee1-4bc4-80e7-2402a12fdbda",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Một nhóm nghiên cứu dùng Generative AI tạo thêm ảnh MRI não (tương tự ý tưởng SMOTE) để bổ sung cho lớp bệnh hiếm. Rủi ro và hiện tượng nào sau đây cần đặc biệt cảnh giác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các khoảng trống đại diện trong dữ liệu gốc sẽ lan truyền sang ảnh nhân tạo, đồng thời quá trình sinh ảnh có thể thêm nhiễu; nếu vòng lặp huấn luyện trên dữ liệu AI mất kiểm soát (data cannibalization) sẽ dẫn đến model collapse."
+        },
+        {
+          "id": "b",
+          "text": "Ảnh MRI do AI tạo ra luôn tự động lấp đầy mọi khoảng trống thiếu hụt của thực tế lâm sàng ngay cả khi dữ liệu gốc chưa từng chứa ca bệnh tương tự."
+        },
+        {
+          "id": "c",
+          "text": "Data cannibalization là hiện tượng mô hình xóa mất dữ liệu gốc trên ổ cứng, dẫn đến lỗi không thể đọc tập dữ liệu huấn luyện."
+        },
+        {
+          "id": "d",
+          "text": "Model collapse chỉ xảy ra khi số lượng dữ liệu huấn luyện thật quá lớn khiến GPU bị tràn bộ nhớ trong quá trình lan truyền ngược."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Generative AI chỉ 'biết' dữ liệu gốc hiện có nên sẽ lan truyền các khoảng trống đại diện (gaps) và có thể chèn thêm nhiễu/artifacts. Khi dữ liệu AI bị đưa ngược lại huấn luyện mô hình một cách thiếu kiểm soát (data cannibalization), độ chính xác giảm mạnh dẫn đến model collapse.",
+      "order_index": 25
+    },
+    {
+      "id": "e985876f-0f6a-4be2-b9ba-ed9d648dbec3",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Tình huống nào sau đây minh họa rõ nhất bản chất của Agentic AI so với một tác vụ AI dự đoán truyền thống?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy một mô hình chuỗi thời gian để dự báo tổng nhu cầu hành khách hàng không trong 6 tháng tới."
+        },
+        {
+          "id": "b",
+          "text": "Nhận mục tiêu cấp cao là tối ưu vận hành ngắn hạn của hãng bay, rồi tự chia nhỏ thành các tác vụ con như xếp lịch phi hành đoàn/máy bay và kết nối API lịch, tồn kho, thời tiết để thực hiện."
+        },
+        {
+          "id": "c",
+          "text": "Dùng một câu lệnh prompt duy nhất để dịch một đoạn hợp đồng từ tiếng Anh sang tiếng Việt mà không gọi công cụ ngoài."
+        },
+        {
+          "id": "d",
+          "text": "Huấn luyện một mô hình phân loại ảnh để nhận diện xem ảnh X-quang có bất thường hay không trên tập dữ liệu tĩnh."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Agentic AI tiến từ các tác vụ đơn lẻ (như dự báo nhu cầu 6 tháng — phương án a) sang nhận mục tiêu cấp cao, tự phân rã thành các tác vụ con và hành động cấp thấp, đồng thời tích hợp tools, APIs và cảm biến thực tế (lịch, tồn kho, thời tiết, phản hồi người dùng) để hoàn thành mục tiêu.",
+      "order_index": 26
+    },
+    {
+      "id": "03af8179-6ac8-449b-bfa5-8436b51fdb7a",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "single_choice",
+      "prompt": "Tại sao kỹ thuật prompting Chain-of-Thought (CoT — chẳng hạn thêm 'let's think step by step') lại giúp cải thiện hiệu năng trên bài toán toán học và suy luận nhiều bước?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì CoT chỉ đơn thuần yêu cầu mô hình viết dài dòng giải thích lại cho một đáp án cuối cùng mà nó đã chốt sẵn từ trước."
+        },
+        {
+          "id": "b",
+          "text": "Vì CoT tự động hạ tham số temperature của mô hình về 0 và kích hoạt trình biên dịch Python ngầm trong mọi lần gọi."
+        },
+        {
+          "id": "c",
+          "text": "Vì CoT kích thích mô hình duy trì và ngoại hóa chuỗi tính toán trung gian thay vì sụp đổ sớm sang một đáp án ngắn theo lối phỏng đoán (heuristic), từ đó tạo ra đáp án chính xác hơn."
+        },
+        {
+          "id": "d",
+          "text": "Vì CoT buộc mô hình tìm kiếm đáp án trực tiếp trên internet trước khi hiển thị từng bước giải cho người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Sách nhấn mạnh một điểm rất dễ hiểu nhầm: CoT không chỉ là diễn giải thêm cho đáp án non-CoT có sẵn (a sai), mà giúp mô hình duy trì và ngoại hóa các bước tính toán trung gian thay vì nhảy sớm về mẫu 'final answer' ngắn gọn mang tính heuristic, nhờ đó tạo ra đáp án chính xác hơn.",
+      "order_index": 27
+    },
+    {
+      "id": "12c9abe2-d085-4881-a856-cbccff3c35c8",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "question_type": "multi_select",
+      "prompt": "Trong kiến trúc 5 tầng của hệ sinh thái Generative AI Stack, những ghép cặp nào giữa tên tầng và thành phần đại diện dưới đây là CHÍNH XÁC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Infrastructure layer: GPU, TPU, bộ tăng tốc chuyên dụng và các framework tính toán phân tán."
+        },
+        {
+          "id": "b",
+          "text": "Foundation models layer: Các mô hình pretrained quy mô lớn như GPT, Claude, Gemini và LLaMA."
+        },
+        {
+          "id": "c",
+          "text": "Interoperability and orchestration layer: Các công cụ kết nối nhiều mô hình và dịch vụ thành workflow phức tạp như LangChain và LlamaIndex."
+        },
+        {
+          "id": "d",
+          "text": "Application layer: Quy trình fine-tuning trọng số mô hình gốc trên dữ liệu nội bộ để thích nghi chuyên miền."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "5 tầng của Generative AI Stack gồm: (1) Infrastructure (GPU/TPU/distributed frameworks — a), (2) Foundation models (GPT, Claude, Gemini, LLaMA — b), (3) Customization (tinh chỉnh cho miền cụ thể), (4) Application (công cụ người dùng cuối như chatbot/copilot qua API), và (5) Interoperability & orchestration (LangChain, LlamaIndex — c). Phương án d nhầm sang Customization layer.",
+      "order_index": 28
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "2742763d-a03d-4715-ae45-64c9d478e315",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Generative AI khác gì với Machine Learning truyền thống?",
+      "back_text": "ML truyền thống chủ yếu tập trung vào suy luận (inference) và dự đoán (prediction), còn Generative AI mở rộng supervised learning và deep learning để tạo sinh nội dung mới (văn bản, ảnh, video, âm thanh) dựa trên prompt.",
+      "hint": "Dự đoán vs. tạo sinh",
+      "order_index": 1
+    },
+    {
+      "id": "c98b3b56-fe99-4417-aca0-a7d5fb18babb",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Turing Test (1950) là gì?",
+      "back_text": "Bài kiểm tra do Alan Turing đề xuất để đánh giá năng lực giao tiếp văn bản của máy tính: máy vượt qua nếu người đánh giá không thể phân biệt đáng tin cậy đâu là máy, đâu là người. (Năm 2025, ChatGPT-4.5 được nhận diện là người nhiều gấp >2 lần người thật).",
+      "hint": "Bài kiểm tra giao tiếp 1950",
+      "order_index": 2
+    },
+    {
+      "id": "cfc0868d-ffed-4fc2-965a-b5605c529233",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "LLM (Large Language Model) là gì và khác autocomplete cũ ở điểm nào?",
+      "back_text": "Mô hình học máy tạo văn bản dài dạng báo cáo/tường thuật bằng cách dự đoán từ tiếp theo. Khác với autocomplete cũ, LLM sử dụng ngữ cảnh mở rộng (expanded context): cả prompt lẫn toàn bộ chuỗi dài các từ đã sinh ra.",
+      "hint": "Dự đoán từ + ngữ cảnh",
+      "order_index": 3
+    },
+    {
+      "id": "2e8d870a-979d-4664-80dc-252c88da1f9e",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "5 yếu tố ngữ cảnh bổ sung mà LLM thế hệ thứ 2 trở đi có thể tận dụng?",
+      "back_text": "1) Vai trò gán bởi người dùng (role); 2) Lượt trao đổi trước trong phiên; 3) Hội thoại ở các phiên trước; 4) Nguồn ngoài (knowledge base, internet); 5) Khả năng viết và thực thi code cho truy vấn số liệu.",
+      "hint": "5 nguồn mở rộng ngữ cảnh",
+      "order_index": 4
+    },
+    {
+      "id": "670d748d-bee9-4fe9-80a3-ae3640b966fa",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Temperature (Creativity setting) trong LLM là gì?",
+      "back_text": "Tham số điều chỉnh mức độ ngẫu nhiên (sáng tạo) khi chọn từ tiếp theo: gần 0 → xác định hơn, ít hallucinate; = 1.0 → chọn theo xác suất tỷ lệ với likelihood; > 1.0 → đa dạng, sáng tạo hơn nhưng dễ bịa đặt hơn.",
+      "hint": "Kiểm soát độ ngẫu nhiên",
+      "order_index": 5
+    },
+    {
+      "id": "350a4404-4f7f-41fb-bc34-2382943907ba",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Khi nào nên dùng Temperature thấp vs. Temperature cao?",
+      "back_text": "Temperature thấp (gần 0): tóm tắt báo cáo tài chính, trích xuất dữ liệu cần chính xác. Temperature cao (vd: 0.9 hoặc >1.0): viết quảng cáo, làm thơ, sáng tạo nội dung tránh lặp từ.",
+      "hint": "Báo cáo vs. làm thơ",
+      "order_index": 6
+    },
+    {
+      "id": "36cd9f7f-29c0-447e-8637-90f2c55d9d06",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Hallucination (Ảo giác) là gì và biện pháp phòng vệ cơ bản nhất?",
+      "back_text": "Hiện tượng LLM tự 'bịa' thông tin không có thật dù diễn đạt rất trôi chảy. Biện pháp cốt lõi là luôn giữ con người trong vòng kiểm soát (human in the loop) và dùng temperature thấp cho tác vụ cần chính xác.",
+      "hint": "Ảo giác & kiểm duyệt",
+      "order_index": 7
+    },
+    {
+      "id": "24fe359f-2ac5-43d3-ae0d-a3598871f047",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Word Embedding là gì?",
+      "back_text": "Biểu diễn mỗi token (từ/thuật ngữ) bằng một vector số nhiều chiều mã hóa ngữ nghĩa mà mạng nơ-ron đã học được; là khối xây dựng nền tảng cho cơ chế Attention.",
+      "hint": "Biểu diễn token thành vector",
+      "order_index": 8
+    },
+    {
+      "id": "8993eed1-34d3-4c6b-a9da-9ef446ec097b",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Attention vs. RNN/LSTM trong xử lý ngữ cảnh văn bản?",
+      "back_text": "RNN/LSTM chủ yếu lấy ngữ cảnh từ các từ lân cận (neighboring words). Attention tính attention scores cho từng cặp token (token-pair) để kết hợp ngữ cảnh từ cả những từ ở rất xa nhau trong tài liệu.",
+      "hint": "Lân cận vs. khoảng xa",
+      "order_index": 9
+    },
+    {
+      "id": "2bd76775-ab31-4ec2-bfb7-9bbdb454f914",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Attention scores được tính ở giai đoạn nào: Training hay Inference?",
+      "back_text": "Được tính ở CẢ HAI giai đoạn. Tuy nhiên, trọng số mô hình (weights) chỉ được cập nhật trong giai đoạn training; khi inference, mô hình không cập nhật trọng số.",
+      "hint": "Cập nhật trọng số khi nào?",
+      "order_index": 10
+    },
+    {
+      "id": "3f4b95d5-d21a-40ae-bd6a-96106faa19a4",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Sparse Attention là gì và hoạt động theo những cách nào?",
+      "back_text": "Kỹ thuật giảm số lượng token-pair cần tính attention score để tiết kiệm chi phí tính toán (vd: DeepSeek giảm 50% giá API cuối 2025). Cách làm: ghép đủ cặp gần nhưng chỉ lấy mỗi token thứ n ở xa, hoặc dùng sliding window.",
+      "hint": "Giảm số cặp token cần tính",
+      "order_index": 11
+    },
+    {
+      "id": "14fbbf69-c2b7-4539-bf1a-078efc5dd1a9",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "RLHF (Reinforcement Learning from Human Feedback) là gì?",
+      "back_text": "Kỹ thuật tích hợp phản hồi/đánh giá của con người làm phần thưởng (reward) để huấn luyện và căn chỉnh đầu ra LLM cho hữu ích với người dùng (khác với supervised ML có sẵn 1 nhãn đúng cố định).",
+      "hint": "Học tăng cường từ người dùng",
+      "order_index": 12
+    },
+    {
+      "id": "4e975d55-b0da-455a-993f-2f323e08abc0",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Alignment và bộ nguyên tắc HHH trong LLM là gì?",
+      "back_text": "Alignment là quá trình làm đầu ra mô hình nhất quán với nhu cầu con người, tóm gọn qua 3 trụ cột HHH: Helpful (hữu ích), Honest (trung thực) và Harmless (vô hại — vd không chỉ cách chế tạo bom).",
+      "hint": "3 chữ H căn chỉnh",
+      "order_index": 13
+    },
+    {
+      "id": "c5be9acd-8742-401d-9032-fb59bbdf182a",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Nhu cầu do người dùng biểu đạt (RLHF) vs. Nhu cầu đạo đức do nhà phát triển quy định?",
+      "back_text": "RLHF học từ phản hồi người dùng để tối ưu tính hữu ích; còn quy định đạo đức của nhà phát triển đôi khi được áp đặt cứng (hard-coded), như Google Photos bỏ nhãn 'gorilla, chimpanzee, monkey' để tránh gắn nhãn sai cho người da màu.",
+      "hint": "Học từ phản hồi vs. hard-coded",
+      "order_index": 14
+    },
+    {
+      "id": "e575f6c8-9db7-44f6-968b-e9119515ffc6",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Reward Model là gì và tại sao cần dùng nó trong RLHF?",
+      "back_text": "Một mô hình tách biệt được huấn luyện trên dữ liệu chấm điểm thưa thớt của con người để dự đoán điểm thưởng cho đầu ra LLM (tạo hàng chục nghìn điểm cho mỗi 1 điểm người chấm), giúp khắc phục việc đánh giá con người đắt đỏ và khan hiếm.",
+      "hint": "Tiết kiệm phản hồi con người",
+      "order_index": 15
+    },
+    {
+      "id": "181ee75a-1177-4f8c-9a29-8b0ba7051613",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "DPO (Direct Preference Optimization) vs. Reward Model (RLHF truyền thống)?",
+      "back_text": "RLHF truyền thống huấn luyện một Reward Model tách biệt. DPO bỏ qua mô hình reward riêng, gộp trực tiếp việc thưởng cho đầu ra khớp sở thích người dùng vào loss function khi huấn luyện mô hình chính.",
+      "hint": "Tách riêng vs. gộp vào loss",
+      "order_index": 16
+    },
+    {
+      "id": "aa3ed869-6b9f-4419-ac5e-401e4aa0fb13",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "6 bước cốt lõi của Diffusion Methods trong tạo ảnh từ văn bản?",
+      "back_text": "1) Tập hợp reference images kèm mô tả; 2) Chuyển mô tả thành embedded text vector; 3) Tạo seed image nhiễu ngẫu nhiên; 4) Denoising lặp kèm conditioning theo vector văn bản; 5) Loss function so với reference image khi train; 6) Khi inference, tạo ảnh từ mô tả mà không cần reference image.",
+      "hint": "Nhiễu ngẫu nhiên thành ảnh",
+      "order_index": 17
+    },
+    {
+      "id": "a933edf4-b571-4586-8789-2c0dacca96f1",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Conditioning và Denoising trong mô hình Diffusion là gì?",
+      "back_text": "Denoising là quá trình chỉnh sửa lặp đi lặp lại ảnh nhiễu để tiến gần ảnh thật. Conditioning là việc tích hợp biểu diễn vector của văn bản prompt vào quá trình khử nhiễu để định hướng nội dung ảnh tạo ra.",
+      "hint": "Khử nhiễu theo văn bản",
+      "order_index": 18
+    },
+    {
+      "id": "303e82a2-3d37-4699-a8b4-6cc11e8b8592",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Autoencoder minh họa điều gì trong việc kết hợp văn bản và hình ảnh?",
+      "back_text": "Autoencoder nén ảnh qua các bộ lọc thành đặc trưng ẩn bậc cao (latent high-level features) rồi tái tạo lại. Khi cả ảnh và prompt đều biểu diễn bằng vector đặc trưng bậc cao, chúng 'nói cùng một ngôn ngữ' để thực hiện alignment learning.",
+      "hint": "Đặc trưng ẩn chung ngôn ngữ",
+      "order_index": 19
+    },
+    {
+      "id": "cdb083e2-6498-4ad6-98f6-01a1c407a213",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "So sánh Diffusion, GAN và Variational Autoencoder (VAE)?",
+      "back_text": "Diffusion: khử nhiễu lặp từ random noise (chủ đạo hiện nay). GAN: bắt đầu từ random noise nhưng có discriminator riêng phân biệt ảnh thật/giả. VAE: lấy mẫu seed image từ không gian latent high-level features thay vì random pixel thuần túy.",
+      "hint": "3 kiến trúc tạo sinh ảnh",
+      "order_index": 20
+    },
+    {
+      "id": "dcba9b94-a730-4496-a843-c99de4fa8d06",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Tại sao GPU trở thành hạ tầng thiết yếu cho Generative AI?",
+      "back_text": "Cơ chế Attention đòi hỏi khối lượng tính toán ma trận lớn và cần xử lý song song (parallelization) thay vì tuần tự như RNN. GPU vốn thiết kế cho đồ họa game/3D song song nên đáp ứng hoàn hảo nhu cầu này.",
+      "hint": "Xử lý song song cho Attention",
+      "order_index": 21
+    },
+    {
+      "id": "a1c265f8-8a96-4b76-a0bd-197de2b8f000",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Mixture of Experts (MoE) hoạt động như thế nào?",
+      "back_text": "Mô hình lớn gồm nhiều sub-model chuyên biệt (experts) và một gating layer định tuyến prompt. Người thiết kế chỉ định số experts, hệ thống tự học chuyên môn hóa. Chỉ expert được chọn mới cập nhật (training) hoặc kích hoạt (inference), giúp giảm mạnh chi phí tính toán.",
+      "hint": "Gating layer + sub-models",
+      "order_index": 22
+    },
+    {
+      "id": "f63e1b43-4edd-4c53-bbd3-6c6c52acd1b9",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Emergent Capabilities (Năng lực nổi trội) là gì?",
+      "back_text": "Các năng lực cải thiện nhảy vọt về chất dường như xuất hiện đột ngột khi mô hình vượt ngưỡng quy mô (vd: làm số học tốt hơn quanh mốc ~100 tỷ tham số; ví dụ ẩn dụ truy vấn 'Ricky Ricardo Little Red Riding Hood'). Hiện vẫn còn tranh luận về định nghĩa.",
+      "hint": "Bước nhảy vọt theo quy mô",
+      "order_index": 23
+    },
+    {
+      "id": "9a691942-dc6b-481c-b059-cb898d7eb4c2",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "AGI (Artificial General Intelligence) là gì?",
+      "back_text": "AI giả định trong tương lai sở hữu phổ năng lực nhận thức rộng tương đương con người, thích nghi và làm tốt nhiều tình huống mà không cần lập trình riêng cho từng tác vụ. Hiện vẫn ở tương lai và chưa tách rời mục tiêu do con người giao.",
+      "hint": "Trí tuệ tổng quát như người",
+      "order_index": 24
+    },
+    {
+      "id": "0a0245da-8953-403b-9ee0-b0296b788da5",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Foundation Model và vấn đề Knowledge Cutoff là gì?",
+      "back_text": "Foundation Model (base/pretrained model) là LLM tổng quát huấn luyện trên dữ liệu lớn để nắm vững ngôn ngữ. Knowledge Cutoff là mốc thời điểm giới hạn kiến thức của mô hình; ngoài mốc này hoặc với dữ liệu độc quyền (proprietary), mô hình không biết.",
+      "hint": "Mô hình gốc, mốc tri thức",
+      "order_index": 25
+    },
+    {
+      "id": "65c98b3d-9f63-4e76-8acf-771ef5ab940a",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Khi nào chọn RAG thay vì Fine-tuning (và ngược lại)?",
+      "back_text": "Chọn RAG khi dữ liệu tham chiếu thay đổi thường xuyên, cần tính cập nhật và không muốn thay đổi bản thân LLM. Chọn Fine-tuning (chỉnh trực tiếp trọng số LLM) khi cần hiểu sâu, chi tiết kiến thức miền (vd: chẩn đoán y khoa).",
+      "hint": "Cập nhật nhanh vs. chuyên sâu",
+      "order_index": 26
+    },
+    {
+      "id": "3c751d68-65b7-4c2a-8855-0bcd8b14f381",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "3 bước hoạt động của RAG (Retrieval Augmented Generation)?",
+      "back_text": "1) Embed câu truy vấn thành vector số; 2) Truy xuất các bản ghi tham chiếu gần/tương đồng với query vector (nearness queries); 3) Đưa bản ghi truy xuất cho LLM tổng hợp thành câu trả lời hoặc báo cáo mạch lạc.",
+      "hint": "3 bước truy xuất tăng cường",
+      "order_index": 27
+    },
+    {
+      "id": "cd41bf1d-b00f-42ee-b380-15a85184f4b3",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Ưu điểm và rủi ro khi cho LLM dùng Web Search?",
+      "back_text": "Ưu điểm: khắc phục knowledge cutoff, tăng tính cập nhật và chính xác. Rủi ro: LLM có thể thu nạp thông tin sai lệch hoặc gây hiểu nhầm từ web → đặc biệt cần con người kiểm duyệt (human review).",
+      "hint": "Cập nhật vs. nguồn sai",
+      "order_index": 28
+    },
+    {
+      "id": "da3ac0ac-2abc-40ee-aad7-ea75e243eeea",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "5 nguyên tắc Prompt Engineering của Phoenix & Taylor (2024)?",
+      "back_text": "1) Give direction (định hướng rõ); 2) Specify format (quy định định dạng); 3) Provide examples (few-shot learning); 4) Test and evaluate (thử nghiệm & đánh giá lỗi); 5) Divide labor (chia tác vụ lớn thành tác vụ con).",
+      "hint": "5 bước thiết kế prompt chuẩn",
+      "order_index": 29
+    },
+    {
+      "id": "794d4758-4f20-4abd-a962-109b5c64e6ac",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Zero-shot learning vs. Few-shot learning trong Prompt Engineering?",
+      "back_text": "Zero-shot: gửi prompt không kèm ví dụ minh họa. Few-shot: cung cấp vài ví dụ mẫu về câu trả lời tốt. Lưu ý: khi dùng few-shot để minh họa định dạng, ví dụ không nhất thiết phải chứa thông tin thực tế chính xác.",
+      "hint": "Có hay không ví dụ mẫu",
+      "order_index": 30
+    },
+    {
+      "id": "6851b275-4a22-4b06-a329-37d2c615fb71",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "In-Context Learning là gì? Có làm thay đổi trọng số mô hình không?",
+      "back_text": "Khả năng LLM nhận diện mẫu cấu trúc và nội dung từ các prompt/tài liệu đang tạo trong cùng dự án (vd: slide + speaker notes, Copilot) để gợi ý phù hợp. KHÔNG làm thay đổi trọng số hay huấn luyện lại mô hình.",
+      "hint": "Học mẫu ngay trong ngữ cảnh",
+      "order_index": 31
+    },
+    {
+      "id": "c5046ecf-2de3-4412-abe7-a2007a69e2d4",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Data Augmentation, Data Cannibalization và Model Collapse liên hệ nhau ra sao?",
+      "back_text": "Data Augmentation dùng GenAI tạo dữ liệu huấn luyện tổng hợp (giống SMOTE) cho lớp thiếu dữ liệu. Nếu huấn luyện lặp lại trên dữ liệu do AI sinh ra thiếu kiểm soát (Data Cannibalization), nhiễu và thiếu hụt tích tụ gây suy giảm nghiêm trọng hiệu năng mô hình (Model Collapse).",
+      "hint": "Dữ liệu AI và suy thoái",
+      "order_index": 32
+    },
+    {
+      "id": "d42bb89b-8c4e-4816-b2fb-1ed2203b9120",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "Agentic AI và Chain-of-Thought (CoT) Reasoning là gì?",
+      "back_text": "Agentic AI nhận mục tiêu cấp cao, tự sinh tác vụ con và tương tác với tools/APIs/cảm biến để thực hiện. CoT (kích hoạt bằng 'let's think step by step') giúp LLM ngoại hóa các bước suy luận trung gian để tạo đáp án chính xác hơn thay vì nhảy sớm theo heuristic.",
+      "hint": "Tác tử và suy luận bước",
+      "order_index": 33
+    },
+    {
+      "id": "9e8cdd8c-f118-4605-9994-491e9518e48c",
+      "chapter_id": "4976de0a-d105-4507-89b2-b244585af07e",
+      "front_text": "5 tầng của hệ sinh thái Generative AI Stack từ dưới lên?",
+      "back_text": "1) Infrastructure (GPU, TPU, distributed computing); 2) Foundation models (GPT, Claude, Gemini, LLaMA); 3) Customization (tinh chỉnh chuyên miền); 4) Application (chatbot, copilot qua API); 5) Interoperability & orchestration (LangChain, LlamaIndex).",
+      "hint": "5 tầng hệ sinh thái GenAI",
+      "order_index": 34
+    }
+  ]
+}

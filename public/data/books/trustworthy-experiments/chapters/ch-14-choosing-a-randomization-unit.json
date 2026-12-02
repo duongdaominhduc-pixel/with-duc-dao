@@ -1,0 +1,625 @@
+{
+  "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+  "chapter_number": 14,
+  "slug": "ch-14-choosing-a-randomization-unit",
+  "title": "Chương 14: Choosing a Randomization Unit (Lựa chọn Đơn vị Ngẫu nhiên hóa)",
+  "summary": "Chương 14 hướng dẫn cách lựa chọn đơn vị ngẫu nhiên hóa (randomization unit) phù hợp theo trục độ mịn (page, query, session, user-day, user, cluster/tenant) dựa trên sự đánh đổi giữa tính nhất quán trải nghiệm, statistical power và mối quan hệ với analysis unit (randomization unit phải bằng hoặc thô hơn analysis unit). Chương cũng so sánh chi tiết các loại định danh cấp người dùng (signed-in ID, cookie, device ID), phân tích những hạn chế nghiêm trọng của IP address và nêu rõ điều kiện áp dụng sub-user randomization.",
+  "questions": [
+    {
+      "id": "c2455e6f-2ab6-4afc-86ff-6d626fbbf47c",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "Trong hệ thống thí nghiệm trực tuyến, ngoài vai trò là đơn vị ngẫu nhiên hóa gốc (base randomization unit), các mã định danh (identifiers) còn đảm nhiệm vai trò quan trọng nào, và tiêu chí nền tảng của phép ngẫu nhiên hóa là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đóng vai trò làm join key cho xử lý log phía sau; phép ngẫu nhiên hóa phải đảm bảo tính độc lập giữa các đơn vị và độc lập giữa các thí nghiệm chạy đồng thời."
+        },
+        {
+          "id": "b",
+          "text": "Đóng vai trò mã hóa dữ liệu nhạy cảm của người dùng; phép ngẫu nhiên hóa phải đảm bảo mọi đơn vị ở cùng quốc gia nhận cùng một variant."
+        },
+        {
+          "id": "c",
+          "text": "Đóng vai trò tự động tính ngưỡng p-value cho OEC; phép ngẫu nhiên hóa chỉ cần đảm bảo số lượng trang xem giữa Control và Treatment bằng nhau."
+        },
+        {
+          "id": "d",
+          "text": "Đóng vai trò lưu trữ phiên bản ứng dụng trên client; phép ngẫu nhiên hóa phải đảm bảo biết variant của một người dùng sẽ dự đoán được variant của bạn bè họ."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì Chương 14 nêu rõ cùng một identifier vừa là randomization unit vừa dùng làm join key cho downstream processing của log files, đồng thời tiêu chí gốc là independence of assignment giữa các identifiers và independence across experiments. Đáp án b sai vì mã định danh không dùng để mã hóa và việc gán cùng variant theo quốc gia phá vỡ tính ngẫu nhiên độc lập. Đáp án c sai vì identifier không tính p-value và cân bằng pageviews không thay thế tính độc lập. Đáp án d sai vì biết variant của một ID không được phép hé lộ gì về variant của ID khác.",
+      "order_index": 1
+    },
+    {
+      "id": "da0ac69a-2c66-4b58-92a8-e92de9c9d5fe",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "Trên các website và công cụ tìm kiếm, nhận định nào sau đây mô tả ĐÚNG các mức độ mịn (granularity) tự nhiên của randomization unit?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Session-level được định nghĩa là toàn bộ các trang web một người dùng xem trong đúng 24 giờ kể từ lần truy cập đầu tiên."
+        },
+        {
+          "id": "b",
+          "text": "Session-level thường kết thúc sau 30 phút không hoạt động; với công cụ tìm kiếm, query-level nằm giữa page và session, ngoài ra còn có đơn vị kết hợp user-day."
+        },
+        {
+          "id": "c",
+          "text": "Query-level là mức độ mịn thô hơn cả session-level vì một truy vấn tìm kiếm luôn kéo dài xuyên suốt nhiều lượt truy cập khác nhau."
+        },
+        {
+          "id": "d",
+          "text": "User-day là đơn vị gộp chung toàn bộ người dùng truy cập trong cùng một ngày vào duy nhất một nhóm thí nghiệm."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: một session (visit) thường kết thúc sau 30 phút không hoạt động (inactivity); trên search engine, 1 query có thể tạo nhiều pageviews nên query là mức giữa page và session; và user-day tách các sự kiện của cùng 1 user ở các ngày khác nhau thành các đơn vị riêng. Đáp án a sai vì mốc chuẩn là 30 phút inactivity chứ không phải 24 giờ. Đáp án c sai vì query mịn hơn session. Đáp án d sai vì user-day là tổ hợp của từng user với từng ngày, không gộp tất cả user lại.",
+      "order_index": 2
+    },
+    {
+      "id": "b95d2fa1-de24-4786-8bc0-c9f3ab0541cb",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "Khi dùng User-level randomization (xấp xỉ người dùng thật qua web cookies hoặc login IDs), tình huống nào sau đây dẫn đến hiện tượng đếm thiếu (undercounting) thay vì đếm thừa (overcounting) số lượng người dùng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Người dùng thường xuyên xóa cookie trình duyệt sau mỗi phiên lướt web."
+        },
+        {
+          "id": "b",
+          "text": "Người dùng truy cập website thông qua cửa sổ ẩn danh (in-private/incognito)."
+        },
+        {
+          "id": "c",
+          "text": "Nhiều người dùng thật sử dụng chung một tài khoản đăng nhập (shared accounts)."
+        },
+        {
+          "id": "d",
+          "text": "Một người dùng sở hữu và đăng nhập bằng nhiều tài khoản email khác nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: với login IDs, tài khoản dùng chung (shared accounts) gộp nhiều người dùng thật vào một ID nên gây đếm thiếu (undercounting). Đáp án a, b và d đều gây đếm thừa (overcounting): xóa cookie hoặc dùng chế độ ẩn danh tạo ra nhiều cookie ID mới cho cùng một người, còn dùng nhiều tài khoản email tạo ra nhiều login ID cho cùng một người.",
+      "order_index": 3
+    },
+    {
+      "id": "1b9546a7-7b44-4d92-9763-5fac504b6eea",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "Một đội sản phẩm thử nghiệm thay đổi màu chữ (font color) và giới thiệu một tính năng mới dễ nhận thấy trên website. Nếu họ chọn page-level randomization để tăng số lượng đơn vị và statistical power, vấn đề cốt lõi nào sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hệ thống sẽ không thể ghi nhận được sự kiện click trên từng trang web riêng lẻ."
+        },
+        {
+          "id": "b",
+          "text": "Phương sai của giá trị trung bình sẽ tăng vọt làm giảm statistical power của thí nghiệm."
+        },
+        {
+          "id": "c",
+          "text": "Hàm băm ngẫu nhiên hóa sẽ tự động vô hiệu hóa tính năng mới ở mọi trang sau trang chủ."
+        },
+        {
+          "id": "d",
+          "text": "Màu chữ có thể đổi liên tục qua từng trang và tính năng mới thoắt ẩn thoắt hiện, gây trải nghiệm không nhất quán và làm sai lệch key metrics."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: sách lấy chính ví dụ màu chữ và tính năng mới để minh họa nguyên tắc — người dùng càng dễ nhận ra Treatment, càng cần độ mịn thô hơn (coarser granularity) để đảm bảo tính nhất quán trải nghiệm (consistency). Đáp án a và c sai về kỹ thuật. Đáp án b sai vì độ mịn mịn hơn thực tế làm tăng số đơn vị và giảm phương sai của trung bình (tăng power), nhưng đánh đổi bằng trải nghiệm tệ.",
+      "order_index": 4
+    },
+    {
+      "id": "15bed7fc-3be9-47bc-8619-c40a7f72c43e",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "multi_select",
+      "prompt": "Mặc dù độ mịn nhỏ hơn (finer granularity, như page-level) tạo ra nhiều đơn vị hơn và tăng statistical power, những rào cản và bẫy nào sau đây khiến ta KHÔNG thể dùng độ mịn quá mịn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tính năng tác động xuyên cấp độ (như cá nhân hóa hoặc người dùng sửa truy vấn tìm kiếm sau trang kết quả kém ở Treatment rồi rơi sang Control), làm mất tính độc lập giữa các trang."
+        },
+        {
+          "id": "b",
+          "text": "Ước lượng phương sai của Treatment effect khi ngẫu nhiên hóa theo pageview luôn bị phồng to gấp nhiều lần khiến thí nghiệm không bao giờ đạt ý nghĩa thống kê."
+        },
+        {
+          "id": "c",
+          "text": "Các metrics được tính xuyên cấp độ (như tổng số phiên của người dùng) không thể dùng để đo lường kết quả khi ngẫu nhiên hóa ở cấp trang."
+        },
+        {
+          "id": "d",
+          "text": "Việc cho cùng một người dùng tiếp xúc với nhiều variant khác nhau có thể vi phạm giả định SUTVA khi họ nhận ra sự khác biệt và thay đổi hành vi."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án a, c, d đúng: đây là đúng 3 giới hạn cốt lõi sách chỉ ra khi cân nhắc finer granularity (tính năng có phụ thuộc xuyên cấp độ, metric tính xuyên cấp độ, và vi phạm SUTVA). Đáp án b sai vì sách nêu ngược lại: ngẫu nhiên hóa và phân tích theo pageview chỉ gây một mức ước lượng thấp rất nhỏ (tiny underestimation) về phương sai và thường được bỏ qua trong thực tế.",
+      "order_index": 5
+    },
+    {
+      "id": "0e126300-6481-4d72-921d-0c694c29380d",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "Trong các kịch bản đặc thù mà ngay cả User-level randomization cũng chưa đủ thô để đảm bảo nhất quán hoặc tránh nhiễu (interference), lựa chọn đơn vị ngẫu nhiên hóa nào sau đây khớp ĐÚNG với từng bối cảnh trong Chương 14?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phần mềm doanh nghiệp (như Office) dùng tenant; sàn đấu giá quảng cáo dùng advertiser hoặc cụm advertisers cạnh tranh cùng phiên đấu giá; mạng xã hội dùng clusters of friends (hoặc components)."
+        },
+        {
+          "id": "b",
+          "text": "Phần mềm doanh nghiệp dùng page-level; sàn đấu giá quảng cáo dùng cookie trình duyệt; mạng xã hội dùng session-level."
+        },
+        {
+          "id": "c",
+          "text": "Phần mềm doanh nghiệp dùng IP address; sàn đấu giá quảng cáo dùng query-level; mạng xã hội dùng user-day."
+        },
+        {
+          "id": "d",
+          "text": "Cả ba bối cảnh trên đều bắt buộc dùng Device ID bất biến để ngăn chặn hoàn toàn mọi tương tác giữa các người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: sách nêu rõ 3 ví dụ đơn vị thô hơn user — tenant cho sản phẩm enterprise như Office để cả tổ chức có trải nghiệm đồng nhất, advertiser hoặc clusters of advertisers cho hệ thống ad auctions, và clusters of friends (tổng quát là network components) cho mạng xã hội để giảm interference. Các đáp án b, c, d đều ghép sai bối cảnh hoặc đề xuất đơn vị mịn/không phù hợp.",
+      "order_index": 6
+    },
+    {
+      "id": "2057afe4-055c-4376-b224-5f7f83cb7a52",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "Theo khuyến nghị tổng quát về mối quan hệ giữa Randomization Unit và Analysis Unit trong Chương 14, quy tắc chuẩn là gì và vì sao việc hai đơn vị này trùng nhau lại thuận lợi nhất cho phân tích?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Randomization unit nên mịn hơn analysis unit để tăng gấp đôi số mẫu, nhờ đó không cần kiểm tra giả định phân phối."
+        },
+        {
+          "id": "b",
+          "text": "Randomization unit nên bằng hoặc thô hơn (same as or coarser than) analysis unit; khi trùng nhau thì giả định i.i.d. giữa các đơn vị hợp lý nên việc tính phương sai chuẩn xác và đơn giản nhất."
+        },
+        {
+          "id": "c",
+          "text": "Randomization unit phải luôn luôn là page-level bất kể analysis unit là gì, miễn là dùng hàm băm đồng nhất."
+        },
+        {
+          "id": "d",
+          "text": "Randomization unit chỉ cần khớp với analysis unit khi chạy A/A test, còn khi chạy A/B test có thể chọn độc lập."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: sách khuyến nghị randomization unit nên bằng hoặc thô hơn analysis unit trong các metric quan tâm; khi hai đơn vị trùng nhau (VD: page/page cho CTR hoặc user/user cho sessions-per-user), giả định độc lập và phân phối giống nhau (i.i.d.) giữa các đơn vị là hợp lý trong thực tế nên tính phương sai rất trực tiếp. Các đáp án a, c, d đều trái nguyên tắc thống kê này.",
+      "order_index": 7
+    },
+    {
+      "id": "fba47868-7fb2-4f22-b718-198274400439",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "Một công ty thực hiện ngẫu nhiên hóa ở cấp User (user-level randomization) nhưng muốn phân tích chỉ số Click-Through Rate (CTR) tính theo cấp trang xem (page-level analysis unit). Cách tiếp cận nào là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thí nghiệm này hoàn toàn vô hiệu và bắt buộc phải hủy bỏ để chạy lại ở cấp page-level."
+        },
+        {
+          "id": "b",
+          "text": "Áp dụng trực tiếp công thức phương sai mẫu tiêu chuẩn trên từng pageview mà không cần điều chỉnh gì."
+        },
+        {
+          "id": "c",
+          "text": "Vẫn có thể phân tích hợp lệ, nhưng cần dùng các phương pháp ước lượng phương sai tinh tế hơn như bootstrap hoặc delta method."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ giữ lại đúng 1 pageview đầu tiên của mỗi user và bỏ toàn bộ các pageview còn lại để khôi phục tính độc lập."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: khi randomization unit thô hơn analysis unit (randomize theo user, phân tích CTR theo page), thí nghiệm vẫn hoạt động nhưng các pageview của cùng một user tương quan với nhau nên cần dùng bootstrap hoặc delta method để tính phương sai chuẩn xác. Đáp án a sai vì trường hợp này vẫn phân tích được. Đáp án b sai vì công thức chuẩn vi phạm giả định độc lập. Đáp án d sai vì vứt bỏ phần lớn dữ liệu làm mất thông tin và sai lệch chỉ số.",
+      "order_index": 8
+    },
+    {
+      "id": "ed1df0c9-d8bb-463a-9dc4-40363aaa372a",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "multi_select",
+      "prompt": "Khi ngẫu nhiên hóa theo User nhưng phân tích metric ở mức mịn hơn (như CTR theo page), một con bot dùng duy nhất 1 user ID nhưng tạo ra 10.000 pageviews có thể làm lệch nghiêm trọng kết quả. Chương 14 đề xuất những giải pháp nào để xử lý rủi ro này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển đơn vị ngẫu nhiên hóa xuống cấp page-level để mỗi pageview của con bot được chia đều vào Control và Treatment."
+        },
+        {
+          "id": "b",
+          "text": "Giới hạn mức đóng góp tối đa (bounding) mà bất kỳ một cá nhân/user đơn lẻ nào có thể đóng góp vào metric mịn đó."
+        },
+        {
+          "id": "c",
+          "text": "Giảm ngưỡng ý nghĩa thống kê p-value từ 0.05 xuống 0.01 mà giữ nguyên toàn bộ 10.000 pageviews của bot."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển sang dùng metric cấp người dùng như average click-through rate-per-user để giới hạn tầm ảnh hưởng của mỗi user."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án b và d đúng: sách chỉ rõ 2 giải pháp trực tiếp để giới hạn đóng góp của một user đơn lẻ (như bot có 10.000 pageviews) là (1) bounding đóng góp của từng user vào metric mịn hơn, hoặc (2) chuyển sang metric dựa trên user như average click-through rate-per-user. Đáp án a sai vì đổi sang page-level gây mất nhất quán trải nghiệm và không giải quyết bài toán bot. Đáp án c sai vì giảm p-value không loại bỏ được độ lệch (skew) do bot gây ra.",
+      "order_index": 9
+    },
+    {
+      "id": "4b4ef67a-4e05-4309-8479-d812d2fde27a",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra nếu OEC của bạn bao gồm các chỉ số cấp người dùng như `sessions-per-user` hoặc `revenue-per-user`, nhưng bạn lại thiết kế ngẫu nhiên hóa ở cấp trang (page-level randomization)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bạn vẫn có thể tính chính xác `revenue-per-user` bằng cách áp dụng thêm delta method trong bước phân tích."
+        },
+        {
+          "id": "b",
+          "text": "Kết quả sẽ có độ nhạy cao hơn nhưng cần kéo dài thời gian chạy thí nghiệm thêm một tuần để hội tụ."
+        },
+        {
+          "id": "c",
+          "text": "Bạn chỉ cần lọc bỏ các người dùng có trên 10 pageviews là có thể đánh giá OEC bình thường."
+        },
+        {
+          "id": "d",
+          "text": "Việc tính các chỉ số cấp người dùng trở nên vô nghĩa vì trải nghiệm của mỗi người dùng bị trộn lẫn nhiều variant; bạn không thể dùng độ mịn nhỏ hơn user cho OEC này."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: khi metric ở cấp user (sessions-per-user, revenue-per-user) nhưng randomization ở cấp mịn hơn (page-level), một user sẽ trải nghiệm hỗn hợp cả Control lẫn Treatment nên việc tính metric ở cấp user hoàn toàn không có ý nghĩa; nếu các metric này nằm trong OEC thì không được phép dùng mức độ mịn nhỏ hơn. Các đáp án a, b, c đều sai vì không có phương pháp thống kê nào cứu được việc một user bị gán lẫn lộn variant.",
+      "order_index": 10
+    },
+    {
+      "id": "d3d5e2a3-a5c5-41c7-8e34-8cea6626df77",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "So sánh 3 lựa chọn định danh cho User-level randomization — Signed-in user ID, Pseudonymous user ID (cookie / Apple idFA, idFV / Android Advertising ID), và Device ID — nhận định nào sau đây là CHÍNH XÁC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Signed-in ID ổn định cả xuyên nền tảng lẫn dài hạn; cookie không bền vững xuyên nền tảng và người dùng có thể xóa/kiểm soát; Device ID bất biến (nên là identifiable), bền dài hạn nhưng không nhất quán xuyên thiết bị."
+        },
+        {
+          "id": "b",
+          "text": "Cookie trình duyệt ổn định xuyên mọi thiết bị và nền tảng nhất; Device ID có thể bị người dùng đặt lại dễ dàng sau mỗi lần mở ứng dụng."
+        },
+        {
+          "id": "c",
+          "text": "Device ID được xem là hoàn toàn ẩn danh (anonymous) và đảm bảo tính nhất quán trải nghiệm giữa desktop browser và mobile app."
+        },
+        {
+          "id": "d",
+          "text": "Signed-in ID chỉ tồn tại trong một phiên truy cập duy nhất nên kém bền vững dài hạn hơn so với cookie trình duyệt."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng hoàn toàn với bảng đối chiếu 3 loại ID trong Chương 14: Signed-in ID ổn định cross-platform và longitudinally; Cookie (web hoặc idFA/idFV/Android Advertising ID) không bền xuyên nền tảng (desktop vs mobile web là 2 ID khác nhau) và do user kiểm soát nên kém bền dài hạn hơn; Device ID bất biến (immutable) nên được coi là identifiable, ổn định dài hạn nhưng không nhất quán xuyên thiết bị. Các đáp án b, c, d đều đảo lộn đặc tính của 3 loại ID.",
+      "order_index": 11
+    },
+    {
+      "id": "80c65510-f765-4648-8059-f4d44c3082e7",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "Bạn đang thiết kế A/B test cho quy trình chào đón người dùng mới (new user on-boarding), bao gồm cả bước người dùng đăng ký và đăng nhập lần đầu tiên. Loại định danh nào là lựa chọn hiệu quả nhất cho thí nghiệm này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Signed-in user ID, vì đây luôn là lựa chọn tối ưu cho mọi thí nghiệm cấp người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Cookie hoặc Device ID, vì quy trình đang thử nghiệm cắt ngang ranh giới đăng nhập (trước và sau khi người dùng có tài khoản)."
+        },
+        {
+          "id": "c",
+          "text": "IP address, vì người dùng mới luôn giữ nguyên một địa chỉ IP cố định trong suốt quá trình đăng ký."
+        },
+        {
+          "id": "d",
+          "text": "Page-level ID, vì mỗi bước trong luồng on-boarding là một trang riêng biệt nên không cần liên kết giữa các bước."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: sách nêu rõ về mặt chức năng (scope), nếu bạn đang kiểm thử một quy trình cắt ngang ranh giới đăng nhập (như new user on-boarding gồm lần sign-in đầu tiên), thì dùng cookie hoặc device ID hiệu quả hơn vì signed-in user ID chưa tồn tại trước khi người dùng đăng nhập. Đáp án a sai vì signed-in ID không phủ được giai đoạn trước đăng nhập. Đáp án c sai vì IP không đáng tin cậy. Đáp án d sai vì page-level làm luồng on-boarding bị đứt gãy, không nhất quán.",
+      "order_index": 12
+    },
+    {
+      "id": "47a097d5-9609-412e-9e3e-065c20667078",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "Một nhóm kỹ sư muốn đo lường tác động dài hạn (long-term effect) của việc cải thiện tốc độ tải trang hoặc phản ứng học được của người dùng đối với quảng cáo qua nhiều tháng. Tiêu chí nào về mã định danh cần được ưu tiên hàng đầu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chọn mã định danh thay đổi ngẫu nhiên theo từng phiên (session-level) để tránh hiệu ứng ghi nhớ."
+        },
+        {
+          "id": "b",
+          "text": "Chọn IP address để theo dõi ổn định theo khu vực địa lý của người dùng qua nhiều tháng."
+        },
+        {
+          "id": "c",
+          "text": "Chọn đơn vị ngẫu nhiên hóa có độ bền dài hạn theo thời gian (longitudinal stability / longevity), như signed-in user ID, long-lived cookie hoặc device ID."
+        },
+        {
+          "id": "d",
+          "text": "Chọn user-day làm đơn vị ngẫu nhiên hóa để tách biệt phản ứng của người dùng giữa các ngày khác nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: sách chỉ rõ khi mục tiêu là đo lường hiệu ứng dài hạn (VD: thay đổi latency/speed hoặc phản ứng học được của người dùng với quảng cáo), cần dùng randomization unit có tuổi thọ/độ bền dài hạn (longevity / longitudinal stability) như signed-in user ID, long-lived cookie hoặc device ID. Đáp án a và d sai vì session và user-day đổi nhóm liên tục nên không đo được hiệu ứng tích lũy dài hạn trên cùng user. Đáp án b sai vì IP thay đổi theo vị trí và bị gộp sau firewall.",
+      "order_index": 13
+    },
+    {
+      "id": "0de9228e-b19f-45bc-923c-1e7746d66573",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "multi_select",
+      "prompt": "Vì sao Chương 14 KHÔNG khuyến nghị sử dụng địa chỉ IP (IP address) làm randomization unit nói chung do sự biến thiên độ mịn (vary in granularity) ở hai thái cực?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ở một thái cực, địa chỉ IP của thiết bị thay đổi khi người dùng di chuyển (như ở nhà so với ở công ty), tạo ra trải nghiệm không nhất quán."
+        },
+        {
+          "id": "b",
+          "text": "Địa chỉ IP không thể được đưa vào hàm băm (hash function) ở phía máy chủ khi xử lý lưu lượng truy cập."
+        },
+        {
+          "id": "c",
+          "text": "Ở thái cực kia, các công ty lớn hoặc ISP có rất nhiều người dùng dùng chung một tập nhỏ địa chỉ IP sau firewall, gây statistical power thấp, thiên lệch (skew) và ngoại lai (outliers)."
+        },
+        {
+          "id": "d",
+          "text": "Việc dùng địa chỉ IP bắt buộc hệ thống phải tắt hoàn toàn mọi cơ chế caching trên máy chủ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Đáp án a và c đúng: sách phân tích rõ 2 thái cực khiến IP có độ mịn biến thiên bất thường — (1) 1 người dùng có nhiều IP khi di chuyển -> trải nghiệm không nhất quán, và (2) rất nhiều người dùng chung ít IP sau firewall công ty/ISP -> ít đơn vị IP với phương sai lớn làm giảm statistical power, đồng thời gộp quá nhiều user vào 1 đơn vị gây skew và outliers. Đáp án b và d là các phát biểu sai về mặt kỹ thuật.",
+      "order_index": 14
+    },
+    {
+      "id": "39e2e76d-281f-43be-87c9-a438c4ab3102",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "single_choice",
+      "prompt": "Dù không được khuyến nghị sử dụng rộng rãi, tình huống thực tế nào sau đây mà việc phân bổ biến thể dựa trên địa chỉ IP (IP-based variant assignment) có thể là lựa chọn DUY NHẤT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thử nghiệm thay đổi màu nút mua hàng trên trang thanh toán của ứng dụng di động."
+        },
+        {
+          "id": "b",
+          "text": "Thử nghiệm thuật toán gợi ý kết bạn trên mạng xã hội có hiệu ứng lan truyền mạnh."
+        },
+        {
+          "id": "c",
+          "text": "Thử nghiệm quy trình đăng ký tài khoản mới yêu cầu đồng bộ giữa web và ứng dụng."
+        },
+        {
+          "id": "d",
+          "text": "Thử nghiệm thay đổi hạ tầng như so sánh độ trễ (latency) giữa hai dịch vụ lưu trữ (hosting service) hoặc hai vị trí máy chủ khác nhau, vốn thường chỉ điều khiển được ở tầng IP."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: sách nêu rõ ngoại lệ duy nhất nên dùng IP-based variant assignment là các thay đổi hạ tầng (infrastructure changes) như so sánh độ trễ giữa một hosting service/location này với một nơi khác, vì điều này thường chỉ có thể kiểm soát ở cấp độ IP. Các đáp án a, b, c đều có các đơn vị ngẫu nhiên hóa tốt hơn nhiều (user ID, cluster of friends, cookie/device ID).",
+      "order_index": 15
+    },
+    {
+      "id": "418e3a21-dd66-4ec0-a06f-be7beb132528",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây là ĐÚNG khi xem xét ngẫu nhiên hóa ở cấp nhỏ hơn người dùng (sub-user level randomization, như pageview hoặc query)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rất phù hợp để đánh giá các chỉ số dài hạn cấp người dùng như tỷ lệ giữ chân (user retention) hoặc số phiên trên mỗi người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ hữu ích khi ta không lo ngại hiệu ứng tồn dư (carryover) hay rò rỉ (leakage) từ cùng một người dùng."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ hữu ích khi các success metrics cũng được định nghĩa ở cấp sub-user (ví dụ clicks-per-page, không phải clicks-per-user)."
+        },
+        {
+          "id": "d",
+          "text": "Thường được lựa chọn nhằm đánh đổi lấy statistical power cao hơn nhờ kích thước mẫu (số đơn vị) lớn hơn."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án b, c, d đúng và khớp hoàn toàn với đoạn kết Chương 14: sub-user randomization chỉ hữu ích khi không lo ngại carryover/leakage từ cùng 1 user và success metrics cũng ở cấp sub-user (clicks-per-page), thường chọn để tăng power nhờ tăng sample size. Đáp án a sai vì các chỉ số cấp user như retention hay sessions-per-user đòi hỏi user-level randomization.",
+      "order_index": 16
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "708f38c8-3041-4d71-a186-9ba35f3f9466",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Lựa chọn Randomization Unit ảnh hưởng trực tiếp tới 2 khía cạnh lớn nào của thí nghiệm?",
+      "back_text": "1) Trải nghiệm người dùng (user experience — tính nhất quán) và 2) Tập metrics nào có thể dùng để đo lường tác động của thí nghiệm.",
+      "hint": "Trải nghiệm và đo lường",
+      "order_index": 1
+    },
+    {
+      "id": "b32546ed-9f6a-4725-83fd-82c3b44ef24b",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Ngoài làm đơn vị ngẫu nhiên hóa, các mã định danh (identifiers) còn đóng vai trò gì trong pipeline dữ liệu?",
+      "back_text": "Làm khóa kết nối (join key) cho quá trình xử lý và ghép nối các tệp log ở phía sau (downstream processing).",
+      "hint": "Vai trò khi ghép log",
+      "order_index": 2
+    },
+    {
+      "id": "5c483111-af8f-4596-988a-99462fe1590f",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Hai tiêu chí nền tảng (base criteria) của bản thân phép ngẫu nhiên hóa là gì?",
+      "back_text": "1) Độc lập giữa các đơn vị (biết variant của 1 ID không tiết lộ gì về ID khác) và 2) Độc lập giữa các thí nghiệm khi 1 ID tham gia nhiều thí nghiệm đồng thời.",
+      "hint": "Hai loại tính độc lập",
+      "order_index": 3
+    },
+    {
+      "id": "b9ea400f-28c4-4981-b957-d1bbfc4633eb",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Các mức độ mịn (granularity) tự nhiên trên website và công cụ tìm kiếm là gì?",
+      "back_text": "Page-level (mỗi trang xem), Query-level (giữa page và session trên search engine), Session-level (1 lượt truy cập, kết thúc sau 30 phút inactivity), User-day (tổ hợp user + ngày), và User-level.",
+      "hint": "Từ trang tới người dùng",
+      "order_index": 4
+    },
+    {
+      "id": "2f046ed8-c90f-4c82-89d1-f856c2361a2c",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Cookie và Login ID xấp xỉ người dùng thật có thể gây overcounting hay undercounting trong trường hợp nào?",
+      "back_text": "Cookie bị xóa hoặc chế độ ẩn danh -> overcounting. Login ID: tài khoản dùng chung (shared accounts) -> undercounting; 1 người có nhiều tài khoản -> overcounting.",
+      "hint": "Đếm thừa hay đếm thiếu?",
+      "order_index": 5
+    },
+    {
+      "id": "ad166997-e5e1-4b9d-8051-30ba57b14af9",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Hai câu hỏi cốt lõi cần trả lời khi quyết định độ mịn (granularity) của randomization unit?",
+      "back_text": "1) Tính nhất quán trải nghiệm người dùng (consistency) quan trọng đến mức nào? 2) Những metrics nào thực sự quan trọng?",
+      "hint": "Tính nhất quán và chỉ số",
+      "order_index": 6
+    },
+    {
+      "id": "da73b0c8-b814-49e6-8b0b-4c2157154c66",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Quy tắc chọn độ mịn theo mức độ người dùng nhận ra thay đổi (consistency)?",
+      "back_text": "Người dùng càng dễ nhận ra Treatment (như đổi màu chữ hay thêm tính năng mới), càng cần dùng độ mịn thô hơn (coarser granularity) để tránh trải nghiệm nhảy qua lại gây hại key metrics.",
+      "hint": "Dễ thấy thì chọn thô hơn",
+      "order_index": 7
+    },
+    {
+      "id": "4dad4285-f038-44e0-8756-6248577730e7",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Ưu điểm thống kê của finer granularity (độ mịn nhỏ hơn) và lưu ý nhỏ về ước lượng phương sai theo pageviews?",
+      "back_text": "Tạo nhiều đơn vị hơn -> phương sai của trung bình nhỏ hơn -> statistical power cao hơn. Lưu ý: randomize và phân tích theo pageviews gây ước lượng thấp phương sai rất nhỏ (tiny underestimation), thường bỏ qua trong thực tế.",
+      "hint": "Nhiều đơn vị và power",
+      "order_index": 8
+    },
+    {
+      "id": "1988a261-3c1c-4933-a180-0ef9265949d9",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "3 giới hạn/bẫy khiến ta KHÔNG thể dùng độ mịn quá mịn (finer granularity)?",
+      "back_text": "1) Tính năng tác động xuyên cấp độ (cá nhân hóa, sửa truy vấn tìm kiếm -> mất độc lập); 2) Metrics tính xuyên cấp độ (VD: tổng số sessions không đo được ở page-level); 3) Vi phạm SUTVA nếu user nhận ra nhiều variant.",
+      "hint": "Xuyên cấp độ và SUTVA",
+      "order_index": 9
+    },
+    {
+      "id": "09f31867-4ff0-4d80-9574-f7122b74e73b",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Ví dụ các đơn vị thô hơn User (coarser-than-user) trong doanh nghiệp, đấu giá quảng cáo và mạng xã hội?",
+      "back_text": "Enterprise (như Office): tenant; Đấu giá quảng cáo (ad auctions): advertiser hoặc clusters of advertisers; Mạng xã hội: clusters of friends (tổng quát là network components) để giảm interference.",
+      "hint": "Tenant, advertiser, cụm bạn bè",
+      "order_index": 10
+    },
+    {
+      "id": "046a3360-a8ad-4611-962e-cecdeab005f3",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Quy tắc vàng về mối quan hệ giữa Randomization Unit và Analysis Unit là gì?",
+      "back_text": "Randomization unit nên bằng hoặc thô hơn (same as or coarser than) analysis unit của các metrics quan tâm. Khi trùng nhau, giả định i.i.d. hợp lý nên tính phương sai dễ và chuẩn nhất.",
+      "hint": "Bằng hoặc thô hơn",
+      "order_index": 11
+    },
+    {
+      "id": "2f973da9-24f1-4c42-aa49-7f036a0e2292",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Khi Randomization Unit thô hơn Analysis Unit (VD: randomize theo user, tính CTR theo page), cần lưu ý phương pháp phân tích và bẫy bot nào?",
+      "back_text": "Vẫn hợp lệ nhưng phải dùng bootstrap hoặc delta method để tính phương sai. Để tránh bot (1 user ID tạo 10.000 pageviews) làm lệch kết quả: giới hạn đóng góp tối đa (bounding) mỗi user hoặc đổi sang average CTR-per-user.",
+      "hint": "Delta/bootstrap và chống bot",
+      "order_index": 12
+    },
+    {
+      "id": "3897adea-b75e-46b9-810d-bed85a3771f3",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Vì sao không thể dùng page-level randomization nếu OEC chứa `sessions-per-user` hoặc `revenue-per-user`?",
+      "back_text": "Vì randomization mịn hơn analysis unit khiến trải nghiệm của mỗi user bị trộn lẫn nhiều variant, làm mọi chỉ số tính ở cấp user trở nên vô nghĩa.",
+      "hint": "Mịn hơn analysis unit",
+      "order_index": 13
+    },
+    {
+      "id": "720913dc-476c-498b-ba8d-f0fb7a627f66",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "So sánh 3 loại User-level ID: Signed-in ID vs. Cookie (idFA/idFV/Android Ad ID) vs. Device ID?",
+      "back_text": "Signed-in ID: ổn định xuyên nền tảng & dài hạn. Cookie: không bền xuyên nền tảng, user kiểm soát/xóa được nên kém bền dài hạn. Device ID: bất biến (identifiable), bền dài hạn nhưng không nhất quán xuyên thiết bị.",
+      "hint": "Xuyên nền tảng và dài hạn",
+      "order_index": 14
+    },
+    {
+      "id": "97c68d67-32ab-4d4a-bf12-45840f6dc304",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Khi nào nên chọn Cookie hoặc Device ID thay vì Signed-in user ID trong User-level randomization?",
+      "back_text": "Khi thử nghiệm một quy trình cắt ngang ranh giới đăng nhập (như luồng new user on-boarding bao gồm cả lần đăng nhập đầu tiên của người dùng).",
+      "hint": "Cắt ngang ranh giới đăng nhập",
+      "order_index": 15
+    },
+    {
+      "id": "b9032540-4510-4d18-afeb-c3b2087fc6c8",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Cần chọn loại định danh nào khi muốn đo hiệu ứng dài hạn (long-term effect) như thay đổi tốc độ hay phản ứng học được với quảng cáo?",
+      "back_text": "Chọn randomization unit có độ bền dài hạn theo thời gian (longitudinal stability / longevity): signed-in user ID, long-lived cookie hoặc device ID.",
+      "hint": "Độ bền theo thời gian",
+      "order_index": 16
+    },
+    {
+      "id": "0de6fca8-65ac-4ecb-80de-b3b330ca05ce",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Vì sao IP address không được khuyến nghị làm randomization unit, và ngoại lệ duy nhất là khi nào?",
+      "back_text": "Vì độ mịn biến thiên cực đoan: 1 user di chuyển đổi IP (mất nhất quán), còn nhiều user sau firewall công ty/ISP dùng chung ít IP (power thấp, skew, outliers). Ngoại lệ duy nhất: thay đổi hạ tầng như so sánh độ trễ giữa các hosting service/location.",
+      "hint": "Hai thái cực của IP",
+      "order_index": 17
+    },
+    {
+      "id": "07b583ad-770c-4237-9221-cdda4e40f1b6",
+      "chapter_id": "d0f77bfa-2306-492a-acd7-ba7b5ba3fa04",
+      "front_text": "Hai điều kiện bắt buộc để Sub-user level randomization hữu ích và lý do người ta chọn nó?",
+      "back_text": "Điều kiện: (1) không lo ngại carryover hoặc leakage từ cùng 1 user, và (2) success metrics cũng ở cấp sub-user (VD: clicks-per-page). Lý do chọn: tăng statistical power nhờ kích thước mẫu lớn hơn.",
+      "hint": "Không rò rỉ, metric sub-user",
+      "order_index": 18
+    }
+  ]
+}

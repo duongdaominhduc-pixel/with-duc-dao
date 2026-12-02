@@ -1,0 +1,1234 @@
+{
+  "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+  "chapter_number": 1,
+  "slug": "ch-01-introduction-and-motivation",
+  "title": "Chương 1: Introduction and Motivation (Tổng quan & Động lực của A/B Testing)",
+  "summary": "Giới thiệu nền tảng thuật ngữ, động lực khoa học (nhân quả so với tương quan, Hierarchy of Evidence), 4 điều kiện kỹ thuật và 3 nguyên lý tổ chức của Online Controlled Experiments. Chương phân tích các case study kinh điển (Bing, Google, Amazon, Office 365) cùng mối quan hệ giữa chiến lược, chiến thuật, OEC, guardrail metrics, pivot và multi-armed bandits.",
+  "questions": [
+    {
+      "id": "89115d65-c3a0-404b-af6d-381aac0dd938",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Trong case study thay đổi tiêu đề quảng cáo trên Bing (2012), vài giờ sau khi chạy A/B test, hệ thống bật cảnh báo 'revenue-too-high' ('too good to be true'). Ý nghĩa chính của loại cảnh báo này và lý do đội ngũ vẫn chấp nhận kết quả +12% doanh thu là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cảnh báo thường báo hiệu lỗi nghiêm trọng như double billing hoặc hỏng trang, nhưng đội ngũ đã xác minh không có lỗi, lặp lại thí nghiệm nhiều lần và thấy UX không suy giảm."
+        },
+        {
+          "id": "b",
+          "text": "Cảnh báo chỉ xuất hiện khi lượng traffic phân bổ vượt quá 50% cho nhóm Treatment, và đội ngũ đã giảm tỷ lệ traffic xuống mức 10% để xác nhận kết quả tăng doanh thu."
+        },
+        {
+          "id": "c",
+          "text": "Cảnh báo chứng tỏ mô hình dự báo doanh thu đã lỗi thời, nên đội ngũ bỏ qua các chỉ số trải nghiệm người dùng để nhanh chóng triển khai tính năng lên toàn bộ hệ thống."
+        },
+        {
+          "id": "d",
+          "text": "Cảnh báo luôn đồng nghĩa kết quả thí nghiệm bị nhiễm dữ liệu bot, do đó đội ngũ chỉ cần lọc bỏ lưu lượng tìm kiếm tự động là có thể kết luận tăng trưởng hợp lệ."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Cảnh báo 'too good to be true' rất hữu ích vì thường phát hiện bug nghiêm trọng (như ghi nhận doanh thu hai lần - double billing, hoặc trang bị vỡ chỉ hiện quảng cáo). Với Bing, kết quả +12% (>100 triệu USD/năm tại Mỹ) là hợp lệ nhờ được xác minh kỹ, nhân bản nhiều lần và không làm hại các chỉ số UX chính. Các phương án b, c, d đều hiểu sai bản chất cảnh báo hoặc bỏ qua bước kiểm chứng UX.",
+      "order_index": 1
+    },
+    {
+      "id": "a901c300-f254-4276-aa42-0ec773c1614a",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "multi_select",
+      "prompt": "Case study thay đổi tiêu đề quảng cáo của Bing (2012) minh họa những bài học cốt lõi nào về Online Controlled Experiments? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rất khó đánh giá chính xác giá trị của một ý tưởng trước khi thử nghiệm thực tế, khiến ý tưởng trị giá hơn 100 triệu USD/năm bị xếp ưu tiên thấp suốt hơn 6 tháng."
+        },
+        {
+          "id": "b",
+          "text": "Những thay đổi nhỏ có thể tạo tác động khổng lồ với ROI cực cao, nhưng các thí nghiệm tạo đột phá lớn như vậy rất hiếm (chỉ xuất hiện vài năm một lần)."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ cần tối ưu duy nhất chỉ số doanh thu làm OEC là đủ để ra quyết định triển khai, vì doanh thu tăng luôn đồng nghĩa người dùng hài lòng hơn."
+        },
+        {
+          "id": "d",
+          "text": "Chi phí vận hành (overhead) của việc chạy thí nghiệm phải nhỏ (nhờ nền tảng như ExP) và cần có OEC rõ ràng cân bằng giữa doanh thu với chỉ số trải nghiệm người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Ví dụ Bing rút ra 5 chủ đề chính: khó đánh giá ý tưởng, thay đổi nhỏ có thể tác động lớn, thắng lợi lớn rất hiếm (Bing chạy >10.000 thí nghiệm/năm), overhead chạy thí nghiệm phải nhỏ (ExP), và OEC phải rõ ràng. Phương án c sai vì dùng riêng doanh thu làm OEC sẽ dẫn tới nhồi nhét quảng cáo làm hỏng UX.",
+      "order_index": 2
+    },
+    {
+      "id": "f20d9ae0-882a-49c4-87f7-3c29e6eb8e43",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Yêu cầu quan trọng nhất khi lựa chọn một Overall Evaluation Criterion (OEC) trong Online Controlled Experiments là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải đo lường trực tiếp lợi nhuận ròng dài hạn của công ty trong suốt nhiều năm để loại bỏ hoàn toàn sai số dự báo giữa ngắn hạn và dài hạn."
+        },
+        {
+          "id": "b",
+          "text": "Phải đo lường được trong ngắn hạn (thời gian chạy thí nghiệm) nhưng được tin tưởng có quan hệ nhân quả thúc đẩy các mục tiêu chiến lược dài hạn."
+        },
+        {
+          "id": "c",
+          "text": "Phải bao gồm ít nhất mười chỉ số độc lập không trọng số để phản ánh đầy đủ mọi khía cạnh vận hành của sản phẩm mà không cần đánh đổi."
+        },
+        {
+          "id": "d",
+          "text": "Phải tập trung vào các chỉ số dễ tăng nhanh nhất như số lần hiển thị trang hoặc tỷ lệ nhấp (CTR) để đội ngũ sớm thấy kết quả tích cực."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "OEC là thước đo định lượng mục tiêu thí nghiệm: bắt buộc đo được trong ngắn hạn (thường 1–2 tuần) nhưng phải có cơ sở nhân quả dẫn dắt mục tiêu chiến lược dài hạn. Phương án a không khả thi trong khung thời gian thí nghiệm; c đi ngược khuyến nghị chọn một chỉ số tổng hợp có trọng số; d dễ rơi vào bẫy chỉ số bị lợi dụng (gameable).",
+      "order_index": 3
+    },
+    {
+      "id": "f8b7b997-7275-4a67-ad1a-2a7ea7fcbcc3",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Khi nào một nhóm sản phẩm nên dùng Multivariate Test (MVT) thay vì nhiều thí nghiệm đơn biến (univariable A/B hoặc A/B/C/D) tách rời?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi nhóm chỉ có một Parameter duy nhất nhưng muốn kiểm thử đồng thời bốn giá trị (levels) khác nhau trên cùng một nhóm người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Khi lượng người dùng truy cập trang web còn rất nhỏ và nhóm cần giảm tối đa số lượng Variant để tăng tốc độ kết luận thống kê."
+        },
+        {
+          "id": "c",
+          "text": "Khi cần đánh giá đồng thời nhiều Parameter (như màu chữ và cỡ chữ) để tìm cực trị toàn cục (global optimum) trong trường hợp các Parameter tương tác với nhau."
+        },
+        {
+          "id": "d",
+          "text": "Khi nhóm muốn tách biệt hoàn toàn ảnh hưởng của các yếu tố mùa vụ theo thời gian mà không cần thực hiện phân bổ ngẫu nhiên người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "MVT (Multivariable/Multivariate Test) kiểm thử đồng thời nhiều Parameter để phát hiện global optimum khi các Parameter có tương tác với nhau (ví dụ màu chữ và cỡ chữ). Phương án a chỉ là thiết kế đơn biến nhiều mức (A/B/C/D); b sai vì MVT tạo nhiều tổ hợp Variant hơn; d sai vì MVT vẫn cần randomization.",
+      "order_index": 4
+    },
+    {
+      "id": "c57c1a06-cc5e-4dc3-b79d-b34f93379a91",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Trong hệ thuật ngữ của cuốn sách, 'Control' được nhìn nhận như thế nào so với khái niệm 'Variant'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Control không phải là một Variant mà chỉ là tập dữ liệu lịch sử thu thập trước khi thí nghiệm bắt đầu để đối chiếu theo chuỗi thời gian."
+        },
+        {
+          "id": "b",
+          "text": "Control là nhóm người dùng bị loại khỏi hệ thống đo lường (instrumentation) nhằm giảm tải chi phí lưu trữ nhật ký cho máy chủ."
+        },
+        {
+          "id": "c",
+          "text": "Control là phiên bản thử nghiệm có nhiều thay đổi nhất, còn Variant chỉ dùng để gọi các phiên bản phụ có ít hơn hai Parameter thay đổi."
+        },
+        {
+          "id": "d",
+          "text": "Control là một Variant đặc biệt đại diện cho phiên bản hiện tại dùng làm chuẩn so sánh, và là phiên bản dự phòng để chuyển toàn bộ người dùng về khi phát hiện bug."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Sách quy ước Control là một Variant đặc biệt: phiên bản hiện có để chạy so sánh, đồng thời khi phát hiện lỗi (bug) trong thí nghiệm, ta hủy thí nghiệm và đảm bảo mọi người dùng đều được gán về Control. Các phương án a, b, c đều sai định nghĩa.",
+      "order_index": 5
+    },
+    {
+      "id": "08171c3e-c93e-47ac-82ad-6e2189f8308e",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về Randomization Unit và quá trình phân bổ ngẫu nhiên trong A/B testing? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Việc ánh xạ đơn vị sang Variant phải có tính nhất quán (persistent), ví dụ cùng một user sẽ thấy cùng một trải nghiệm qua nhiều lần truy cập."
+        },
+        {
+          "id": "b",
+          "text": "Phân bổ ngẫu nhiên tốt nhất là để hệ thống tự động gán các người dùng truy cập gần nhau về mặt thời gian vào cùng một Variant để giảm độ trễ bộ nhớ đệm."
+        },
+        {
+          "id": "c",
+          "text": "Việc gán phải có tính độc lập (independent): biết Variant của một người dùng không tiết lộ bất kỳ thông tin nào về Variant của người dùng khác."
+        },
+        {
+          "id": "d",
+          "text": "Đơn vị `user` được khuyến nghị mạnh mẽ nhất cho thí nghiệm trực tuyến, dù một số thiết kế có thể chọn `page`, `session` hoặc `user-day`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Pseudo-randomization (như hashing) cần đảm bảo hai tính chất cốt lõi: persistent (nhất quán) và independent (độc lập). `user` là đơn vị được khuyến nghị phổ biến nhất, bên cạnh `page`, `session`, `user-day` (cửa sổ 24 giờ theo server). Phương án b vi phạm tính độc lập và gây sai lệch.",
+      "order_index": 6
+    },
+    {
+      "id": "718d2101-d351-44d5-a1c9-feaaf1921b0f",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Ví dụ về bảng một triệu chữ số ngẫu nhiên của RAND Corporation (thập niên 1940) và thử nghiệm thuốc streptomycin của US Veterans Administration (VA) nhấn mạnh bài học gì về Randomization?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ngẫu nhiên không phải là phân bổ tùy tiện mà là lựa chọn có chủ đích dựa trên xác suất; ngay cả sai lệch phần cứng nhỏ hay sự can thiệp chủ quan của con người cũng phá hỏng thí nghiệm."
+        },
+        {
+          "id": "b",
+          "text": "Thí nghiệm y khoa không bao giờ có thể áp dụng quy trình ngẫu nhiên hóa mù (blind protocol) do bác sĩ luôn cần tự chọn bệnh nhân theo phán đoán lâm sàng."
+        },
+        {
+          "id": "c",
+          "text": "Các hàm băm phần mềm (hashing) luôn tạo ra sai lệch lớn hơn so với máy tạo xung phần cứng, nên cần tránh dùng pseudo-randomization trong môi trường trực tuyến."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ cần chia số lượng mẫu xấp xỉ bằng nhau giữa hai nhóm theo bất kỳ cách nào là đủ để đảm bảo hai quần thể tương đương về mặt thống kê."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Máy tạo xung của RAND bị lệch phần cứng gây bias phải ngẫu nhiên hóa lại; thử nghiệm của US VA thất bại vì bác sĩ can thiệp vào quá trình chọn bệnh nhân (trái với thử nghiệm dùng blind protocol thành công ở Anh). 'Random' là lựa chọn có chủ đích dựa trên xác suất, không phải phân bổ tùy tiện ('any old which way').",
+      "order_index": 7
+    },
+    {
+      "id": "394d91e0-4dec-461d-a864-9e1100bc076d",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Dữ liệu quan sát từ Microsoft Office 365 cho thấy nhóm người dùng gặp thông báo lỗi (error messages) và ứng dụng bị treo (crashes) lại có tỷ lệ rời bỏ (churn rate) thấp hơn. Kết luận đúng về mặt khoa học dữ liệu từ hiện tượng này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thông báo lỗi giúp người dùng tương tác sâu hơn với phần mềm nên tạo ra hiệu ứng giữ chân trực tiếp, cần giữ nguyên tần suất thông báo lỗi."
+        },
+        {
+          "id": "b",
+          "text": "Đây là tương quan giả do cùng một nguyên nhân chung là mức độ sử dụng (usage): người dùng tích cực (heavy users) vừa ít rời bỏ vừa có xác suất gặp lỗi/crash cao hơn."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ số churn rate không phù hợp cho các doanh nghiệp mô hình thuê bao (subscription), cần thay bằng chỉ số đếm số lần crash trên mỗi phiên làm việc."
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống ghi log của Office 365 chắc chắn bị lỗi mất dữ liệu ở nhóm người dùng ít hoạt động, dẫn đến tỷ lệ churn bị tính sai lệch."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Cả ba hiện tượng (thấy nhiều lỗi, gặp nhiều crash, tỷ lệ churn thấp) đều xuất phát từ một yếu tố chung: mức độ sử dụng (usage). Heavy users dùng nhiều nên gặp lỗi nhiều hơn và cũng gắn bó hơn nên ít churn hơn. Tương quan không suy ra nhân quả (Correlation does not imply causality).",
+      "order_index": 8
+    },
+    {
+      "id": "c6c5f4ce-a37c-45e2-b6c5-8602fac3f02a",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Trong Thang bậc Bằng chứng (Hierarchy of Evidence) dùng để đánh giá chất lượng thiết kế nghiên cứu, thứ tự từ mức độ tin cậy CAO NHẤT xuống THẤP NHẤT là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Randomized Controlled Experiments → Systematic Reviews (Meta-Analysis) → Observational Studies → Case Studies/HiPPO."
+        },
+        {
+          "id": "b",
+          "text": "Observational Studies → Randomized Controlled Experiments → Other Controlled Experiments → Systematic Reviews (Meta-Analysis)."
+        },
+        {
+          "id": "c",
+          "text": "Systematic Reviews (Meta-Analysis) → Randomized Controlled Experiments → Other Controlled Experiments → Observational Studies → Case Studies/HiPPO."
+        },
+        {
+          "id": "d",
+          "text": "Systematic Reviews (Meta-Analysis) → Observational Studies → Randomized Controlled Experiments → Other Controlled Experiments → Case Studies/HiPPO."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Theo Hình 1.3 (Greenhalgh 2014 / Bailar 1983), đỉnh cao nhất là Systematic Reviews của các thí nghiệm ngẫu nhiên có kiểm soát (Meta-Analysis), tiếp đến là Randomized Controlled Experiments (tiêu chuẩn vàng cho nhân quả), Other controlled experiments (tự nhiên, không ngẫu nhiên), Observational studies (cohort, case control), và đáy cùng là Case studies, giai thoại và ý kiến cá nhân/chuyên gia (HiPPO).",
+      "order_index": 9
+    },
+    {
+      "id": "80db2b69-64c3-4be9-95d1-e46137dd98e9",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "multi_select",
+      "prompt": "Theo các tác giả, Online Controlled Experiments mang lại ba lợi ích khoa học nổi bật nào? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Là phương pháp khoa học tốt nhất để thiết lập quan hệ nhân quả với xác suất cao."
+        },
+        {
+          "id": "b",
+          "text": "Có độ nhạy (sensitivity) cao, phát hiện được những thay đổi rất nhỏ mà các kỹ thuật khác (như theo dõi biến thiên theo thời gian) khó nhận ra."
+        },
+        {
+          "id": "c",
+          "text": "Phát hiện được các tác động ngoài ý muốn lên những chỉ số khác như suy giảm hiệu năng, tăng lỗi/crash hoặc ăn mòn lượt nhấp (cannibalizing clicks) từ tính năng khác."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ hoàn toàn nhu cầu xây dựng chiến lược kinh doanh dài hạn vì mọi quyết định cấp cao đều có thể tự động tối ưu bằng A/B test."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Ba lợi ích chính được nêu ở mục 'Why Experiment?' gồm: thiết lập nhân quả, độ nhạy cao với thay đổi nhỏ, và phát hiện thay đổi bất ngờ (như crash, suy giảm hiệu năng, cannibalization). Phương án d sai vì thí nghiệm bổ trợ cho chiến lược chứ không thay thế chiến lược.",
+      "order_index": 10
+    },
+    {
+      "id": "7e19dced-bb98-4457-87d3-9536e6a4b693",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "multi_select",
+      "prompt": "Những điều kiện kỹ thuật nào thuộc nhóm '4 Necessary Ingredients' (4 yếu tố cần thiết) để chạy thí nghiệm có kiểm soát hữu ích? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có các đơn vị thí nghiệm (như người dùng) có thể gán vào các Variant mà không có hoặc có rất ít sự nhiễu lẫn nhau (interference)."
+        },
+        {
+          "id": "b",
+          "text": "Có đủ số lượng đơn vị thí nghiệm (khuyến nghị hàng nghìn đơn vị trở lên; số lượng càng lớn thì phát hiện được tác động càng nhỏ)."
+        },
+        {
+          "id": "c",
+          "text": "Có chỉ số chính (lý tưởng là OEC hoặc surrogate metrics) được thống nhất, đánh giá được thực tế bằng dữ liệu thu thập tin cậy, đồng thời thay đổi dễ triển khai."
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống bắt buộc phải chạy hoàn toàn trên thiết bị đầu cuối (client-side) mà không gọi bất kỳ dịch vụ máy chủ (server-side) nào để đảm bảo tốc độ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "4 yếu tố kỹ thuật cần thiết gồm: (1) đơn vị thí nghiệm ít/không interference, (2) đủ số lượng đơn vị (hàng nghìn+), (3) chỉ số chính/OEC (hoặc surrogate) đo được với dữ liệu log tin cậy, và (4) dễ thực hiện thay đổi. Phương án d sai ngược hoàn toàn: phần mềm server-side dễ thay đổi và thử nghiệm hơn nhiều so với client-side.",
+      "order_index": 11
+    },
+    {
+      "id": "dc34641c-c965-428f-baae-506a06e16f12",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "multi_select",
+      "prompt": "Trong những tình huống nào sau đây việc chạy Online Controlled Experiment là KHÔNG THỂ hoặc cực kỳ khó thực hiện một cách đáng tin cậy? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đánh giá tác động của một thương vụ mua bán và sáp nhập (M&A), vì không thể tồn tại đồng thời cả sự kiện M&A và kịch bản đối chứng (counterfactual)."
+        },
+        {
+          "id": "b",
+          "text": "Thử nghiệm thay đổi thuật toán gợi ý sản phẩm (recommendation algorithm) trên trang thương mại điện tử có hàng trăm nghìn người dùng."
+        },
+        {
+          "id": "c",
+          "text": "Thay đổi phần mềm điều khiển bay của máy bay đòi hỏi quy trình phê duyệt nghiêm ngặt của cơ quan quản lý như FAA, hoặc sản xuất phần cứng điện thoại mới có lead time dài."
+        },
+        {
+          "id": "d",
+          "text": "Các can thiệp trong lĩnh vực y khoa mà việc áp dụng hoặc từ chối điều trị trong thí nghiệm là phi đạo đức hoặc bất hợp pháp."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Controlled experiments không khả thi với M&A (không có counterfactual đồng thời), phần mềm an toàn bay cần FAA duyệt, phần cứng có thời gian sản xuất dài, hoặc can thiệp y khoa phi đạo đức/bất hợp pháp. Ngược lại, thuật toán gợi ý trên website (b) là trường hợp lý tưởng để chạy A/B test.",
+      "order_index": 12
+    },
+    {
+      "id": "cae472c3-889d-4b2d-a77f-44bb581e415e",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Trong Nguyên lý 1 (Tenet 1), vì sao các tác giả khẳng định 'Profit' (Lợi nhuận ngắn hạn) KHÔNG phải là một OEC tốt, còn 'Customer Lifetime Value (CLV)' lại là một OEC mạnh về mặt chiến lược?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Profit không thể tính toán chính xác bằng hệ thống log trực tuyến, trong khi CLV luôn đo được tức thời ngay sau phiên truy cập đầu tiên."
+        },
+        {
+          "id": "b",
+          "text": "Vì Profit chỉ phản ánh chi phí vận hành máy chủ, còn CLV chỉ phản ánh tỷ lệ nhấp quảng cáo của nhóm người dùng mới đăng ký."
+        },
+        {
+          "id": "c",
+          "text": "Vì Profit có phương sai thống kê quá thấp nên không phát hiện được khác biệt, còn CLV có phương sai cao giúp dễ đạt ý nghĩa thống kê."
+        },
+        {
+          "id": "d",
+          "text": "Vì các chiêu trò ngắn hạn như tăng giá có thể đẩy Profit tăng trong thời gian chạy thí nghiệm nhưng lại gây hại dài hạn, còn CLV hướng tới giá trị bền vững."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Lợi nhuận ngắn hạn dễ bị bóp méo bởi 'short-term theatrics' (ví dụ tăng giá bán hoặc nhồi quảng cáo giúp tăng lợi nhuận trước mắt nhưng khiến khách hàng rời bỏ về lâu dài). CLV nắm bắt giá trị trọn đời của khách hàng nên căn chỉnh tốt với mục tiêu dài hạn. Phương án a, b, c đều sai bản chất đo lường và thống kê.",
+      "order_index": 13
+    },
+    {
+      "id": "813f6a49-7d74-44c3-835b-a24de84372c9",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Một công ty công nghệ đặt KPI chính cho các nhóm sản phẩm là 'percent of plan delivered' (tỷ lệ phần trăm kế hoạch tính năng đã bàn giao đúng hạn) thay vì đo tác động lên chỉ số người dùng. Cuốn sách chỉ ra vấn đề cốt lõi của cách làm này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nó cho phép đội ngũ dễ dàng tuyên bố thành công chỉ dựa trên việc xuất xưởng tính năng mà bỏ qua hoàn toàn việc tính năng có thực sự cải thiện các chỉ số trọng yếu hay không."
+        },
+        {
+          "id": "b",
+          "text": "Nó khiến đội ngũ kỹ sư phải tốn quá nhiều tài nguyên cho việc thiết lập hạ tầng thí nghiệm và phân tích dữ liệu trước khi viết mã nguồn."
+        },
+        {
+          "id": "c",
+          "text": "Nó vi phạm nguyên tắc 'data-informed' vì chỉ dựa vào dữ liệu thí nghiệm A/B mà không tham khảo thêm ý kiến lãnh đạo cấp cao (HiPPO)."
+        },
+        {
+          "id": "d",
+          "text": "Nó chỉ phù hợp với các tổ chức đã đạt mức độ trưởng thành cao về A/B testing như Google, Microsoft hay LinkedIn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đo lường lợi ích thực sự cho người dùng tốn chi phí và thường cho thấy thực tế không màu hồng như kỳ vọng. Vì vậy nhiều tổ chức chọn cách dễ là lập kế hoạch, thực thi và tuyên bố thành công dựa trên 'percent of plan delivered' bất chấp tính năng có tạo tác động tích cực hay không.",
+      "order_index": 14
+    },
+    {
+      "id": "984eb6da-36af-411a-8d32-d69992b904ea",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Nguyên lý 3 (Tenet 3: Tổ chức nhận thức rằng mình rất kém trong việc đánh giá giá trị ý tưởng) được minh chứng bằng số liệu thực nghiệm nào tại Microsoft và các lĩnh vực đã tối ưu cao như Bing/Google?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khoảng 70–80% ý tưởng tại Microsoft cải thiện chỉ số mục tiêu, và tỷ lệ này tăng lên 90% ở các sản phẩm trưởng thành như Bing và Google."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ khoảng 1/3 ý tưởng thử nghiệm tại Microsoft cải thiện chỉ số mục tiêu, và tỷ lệ thành công ở các lĩnh vực đã tối ưu cao như Bing và Google chỉ khoảng 10–20%."
+        },
+        {
+          "id": "c",
+          "text": "Hơn 50% thí nghiệm kiếm tiền tại Slack và khoảng 67% dự đoán kết quả tại Quicken Loans đều mang lại tác động tích cực ngay lần thử đầu tiên."
+        },
+        {
+          "id": "d",
+          "text": "Khoảng 90% thử nghiệm tại Netflix thành công nhờ dữ liệu lịch sử phong phú, chỉ có các startup nhỏ mới có tỷ lệ thất bại cao."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Thực tế rất khiêm tốn: chỉ 1/3 ý tưởng tại Microsoft cải thiện chỉ số mục tiêu; ở lĩnh vực tối ưu cao như Bing/Google chỉ khoảng 10–20%; Slack ~30% thí nghiệm monetization dương (70% bị bỏ); Quicken Loans đoán đúng ~33%; Netflix xem 90% những gì họ thử là sai.",
+      "order_index": 15
+    },
+    {
+      "id": "3b727324-9293-445d-b554-1283a0efeebb",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Giả sử một tính năng mới chỉ tác động tới 10% người dùng (triggered population) và giúp cải thiện OEC lên 5% cho phân khúc này. Nếu nhóm bị tác động có đặc điểm tương tự phần còn lại của người dùng, mức cải thiện tổng thể (sau khi pha loãng - dilution) lên toàn bộ hệ thống xấp xỉ là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5.0% vì phần trăm cải thiện không thay đổi theo quy mô phân khúc."
+        },
+        {
+          "id": "b",
+          "text": "2.5% vì người dùng được chia đều 50/50 giữa Control và Treatment."
+        },
+        {
+          "id": "c",
+          "text": "0.5% do mức tăng 5% chỉ áp dụng cho 10% tổng lượng người dùng."
+        },
+        {
+          "id": "d",
+          "text": "0.05% vì phải nhân thêm xác suất sai số chuẩn p-value = 0.05."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong thực tế, nhiều thí nghiệm chỉ ảnh hưởng đến một phân khúc nhỏ nên phải pha loãng (dilute) tác động: 5% × 10% = 0.5% trên toàn hệ thống (khi nhóm triggered tương đồng phần còn lại). Đó là lý do các cải tiến tổng thể thực tế thường rất nhỏ (0.1% đến 2%).",
+      "order_index": 16
+    },
+    {
+      "id": "ce570b31-8cbd-47ad-989f-35e63377b037",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Đội ngũ Relevance tại Bing có mục tiêu cải thiện OEC thêm 2% mỗi năm bằng cách cộng dồn tác động từ các thí nghiệm đã triển khai. Vì sao họ chỉ ghi nhận điểm thành tích (credit) dựa trên một 'certification experiment' (thí nghiệm nhân bản với một Treatment duy nhất) thay vì dùng ngay kết quả từ lần thử nghiệm ban đầu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì nền tảng ExP không lưu trữ dữ liệu OEC của các vòng thử nghiệm lặp ban đầu nên bắt buộc phải chạy lại để xuất báo cáo cuối năm."
+        },
+        {
+          "id": "b",
+          "text": "Vì thí nghiệm ban đầu luôn bị thiếu mẫu thống kê nên không thể tính toán được độ chênh lệch delta giữa Control và Treatment."
+        },
+        {
+          "id": "c",
+          "text": "Vì các thí nghiệm trên Bing không có tính cộng dồn, nên certification experiment giúp chuyển đổi tác động nhân thành tác động cộng."
+        },
+        {
+          "id": "d",
+          "text": "Vì khi chạy hàng nghìn Treatment, một số kết quả có thể trông tích cực chỉ do ngẫu nhiên (by chance), nên cần nhân bản độc lập (và có thể áp dụng shrinking) để ước lượng chính xác hơn."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi chạy hàng nghìn Treatment và tinh chỉnh qua nhiều vòng lặp, một số kết quả dương xuất hiện chỉ do may rủi (winner's curse / multiple testing). Chạy một certification/replication experiment với duy nhất 1 Treatment (và gần đây còn kết hợp shrinking Treatment effect) giúp tránh thổi phồng thành tích và tăng độ chính xác.",
+      "order_index": 17
+    },
+    {
+      "id": "146c175e-50a2-4f6c-82ef-d9409c254474",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Đội ngũ Bing Ads duy trì tăng trưởng doanh thu 15–25%/năm thông qua việc phát hành các 'gói' (packages) cải tiến nhỏ hàng tháng. Vì sao trong biểu đồ lịch sử của Bing Ads vẫn tồn tại một số gói hàng tháng có tác động doanh thu ÂM được chủ động triển khai?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Do phải đáp ứng các ràng buộc về không gian hiển thị (space constraints) hoặc các yêu cầu pháp lý bắt buộc."
+        },
+        {
+          "id": "b",
+          "text": "Do đội ngũ bỏ qua giai đoạn A/B testing trong những tháng thấp điểm để tiết kiệm chi phí vận hành máy chủ."
+        },
+        {
+          "id": "c",
+          "text": "Do lỗi thuật toán phân bổ ngẫu nhiên khiến nhóm Control và Treatment bị đảo ngược nhãn trong các tháng đó."
+        },
+        {
+          "id": "d",
+          "text": "Do Bing cố tình giảm doanh thu định kỳ vào mùa hè để tạo hiệu ứng tăng trưởng đột biến vào mùa lễ tháng 12."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Sách nêu rõ: hầu hết các gói tháng của Bing Ads mang lại cải thiện nhỏ từng bước ('inch-by-inch'), nhưng một số gói hàng tháng được biết trước là có tác động âm vẫn phải ship do ràng buộc không gian hiển thị (space constraints) hoặc yêu cầu pháp lý (legal requirements). Còn đỉnh tháng 12 là do tính mùa vụ (seasonality) khi nhu cầu mua sắm tăng mạnh.",
+      "order_index": 18
+    },
+    {
+      "id": "9e600c28-92bb-45ee-ad4e-31a3a900dc4d",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Theo các tác giả, điều gì quyết định một thí nghiệm có kiểm soát là 'thú vị' (interesting experiment) và mang lại giá trị học hỏi cao nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thí nghiệm xác nhận đúng 100% giả thuyết ban đầu của đội ngũ với mức p-value nhỏ hơn 0.001."
+        },
+        {
+          "id": "b",
+          "text": "Chênh lệch tuyệt đối giữa kết quả kỳ vọng và kết quả thực tế lớn — đặc biệt khi điều tưởng chừng nhỏ nhặt lại tạo đột phá, hoặc điều kỳ vọng lớn lại không xảy ra."
+        },
+        {
+          "id": "c",
+          "text": "Thí nghiệm sử dụng kiến trúc phức tạp với hơn mười Variant chạy song song trên nhiều nền tảng di động và máy tính."
+        },
+        {
+          "id": "d",
+          "text": "Thí nghiệm giúp tăng trực tiếp doanh thu trong tuần đầu tiên mà không cần theo dõi các chỉ số phụ trợ khác."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Thí nghiệm thú vị là thí nghiệm có chênh lệch tuyệt đối lớn giữa kỳ vọng và thực tế: nếu điều ta nghĩ sẽ xảy ra và nó xảy ra thì ta học được rất ít; nếu ta nghĩ nó sẽ xảy ra nhưng không xảy ra (như Bing social), ta học được điều quan trọng; nếu ta nghĩ chỉ là thay đổi nhỏ nhưng kết quả lại bùng nổ (như Bing ad headline), ta học được điều cực kỳ giá trị.",
+      "order_index": 19
+    },
+    {
+      "id": "e46a9fc1-e048-4718-a0eb-8a313663dded",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Sau thành công lớn từ các thí nghiệm tinh chỉnh màu sắc ('41 Shades of Blue' của Google và tinh chỉnh màu của Bing mang về hơn 10 triệu USD/năm tại Mỹ), nhận định thực tế nào của các tác giả về việc tiếp tục thử nghiệm màu sắc là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các công ty nên chạy thí nghiệm đổi sắc độ màu mỗi quý vì sở thích màu sắc của người dùng thay đổi liên tục theo mùa."
+        },
+        {
+          "id": "b",
+          "text": "Thí nghiệm màu sắc chứng minh vai trò của đội ngũ thiết kế (design) là không cần thiết khi đã có nền tảng A/B testing."
+        },
+        {
+          "id": "c",
+          "text": "Vì đã quét một dải màu rất rộng rồi nên việc tiếp tục thử nghiệm loay hoay với màu sắc khó có khả năng mang lại thêm cải thiện đáng kể nào nữa."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ những thay đổi màu sắc trên thiết bị di động mới tạo ra tác động doanh thu, còn trên máy tính để bàn tác động gần như bằng không."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Các tác giả lưu ý một edge case quan trọng: dù '41 Shades of Blue' là ví dụ tuyệt vời về thay đổi nhỏ tạo tác động lớn (và giúp xây dựng quan hệ hợp tác chặt chẽ giữa design và experimentation), nhưng một khi đã quét dải màu rộng, việc tiếp tục thử nghiệm màu sắc khó mang lại bước nhảy đáng kể nào nữa.",
+      "order_index": 20
+    },
+    {
+      "id": "98019dbe-b077-4a9c-ad10-2e843a0f049d",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Điểm chung sâu sắc nhất giữa hai case study tại Amazon — chuyển ưu đãi thẻ tín dụng sang trang giỏ hàng (2004) và gợi ý sản phẩm theo giỏ hàng của Greg Linden — là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả hai đều yêu cầu viết lại toàn bộ hệ thống backend tìm kiếm của Amazon trong hơn một năm trước khi thử nghiệm."
+        },
+        {
+          "id": "b",
+          "text": "Cả hai đều bị hủy bỏ sau giai đoạn thử nghiệm vì làm giảm tốc độ tải trang giỏ hàng quá 100 mili-giây."
+        },
+        {
+          "id": "c",
+          "text": "Cả hai đều bắt nguồn từ đề xuất trực tiếp của lãnh đạo cấp cao bộ phận Marketing và được phê duyệt triển khai không cần đối chứng."
+        },
+        {
+          "id": "d",
+          "text": "Cả hai đều tận dụng bối cảnh giỏ hàng nơi người dùng có ý định mua rõ ràng và dùng thí nghiệm có kiểm soát để chứng minh giá trị kinh doanh vượt trội (thậm chí vượt qua sự phản đối của HiPPO)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Ưu đãi thẻ tín dụng (2004) chuyển từ trang chủ (CTR rất thấp) sang trang giỏ hàng kèm phép tính tiết kiệm rõ ràng khi người dùng có ý định mua -> tăng lợi nhuận hàng chục triệu USD/năm. Gợi ý giỏ hàng của Greg Linden từng bị SVP Marketing kịch liệt phản đối ('sẽ làm xao nhãng thanh toán') nhưng A/B test đã thắng áp đảo và được triển khai.",
+      "order_index": 21
+    },
+    {
+      "id": "4dcbc061-3f3d-46e5-a058-8a9c2cb91aaf",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Trong case study 'Speed Matters a LOT' tại Bing, năm 2012 mỗi 10ms cải thiện tốc độ máy chủ đủ trả chi phí một năm của một kỹ sư. Đến năm 2015, khi 95% truy vấn đã phản hồi dưới 1 giây, vì sao chỉ cần mỗi 4ms cải thiện là đã đủ tài trợ cho một kỹ sư cả năm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mặc dù tác động tương đối lên doanh thu có giảm nhẹ, nhưng tổng doanh thu của Bing đã tăng trưởng mạnh đến mức giá trị tuyệt đối của mỗi mili-giây cao hơn trước."
+        },
+        {
+          "id": "b",
+          "text": "Vì chi phí lương kỹ sư phần mềm tại Microsoft đã giảm hơn một nửa trong giai đoạn từ năm 2012 đến năm 2015."
+        },
+        {
+          "id": "c",
+          "text": "Vì mối quan hệ giữa tốc độ và doanh thu đã đổi chiều: khi trang tải dưới 1 giây, làm chậm trang sẽ giúp tăng doanh thu quảng cáo."
+        },
+        {
+          "id": "d",
+          "text": "Vì đến năm 2015 Bing đã ngừng đo lường các chỉ số trải nghiệm người dùng như time-to-success và chỉ tính doanh thu thuần."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Nghiên cứu tiếp nối năm 2015 cho thấy ngay cả khi p95 < 1 giây, cải thiện hiệu năng vẫn cải thiện mạnh các chỉ số người dùng. Dù tác động tương đối (%) lên doanh thu giảm đôi chút, tổng doanh thu Bing đã tăng rất mạnh khiến mỗi ms cải thiện có giá trị lớn hơn trước (4ms đủ trả lương 1 kỹ sư/năm). Amazon cũng ghi nhận làm chậm 100ms giảm 1% doanh số.",
+      "order_index": 22
+    },
+    {
+      "id": "c9a805b3-20b1-4154-8c0e-96addce263e5",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Trong thí nghiệm giảm thiểu phần mềm độc hại (Malware Reduction) trên 3.8 triệu người dùng Bing, Microsoft đã áp dụng giải pháp kỹ thuật nào và thu được kết quả ra sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chặn hoàn toàn mọi trình duyệt cũ truy cập Bing, giúp tăng doanh thu quảng cáo nhưng làm giảm mạnh số phiên trên mỗi người dùng (Sessions per user)."
+        },
+        {
+          "id": "b",
+          "text": "Ghi đè các hàm cơ bản chỉnh sửa DOM để chỉ cho phép thay đổi giới hạn từ nguồn tin cậy, giúp cải thiện mọi chỉ số chính (Sessions/user, doanh thu nhiều triệu USD, tốc độ tải trang nhanh hơn hàng trăm ms)."
+        },
+        {
+          "id": "c",
+          "text": "Hiển thị thêm quảng cáo của Bing đè lên vị trí quảng cáo của malware, giúp tăng doanh thu nhưng làm tăng thời gian tải trang lên vài trăm mili-giây."
+        },
+        {
+          "id": "d",
+          "text": "Yêu cầu người dùng cài đặt phần mềm diệt virus trước khi tìm kiếm, dẫn tới giảm tỷ lệ thành công tìm kiếm nhưng cải thiện chất lượng quảng cáo."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Malware trong các 'freeware' chèn quảng cáo chất lượng kém vào trang Bing và xóa quảng cáo của Bing. Microsoft ghi đè các hàm chỉnh sửa DOM (Document Object Model) để chỉ cho phép nguồn tin cậy chỉnh sửa -> cải thiện đồng loạt mọi chỉ số: Sessions/user, tỷ lệ tìm kiếm thành công, tốc độ nhấp vào link hữu ích, tăng doanh thu vài triệu USD/năm và giảm page-load time hàng trăm ms.",
+      "order_index": 23
+    },
+    {
+      "id": "f9c8adf8-58c1-4980-81c1-3370d9c5abb9",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Năm 2004, Amazon thử nghiệm thuật toán tìm kiếm backend mới ('People who searched for X bought item Y') cho các truy vấn mơ hồ như '24' (phim truyền hình). Điểm yếu (trade-off) của thuật toán này là gì và thí nghiệm có kiểm soát đã giúp Amazon ra quyết định như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thuật toán tốn quá nhiều tài nguyên CPU làm chậm trang 200ms, nên Amazon đã hủy bỏ hoàn toàn ý tưởng sau thí nghiệm."
+        },
+        {
+          "id": "b",
+          "text": "Thuật toán chỉ hoạt động tốt với sản phẩm sách và đĩa CD, không thể áp dụng cho các danh mục hàng hóa khác trên Amazon."
+        },
+        {
+          "id": "c",
+          "text": "Một số sản phẩm hiển thị không chứa từ khóa trong câu truy vấn, nhưng thí nghiệm cho thấy thuật toán vẫn tăng tổng doanh thu Amazon thêm 3% (hàng trăm triệu USD) nên đã được triển khai."
+        },
+        {
+          "id": "d",
+          "text": "Thuật toán làm giảm tỷ lệ nhấp trên các truy vấn cụ thể, nên Amazon chỉ bật tính năng này cho riêng từ khóa '24'."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trước đó tìm '24' trả về kết quả rất tệ (CD 24 Italian Songs, quần áo trẻ 24 tháng, thanh treo khăn 24 inch). Thuật toán mới trả về DVD và sách của phim '24'. Dù có điểm yếu là đôi khi trả về mục không chứa đúng từ khóa tìm kiếm, A/B test chứng minh thay đổi này tăng 3% tổng doanh thu Amazon (hàng trăm triệu USD).",
+      "order_index": 24
+    },
+    {
+      "id": "32fadaad-e13b-41cc-a93d-24d6eb7457dc",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Theo David Collis về 'Lean Strategy Process' (Quy trình chiến lược tinh gọn), mối quan hệ giữa Chiến lược (Strategy) và Thí nghiệm có kiểm soát (Controlled Experiments) nên được hiểu như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chiến lược và thí nghiệm là hai cách tiếp cận đối lập: tổ chức chỉ nên chọn lập kế hoạch chiến lược chặt chẽ hoặc chạy thí nghiệm tự do."
+        },
+        {
+          "id": "b",
+          "text": "Thí nghiệm chỉ nên dùng cho các thay đổi giao diện nhỏ, hoàn toàn không có vai trò cung cấp vòng phản hồi cho chiến lược doanh nghiệp."
+        },
+        {
+          "id": "c",
+          "text": "Chiến lược nên loại bỏ hoàn toàn hành vi khởi nghiệp thử-sai để mọi nguồn lực chỉ tập trung thực thi đúng bản kế hoạch ban đầu."
+        },
+        {
+          "id": "d",
+          "text": "Chiến lược hiệu quả xác định các ranh giới (bounds) cho đổi mới và thí nghiệm, giúp phòng tránh cả hai thái cực: lập kế hoạch cứng nhắc (rigid planning) và thử nghiệm vô tội vạ (unrestrained experimentation)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "David Collis chỉ ra chiến lược và thí nghiệm bổ trợ lẫn nhau (synergistic): chiến lược xác định ranh giới để đổi mới và thí nghiệm diễn ra đúng hướng, tránh hai thái cực là rigid planning và unrestrained experimentation. Khi gói chiến lược vào OEC, thí nghiệm tạo vòng phản hồi giá trị cho chiến lược.",
+      "order_index": 25
+    },
+    {
+      "id": "46a7f9fc-42fa-4912-846d-d261b3ea3e99",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Trong Kịch bản 1 (đã có chiến lược và sản phẩm đủ người dùng), vì sao các tác giả khuyên nên cải tiến thiết kế website theo từng vòng lặp liên tục thay vì thực hiện thiết kế lại toàn bộ (complete site redesign)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thiết kế lại toàn bộ khiến người dùng chịu hiệu ứng quen cũ (primacy effects) và thường thất bại, thậm chí không đạt nổi mức ngang bằng (parity) với trang cũ trên các chỉ số chính."
+        },
+        {
+          "id": "b",
+          "text": "Thiết kế lại toàn bộ không thể áp dụng cơ chế phân bổ ngẫu nhiên người dùng vì thay đổi quá nhiều tệp HTML cùng lúc."
+        },
+        {
+          "id": "c",
+          "text": "Cải tiến lặp liên tục đảm bảo 100% thí nghiệm đều cải thiện OEC mà không bao giờ gặp rủi ro thất bại."
+        },
+        {
+          "id": "d",
+          "text": "Người dùng luôn thích giao diện mới hoàn toàn nên thiết kế lại toàn bộ sẽ tạo ra hiệu ứng tích cực quá lớn gây sai lệch hệ thống đo lường."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Complete site redesigns khiến người dùng chịu primacy effects (đã quen với cách hoạt động cũ) và thực tế thường xuyên thất bại, thậm chí không đạt nổi parity so với trang cũ. Cải tiến lặp liên tục qua thí nghiệm giúp tiến dần tới thiết kế tốt hơn một cách an toàn và đo lường được.",
+      "order_index": 26
+    },
+    {
+      "id": "22464d06-9cbc-4702-a350-813a85e509d1",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Khái niệm 'Strategic Integrity' (Sinofsky & Iansiti, 2009) có ý nghĩa gì và OEC đóng vai trò gì trong việc tạo ra Strategic Integrity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Là việc giữ nguyên một bản chiến lược duy nhất không bao giờ thay đổi; OEC giúp khóa cứng các chỉ số đo lường qua nhiều năm."
+        },
+        {
+          "id": "b",
+          "text": "Là việc khớp nối tầm nhìn chỉ đạo từ trên xuống (top-down) với các công việc thực thi từ dưới lên (bottom-up); OEC giúp hiện thực hóa chiến lược một cách tường minh và căn chỉnh tính năng được tung ra theo chiến lược."
+        },
+        {
+          "id": "c",
+          "text": "Là việc xây dựng cơ cấu tổ chức hoàn hảo trước khi viết dòng mã đầu tiên; OEC chỉ dùng để đánh giá hiệu suất cá nhân của từng lập trình viên."
+        },
+        {
+          "id": "d",
+          "text": "Là việc tách biệt hoàn toàn đội ngũ chiến lược với đội ngũ kỹ thuật; OEC đóng vai trò rào chắn bảo mật dữ liệu giữa hai bộ phận."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Strategic Integrity không phải là tạo ra chiến lược hoàn hảo trên giấy hay tổ chức hoàn hảo, mà là thực thi đúng chiến lược nhờ khớp nối định hướng top-down với công việc bottom-up. Gắn chiến lược vào OEC biến chiến lược thành tiêu chí rõ ràng để căn chỉnh mọi tính năng được ship.",
+      "order_index": 27
+    },
+    {
+      "id": "846dfefd-28e4-45b0-a10c-08b348d4b047",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về Guardrail Metrics (chỉ số rào chắn) và các ví dụ minh họa trong Chương 1? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Guardrail metrics xác định những yếu tố mà tổ chức KHÔNG sẵn sàng đánh đổi hoặc làm suy giảm khi tối ưu các mục tiêu khác (tương ứng nguyên tắc chiến lược của Porter: chọn điều không làm)."
+        },
+        {
+          "id": "b",
+          "text": "Trong phần mềm, tỷ lệ crash tương tự như 'an toàn hành khách' trên một con tàu du lịch đang chìm — nếu crash tăng lên thì mọi cải tiến về ánh sáng hay đồ ăn đều trở nên vô nghĩa."
+        },
+        {
+          "id": "c",
+          "text": "Tai nạn chuyến bay Eastern Air Lines Flight 401 (1972) là bài học kinh điển về việc bỏ quên guardrail metric quan trọng (độ cao) khi phi hành đoàn quá tập trung vào đèn báo càng hạ cánh bị cháy."
+        },
+        {
+          "id": "d",
+          "text": "Guardrail metrics chỉ cần được kiểm tra một lần mỗi năm sau khi toàn bộ các thí nghiệm sản phẩm đã được triển khai cho 100% người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Guardrail metrics bảo vệ những điều tổ chức không chấp nhận suy giảm (ví dụ an toàn hành khách / software crashes, hoặc độ cao trong vụ Eastern Air Lines Flight 401 năm 1972). Phương án d sai vì guardrail phải được theo dõi liên tục ngay trong quá trình chạy thí nghiệm.",
+      "order_index": 28
+    },
+    {
+      "id": "65434a45-fd1a-49e6-b641-c1f4be12bfcb",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "multi_select",
+      "prompt": "Trong Kịch bản 2 (cân nhắc Pivot bằng cách thử nghiệm các ý tưởng đột phá - radical ideas), cách chạy và đánh giá thí nghiệm cần lưu ý điều chỉnh hai khía cạnh cốt lõi nào? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thời lượng và quy mô thí nghiệm: có thể cần chạy dài hơn, lớn hơn hoặc thiết kế ở cấp quốc gia để vượt qua primacy effects/change aversion và đạt ngưỡng tạo tác động trong thị trường hai chiều (như tảng băng cần vượt điểm tan chảy 32°F)."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ nên chạy duy nhất một thí nghiệm lớn kéo dài 24 giờ; nếu thất bại thì kết luận ngay toàn bộ chiến lược là sai và lập tức hủy dự án."
+        },
+        {
+          "id": "c",
+          "text": "Số lượng ý tưởng thử nghiệm: cần thử nhiều chiến thuật (tactics) khác nhau vì một thí nghiệm thất bại có thể chỉ do chiến thuật kém chứ chưa chắc chiến lược sai; chỉ khi nhiều chiến thuật cùng thất bại mới cân nhắc pivot."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ hoàn toàn các thí nghiệm tối ưu nhỏ (hill-climbing) và dồn 100% nguồn lực kỹ thuật vào một cú nhảy lớn duy nhất."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Khi thử nghiệm radical ideas, cần lưu ý (1) Duration & scale (vượt primacy effect, change aversion, và ngưỡng hiệu ứng marketplace kiểu 'ice cube melting point') và (2) Number of ideas tested (mỗi thí nghiệm chỉ test 1 tactic; cần nhiều thử nghiệm trước khi kết luận chiến lược sai). Ngoài ra, sách khuyên duy trì danh mục đầu tư (portfolio): phần lớn là tối ưu gần, kèm một vài ý tưởng đột phá (nên d sai).",
+      "order_index": 29
+    },
+    {
+      "id": "5a0e599f-5ab4-4204-8f8c-005b2e5a4fdf",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Bing đã đầu tư hơn 25 triệu USD trong khoảng 2 năm cho chiến lược tích hợp mạng xã hội (Facebook, Twitter) nhưng nhiều thí nghiệm không cho thấy tác động đáng kể lên các chỉ số chính, dẫn đến quyết định hủy bỏ. Nguyên lý kinh tế nào giải thích vì sao việc từ bỏ này là quyết định đúng đắn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hiệu ứng mạng lưới (Network effect): càng ít người dùng tương tác với khung mạng xã hội thì chi phí biên càng tăng theo cấp số nhân."
+        },
+        {
+          "id": "b",
+          "text": "Lợi thế quy mô (Economies of scale): chỉ khi đầu tư vượt mốc 100 triệu USD thì một tính năng mạng xã hội mới bắt đầu sinh lời."
+        },
+        {
+          "id": "c",
+          "text": "Chi phí chìm (Sunk cost): khoản tiền đã chi cho một vụ đặt cược thất bại là chi phí không thể thu hồi, nên cần ra quyết định hướng tới tương lai dựa trên dữ liệu thực nghiệm."
+        },
+        {
+          "id": "d",
+          "text": "Hiệu ứng quen cũ (Primacy effect): sau hai năm người dùng mới bắt đầu quen với tính năng cũ nên không thể đo lường được nữa."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Dù rất khó từ bỏ một khoản đầu tư lớn (>25 triệu USD trong 2 năm), lý thuyết kinh tế chỉ ra rằng các khoản đặt cược thất bại là chi phí chìm (sunk costs). Quyết định đúng đắn phải hướng tới tương lai (forward-looking) dựa trên dữ liệu hiện có từ các thí nghiệm.",
+      "order_index": 30
+    },
+    {
+      "id": "53905baf-3fea-485a-8a38-f44162782416",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "single_choice",
+      "prompt": "Eric Ries dùng thuật ngữ 'Achieved failure' để mô tả hiện tượng nào, và các tác giả của sách phản biện quan điểm 'không thể giảm sự bất định (uncertainty)' bằng cách nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "'Achieved failure' là việc thất bại trong việc viết mã chạy được; các tác giả cho rằng chỉ cần thuê thêm chuyên gia để loại bỏ hoàn toàn uncertainty."
+        },
+        {
+          "id": "b",
+          "text": "'Achieved failure' là việc thí nghiệm A/B cho kết quả âm; các tác giả đồng ý với Sinofsky & Iansiti rằng uncertainty không bao giờ giảm được."
+        },
+        {
+          "id": "c",
+          "text": "'Achieved failure' là việc dừng thí nghiệm quá sớm do thiếu traffic; các tác giả đề xuất bỏ qua MVP và triển khai thẳng sản phẩm hoàn chỉnh."
+        },
+        {
+          "id": "d",
+          "text": "'Achieved failure' là việc thực thi xuất sắc, trung thành và chặt chẽ một kế hoạch hóa ra hoàn toàn sai lầm; các tác giả khẳng định chạy thí nghiệm có kiểm soát với MVP giúp giảm đáng kể uncertainty (gắn với khái niệm EVI)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Eric Ries định nghĩa 'achieved failure' là thực thi hoàn hảo một kế hoạch sai lầm từ gốc. Trái với quan điểm của Sinofsky & Iansiti rằng không thể giảm uncertainty, các tác giả nhấn mạnh thí nghiệm có kiểm soát kết hợp MVP giúp thu thập dữ liệu, lặp nhanh và giảm uncertainty đáng kể — liên kết chặt chẽ với EVI (Expected Value of Information) của Douglas Hubbard.",
+      "order_index": 31
+    },
+    {
+      "id": "45c02342-c3a3-427a-b097-558f2809bde2",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "question_type": "multi_select",
+      "prompt": "So với thí nghiệm A/B cổ điển (classical A/B test), Multi-Armed Bandit (MAB) hoạt động theo cơ chế phân bổ traffic động sang Variant hoạt động tốt hơn. Những hạn chế lớn nào của MAB được nêu trong Chương 1? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mục tiêu đánh giá phải quy về một OEC đơn lẻ (ví dụ đánh đổi giữa các chỉ số phải công thức hóa đơn giản)."
+        },
+        {
+          "id": "b",
+          "text": "OEC phải đo lường được tương đối tốt trong khoảng thời gian giữa các lần phân bổ lại traffic (phù hợp với CTR hơn là chỉ số chậm như sessions)."
+        },
+        {
+          "id": "c",
+          "text": "MAB luôn kém hiệu quả hơn A/B test cổ điển vì bắt buộc phải giữ tỷ lệ traffic cố định 50/50 cho đến hết thí nghiệm."
+        },
+        {
+          "id": "d",
+          "text": "Có thể phát sinh sai lệch (bias) khi chuyển những người dùng từng tiếp xúc với Variant tệ sang phân bổ không đồng đều vào các Variant đang thắng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "MAB thường hiệu quả hơn A/B test cổ điển vì tự động dồn traffic về Variant thắng thay vì chờ hết thí nghiệm (nên c sai). Tuy nhiên MAB có 3 hạn chế lớn: (1) cần một OEC đơn lẻ, (2) OEC phải đo được nhanh giữa các chu kỳ tái phân bổ (như CTR vs. sessions), và (3) nguy cơ bias khi chuyển người dùng đã tiếp xúc với Variant kém sang các Variant thắng không đều.",
+      "order_index": 32
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "70ac5533-0916-425f-a371-99a01a69ffee",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Online Controlled Experiment (A/B Test) còn có những tên gọi đồng nghĩa nào trong thực tế?",
+      "back_text": "A/B/n tests, field experiments, randomized controlled experiments, split tests, bucket tests, và flights. Sách dùng 'controlled experiments' và 'A/B tests' thay thế cho nhau bất kể số lượng Variant.",
+      "hint": "6 tên gọi khác nhau",
+      "order_index": 1
+    },
+    {
+      "id": "06c0b201-ad72-4cca-9fa5-ccc2b0d65ccf",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Instrumentation trong thí nghiệm trực tuyến là gì?",
+      "back_text": "Là quá trình theo dõi và ghi nhật ký (monitoring & logging) mọi tương tác của người dùng với hệ thống (như click quảng cáo, doanh thu, hiệu năng) để tính toán các chỉ số so sánh giữa các Variant.",
+      "hint": "Ghi nhật ký tương tác",
+      "order_index": 2
+    },
+    {
+      "id": "af512fa0-90ba-4d7d-bd04-b9deef8d79c9",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Overall Evaluation Criterion (OEC) là gì và yêu cầu cốt lõi của nó là gì?",
+      "back_text": "Là thước đo định lượng mục tiêu của thí nghiệm (còn gọi là Response/Dependent variable, Outcome, Fitness Function). Yêu cầu cốt lõi: đo được trong ngắn hạn (1–2 tuần) nhưng có quan hệ nhân quả thúc đẩy mục tiêu chiến lược dài hạn.",
+      "hint": "Thước đo mục tiêu thí nghiệm",
+      "order_index": 3
+    },
+    {
+      "id": "f63c5774-a308-456c-9eed-51f908f89082",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "So sánh 'Profit' ngắn hạn vs. 'Customer Lifetime Value (CLV)' khi chọn OEC.",
+      "back_text": "Profit ngắn hạn là OEC tồi vì dễ bị thao túng bằng chiêu trò ngắn hạn (như tăng giá, nhồi quảng cáo) gây hại dài hạn. CLV là OEC chiến lược mạnh vì phản ánh giá trị bền vững trọn đời của khách hàng.",
+      "hint": "Ngắn hạn vs. bền vững",
+      "order_index": 4
+    },
+    {
+      "id": "9bbd84b3-2ac3-42c1-bc7a-275b56ee6389",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Phân biệt Parameter và Level (Value) trong thiết kế thí nghiệm.",
+      "back_text": "Parameter (factor/variable) là biến thực nghiệm có thể kiểm soát được và được kỳ vọng ảnh hưởng đến OEC (vd: màu nút). Level (value) là các giá trị cụ thể được gán cho Parameter đó (vd: xanh, đỏ).",
+      "hint": "Biến và giá trị gán",
+      "order_index": 5
+    },
+    {
+      "id": "fe7f3f35-1848-40b1-89ec-9902fee60454",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "So sánh Univariable Test (A/B/n) vs. Multivariate Test (MVT).",
+      "back_text": "Univariable test chỉ thay đổi 1 Parameter với 2 hay nhiều giá trị (A/B, A/B/C/D). MVT đánh giá đồng thời nhiều Parameter (vd: màu chữ và cỡ chữ) để tìm cực trị toàn cục (global optimum) khi các Parameter tương tác với nhau.",
+      "hint": "Đơn biến vs. đa biến",
+      "order_index": 6
+    },
+    {
+      "id": "53efff5d-3859-42ee-aa26-df92959fcb8d",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Variant là gì? Control có vai trò đặc biệt gì trong định nghĩa của sách?",
+      "back_text": "Variant là một trải nghiệm người dùng được kiểm thử bằng cách gán giá trị cho các Parameter. Control là một Variant đặc biệt: phiên bản hiện tại dùng để so sánh và là điểm quay lui (fallback) khi phát hiện bug.",
+      "hint": "Trải nghiệm & điểm dự phòng",
+      "order_index": 7
+    },
+    {
+      "id": "11fe6887-9a32-455d-9153-e5c14b5d7fc7",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Randomization Unit là gì và phải đáp ứng 2 tính chất bắt buộc nào?",
+      "back_text": "Là đơn vị được ánh xạ vào các Variant qua quá trình giả ngẫu nhiên (như hashing). Phải đảm bảo: (1) Persistent (nhất quán qua các lần truy cập) và (2) Independent (độc lập giữa các đơn vị). Khuyến nghị dùng `user` (ngoài ra có `page`, `session`, `user-day`).",
+      "hint": "Đơn vị & 2 tính chất",
+      "order_index": 8
+    },
+    {
+      "id": "609e9071-a92d-45f3-970d-ef6559eb93d1",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Vì sao 'Random' KHÔNG có nghĩa là 'haphazard/unplanned'? Cho 2 ví dụ lịch sử.",
+      "back_text": "Random là lựa chọn có chủ đích dựa trên xác suất. Ví dụ: (1) Máy tạo xung của RAND (1940s) bị lệch phần cứng gây bias; (2) Thử nghiệm streptomycin của US VA thất bại do bác sĩ thiên vị khi chọn bệnh nhân, trái với blind protocol thành công ở Anh.",
+      "hint": "RAND 1940s & thử nghiệm VA",
+      "order_index": 9
+    },
+    {
+      "id": "a44df31b-4ec5-4868-8d23-23e28140ebb7",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Bài học Tương quan vs. Nhân quả từ case study Microsoft Office 365 là gì?",
+      "back_text": "Người dùng Office 365 gặp nhiều lỗi/crash lại có tỷ lệ churn thấp hơn. Nguyên nhân không phải lỗi giúp giữ chân khách, mà do biến chung là mức độ sử dụng (`usage`): heavy users dùng nhiều nên vừa ít churn vừa gặp nhiều lỗi hơn.",
+      "hint": "Crash, churn và biến chung",
+      "order_index": 10
+    },
+    {
+      "id": "8ce21717-f215-4f78-9448-647d6f7fc3c5",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Liệt kê 5 bậc của Hierarchy of Evidence từ cao xuống thấp.",
+      "back_text": "1. Systematic Reviews / Meta-Analysis của RCTs; 2. Randomized Controlled Experiments (tiêu chuẩn vàng nhân quả); 3. Other controlled experiments (tự nhiên, không ngẫu nhiên); 4. Observational studies (cohort, case control); 5. Case studies, giai thoại & ý kiến cá nhân/HiPPO.",
+      "hint": "Tháp chất lượng bằng chứng",
+      "order_index": 11
+    },
+    {
+      "id": "bd60592c-5273-42e7-ad80-00b3ede6a44f",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "HiPPO là viết tắt của từ gì và tổ chức data-driven ứng xử với HiPPO ra sao?",
+      "back_text": "HiPPO = Highest Paid Person's Opinion (ý kiến của người được trả lương cao nhất). Tổ chức data-driven/data-informed thu thập dữ liệu liên quan để cung cấp thông tin cho HiPPO ra quyết định thay vì dựa vào trực giác thuần túy.",
+      "hint": "Trực giác lãnh đạo, dữ liệu",
+      "order_index": 12
+    },
+    {
+      "id": "25e80db3-3e12-4f49-84cc-4a199c4bfc8f",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Nêu 3 ưu điểm khoa học nổi bật của Online Controlled Experiments.",
+      "back_text": "(1) Thiết lập quan hệ nhân quả với xác suất cao nhất; (2) Độ nhạy (sensitivity) cao để phát hiện thay đổi nhỏ khó thấy qua chuỗi thời gian; (3) Phát hiện tác động ngoài ý muốn (giảm hiệu năng, tăng crash, ăn mòn click từ tính năng khác).",
+      "hint": "Nhân quả, độ nhạy, bất ngờ",
+      "order_index": 13
+    },
+    {
+      "id": "7e89dd38-01ad-483b-8f43-3810a2f52a05",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Nêu 4 Necessary Ingredients (4 yếu tố kỹ thuật cần thiết) để chạy thí nghiệm hữu ích.",
+      "back_text": "(1) Có đơn vị thí nghiệm ít/không nhiễu lẫn nhau (interference); (2) Đủ số lượng đơn vị (khuyến nghị hàng nghìn+); (3) Có OEC (hoặc surrogate) được thống nhất và log dữ liệu tin cậy; (4) Dễ thực hiện thay đổi (server-side dễ hơn client-side/phần cứng).",
+      "hint": "4 điều kiện kỹ thuật",
+      "order_index": 14
+    },
+    {
+      "id": "d4fafa7e-56fc-4952-91ec-b8d0f8225552",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Nêu các tình huống KHÔNG thể hoặc rất khó chạy Controlled Experiment.",
+      "back_text": "M&A (không có counterfactual đồng thời), phần mềm điều khiển bay cần FAA phê duyệt, phần cứng mới có lead time sản xuất dài (điện thoại mới), và các can thiệp y khoa phi đạo đức/bất hợp pháp. Khi đó cần dùng mô hình hóa hoặc kỹ thuật bổ trợ.",
+      "hint": "Giới hạn của A/B testing",
+      "order_index": 15
+    },
+    {
+      "id": "b86d17d9-4d2b-494d-886d-a3989d05dc2e",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Nêu 3 Tenets (3 nguyên lý nền tảng) của tổ chức muốn chạy Online Controlled Experiments.",
+      "back_text": "1. Muốn ra quyết định dựa trên dữ liệu và đã chuẩn hóa OEC. 2. Sẵn sàng đầu tư hạ tầng và kiểm định để kết quả đáng tin cậy. 3. Thừa nhận rằng tổ chức rất kém trong việc tự đánh giá giá trị ý tưởng.",
+      "hint": "3 nguyên lý tổ chức",
+      "order_index": 16
+    },
+    {
+      "id": "9fe808a9-a7d3-4825-bab1-b6549c2c2e37",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Anti-pattern 'Percent of plan delivered' là gì và vì sao cần tránh?",
+      "back_text": "Là việc đánh giá thành công chỉ dựa trên tỷ lệ % tính năng đã xuất xưởng đúng kế hoạch mà phớt lờ tác động thực sự đến người dùng. Cần tránh vì đo lường thực tế cho thấy phần lớn tính năng không mang lại cải thiện như kỳ vọng.",
+      "hint": "Bẫy đo sản lượng tính năng",
+      "order_index": 17
+    },
+    {
+      "id": "d25ee864-86fc-4278-8a65-71316ff731b3",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "So sánh 'Data-driven' và 'Data-informed' (hoặc 'Data-aware') trong cuốn sách.",
+      "back_text": "Một số nơi dùng 'data-informed' để tránh hiểu nhầm rằng chỉ một nguồn dữ liệu duy nhất tự động quyết định. Sách dùng hai thuật ngữ đồng nghĩa: mọi quyết định nên tổng hợp nhiều nguồn (thí nghiệm, khảo sát, chi phí bảo trì mã nguồn...).",
+      "hint": "Hai thuật ngữ đồng nghĩa",
+      "order_index": 18
+    },
+    {
+      "id": "71fd5978-5792-455d-8f7e-3051f2a8668d",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Tỷ lệ ý tưởng thành công thực tế tại Microsoft, Bing/Google, Slack và Netflix là bao nhiêu?",
+      "back_text": "Microsoft: ~1/3 ý tưởng cải thiện chỉ số mục tiêu; Bing/Google (lĩnh vực tối ưu cao): 10–20%; Slack (monetization): ~30% dương (70% bị bỏ); Netflix: ~90% sai; Quicken Loans: đoán đúng ~33%.",
+      "hint": "Tỷ lệ thành công thực tế",
+      "order_index": 19
+    },
+    {
+      "id": "649291a0-2072-4845-a9f2-7be6036d882e",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Hiện tượng pha loãng tác động (Dilution) hoạt động như thế nào? Cho ví dụ số.",
+      "back_text": "Khi thí nghiệm chỉ ảnh hưởng một phân khúc người dùng (triggered population), phải nhân tác động với tỷ trọng phân khúc đó để ra tác động toàn hệ thống. Vd: tăng 5% cho 10% người dùng tương đương ~0.5% toàn hệ thống.",
+      "hint": "5% trên 10% người dùng",
+      "order_index": 20
+    },
+    {
+      "id": "e31142ee-3b85-41b0-bbf6-3f17a1bbf68d",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Vì sao đội Bing Relevance dùng 'Certification (Replication) Experiment' và 'Shrinking'?",
+      "back_text": "Khi chạy hàng nghìn Treatment hướng tới mục tiêu +2%/năm, nhiều kết quả dương chỉ là ngẫu nhiên (by chance). Chạy lại một thí nghiệm nhân bản độc lập với 1 Treatment (và co giãn/shrinking ước lượng) giúp ghi nhận credit chính xác hơn.",
+      "hint": "Nhân bản tránh dương tính giả",
+      "order_index": 21
+    },
+    {
+      "id": "eec3450e-e3c4-43b5-8c34-93ef384c4ed9",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Bài học từ Case study Bing Ad Headline (2012) và cảnh báo 'revenue-too-high' là gì?",
+      "back_text": "Gộp dòng mô tả đầu vào tiêu đề quảng cáo bị xếp backlog >6 tháng nhưng lại tăng 12% doanh thu (>100M USD/năm tại Mỹ) mà không hại UX. Cảnh báo 'too good to be true' luôn cần kiểm tra bug (double billing/vỡ trang) trước khi ăn mừng.",
+      "hint": "Thay đổi nhỏ, +12% doanh thu",
+      "order_index": 22
+    },
+    {
+      "id": "94fb6f5c-dc4e-4927-87f5-91b01a2777ef",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Bài học từ hai ví dụ cải tiến dài hạn: Google Ads (2011) và Bing Ads.",
+      "back_text": "Tiến bộ bền vững đến từ hàng trăm thí nghiệm nhỏ từng bước ('inch-by-inch', 0.1%–2%). Google Ads tối ưu xếp hạng & đấu giá giúp cả người dùng và nhà quảng cáo hưởng lợi; Bing Ads tăng 15–25%/năm qua gói tháng (đôi khi có gói âm do luật/không gian).",
+      "hint": "Cải tiến nhỏ từng bước",
+      "order_index": 23
+    },
+    {
+      "id": "aa39c8f5-f3bb-4aad-bd6c-f69604bffeab",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Thế nào là một 'Interesting Experiment' (Thí nghiệm thú vị)?",
+      "back_text": "Là thí nghiệm có chênh lệch tuyệt đối lớn giữa kết quả kỳ vọng và thực tế: kỳ vọng mạnh nhưng không có tác động (Bing social) giúp học điều quan trọng; kỳ vọng nhỏ nhưng bùng nổ (Bing ad headline) mang lại đột phá giá trị cao.",
+      "hint": "Kỳ vọng vs. thực tế",
+      "order_index": 24
+    },
+    {
+      "id": "1cc6604a-2243-4e5b-a942-383394c15a30",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Case study '41 Shades of Blue' (Google & Bing) chứng minh điều gì và có giới hạn nào?",
+      "back_text": "Thay đổi UI nhỏ như sắc độ màu xanh mang lại tác động lớn (Google tăng engagement và gắn kết design-experimentation; Bing tăng >10M USD/năm tại Mỹ). Giới hạn: sau khi đã quét dải màu rộng, thử nghiệm màu thêm khó tạo cải thiện đáng kể nữa.",
+      "hint": "Sắc độ xanh & bão hòa",
+      "order_index": 25
+    },
+    {
+      "id": "a0fbfe01-a7bd-4c56-917f-f84e918eb423",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Bài học từ 2 case study giỏ hàng tại Amazon: Credit Card Offer (2004) & Cart Recommendations.",
+      "back_text": "Chuyển ưu đãi thẻ tín dụng từ trang chủ sang trang giỏ hàng (kèm phép tính tiết kiệm) đánh đúng purchase intent -> tăng lợi nhuận hàng chục triệu USD/năm. Gợi ý giỏ hàng của Greg Linden bị SVP Marketing cấm nhưng thắng lớn qua A/B test (dữ liệu thắng HiPPO).",
+      "hint": "Đúng thời điểm & HiPPO",
+      "order_index": 26
+    },
+    {
+      "id": "283d792c-f70c-4d1d-be66-72b888b8114e",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Các con số kinh điển trong Case study 'Speed Matters a LOT' (Bing 2012/2015 & Amazon)?",
+      "back_text": "Bing 2012: mỗi 10ms cải thiện (1/30 cái chớp mắt) đủ trả lương 1 kỹ sư/năm. Bing 2015 (dù p95 < 1s): doanh thu tăng lớn khiến chỉ cần 4ms đã đủ trả lương 1 kỹ sư/năm. Amazon: làm chậm 100ms giảm 1% doanh số.",
+      "hint": "10ms, 4ms và 100ms slowdown",
+      "order_index": 27
+    },
+    {
+      "id": "c9b45f15-bdce-48bb-b5d2-924ea51fea06",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Case study Malware Reduction trên Bing (3.8 triệu users) đã làm gì và đạt kết quả ra sao?",
+      "back_text": "Ghi đè các hàm chỉnh sửa DOM để chỉ cho phép nguồn tin cậy thay đổi, chặn quảng cáo rác từ malware freeware. Kết quả: tăng Sessions/user, cải thiện tìm kiếm, tăng vài triệu USD/năm và giảm page-load time hàng trăm ms.",
+      "hint": "Chặn malware sửa DOM",
+      "order_index": 28
+    },
+    {
+      "id": "683c1e91-3f15-4fd3-8e27-d51c166c3f30",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Case study Backend Search '24' tại Amazon (BBS) cho thấy trade-off nào?",
+      "back_text": "Áp dụng 'People who searched for X bought Y' giúp truy vấn mơ hồ '24' trả về DVD/sách phim '24' thay vì CD 24 bài hát hay thanh khăn 24 inch. Dù có nhược điểm là vài kết quả không chứa từ khóa truy vấn, thí nghiệm vẫn tăng 3% tổng doanh thu Amazon.",
+      "hint": "Backend search & trade-off",
+      "order_index": 29
+    },
+    {
+      "id": "f38f5b3d-a772-43df-9a07-7c7fd186b85c",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Lean Strategy Process (David Collis) và Operational Effectiveness (Michael Porter) là gì?",
+      "back_text": "Lean Strategy xác định ranh giới cho đổi mới/thí nghiệm, tránh 2 thái cực: lập kế hoạch cứng nhắc (rigid planning) và thử nghiệm vô tội vạ (unrestrained experimentation). Operational Effectiveness là thực hiện các hoạt động tương tự tốt hơn đối thủ nhờ các cải tiến chiến thuật.",
+      "hint": "Ranh giới chiến lược tinh gọn",
+      "order_index": 30
+    },
+    {
+      "id": "01cb5de3-e5d2-49ca-979a-a6f9882ac816",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Strategic Integrity (Sinofsky & Iansiti) là gì và tại sao Metric phải tiến hóa (Metric Evolution)?",
+      "back_text": "Strategic Integrity là khớp nối định hướng top-down với công việc bottom-up thông qua OEC tường minh. Các chỉ số phải tiến hóa theo thời gian do chiến lược thay đổi hoặc phát hiện hạn chế của chỉ số cũ (như CTR quá dễ bị lợi dụng - gameable).",
+      "hint": "Top-down, bottom-up & metric",
+      "order_index": 31
+    },
+    {
+      "id": "5abdc5be-1ac0-450a-9988-7440e15a2fd6",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Guardrail Metrics là gì? Nêu 2 phép ẩn dụ kinh điển trong Chương 1.",
+      "back_text": "Là chỉ số rào chắn bảo vệ điều tổ chức không chấp nhận làm suy giảm. Ví dụ: (1) Tàu du lịch đang chìm — tối ưu đồ ăn vô nghĩa nếu bỏ qua an toàn hành khách (tương đương software crashes); (2) Chuyến bay Eastern Air Lines 401 rơi vì phi hành đoàn mải xem đèn báo mà quên độ cao.",
+      "hint": "Tàu chìm (crashes) & Flight 401",
+      "order_index": 32
+    },
+    {
+      "id": "e37fe30a-186f-4979-a46f-c984fe507c2f",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "So sánh Hill-climbing (Scenario 1) vs. Pivot (Scenario 2), và Primacy Effects là gì?",
+      "back_text": "Hill-climbing là tối ưu dần tới đỉnh cục bộ theo chiến lược hiện tại; Pivot là nhảy sang ngọn đồi lớn hơn hoặc đổi chiến lược/OEC. Primacy effects là hiệu ứng người dùng đã quen tính năng cũ — lý do complete site redesigns hay thất bại và thử nghiệm radical cần chạy lâu/lớn hơn (như tảng băng cần vượt 32°F).",
+      "hint": "Leo đồi, pivot & primacy",
+      "order_index": 33
+    },
+    {
+      "id": "c009e5ad-bd9e-4e69-854f-46e214103e3e",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Phân biệt Sunk Cost, Achieved Failure (Eric Ries) và EVI (Douglas Hubbard).",
+      "back_text": "Sunk Cost: chi phí đã bỏ không thu hồi được (vd: Bing chi >$25M cho social rồi hủy). Achieved Failure: thực thi hoàn hảo một kế hoạch sai lầm. EVI (Expected Value of Information): giá trị kỳ vọng của thông tin bổ sung giúp ra quyết định tốt hơn và giảm uncertainty nhờ MVP.",
+      "hint": "3 khái niệm chiến lược",
+      "order_index": 34
+    },
+    {
+      "id": "552a0603-94b0-48af-a17f-228c43dac342",
+      "chapter_id": "57f4c9f3-b6b4-49de-990d-bceea78eed9b",
+      "front_text": "Multi-Armed Bandit (MAB) khác Classical A/B Test thế nào và có 3 hạn chế lớn nào?",
+      "back_text": "MAB cập nhật tỷ lệ traffic động (vd: mỗi giờ) dồn sang Variant thắng nên hiệu quả hơn A/B cổ điển. 3 hạn chế lớn: (1) Cần 1 OEC đơn lẻ dễ công thức hóa; (2) OEC phải đo tốt giữa các lần phân bổ lại (CTR dễ hơn sessions); (3) Nguy cơ bias khi chuyển người dùng từ Variant tệ sang các Variant thắng không đều.",
+      "hint": "Traffic động & 3 giới hạn",
+      "order_index": 35
+    }
+  ]
+}

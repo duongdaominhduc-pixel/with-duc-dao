@@ -1,0 +1,1181 @@
+{
+  "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+  "chapter_number": 3,
+  "slug": "ch-03-working-with-multiple-tables",
+  "title": "Chương 3: Working with Multiple Tables (Làm việc với nhiều bảng)",
+  "summary": "Làm việc với nhiều bảng (Recipes 3.1–3.12): xếp chồng tập kết quả với UNION ALL/UNION, equi-join và INNER JOIN, tìm dòng chung qua nhiều cột (INTERSECT/IN/EXISTS), tìm giá trị khác biệt giữa hai bảng (EXCEPT/MINUS/NOT EXISTS và bẫy NULL của NOT IN), LEFT/RIGHT/FULL OUTER JOIN, bảo toàn kết quả outer join khi thêm bảng thứ ba, so sánh hai bảng và kiểm tra số lần xuất hiện, tránh tích Descartes, xử lý nhân bản dòng khi kết hợp JOIN với hàm tổng hợp (SUM/COUNT DISTINCT hoặc tổng hợp trước khi join), và dùng COALESCE để bao gồm NULL trong phép so sánh.",
+  "questions": [
+    {
+      "id": "d26397b7-dd87-4da1-9fcb-de3e2d0bfd98",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Khi sử dụng phép toán tập hợp `UNION ALL` để xếp chồng kết quả từ hai bảng `EMP` và `DEPT` (Recipe 3.1), điều kiện bắt buộc nào phải được thỏa mãn để truy vấn thực thi thành công?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hai bảng phải có chung ít nhất một cột khóa ngoại để hệ quản trị CSDL có thể ánh xạ các dòng."
+        },
+        {
+          "id": "b",
+          "text": "Các mệnh đề `SELECT` phải có cùng số lượng cột và kiểu dữ liệu tương ứng ở từng vị trí phải tương thích."
+        },
+        {
+          "id": "c",
+          "text": "Các cột được chọn trong hai mệnh đề `SELECT` phải có tên cột giống hệt nhau theo đúng thứ tự."
+        },
+        {
+          "id": "d",
+          "text": "Hai bảng phải có cùng tổng số bản ghi hoặc đều không chứa giá trị `NULL` ở các cột được chọn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong mọi phép toán tập hợp (`UNION ALL`, `UNION`, `INTERSECT`, `EXCEPT`/`MINUS`), các danh sách `SELECT` bắt buộc phải khớp về số lượng cột và kiểu dữ liệu tương ứng. Không cần chung khóa ngoại (a sai), không cần trùng tên cột vì tên cột kết quả lấy theo `SELECT` đầu tiên (c sai), và không yêu cầu cùng số dòng hay cấm `NULL` (d sai).",
+      "order_index": 1
+    },
+    {
+      "id": "c889db0b-416d-4b04-b4ec-7b4bee65afb4",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "So với `UNION ALL`, phép toán `UNION` có sự khác biệt cốt lõi nào về kết quả trả về và chi phí hiệu năng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`UNION` giữ lại mọi dòng trùng lặp và chạy nhanh hơn vì bỏ qua bước kiểm tra khóa chính."
+        },
+        {
+          "id": "b",
+          "text": "`UNION` tự động lọc bỏ các dòng trùng lặp và thường kích hoạt thao tác sắp xếp (sort) tốn tài nguyên trên tập dữ liệu lớn."
+        },
+        {
+          "id": "c",
+          "text": "`UNION` chỉ ghép các dòng khớp nhau theo khóa chính còn `UNION ALL` thực hiện tích Đề-các giữa hai bảng."
+        },
+        {
+          "id": "d",
+          "text": "`UNION` cho phép số lượng cột khác nhau giữa hai `SELECT` bằng cách tự động điền `NULL` vào các cột thiếu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`UNION` loại bỏ các bản ghi trùng lặp (tương đương bọc `SELECT DISTINCT` ngoài `UNION ALL`), quá trình này thường kích hoạt một phép `sort` tốn hiệu năng nên chỉ nên dùng `UNION` khi thực sự cần khử trùng lặp. Phương án a đảo ngược bản chất hai toán tử; c nhầm sang `JOIN`/`CROSS JOIN`; d sai vì cả `UNION` và `UNION ALL` đều đòi hỏi cùng số cột.",
+      "order_index": 2
+    },
+    {
+      "id": "1efe107b-a9b9-4fe6-97b7-c75bd209691a",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Về mặt khái niệm (conceptual model), khi thực hiện equi-join giữa bảng `EMP` (3 nhân viên phòng 10) và bảng `DEPT` (4 phòng ban) với điều kiện `e.deptno = d.deptno`, quá trình diễn ra theo trình tự nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hệ thống tạo tích Đề-các gồm 12 dòng kết hợp mọi cặp từ hai bảng trước, sau đó lọc giữ lại 3 dòng thỏa `e.deptno = d.deptno`."
+        },
+        {
+          "id": "b",
+          "text": "Hệ thống xếp chồng 3 dòng của `EMP` lên trên 4 dòng của `DEPT` thành 7 dòng rồi gộp các dòng có cùng `deptno`."
+        },
+        {
+          "id": "c",
+          "text": "Hệ thống loại bỏ trước toàn bộ phòng ban không có nhân viên trong `DEPT` rồi mới ghép theo thứ tự vật lý của dòng."
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống tự động chọn bảng có ít dòng hơn làm bảng ngoài và điền `NULL` cho các phòng ban không khớp."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Về mặt khái niệm, `INNER JOIN` (equi-join) hình thành tích Đề-các (Cartesian product) giữa các bảng trong `FROM` (3 × 4 = 12 dòng), rồi áp điều kiện join `e.deptno = d.deptno` để giữ lại đúng 3 dòng khớp. Phương án b mô tả `UNION`; c sai vì SQL không ghép theo thứ tự vật lý; d mô tả `OUTER JOIN` chứ không phải `INNER JOIN`.",
+      "order_index": 3
+    },
+    {
+      "id": "f3323bcc-47cf-4b15-bd60-195b5f532dbb",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "multi_select",
+      "prompt": "Những cú pháp viết equi-join giữa `EMP` và `DEPT` nào sau đây là hợp lệ theo chuẩn ANSI và hoạt động trên cả 5 DBMS (DB2, Oracle, PostgreSQL, SQL Server, MySQL)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`SELECT e.ename, d.loc FROM emp e, dept d WHERE e.deptno = d.deptno AND e.deptno = 10`"
+        },
+        {
+          "id": "b",
+          "text": "`SELECT e.ename, d.loc FROM emp e INNER JOIN dept d ON (e.deptno = d.deptno) WHERE e.deptno = 10`"
+        },
+        {
+          "id": "c",
+          "text": "`SELECT e.ename, d.loc FROM emp e JOIN dept d ON (e.deptno = d.deptno) WHERE e.deptno = 10`"
+        },
+        {
+          "id": "d",
+          "text": "`SELECT e.ename, d.loc FROM emp e EQUI JOIN dept d WHERE e.deptno = d.deptno AND e.deptno = 10`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Cả hai phong cách chuẩn ANSI đều hợp lệ trên cả 5 DBMS: viết điều kiện join trong `WHERE` (a) hoặc dùng mệnh đề tường minh `INNER JOIN ... ON` (b), trong đó từ khóa `INNER` là tùy chọn nên viết `JOIN ... ON` (c) cũng hoàn toàn tương đương. Không tồn tại từ khóa `EQUI JOIN` trong chuẩn SQL (d sai).",
+      "order_index": 4
+    },
+    {
+      "id": "7243dcf3-d382-4c7d-8bcb-8fd77cf26dc9",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 3.3 (tìm các dòng chung giữa bảng `EMP` và view `V` theo 3 cột `ename`, `job`, `sal`), khi nào bạn bắt buộc phải dùng multi-column join thay vì toán tử `INTERSECT`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi truy vấn chạy trên PostgreSQL hoặc Oracle vì hai hệ quản trị này không hỗ trợ `INTERSECT`."
+        },
+        {
+          "id": "b",
+          "text": "Khi bạn cần trả về thêm các cột của view `V` hoặc đang làm việc trên MySQL/SQL Server theo giải pháp chuẩn trong sách."
+        },
+        {
+          "id": "c",
+          "text": "Khi các cột so sánh có kiểu dữ liệu giống hệt nhau ở cả bảng `EMP` và view `V`."
+        },
+        {
+          "id": "d",
+          "text": "Khi bảng `EMP` có chứa nhiều dòng trùng lặp và bạn muốn tự động loại bỏ toàn bộ dòng trùng lặp đó."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong Recipe 3.3, giải pháp `INTERSECT` kết hợp tuple `IN` dùng cho DB2, Oracle, PostgreSQL và chỉ áp dụng khi không cần trả về cột từ view `V`; nếu cần lấy cột từ `V` hoặc dùng MySQL/SQL Server thì phải dùng join nhiều cột. Phương án a sai vì PostgreSQL và Oracle hỗ trợ `INTERSECT`; c là điều kiện bắt buộc của `INTERSECT` chứ không phải lý do tránh nó; d ngược vì `INTERSECT` mới tự động khử trùng lặp.",
+      "order_index": 5
+    },
+    {
+      "id": "2f36d219-44aa-4f6b-9692-897cac761fff",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Điều gì cần lưu ý về đặc tính của toán tử `INTERSECT` và cách chọn cột join khi tìm các dòng chung giữa hai bảng (Recipe 3.3)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`INTERSECT` giữ lại toàn bộ bản sao trùng lặp và cho phép ghép hai `SELECT` có số lượng cột khác nhau."
+        },
+        {
+          "id": "b",
+          "text": "`INTERSECT` tự động loại bỏ các dòng trùng lặp; còn khi dùng join, phải join đủ tất cả các cột cần thiết để tránh ghép nhầm các dòng chỉ trùng một phần giá trị."
+        },
+        {
+          "id": "c",
+          "text": "Khi dùng join để tìm dòng chung, chỉ cần join trên đúng 1 cột đầu tiên vì hệ quản trị CSDL tự động so sánh các cột còn lại."
+        },
+        {
+          "id": "d",
+          "text": "`INTERSECT` chỉ hoạt động khi cả hai bảng đều đã định nghĩa khóa chính giống nhau ở mức vật lý."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`INTERSECT` mặc định loại bỏ dòng trùng lặp và yêu cầu cùng số lượng/kiểu dữ liệu cột; khi dùng join thay thế, việc join đủ tất cả các cột phân biệt (`ename`, `job`, `sal`) là bắt buộc để không trả về các dòng chỉ trùng một cột nhưng khác ở cột khác. Các phương án a, c, d đều phát biểu sai cơ chế của `INTERSECT` và `JOIN`.",
+      "order_index": 6
+    },
+    {
+      "id": "38579f3c-74fb-4772-a178-827a40bdeb40",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "multi_select",
+      "prompt": "Để tìm các mã phòng ban `deptno` có trong bảng `DEPT` nhưng không tồn tại trong bảng `EMP` bằng toán tử hiệu tập hợp (set difference) trong Recipe 3.4, cặp DBMS và toán tử nào dưới đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL và SQL Server sử dụng toán tử `EXCEPT`."
+        },
+        {
+          "id": "b",
+          "text": "DB2 sử dụng toán tử `EXCEPT`."
+        },
+        {
+          "id": "c",
+          "text": "Oracle sử dụng toán tử `MINUS`."
+        },
+        {
+          "id": "d",
+          "text": "MySQL sử dụng toán tử `SUBTRACT` làm toán tử hiệu tập hợp chuẩn."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Theo Recipe 3.4: DB2, PostgreSQL và SQL Server dùng `EXCEPT`; Oracle dùng `MINUS`. Cả hai toán tử đều tự động khử trùng lặp và không bị ảnh hưởng bởi `NULL`. Không tồn tại toán tử `SUBTRACT` trong MySQL (d sai; giải pháp MySQL trong sách dùng `NOT IN` hoặc `NOT EXISTS`).",
+      "order_index": 7
+    },
+    {
+      "id": "ce090557-bae9-44ec-a1c7-69ab6237fb73",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Bảng `DEPT` có `deptno` gồm `(10, 20, 30, 40)` và bảng `NEW_DEPT` có `deptno` gồm `(10, 50, NULL)`. Khi chạy `SELECT deptno FROM dept WHERE deptno NOT IN (SELECT deptno FROM new_dept)`, kết quả trả về là gì và vì sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về `20, 30, 40` vì `SQL` tự động bỏ qua mọi giá trị `NULL` bên trong danh sách `NOT IN`."
+        },
+        {
+          "id": "b",
+          "text": "Không trả về dòng nào vì `NOT IN` tương đương `NOT (OR)`: với `20, 30, 40`, biểu thức `FALSE OR FALSE OR NULL` cho `NULL`, và `NOT NULL` vẫn là `NULL`."
+        },
+        {
+          "id": "c",
+          "text": "Báo lỗi cú pháp ngay lúc biên dịch vì toán tử `NOT IN` không được phép nhận subquery có cột cho phép `NULL`."
+        },
+        {
+          "id": "d",
+          "text": "Trả về toàn bộ `10, 20, 30, 40` vì bất kỳ phép so sánh nào chứa `NULL` trong mệnh đề `NOT` đều đánh giá thành `TRUE`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`IN` và `NOT IN` thực chất là phép `OR` và `NOT (OR)`. Với `10`, `NOT (TRUE OR FALSE OR NULL) = NOT (TRUE) = FALSE`. Với `20, 30, 40`, `NOT (FALSE OR FALSE OR NULL) = NOT (NULL) = NULL`. Mệnh đề `WHERE` chỉ giữ lại dòng có kết quả `TRUE`, nên truy vấn trả về 0 dòng. Các phương án a, c, d đều hiểu sai logic ba giá trị của SQL.",
+      "order_index": 8
+    },
+    {
+      "id": "231128c5-a0e1-4e3b-8f53-06bf48f51e89",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Để tránh hoàn toàn bẫy `NULL` của `NOT IN` và đảm bảo truy vấn tìm phòng ban không có trong `NEW_DEPT` chạy đúng trên mọi DBMS, cách viết chuẩn nào được khuyến nghị trong Recipe 3.4?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng correlated subquery với `NOT EXISTS`: `SELECT d.deptno FROM dept d WHERE NOT EXISTS (SELECT 1 FROM new_dept nd WHERE d.deptno = nd.deptno)`."
+        },
+        {
+          "id": "b",
+          "text": "Giữ nguyên `NOT IN` nhưng thay `SELECT deptno` trong subquery thành `SELECT DISTINCT deptno` để loại bỏ giá trị `NULL`."
+        },
+        {
+          "id": "c",
+          "text": "Thay `NOT IN` bằng `<> ANY (SELECT deptno FROM new_dept)` để bỏ qua dòng `NULL`."
+        },
+        {
+          "id": "d",
+          "text": "Thêm từ khóa `DISTINCT` ngay sau `SELECT` của truy vấn ngoài để ép SQL đánh giá `NULL` thành `FALSE`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`NOT EXISTS` với correlated subquery kiểm tra xem có dòng nào thỏa `d.deptno = nd.deptno` hay không và luôn trả về `TRUE` hoặc `FALSE` (không bao giờ trả về `NULL`), nên hoàn toàn an toàn khi `new_dept.deptno` chứa `NULL`. `SELECT DISTINCT` vẫn giữ lại một giá trị `NULL` (b sai); `<> ANY` tương đương so sánh khác với ít nhất một phần tử nên trả về sai logic tập hợp (c sai); `DISTINCT` ở truy vấn ngoài không thay đổi phép đánh giá `WHERE` (d sai).",
+      "order_index": 9
+    },
+    {
+      "id": "c722dfb7-391e-4cc0-8a5e-479be26c8cb3",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Trong câu lệnh `SELECT d.deptno FROM dept d WHERE NOT EXISTS (SELECT NULL FROM new_dept nd WHERE d.deptno = nd.deptno)`, việc viết `SELECT NULL` thay vì `SELECT 1` bên trong subquery ảnh hưởng thế nào đến kết quả?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truy vấn luôn trả về 0 dòng vì `SELECT NULL` khiến `NOT EXISTS` đánh giá thành `UNKNOWN`."
+        },
+        {
+          "id": "b",
+          "text": "Không ảnh hưởng đến kết quả, vì `EXISTS`/`NOT EXISTS` chỉ kiểm tra subquery có trả về dòng nào hay không chứ không xét giá trị trong danh sách `SELECT`."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn báo lỗi runtime trên Oracle và PostgreSQL vì không được chọn hằng `NULL` trong subquery."
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn chỉ lọc đúng các dòng mà `nd.deptno IS NULL` và bỏ qua các dòng có giá trị số."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Cơ chế của `EXISTS` và `NOT EXISTS` chỉ quan tâm đến việc subquery có trả về ít nhất một bản ghi thỏa điều kiện `WHERE` hay không; các mục trong danh sách `SELECT` của subquery (`1`, `NULL`, `*`, tên cột) đều không làm thay đổi kết quả logic. Các phương án a, c, d đều là hiểu lầm phổ biến về `SELECT NULL` trong `EXISTS`.",
+      "order_index": 10
+    },
+    {
+      "id": "278dca6b-e101-40a1-aa66-ed23fd4d8ebf",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "multi_select",
+      "prompt": "Theo bảng chân trị của logic ba giá trị (Three-Valued Logic) được trình bày trong Recipe 3.4, những phép đánh giá logic nào sau đây với `NULL` là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`TRUE OR NULL` cho kết quả là `TRUE`."
+        },
+        {
+          "id": "b",
+          "text": "`FALSE OR NULL` cho kết quả là `NULL`."
+        },
+        {
+          "id": "c",
+          "text": "`FALSE AND NULL` cho kết quả là `FALSE`."
+        },
+        {
+          "id": "d",
+          "text": "`NOT NULL` cho kết quả là `TRUE`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Trong logic ba giá trị SQL: `TRUE OR NULL = TRUE` (chỉ cần 1 vế đúng là đủ), `FALSE OR NULL = NULL` (chưa biết vế còn lại đúng hay sai), `FALSE AND NULL = FALSE` (chỉ cần 1 vế sai là chắc chắn sai), còn `NOT NULL` cho kết quả là `NULL` chứ không phải `TRUE` (d sai).",
+      "order_index": 11
+    },
+    {
+      "id": "33b6be9a-a08b-4370-95be-6d5f1e664a72",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt tinh tế giữa Recipe 3.5 và Recipe 3.4 là gì, và mẫu truy vấn chuẩn nào được dùng trong Recipe 3.5 để tìm phòng ban không có nhân viên kèm đầy đủ các cột `DEPTNO`, `DNAME`, `LOC`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Recipe 3.5 cần trả về nhiều cột từ bảng nguồn (`d.*`) thay vì chỉ cột khóa; giải pháp chuẩn là `LEFT OUTER JOIN` kết hợp điều kiện `WHERE e.deptno IS NULL`."
+        },
+        {
+          "id": "b",
+          "text": "Recipe 3.5 chỉ áp dụng cho Oracle; giải pháp chuẩn là dùng toán tử `INTERSECT` rồi lọc `WHERE e.deptno IS NOT NULL`."
+        },
+        {
+          "id": "c",
+          "text": "Recipe 3.5 yêu cầu trả về nhân viên không có phòng ban; giải pháp chuẩn là `INNER JOIN` với điều kiện `d.deptno <> e.deptno`."
+        },
+        {
+          "id": "d",
+          "text": "Recipe 3.5 yêu cầu giữ lại các dòng trùng lặp; giải pháp chuẩn là `UNION ALL` giữa `DEPT` và `EMP`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Recipe 3.4 chỉ cần lấy giá trị `deptno` thiếu, trong khi Recipe 3.5 cần lấy nhiều cột (`d.*`: `deptno`, `dname`, `loc`) của những dòng trong `DEPT` không có dòng tương ứng trong `EMP`. Mẫu anti-join chuẩn trên mọi DBMS là `SELECT d.* FROM dept d LEFT OUTER JOIN emp e ON (d.deptno = e.deptno) WHERE e.deptno IS NULL`. Các phương án b, c, d đều sai mục tiêu và cú pháp.",
+      "order_index": 12
+    },
+    {
+      "id": "d5241f33-9a86-439b-80f7-88be00c90c82",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Trong truy vấn anti-join `SELECT d.* FROM dept d LEFT OUTER JOIN emp e ON (d.deptno = e.deptno) WHERE e.deptno IS NULL`, điều kiện `WHERE e.deptno IS NULL` thực hiện vai trò gì sau bước `LEFT OUTER JOIN`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ giữ lại các phòng ban trong `DEPT` mà bước `LEFT OUTER JOIN` không tìm thấy nhân viên khớp nào nên các cột phía `EMP` đều mang giá trị `NULL`."
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ các phòng ban có nhân viên mang mức lương `NULL` để tránh sai lệch khi hiển thị."
+        },
+        {
+          "id": "c",
+          "text": "Biến `LEFT OUTER JOIN` thành `INNER JOIN` bằng cách loại bỏ toàn bộ các dòng chứa giá trị `NULL`."
+        },
+        {
+          "id": "d",
+          "text": "Buộc hệ quản trị CSDL gán giá trị `NULL` cho cột `d.deptno` của phòng ban 40 trước khi trả về."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`LEFT OUTER JOIN` giữ lại toàn bộ các dòng của bảng bên trái (`DEPT`), điền `NULL` vào mọi cột của bảng bên phải (`EMP`) đối với phòng ban không có nhân viên (như phòng 40 OPERATIONS). Sau đó `WHERE e.deptno IS NULL` lọc ra đúng các dòng không khớp này. Phương án b, c, d đều mô tả sai tác dụng của bộ lọc.",
+      "order_index": 13
+    },
+    {
+      "id": "f48481a0-5aae-4a33-b6e1-6835d0132966",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Bạn đã có truy vấn `SELECT e.ename, d.loc FROM emp e, dept d WHERE e.deptno = d.deptno` trả về 14 nhân viên. Nay cần hiển thị thêm cột ngày nhận thưởng `eb.received` từ bảng `EMP_BONUS` (chỉ 3 nhân viên có thưởng) mà không làm mất 11 nhân viên còn lại. Cách viết join nào đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thêm `INNER JOIN emp_bonus eb ON (e.empno = eb.empno)` vào sau mệnh đề join hiện tại."
+        },
+        {
+          "id": "b",
+          "text": "Viết `FROM emp e JOIN dept d ON (e.deptno = d.deptno) LEFT JOIN emp_bonus eb ON (e.empno = eb.empno)`."
+        },
+        {
+          "id": "c",
+          "text": "Viết `FROM emp e RIGHT JOIN dept d ON (e.deptno = d.deptno) INNER JOIN emp_bonus eb ON (e.empno = eb.empno)`."
+        },
+        {
+          "id": "d",
+          "text": "Thêm `emp_bonus eb` vào `FROM` và đặt điều kiện `AND e.empno = eb.empno` trong mệnh đề `WHERE`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Dùng `LEFT JOIN` (hoặc `LEFT OUTER JOIN`) với `EMP_BONUS` giữ lại toàn bộ 14 dòng từ kết quả join `EMP`–`DEPT` và trả về `NULL` ở cột `received` cho 11 nhân viên chưa có thưởng. Phương án a, c, d đều dùng inner join với `EMP_BONUS` nên sẽ cắt mất 11 nhân viên, chỉ còn 3 dòng.",
+      "order_index": 14
+    },
+    {
+      "id": "a651116a-ac62-4766-ab2d-f010f8ef1fc1",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Ngoài `LEFT OUTER JOIN`, Recipe 3.6 còn giới thiệu giải pháp dùng scalar subquery trong danh sách `SELECT`: `(SELECT eb.received FROM emp_bonus eb WHERE eb.empno = e.empno) AS received`. Rủi ro kỹ thuật lớn nhất cần kiểm soát khi dùng cách này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scalar subquery không hoạt động nếu mệnh đề `FROM` đã có từ hai bảng trở lên."
+        },
+        {
+          "id": "b",
+          "text": "Nếu một nhân viên có nhiều hơn 1 bản ghi trong `EMP_BONUS`, scalar subquery trả về nhiều hơn 1 dòng và khiến toàn bộ truy vấn báo lỗi."
+        },
+        {
+          "id": "c",
+          "text": "Scalar subquery tự động loại bỏ các nhân viên không có thưởng giống như `INNER JOIN`."
+        },
+        {
+          "id": "d",
+          "text": "Scalar subquery chỉ được hỗ trợ độc quyền trên Oracle và SQL Server, không chạy được trên PostgreSQL và MySQL."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Scalar subquery trong `SELECT` có ưu điểm chạy đa nền tảng và không cần sửa các phép join có sẵn, đồng thời tự trả về `NULL` nếu không có dòng khớp (nên c sai). Tuy nhiên nó bắt buộc chỉ được trả về tối đa một dòng (một giá trị vô hướng); nếu một nhân viên nhận nhiều lần thưởng (>1 dòng), truy vấn sẽ lỗi. Phương án a và d đều sai.",
+      "order_index": 15
+    },
+    {
+      "id": "dd7284cb-e7c3-4ae9-842a-ec9caf27d659",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 3.7, để kiểm tra nhanh trên mọi DBMS xem hai bảng `EMP` và `DEPT` có cùng tổng số dòng (cardinality) hay không trước khi so sánh chi tiết từng dòng, mẹo truy vấn nào sau đây hoạt động chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`SELECT COUNT(*) FROM emp UNION SELECT COUNT(*) FROM dept` — nếu trả về 1 dòng thì hai bảng cùng số dòng, nếu trả về 2 dòng thì khác nhau."
+        },
+        {
+          "id": "b",
+          "text": "`SELECT COUNT(*) FROM emp UNION ALL SELECT COUNT(*) FROM dept` — nếu trả về 1 dòng thì hai bảng cùng số dòng."
+        },
+        {
+          "id": "c",
+          "text": "`SELECT COUNT(*) FROM emp INTERSECT SELECT COUNT(*) FROM dept` — luôn trả về 2 dòng nếu hai bảng có cùng số dòng."
+        },
+        {
+          "id": "d",
+          "text": "`SELECT COUNT(*) FROM emp, dept` — nếu kết quả là số chẵn thì hai bảng có cùng số dòng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Nhờ đặc tính tự động loại bỏ bản ghi trùng lặp của `UNION`, nếu hai bảng có cùng `COUNT(*)`, hai giá trị giống nhau sẽ gộp thành đúng 1 dòng kết quả; nếu khác nhau sẽ trả về 2 dòng. `UNION ALL` luôn trả về 2 dòng (b sai); `INTERSECT` trả về 1 dòng khi bằng nhau và 0 dòng khi khác nhau (c sai); `FROM emp, dept` tính tích `m × n` không chứng minh được `m = n` (d sai).",
+      "order_index": 16
+    },
+    {
+      "id": "15e95e49-bbff-4cb7-944b-06c6e17782f7",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Khi so sánh xem bảng `EMP` và view `V` có chứa chính xác cùng dữ liệu (cả giá trị lẫn số lần lặp, ví dụ nhân viên `WARD` xuất hiện 2 lần trong `V` nhưng chỉ 1 lần trong `EMP`), vì sao cần `GROUP BY` theo tất cả các cột kèm `COUNT(*) AS cnt` trước khi thực hiện hiệu tập hợp hai chiều?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì các toán tử `EXCEPT`/`MINUS` tự động loại bỏ bản sao trùng lặp, nên nếu không đếm `COUNT(*)` thì không thể phát hiện sự chênh lệch số lần xuất hiện của dòng `WARD`."
+        },
+        {
+          "id": "b",
+          "text": "Vì `EXCEPT` và `MINUS` không cho phép truy vấn trực tiếp trên view nếu thiếu mệnh đề `GROUP BY`."
+        },
+        {
+          "id": "c",
+          "text": "Vì `GROUP BY` giúp tự động chuyển mọi giá trị `NULL` thành `0` trước khi trừ hai tập kết quả."
+        },
+        {
+          "id": "d",
+          "text": "Vì `UNION ALL` bắt buộc mọi truy vấn thành phần phải có ít nhất một hàm tổng hợp như `COUNT(*)`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Các phép hiệu tập hợp (`EXCEPT`, `MINUS`) khử trùng lặp theo bản chất tập hợp, nên sẽ coi 2 dòng `WARD` giống hệt 1 dòng `WARD`. Việc gom nhóm theo toàn bộ cột và gắn thêm cột `COUNT(*) AS cnt` biến số lần lặp thành một thuộc tính giá trị, giúp `(V - EMP) UNION ALL (EMP - V)` phát hiện ngay cả sai khác về tần suất xuất hiện (WARD cnt=2 vs cnt=1). Các phương án b, c, d đều sai về mặt cú pháp/cơ chế.",
+      "order_index": 17
+    },
+    {
+      "id": "24b870bf-f476-4013-88da-5e01a3776000",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "multi_select",
+      "prompt": "Khi triển khai bài toán so sánh toàn bộ dữ liệu hai bảng `(V - EMP) UNION ALL (EMP - V)` trên MySQL và SQL Server bằng kỹ thuật inline view + `NOT EXISTS` (Recipe 3.7), những chi tiết kỹ thuật nào bắt buộc phải có?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `COALESCE` (ví dụ `COALESCE(v.mgr, 0) = COALESCE(e.mgr, 0)` và `COALESCE(v.comm, 0) = COALESCE(e.comm, 0)`) cho các cột có thể chứa `NULL` trong điều kiện so sánh bằng."
+        },
+        {
+          "id": "b",
+          "text": "Đưa cột đếm tần suất `v.cnt = e.cnt` vào điều kiện so sánh trong `NOT EXISTS` để phát hiện chênh lệch số lần lặp của cùng một dòng."
+        },
+        {
+          "id": "c",
+          "text": "Thực hiện so sánh đối xứng cả hai chiều (`V` không có trong `EMP` và `EMP` không có trong `V`) rồi ghép bằng `UNION ALL`."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ cần kiểm tra một chiều `V` không có trong `EMP` vì nếu `V` không dư dòng nào thì hai bảng chắc chắn bằng nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Trong `NOT EXISTS`, phép so sánh `v.comm = e.comm` sẽ cho `UNKNOWN` nếu cả hai đều `NULL`, nên bắt buộc bọc bằng `COALESCE` cho các cột nullable (`mgr`, `comm`) (a đúng). Phải so sánh cả `cnt` để bắt lỗi trùng lặp (b đúng) và kiểm tra đủ hai chiều ghép bằng `UNION ALL` vì một chiều không phát hiện được dòng chỉ có ở bảng còn lại như phòng 10 trong `EMP` (c đúng, d sai).",
+      "order_index": 18
+    },
+    {
+      "id": "560c81d4-e0e3-4dff-bae9-8d53874a6290",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Truy vấn `SELECT e.ename, d.loc FROM emp e, dept d WHERE e.deptno = 10` trả về 12 dòng (mỗi nhân viên phòng 10 lặp lại 4 lần với 4 địa điểm phòng ban khác nhau) thay vì 3 dòng. Nguyên nhân gốc rễ là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Do bảng `EMP` không có khóa chính nên mỗi nhân viên phòng 10 bị lưu trùng 4 lần."
+        },
+        {
+          "id": "b",
+          "text": "Do thiếu điều kiện join kết nối hai bảng (`AND d.deptno = e.deptno`), dẫn đến tích Đề-các giữa 3 dòng thỏa lọc của `EMP` và 4 dòng của `DEPT`."
+        },
+        {
+          "id": "c",
+          "text": "Do đặt bí danh bảng `e` và `d` mà không dùng từ khóa `AS` trước tên bí danh."
+        },
+        {
+          "id": "d",
+          "text": "Do mệnh đề `WHERE e.deptno = 10` không tương thích với dấu phẩy trong mệnh đề `FROM`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi liệt kê `emp e, dept d` trong `FROM` nhưng chỉ lọc `e.deptno = 10` mà không có điều kiện liên kết `d.deptno = e.deptno`, SQL tạo ra tích Đề-các (Cartesian product) gồm 3 nhân viên × 4 phòng ban = 12 dòng. Thêm `AND d.deptno = e.deptno` sẽ trả về đúng 3 dòng. Các phương án a, c, d đều sai.",
+      "order_index": 19
+    },
+    {
+      "id": "3397aec1-130e-40a0-a5ee-e34080e1a62d",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "multi_select",
+      "prompt": "Theo Recipe 3.8, những nhận định nào sau đây đúng về quy tắc phòng tránh và các ứng dụng hữu ích của Cartesian product trong SQL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Với `n` bảng trong mệnh đề `FROM`, quy tắc kinh nghiệm là cần tối thiểu `n - 1` phép join làm điểm khởi đầu để tránh tích Đề-các ngoài ý muốn."
+        },
+        {
+          "id": "b",
+          "text": "Tùy vào cấu trúc khóa ghép (composite key) và các cột cần liên kết, thực tế có thể cần nhiều hơn `n - 1` điều kiện join."
+        },
+        {
+          "id": "c",
+          "text": "Cartesian product có thể được tận dụng có chủ đích để xoay bảng (transpose/pivot), sinh chuỗi giá trị hoặc mô phỏng vòng lặp."
+        },
+        {
+          "id": "d",
+          "text": "Cartesian product luôn là lỗi lập trình nghiêm trọng và không bao giờ có ứng dụng hợp lệ nào trong truy vấn SQL."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Recipe 3.8 nêu quy tắc `n - 1` là số phép join tối thiểu cần cân nhắc khi có `n` bảng (và có thể cần nhiều hơn tùy khóa/cột join), đồng thời nhấn mạnh tích Đề-các không phải lúc nào cũng xấu mà rất hữu ích khi transpose/pivot (hoặc unpivot), sinh chuỗi giá trị và mô phỏng vòng lặp (d sai).",
+      "order_index": 20
+    },
+    {
+      "id": "aa0d089d-cde4-4447-bb74-5ffcfacf5f0f",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 3.9, bảng `EMP` có 3 nhân viên phòng 10 với tổng lương thực tế là `8750`, trong đó `MILLER` (lương `1300`) có 2 bản ghi thưởng trong `EMP_BONUS`. Nếu join `EMP` với `EMP_BONUS` rồi chạy `SUM(e.sal)` và `SUM(bonus)` theo `deptno`, kết quả sẽ như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả `SUM(e.sal)` và `SUM(bonus)` đều đúng vì `GROUP BY deptno` tự động khử dòng trùng từ `EMP`."
+        },
+        {
+          "id": "b",
+          "text": "`SUM(e.sal)` bị thổi phồng thành `10050` do dòng của `MILLER` bị nhân bản thành 2 dòng, còn `SUM(bonus)` vẫn đúng (`2135`)."
+        },
+        {
+          "id": "c",
+          "text": "`SUM(e.sal)` vẫn đúng (`8750`), nhưng `SUM(bonus)` bị tính thiếu một lần thưởng của `MILLER`."
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn báo lỗi vi phạm ràng buộc tổng hợp vì quan hệ giữa `EMP` và `EMP_BONUS` là một-nhiều."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Quan hệ 1-nhiều giữa `EMP` và `EMP_BONUS` khiến bản ghi của `MILLER` (sal = 1300) xuất hiện 2 lần trong tập kết quả sau join, làm `SUM(e.sal)` bị cộng đúp thêm 1300 thành `10050`, trong khi mỗi dòng tương ứng đúng 1 khoản thưởng nên `SUM(bonus)` vẫn chính xác. Các phương án a, c, d đều sai.",
+      "order_index": 21
+    },
+    {
+      "id": "b4a0420e-6240-42e9-b117-21a2180733c1",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 3.9, giải pháp dùng `SUM(DISTINCT sal)` (hoặc `SUM(DISTINCT e.sal) OVER (PARTITION BY e.deptno)`) để chống cộng đúp lương sau khi join với `EMP_BONUS` sẽ cho kết quả SAI trong tình huống thực tế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi có một nhân viên nhận từ ba lần thưởng trở lên trong bảng `EMP_BONUS`."
+        },
+        {
+          "id": "b",
+          "text": "Khi có hai nhân viên khác nhau trở lên trong cùng phòng ban nhưng lại có mức lương `sal` bằng nhau."
+        },
+        {
+          "id": "c",
+          "text": "Khi cột tiền thưởng `bonus` được tính bằng biểu thức `CASE` dựa trên cột `type`."
+        },
+        {
+          "id": "d",
+          "text": "Khi tổng số nhân viên trong phòng ban là số lẻ."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`SUM(DISTINCT sal)` chỉ cộng mỗi giá trị lương duy nhất một lần. Nếu hai nhân viên khác nhau thực sự có cùng mức lương (ví dụ cả hai cùng nhận 2450), `SUM(DISTINCT sal)` sẽ gộp chúng thành một và làm tổng lương bị hụt đi. Trong khi đó, nhận 3 lần thưởng hay dùng `CASE` đều không làm sai `SUM(DISTINCT sal)` nếu lương từng người là duy nhất (a, c, d sai).",
+      "order_index": 22
+    },
+    {
+      "id": "b1606e35-a515-4e58-83a1-dafeccd016d9",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Giải pháp tổng quát nào trong Recipe 3.9 hoạt động trên mọi DBMS, vừa khắc phục lỗi nhân bản dòng do join vừa tính đúng tổng lương ngay cả khi nhiều nhân viên có cùng mức lương?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tính trước `SUM(sal) AS total_sal` cho từng phòng ban trong một inline view (subquery) từ `EMP`, sau đó mới join inline view này với `EMP` và `EMP_BONUS`."
+        },
+        {
+          "id": "b",
+          "text": "Thay `SUM(sal)` thành `AVG(sal) * COUNT(DISTINCT empno)` trên tập kết quả đã join với `EMP_BONUS`."
+        },
+        {
+          "id": "c",
+          "text": "Dùng `SELECT DISTINCT e.empno, e.sal` ở truy vấn ngoài cùng sau khi đã chạy `GROUP BY deptno`."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển phép join với `EMP_BONUS` thành `CROSS JOIN` rồi chia tổng lương cho số dòng của `EMP_BONUS`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Kỹ thuật pre-aggregation (tính trước `SUM(sal)` trong inline view `d` trước khi join với `EMP_BONUS`, rồi `GROUP BY d.deptno, d.total_sal`) vừa tránh hoàn toàn hiện tượng fan-out từ phép join 1-nhiều vừa không dùng `DISTINCT` trên `sal` nên an toàn tuyệt đối khi nhiều nhân viên có cùng mức lương. Phương án b sai vì `AVG(sal)` cũng bị lệch trọng số do dòng `MILLER` bị lặp; c sai cú pháp/logic `GROUP BY`; d vô nghĩa về mặt toán học.",
+      "order_index": 23
+    },
+    {
+      "id": "b4c366cd-90b1-44d1-a9b5-47c07a0b1fae",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 3.10, phòng 10 có 3 nhân viên (`CLARK`, `KING`, `MILLER`) với tổng lương `8750`, nhưng chỉ duy nhất `MILLER` (lương `1300`) có 2 bản ghi trong `EMP_BONUS`. Điều gì xảy ra nếu ta vẫn dùng `INNER JOIN` giữa `EMP` và `EMP_BONUS` để tính `total_sal`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`CLARK` và `KING` bị loại khỏi kết quả join, khiến `total_sal` bị tụt xuống sai lệch (chỉ còn tính lương của `MILLER` bị nhân đôi là `2600`)."
+        },
+        {
+          "id": "b",
+          "text": "`CLARK` và `KING` vẫn được giữ lại với tiền thưởng bằng `0`, nhưng lương của `MILLER` bị trừ đi một nửa."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn tự động chuyển sang `LEFT OUTER JOIN` khi phát hiện có hàm `SUM` trong mệnh đề `SELECT`."
+        },
+        {
+          "id": "d",
+          "text": "`total_sal` vẫn giữ đúng `8750` nhưng `total_bonus` trở thành `NULL` vì có nhân viên không có thưởng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`INNER JOIN` chỉ giữ lại các nhân viên có bản ghi khớp trong `EMP_BONUS`, tức là loại bỏ hoàn toàn `CLARK` và `KING`. Kết quả là `SUM(e.sal)` chỉ cộng 2 dòng nhân bản của `MILLER` (1300 × 2 = 2600) thay vì 8750. Các phương án b, c, d đều sai cơ chế `INNER JOIN`.",
+      "order_index": 24
+    },
+    {
+      "id": "d96ba165-6bf0-4168-8129-7e37e061bce3",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Khi chuyển sang dùng `LEFT OUTER JOIN emp_bonus eb` trong Recipe 3.10 để giữ lại cả nhân viên không có thưởng, vì sao biểu thức `CASE` tính thưởng phải bổ sung nhánh `WHEN eb.type IS NULL THEN 0` thay vì giữ nguyên `WHEN 1 THEN .1 WHEN 2 THEN .2 ELSE .3` từ Recipe 3.9?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì nếu không xử lý `eb.type IS NULL`, các nhân viên không có thưởng sẽ rơi vào nhánh `ELSE .3` và bị tính nhầm mức thưởng 30% lương."
+        },
+        {
+          "id": "b",
+          "text": "Vì `CASE` không cho phép mệnh đề `ELSE` xuất hiện trong truy vấn có `LEFT OUTER JOIN`."
+        },
+        {
+          "id": "c",
+          "text": "Vì phép nhân `e.sal * .3` sẽ gây lỗi chia cho không khi `eb.type` là `NULL`."
+        },
+        {
+          "id": "d",
+          "text": "Vì nếu thiếu nhánh `IS NULL`, hàm `SUM(bonus)` sẽ bỏ qua toàn bộ phòng 10 và trả về 0 dòng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Với `LEFT OUTER JOIN`, nhân viên không có bản ghi trong `EMP_BONUS` sẽ có `eb.type` là `NULL`. Trong cấu trúc `CASE WHEN eb.type = 1 ... WHEN eb.type = 2 ... ELSE .3`, giá trị `NULL` không khớp 1 hay 2 nên sẽ đi thẳng vào nhánh `ELSE .3` và nhận sai 30% thưởng! Do đó phải thêm `WHEN eb.type IS NULL THEN 0` (hoặc viết `WHEN 3 THEN .3 ELSE 0`). Các phương án b, c, d đều sai.",
+      "order_index": 25
+    },
+    {
+      "id": "a5564b0c-86d2-40e7-9e0d-205dc97af918",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 3.10 (chỉ `MILLER` có 2 khoản thưởng trong phòng 10, tổng lương phòng 10 là `8750`, tổng thưởng là `390`), những cách tiếp cận nào sau đây trả về chính xác cả `total_sal = 8750` lẫn `total_bonus = 390`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `LEFT OUTER JOIN emp_bonus`, tính `SUM(DISTINCT sal)` (hoặc `SUM(DISTINCT e.sal) OVER (PARTITION BY e.deptno)`) và xử lý `WHEN eb.type IS NULL THEN 0` trong `CASE` (với điều kiện lương các nhân viên trong phòng là duy nhất)."
+        },
+        {
+          "id": "b",
+          "text": "Tính trước `SUM(sal) AS total_sal` của phòng 10 trong inline view `d`, sau đó join `emp e`, `emp_bonus eb` và `d` rồi `GROUP BY d.deptno, d.total_sal` (khi phòng 10 có ít nhất một nhân viên nhận thưởng)."
+        },
+        {
+          "id": "c",
+          "text": "Dùng `INNER JOIN emp_bonus` kèm `SUM(DISTINCT sal)` mà không cần inline view."
+        },
+        {
+          "id": "d",
+          "text": "Dùng `LEFT OUTER JOIN emp_bonus` nhưng giữ nguyên `SUM(sal)` không có `DISTINCT` và không dùng inline view."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Cả hai giải pháp trong Recipe 3.10 đều cho đúng `8750` và `390`: (a) `LEFT OUTER JOIN` + `SUM(DISTINCT sal)` + nhánh `WHEN eb.type IS NULL THEN 0`; (b) pre-aggregation `total_sal` trong inline view `d` rồi join với `EMP` và `EMP_BONUS` (không cần outer join nếu phòng ban có ít nhất 1 nhân viên nhận thưởng, và còn an toàn với lương trùng). Phương án c vẫn làm mất lương của `CLARK` và `KING`; phương án d vẫn cộng đúp lương của `MILLER`.",
+      "order_index": 26
+    },
+    {
+      "id": "cc8704f1-71d5-4c78-9405-9921f3fafd0a",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Bảng `DEPT` có phòng 40 (`OPERATIONS`) không có nhân viên nào, đồng thời bảng `EMP` có nhân viên `YODA` (`deptno IS NULL`) không thuộc phòng ban nào (Recipe 3.11). Trên PostgreSQL, SQL Server, DB2 và Oracle, loại join nào trả về đồng thời cả `OPERATIONS` lẫn `YODA` cùng các dòng khớp trong một truy vấn duy nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`LEFT OUTER JOIN` từ `DEPT` sang `EMP`."
+        },
+        {
+          "id": "b",
+          "text": "`RIGHT OUTER JOIN` từ `DEPT` sang `EMP`."
+        },
+        {
+          "id": "c",
+          "text": "`FULL OUTER JOIN` giữa `DEPT` và `EMP`."
+        },
+        {
+          "id": "d",
+          "text": "`CROSS JOIN` giữa `DEPT` và `EMP` kèm `WHERE d.deptno = e.deptno`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`FULL OUTER JOIN` giữ lại toàn bộ các dòng không khớp ở cả hai bảng (vừa có phòng 40 `OPERATIONS` không có nhân viên, vừa có `YODA` không thuộc phòng nào) cùng mọi dòng khớp. `LEFT OUTER JOIN` làm mất `YODA` (a sai); `RIGHT OUTER JOIN` làm mất `OPERATIONS` (b sai); `CROSS JOIN` kèm `WHERE d.deptno = e.deptno` tương đương `INNER JOIN`, làm mất cả hai (d sai).",
+      "order_index": 27
+    },
+    {
+      "id": "a506ae6f-2749-40b9-99ff-5db517977ec3",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "multi_select",
+      "prompt": "Theo Recipe 3.11, những cách mô phỏng `FULL OUTER JOIN` giữa `DEPT` và `EMP` nào sau đây là đúng cú pháp và cho kết quả chính xác trên từng DBMS tương ứng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trên MySQL (không hỗ trợ `FULL OUTER JOIN`): kết hợp một truy vấn `RIGHT OUTER JOIN` và một truy vấn `LEFT OUTER JOIN` bằng toán tử `UNION`."
+        },
+        {
+          "id": "b",
+          "text": "Trên Oracle với cú pháp độc quyền cũ `(+)`: kết hợp `WHERE d.deptno = e.deptno(+)` và `WHERE d.deptno(+) = e.deptno` bằng toán tử `UNION`."
+        },
+        {
+          "id": "c",
+          "text": "Trên Oracle với cú pháp độc quyền cũ `(+)`: viết trực tiếp `WHERE d.deptno(+) = e.deptno(+)` trong một câu lệnh đơn."
+        },
+        {
+          "id": "d",
+          "text": "Trên MySQL: viết `FROM dept d FULL OUTER JOIN emp e ON (d.deptno = e.deptno)` vì MySQL hỗ trợ đầy đủ chuẩn này."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "MySQL không hỗ trợ `FULL OUTER JOIN` (d sai) nên phải dùng `RIGHT OUTER JOIN ... UNION LEFT OUTER JOIN` (a đúng). Với cú pháp độc quyền cũ của Oracle, không được phép đặt `(+)` ở cả hai vế của cùng một phép so sánh (c sai) nên phải tách thành 2 truy vấn outer join ngược chiều rồi ghép bằng `UNION` (b đúng).",
+      "order_index": 28
+    },
+    {
+      "id": "34721d5d-cb3f-4a5f-91d7-61e016eb0811",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Khi mô phỏng `FULL OUTER JOIN` trên MySQL bằng cách kết hợp `RIGHT OUTER JOIN` và `LEFT OUTER JOIN` (Recipe 3.11), vì sao bắt buộc phải dùng `UNION` thay vì `UNION ALL`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì MySQL không cho phép dùng `UNION ALL` khi các truy vấn thành phần có chứa `OUTER JOIN`."
+        },
+        {
+          "id": "b",
+          "text": "Vì tất cả các dòng khớp ở cả hai bảng đều xuất hiện trong cả `RIGHT OUTER JOIN` lẫn `LEFT OUTER JOIN`, nên cần `UNION` để loại bỏ các bản sao trùng lặp."
+        },
+        {
+          "id": "c",
+          "text": "Vì `UNION ALL` sẽ tự động xóa bỏ các dòng có giá trị `NULL` như phòng `OPERATIONS` và nhân viên `YODA`."
+        },
+        {
+          "id": "d",
+          "text": "Vì `UNION` tự động sắp xếp kết quả theo `deptno` còn `UNION ALL` làm sai thứ tự cột."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Các dòng nhân viên có phòng ban hợp lệ nằm trong phần giao của cả `RIGHT OUTER JOIN` và `LEFT OUTER JOIN`. Nếu dùng `UNION ALL`, toàn bộ 14 dòng khớp sẽ bị lặp gấp đôi; dùng `UNION` giúp tự động khử các bản sao trùng lặp này và giữ lại đúng 1 bản cho mỗi dòng khớp cộng thêm các dòng thiếu ở hai phía. Các phương án a, c, d đều sai.",
+      "order_index": 29
+    },
+    {
+      "id": "a8abd71f-911f-4d2e-b264-e67d08d93714",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "question_type": "single_choice",
+      "prompt": "Bạn muốn tìm tất cả nhân viên có hoa hồng `COMM` nhỏ hơn hoa hồng của `WARD` (`500`), bao gồm cả những nhân viên có `COMM IS NULL` (Recipe 3.12). Điều kiện `WHERE` nào sau đây trả về đúng kết quả trên mọi DBMS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`WHERE comm < (SELECT comm FROM emp WHERE ename = 'WARD')`"
+        },
+        {
+          "id": "b",
+          "text": "`WHERE COALESCE(comm, 0) < (SELECT comm FROM emp WHERE ename = 'WARD')`"
+        },
+        {
+          "id": "c",
+          "text": "`WHERE comm < (SELECT COALESCE(comm, 0) FROM emp WHERE ename = 'WARD')`"
+        },
+        {
+          "id": "d",
+          "text": "`WHERE comm <> NULL AND comm < (SELECT comm FROM emp WHERE ename = 'WARD')`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Giá trị `NULL` không bao giờ nhỏ hơn, lớn hơn, bằng hay khác bất kỳ giá trị nào (kể cả chính nó), nên `comm < 500` sẽ loại bỏ mọi dòng `comm IS NULL` (a sai). Dùng `COALESCE(comm, 0)` chuyển `NULL` thành `0` trước khi so sánh giúp các nhân viên không có hoa hồng thỏa `0 < 500` và được đưa vào kết quả (b đúng). Phương án c chỉ bọc `COALESCE` ở phía `WARD` (vốn đã là 500) nên không giải quyết được `comm IS NULL` ở bảng ngoài; `comm <> NULL` luôn cho `UNKNOWN` nên trả về 0 dòng (d sai).",
+      "order_index": 30
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "7d99b610-65af-4a02-af59-baeada846329",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Mục đích của `UNION ALL` và điều kiện bắt buộc về danh sách cột trong mọi phép toán tập hợp SQL là gì?",
+      "back_text": "`UNION ALL` dùng để xếp chồng tập kết quả của nhiều truy vấn `SELECT` lên nhau mà không cần cột khóa chung. Điều kiện bắt buộc: tất cả các danh sách `SELECT` phải có cùng số lượng cột và kiểu dữ liệu tương thích ở từng vị trí tương ứng.",
+      "hint": "Xếp chồng dòng, kiểm tra số cột và kiểu dữ liệu",
+      "order_index": 1
+    },
+    {
+      "id": "b623f0c1-4845-4172-ae22-9ce36d585887",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "So sánh `UNION` và `UNION ALL` về cách xử lý dòng trùng lặp và chi phí hiệu năng?",
+      "back_text": "`UNION ALL` giữ nguyên mọi dòng kể cả trùng lặp và chạy nhanh hơn. `UNION` loại bỏ dòng trùng lặp (tương đương `SELECT DISTINCT` trên `UNION ALL`) và thường kích hoạt phép sắp xếp (`sort`) tốn chi phí — không nên dùng `UNION` nếu không cần khử trùng lặp.",
+      "hint": "Khử trùng lặp và chi phí thao tác sort",
+      "order_index": 2
+    },
+    {
+      "id": "43b75498-4750-46e1-a652-b3195c9ed384",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Equi-join là gì và cơ chế khái niệm hai bước phía sau một `INNER JOIN` hoạt động như thế nào?",
+      "back_text": "Equi-join là một dạng `INNER JOIN` sử dụng điều kiện so sánh bằng (`=`). Về mặt khái niệm, SQL tạo tích Đề-các (Cartesian product) của các bảng trong `FROM` trước, rồi dùng điều kiện join (ví dụ `e.deptno = d.deptno`) để lọc giữ lại các dòng khớp.",
+      "hint": "Phép bằng, tích Đề-các rồi lọc",
+      "order_index": 3
+    },
+    {
+      "id": "afb045bc-f2d9-417c-bfde-593e5554b1d7",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Hai cú pháp chuẩn ANSI để viết `INNER JOIN` giữa `EMP` và `DEPT` (hỗ trợ trên cả 5 DBMS)?",
+      "back_text": "1) Cú pháp ngầm định trong `WHERE`: `FROM emp e, dept d WHERE e.deptno = d.deptno`.\n2) Cú pháp tường minh `JOIN ... ON`: `FROM emp e [INNER] JOIN dept d ON (e.deptno = d.deptno)` (từ khóa `INNER` là tùy chọn).",
+      "hint": "WHERE với dấu phẩy vs JOIN ... ON",
+      "order_index": 4
+    },
+    {
+      "id": "804e6cc6-c3f1-4baf-a98d-58314a492a6d",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Cách tìm các dòng chung giữa bảng `EMP` và view `V` theo nhiều cột (`ename`, `job`, `sal`) trên MySQL & SQL Server?",
+      "back_text": "Join bảng `EMP` với view `V` trên tất cả các cột cần khớp (`e.ename = v.ename AND e.job = v.job AND e.sal = v.sal`) bằng mệnh đề `WHERE` hoặc `JOIN ... ON`. Cách này chạy được trên cả 5 DBMS và cho phép chọn thêm cột từ cả hai phía.",
+      "hint": "Multi-column join trên toàn bộ cột phân biệt",
+      "order_index": 5
+    },
+    {
+      "id": "8950f395-5baf-4540-8630-99ef3ad222df",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Cách dùng `INTERSECT` để tìm các dòng chung giữa `EMP` và view `V` trên DB2, Oracle và PostgreSQL?",
+      "back_text": "Dùng `INTERSECT` bên trong điều kiện tuple `IN`: `SELECT empno, ename, job, sal, deptno FROM emp WHERE (ename, job, sal) IN (SELECT ename, job, sal FROM emp INTERSECT SELECT ename, job, sal FROM V)`.",
+      "hint": "INTERSECT kết hợp với (col1, col2, col3) IN (...)",
+      "order_index": 6
+    },
+    {
+      "id": "c7a98055-4493-499a-9958-6796a9732bcb",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Đặc tính mặc định của `INTERSECT` là gì, và khi nào bắt buộc phải dùng `JOIN` thay vì `INTERSECT`?",
+      "back_text": "`INTERSECT` mặc định loại bỏ dòng trùng lặp và yêu cầu cùng số lượng/kiểu dữ liệu cột. Bắt buộc dùng `JOIN` khi cần trả về các cột từ bảng/view thứ hai (`V`), hoặc khi làm việc trên MySQL/SQL Server (không dùng giải pháp `INTERSECT` trong sách).",
+      "hint": "Khử trùng lặp và nhu cầu lấy cột từ bảng kia",
+      "order_index": 7
+    },
+    {
+      "id": "bae16fd8-e85e-43ba-879a-5e902870b508",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Toán tử hoặc kỹ thuật tìm giá trị có trong bảng A nhưng không có trong bảng B (Recipe 3.4) khác nhau thế nào giữa các DBMS?",
+      "back_text": "- DB2, PostgreSQL, SQL Server: `EXCEPT`\n- Oracle: `MINUS`\n- MySQL: `NOT IN` (cần thêm `DISTINCT` nếu cột không phải khóa) hoặc `NOT EXISTS` (an toàn với `NULL` trên mọi DBMS).",
+      "hint": "EXCEPT, MINUS và subquery cho MySQL",
+      "order_index": 8
+    },
+    {
+      "id": "f1b64df5-a3f9-44ca-bbf2-d0116ea11eba",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Hai ưu điểm quan trọng của toán tử `EXCEPT` và `MINUS` so với `NOT IN` là gì?",
+      "back_text": "1) Tự động loại bỏ bản sao trùng lặp trong kết quả.\n2) Hoàn toàn không bị ảnh hưởng bởi các giá trị `NULL` trong truy vấn con (không gặp bẫy trả về 0 dòng như `NOT IN`).",
+      "hint": "Trùng lặp và giá trị NULL",
+      "order_index": 9
+    },
+    {
+      "id": "b1953a5a-cd01-4f84-af8d-83cb6c14094d",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Tại sao `WHERE deptno NOT IN (SELECT deptno FROM new_dept)` trả về 0 dòng nếu `new_dept` chứa ít nhất một giá trị `NULL`?",
+      "back_text": "Vì `NOT IN (10, 50, NULL)` tương đương `NOT (x=10 OR x=50 OR x=NULL)`. Với `x=20`, biểu thức thành `NOT (FALSE OR FALSE OR NULL) = NOT (NULL) = NULL`. Mệnh đề `WHERE` chỉ giữ dòng `TRUE`, nên không có dòng nào được trả về.",
+      "hint": "NOT (OR) và phép phủ định của NULL",
+      "order_index": 10
+    },
+    {
+      "id": "ce986908-26fd-4618-acc1-55ac12b7e248",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Nêu bảng chân trị cốt lõi của logic ba giá trị (Three-Valued Logic) trong SQL với `NULL`?",
+      "back_text": "- `TRUE OR NULL` = `TRUE`\n- `FALSE OR NULL` = `NULL`\n- `TRUE AND NULL` = `NULL`\n- `FALSE AND NULL` = `FALSE`\n- `NOT NULL` = `NULL`",
+      "hint": "5 tổ hợp OR, AND, NOT với NULL",
+      "order_index": 11
+    },
+    {
+      "id": "617c67d6-142a-4b86-b87d-1df6c797e514",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Cách viết lại truy vấn `NOT IN` để an toàn tuyệt đối với `NULL` trên mọi DBMS?",
+      "back_text": "Dùng correlated subquery với `NOT EXISTS`: `SELECT d.deptno FROM dept d WHERE NOT EXISTS (SELECT 1 FROM new_dept nd WHERE d.deptno = nd.deptno)`. `NOT EXISTS` chỉ trả về `TRUE` hoặc `FALSE`, không bao giờ trả về `NULL`.",
+      "hint": "Correlated subquery kết hợp NOT EXISTS",
+      "order_index": 12
+    },
+    {
+      "id": "eb1e6c1c-357a-4582-9419-7d4d443c4a40",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Trong `EXISTS (SELECT ...)` và `NOT EXISTS (SELECT ...)`, việc chọn `SELECT 1`, `SELECT NULL` hay `SELECT *` có làm thay đổi kết quả không?",
+      "back_text": "Không. Danh sách mục trong mệnh đề `SELECT` của subquery là không quan trọng; `EXISTS`/`NOT EXISTS` chỉ đánh giá xem subquery có trả về ít nhất một dòng thỏa điều kiện hay không.",
+      "hint": "Kiểm tra sự tồn tại của dòng, không xét giá trị cột",
+      "order_index": 13
+    },
+    {
+      "id": "ba3e3c99-694a-4372-a83a-536d21f891f7",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Sự khác biệt cốt lõi giữa bài toán Recipe 3.4 và Recipe 3.5 là gì?",
+      "back_text": "Recipe 3.4 chỉ trả về giá trị cột khóa bị thiếu (ví dụ chỉ `deptno`), còn Recipe 3.5 cần trả về toàn bộ hoặc nhiều cột của các bản ghi không khớp từ bảng nguồn (ví dụ `d.*`: `DEPTNO`, `DNAME`, `LOC`).",
+      "hint": "Một cột giá trị vs nhiều cột bản ghi (d.*)",
+      "order_index": 14
+    },
+    {
+      "id": "398bd785-7e26-4215-94b8-5de96b3a31e3",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Cú pháp chuẩn của mẫu Anti-join để tìm các phòng ban không có nhân viên kèm đầy đủ cột `d.*`?",
+      "back_text": "`SELECT d.* FROM dept d LEFT OUTER JOIN emp e ON (d.deptno = e.deptno) WHERE e.deptno IS NULL`. `LEFT OUTER JOIN` giữ lại phòng không có nhân viên với `e.deptno` là `NULL`, rồi `WHERE` lọc đúng các dòng đó.",
+      "hint": "LEFT OUTER JOIN + lọc IS NULL ở bảng bên phải",
+      "order_index": 15
+    },
+    {
+      "id": "6260cfc4-882c-4d92-871b-43b4e4b6a69a",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Làm thế nào để thêm bảng `EMP_BONUS` (chỉ có 3 nhân viên) vào truy vấn `EMP INNER JOIN DEPT` (14 nhân viên) mà không làm mất 11 nhân viên còn lại?",
+      "back_text": "Dùng `LEFT OUTER JOIN` (hay `LEFT JOIN`) khi nối thêm `EMP_BONUS`: `FROM emp e JOIN dept d ON (e.deptno = d.deptno) LEFT JOIN emp_bonus eb ON (e.empno = eb.empno)`. Các nhân viên không có thưởng sẽ có giá trị `NULL` ở cột thưởng.",
+      "hint": "Nối thêm bảng phụ bằng OUTER JOIN",
+      "order_index": 16
+    },
+    {
+      "id": "1ab33cbf-a0a5-4725-aa89-56046283819b",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Giải pháp đa nền tảng giúp lấy thêm cột `received` từ `EMP_BONUS` mà không cần sửa mệnh đề `FROM` hay các join hiện có?",
+      "back_text": "Dùng correlated scalar subquery ngay trong danh sách `SELECT`: `SELECT e.ename, d.loc, (SELECT eb.received FROM emp_bonus eb WHERE eb.empno = e.empno) AS received FROM emp e, dept d WHERE e.deptno = d.deptno`.",
+      "hint": "Subquery đặt trực tiếp trong danh sách SELECT",
+      "order_index": 17
+    },
+    {
+      "id": "cc30e80b-dd43-41c3-a3b5-90fc44e5dfb3",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Điều kiện bắt buộc và rủi ro khi dùng scalar subquery trong danh sách `SELECT` (Recipe 3.6)?",
+      "back_text": "Scalar subquery bắt buộc chỉ được trả về tối đa 1 dòng (1 giá trị đơn) cho mỗi dòng của truy vấn ngoài. Nếu một nhân viên có nhiều hơn 1 dòng thưởng trong `EMP_BONUS`, truy vấn sẽ báo lỗi ngay lập tức.",
+      "hint": "Tối đa một dòng duy nhất (scalar value)",
+      "order_index": 18
+    },
+    {
+      "id": "ac3d5344-538a-4b59-ad5c-c08186e33969",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Mẹo viết 1 câu lệnh SQL đơn giản trên mọi DBMS để kiểm tra nhanh hai bảng có cùng tổng số dòng (cardinality) hay không?",
+      "back_text": "`SELECT COUNT(*) FROM emp UNION SELECT COUNT(*) FROM dept`. Vì `UNION` loại bỏ giá trị trùng, nếu trả về 1 dòng nghĩa là hai bảng có cùng tổng số dòng; nếu trả về 2 dòng nghĩa là khác nhau.",
+      "hint": "COUNT(*) ghép bằng UNION",
+      "order_index": 19
+    },
+    {
+      "id": "cdd5eb65-a2b2-462d-b12e-b9fb4b2383a6",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Chiến lược tổng quát để so sánh hai bảng/view xem có giống hệt nhau về dữ liệu hay không (Recipe 3.7)?",
+      "back_text": "Tính hiệu đối xứng hai chiều: `(A EXCEPT/MINUS B) UNION ALL (B EXCEPT/MINUS A)`. Nếu hai bảng hoàn toàn giống nhau, truy vấn trả về 0 dòng; nếu khác nhau, trả về tất cả các dòng sai lệch từ cả hai phía.",
+      "hint": "Hiệu hai chiều ghép bằng UNION ALL",
+      "order_index": 20
+    },
+    {
+      "id": "f89b3645-e60b-4442-ba63-2a99f831407e",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Tại sao khi so sánh dữ liệu hai bảng trong Recipe 3.7 phải dùng `GROUP BY <tất cả các cột>` kèm `COUNT(*) AS cnt`?",
+      "back_text": "Vì `EXCEPT`/`MINUS` (và `NOT EXISTS`) không tự phát hiện sự chênh lệch về số lần lặp của cùng một dòng (ví dụ `WARD` xuất hiện 2 lần ở `V` nhưng 1 lần ở `EMP`). Đếm `COUNT(*) AS cnt` giúp so sánh đồng thời cả giá trị lẫn tần suất lặp.",
+      "hint": "Phát hiện sai khác số lần lặp (cardinality của từng dòng)",
+      "order_index": 21
+    },
+    {
+      "id": "b18da322-dc40-4f80-9850-d0b9c84edfce",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Khi dùng `NOT EXISTS` để so sánh hai bảng trên MySQL & SQL Server (Recipe 3.7), phải xử lý các cột có thể `NULL` (như `mgr`, `comm`) như thế nào?",
+      "back_text": "Bọc các cột nullable bằng `COALESCE` với một giá trị thay thế trước khi so sánh bằng, ví dụ `COALESCE(v.mgr, 0) = COALESCE(e.mgr, 0)` và `COALESCE(v.comm, 0) = COALESCE(e.comm, 0)`, vì `NULL = NULL` đánh giá thành `UNKNOWN` (không khớp).",
+      "hint": "NULL = NULL không cho TRUE",
+      "order_index": 22
+    },
+    {
+      "id": "202b1b1c-74e8-4ecd-bd00-1e57eb637a14",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Nguyên nhân phổ biến nhất gây ra Cartesian product (tích Đề-các) ngoài ý muốn trong SQL là gì?",
+      "back_text": "Liệt kê nhiều bảng trong mệnh đề `FROM` nhưng quên hoặc viết thiếu điều kiện join liên kết chúng với nhau (ví dụ `FROM emp e, dept d WHERE e.deptno = 10` thiếu `AND d.deptno = e.deptno`, tạo ra 3 × 4 = 12 dòng thay vì 3).",
+      "hint": "Thiếu điều kiện kết nối giữa các bảng trong FROM",
+      "order_index": 23
+    },
+    {
+      "id": "01e7561e-f615-4ee9-883f-c6ee6e1f93fe",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Quy tắc `n - 1` khi viết truy vấn join nhiều bảng có ý nghĩa gì?",
+      "back_text": "Khi mệnh đề `FROM` có `n` bảng, cần tối thiểu `n - 1` phép join làm điểm khởi đầu để tránh tích Đề-các ngoài ý muốn. Lưu ý đây chỉ là mức tối thiểu — tùy khóa ghép/cột join có thể cần nhiều hơn `n - 1` điều kiện.",
+      "hint": "Số bảng n và số phép join tối thiểu",
+      "order_index": 24
+    },
+    {
+      "id": "23c86241-70b7-48b6-bdf5-a817999cb8a1",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Nêu 3 ứng dụng hữu ích của Cartesian product được đề cập trong Recipe 3.8?",
+      "back_text": "1) Xoay bảng (transposing / pivoting và unpivoting tập kết quả).\n2) Sinh một chuỗi giá trị liên tiếp.\n3) Mô phỏng vòng lặp (hai ứng dụng sau hiện nay cũng có thể dùng recursive CTE).",
+      "hint": "Pivot, sinh chuỗi, mô phỏng vòng lặp",
+      "order_index": 25
+    },
+    {
+      "id": "9a5f1d17-e831-4bf1-ae1b-c5030cd38664",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Vấn đề nhân bản dòng (row duplication / fan-out) khi kết hợp `JOIN` và hàm tổng hợp xảy ra như thế nào?",
+      "back_text": "Khi bảng cha (`EMP`) join với bảng con (`EMP_BONUS`) theo quan hệ 1-nhiều (ví dụ `MILLER` có 2 khoản thưởng), dòng của `MILLER` bị nhân bản thành 2 dòng, khiến các hàm tổng hợp trên cột của bảng cha như `SUM(e.sal)` bị cộng đúp sai lệch.",
+      "hint": "Quan hệ 1-nhiều làm cộng đúp cột của bảng cha",
+      "order_index": 26
+    },
+    {
+      "id": "dadea9cf-15cb-4c68-a0aa-d8bac7691fd6",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Hai cách dùng `DISTINCT` trong hàm tổng hợp để khử cộng đúp ở Recipe 3.9 theo từng nhóm DBMS?",
+      "back_text": "- MySQL & PostgreSQL (và đa số DBMS): dùng `SUM(DISTINCT sal)` kèm `GROUP BY deptno`.\n- DB2, Oracle, SQL Server: dùng window function `SUM(DISTINCT e.sal) OVER (PARTITION BY e.deptno)` và `SUM(bonus) OVER (PARTITION BY deptno)` kèm `SELECT DISTINCT` ở ngoài.",
+      "hint": "GROUP BY SUM(DISTINCT) vs window function OVER (PARTITION BY)",
+      "order_index": 27
+    },
+    {
+      "id": "adf67f77-1592-40e4-8ccf-684657c8c683",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Điểm yếu nghiêm trọng của `SUM(DISTINCT sal)` khi dùng để sửa lỗi nhân bản dòng do join là gì?",
+      "back_text": "`SUM(DISTINCT sal)` sẽ cho kết quả tổng bị thiếu (sai) nếu có từ hai nhân viên khác nhau trở lên trong cùng nhóm có mức lương giống hệt nhau, vì `DISTINCT` loại bỏ luôn các giá trị lương trùng hợp lệ đó.",
+      "hint": "Trùng giá trị hợp lệ giữa các nhân viên khác nhau",
+      "order_index": 28
+    },
+    {
+      "id": "6e64a9f2-b2df-4876-8518-9a3e8f8d6f0a",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Kỹ thuật Pre-aggregation (inline view) khắc phục đồng thời lỗi nhân bản dòng và lỗi trùng lương như thế nào?",
+      "back_text": "Tính trước tổng lương `SELECT deptno, SUM(sal) AS total_sal FROM emp WHERE deptno = 10 GROUP BY deptno` trong một inline view `d` trước khi join với `EMP` và `EMP_BONUS`, sau đó `GROUP BY d.deptno, d.total_sal`. Tổng lương đã chốt sạch trước khi fan-out xảy ra.",
+      "hint": "Tổng hợp trước trong inline view rồi mới join",
+      "order_index": 29
+    },
+    {
+      "id": "4ac86528-7ef7-4b81-9567-6e19c6b2f76b",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Trong Recipe 3.10, điều gì thay đổi so với Recipe 3.9 khi không phải mọi nhân viên trong phòng 10 đều có thưởng?",
+      "back_text": "Nếu dùng `INNER JOIN` với `EMP_BONUS`, những nhân viên không có thưởng (`CLARK`, `KING`) sẽ bị loại bỏ hoàn toàn, làm `total_sal` bị tụt sai. Phải chuyển sang `LEFT OUTER JOIN` (hoặc dùng inline view pre-aggregation) để bảo toàn lương của mọi nhân viên.",
+      "hint": "Nhân viên không có thưởng bị rơi mất khi INNER JOIN",
+      "order_index": 30
+    },
+    {
+      "id": "49d7b296-8126-469f-be73-480a13fed626",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Tại sao khi chuyển sang `LEFT OUTER JOIN emp_bonus` trong Recipe 3.10, biểu thức `CASE` phải thêm nhánh `WHEN eb.type IS NULL THEN 0`?",
+      "back_text": "Vì các nhân viên không có thưởng có `eb.type` là `NULL`; nếu giữ cấu trúc `WHEN 1 ... WHEN 2 ... ELSE .3` của Recipe 3.9, `NULL` sẽ rơi vào nhánh `ELSE .3` và bị tính nhầm 30% thưởng.",
+      "hint": "Nhánh ELSE bắt nhầm giá trị NULL",
+      "order_index": 31
+    },
+    {
+      "id": "58a84b5f-2f0b-472b-842d-38396668afcb",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Trong Recipe 3.10, giải pháp inline view pre-aggregation tránh được `OUTER JOIN` như thế nào và cần lưu ý điều kiện gì?",
+      "back_text": "Tính trước `SUM(sal)` của toàn phòng 10 trong inline view `d`, rồi `INNER JOIN` bảng `EMP`, `EMP_BONUS` và `d`. Vì `d.total_sal` đã bao gồm đủ lương cả `CLARK`, `KING`, `MILLER`, kết quả vẫn đúng miễn là phòng ban đó có ít nhất 1 nhân viên nhận thưởng.",
+      "hint": "Chốt total_sal trước khi inner join với EMP_BONUS",
+      "order_index": 32
+    },
+    {
+      "id": "90bf956b-a492-4cfc-b63a-83eb84e9d7f9",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "`FULL OUTER JOIN` giải quyết bài toán gì và được hỗ trợ trực tiếp trên những DBMS nào trong sách?",
+      "back_text": "`FULL OUTER JOIN` trả về đồng thời tất cả các dòng khớp và toàn bộ các dòng thiếu khớp từ CẢ HAI bảng (ví dụ cả phòng 40 `OPERATIONS` không có nhân viên lẫn nhân viên `YODA` không có phòng). Hỗ trợ trên DB2, PostgreSQL, SQL Server và Oracle.",
+      "hint": "Lấy dữ liệu thiếu từ cả hai phía (trái + phải)",
+      "order_index": 33
+    },
+    {
+      "id": "1bbcc324-300f-4eb9-b75f-eac93fda253c",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Cách mô phỏng `FULL OUTER JOIN` trên MySQL và lý do phải dùng `UNION` thay vì `UNION ALL`?",
+      "back_text": "Ghép một truy vấn `RIGHT OUTER JOIN` và một truy vấn `LEFT OUTER JOIN` bằng `UNION`: `(... RIGHT OUTER JOIN ...) UNION (... LEFT OUTER JOIN ...)`. Phải dùng `UNION` để loại bỏ các dòng khớp bị lặp lại ở cả hai truy vấn.",
+      "hint": "RIGHT OUTER JOIN + LEFT OUTER JOIN + khử trùng lặp",
+      "order_index": 34
+    },
+    {
+      "id": "a4c7a380-7fab-4288-8791-41cc9ebbc038",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Cách mô phỏng `FULL OUTER JOIN` bằng cú pháp outer join độc quyền cũ `(+)` của Oracle?",
+      "back_text": "Oracle không cho phép đặt `(+)` ở cả hai vế trong cùng một câu lệnh (`d.deptno(+) = e.deptno(+)` bị lỗi). Phải viết 2 truy vấn riêng `WHERE d.deptno = e.deptno(+)` và `WHERE d.deptno(+) = e.deptno` rồi ghép bằng `UNION`.",
+      "hint": "Không đặt (+) ở hai vế cùng lúc; tách 2 truy vấn + UNION",
+      "order_index": 35
+    },
+    {
+      "id": "dd1e5ac3-3700-44e3-a574-2ced27cc3aa0",
+      "chapter_id": "789a70d8-a7a9-420d-a175-6c011fe1f37c",
+      "front_text": "Tại sao `WHERE comm < 500` bỏ sót nhân viên có `comm IS NULL`, và cách khắc phục chuẩn trên mọi DBMS là gì?",
+      "back_text": "`NULL` không bao giờ nhỏ hơn, lớn hơn, bằng hay khác bất kỳ giá trị nào (kể cả `NULL`), nên phép so sánh cho `UNKNOWN`. Khắc phục bằng `COALESCE` để đổi `NULL` sang giá trị thực trước khi so sánh: `WHERE COALESCE(comm, 0) < (SELECT comm FROM emp WHERE ename = 'WARD')`.",
+      "hint": "Hàm COALESCE chuyển NULL thành giá trị thực (0)",
+      "order_index": 36
+    }
+  ]
+}

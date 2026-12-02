@@ -1,0 +1,851 @@
+{
+  "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+  "chapter_number": 5,
+  "slug": "ch-05-speed-matters",
+  "title": "Chương 5: Speed Matters (Case Study End-to-End về Tốc độ & Độ trễ)",
+  "summary": "Case study end-to-end về cách thiết kế, thực thi và diễn giải slowdown experiment nhằm định lượng tác động của tốc độ và độ trễ (latency) lên doanh thu cùng trải nghiệm người dùng: từ ROI thực tế tại Amazon và Bing, rủi ro của third-party blocking JS snippets, giả định Local Linear Approximation, kỹ thuật đo PLT (T6-T0 ≈ T7-T1) và đồng bộ server clock, lựa chọn vị trí chèn độ trễ (Chunk1 vs. Chunk2) và độ dài delay, đến sự khác biệt tác động giữa các vùng trang, các chỉ số perceived performance và bài học phản biện trước các kết quả cực đoan.",
+  "questions": [
+    {
+      "id": "c2bafb3e-0eec-4f11-9cca-39b29cbdcf67",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Vì sao các đội kỹ thuật thường dùng slowdown experiment (thí nghiệm làm chậm) thay vì trực tiếp tăng tốc hệ thống khi muốn định lượng tác động của latency lên key metrics?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì tăng tốc hệ thống đòi hỏi thay đổi kiến trúc phức tạp khó cô lập chỉ riêng yếu tố latency, trong khi làm chậm giúp cô lập latency dễ dàng với chi phí thấp."
+        },
+        {
+          "id": "b",
+          "text": "Vì người dùng chỉ phản ứng khi trang web bị chậm đi, còn khi trang web nhanh hơn thì doanh thu và mức độ hài lòng hầu như không thay đổi."
+        },
+        {
+          "id": "c",
+          "text": "Vì các nền tảng A/B testing không hỗ trợ đo lường metric khi thời gian phản hồi của server thấp hơn ngưỡng 1 giây ở 95th percentile."
+        },
+        {
+          "id": "d",
+          "text": "Vì slowdown experiment loại bỏ hoàn toàn nhu cầu đồng bộ đồng hồ giữa các server và không cần giả định toán học nào khi suy diễn sang chiều tăng tốc."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng vì trong thực tế rất khó tăng tốc sản phẩm (nếu dễ thì lập trình viên đã làm rồi) và việc làm chậm Treatment so với Control giúp cô lập latency là yếu tố duy nhất thay đổi. Đáp án B sai vì dưới giả định tuyến tính cục bộ, giảm latency cũng cải thiện doanh thu và sự hài lòng. Đáp án C sai vì nền tảng A/B test vẫn đo tốt dưới 1 giây (như nghiên cứu Bing 2015). Đáp án D sai vì slowdown experiment vẫn đòi hỏi đồng bộ server clock và dựa trên giả định Local Linear Approximation.",
+      "order_index": 1
+    },
+    {
+      "id": "57032f16-5301-4a73-94b3-f3c221f33ed8",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Trong nghiên cứu lặp lại tại Bing năm 2015 (khi server đã trả kết quả dưới 1 giây ở 95th percentile), điều gì xảy ra với giá trị kinh tế của mỗi mili-giây cải thiện hiệu năng so với năm 2012?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giá trị kinh tế giảm mạnh về gần 0 vì hiệu năng dưới 1 giây đã vượt ngưỡng cảm nhận của người dùng tìm kiếm."
+        },
+        {
+          "id": "b",
+          "text": "Tác động tương đối lên doanh thu giảm nhẹ, nhưng do tổng doanh thu Bing tăng mạnh nên mỗi 4 msec cải thiện đã đủ tài trợ 1 kỹ sư trong một năm (cao hơn mức 10 msec năm 2012)."
+        },
+        {
+          "id": "c",
+          "text": "Tác động tương đối lên doanh thu tăng gấp đôi lên 1.2% mỗi 100 msec nhờ người dùng ngày càng thiếu kiên nhẫn hơn trên thiết bị di động."
+        },
+        {
+          "id": "d",
+          "text": "Bing phát hiện doanh thu không còn nhạy với tốc độ mà chỉ có chỉ số clicks và distinct queries mới thay đổi có ý nghĩa thống kê."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: năm 2012 tại Bing, 10 msec cải thiện đủ trả chi phí năm của 1 kỹ sư (100 msec tăng 0.6% doanh thu); đến năm 2015 dù tác động tương đối lên doanh thu giảm nhẹ, doanh thu Bing đã lớn hơn nhiều nên chỉ cần 4 msec cải thiện đã đủ tài trợ 1 kỹ sư/năm (và đến 2017, mỗi 100 msec trị giá 18 triệu USD doanh thu tăng thêm/năm). Đáp án A và D sai vì các chỉ số người dùng và doanh thu vẫn cải thiện rõ rệt. Đáp án C sai vì tác động tương đối giảm nhẹ chứ không tăng gấp đôi.",
+      "order_index": 2
+    },
+    {
+      "id": "c4b5f512-9170-48c4-8fec-cc323bf56570",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Một nhóm Product muốn dùng công cụ bên thứ ba để chạy personalization/optimization bằng cách nhúng JavaScript snippet vào trang HTML. Vì sao tác giả khuyến nghị chuyển sang server-side personalization bất cứ khi nào có thể?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì JavaScript snippet của bên thứ ba không thể gán người dùng vào các variant một cách ngẫu nhiên nên luôn gây ra Sample Ratio Mismatch."
+        },
+        {
+          "id": "b",
+          "text": "Vì đặt snippet ở đầu HTML tạo ra blocking snippet làm chậm trang đáng kể (tốn roundtrip và tải hàng chục KB JS), còn đặt thấp hơn lại gây page flashing, có thể triệt tiêu lợi ích của tính năng."
+        },
+        {
+          "id": "c",
+          "text": "Vì trình duyệt hiện đại tự động chặn mọi JavaScript snippet của bên thứ ba ngay trước khi sự kiện window.onload được kích hoạt."
+        },
+        {
+          "id": "d",
+          "text": "Vì server-side personalization cho phép gửi toàn bộ hình ảnh và nội dung của Chunk2 ngay trong Chunk1 mà không cần tính toán theo URL."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: blocking JS snippet ở đầu trang tốn thêm roundtrip tới nhà cung cấp và tải hàng chục KB JS làm tăng latency đáng kể, trong khi đưa xuống dưới lại gây page flashing; chi phí độ trễ có thể làm mất sạch lợi ích tăng goal metrics, nên server tự gán variant và sinh HTML là giải pháp tối ưu. Đáp án A sai vì vấn đề cốt lõi được nêu ở chương 5 là latency và page flashing, không phải SRM. Đáp án C sai vì trình duyệt không mặc định chặn mọi third-party snippet. Đáp án D sai vì Chunk1 luôn độc lập với URL/query, không thể chứa nội dung phụ thuộc query của Chunk2.",
+      "order_index": 3
+    },
+    {
+      "id": "920b7e61-83e0-47cf-8d65-ae18afa810d9",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "multi_select",
+      "prompt": "Việc xây dựng bản đồ ánh xạ (mapping) từ performance delta sang mức thay đổi của key metrics thông qua slowdown experiment giúp tổ chức trả lời những câu hỏi thực tế nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đánh giá đánh đổi (trade-off) khi một tính năng mới chưa tối ưu làm chậm trang và làm giảm metric X: liệu chỉ cần tối ưu tốc độ có đủ bù đắp mức giảm đó hay không."
+        },
+        {
+          "id": "b",
+          "text": "Xác định vùng nào trên trang (ví dụ: above the fold so với below the fold hoặc right pane) cần ưu tiên tối ưu tốc độ hơn."
+        },
+        {
+          "id": "c",
+          "text": "Tự động xác định thuật toán nén mã nguồn và cấu hình bộ nhớ đệm (caching) cụ thể nào mang lại tốc độ tải trang nhanh nhất."
+        },
+        {
+          "id": "d",
+          "text": "Đo lường trực tiếp cả tác động doanh thu tức thời lẫn tác động dài hạn như giảm tỷ lệ rời bỏ (churn) từ việc cải thiện hiệu năng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án A, B, D đúng vì chương 5 liệt kê rõ 4 câu hỏi mà bảng ánh xạ performance delta -> metric delta trả lời được: tác động doanh thu tức thời, tác động dài hạn (giảm churn), đánh đổi cho tính năng mới làm chậm trang, và xác định vùng trang nào quan trọng hơn. Đáp án C sai vì tác giả nhấn mạnh rõ mục tiêu của chương là đo lường tác động của hiệu năng lên key metrics, không phải hướng dẫn các kỹ thuật cụ thể để tối ưu tốc độ.",
+      "order_index": 4
+    },
+    {
+      "id": "ab949cdf-02f5-48cb-99c8-3d48996168c3",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Giả định cốt lõi 'Local Linear Approximation' (xấp xỉ chuỗi Taylor bậc nhất) trong slowdown experiment phát biểu điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mối quan hệ giữa tốc độ tải trang và doanh thu luôn là một đường thẳng trên toàn bộ miền từ 0 giây đến vô cực."
+        },
+        {
+          "id": "b",
+          "text": "Quanh điểm hiệu năng hiện tại, đường cong metric theo thời gian tải trang có thể xấp xỉ tuyến tính, nên mức tăng metric khi tăng tốc một lượng nhỏ tương đương mức giảm khi làm chậm cùng lượng đó."
+        },
+        {
+          "id": "c",
+          "text": "Mọi thành phần giao diện trên trang web đều có hệ số góc (slope) suy giảm metric giống hệt nhau khi bị chèn cùng một mức độ trễ."
+        },
+        {
+          "id": "d",
+          "text": "Sai số chuẩn của metric tăng tuyến tính theo độ dài thời gian chèn trễ nên khoảng tin cậy ở 250 msec luôn rộng gấp 2.5 lần ở 100 msec."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: Local Linear Approximation (first-order Taylor-series approximation) giả định quanh điểm 'Today's Performance', dịch sang trái (tăng tốc) sẽ cho độ lệch dọc xấp xỉ độ lệch dọc đo được khi dịch sang phải (làm chậm). Đáp án A sai vì độ tuyến tính chỉ mang tính cục bộ (local) với độ trễ nhỏ (như 0.1s), còn chậm 3 giây có thể xuất hiện 'cliff' phi tuyến. Đáp án C sai vì tác động giữa các vùng trang (algorithmic results vs. right pane) khác nhau rất lớn. Đáp án D sai vì độ rộng confidence interval ở 100 msec và 250 msec có thể tương đương nhau, giúp ước lượng slope ở 250 msec chặt hơn.",
+      "order_index": 5
+    },
+    {
+      "id": "eed5807d-ab72-4972-94d1-7afb877c532f",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Bing đã kiểm chứng thực nghiệm giả định Local Linear Approximation bằng cách nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "So sánh kết quả slowdown experiment với các báo cáo công khai trong bài viết Why Performance Matters của Wagner (2019)."
+        },
+        {
+          "id": "b",
+          "text": "Chạy slowdown experiment tại hai mức độ trễ 100 msec và 250 msec, sau đó kiểm tra xem delta ở 250 msec có xấp xỉ 2.5 lần delta ở 100 msec (trong khoảng tin cậy) hay không."
+        },
+        {
+          "id": "c",
+          "text": "Chạy một thí nghiệm tăng tốc 100 msec bằng cách cắt bỏ hình ảnh và đối chiếu trực tiếp với thí nghiệm làm chậm 100 msec."
+        },
+        {
+          "id": "d",
+          "text": "Chèn độ trễ 3 giây để xác định chính xác vị trí điểm gãy (cliff) trên đồ thị doanh thu rồi nội suy ngược về điểm hiện tại."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: Bing lấy mẫu tại hai điểm (100 msec và 250 msec) và quan sát thấy delta ở 250 msec xấp xỉ 2.5 lần delta ở 100 msec (nằm trong confidence intervals) cho nhiều key metrics, qua đó ủng hộ giả định tuyến tính cục bộ. Đáp án A sai vì các kết quả trong Wagner (2019) phần lớn không phải controlled experiments và bị nhiễu bởi thay đổi khác. Đáp án C sai vì cắt bỏ hình ảnh thay đổi trải nghiệm hiển thị (không cô lập được latency). Đáp án D sai vì delay 3 giây gây hại lớn cho user và phá vỡ xấp xỉ cục bộ.",
+      "order_index": 6
+    },
+    {
+      "id": "a33f3d72-0ffe-4efa-8b01-71cbfab8674b",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Khi đo lường Page Load Time (PLT) trên hệ thống phân tán, vì sao các tác giả tránh tuyệt đối việc tính hiệu giữa mốc thời gian client và mốc thời gian server, đồng thời yêu cầu đồng bộ đồng hồ giữa các server thường xuyên?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì client và server có thể lệch múi giờ, đồng hồ client kém tin cậy (thậm chí lệch nhiều năm khi hết pin), còn clock skew giữa các server có thể tạo ra thời lượng âm (negative durations)."
+        },
+        {
+          "id": "b",
+          "text": "Vì trình duyệt web không cho phép JavaScript đọc thời gian hệ thống của máy client do hạn chế bảo mật của chuẩn W3C Navigation Timing."
+        },
+        {
+          "id": "c",
+          "text": "Vì mốc thời gian trên server luôn có độ phân giải thấp hơn (tính bằng giây) nên khi trừ cho mili-giây của client sẽ gây sai số làm tròn lớn."
+        },
+        {
+          "id": "d",
+          "text": "Vì mỗi request chỉ được xử lý bởi đúng một server duy nhất, nên nếu trộn với đồng hồ client sẽ làm sai lệch thứ tự của Chunk1 và Chunk2."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: các tác giả không trộn client time và server time do khác time zone và client clock thiếu tin cậy (có thể lệch nhiều năm nếu hết pin), đồng thời nhấn mạnh phải đồng bộ đồng hồ các server thường xuyên vì một phiên/request có thể đi qua nhiều server khác nhau và clock skew gây lỗi dữ liệu như thời lượng âm. Đáp án B sai vì W3C Navigation Timing chính là API trên trình duyệt cung cấp thông số thời gian PLT. Đáp án C sai vì vấn đề không phải độ phân giải giây/mili-giây. Đáp án D sai vì các request thường được xử lý bởi nhiều server khác nhau.",
+      "order_index": 7
+    },
+    {
+      "id": "78a7c0d1-1973-422d-a875-644e3b7b61be",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Trong mô hình đo Page Load Time (PLT) ở Hình 5.2, vì sao công thức T7 - T1 (đo hoàn toàn bằng server clock) là một xấp xỉ tốt cho trải nghiệm thực tế T6 - T0 của người dùng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì thời gian server gửi Chunk1 (T2 - T1) luôn bằng đúng thời gian client xử lý sự kiện onload (T6 - T5)."
+        },
+        {
+          "id": "b",
+          "text": "Vì sau thời điểm T6 trình duyệt không còn thực hiện thêm bất kỳ hoạt động logging hay network request nào khác."
+        },
+        {
+          "id": "c",
+          "text": "Vì cả request ban đầu gửi lên server (T1 - T0) và onload beacon 1x1 gửi về server (T7 - T6) đều là các small requests nên thời gian truyền qua mạng của chúng rất tương đồng và triệt tiêu nhau."
+        },
+        {
+          "id": "d",
+          "text": "Vì T1 là thời điểm người dùng nhấn Enter còn T7 là thời điểm trình duyệt vẽ xong toàn bộ pixel trên màn hình."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: PLT thực là T6 - T0, nhưng ta không đo được trực tiếp T1 - T0 bằng đồng hồ đồng bộ. Do request ban đầu (T1 - T0) và onload event beacon 1x1 (T7 - T6) đều là small requests nên hai khoảng thời gian truyền mạng này rất gần nhau, suy ra T7 - T1 ≈ T6 - T0. Đáp án A sai về mặt định nghĩa các mốc thời gian. Đáp án B sai vì sau onload vẫn có thể có post-onload requests và logging (scrolls, hovers, clicks). Đáp án D sai vì T0 mới là lúc user gửi request, còn T7 là lúc server nhận beacon.",
+      "order_index": 8
+    },
+    {
+      "id": "6d87a690-daa4-468b-ba43-23c9bdae9149",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "multi_select",
+      "prompt": "Trong kiến trúc tối ưu trang web (như công cụ tìm kiếm), Chunk1 HTML gửi ở thời điểm T2 có những đặc điểm và lợi ích nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chứa toàn bộ kết quả tìm kiếm thuật toán (algorithmic search results) để người dùng có thể nhấp chuột ngay trước thời điểm T4."
+        },
+        {
+          "id": "b",
+          "text": "Độc lập với nội dung truy vấn (query hoặc URL parameters) nên server có thể gửi đi rất nhanh mà gần như không cần tính toán."
+        },
+        {
+          "id": "c",
+          "text": "Chứa các thành phần cơ bản của trang như header, navigation elements và các hàm JavaScript cần thiết."
+        },
+        {
+          "id": "d",
+          "text": "Tạo phản hồi trực quan sớm cho người dùng (xóa trang cũ, hiển thị header và page chrome/frame) và tận dụng khoảng thời gian client cùng mạng đang rảnh trong lúc server tính toán phần còn lại."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án B, C, D đều chính xác theo mô tả về Chunk1 ở trang 85–86: Chunk1 độc lập với query/URL params, chứa header/navigation/JS functions, mang lại phản hồi thị giác sớm (chrome/frame) và tranh thủ truyền mã trong lúc client và network đang nhàn rỗi chờ server tính đến T4. Đáp án A sai vì kết quả tìm kiếm phụ thuộc query thuộc về Chunk2 (bắt đầu gửi từ T4), không phải Chunk1.",
+      "order_index": 9
+    },
+    {
+      "id": "868386ea-f55c-48ae-a9e3-6dce49415576",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Bing ban đầu thử chèn độ trễ vào quá trình gửi Chunk1 nhưng đã loại bỏ thiết kế này và chuyển sang chèn độ trễ sau khi server tính xong Chunk2. Lý do chính của sự thay đổi này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì trình duyệt không thể bắn sự kiện window.onload nếu Chunk1 bị trì hoãn quá 100 msec."
+        },
+        {
+          "id": "b",
+          "text": "Vì Chunk1 được lưu cố định trong bộ nhớ đệm trình duyệt của người dùng nên server không thể can thiệp để chèn độ trễ vào Chunk1."
+        },
+        {
+          "id": "c",
+          "text": "Vì Chunk1 vốn không cần tính toán (nên không thực tế để nói sẽ tối ưu latency của Chunk1) và việc trì hoãn vẽ chrome/frame sớm gây ra nhiều tác động tiêu cực không phản ánh hiệu năng chung của site."
+        },
+        {
+          "id": "d",
+          "text": "Vì chèn độ trễ vào Chunk2 giúp triệt tiêu hoàn toàn ảnh hưởng của độ trễ mạng đối với người dùng ở các quốc gia có đường truyền chậm."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: Bing nhận thấy làm chậm Chunk1 tạo tác động quá lớn và bất hợp lý do hai nguyên nhân: (1) Chunk1 không cần tính toán nên vô lý nếu giả định có thể cải thiện độ trễ của nó; (2) Chunk1 báo cho người dùng biết request đã được tiếp nhận (vẽ chrome/frame), nên làm chậm nó gây hiệu ứng tâm lý tiêu cực không đại diện cho hiệu năng chung. Chèn sau khi tính xong Chunk2 mô phỏng chính xác việc server mất thêm thời gian sinh HTML phụ thuộc query. Đáp án A, B, D đều sai về cơ chế kỹ thuật được nêu trong sách.",
+      "order_index": 10
+    },
+    {
+      "id": "f4d3dd08-37a7-4a55-bed3-6a70b920085a",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "multi_select",
+      "prompt": "Khi lựa chọn độ dài thời gian làm chậm (delay duration) cho slowdown experiment (ví dụ: 100 msec vs. 250 msec tại Bing), những yếu tố đánh đổi (trade-offs) nào sau đây kéo quyết định theo hai hướng ngược nhau?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Delay lớn hơn giúp ước lượng độ dốc (slope) của metric chính xác hơn với chặn khoảng tin cậy chặt hơn (khi độ rộng confidence interval ở các mức delay tương đương nhau)."
+        },
+        {
+          "id": "b",
+          "text": "Delay nhỏ hơn luôn làm mất tính ngẫu nhiên giữa Control và Treatment do trình duyệt tự động bỏ qua các độ trễ dưới 200 msec."
+        },
+        {
+          "id": "c",
+          "text": "Delay lớn hơn làm cho xấp xỉ chuỗi Taylor bậc nhất (first-order Taylor series approximation) kém chính xác hơn."
+        },
+        {
+          "id": "d",
+          "text": "Delay lớn hơn gây tổn hại trải nghiệm và doanh thu lớn hơn cho nhóm người dùng trong Treatment."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án A, C, D đúng và thể hiện trọn vẹn 3 yếu tố đánh đổi trong trang 86–87 (Hình 5.3): yếu tố A kéo về phía tăng delay để giảm sai số ước lượng slope, còn yếu tố C (độ chính xác của Taylor bậc 1) và D (mức độ gây hại cho user) kéo về phía giảm delay. Đáp án B sai vì độ trễ server-side 100 msec hoàn toàn không bị trình duyệt bỏ qua và không làm mất tính ngẫu nhiên.",
+      "order_index": 11
+    },
+    {
+      "id": "ff12869c-f8b5-479e-b3c2-2bebcb54fda5",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Một kỹ sư đề xuất dùng độ trễ theo tỷ lệ phần trăm (percentage delay) thay vì độ trễ cố định (constant delay) vì người dùng ở Nam Phi có thời gian tải trang vốn rất chậm. Theo phân tích trong chương 5, khi nào nên dùng constant delay và khi nào nên thay đổi cách thiết kế?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nên dùng constant delay khi mô phỏng độ trễ phía back-end server; nếu muốn mô phỏng tác động liên quan đến sự khác biệt đường truyền mạng (network differences), nên thiết kế thí nghiệm dựa trên kích thước dữ liệu truyền tải (payload size)."
+        },
+        {
+          "id": "b",
+          "text": "Luôn phải dùng percentage delay cho mọi slowdown experiment vì độ trễ cố định 250 msec sẽ gây ra Simpson's paradox khi gộp dữ liệu nhiều quốc gia."
+        },
+        {
+          "id": "c",
+          "text": "Luôn phải dùng constant delay ngay cả khi mô phỏng khác biệt đường truyền mạng, vì payload size không ảnh hưởng đến Page Load Time."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ dùng constant delay cho các trang đầu tiên trong phiên và chuyển sang percentage delay cho các trang sau để tận dụng bộ nhớ đệm JavaScript."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng theo trang 87: vì thí nghiệm của Bing mô phỏng back-end server-side delay nên constant delay là lựa chọn hợp lý; ngược lại, nếu mục tiêu là mô phỏng tác động liên quan đến sự khác biệt mạng (network differences), thí nghiệm nên dựa trên payload size thay vì chèn latency cố định. Đáp án B, C, D đều sai với lập luận thiết kế thí nghiệm của sách.",
+      "order_index": 12
+    },
+    {
+      "id": "887200d4-2b70-4f72-a2db-a524648a720e",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Khi thiết kế chiến lược tối ưu tốc độ và thí nghiệm độ trễ, vì sao cần phân biệt giữa tác động trên trang đầu tiên (first page) và các trang tiếp theo (later pages) trong một phiên truy cập (session)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì người dùng chỉ nhạy cảm với độ trễ ở trang đầu tiên và hoàn toàn không quan tâm đến tốc độ ở các trang sau."
+        },
+        {
+          "id": "b",
+          "text": "Vì sự kiện window.onload chỉ kích hoạt một lần duy nhất ở trang đầu tiên của mỗi phiên làm việc."
+        },
+        {
+          "id": "c",
+          "text": "Vì một số kỹ thuật tăng tốc như caching of JavaScript chủ yếu cải thiện hiệu năng cho các trang sau trong phiên chứ không tăng tốc trang đầu tiên."
+        },
+        {
+          "id": "d",
+          "text": "Vì các trang sau trong phiên không còn tải Chunk1 mà chỉ tải trực tiếp Chunk2 từ máy chủ."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: trang 87 đặt câu hỏi liệu tăng tốc ở trang đầu hay các trang sau quan trọng hơn, và lấy ví dụ cụ thể rằng kỹ thuật như caching of JavaScript giúp cải thiện hiệu năng của các trang sau trong session. Đáp án A, B, D đều sai vì người dùng vẫn tương tác trên các trang sau, `window.onload` vẫn bắn cho mỗi lần tải trang đầy đủ, và kiến trúc chunking vẫn áp dụng bình thường.",
+      "order_index": 13
+    },
+    {
+      "id": "115c1620-6846-4eb0-8282-b342e86a6d9f",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Kết quả thí nghiệm làm chậm 250 msec đối với các thành phần ở khung bên phải (right pane) của Bing trên gần 20 triệu người dùng cho thấy bài học thực tiễn quan trọng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi thành phần trên trang tìm kiếm đều phải được tối ưu đồng đều vì chậm 250 msec ở bất kỳ vùng nào cũng làm giảm doanh thu 1.5%."
+        },
+        {
+          "id": "b",
+          "text": "Cần tối thiểu 100 triệu người dùng mới đủ statistical power để phát hiện tác động của một độ trễ 250 msec."
+        },
+        {
+          "id": "c",
+          "text": "Tác động của tốc độ khác nhau rất lớn giữa các vùng trên trang: hiển thị kết quả thuật toán (algorithmic results) rất nhạy cảm, trong khi làm chậm right pane (tải sau window.onload) không tạo tác động có ý nghĩa thống kê lên key metrics."
+        },
+        {
+          "id": "d",
+          "text": "Các thành phần tải sau window.onload không bao giờ được người dùng nhìn thấy nên có thể xóa bỏ hoàn toàn khỏi giao diện."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: dù có gần 20 triệu người dùng, việc làm chậm hiển thị right pane thêm 250 msec không tạo ra tác động có ý nghĩa thống kê lên key metrics, trái ngược hoàn toàn với algorithmic search results; điều này chứng minh tác động hiệu năng phụ thuộc mạnh vào vị trí và vai trò của phần tử trên trang. Đáp án A sai vì trái ngược với kết quả thí nghiệm. Đáp án B sai vì gần 20 triệu người dùng đã có power rất lớn. Đáp án D sai vì không nhạy cảm với delay 250 msec không đồng nghĩa với việc phần tử đó vô dụng.",
+      "order_index": 14
+    },
+    {
+      "id": "6943c447-611c-4a1f-b453-2dbc69b5fc27",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Ví dụ so sánh Amazon và Gmail của Steve Souders (2013) minh họa hai thái cực sai lệch nào khi dùng sự kiện `window.onload` để đo hiệu năng trang web hiện đại?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả Amazon và Gmail đều có `window.onload` bắn sớm hơn nhiều so với thời điểm người dùng thấy nội dung chính."
+        },
+        {
+          "id": "b",
+          "text": "Trên Amazon, `window.onload` bắn ở 2.0s nhưng trang chỉ vẽ xong ở 5.2s; ngược lại trên Gmail, trang vẽ xong ở 3.3s nhưng `window.onload` mãi 4.8s mới bắn."
+        },
+        {
+          "id": "c",
+          "text": "Sự kiện `window.onload` hoạt động chính xác trên các trang thương mại điện tử nhưng hoàn toàn không kích hoạt trên các ứng dụng web như Gmail."
+        },
+        {
+          "id": "d",
+          "text": "Trên Amazon, nội dung above the fold hiển thị trong 2.0s nhưng `window.onload` mãi 5.2s mới bắn (đánh giá quá chậm); ngược lại trên Gmail, `window.onload` bắn ở 3.3s khi mới chỉ có progress bar, còn nội dung above the fold tận 4.8s mới hiện (đánh giá quá sớm)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng theo số liệu của Steve Souders (2013) ở trang 88: Amazon render above the fold ở 2.0s nhưng `window.onload` bắn ở 5.2s; Gmail có `window.onload` bắn ở 3.3s (lúc mới chỉ thấy thanh tiến trình) còn nội dung above the fold mãi 4.8s mới hiển thị. Đáp án A và B đảo ngược hoặc gộp sai hai trường hợp. Đáp án C sai vì `window.onload` vẫn kích hoạt trên Gmail nhưng không phản ánh thời điểm nội dung sẵn sàng.",
+      "order_index": 15
+    },
+    {
+      "id": "05b0eca7-16db-4c85-9318-0db7b90b800a",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "So với Above the Fold Time (AFT), chỉ số Speed Index (Meenan 2012) khắc phục được nhược điểm nào và vẫn còn chung hạn chế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Speed Index khắc phục được việc các phần tử nhỏ không quan trọng hiện muộn kéo dài thời gian đo, nhưng vẫn bị ảnh hưởng bởi nội dung động thay đổi above the fold (như video, GIF, rotating gallery)."
+        },
+        {
+          "id": "b",
+          "text": "Speed Index khắc phục triệt để vấn đề nội dung động above the fold, nhưng lại rất dễ bị kéo dài bất thường nếu một biểu tượng nhỏ ở góc trang tải muộn."
+        },
+        {
+          "id": "c",
+          "text": "Speed Index loại bỏ hoàn toàn sự phụ thuộc vào pixel hiển thị bằng cách chỉ đo thời điểm người dùng thực hiện cú nhấp chuột đầu tiên."
+        },
+        {
+          "id": "d",
+          "text": "Speed Index là chuẩn API chính thức `perception.ready()` đã được tích hợp sẵn trong mọi trình duyệt hiện đại."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng theo trang 88: Speed Index là dạng tổng quát hóa của AFT bằng cách lấy trung bình thời điểm các phần tử hiển thị xuất hiện, nhờ đó không bị hỏng do các phần tử nhỏ (trivial elements) xuất hiện muộn, nhưng vẫn chịu chung hạn chế với nội dung động thay đổi above the fold. Đáp án B đảo ngược hoàn toàn ưu/nhược điểm. Đáp án C nhầm sang time-to-click. Đáp án D sai vì sách nêu rõ `perception.ready()` không nằm trên roadmap của trình duyệt nào.",
+      "order_index": 16
+    },
+    {
+      "id": "fbcfc51f-86a7-4c0f-b4b6-1dbf3dd38b20",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây mô tả ĐÚNG các chỉ số đo lường hiệu năng cảm nhận (perceived performance) được giới thiệu trong chương 5?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Time to first result phù hợp cho giao diện dạng danh sách (như Twitter), đo thời gian đến khi mục đầu tiên (ví dụ: tweet đầu tiên) xuất hiện."
+        },
+        {
+          "id": "b",
+          "text": "Page Phase Time chia quá trình hiển thị thành các pha dựa trên tốc độ thay đổi pixel (pixel-changing velocity) để xác định pha nào thỏa mãn cảm nhận người dùng."
+        },
+        {
+          "id": "c",
+          "text": "User Ready Time đo thời gian cho đến khi các thành phần thiết yếu (essential elements) — được định nghĩa riêng cho từng ngữ cảnh trang — sẵn sàng để sử dụng."
+        },
+        {
+          "id": "d",
+          "text": "Above the Fold Time (AFT) đo thời gian cho đến khi toàn bộ các thành phần nằm bên dưới nếp gấp (below the fold) hoàn tất tải ảnh."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án A, B, C đều đúng với định nghĩa ở trang 88 cho Time to first result, Page Phase Time và User Ready Time. Đáp án D sai vì AFT chỉ đo thời gian vẽ các pixel nằm phía trên nếp gấp (above the fold — phần màn hình nhìn thấy ngay không cần cuộn), không phải below the fold.",
+      "order_index": 17
+    },
+    {
+      "id": "bb923483-737c-4be2-8f0f-a56711844a59",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Chỉ số `time-to-successful-click` (ví dụ: người dùng nhấp chuột và không quay lại trong 30 giây) tránh được các heuristics phức tạp và loại bỏ 'bait' clicks, nhưng nhược điểm cốt lõi của nó là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nó đòi hỏi trình duyệt phải hỗ trợ chuẩn W3C Navigation Timing phiên bản mới nhất thì mới tính được mốc 30 giây."
+        },
+        {
+          "id": "b",
+          "text": "Nó luôn bị nhiễu nặng bởi các phần tử quảng cáo động và ảnh GIF nằm ở vùng above the fold."
+        },
+        {
+          "id": "c",
+          "text": "Nó không thể đo được trên server nên buộc phải trộn thời gian client với thời gian server."
+        },
+        {
+          "id": "d",
+          "text": "Nó chỉ hoạt động khi có một hành động (như click) được kỳ vọng; với các truy vấn trả về câu trả lời tức thì tốt như 'time in Paris', người dùng không cần click nên chỉ số này không áp dụng được."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng theo trang 88–89: `time-to-successful-click` rất bền vững và không cần heuristics như các chỉ số visual, nhưng chỉ hữu dụng khi kỳ vọng người dùng phải click; nếu truy vấn như 'time in Paris' đã có instant answer tốt thì không có gì để click. Đáp án A, B, C đều sai vì ưu điểm của chỉ số này chính là không cần visual heuristics và đo được qua sự kiện hành động người dùng.",
+      "order_index": 18
+    },
+    {
+      "id": "eb186dd0-f7d8-4116-a901-de0194bf4ade",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Trong buổi nói chuyện tại Web 2.0, Marissa Mayer kể về thí nghiệm của Google tăng số kết quả tìm kiếm trên SERP từ 10 lên 30, khiến traffic và doanh thu giảm 20%, và giải thích rằng nguyên nhân là trang tải chậm hơn 0.5 giây. Các tác giả phản biện kết luận này như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các tác giả cho rằng 0.5 giây không đủ để gây ra bất kỳ sự sụt giảm doanh thu nào trên công cụ tìm kiếm."
+        },
+        {
+          "id": "b",
+          "text": "Các tác giả cho rằng mức giảm 20% hoàn toàn là do lỗi clock skew giữa các server của Google."
+        },
+        {
+          "id": "c",
+          "text": "Các tác giả kết luận rằng thí nghiệm của Google bị thiếu statistical power nên con số giảm 20% chỉ là nhiễu ngẫu nhiên."
+        },
+        {
+          "id": "d",
+          "text": "Các tác giả chỉ ra thí nghiệm này đã thay đổi nhiều yếu tố cùng lúc (vừa tăng số lượng kết quả hiển thị, bố cục trang vừa tăng độ trễ), nên tốc độ có lẽ chỉ giải thích một phần nhỏ trong mức giảm 20% đó."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng theo trang 89: đây là ví dụ kinh điển về kết quả bị thổi phồng do confounding — nhiều yếu tố bị thay đổi đồng thời khi tăng từ 10 lên 30 kết quả, không cô lập được riêng latency, nên hiệu năng chỉ đóng góp một phần nhỏ vào mức sụt giảm 20%. Đáp án A sai vì tốc độ vẫn rất quan trọng. Đáp án B và C sai vì vấn đề là thay đổi đa yếu tố (confounding), không phải clock skew hay thiếu power.",
+      "order_index": 19
+    },
+    {
+      "id": "1a8d5e01-12ad-40be-826c-f6b24c843424",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Dan McKinley (tại Etsy năm 2012) từng tuyên bố rằng thí nghiệm chèn độ trễ 200 msec không tạo ra khác biệt nào. Các tác giả đưa ra giả thuyết giải thích nào hợp lý hơn và cảnh báo rủi ro tổ chức gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giả thuyết hợp lý hơn là người dùng thương mại điện tử thích trang tải chậm để có thêm thời gian suy nghĩ, giống như hiệu ứng fake progress bar."
+        },
+        {
+          "id": "b",
+          "text": "Giả thuyết hợp lý hơn là Etsy đã chèn độ trễ vào Chunk1 nên người dùng không nhận ra sự thay đổi."
+        },
+        {
+          "id": "c",
+          "text": "Giả thuyết hợp lý hơn là thí nghiệm bị thiếu statistical power (underpowered) để phát hiện khác biệt; nếu tuyên bố 'hiệu năng không quan trọng', trang web sẽ nhanh chóng trở nên chậm chạp đến mức người dùng bỏ đi hàng loạt."
+        },
+        {
+          "id": "d",
+          "text": "Giả thuyết hợp lý hơn là Etsy sử dụng W3C Navigation Timing vốn luôn bỏ qua các độ trễ dưới 250 msec."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng theo trang 89: dù có khả năng nhỏ là hiệu năng ít quan trọng với user Etsy, giả thuyết hợp lý hơn là thí nghiệm bị underpowered (không đủ độ mạnh thống kê để phát hiện tác động thực sự); và việc truyền thông sai lệch rằng hiệu năng không quan trọng sẽ khiến tốc độ trang suy giảm nhanh chóng dẫn tới mất người dùng hàng loạt. Đáp án A, B, D đều sai với nội dung chương 5.",
+      "order_index": 20
+    },
+    {
+      "id": "d6a69d43-1398-4f35-a6e3-b00f400f6ba2",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "single_choice",
+      "prompt": "Trong tình huống ngoại lệ nào thì việc hệ thống phản hồi 'quá nhanh' lại có thể gây tác dụng ngược, khiến một số sản phẩm chủ động thêm 'fake progress bars' (Bodlewski 2017)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi tốc độ phản hồi nhanh hơn 100 msec khiến công thức xấp xỉ tuyến tính cục bộ (Local Linear Approximation) bị đảo dấu."
+        },
+        {
+          "id": "b",
+          "text": "Khi server gửi Chunk2 trước Chunk1 làm trình duyệt không kịp tải các hàm JavaScript theo dõi doanh thu."
+        },
+        {
+          "id": "c",
+          "text": "Khi kết quả tìm kiếm trả về quá nhanh làm tăng tỷ lệ người dùng bấm nút quay lại trong vòng 30 giây ('bait' clicks)."
+        },
+        {
+          "id": "d",
+          "text": "Khi hệ thống trả kết quả quá nhanh làm người dùng nghi ngờ rằng hệ thống thực sự chưa thực hiện công việc xử lý phức tạp nào, từ đó làm giảm niềm tin của người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng theo trang 89: trong những tình huống hiếm gặp, việc phản hồi quá nhanh có thể làm giảm niềm tin của người dùng rằng một hoạt động xử lý thực sự đã diễn ra, nên một số sản phẩm thêm fake progress bars để tạo cảm giác tin cậy. Đáp án A, B, C đều là phương án nhiễu không có cơ sở trong sách.",
+      "order_index": 21
+    },
+    {
+      "id": "524ee54b-b361-4dfc-9c9c-77e90f579264",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "question_type": "multi_select",
+      "prompt": "Từ toàn bộ case study ở chương 5 (Amazon, Bing, Google, Etsy), những nguyên tắc thực hành nào sau đây được các tác giả khuyến nghị khi ứng dụng vào tổ chức của bạn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sử dụng latency làm một guardrail metric tiêu chuẩn cho các thí nghiệm vì tác động của tốc độ đã được tái khẳng định qua nhiều công ty và nhiều năm."
+        },
+        {
+          "id": "b",
+          "text": "Cẩn trọng với các nghiên cứu hiệu năng không xuất phát từ controlled experiments (như nhiều ví dụ trong Wagner 2019) vì kết quả có thể bị nhiễu (confounded) với các thay đổi khác."
+        },
+        {
+          "id": "c",
+          "text": "Sao chép nguyên vẹn hệ số 0.6% doanh thu / 100 msec của Bing để tính ROI cho mọi sản phẩm khác mà không cần kiểm chứng lại trong bối cảnh riêng."
+        },
+        {
+          "id": "d",
+          "text": "Luôn đánh giá mức độ tin cậy (trust level) của kết quả và chủ động công bố các nghiên cứu lặp lại (replications), dù kết quả lặp lại là thành công hay thất bại."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án A, B, D đều đúng theo khuyến nghị xuyên suốt chương 5: dùng latency làm guardrail metric (tr. 81), cảnh giác với confounding trong các nghiên cứu không có đối chứng (tr. 82), và đánh giá trust level kèm công bố các replications (tr. 89). Đáp án C sai vì chương 5 nhắc rõ ngay cả khi một ý tưởng/kết quả đúng ở site này, nó chưa chắc đúng với cùng mức độ ở site khác.",
+      "order_index": 22
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "12b7c882-0a8b-4178-b1b9-ffdbcccc122f",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Slowdown experiment là gì và vì sao lại dùng để đo tác động của tốc độ?",
+      "back_text": "Là thí nghiệm có kiểm soát chủ động làm chậm Treatment so với Control để cô lập latency là yếu tố duy nhất thay đổi, vì thực tế rất khó tăng tốc hệ thống mà không làm thay đổi các yếu tố khác.",
+      "hint": "Cô lập yếu tố latency",
+      "order_index": 1
+    },
+    {
+      "id": "4f21e314-7489-4d57-a01f-8ebfb98035fb",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Kết quả slowdown experiment kinh điển tại Amazon (Linden 2006) cho thấy điều gì?",
+      "back_text": "Làm chậm trang web thêm 100 msec làm giảm doanh số bán hàng (sales) đi 1%.",
+      "hint": "100 msec tại Amazon",
+      "order_index": 2
+    },
+    {
+      "id": "959748d8-1745-451a-8d09-c9a438028f2a",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Nghiên cứu năm 2012 của Bing (Kohavi et al. 2013) lượng hóa tác động của tốc độ như thế nào?",
+      "back_text": "Mỗi 100 msec tăng tốc cải thiện doanh thu 0.6%; mỗi 10 msec cải thiện hiệu năng server (1/30 cái chớp mắt) đủ trả toàn bộ chi phí năm của một kỹ sư.",
+      "hint": "Bing 2012: 100ms và 10ms",
+      "order_index": 3
+    },
+    {
+      "id": "47fd64f7-6a05-45f3-96a8-7e716fe6a24e",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Vì sao vào năm 2015 tại Bing, dù tốc độ đã dưới 1 giây ở 95th percentile, mỗi mili-giây cải thiện lại đáng giá hơn trước?",
+      "back_text": "Dù tác động tương đối lên doanh thu giảm nhẹ, tổng doanh thu Bing đã tăng rất mạnh nên chỉ cần mỗi 4 msec cải thiện đã đủ tài trợ cho một kỹ sư trong một năm.",
+      "hint": "Bing 2015: dưới 1 giây",
+      "order_index": 4
+    },
+    {
+      "id": "42569cae-f605-49ad-b81e-c8cccab0a175",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Giá trị kinh tế của mỗi 1/10 giây (100 msec) cải thiện tại Bing năm 2017 là bao nhiêu?",
+      "back_text": "Mang lại 18 triệu USD doanh thu tăng thêm mỗi năm — đủ tài trợ cho cả một đội kỹ sư lớn; từ đó tác giả khuyến nghị dùng latency làm guardrail metric.",
+      "hint": "ROI Bing năm 2017",
+      "order_index": 5
+    },
+    {
+      "id": "589bbc5a-6c55-4639-88ae-025cc37fa6bf",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Hạn chế của nhiều kết quả hiệu năng chia sẻ trong 'Why Performance Matters' (Wagner 2019) là gì?",
+      "back_text": "Nhiều kết quả không đến từ controlled experiments nên tác động của hiệu năng bị nhiễu (confounded) với các thay đổi khác diễn ra đồng thời.",
+      "hint": "Không phải A/B test",
+      "order_index": 6
+    },
+    {
+      "id": "9403513e-6b20-4e4f-a8a0-46b18b31d06d",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Rủi ro của third-party JavaScript snippet (đặt đầu trang vs. đặt dưới trang) và giải pháp khuyến nghị là gì?",
+      "back_text": "Đặt đầu HTML tạo blocking snippet làm chậm trang (tốn roundtrip + tải hàng chục KB JS); đặt thấp hơn gây page flashing. Giải pháp: dùng server-side personalization/optimization để server gán variant và sinh HTML.",
+      "hint": "Blocking JS vs. server-side",
+      "order_index": 7
+    },
+    {
+      "id": "fa5029ae-df9a-40af-a276-0f8928637211",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "4 câu hỏi mà bảng ánh xạ (mapping) từ performance delta sang metric delta giúp trả lời là gì?",
+      "back_text": "1) Tác động doanh thu tức thời; 2) Tác động dài hạn (vd: giảm churn); 3) Trade-off khi tính năng mới chưa tối ưu làm chậm trang; 4) Vùng nào trên trang quan trọng hơn về tốc độ (above vs. below the fold, right pane).",
+      "hint": "4 ứng dụng performance mapping",
+      "order_index": 8
+    },
+    {
+      "id": "7b97cfab-882e-445d-940b-7423c12c7fc6",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Giả định Local Linear Approximation (first-order Taylor-series approximation) trong slowdown experiment là gì?",
+      "back_text": "Giả định rằng quanh điểm hiệu năng hiện tại, đường cong metric theo PLT là xấp xỉ tuyến tính: mức tăng metric khi tăng tốc một lượng nhỏ xấp xỉ mức giảm khi làm chậm cùng lượng đó.",
+      "hint": "Xấp xỉ tuyến tính cục bộ",
+      "order_index": 9
+    },
+    {
+      "id": "5b571400-2393-4e20-85cd-d203181129f5",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Bing đã kiểm chứng giả định tuyến tính cục bộ bằng thí nghiệm thực tế nào?",
+      "back_text": "Chạy slowdown experiment ở hai mức 100 msec và 250 msec; thấy delta của 250 msec xấp xỉ ~2.5 lần delta của 100 msec (trong khoảng tin cậy) cho nhiều key metrics.",
+      "hint": "Kiểm chứng 2 điểm delay",
+      "order_index": 10
+    },
+    {
+      "id": "3821cdb6-6125-45ad-b3eb-07e3f4e67ca9",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Tại sao đo latency phải đồng bộ đồng hồ server và không được trộn thời gian client với server?",
+      "back_text": "Requests đi qua nhiều server nên clock skew giữa các server gây lỗi dữ liệu (như negative durations). Còn client và server khác múi giờ và đồng hồ client kém tin cậy (có thể lệch nhiều năm khi hết pin).",
+      "hint": "Server clock skew & client",
+      "order_index": 11
+    },
+    {
+      "id": "541a0018-3737-4471-8e07-fb7227e6983b",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Làm thế nào để xấp xỉ Page Load Time (PLT) thực tế `T6 - T0` chỉ bằng đồng hồ server?",
+      "back_text": "Dùng `T7 - T1` (từ lúc server nhận request đầu tiên đến lúc server nhận onload beacon 1x1), vì cả request đầu tiên (`T1 - T0`) và onload beacon (`T7 - T6`) đều là small requests nên thời gian truyền qua mạng gần bằng nhau.",
+      "hint": "Mẹo xấp xỉ T6 - T0",
+      "order_index": 12
+    },
+    {
+      "id": "a26a1253-f280-49ee-a8e4-ff2dd4cfc224",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Chunk1 (gửi tại T2) chứa gì và mang lại lợi ích gì trong quá trình tải trang?",
+      "back_text": "Chứa HTML độc lập với query/URL params (header, navigation, JS functions). Giúp gửi đi rất nhanh, tạo phản hồi trực quan sớm (vẽ page chrome/frame) và tận dụng lúc client và mạng đang rảnh chờ server tính Chunk2.",
+      "hint": "Vai trò của HTML Chunk1",
+      "order_index": 13
+    },
+    {
+      "id": "3a7e86dd-0f19-4fce-b93f-b6054bad7556",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Vì sao không nên chèn độ trễ vào Chunk1 mà phải chèn sau khi server tính xong Chunk2?",
+      "back_text": "1) Chunk1 không cần tính toán nên vô lý khi giả định cải thiện được độ trễ của nó; 2) Trì hoãn Chunk1 làm mất phản hồi trực quan sớm (chrome/frame), gây tác động tiêu cực quá mức. Chèn sau Chunk2 mô phỏng đúng việc server mất thêm thời gian sinh HTML phụ thuộc query.",
+      "hint": "Chọn vị trí chèn delay",
+      "order_index": 14
+    },
+    {
+      "id": "eb49ce80-83d7-4208-a9a2-5cd329ef8380",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Nêu 3 yếu tố đánh đổi (trade-offs) khi chọn độ dài thời gian làm chậm trong slowdown experiment?",
+      "back_text": "Kéo về delay lớn hơn: ước lượng slope chính xác hơn với khoảng tin cậy chặt hơn. Kéo về delay ngắn hơn: 1) giữ xấp xỉ Taylor bậc 1 chính xác; 2) giảm tác hại cho trải nghiệm người dùng.",
+      "hint": "Độ dài delay: lớn vs. nhỏ",
+      "order_index": 15
+    },
+    {
+      "id": "f472b475-7f53-4c6c-907c-39746c015694",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Khi nào dùng constant delay và khi nào nên dùng thiết kế theo payload size?",
+      "back_text": "Dùng constant delay khi mô phỏng back-end server-side delay. Nếu muốn mô phỏng tác động liên quan đến sự khác biệt đường truyền mạng theo địa lý (vd: Nam Phi), nên thí nghiệm dựa trên payload size.",
+      "hint": "Constant delay vs. payload size",
+      "order_index": 16
+    },
+    {
+      "id": "338c4079-2077-49da-a6c7-8dbc5cc6f9ad",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Khác biệt giữa tác động độ trễ ở trang đầu tiên và các trang sau trong một phiên (session) là gì?",
+      "back_text": "Cần phân biệt vì một số kỹ thuật tăng tốc như caching of JavaScript chủ yếu cải thiện tốc độ cho các trang sau trong phiên (later pages) thay vì trang đầu tiên.",
+      "hint": "First page vs. later pages",
+      "order_index": 17
+    },
+    {
+      "id": "42604c6d-9a6d-4155-acd8-1042bbcc8d3c",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Thí nghiệm làm chậm 250 msec vùng right pane trên gần 20 triệu user của Bing cho thấy điều gì?",
+      "back_text": "Không phát hiện tác động có ý nghĩa thống kê lên key metrics, chứng minh tốc độ ở các vùng trang khác nhau có tầm quan trọng khác nhau (algorithmic results cực kỳ nhạy cảm, còn right pane tải sau window.onload ít quan trọng hơn).",
+      "hint": "Algorithmic results vs. right pane",
+      "order_index": 18
+    },
+    {
+      "id": "a554e65c-76c2-43e0-ae71-5f0a44b5fc0e",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Ví dụ Amazon và Gmail của Steve Souders (2013) phơi bày hạn chế gì của `window.onload`?",
+      "back_text": "`window.onload` không phản ánh đúng thời điểm người dùng thấy nội dung: Amazon render above the fold trong 2.0s nhưng onload bắn ở 5.2s; ngược lại Gmail bắn onload ở 3.3s (mới chỉ thấy progress bar) còn nội dung above the fold tận 4.8s mới hiện.",
+      "hint": "2 thái cực sai lệch onload",
+      "order_index": 19
+    },
+    {
+      "id": "57bbf4ba-11e3-4fc4-8537-1c79fde49c76",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Phân biệt Above the Fold Time (AFT) và Speed Index trong đo lường perceived performance?",
+      "back_text": "AFT đo thời điểm pixel above the fold được vẽ xong (cần ngưỡng % pixel để tránh phần tử nhỏ hiện muộn). Speed Index tổng quát hóa AFT bằng cách lấy trung bình thời điểm các phần tử hiển thị xuất hiện — khắc phục lỗi phần tử nhỏ hiện muộn nhưng cả hai đều bị ảnh hưởng bởi nội dung động above the fold.",
+      "hint": "AFT vs. Speed Index",
+      "order_index": 20
+    },
+    {
+      "id": "11c1c502-1644-48fe-82c9-a9a9cdb3cbdf",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Phân biệt Time to first result, Page Phase Time và User Ready Time?",
+      "back_text": "Time to first result đo thời gian tới mục đầu tiên trong danh sách (vd: tweet đầu). Page Phase Time xác định pha render đạt yêu cầu dựa trên pixel-changing velocity. User Ready Time đo thời gian đến khi các thành phần thiết yếu (theo ngữ cảnh) sẵn sàng sử dụng.",
+      "hint": "3 chỉ số perceived performance",
+      "order_index": 21
+    },
+    {
+      "id": "6b06fff7-5d94-4a65-8ccb-e569ea982a41",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "`time-to-successful-click` được định nghĩa thế nào và nhược điểm chính của nó là gì?",
+      "back_text": "Định nghĩa click thành công là click mà người dùng không quay lại trong 30 giây (tránh 'bait' clicks). Ưu điểm: không cần visual heuristics và rất robust. Nhược điểm: chỉ dùng được khi kỳ vọng người dùng phải click (thất bại với instant answer như 'time in Paris').",
+      "hint": "Hành động user & ngoại lệ",
+      "order_index": 22
+    },
+    {
+      "id": "ff65df58-6635-48d3-8e9b-8db85faa232a",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Tại sao hai kết quả cực đoan Google (10->30 SERP, giảm 20%) và Etsy (200ms không ảnh hưởng) đều cần được phản biện?",
+      "back_text": "Ở Google, nhiều yếu tố bị thay đổi cùng lúc (confounding) nên tốc độ chỉ giải thích một phần nhỏ mức giảm 20%. Ở Etsy, khả năng cao thí nghiệm bị thiếu statistical power (underpowered); tuyên bố tốc độ không quan trọng sẽ khiến site chậm dần và mất người dùng.",
+      "hint": "Confounding vs. Underpowered",
+      "order_index": 23
+    },
+    {
+      "id": "a2eef967-b8e9-4294-8710-4372ef1fdb84",
+      "chapter_id": "f4eb04e5-20bd-4dd2-8986-7fd76edb3254",
+      "front_text": "Fake progress bars (Bodlewski 2017) được dùng khi nào và bài học chung khi đọc kết quả thí nghiệm là gì?",
+      "back_text": "Trong trường hợp hiếm gặp, xử lý quá nhanh làm giảm niềm tin của người dùng rằng hệ thống đã thực sự làm việc, nên cần thêm fake progress bars. Bài học chung: luôn đánh giá trust level, không mặc định kết quả đúng ở mọi site, và báo cáo các replications.",
+      "hint": "Quá nhanh và tái lập",
+      "order_index": 24
+    }
+  ]
+}

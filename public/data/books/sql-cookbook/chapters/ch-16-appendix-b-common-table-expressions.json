@@ -1,0 +1,460 @@
+{
+  "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+  "chapter_number": 16,
+  "slug": "ch-16-appendix-b-common-table-expressions",
+  "title": "Phụ lục B: Common Table Expressions (Biểu thức bảng chung CTE & Đệ quy)",
+  "summary": "Common Table Expressions — CTE & Đệ quy (Phụ lục B): cú pháp định nghĩa bảng tạm có tên với mệnh đề WITH, lợi ích về khả năng đọc và tái sử dụng so với inline view/subquery lồng nhau, cấu trúc Recursive CTE (`WITH RECURSIVE` trong PostgreSQL/MySQL/DB2 vs `WITH` trong SQL Server/Oracle), hai thành phần bắt buộc (anchor member và recursive member) nối bằng UNION ALL, nguyên lý hoạt động từng vòng lặp và điều kiện dừng để tránh vòng lặp vô hạn.",
+  "questions": [
+    {
+      "id": "0d3ed754-81f4-4b1a-9201-e5311e1d97d1",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "single_choice",
+      "prompt": "Trong SQL, vì sao nhiều truy vấn phức tạp cần tạo một bảng dẫn xuất (derived table) thông qua subquery hoặc Common Table Expression (CTE)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì các bảng vật lý trong CSDL không cho phép thực thi trực tiếp các phép tính liên quan đến aggregate functions và window functions theo nhiều tầng."
+        },
+        {
+          "id": "b",
+          "text": "Vì chuẩn SQL yêu cầu mọi câu lệnh có mệnh đề GROUP BY hoặc ORDER BY phải được bọc trong một bảng ảo trước khi trả về kết quả."
+        },
+        {
+          "id": "c",
+          "text": "Vì các bảng vật lý chỉ lưu trữ dữ liệu thô và không hỗ trợ áp dụng điều kiện lọc WHERE kết hợp với các hàm tính toán chuẩn."
+        },
+        {
+          "id": "d",
+          "text": "Vì bộ tối ưu hóa truy vấn chỉ có thể sử dụng chỉ mục (index) khi dữ liệu nguồn được chuyển đổi sang dạng bảng ảo trung gian."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì Phụ lục B nêu rõ nhiều truy vấn vượt ra ngoài khả năng thao tác trực tiếp trên bảng vật lý, đặc biệt khi cần xử lý tiếp trên kết quả của aggregate functions hoặc window functions nên phải tạo derived table (subquery hoặc CTE). Đáp án b sai vì GROUP BY hay ORDER BY thông thường vẫn chạy trực tiếp trên bảng vật lý. Đáp án c sai vì WHERE kết hợp hàm vẫn dùng được trên bảng vật lý. Đáp án d sai vì derived table là để mở rộng logic truy vấn, không phải điều kiện bắt buộc để dùng index.",
+      "order_index": 1
+    },
+    {
+      "id": "4bfb5815-222a-40aa-b49e-3c7e44c8a7bb",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "single_choice",
+      "prompt": "Bạn cần tìm số lượng nhân viên lớn nhất trong số các nhóm công việc (job) từ bảng emp (bài toán double aggregate). Vì sao cần viết truy vấn COUNT(empno) ... GROUP BY job bên trong một subquery hoặc CTE rồi mới gọi MAX() ở truy vấn ngoài?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hàm MAX() không thể hoạt động trên cột kiểu số nguyên nếu cột đó chưa được đặt tên bí danh (alias) ở bước trước."
+        },
+        {
+          "id": "b",
+          "text": "Vì trong truy vấn SQL chuẩn, bạn không thể lồng trực tiếp hai hàm tổng hợp (aggregate functions) vào nhau như MAX(COUNT(empno))."
+        },
+        {
+          "id": "c",
+          "text": "Vì mệnh đề GROUP BY chỉ cho phép xuất hiện trong truy vấn con và không được phép đi kèm với hàm MAX() ở cùng một câu lệnh."
+        },
+        {
+          "id": "d",
+          "text": "Vì truy vấn ngoài chỉ có thể tính giá trị lớn nhất khi dữ liệu đầu vào đã được sắp xếp giảm dần bởi truy vấn bên trong."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì SQL chuẩn không cho phép lồng trực tiếp các aggregate functions (ví dụ MAX(COUNT(empno))), nên phải tạo bảng ảo tính COUNT(empno) theo từng job trước rồi mới áp dụng MAX() ở lớp ngoài. Đáp án a sai vì MAX() hoạt động bình thường trên cột số nguyên không cần alias. Đáp án c sai vì GROUP BY và MAX() hoàn toàn có thể đi cùng nhau trong một truy vấn đơn tầng. Đáp án d sai vì MAX() không yêu cầu dữ liệu phải được sắp xếp trước.",
+      "order_index": 2
+    },
+    {
+      "id": "82c71f52-8584-4574-b472-082097934b6d",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "multi_select",
+      "prompt": "Khi tạo bảng dẫn xuất bằng subquery trong mệnh đề FROM (inline view), những hệ quản trị CSDL nào sau đây BẮT BUỘC bạn phải đặt alias cho subquery ngay sau dấu ngoặc đóng ')'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MySQL"
+        },
+        {
+          "id": "b",
+          "text": "PostgreSQL"
+        },
+        {
+          "id": "c",
+          "text": "SQL Server"
+        },
+        {
+          "id": "d",
+          "text": "Oracle"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án a, b, c đúng vì Phụ lục B chỉ rõ MySQL, PostgreSQL và SQL Server đều bắt buộc phải gán alias cho bảng subquery sau dấu ngoặc đóng (ví dụ: ... ) head_count_tab). Đáp án d sai vì Oracle không bắt buộc phải đặt alias cho subquery trong trường hợp này.",
+      "order_index": 3
+    },
+    {
+      "id": "3a71eded-ad1a-4ad0-b9a4-3833a050314b",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "single_choice",
+      "prompt": "Theo Phụ lục B, động lực chính (main inspiration) thúc đẩy sự ra đời của Common Table Expressions (CTE) trong SQL là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thay thế hoàn toàn cú pháp JOIN truyền thống nhằm rút ngắn thời gian thực thi của các truy vấn đa bảng."
+        },
+        {
+          "id": "b",
+          "text": "Cho phép thực hiện các truy vấn đệ quy (recursive queries) ngay bên trong ngôn ngữ SQL."
+        },
+        {
+          "id": "c",
+          "text": "Lưu trữ vĩnh viễn kết quả truy vấn trung gian vào đĩa cứng để tái sử dụng giữa nhiều phiên làm việc khác nhau."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ nhu cầu sử dụng mệnh đề GROUP BY khi thực hiện các phép tổng hợp nhiều tầng trên bảng lớn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì tác giả nhấn mạnh rằng dù CTE khắc phục nhiều hạn chế của subquery, cho phép đệ quy (enabling recursion) trong SQL mới là nguồn cảm hứng chính cho sự ra đời của CTE. Đáp án a sai vì CTE không thay thế JOIN. Đáp án c sai vì CTE chỉ tạo bảng ảo tạm thời trong phạm vi một câu lệnh, không lưu vĩnh viễn trên đĩa. Đáp án d sai vì CTE vẫn dùng GROUP BY bình thường bên trong phần định nghĩa.",
+      "order_index": 4
+    },
+    {
+      "id": "fc9e3066-f54f-48b4-9dbd-de60515d3ca7",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "single_choice",
+      "prompt": "Khi muốn khai báo nhiều bảng dẫn xuất (multiple derived tables) trong cùng một câu lệnh sử dụng CTE, quy tắc cú pháp nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lặp lại từ khóa WITH trước mỗi bảng dẫn xuất mới và ngăn cách các khối định nghĩa bằng dấu chấm phẩy (;)."
+        },
+        {
+          "id": "b",
+          "text": "Ngăn cách từng bảng dẫn xuất bằng dấu phẩy (,) trong cùng một mệnh đề WITH và đặt tên bảng trước truy vấn của nó."
+        },
+        {
+          "id": "c",
+          "text": "Lồng trực tiếp các cặp ngoặc đơn của bảng dẫn xuất sau vào bên trong cặp ngoặc đơn của bảng dẫn xuất trước."
+        },
+        {
+          "id": "d",
+          "text": "Đặt truy vấn định nghĩa trong ngoặc đơn trước, sau đó viết từ khóa AS và tên bảng dẫn xuất ở cuối mỗi khối."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì khi khai báo nhiều CTE, bạn chỉ dùng một từ khóa WITH ở đầu, ngăn cách từng CTE bằng dấu phẩy (,) và luôn khai báo tên bảng (kèm danh sách cột nếu có) trước truy vấn của nó. Đáp án a sai vì không lặp lại từ khóa WITH và không dùng dấu chấm phẩy giữa các CTE. Đáp án c sai vì các CTE được viết nối tiếp theo chiều dọc chứ không lồng ngoặc như subquery. Đáp án d sai vì thứ tự tên và truy vấn bị đảo ngược so với cú pháp CTE.",
+      "order_index": 5
+    },
+    {
+      "id": "1e92141f-4ec6-4632-bd99-5fb6c38c33f1",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "single_choice",
+      "prompt": "So với cách đặt bí danh (aliasing) thông thường trong SQL như ở subquery, cách đặt tên cho một CTE có đặc điểm gì nổi bật?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tên của CTE được đặt ở phía trước truy vấn định nghĩa nó, đảo ngược so với cách đặt alias sau truy vấn thông thường."
+        },
+        {
+          "id": "b",
+          "text": "Tên của CTE phải luôn được viết in hoa toàn bộ và đặt trong dấu ngoặc vuông để phân biệt với tên bảng vật lý."
+        },
+        {
+          "id": "c",
+          "text": "Tên của CTE là tùy chọn không bắt buộc nếu truy vấn ngoài chỉ chọn dữ liệu từ duy nhất một bảng dẫn xuất."
+        },
+        {
+          "id": "d",
+          "text": "Tên của CTE chỉ có thể đặt sau dấu ngoặc đóng của truy vấn và không cho phép khai báo trước danh sách tên cột."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì với CTE bạn viết tên bảng (và tùy chọn danh sách tên cột trong ngoặc đơn) trước từ khóa AS và truy vấn (WITH head_count_tab (job, HeadCount) AS (...)), ngược với subquery đặt alias sau dấu ngoặc đóng. Đáp án b sai vì SQL không bắt buộc in hoa hay dùng ngoặc vuông cho tên CTE. Đáp án c sai vì mọi CTE đều cần có tên để truy vấn ngoài tham chiếu. Đáp án d sai vì đó là mô tả sai lệch và ngược lại với đặc trưng của CTE.",
+      "order_index": 6
+    },
+    {
+      "id": "f217dd74-40a9-4cfa-9861-b8b8d732b625",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "single_choice",
+      "prompt": "Trong cấu trúc một Recursive CTE (như ví dụ tính dãy Fibonacci trong Phụ lục B), phần truy vấn đầu tiên nằm trước UNION ALL (anchor query) có chức năng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khởi tạo các giá trị ban đầu cho dòng đầu tiên của bảng ảo trước khi bước đệ quy lặp tiếp."
+        },
+        {
+          "id": "b",
+          "text": "Kiểm tra điều kiện dừng của vòng lặp để ngăn truy vấn đệ quy gây lỗi tràn bộ nhớ."
+        },
+        {
+          "id": "c",
+          "text": "Tổng hợp và loại bỏ các dòng trùng lặp phát sinh sau khi toàn bộ quá trình đệ quy hoàn tất."
+        },
+        {
+          "id": "d",
+          "text": "Định nghĩa công thức cộng dồn giữa dòng hiện tại và dòng liền trước cho mọi bước lặp kế tiếp."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì phần đầu tiên của anchor query dùng để khởi tạo giá trị cho hàng đầu tiên của bảng ảo (ví dụ: SELECT 0, 1, 1 trong bài toán Fibonacci). Đáp án b sai vì điều kiện dừng nằm ở mệnh đề WHERE của phần đệ quy. Đáp án c sai vì việc ghép kết quả dùng UNION ALL (không lọc trùng) và anchor chạy ở bước khởi đầu, không phải bước cuối. Đáp án d sai vì công thức cộng dồn thuộc về phần truy vấn đệ quy sau UNION ALL.",
+      "order_index": 7
+    },
+    {
+      "id": "98118245-bc98-4fcd-8f4f-b930f36117ad",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "multi_select",
+      "prompt": "Theo Phụ lục B, khi viết truy vấn Recursive CTE, những hệ quản trị CSDL nào sau đây KHÔNG bắt buộc phải có từ khóa RECURSIVE sau từ khóa WITH?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SQL Server"
+        },
+        {
+          "id": "b",
+          "text": "DB2"
+        },
+        {
+          "id": "c",
+          "text": "MySQL"
+        },
+        {
+          "id": "d",
+          "text": "PostgreSQL"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Đáp án a và b đúng vì Phụ lục B ghi rõ từ khóa RECURSIVE là bắt buộc trong MySQL, Oracle và PostgreSQL, nhưng KHÔNG bắt buộc trong SQL Server và DB2. Do đó c (MySQL) và d (PostgreSQL) là các phương án sai vì cả hai đều yêu cầu viết WITH RECURSIVE.",
+      "order_index": 8
+    },
+    {
+      "id": "9d830d55-3569-46d8-92f1-84dcc2dca81f",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "single_choice",
+      "prompt": "Trong ví dụ Recursive CTE tính dãy Fibonacci, thay vì dùng hàm cửa sổ LAG() để lấy giá trị trước đó, tác giả đã tạo ra một 'pseudo-LAG' (giả lập LAG) bằng cách nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sử dụng hai cột trong CTE để lưu giữ đồng thời số hiện tại và số liền trước qua từng bước đệ quy."
+        },
+        {
+          "id": "b",
+          "text": "Thực hiện phép tự nối (self-join) bảng ảo với chính nó dựa trên cột chỉ số lệch nhau một đơn vị."
+        },
+        {
+          "id": "c",
+          "text": "Dùng một truy vấn con tương quan (correlated subquery) trong mệnh đề SELECT để đọc lại dòng vừa sinh ra."
+        },
+        {
+          "id": "d",
+          "text": "Lưu toàn bộ các số đã tính vào một chuỗi ký tự phân cách bằng dấu phẩy rồi tách lấy hai phần tử cuối."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì trong ví dụ Fibonacci (fibNum, NextNumber, index1), tác giả dùng hai cột riêng biệt để theo dõi cả số hiện tại lẫn số trước đó ở mỗi lần lặp, đóng vai trò như một 'pseudo-LAG'. Các phương án b, c, d sai vì ví dụ không dùng self-join, correlated subquery hay xử lý chuỗi.",
+      "order_index": 9
+    },
+    {
+      "id": "dfa392b6-cf98-4be0-8e12-35a5f0f29fa6",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "single_choice",
+      "prompt": "Trong truy vấn Recursive CTE tính 20 số Fibonacci đầu tiên, cột index1 không hề được dùng trong phép cộng tạo số Fibonacci tiếp theo. Vì sao tác giả vẫn đưa cột này vào CTE?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để làm khóa chính bắt buộc cho bảng ảo nhằm thỏa mãn yêu cầu cú pháp của phép ghép UNION ALL."
+        },
+        {
+          "id": "b",
+          "text": "Để dễ dàng kiểm soát và giới hạn chính xác số lượng dòng trả về thông qua điều kiện lọc WHERE index1 < 20."
+        },
+        {
+          "id": "c",
+          "text": "Để sắp xếp thứ tự tăng dần của dãy Fibonacci vì các dòng sinh ra từ đệ quy luôn bị xáo trộn ngẫu nhiên."
+        },
+        {
+          "id": "d",
+          "text": "Để ngăn hàm cộng hai cột số bị chuyển đổi kiểu dữ liệu sai lệch khi chạy trên Oracle và PostgreSQL."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì tác giả giải thích cột index1 tuy dư thừa về mặt công thức toán học của Fibonacci nhưng được thêm vào để giúp giới hạn số dòng trả về một cách đơn giản bằng mệnh đề WHERE (WHERE index1 < 20). Đáp án a sai vì UNION ALL không yêu cầu khóa chính. Đáp án c sai vì mục đích nêu trong bài là kiểm soát số dòng dừng lại, không phải để sắp xếp. Đáp án d sai vì index1 không liên quan đến chuyển đổi kiểu dữ liệu phép cộng.",
+      "order_index": 10
+    },
+    {
+      "id": "b97985cd-75af-4eb8-934a-9077b32c5c65",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "single_choice",
+      "prompt": "Trong thực tế vận hành, điều gì nhiều khả năng sẽ xảy ra nếu bạn vô tình xóa mệnh đề WHERE (điều kiện dừng) khỏi truy vấn Recursive CTE tính dãy Fibonacci?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truy vấn chỉ trả về đúng một dòng khởi tạo từ phần anchor rồi tự động kết thúc an toàn mà không báo lỗi."
+        },
+        {
+          "id": "b",
+          "text": "Truy vấn không thể dừng lại và CSDL nhiều khả năng sẽ ném ra lỗi tràn số (overflow error) khi giá trị vượt quá giới hạn kiểu dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Hệ quản trị CSDL tự động giới hạn kết quả ở mặc định 20 dòng đầu tiên tương tự như khi có điều kiện WHERE."
+        },
+        {
+          "id": "d",
+          "text": "Phép toán UNION ALL sẽ tự động phát hiện sự tăng trưởng liên tục và chuyển đổi sang truy vấn không đệ quy."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì trong Recursive CTE, mệnh đề WHERE cực kỳ quan trọng để làm điều kiện dừng; nếu thiếu nó, truy vấn sẽ không tự kết thúc, và riêng trong ví dụ Fibonacci thì CSDL nhiều khả năng sẽ báo lỗi tràn số (overflow error) khi các số tăng vượt giới hạn kiểu dữ liệu. Các phương án a, c, d đều sai vì SQL không tự dừng sau 1 dòng, không tự giới hạn 20 dòng và UNION ALL không tự chuyển sang phi đệ quy.",
+      "order_index": 11
+    },
+    {
+      "id": "9acd2148-6fbb-4784-ac76-49572effa790",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "question_type": "multi_select",
+      "prompt": "Khi so sánh giữa Subquery và Common Table Expression (CTE) trong việc thiết kế truy vấn SQL, những nhận định nào sau đây phù hợp với phân tích trong Phụ lục B?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ở mức truy vấn đơn giản, không có nhiều khác biệt về khả năng sử dụng giữa subquery và CTE."
+        },
+        {
+          "id": "b",
+          "text": "Khi lồng nhiều tầng truy vấn, CTE thường dễ đọc hơn vì sắp xếp từng khối logic theo chiều dọc thay vì ẩn sâu trong các lớp lồng nhau."
+        },
+        {
+          "id": "c",
+          "text": "Tùy vào hoàn cảnh cụ thể, đôi khi viết bằng subquery vẫn có thể dễ đọc hơn so với CTE."
+        },
+        {
+          "id": "d",
+          "text": "Subquery không thể lồng ghép hoặc tham chiếu đến các bảng dẫn xuất khác như CTE."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án a, b, c đều đúng theo Phụ lục B: ở mức đơn giản hai cách ít khác biệt về usability; khi lồng nhiều tầng, CTE bố trí theo chiều dọc giúp hiểu rõ ý nghĩa từng thành phần hơn subquery; và tùy tình huống mà đôi khi subquery vẫn dễ đọc hơn. Đáp án d sai vì tác giả khẳng định cả subquery và CTE đều cho phép lồng ghép hoặc viết các truy vấn phức tạp tham chiếu tới các bảng dẫn xuất khác.",
+      "order_index": 12
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "57aa0230-c3a9-4764-aa19-87975d046636",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "Khi nào cần tạo một derived table (bảng dẫn xuất) bằng subquery hoặc CTE trong SQL?",
+      "back_text": "Khi truy vấn vượt quá khả năng xử lý trực tiếp trên các bảng vật lý thông thường, đặc biệt khi cần truy vấn tiếp trên kết quả của aggregate functions hoặc window functions.",
+      "hint": "Liên quan đến hai nhóm hàm tổng hợp và hàm cửa sổ.",
+      "order_index": 1
+    },
+    {
+      "id": "8bb65381-020e-40a6-8993-78e3b80751a7",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "Làm thế nào giải quyết bài toán double aggregate (ví dụ: tìm số nhân viên cao nhất trong các nhóm job) bằng subquery?",
+      "back_text": "Vì không thể lồng trực tiếp aggregate functions (như MAX(COUNT(empno))), ta bọc truy vấn tính COUNT(empno) ... GROUP BY job trong dấu ngoặc đơn (subquery), sau đó gọi MAX() ở truy vấn ngoài.",
+      "hint": "Tách phép đếm và phép lấy giá trị lớn nhất thành hai lớp.",
+      "order_index": 2
+    },
+    {
+      "id": "ce9abe37-a8b0-4e55-9a7b-e465fdaf893b",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "Quy tắc đặt alias cho bảng subquery trong mệnh đề FROM khác nhau thế nào giữa MySQL, PostgreSQL, SQL Server và Oracle?",
+      "back_text": "MySQL, PostgreSQL và SQL Server BẮT BUỘC đặt alias cho subquery ngay sau dấu ngoặc đóng ')'. Riêng Oracle KHÔNG bắt buộc đặt alias.",
+      "hint": "Ba hãng yêu cầu alias, một hãng không yêu cầu.",
+      "order_index": 3
+    },
+    {
+      "id": "c4bef646-bc42-4a7f-8dd5-a0ff1eec0b5f",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "Động lực chính (main inspiration) thúc đẩy sự ra đời của Common Table Expressions (CTE) trong SQL là gì?",
+      "back_text": "Cho phép thực hiện truy vấn đệ quy (recursion) trong SQL, bên cạnh việc khắc phục một số hạn chế về cú pháp và độ dễ đọc của subquery.",
+      "hint": "Một kỹ thuật truy vấn tự tham chiếu chính nó.",
+      "order_index": 4
+    },
+    {
+      "id": "ab8584b2-1543-474e-a983-a676ba3c5374",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "Cú pháp chuẩn của một CTE đơn giản gồm những thành phần nào?",
+      "back_text": "Mở đầu bằng mệnh đề WITH, theo sau là tên CTE và tùy chọn danh sách tên cột trong ngoặc đơn, từ khóa AS, truy vấn định nghĩa đặt trong cặp ngoặc đơn, rồi đến truy vấn ngoài sử dụng CTE đó.\nVí dụ: WITH head_count_tab (job, HeadCount) AS (SELECT job, COUNT(empno) FROM emp GROUP BY job) SELECT MAX(HeadCount) FROM head_count_tab;",
+      "hint": "Bắt đầu bằng từ khóa WITH và từ khóa nối AS.",
+      "order_index": 5
+    },
+    {
+      "id": "b8e7dd2e-c824-4fec-9d7d-11d20dd02026",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "Quy tắc cú pháp khi muốn khai báo nhiều bảng dẫn xuất (multiple CTEs) trong cùng một câu lệnh là gì?",
+      "back_text": "Chỉ dùng một mệnh đề WITH ở đầu, ngăn cách từng CTE bằng dấu phẩy (,) và luôn đặt tên CTE trước phần truy vấn định nghĩa của nó.",
+      "hint": "Dùng dấu gì để ngăn cách các CTE?",
+      "order_index": 6
+    },
+    {
+      "id": "2e232400-96e7-429b-a777-0789db151669",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "Thứ tự đặt tên của CTE có điểm gì ngược so với cách đặt alias truyền thống trong SQL?",
+      "back_text": "Trong CTE, tên bảng được đặt TRƯỚC truy vấn của nó (WITH ten_cte AS (query)), đảo ngược hoàn toàn với cách đặt alias thông thường đặt tên SAU truy vấn ((query) alias).",
+      "hint": "So sánh vị trí tên trước hay sau cặp ngoặc đơn.",
+      "order_index": 7
+    },
+    {
+      "id": "0221c30d-e283-48a3-bcf2-cf383b61c9bd",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "Các thành phần cốt lõi của một Recursive CTE (như bài toán dãy Fibonacci) gồm những gì?",
+      "back_text": "1) Anchor query: khởi tạo giá trị cho dòng đầu tiên của bảng ảo.\n2) Toán tử UNION ALL để kết nối.\n3) Recursive member: bước tính dòng kế tiếp kèm điều kiện dừng ở mệnh đề WHERE.",
+      "hint": "Khởi tạo + toán tử ghép + bước lặp có điều kiện dừng.",
+      "order_index": 8
+    },
+    {
+      "id": "8b0989af-b0e0-4299-ab11-7f84dd9fc254",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "Sự khác biệt về từ khóa RECURSIVE trong Recursive CTE giữa 5 DBMS (MySQL, Oracle, PostgreSQL, SQL Server, DB2) là gì?",
+      "back_text": "Theo Phụ lục B: từ khóa RECURSIVE (WITH RECURSIVE) là BẮT BUỘC trong MySQL, Oracle và PostgreSQL; KHÔNG bắt buộc trong SQL Server và DB2.",
+      "hint": "Nhóm 3 DBMS bắt buộc vs. nhóm 2 DBMS không bắt buộc.",
+      "order_index": 9
+    },
+    {
+      "id": "cc84f1fa-4277-4609-9499-9bcb93b471f2",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "Ví dụ dãy Fibonacci bằng Recursive CTE tạo ra 'pseudo-LAG' (giả lập hàm LAG) bằng kỹ thuật nào?",
+      "back_text": "Dùng hai cột trong bảng ảo CTE (fibNum và NextNumber) để lưu giữ đồng thời số hiện tại và số trước đó ở mỗi bước đệ quy, thay vì dùng hàm cửa sổ LAG().",
+      "hint": "Cần bao nhiêu cột để nhớ cả hiện tại lẫn quá khứ?",
+      "order_index": 10
+    },
+    {
+      "id": "002589ca-c4ee-4071-95de-b06511369d37",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "Trong Recursive CTE tính 20 số Fibonacci, cột index1 và mệnh đề WHERE có vai trò gì? Chuyện gì xảy ra nếu xóa WHERE?",
+      "back_text": "Cột index1 (tuy không tham gia phép cộng Fibonacci) giúp giới hạn số dòng trả về đơn giản qua WHERE index1 < 20. Nếu xóa WHERE, truy vấn sẽ không dừng và nhiều khả năng CSDL sẽ báo lỗi tràn số (overflow error) khi số quá lớn.",
+      "hint": "Nghĩ đến điều kiện dừng vòng lặp và giới hạn kiểu dữ liệu số.",
+      "order_index": 11
+    },
+    {
+      "id": "b2cbe156-13cf-4e25-9f64-e05920c7de4f",
+      "chapter_id": "1d4473ea-d890-4a0c-9821-5377c212e101",
+      "front_text": "So sánh độ dễ đọc và khả năng sử dụng giữa Subquery và CTE theo Phụ lục B.",
+      "back_text": "Ở truy vấn đơn giản, khả năng sử dụng không khác biệt nhiều (cả hai đều lồng được và tham chiếu bảng dẫn xuất khác). Khi lồng nhiều tầng, subquery khó đọc vì ý nghĩa biến bị ẩn trong các lớp lồng nhau, còn CTE bố trí theo chiều dọc giúp dễ theo dõi từng khối logic (dù đôi khi subquery ngắn vẫn dễ đọc hơn tùy ngữ cảnh).",
+      "hint": "So sánh bố cục lồng nhau vs. bố cục theo chiều dọc.",
+      "order_index": 12
+    }
+  ]
+}

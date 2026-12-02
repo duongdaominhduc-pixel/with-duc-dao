@@ -441,7 +441,7 @@ onUnmounted(() => {
             }"
           >
             <img
-              :src="resolveBookCover(book.slug)"
+              :src="resolveBookCover(book.slug, book.cover)"
               :alt="book.title"
               draggable="false"
               class="w-full h-full object-cover"

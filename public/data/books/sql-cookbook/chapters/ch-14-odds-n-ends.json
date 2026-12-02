@@ -1,0 +1,1360 @@
+{
+  "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+  "chapter_number": 14,
+  "slug": "ch-14-odds-n-ends",
+  "title": "Chương 14: Odds 'n' Ends (Các kỹ thuật SQL đặc biệt)",
+  "summary": "Các kỹ thuật SQL đặc biệt (Recipes 14.1–14.14): xoay bảng bằng toán tử PIVOT/UNPIVOT gốc trong SQL Server, phân tích bảng tính đa chiều với Oracle MODEL clause, tách và trích xuất phần tử chuỗi không cần biết trước vị trí bằng biểu thức chính quy/hàm chuỗi, chuyển đổi chuỗi phân tách nâng cao, chuyển đổi số sang nhị phân hoặc số La Mã, kiểm tra chuỗi chứa số bằng TRANSLATE/REGEXP, trích xuất thông tin từ văn bản bán cấu trúc, tìm giá trị thiếu trong dãy, tính tổng theo nhóm phức tạp, và xử lý bài toán kiểm tra giá trị đặc thù theo từng DBMS (SQL Server, Oracle, PostgreSQL, DB2, MySQL).",
+  "questions": [
+    {
+      "id": "fe211f33-076e-48d6-bd4b-87c2e045cc9d",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.1 (SQL Server PIVOT), vai trò kép của các giá trị nằm trong dấu ngoặc vuông ở danh sách FOR driver.deptno IN ([10], [20], [30], [40]) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vừa thay thế hoàn toàn mệnh đề SELECT ở truy vấn ngoài, vừa ép kết quả NULL chuyển thành giá trị 0 tự động."
+        },
+        {
+          "id": "b",
+          "text": "Vừa định nghĩa kiểu dữ liệu số nguyên cho cột đầu ra, vừa tạo chỉ mục tạm thời cho inline view DRIVER."
+        },
+        {
+          "id": "c",
+          "text": "Vừa dùng làm điều kiện lọc WHERE loại bỏ các phòng ban khác trước khi đọc bảng, vừa dùng để sắp xếp thứ tự dòng tăng dần."
+        },
+        {
+          "id": "d",
+          "text": "Vừa xác định các giá trị dùng để gom nhóm tính hàm tổng hợp, vừa trở thành tên cột của tập kết quả (sau khi bỏ dấu ngoặc vuông nếu không đặt alias)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì trong toán tử PIVOT của SQL Server, các phần tử trong danh sách FOR ... IN ([10],[20],...) vừa chỉ định giá trị để thực hiện phép tổng hợp (như COUNT(driver.empno)) vừa trở thành tên cột đầu ra (bỏ dấu ngoặc vuông nếu không đổi tên bằng AS ở SELECT). Phương án c sai vì danh sách IN không sắp xếp dòng và không thay thế mệnh đề WHERE chung. Phương án b sai vì nó không khai báo kiểu dữ liệu hay tạo index. Phương án a sai vì truy vấn ngoài vẫn cần mệnh đề SELECT để chọn và đặt alias cho các cột.",
+      "order_index": 1
+    },
+    {
+      "id": "79321911-313c-48a8-b66b-771a6ecf5fff",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Khi muốn dùng toán tử PIVOT của SQL Server để hiển thị tên phòng ban (ACCOUNTING, RESEARCH, SALES, OPERATIONS) làm tên cột thay vì mã DEPTNO (10, 20, 30, 40), giải pháp trong Recipe 14.1 thực hiện điều đó như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Viết trực tiếp phép JOIN giữa EMP và DEPT ngay bên trong thân mệnh đề PIVOT trước từ khóa FOR."
+        },
+        {
+          "id": "b",
+          "text": "Thực hiện phép JOIN giữa bảng EMP và bảng DEPT ngay bên trong inline view DRIVER, sau đó cho PIVOT đánh giá trên cột driver.dname."
+        },
+        {
+          "id": "c",
+          "text": "Thay đổi hàm COUNT(driver.empno) thành MAX(dept.dname) trong mệnh đề PIVOT mà không cần tham chiếu bảng DEPT ở FROM."
+        },
+        {
+          "id": "d",
+          "text": "Chạy PIVOT trên DEPTNO trước rồi dùng câu lệnh ALTER TABLE để đổi tên cột kết quả theo bảng DEPT."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì inline view DRIVER có thể là bất kỳ biểu thức bảng (table expression) hợp lệ nào; ta chỉ cần JOIN bảng EMP với DEPT bên trong DRIVER để lấy c.dname và e.empno rồi đưa vào PIVOT theo driver.dname. Phương án a sai cú pháp vì PIVOT không chứa mệnh đề JOIN bên trong thân nó. Phương án d sai vì kết quả truy vấn không dùng ALTER TABLE để đổi tên. Phương án c sai vì không thể tham chiếu cột bảng DEPT khi chưa JOIN vào nguồn dữ liệu.",
+      "order_index": 2
+    },
+    {
+      "id": "bcee097c-c752-43bf-98b6-fdadcf24be61",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Về mặt bản chất xử lý, truy vấn sử dụng toán tử PIVOT trong Recipe 14.1 tương đương kỹ thuật với cách viết SQL truyền thống nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sử dụng mệnh đề GROUP BY deptno kết hợp với HAVING COUNT(*) > 0 trên bảng EMP."
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng phép UNION ALL ghép 4 truy vấn đếm riêng lẻ theo từng phòng ban thành 4 dòng."
+        },
+        {
+          "id": "c",
+          "text": "Sử dụng các biểu thức SUM(CASE deptno WHEN ... THEN 1 ELSE 0 END) trong danh sách SELECT."
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng hàm cửa sổ ROW_NUMBER() OVER (PARTITION BY deptno) để đánh số nhân viên."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì tác giả chỉ rõ PIVOT trong Recipe 14.1 thực hiện thao tác tương đương về kỹ thuật với truy vấn chuyển vị truyền thống dùng SUM(CASE deptno WHEN 10 THEN 1 ELSE 0 END) ... để xoay mỗi phòng ban thành một cột trên cùng một dòng. Phương án a và b đều trả về nhiều dòng (mỗi phòng ban một dòng) thay vì một dòng nhiều cột. Phương án d chỉ đánh số thứ tự dòng chứ không tổng hợp hay xoay cột.",
+      "order_index": 3
+    },
+    {
+      "id": "db2dbb6e-34e0-48fc-b101-71fb9c530bdc",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.2 (SQL Server UNPIVOT), câu lệnh `unpivot (cnt for dname in (ACCOUNTING, SALES, RESEARCH, OPERATIONS)) as un_pivot` biến đổi tập kết quả 1 dòng × 4 cột từ inline view NEW_DRIVER như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ các phòng ban có giá trị bằng 0 như OPERATIONS trước khi tách các cột còn lại thành dòng."
+        },
+        {
+          "id": "b",
+          "text": "Tự động nối ngược lại với bảng gốc EMP để khôi phục danh sách chi tiết từng nhân viên theo phòng ban."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển mỗi tên cột trong danh sách IN thành một giá trị dòng thuộc cột DNAME, đồng thời đưa giá trị tương ứng của cột đó vào cột CNT."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển giá trị số trong cột CNT thành tên các cột mới và cộng dồn tên phòng ban vào một chuỗi duy nhất."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì UNPIVOT duyệt qua các tên cột được liệt kê trong danh sách FOR dname IN (...), chuyển tên cột (ví dụ ACCOUNTING) thành giá trị dòng dưới cột DNAME và lấy giá trị tại ô đó (ví dụ 3) đặt vào cột CNT, tạo ra bảng hẹp 2 cột × 4 dòng. Phương án d đảo ngược cơ chế của UNPIVOT. Phương án a sai vì kết quả vẫn giữ nguyên dòng OPERATIONS với CNT = 0 (UNPIVOT chỉ bỏ qua giá trị NULL, không bỏ giá trị 0). Phương án b sai vì UNPIVOT chỉ xoay lại dữ liệu tổng hợp từ NEW_DRIVER chứ không khôi phục dữ liệu chi tiết đã bị gộp.",
+      "order_index": 4
+    },
+    {
+      "id": "1d247b2a-a667-4936-bd1e-f590f94b84de",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "multi_select",
+      "prompt": "Chọn các nhận định ĐÚNG khi so sánh toán tử PIVOT (14.1) và UNPIVOT (14.2) trong SQL Server:",
+      "options": [
+        {
+          "id": "a",
+          "text": "UNPIVOT không cần hàm tổng hợp vì nó chỉ ánh xạ từng cặp (tên cột, giá trị ô) thành từng dòng riêng biệt."
+        },
+        {
+          "id": "b",
+          "text": "PIVOT yêu cầu một hàm tổng hợp (như COUNT) để gom nhiều dòng thành giá trị tại mỗi cột đích."
+        },
+        {
+          "id": "c",
+          "text": "UNPIVOT luôn tự động suy ra danh sách cột cần xoay từ bảng nguồn mà không cần liệt kê trong mệnh đề FOR ... IN (...)."
+        },
+        {
+          "id": "d",
+          "text": "Cả PIVOT và UNPIVOT đều nhận dữ liệu đầu vào từ một inline view (table expression) đứng ngay trước chúng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án b, a, d đều đúng: PIVOT cần hàm aggregate như COUNT(driver.empno), UNPIVOT chỉ cần chỉ định cột chứa giá trị (cnt) và cột chứa tên cột gốc (dname) mà không dùng hàm aggregate, và cả hai đều hoạt động trên nguồn dữ liệu là inline view (driver / new_driver). Phương án c sai vì trong UNPIVOT ta vẫn phải liệt kê rõ danh sách cột trong mệnh đề FOR dname IN (ACCOUNTING, SALES, RESEARCH, OPERATIONS).",
+      "order_index": 5
+    },
+    {
+      "id": "c674020b-574f-4f56-98b0-59544082726e",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong mệnh đề MODEL của Oracle ở Recipe 14.3, ba mệnh đề con MEASURES, DIMENSION BY và RULES lần lượt đóng vai trò gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MEASURES khai báo các mảng dữ liệu; DIMENSION BY định nghĩa chỉ số truy cập mảng; RULES quy định logic tính toán và gán lại giá trị cho các phần tử mảng."
+        },
+        {
+          "id": "b",
+          "text": "MEASURES khai báo số vòng lặp tối đa; DIMENSION BY đặt tên cho các cột kết quả; RULES xác định thứ tự JOIN giữa các bảng."
+        },
+        {
+          "id": "c",
+          "text": "MEASURES tạo bảng tạm vật lý; DIMENSION BY sắp xếp thứ tự dòng đầu ra; RULES thay thế mệnh đề GROUP BY của truy vấn con."
+        },
+        {
+          "id": "d",
+          "text": "MEASURES định nghĩa khóa chính của bảng; DIMENSION BY khai báo hàm tổng hợp; RULES chỉ định điều kiện lọc WHERE cho truy vấn ngoài."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: theo giải thích của tác giả ở Recipe 14.3, MEASURES khai báo các mảng (ví dụ DEPTNO, D10, D20, D30), DIMENSION BY đóng vai trò chỉ số mảng (array indices, như deptno b giúp truy cập d10[10]), và RULES chứa các biểu thức cập nhật giá trị trong từng mảng. Các phương án d, c, b gán sai hoàn toàn vai trò của ba mệnh đề con này.",
+      "order_index": 6
+    },
+    {
+      "id": "13f41146-122d-440a-a4e1-771ee58ba01f",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.3, điều gì xảy ra nếu ta chạy truy vấn MODEL nhưng vô hiệu hóa (comment out) toàn bộ phần thân của mệnh đề RULES?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả các cột D10, D20, D30 đều trả về giá trị 0 trên mọi dòng do chưa được gán."
+        },
+        {
+          "id": "b",
+          "text": "Cả ba cột D10, D20, D30 trên mỗi dòng đều mang cùng một giá trị CNT của dòng DEPTNO tương ứng (3-3-3, 5-5-5, 6-6-6)."
+        },
+        {
+          "id": "c",
+          "text": "Kết quả tự động được gom thành đúng 1 dòng với giá trị 3, 5, 6 mà không cần truy vấn MAX ở ngoài."
+        },
+        {
+          "id": "d",
+          "text": "Oracle báo lỗi cú pháp ngay lập tức vì mệnh đề RULES không được phép để trống."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì trong MEASURES(deptno, cnt d10, cnt d20, cnt d30), cả ba mảng d10, d20, d30 ban đầu đều là alias của cột CNT; khi bỏ qua RULES, mỗi dòng giữ nguyên giá trị CNT ở cả 3 cột (dòng 10 là 3, 3, 3; dòng 20 là 5, 5, 5; dòng 30 là 6, 6, 6). Phương án d sai vì sách đã chạy minh họa trực tiếp khi comment out thân RULES. Phương án a và c sai vì giá trị 0 và việc tách từng phòng ban chỉ xảy ra khi RULES thực thi biểu thức CASE.",
+      "order_index": 7
+    },
+    {
+      "id": "ae71a618-6bb1-4c6b-a412-ab6fcc72afec",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "multi_select",
+      "prompt": "Theo đánh giá của tác giả trong Recipe 14.3, những đặc điểm nào sau đây mô tả ĐÚNG về mệnh đề MODEL của Oracle?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng MODEL chỉ để xoay (pivot) tập kết quả thực chất là một sự lạm dụng (misuse), không phải mục đích thiết kế chính của nó."
+        },
+        {
+          "id": "b",
+          "text": "Mệnh đề MODEL là tính năng chuẩn ANSI SQL được hỗ trợ đồng nhất trên cả SQL Server, PostgreSQL và MySQL."
+        },
+        {
+          "id": "c",
+          "text": "MODEL hỗ trợ các tính năng mạnh mẽ như vòng lặp (iteration), truy cập giá trị dòng như mảng (array access) và khả năng 'upsert' dòng vào tập kết quả."
+        },
+        {
+          "id": "d",
+          "text": "Trong biểu thức `d10[any] = case when deptno[cv()]=10 then d10[cv()] else 0 end`, hàm `cv()` tham chiếu giá trị chỉ số dimension hiện hành."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án a, c, d đều đúng theo nội dung Recipe 14.3: tác giả khẳng định dùng MODEL để pivot là misuse, liệt kê các thế mạnh thật sự của MODEL (iteration, array access, upsert, reference models), và dùng cv() để lấy giá trị hiện tại của dimension index. Phương án b sai vì MODEL là tính năng đặc thù của riêng Oracle.",
+      "order_index": 8
+    },
+    {
+      "id": "6aebfb69-1ef5-4714-8d62-7efdeb6a66de",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.4, tại sao để trích xuất giá trị thứ 3 nằm giữa cặp ngoặc vuông cuối cùng của chuỗi `msg`, tác giả viết `instr(msg, '[', -1, 1)` thay vì chỉ dùng tham số dương?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tham số -1 yêu cầu INSTR bỏ qua ký tự '[' đầu tiên và tự động trả về độ dài của chuỗi con nằm trong ngoặc."
+        },
+        {
+          "id": "b",
+          "text": "Tham số -1 giúp INSTR tự động loại bỏ dấu ngoặc vuông '[' khỏi kết quả trả về mà không cần cộng thêm 1."
+        },
+        {
+          "id": "c",
+          "text": "Tham số vị trí bắt đầu -1 yêu cầu INSTR quét ngược từ cuối chuỗi về đầu, tìm vị trí dấu '[' xuất hiện lần đầu tiên tính từ bên phải."
+        },
+        {
+          "id": "d",
+          "text": "Trong Oracle, hàm INSTR không cho phép tham số lần xuất hiện (occurrence) lớn hơn 2 nên bắt buộc phải đổi sang số âm."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: trong Oracle, tham số thứ 3 (start_position) mang giá trị âm -1 chỉ đạo INSTR tìm ngược từ ký tự cuối cùng của chuỗi, nên `instr(msg, '[', -1, 1)` trả về vị trí của dấu `[` cuối cùng (cặp ngoặc thứ 3). Phương án a sai vì INSTR luôn trả về vị trí ký tự chứ không trả về độ dài chuỗi con. Phương án d sai vì INSTR hỗ trợ occurrence >= 3 bình thường (ví dụ `instr(msg, '[', 1, 3)`). Phương án b sai vì giải pháp vẫn phải cộng `+1` ở vị trí bắt đầu và trừ `-1` ở độ dài.",
+      "order_index": 9
+    },
+    {
+      "id": "a5cd15d6-a769-40e1-b0eb-38c835bd2569",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.4, khi trích xuất giá trị giữa `[` và `]` bằng `substr(msg, instr(msg,'[',1,1)+1, instr(msg,']',1,1)-instr(msg,'[',1,1))` (CÓ cộng +1 ở vị trí bắt đầu nhưng QUÊN trừ -1 ở tham số độ dài), kết quả cho chuỗi `'xxxxxabc[867]xxx[-]xxxx[5309]xxxxx'` ở cột FIRST_VAL sẽ là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "'867]' — bỏ được dấu ngoặc mở '[' nhưng bị dính dấu ngoặc đóng ']' ở cuối."
+        },
+        {
+          "id": "b",
+          "text": "'[867]' — bao gồm cả dấu ngoặc mở '[' lẫn dấu ngoặc đóng ']'."
+        },
+        {
+          "id": "c",
+          "text": "'[867' — vẫn bị dính dấu ngoặc mở '[' ở đầu nhưng không bị dính dấu ngoặc đóng ']'."
+        },
+        {
+          "id": "d",
+          "text": "'86' — bị cắt thiếu mất ký tự cuối cùng '7' của giá trị cần lấy."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: vị trí `[` là 9 và `]` là 13. Khi bắt đầu từ `9 + 1 = 10` (ký tự `'8'`) và lấy độ dài `13 - 9 = 4` ký tự, SUBSTR sẽ lấy `'867]'` (dính dấu ngoặc đóng). Đây chính là lỗi sai kinh điển tác giả minh họa ở trang 469–470. Phương án c xảy ra khi quên CẢ `+1` lẫn `-1`. Phương án b chỉ xảy ra nếu không `+1` nhưng lại `+1` vào độ dài. Phương án d xảy ra nếu trừ `-2` thay vì `-1`.",
+      "order_index": 10
+    },
+    {
+      "id": "58a6da30-5b36-45f7-85f7-d90e7d7f0e55",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp thay thế cho Oracle ở Recipe 14.5: `to_char(add_months(trunc(to_date('01-SEP-2020'),'y'),12)-1,'DDD')`, biểu thức `add_months(trunc(..., 'y'), 12) - 1` trả về ngày nào và định dạng `'DDD'` có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về ngày 31-DEC-2020; định dạng 'DDD' trả về tên viết tắt 3 chữ cái của thứ trong tuần."
+        },
+        {
+          "id": "b",
+          "text": "Trả về ngày 01-JAN-2021; định dạng 'DDD' trả về số ngày chênh lệch giữa hai năm liên tiếp (366)."
+        },
+        {
+          "id": "c",
+          "text": "Trả về ngày 31-DEC-2020; định dạng 'DDD' chuyển ngày đó thành số thứ tự ngày trong năm gồm 3 chữ số (366)."
+        },
+        {
+          "id": "d",
+          "text": "Trả về ngày 30-DEC-2020; định dạng 'DDD' trả về tổng số ngày của tháng 12 cộng với tháng 2."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: `trunc(to_date('01-SEP-2020'), 'y')` đưa về `01-JAN-2020`; `add_months(..., 12)` cộng thêm 1 năm thành `01-JAN-2021`; trừ 1 ngày lùi về `31-DEC-2020` (ngày cuối cùng của năm 2020). Sau đó `to_char(..., 'DDD')` trả về số thứ tự ngày trong năm gồm 3 chữ số, tức `366` (vì 2020 là năm nhuận). Phương án b sai vì đã trừ 1 ngày nên không phải 01-JAN-2021. Phương án a nhầm `'DDD'` với `'DY'`. Phương án d tính sai ngày kết quả và sai ý nghĩa `'DDD'`.",
+      "order_index": 11
+    },
+    {
+      "id": "70ac283e-dd5e-4205-aa4e-d95859a47d24",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.6, để tìm các chuỗi chứa ĐỒNG THỜI cả chữ cái và chữ số, biểu thức `translate(strings, 'abcdefghijklmnopqrstuvwxyz0123456789', rpad('#',26,'#')||rpad('*',10,'*'))` hoạt động theo nguyên lý nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ánh xạ toàn bộ 26 chữ cái thường thành ký tự '#' và 10 chữ số thành ký tự '*', sau đó lọc các dòng có cả '#' và '*' bằng INSTR > 0."
+        },
+        {
+          "id": "b",
+          "text": "Xóa sạch toàn bộ chữ cái thường và chữ số khỏi chuỗi, chỉ giữ lại dấu '#' và '*' vốn có trong dữ liệu gốc."
+        },
+        {
+          "id": "c",
+          "text": "Thay thế chữ cái đầu tiên bằng 26 dấu '#' và chữ số đầu tiên bằng 10 dấu '*' để dễ đếm độ dài chuỗi."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển đổi chuỗi thành biểu thức chính quy (regex) kiểm tra mẫu `[a-z0-9]` trong một lần duyệt."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: hàm TRANSLATE ánh xạ từng ký tự theo vị trí tương ứng giữa chuỗi nguồn (26 chữ cái thường + 10 chữ số) và chuỗi đích (`rpad('#',26,'#')` tạo 26 dấu `#` nối với `rpad('*',10,'*')` tạo 10 dấu `*`). Sau đó điều kiện `instr(translated,'#') > 0 and instr(translated,'*') > 0` giữ lại đúng những chuỗi vừa có chữ cái vừa có chữ số. Phương án b, c, d đều hiểu sai cơ chế ánh xạ 1-1 theo ký tự của hàm TRANSLATE.",
+      "order_index": 12
+    },
+    {
+      "id": "cafda0dc-2781-4a2d-af7f-f35ba5401300",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Quan sát kỹ kết quả trung gian của Recipe 14.6: chuỗi `'ClassSummary'` được biến đổi thành `'C####S######'` và `'findRow 55'` thành `'####R## **'`. Nếu bảng dữ liệu xuất hiện chuỗi `'ID 2026'` (chỉ có CHỮ HOA và chữ số), truy vấn gốc trong Recipe 14.6 sẽ xử lý chuỗi này ra sao và cần điều chỉnh thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truy vấn gốc vẫn trả về `'ID 2026'` bình thường vì hàm TRANSLATE trong Oracle luôn không phân biệt chữ hoa chữ thường."
+        },
+        {
+          "id": "b",
+          "text": "Truy vấn gốc sẽ báo lỗi thực thi vì gặp ký tự nằm ngoài bảng ánh xạ của TRANSLATE."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn gốc sẽ chuyển chữ hoa `'I'` và `'D'` thành dấu '*' khiến kết quả bị nhận nhầm là chuỗi toàn số."
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn gốc sẽ bỏ sót `'ID 2026'` vì chữ hoa không có trong chuỗi nguồn `'a..z'` nên không sinh dấu '#'; cần dùng `LOWER(strings)` hoặc bổ sung `'A..Z'` vào TRANSLATE."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: hàm TRANSLATE phân biệt chữ hoa chữ thường (case-sensitive); bất kỳ ký tự nào không có trong chuỗi nguồn (như `C`, `S`, `R`, khoảng trắng, hay `I`, `D`) sẽ được giữ nguyên không đổi. Do đó `'ID 2026'` trở thành `'ID ****'`, không có dấu `'#'` nên `instr(translated,'#') > 0` sẽ sai. Để xử lý tổng quát cả chữ hoa, cần bọc `LOWER(strings)` (hoặc thêm 26 chữ hoa và 26 dấu `#`). Phương án a, c, b đều sai về hành vi của TRANSLATE.",
+      "order_index": 13
+    },
+    {
+      "id": "e12d375d-98e2-48e6-a3c4-8579c2cb08fa",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Ngoài Oracle, tác giả Recipe 14.6 cho biết kỹ thuật dùng hàm TRANSLATE này có thể chuyển đổi dễ dàng sang những hệ quản trị CSDL nào sau đây vì chúng cũng hỗ trợ hàm TRANSLATE?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không có DBMS nào khác vì TRANSLATE là độc quyền của Oracle."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ có các cơ sở dữ liệu NoSQL hỗ trợ tìm kiếm văn bản."
+        },
+        {
+          "id": "c",
+          "text": "DB2 và PostgreSQL."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ có SQLite và Microsoft Access."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì tác giả nêu rõ ở trang 472: 'The solution uses Oracle syntax, but both DB2 and PostgreSQL support TRANSLATE, so modifying the solution to work on those platforms should be trivial.' Các phương án d, a, b đều sai so với nội dung sách.",
+      "order_index": 14
+    },
+    {
+      "id": "ab9cb168-27b7-4872-bf56-e7e32f4eb327",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.7 (chuyển đổi số nguyên `SAL` sang nhị phân bằng Oracle MODEL), tại sao tác giả đặt khối truy vấn `MODEL` trên bảng `DUAL` bên trong một scalar subquery thuộc mệnh đề SELECT của bảng `EMP`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để khối MODEL hoạt động như một hàm độc lập nhận từng giá trị SAL từ bảng EMP bên ngoài, xử lý lặp và trả về một chuỗi nhị phân tương ứng cho mỗi dòng."
+        },
+        {
+          "id": "b",
+          "text": "Để buộc Oracle chỉ chạy vòng lặp ITERATE đúng một lần duy nhất cho toàn bộ 14 nhân viên trong bảng EMP."
+        },
+        {
+          "id": "c",
+          "text": "Vì scalar subquery tự động chuyển đổi kết quả kiểu VARCHAR2 của cột BIN thành kiểu NUMBER nhị phân."
+        },
+        {
+          "id": "d",
+          "text": "Vì Oracle cấm tuyệt đối việc dùng mệnh đề MODEL trực tiếp trên bảng người dùng như EMP mà chỉ cho phép chạy trên DUAL."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: tác giả giải thích việc đặt MODEL trong scalar subquery trên DUAL giúp nó đóng vai trò như một hàm độc lập (standalone function) nhận đầu vào `sal`, lặp xử lý và trả về một giá trị `bin` cho từng dòng nhân viên. Phương án d sai vì ở Recipe 14.3, MODEL đã chạy trên dữ liệu bảng EMP. Phương án b sai vì scalar subquery tương quan (correlated) thực thi cho từng dòng của EMP. Phương án c sai vì kết quả `bin` vẫn là chuỗi `VARCHAR2(30)`.",
+      "order_index": 15
+    },
+    {
+      "id": "a38e57b1-e7aa-41c9-9255-d88a93d5a82f",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong vòng lặp của Recipe 14.7:\n`bin[0] = substr(hex[cv()], mod(num[cv()], 2) + 1, 1) || bin[cv()]`\n`num[0] = trunc(num[cv()] / 2)`\nVì sao phải cộng thêm `+ 1` vào `mod(num[cv()], 2)` và ghép ký tự mới vào ĐẦU chuỗi `bin[cv()]` (thay vì ghép vào cuối)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì chuỗi `hex` bắt đầu bằng ký tự khoảng trắng ở vị trí 1, và phép nối `||` trong Oracle tự động đảo ngược thứ tự chuỗi kết quả."
+        },
+        {
+          "id": "b",
+          "text": "Vì SUBSTR đánh chỉ số ký tự bắt đầu từ 1 (phần dư 0 -> vị trí 1 là '0', dư 1 -> vị trí 2 là '1'), và thuật toán chia liên tiếp cho 2 sinh ra bit từ trọng số thấp nhất (phải) đến cao nhất (trái)."
+        },
+        {
+          "id": "c",
+          "text": "Vì phép chia `trunc(num/2)` sinh ra bit có trọng số cao nhất trước, nên cộng +1 giúp bỏ qua bit 0 thừa ở đầu chuỗi nhị phân."
+        },
+        {
+          "id": "d",
+          "text": "Vì hàm MOD trong Oracle trả về giá trị âm khi chia cho 2 nên cần +1 để đổi dấu, và ghép vào đầu chỉ để loại bỏ giá trị NULL ban đầu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: `mod(num, 2)` chỉ cho kết quả `0` hoặc `1`, trong khi `SUBSTR` trên chuỗi `'0123456789ABCDEF'` dùng chỉ số 1-based (`1` là `'0'`, `2` là `'1'`), nên phải `+ 1`. Ngoài ra, thuật toán đổi sang hệ nhị phân bằng cách chia lấy dư liên tiếp cho 2 tạo ra bit thấp nhất (LSB) ở lần lặp đầu và bit cao nhất (MSB) ở lần lặp cuối, nên phải nối ký tự mới vào bên trái (`|| bin[cv()]`). Các phương án d, a, c đều sai về toán học và cú pháp Oracle.",
+      "order_index": 16
+    },
+    {
+      "id": "2cf02f9a-b5aa-45e2-8f9b-11200fd1c49d",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "multi_select",
+      "prompt": "Theo dõi quá trình chạy từng vòng lặp trong Recipe 14.7 với giá trị đầu vào `num = 2` và điều kiện `rules iterate (10000) until (num[0] <= 0)`. Những phát biểu nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Số `10000` trong `ITERATE (10000)` bắt buộc vòng lặp phải chạy đủ 10.000 lần ngay cả khi `num[0]` đã đạt 0."
+        },
+        {
+          "id": "b",
+          "text": "Sau vòng lặp thứ hai, `bin[0]` trở thành `'10'` và `num[0]` trở thành `0`, khiến điều kiện `UNTIL (num[0] <= 0)` thỏa mãn và dừng vòng lặp."
+        },
+        {
+          "id": "c",
+          "text": "Sau vòng lặp thứ nhất, `bin[0]` có giá trị `'0'` và `num[0]` giảm xuống còn `1`."
+        },
+        {
+          "id": "d",
+          "text": "Giải pháp này được chuyển thể từ hàm PL/SQL `TO_BASE` của Tom Kyte, và tác giả lưu ý rằng trong thực tế dùng stored function thường phù hợp hơn."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án c, b, d đều đúng khớp hoàn toàn với phần Discussion (trang 475–477): với `num = 2`, vòng 1 cho `bin='0', num=1`; vòng 2 cho `bin='10', num=0` và dừng ngay vì `num[0] <= 0`; tác giả cũng ghi rõ nguồn gốc từ hàm `TO_BASE` của Tom Kyte và nhận xét stored function phù hợp hơn cho bài toán thực tế. Phương án a sai vì mệnh đề `UNTIL` cho phép thoát vòng lặp sớm ngay khi điều kiện đúng, `10000` chỉ là giới hạn trên.",
+      "order_index": 17
+    },
+    {
+      "id": "185dd2e5-a206-4200-9198-f106923e586b",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.8 (xoay kết quả xếp hạng thành 3 cột TOP_3, NEXT_3, REST), vì sao ở tầng trong cùng (inline view X) tác giả chọn `DENSE_RANK() OVER (ORDER BY sal DESC)` thay vì `RANK()` hay `ROW_NUMBER()`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì DENSE_RANK tự động loại bỏ các nhân viên trùng lương như FORD và MARTIN để mỗi cột chỉ có đúng 3 dòng."
+        },
+        {
+          "id": "b",
+          "text": "Vì DENSE_RANK có thể dùng trực tiếp bên trong mệnh đề GROUP BY ở truy vấn ngoài mà không cần inline view."
+        },
+        {
+          "id": "c",
+          "text": "Vì DENSE_RANK cho phép đồng hạng (ties) mà không tạo khoảng trống thứ hạng, giúp giữ đủ 3 mức lương cao nhất (gồm cả SCOTT/FORD đồng hạng 2 và JONES hạng 3) vào nhóm TOP_3."
+        },
+        {
+          "id": "d",
+          "text": "Vì chỉ có DENSE_RANK mới hỗ trợ sắp xếp giảm dần (DESC), còn RANK và ROW_NUMBER chỉ hỗ trợ sắp xếp tăng dần."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: SCOTT và FORD đều có lương 3000 (hạng 2). Với `DENSE_RANK()`, người kế tiếp là JONES (2975) nhận hạng 3 nên vẫn thuộc nhóm `rnk <= 3` (`TOP_3` có 4 người). Nếu dùng `RANK()`, JONES sẽ nhảy lên hạng 4 và rơi sang `NEXT_3`; nếu dùng `ROW_NUMBER()`, chỉ lấy 3 người thay vì 3 mức lương. Các phương án d, a, b đều sai về đặc tính của window functions.",
+      "order_index": 18
+    },
+    {
+      "id": "f2e4bcec-4989-4878-aa93-23c0fa3b338e",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.8, sau khi đã có cột `grp` (1 = TOP_3, 2 = NEXT_3, 3 = REST), mục đích cốt lõi của việc tính thêm `ROW_NUMBER() OVER (PARTITION BY <grp> ORDER BY sal DESC, ename) grp_rnk` ở inline view Y là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sắp xếp các cột TOP_3, NEXT_3, REST theo thứ tự bảng chữ cái từ trái sang phải."
+        },
+        {
+          "id": "b",
+          "text": "Thay thế cho cột `rnk` của DENSE_RANK nhằm tính lại thứ hạng lương trên toàn bộ công ty."
+        },
+        {
+          "id": "c",
+          "text": "Đếm tổng số nhân viên của từng nhóm để dùng làm tham số độ rộng cho hàm RPAD."
+        },
+        {
+          "id": "d",
+          "text": "Tạo khóa gom nhóm (`GROUP BY grp_rnk`) ở truy vấn ngoài để mỗi nhân viên trong cùng một cột nằm trên một dòng riêng thay vì bị hàm MAX gộp mất chỉ còn 1 dòng duy nhất."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: khi pivot bằng `MAX(CASE grp WHEN ... END)`, nếu không có `GROUP BY grp_rnk` thì cả bảng sẽ bị gộp về 1 dòng duy nhất (chỉ lấy 1 tên lớn nhất mỗi cột). Nhờ `grp_rnk` đánh số 1, 2, 3... độc lập trong từng nhóm `grp`, việc `GROUP BY grp_rnk` sẽ xếp hàng ngang người thứ 1 của cả 3 nhóm lên dòng 1, người thứ 2 lên dòng 2, v.v. Các phương án b, c, a đều sai mục đích.",
+      "order_index": 19
+    },
+    {
+      "id": "788d38dc-ec79-432e-a1e5-59da50c8be80",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Lợi ích hiệu năng nổi bật nhất mà tác giả nhấn mạnh ở phần cuối Recipe 14.8 khi giải quyết bài toán xếp hạng và pivot bằng window functions là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Window functions tự động tạo materialized view lưu đệm vĩnh viễn kết quả xếp hạng trong bộ nhớ."
+        },
+        {
+          "id": "b",
+          "text": "Bảng EMP chỉ cần được truy cập đúng một lần duy nhất (single table access), không cần self-join hay bảng tạm."
+        },
+        {
+          "id": "c",
+          "text": "Hàm RPAD giúp giảm kích thước bản ghi trên đĩa cứng của bảng EMP."
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn không cần thực hiện bất kỳ thao tác sắp xếp (sort) nào trong kế hoạch thực thi."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: tác giả nhấn mạnh ở trang 481 rằng bảng EMP chỉ được đọc đúng 1 lần trong inline view X, mọi bước xếp hạng, phân nhóm và xoay cột sau đó đều xử lý trên tập dòng đã lấy mà không cần self-join hay temp tables. Phương án a, d, c đều sai (window functions vẫn cần sort nội bộ và không tạo materialized view hay sửa dữ liệu trên đĩa).",
+      "order_index": 20
+    },
+    {
+      "id": "ac3292f4-ae5c-46b5-aa4d-a4fdeda581fe",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.9 (chèn tiêu đề DEPTNO vào kết quả xoay kép từ IT_RESEARCH và IT_APPS), tại sao tác giả phải nhân tích Đề-các (Cartesian product) mỗi bảng với `(SELECT level id FROM dual CONNECT BY level <= 2) y` rồi lọc `WHERE rn <= cnt + 1`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để nhân đôi số lượng nhân viên hiển thị trong báo cáo giúp hai cột RESEARCH và APPS có tổng số dòng bằng nhau."
+        },
+        {
+          "id": "b",
+          "text": "Để tạo thêm đúng 1 dòng trống cho mỗi phòng ban (tổng cộng cnt + 1 dòng) làm chỗ chèn tiêu đề DEPTNO ở vị trí rn = 1 mà không làm mất nhân viên đứng đầu."
+        },
+        {
+          "id": "c",
+          "text": "Vì Oracle bắt buộc mọi truy vấn dùng UNION ALL phải nhân tích Đề-các với bảng DUAL trước khi ghép."
+        },
+        {
+          "id": "d",
+          "text": "Để tạo ra 2 cột riêng biệt là DEPTNO và ENAME trước khi gộp chúng lại bằng hàm MAX."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: nếu chỉ có `cnt` dòng nhân viên trong một phòng ban thì không đủ chỗ để chèn thêm dòng tiêu đề `DEPTNO`. Nhân tích Đề-các với 2 dòng tạo ra `cnt * 2` dòng (mỗi nhân viên có 1 bản sao), sau đó đánh số `rn` theo `y.id` và giữ `rn <= cnt + 1` để lấy đủ `cnt` nhân viên cộng thêm 1 bản sao thừa. Dòng `rn = 1` được `DECODE` thay thành `TO_CHAR(deptno)`, còn nhân viên vốn ở `rn = 1` vẫn xuất hiện qua bản sao của họ ở vị trí `cnt + 1`. Phương án a, c, d đều sai.",
+      "order_index": 21
+    },
+    {
+      "id": "852df3eb-3be2-427e-b0e3-ebb42ed36cf9",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.9, nhân viên vốn được xếp ở vị trí `rn = 1` của một phòng ban (ví dụ CORRALES ở phòng 400) sẽ xuất hiện ở đâu trong kết quả cuối cùng sau khi `DECODE(rn, 1, to_char(deptno), ' '||ename)` thay vị trí `rn = 1` bằng mã phòng ban?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bị đẩy sang cột RESEARCH thay vì ở lại cột APPS."
+        },
+        {
+          "id": "b",
+          "text": "Bị ghi đè vĩnh viễn bởi mã phòng ban 400 nên hoàn toàn biến mất khỏi tập kết quả."
+        },
+        {
+          "id": "c",
+          "text": "Xuất hiện hai lần liên tiếp ngay phía dưới mã phòng ban 400."
+        },
+        {
+          "id": "d",
+          "text": "Xuất hiện ở vị trí cuối cùng của phòng ban đó (ứng với bản sao có `rn = cnt + 1`), không bị mất khỏi báo cáo."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: khi đánh số `row_number() over (partition by x.deptno order by y.id)`, các bản gốc (`y.id = 1`) nhận `rn` từ `1` đến `cnt`, còn bản sao đầu tiên (`y.id = 2`) nhận `rn = cnt + 1` chính là bản sao của nhân viên ở `rn = 1` (ví dụ CORRALES). Khi lọc `rn <= cnt + 1` và thay `rn = 1` bằng `DEPTNO`, nhân viên đó vẫn được giữ lại ở dòng cuối cùng của phòng ban. Các phương án b, c, a đều sai.",
+      "order_index": 22
+    },
+    {
+      "id": "a6723f91-3bbe-4ac6-b490-afe5eabe9a30",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 14.9, vai trò của các cột cờ `flag1`, `flag2` và biểu thức `sum(flag1) over (partition by flag2 order by flag1, rownum) flag` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`flag1` dùng để quyết định dòng nào là tiêu đề `DEPTNO` còn `flag2` dùng để thụt lề tên nhân viên."
+        },
+        {
+          "id": "b",
+          "text": "`flag2` (nhận giá trị 0 hoặc 1) phân biệt dòng nào thuộc nhánh trên (`IT_RESEARCH`) và dòng nào thuộc nhánh dưới (`IT_APPS`) của `UNION ALL`."
+        },
+        {
+          "id": "c",
+          "text": "Cột `flag` sau đó được dùng trong `GROUP BY flag` ở truy vấn ngoài để ghép dòng thứ k của `RESEARCH` đứng ngang hàng với dòng thứ k của `APPS`."
+        },
+        {
+          "id": "d",
+          "text": "`flag1` (luôn mang giá trị 1) dùng để tính tổng tích lũy (running total) tạo thành số thứ tự dòng liên tục `flag` (1, 2, 3...) độc lập cho từng nhánh `flag2`."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án b, d, c đều đúng: `flag2` đánh dấu nguồn dữ liệu (0 = IT_RESEARCH, 1 = IT_APPS) để pivot bằng `DECODE(flag2, 0/1, it_dept)`; `flag1 = 1` được tính tổng tích lũy theo từng `flag2` để sinh số thứ tự dòng `flag`; và truy vấn ngoài `GROUP BY flag` để đặt hai cột song song nhau. Phương án a sai vì việc nhận diện tiêu đề `DEPTNO` và thụt lề `' '||ename` được thực hiện bằng `DECODE(rn, 1, ...)` từ trước đó.",
+      "order_index": 23
+    },
+    {
+      "id": "63920825-e9cf-48da-b62b-4ceaff88d45f",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.10, làm thế nào kỹ thuật dùng Oracle Object Type cho phép một scalar subquery trong mệnh đề SELECT trả về đồng thời 3 thông tin (`dname`, `loc`, `sysdate+1`) mà không vi phạm quy tắc của scalar subquery?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bằng cách nối 3 giá trị thành một chuỗi phân cách bằng dấu phẩy rồi tự động tách bằng hàm SPLIT của Oracle."
+        },
+        {
+          "id": "b",
+          "text": "Bằng cách gọi hàm khởi tạo (constructor) `generic_obj(d.dname, d.loc, sysdate+1)` để đóng gói 3 thuộc tính thành một thực thể đối tượng duy nhất (single scalar value), rồi tách thuộc tính ở truy vấn ngoài."
+        },
+        {
+          "id": "c",
+          "text": "Bằng cách biến scalar subquery thành một câu lệnh MERGE chạy ngầm bên trong mệnh đề SELECT."
+        },
+        {
+          "id": "d",
+          "text": "Bằng cách bật tham số hệ thống trong Oracle để tắt kiểm tra giới hạn 1 cột của scalar subquery khi có Object Type."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: tác giả nhấn mạnh ta không thực sự 'lách' quy tắc mà trả về đúng một giá trị vô hướng — đó là một đối tượng (`generic_obj`) được tạo bởi constructor function cùng tên với object type, bên trong chứa nhiều thuộc tính; sau đó truy vấn ngoài đọc `x.multival.val1`, `val2`, `val3`. Phương án d, a, c đều sai hoàn toàn.",
+      "order_index": 24
+    },
+    {
+      "id": "d64223bd-ecea-4fe4-9e01-f81013ec2bf6",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.10, tác giả nêu ra một ngoại lệ cú pháp BẮT BUỘC nào của Oracle khi bọc truy vấn chứa Object Type vào inline view để trích xuất các thuộc tính (`val1`, `val2`, `val3`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc phải đặt tên (alias) cho inline view (như `x`), dù bình thường Oracle không yêu cầu đặt tên cho inline view; nếu không sẽ không thể tham chiếu `x.multival.val1`."
+        },
+        {
+          "id": "b",
+          "text": "Bắt buộc phải dùng mệnh đề `GROUP BY` theo tất cả thuộc tính của đối tượng ở truy vấn ngoài."
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc phải khai báo từ khóa `AS` trước alias của inline view, nếu bỏ `AS` Oracle sẽ báo lỗi."
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc phải tạo thêm một bảng vật lý lưu đối tượng trước khi truy vấn thuộc tính của nó."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: ghi chú ở trang 495 chỉ rõ rằng dù Oracle thường không đòi hỏi đặt tên cho inline view (khác với các hãng khác), trong trường hợp truy xuất thuộc tính đối tượng này ta BẮT BUỘC phải đặt alias cho inline view (ví dụ `x`) để viết `x.multival.val1`. Phương án c sai (thực tế Oracle còn không cho dùng `AS` trước table/inline view alias). Phương án b và d đều sai.",
+      "order_index": 25
+    },
+    {
+      "id": "9f8e0fc5-d3be-4977-bbe5-dead26bac75a",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.11, để duyệt (walk) từng phần tử trong chuỗi tuần tự hóa phân cách bởi dấu hai chấm (ví dụ `'entry:moe::sizlack:'` hay `'entry:willie:'`), điều kiện lọc `WHERE c.id <= (LENGTH(v.strings) - LENGTH(REPLACE(v.strings, ':'))) - 1` tính ra con số gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Số lượng phần tử dữ liệu (kể cả phần tử rỗng) nằm giữa các cặp dấu ':' liên tiếp trong chuỗi, bằng tổng số dấu ':' trừ đi 1."
+        },
+        {
+          "id": "b",
+          "text": "Tổng số ký tự chữ cái có trong chuỗi sau khi đã xóa hết dấu ':' và từ khóa 'entry'."
+        },
+        {
+          "id": "c",
+          "text": "Số lượng phần tử KHÔNG rỗng có trong chuỗi, tự động loại bỏ các vị trí bị thiếu dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Vị trí ký tự của dấu ':' cuối cùng tính từ đầu chuỗi trừ đi độ dài phần tử đầu tiên."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: `LENGTH(v.strings) - LENGTH(REPLACE(v.strings, ':'))` đếm chính xác tổng số dấu `:` trong chuỗi. Vì các giá trị nằm kẹp giữa hai dấu `:` liên tiếp (ví dụ `entry:moe::sizlack:` có 4 dấu `:` -> 3 khoảng giữa chúng; `entry:willie:` có 2 dấu `:` -> 1 khoảng), nên trừ đi 1 sẽ cho ra đúng số vị trí phần tử cần duyệt (kể cả vị trí rỗng như `::`). Phương án b, d, c đều tính sai bản chất công thức.",
+      "order_index": 26
+    },
+    {
+      "id": "7abf92a0-b6b2-47fb-86ea-285b4367f346",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.11, với chuỗi `'entry:::flanders:'`, làm thế nào công thức `substr(strings, p1 + 1, p2 - 1)` (trong đó `p1 = instr(strings,':',1,c.id)` và `p2 = instr(strings,':',1,c.id+1) - instr(strings,':',1,c.id)`) đảm bảo giá trị `'flanders'` rơi đúng vào cột `VAL3` còn `VAL1` và `VAL2` là `NULL`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Với `id = 1` và `id = 2`, hai dấu ':' đứng sát nhau nên `p2 = 1` khiến độ dài `p2 - 1 = 0`, hàm SUBSTR trả về NULL cho VAL1 và VAL2; đến `id = 3`, `p1 = 8, p2 = 9` nên trích đúng `'flanders'` vào VAL3."
+        },
+        {
+          "id": "b",
+          "text": "Điều kiện WHERE bỏ qua `id = 1` và `id = 2` khi gặp hai dấu ':' liền nhau rồi gán trực tiếp `id = 3` cho `'flanders'`."
+        },
+        {
+          "id": "c",
+          "text": "Hàm `DECODE` tự động kiểm tra nếu chuỗi dài hơn 5 ký tự thì chuyển sang cột `VAL3`."
+        },
+        {
+          "id": "d",
+          "text": "Hàm `MAX` ở truy vấn ngoài tự động đẩy mọi giá trị khác NULL sang cột ngoài cùng bên phải."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: trong bảng trung gian trang 498, với `'entry:::flanders:'`: `id=1` có `p1=6, p2=1` (`p2-1=0` -> NULL); `id=2` có `p1=7, p2=1` (`p2-1=0` -> NULL); `id=3` có `p1=8, p2=9` (`substr(s, 9, 8)` -> `'flanders'`). Khi pivot bằng `MAX(DECODE(id, 1/2/3, ...))` và `GROUP BY strings`, `'flanders'` nằm chính xác ở cột `VAL3`. Các phương án b, c, d đều sai cơ chế.",
+      "order_index": 27
+    },
+    {
+      "id": "db31be7e-bca0-49da-b72d-ec52587731e4",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây ĐÚNG về cấu trúc truy vấn trong Recipe 14.11 (Parsing Serialized Data into Rows)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì giải pháp chỉ dựa trên các hàm xử lý chuỗi cơ bản (LENGTH, REPLACE, INSTR, SUBSTR) và pivot truyền thống, việc chuyển sang các DBMS khác là tương đối đơn giản."
+        },
+        {
+          "id": "b",
+          "text": "Truy vấn ngoài cùng dùng `GROUP BY strings` kết hợp `MAX(DECODE(id, ...))` để gom các phần tử tách được của cùng một chuỗi gốc về đúng 1 dòng."
+        },
+        {
+          "id": "c",
+          "text": "CTE `cartesian` dùng `SELECT level id FROM dual CONNECT BY level <= 100` để sinh tập số nguyên phục vụ việc duyệt (walk) chuỗi."
+        },
+        {
+          "id": "d",
+          "text": "Giải pháp này chỉ hoạt động được khi mọi chuỗi trong bảng đều có đầy đủ cả 3 giá trị và không có dấu ':' liền nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án c, b, a đều đúng: CTE `cartesian` sinh số từ 1 đến 100 để duyệt chuỗi; truy vấn ngoài `GROUP BY strings` để gom `VAL1`, `VAL2`, `VAL3` của mỗi chuỗi về 1 dòng; và tác giả nhận xét ở trang 496 rằng việc chuyển sang nền tảng khác rất đơn giản vì chỉ dùng hàm xử lý chuỗi. Phương án d sai vì trọng tâm của bài toán chính là xử lý các chuỗi thiếu giá trị (như `entry:willie:` hoặc `entry:::flanders:`).",
+      "order_index": 28
+    },
+    {
+      "id": "cf4a5885-0613-4f95-a776-e9377e61d763",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.12 (Oracle), hàm phân tích `RATIO_TO_REPORT(sal) OVER () * 100` thực hiện phép tính gì trên từng dòng của bảng `EMP`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về trực tiếp tổng phần trăm lương của cả nhóm `JOB` và tự động làm tròn thành số nguyên."
+        },
+        {
+          "id": "b",
+          "text": "Tính tỷ số giữa lương `sal` của dòng hiện tại với tổng lương của toàn bộ bảng `EMP` (dạng thập phân), rồi nhân 100 để chuyển sang phần trăm."
+        },
+        {
+          "id": "c",
+          "text": "Tính tỷ số giữa lương `sal` của dòng hiện tại với tổng lương của riêng nhóm `JOB` chứa nhân viên đó."
+        },
+        {
+          "id": "d",
+          "text": "Tính phần trăm chênh lệch giữa lương hiện tại và lương trung bình của toàn công ty."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: vì mệnh đề `OVER ()` để trống (không có `PARTITION BY`), `RATIO_TO_REPORT(sal) OVER ()` tính tỷ lệ `sal / SUM(sal toàn bảng)` dưới dạng số thập phân, nhân 100 ra số phần trăm của từng nhân viên. Sau đó truy vấn ngoài mới `SUM(ROUND(pct))` và `GROUP BY job, num_emps` để tổng hợp theo chức danh. Phương án c sai vì không có `PARTITION BY job` trong `RATIO_TO_REPORT`. Phương án d sai công thức. Phương án a sai vì hàm chỉ tính cho từng dòng và trả về số thập phân, không tự tổng hợp hay làm tròn.",
+      "order_index": 29
+    },
+    {
+      "id": "807906fb-a564-44de-9e83-9addc29d354d",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.12, ngoài việc tính `PCT_OF_ALL_SALARIES`, tác giả giải thích lý do nghiệp vụ quan trọng khi hiển thị thêm cột `NUM_EMPS` (`COUNT(*) OVER (PARTITION BY job)`) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hàm `RATIO_TO_REPORT` trong Oracle bắt buộc phải có cột `COUNT(*)` đi kèm mới không báo lỗi cú pháp."
+        },
+        {
+          "id": "b",
+          "text": "Để dùng làm mẫu số chia trực tiếp cho `RATIO_TO_REPORT` ở truy vấn ngoài nhằm tính lương trung bình."
+        },
+        {
+          "id": "c",
+          "text": "Để sắp xếp kết quả báo cáo theo số lượng nhân viên giảm dần."
+        },
+        {
+          "id": "d",
+          "text": "Để đặt tỷ lệ phần trăm vào đúng bối cảnh tránh gây hiểu nhầm (ví dụ PRESIDENT chiếm 17% trông có vẻ ít nhưng thực tế chỉ do duy nhất 1 người hưởng)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: ở trang 500, tác giả chỉ rõ nếu không có `NUM_EMPS`, con số 17% của `PRESIDENT` có thể khiến người đọc nghĩ vị trí này tốn ít quỹ lương, nhưng khi thấy chỉ có 1 người duy nhất thì ý nghĩa của 17% trở nên rất rõ ràng. Các phương án a, b, c đều sai.",
+      "order_index": 30
+    },
+    {
+      "id": "23380e22-2db9-487a-9014-1e2550e7c681",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.13 (kiểm tra sinh viên có đậu ít nhất 1 trong 3 bài thi của mỗi kỳ `period_id` hay không), tại sao hàm cửa sổ `MAX(pass_fail) OVER (PARTITION BY student_id, grade_id, period_id)` giải quyết gọn bài toán kiểm tra sự tồn tại giá trị trong nhóm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì MAX OVER tự động đếm tổng số bài thi sinh viên đã đậu trong kỳ và trả về giá trị Boolean TRUE/FALSE."
+        },
+        {
+          "id": "b",
+          "text": "Vì MAX OVER tự động gộp 3 dòng bài thi của mỗi kỳ thành 1 dòng tổng hợp duy nhất."
+        },
+        {
+          "id": "c",
+          "text": "Vì MAX OVER chỉ kiểm tra bài thi có `test_date` muộn nhất trong kỳ để quyết định cả kỳ đậu hay trượt."
+        },
+        {
+          "id": "d",
+          "text": "Vì `pass_fail` chỉ nhận giá trị 0 (trượt) hoặc 1 (đậu), nên chỉ cần tồn tại ít nhất một dòng bằng 1 trong nhóm thì MAX OVER sẽ trả về 1 cho toàn bộ các dòng của nhóm đó."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: do miền giá trị của `pass_fail` là `{0, 1}`, hàm `MAX(pass_fail) OVER (PARTITION BY student_id, grade_id, period_id)` sẽ trả về `1` cho mọi dòng trong kỳ nếu có ít nhất một bài đậu (dù các bài khác là 0), và trả về `0` nếu trượt cả 3 bài — khắc phục hoàn toàn bẫy đánh giá từng dòng riêng lẻ. Phương án a sai vì MAX không đếm tổng và không trả kiểu Boolean SQL. Phương án c sai vì nó xét cả nhóm. Phương án b sai vì window function giữ nguyên số dòng chi tiết.",
+      "order_index": 31
+    },
+    {
+      "id": "5cdaaa62-cc7e-4467-9e93-96db40b63fad",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 14.13, biểu thức `decode(grp_p_f, 1, 0, decode(test_date, last_test, 1, 0))` tính cột `IN_PROGRESS` trả về giá trị `1` trong đúng trường hợp nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho tất cả các dòng có `pass_fail = 0`, bất kể sinh viên đã đậu bài khác trong cùng kỳ hay chưa."
+        },
+        {
+          "id": "b",
+          "text": "Cho mọi dòng có ngày thi muộn nhất (`test_date = last_test`) của từng kỳ, bất kể kỳ đó đã đạt yêu cầu hay chưa."
+        },
+        {
+          "id": "c",
+          "text": "Khi sinh viên CHƯA đậu bất kỳ bài thi nào trong kỳ đó (`grp_p_f = 0`) VÀ dòng hiện tại là bài thi có ngày thi muộn nhất của kỳ (`test_date = last_test`)."
+        },
+        {
+          "id": "d",
+          "text": "Khi sinh viên ĐÃ đậu ít nhất một bài thi trong kỳ đó (`grp_p_f = 1`) VÀ dòng hiện tại là bài thi đầu tiên của kỳ."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: `DECODE` lớp ngoài kiểm tra nếu `grp_p_f = 1` (đã đạt yêu cầu trong kỳ) thì trả về `0` ngay lập tức cho mọi dòng của kỳ đó. Ngược lại (chưa đạt yêu cầu), `DECODE` lớp trong kiểm tra nếu `test_date = last_test` (ngày thi muộn nhất của kỳ, tính bằng `MAX(test_date) OVER (...)`) thì trả về `1`, các dòng trước đó trả về `0`. Các phương án d, a, b đều sai với logic lồng nhau của hai hàm DECODE.",
+      "order_index": 32
+    },
+    {
+      "id": "80676c42-02de-4410-9a0a-83b18e209a36",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "multi_select",
+      "prompt": "Tổng hợp các giải pháp trong Chương 14, những kỹ thuật nào sau đây phụ thuộc vào tính năng đặc thù của riêng một DBMS (không mang tính chuẩn đa nền tảng như window functions cơ bản)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mệnh đề `MODEL` với `DIMENSION BY`, `MEASURES`, `RULES` và `ITERATE` trong Oracle (Recipe 14.3, 14.7)."
+        },
+        {
+          "id": "b",
+          "text": "Hàm phân tích `RATIO_TO_REPORT` và trả về `OBJECT TYPE` trong scalar subquery của Oracle (Recipe 14.10, 14.12)."
+        },
+        {
+          "id": "c",
+          "text": "Toán tử `PIVOT` và `UNPIVOT` trong SQL Server (Recipe 14.1, 14.2)."
+        },
+        {
+          "id": "d",
+          "text": "Hàm cửa sổ `DENSE_RANK() OVER`, `ROW_NUMBER() OVER` và `MAX() OVER` (Recipe 14.8, 14.13)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án c, a, b đều đúng: `PIVOT`/`UNPIVOT` ở 14.1–14.2 minh họa cú pháp đặc thù của SQL Server; mệnh đề `MODEL` (14.3, 14.7), `OBJECT TYPE` trong scalar subquery (14.10) và `RATIO_TO_REPORT` (14.12) là các tính năng đặc thù của Oracle. Phương án d sai vì các hàm cửa sổ chuẩn `DENSE_RANK`, `ROW_NUMBER`, `MAX OVER` hiện đã được hầu hết các RDBMS lớn hỗ trợ rộng rãi.",
+      "order_index": 33
+    },
+    {
+      "id": "973bf08b-e7ed-4348-985d-77a094227f3e",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "multi_select",
+      "prompt": "Xét các kỹ thuật tạo dòng phụ hoặc duyệt chuỗi bằng `CONNECT BY level <= N` trên bảng `DUAL` trong Chương 14. Kỹ thuật này đã được vận dụng ở những bài toán nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tìm ngày cuối cùng của năm để tính số ngày trong năm ở Recipe 14.5."
+        },
+        {
+          "id": "b",
+          "text": "Tạo vòng lặp chuyển đổi số thập phân sang nhị phân trong Recipe 14.7."
+        },
+        {
+          "id": "c",
+          "text": "Sinh tập số đếm (`level <= 100`) trong CTE `cartesian` để duyệt các phần tử phân cách bởi dấu ':' trong Recipe 14.11."
+        },
+        {
+          "id": "d",
+          "text": "Tạo bản sao dòng (`level <= 2`) để có thêm 1 vị trí chèn tiêu đề phòng ban `DEPTNO` trong Recipe 14.9."
+        }
+      ],
+      "correct_option_ids": [
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án d và c đúng: Recipe 14.9 dùng `(select level id from dual connect by level <= 2)` để nhân đôi dòng tạo chỗ chèn tiêu đề `DEPTNO`, còn Recipe 14.11 dùng `with cartesian as (select level id from dual connect by level <= 100)` để duyệt từng vị trí dấu hai chấm. Phương án b sai vì Recipe 14.7 dùng `RULES ITERATE (10000) UNTIL (...)` của mệnh đề `MODEL` chứ không dùng `CONNECT BY`. Phương án a sai vì Recipe 14.5 chỉ dùng `TRUNC`, `ADD_MONTHS` và `TO_CHAR` trên 1 dòng `DUAL`.",
+      "order_index": 34
+    },
+    {
+      "id": "5f43dd98-e319-4439-905b-6012a128678b",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "multi_select",
+      "prompt": "Khi cần định dạng và căn chỉnh chuỗi đầu ra cho báo cáo dễ đọc trong Chương 14, các hàm chuỗi nào đã được sử dụng đúng mục đích sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`LPAD(sal, 30, '0')` trong Recipe 14.7 để tự động chuyển số nguyên thập phân thành chuỗi nhị phân 30 bit."
+        },
+        {
+          "id": "b",
+          "text": "`RPAD('#', 26, '#') || RPAD('*', 10, '*')` trong Recipe 14.6 để tạo nhanh chuỗi đích gồm 26 dấu `#` và 10 dấu `*` cho hàm `TRANSLATE`."
+        },
+        {
+          "id": "c",
+          "text": "`LPAD('+', 6)` và `LPAD('-', 6)` trong Recipe 14.13 để căn lề phải dấu `+` / `-` trong cột `METREQ`."
+        },
+        {
+          "id": "d",
+          "text": "`RPAD(ename, 6)` trong Recipe 14.8 để đệm khoảng trắng bên phải tên nhân viên giúp phần lương `(SAL)` thẳng cột."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án d, c, b đều đúng theo đúng cú pháp trong sách (Recipe 14.8, 14.13 và 14.6). Phương án a sai vì `LPAD` chỉ đệm ký tự `'0'` vào bên trái chuỗi chứ không hề đổi hệ cơ số; Recipe 14.7 dùng vòng lặp `MODEL` với `MOD` và `TRUNC` để chuyển sang nhị phân.",
+      "order_index": 35
+    },
+    {
+      "id": "21482adf-7774-4bea-8e23-49ce22726f83",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "question_type": "multi_select",
+      "prompt": "So sánh bài toán trích xuất chuỗi trong Recipe 14.4 (`[...]` ở vị trí không cố định) và Recipe 14.11 (dữ liệu tuần tự hóa phân cách bằng `:` có thể thiếu giá trị). Những điểm giống và khác nhau nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Recipe 14.11 cần nhân tích Đề-các với bảng số đếm (`cartesian`) để duyệt động từng phần tử, sau đó dùng `MAX(DECODE(...))` kết hợp `GROUP BY strings` để xoay lại thành 3 cột."
+        },
+        {
+          "id": "b",
+          "text": "Recipe 14.4 biết trước mỗi chuỗi luôn có đúng 3 cặp ngoặc `[...]` nên gọi trực tiếp 3 biểu thức `SUBSTR` riêng biệt mà không cần tích Đề-các hay `GROUP BY`."
+        },
+        {
+          "id": "c",
+          "text": "Cả hai đều sử dụng `INSTR` để xác định vị trí ký tự phân cách và `SUBSTR` với phép cộng `+1` / trừ `-1` để loại bỏ ký tự phân cách khỏi giá trị trích xuất."
+        },
+        {
+          "id": "d",
+          "text": "Recipe 14.4 bắt buộc phải dùng `REPLACE` để đếm số lượng dấu ngoặc vuông trước khi gọi `SUBSTR`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án c, b, a đều đúng: cả hai recipe đều dựa vào `INSTR` + `SUBSTR` kèm dịch vị trí `+1` và trừ độ dài `-1`; Recipe 14.4 xử lý trực tiếp trên từng dòng vì số cặp `[]` cố định là 3, còn Recipe 14.11 dùng tích Đề-các duyệt chuỗi rồi pivot bằng `MAX(DECODE)` + `GROUP BY strings`. Phương án d sai vì Recipe 14.4 không dùng `REPLACE` để đếm dấu ngoặc (chỉ Recipe 14.11 mới dùng `LENGTH - LENGTH(REPLACE)` để đếm dấu `:`).",
+      "order_index": 36
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "45e90063-a3cf-4b32-b928-dfb55663e662",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Mục đích biên soạn của Chương 14 ('Odds 'n' Ends') trong SQL Cookbook là gì?",
+      "back_text": "Tập hợp các bài toán SQL thú vị và tình huống biên (edge cases) không vừa vào các chương trước, nhằm thách thức tư duy và minh họa sức mạnh của cả SQL chuẩn lẫn tính năng đặc thù từng DBMS (như PIVOT/UNPIVOT của SQL Server hay MODEL, Object Type, RATIO_TO_REPORT của Oracle).",
+      "hint": "Tại sao tác giả gọi đây là một chương 'fun'?",
+      "order_index": 1
+    },
+    {
+      "id": "62d077a1-feb7-484e-b3c3-3b9f307f0b15",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Cú pháp cốt lõi của toán tử PIVOT trong SQL Server (Recipe 14.1) để đếm số nhân viên theo 4 phòng ban 10, 20, 30, 40 là gì?",
+      "back_text": "`FROM (SELECT deptno, empno FROM emp) driver PIVOT (COUNT(driver.empno) FOR driver.deptno IN ([10], [20], [30], [40])) AS empPivot`",
+      "hint": "Cần một inline view `driver`, hàm tổng hợp và danh sách giá trị trong ngoặc vuông sau `FOR ... IN`.",
+      "order_index": 2
+    },
+    {
+      "id": "fa743e3d-33b2-4c4c-90d6-b16c8566e34d",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong toán tử PIVOT của SQL Server (14.1), các phần tử trong ngoặc vuông `[10], [20], [30], [40]` ở mệnh đề `FOR ... IN (...)` có hai vai trò gì?",
+      "back_text": "1) Xác định các giá trị cụ thể của cột phân loại để thực hiện phép tổng hợp (aggregate).\n2) Tự động trở thành tên cột đầu ra của tập kết quả (bỏ dấu ngoặc vuông nếu không đặt alias ở SELECT).",
+      "hint": "Chúng vừa quyết định dữ liệu gom nhóm, vừa quyết định cấu trúc đầu ra.",
+      "order_index": 3
+    },
+    {
+      "id": "de02be68-9919-439e-8acc-bbf03d56905c",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Làm sao để dùng SQL Server PIVOT (14.1) hiển thị tên phòng ban (`ACCOUNTING`, `RESEARCH`, ...) làm tên cột thay vì mã `DEPTNO`?",
+      "back_text": "Thực hiện phép JOIN giữa `EMP` và `DEPT` ngay bên trong inline view `DRIVER` để lấy `d.dname, e.empno`, rồi cho `PIVOT` chạy trên `FOR driver.dname IN ([ACCOUNTING],[SALES],[RESEARCH],[OPERATIONS])`.",
+      "hint": "`DRIVER` có thể là bất kỳ table expression hợp lệ nào.",
+      "order_index": 4
+    },
+    {
+      "id": "93ccebcc-3d10-4243-9d2e-3ed95703321b",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Toán tử PIVOT trong Recipe 14.1 tương đương kỹ thuật với mẫu truy vấn SQL chuẩn nào?",
+      "back_text": "Mẫu chuyển vị truyền thống dùng `CASE` kết hợp hàm tổng hợp: `SUM(CASE deptno WHEN 10 THEN 1 ELSE 0 END) AS dept_10, ...`.",
+      "hint": "Cách xoay dòng thành cột kinh điển trước khi có toán tử PIVOT.",
+      "order_index": 5
+    },
+    {
+      "id": "9b974cea-a698-47d2-9974-8cfa9708f8a6",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Cú pháp cốt lõi của toán tử UNPIVOT trong SQL Server (Recipe 14.2) để chuyển 4 cột phòng ban thành 2 cột `DNAME` và `CNT` là gì?",
+      "back_text": "`SELECT DNAME, CNT FROM (<pivoted_query>) new_driver UNPIVOT (cnt FOR dname IN (ACCOUNTING, SALES, RESEARCH, OPERATIONS)) AS un_pivot`",
+      "hint": "Cấu trúc `<cột_giá_trị> FOR <cột_tên_nhãn> IN (<danh_sách_cột>)`.",
+      "order_index": 6
+    },
+    {
+      "id": "e6f7b585-b15c-454e-bb3d-1435f59d43d1",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Cơ chế hoạt động của toán tử UNPIVOT trong SQL Server (14.2) khi gặp một tên cột trong danh sách `FOR ... IN (...)` là gì?",
+      "back_text": "UNPIVOT biến tên cột đó (ví dụ `ACCOUNTING`) thành một giá trị dòng trong cột đích `DNAME`, đồng thời lấy giá trị số của cột đó (ví dụ `3`) đặt vào cột `CNT` trên cùng dòng, biến bảng rộng thành bảng hẹp (skinny).",
+      "hint": "Tên cột đi đâu và giá trị ô đi đâu?",
+      "order_index": 7
+    },
+    {
+      "id": "59f8ae9e-76fa-4d5e-b12a-ba27e0361c89",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Nêu vai trò của 3 mệnh đề con `MEASURES`, `DIMENSION BY` và `RULES` trong mệnh đề `MODEL` của Oracle (Recipe 14.3).",
+      "back_text": "- `MEASURES`: Khai báo các mảng (arrays) lưu dữ liệu.\n- `DIMENSION BY`: Khai báo chỉ số mảng (array indices) để truy cập từng phần tử (ví dụ `d10[10]`).\n- `RULES`: Định nghĩa biểu thức tính toán/cập nhật giá trị cho các phần tử trong mảng.",
+      "hint": "Hãy liên hệ với cấu trúc mảng trong lập trình: mảng, chỉ số và phép gán.",
+      "order_index": 8
+    },
+    {
+      "id": "9ed2976d-fdcb-4b45-887a-a0725ef4a8f3",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong mệnh đề `RULES` của Oracle MODEL (Recipe 14.3), hàm `cv()` có ý nghĩa gì?",
+      "back_text": "`cv()` (current value) trả về giá trị chỉ số `DIMENSION BY` hiện hành của phần tử đang được đánh giá (ví dụ trong `d10[any] = case when deptno[cv()]=10 then d10[cv()] else 0 end`).",
+      "hint": "Viết tắt của 'current value'.",
+      "order_index": 9
+    },
+    {
+      "id": "2b6bde00-2b47-4a17-8db8-5512a4eb7c44",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Tại sao tác giả nhận xét việc dùng Oracle MODEL để pivot trong Recipe 14.3 là một sự 'misuse' (lạm dụng), và thế mạnh thật sự của MODEL là gì?",
+      "back_text": "MODEL không được tạo ra để xoay bảng đơn thuần. Thế mạnh thật sự của nó là thực hiện vòng lặp (`ITERATE`), truy cập giá trị dòng như mảng (array access), 'upsert' dòng vào tập kết quả và xây dựng reference models.",
+      "hint": "4 tính năng đặc trưng kiểu bảng tính / thủ tục của MODEL.",
+      "order_index": 10
+    },
+    {
+      "id": "c8c7a63f-5736-4703-92f6-cc3cd18a6b55",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Sau khi mệnh đề MODEL ở Recipe 14.3 tạo ra 3 dòng dạng đường chéo (3-0-0, 0-5-0, 0-0-6), bước cuối cùng để thu gọn về đúng 1 dòng là gì?",
+      "back_text": "Bọc truy vấn MODEL vào inline view và áp dụng hàm tổng hợp `MAX(d10), MAX(d20), MAX(d30)` ở truy vấn ngoài (không cần `GROUP BY`).",
+      "hint": "Làm sao gom 3 dòng mỗi cột chỉ có 1 giá trị khác 0 về 1 dòng?",
+      "order_index": 11
+    },
+    {
+      "id": "f8cbfb4b-80cb-4a7c-b051-6f6f698dcbc1",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Công thức Oracle `SUBSTR` + `INSTR` chuẩn trong Recipe 14.4 để trích xuất chuỗi nằm giữa cặp ngoặc vuông `[...]` thứ `n` (tính từ đầu) là gì?",
+      "back_text": "`SUBSTR(msg, INSTR(msg, '[', 1, n) + 1, INSTR(msg, ']', 1, n) - INSTR(msg, '[', 1, n) - 1)`",
+      "hint": "Vị trí bắt đầu cộng 1, độ dài là hiệu hai vị trí trừ 1.",
+      "order_index": 12
+    },
+    {
+      "id": "e66fdb05-93f8-4192-924c-90929d7b621e",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.4, cú pháp `INSTR(msg, '[', -1, 1)` làm nhiệm vụ gì?",
+      "back_text": "Tìm vị trí dấu ngoặc mở `'['` cuối cùng trong chuỗi `msg` bằng cách bắt đầu quét ngược từ cuối chuỗi (tham số vị trí `-1`, lần xuất hiện thứ `1`).",
+      "hint": "Ý nghĩa của tham số vị trí bắt đầu mang dấu âm trong `INSTR`.",
+      "order_index": 13
+    },
+    {
+      "id": "a4588dff-955e-4318-a717-017382af5da7",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.4, điều gì xảy ra nếu ta: (1) bỏ cả `+1` và `-1`, hoặc (2) giữ `+1` nhưng quên `-1` trong hàm `SUBSTR`?",
+      "back_text": "- Bỏ cả `+1` và `-1`: kết quả bị dính dấu ngoặc mở `[` ở đầu (ví dụ `[867`).\n- Giữ `+1` nhưng quên `-1`: bỏ được `[` ở đầu nhưng bị dính dấu ngoặc đóng `]` ở cuối (ví dụ `867]`).",
+      "hint": "Kiểm tra dấu `[` mở và dấu `]` đóng ở hai đầu kết quả.",
+      "order_index": 14
+    },
+    {
+      "id": "e372e040-ae52-4bed-856b-1b62a322735a",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Viết công thức Oracle (Recipe 14.5) tính số ngày trong một năm từ một ngày bất kỳ `d` bằng `TRUNC`, `ADD_MONTHS` và `TO_CHAR`.",
+      "back_text": "`TO_CHAR(ADD_MONTHS(TRUNC(d, 'y'), 12) - 1, 'DDD')`",
+      "hint": "Đưa về đầu năm -> cộng 12 tháng -> lùi 1 ngày -> lấy số thứ tự ngày trong năm.",
+      "order_index": 15
+    },
+    {
+      "id": "790654f0-7671-4dbc-a39c-ad67599de897",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Giải thích từng bước của chuỗi hàm `TO_CHAR(ADD_MONTHS(TRUNC(to_date('01-SEP-2020'), 'y'), 12) - 1, 'DDD')` trong Recipe 14.5.",
+      "back_text": "1) `TRUNC(..., 'y')` -> `01-JAN-2020` (đầu năm).\n2) `ADD_MONTHS(..., 12)` -> `01-JAN-2021` (đầu năm sau).\n3) `- 1` -> `31-DEC-2020` (ngày cuối năm).\n4) `TO_CHAR(..., 'DDD')` -> `'366'` (số thứ tự ngày trong năm gồm 3 chữ số).",
+      "hint": "Theo dõi ngày thay đổi qua 4 lớp hàm từ trong ra ngoài.",
+      "order_index": 16
+    },
+    {
+      "id": "be39f20d-f03a-4aff-8d0d-7ce6cd435df7",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Nguyên lý cốt lõi của Recipe 14.6 để lọc ra chỉ những chuỗi chứa ĐỒNG THỜI cả chữ cái và chữ số là gì?",
+      "back_text": "Dùng `TRANSLATE` ánh xạ toàn bộ chữ cái thành `'#'` và chữ số thành `'*'`, sau đó lọc các dòng thỏa mãn đồng thời `INSTR(translated, '#') > 0 AND INSTR(translated, '*') > 0`.",
+      "hint": "Quy mọi chữ cái về một ký hiệu đại diện và mọi chữ số về một ký hiệu đại diện khác.",
+      "order_index": 17
+    },
+    {
+      "id": "04ebf93c-0bfe-409b-8f1d-fc2c87df88e4",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.6, cú pháp `rpad('#', 26, '#') || rpad('*', 10, '*')` trong hàm `TRANSLATE` dùng để làm gì?",
+      "back_text": "Tạo nhanh chuỗi đích gồm đúng 26 dấu `'#'` (tương ứng 26 chữ cái `a-z`) nối với 10 dấu `'*'` (tương ứng 10 chữ số `0-9`) mà không phải gõ thủ công 36 ký tự lặp lại.",
+      "hint": "Đếm số chữ cái tiếng Anh và số chữ số 0–9.",
+      "order_index": 18
+    },
+    {
+      "id": "f13e995a-f2b3-4ddd-8f9e-e27fe1d343ed",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Lưu ý về chữ hoa/chữ thường (edge case) của hàm `TRANSLATE` trong Recipe 14.6 là gì?",
+      "back_text": "`TRANSLATE` phân biệt hoa/thường: nếu chuỗi nguồn chỉ liệt kê `'a..z0..9'` thì chữ hoa không bị đổi thành `'#'` (ví dụ `'ClassSummary'` thành `'C####S######'`). Với chuỗi chỉ có CHỮ HOA và số, cần dùng `LOWER(strings)` hoặc thêm `A..Z` vào bảng ánh xạ.",
+      "hint": "Ký tự không nằm trong chuỗi nguồn của `TRANSLATE` sẽ ra sao?",
+      "order_index": 19
+    },
+    {
+      "id": "5335cbe0-6ea0-43bc-9f5f-f80719a95a2b",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.7 (đổi số nguyên sang nhị phân bằng Oracle MODEL), hai dòng quy tắc bên trong `RULES ITERATE (10000) UNTIL (num[0] <= 0)` là gì?",
+      "back_text": "1) `bin[0] = substr(hex[cv()], mod(num[cv()], 2) + 1, 1) || bin[cv()]`\n2) `num[0] = trunc(num[cv()] / 2)`",
+      "hint": "Một dòng lấy bit dư ghép vào đầu chuỗi, một dòng chia lấy nguyên cho 2.",
+      "order_index": 20
+    },
+    {
+      "id": "90bef169-091b-49e7-b1ee-9bc331acb74e",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Tại sao trong Recipe 14.7, biểu thức trích bit lại viết `substr(hex[cv()], mod(num[cv()], 2) + 1, 1) || bin[cv()]`?",
+      "back_text": "- Cộng `+1` vì `mod(..., 2)` trả về `0` hoặc `1`, còn `SUBSTR` đánh chỉ số từ `1` (vị trí 1 là `'0'`, vị trí 2 là `'1'` trong `'0123456789ABCDEF'`).\n- Nối vào bên trái `|| bin[cv()]` vì chia liên tiếp cho 2 tạo ra bit thấp nhất trước, bit cao nhất sau.",
+      "hint": "Nhớ chỉ số 1-based của `SUBSTR` và thứ tự sinh bit của phép chia liên tiếp cho 2.",
+      "order_index": 21
+    },
+    {
+      "id": "049edf03-2c5a-4696-8290-4d465aac94c2",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Nguồn gốc của thuật toán trong Recipe 14.7 là gì và tác giả đánh giá thế nào về tính ứng dụng thực tế của nó?",
+      "back_text": "Chuyển thể từ hàm `TO_BASE` của Tom Kyte (Oracle). Tác giả cho rằng trong thực tế dùng stored function phù hợp hơn, nhưng bài toán này là minh họa xuất sắc cho khả năng lập trình thủ tục (`ITERATE ... UNTIL` + mảng) ngay trong SQL nhờ `MODEL`.",
+      "hint": "Tác giả gốc ở Oracle Corporation là ai và giải pháp thực tế nào tốt hơn?",
+      "order_index": 22
+    },
+    {
+      "id": "6de879a6-e5e2-46fb-b35c-8bdb3d280342",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Cấu trúc 3 tầng từ trong ra ngoài của Recipe 14.8 (xoay bảng xếp hạng thành 3 cột `TOP_3`, `NEXT_3`, `REST`) gồm những bước nào?",
+      "back_text": "1) Inline view X: xếp hạng lương bằng `DENSE_RANK() OVER (ORDER BY sal DESC) rnk`.\n2) Inline view Y: phân nhóm `grp` (1/2/3) theo `rnk` và đánh số trong từng nhóm bằng `ROW_NUMBER() OVER (PARTITION BY <grp> ORDER BY sal DESC, ename) grp_rnk`.\n3) Truy vấn ngoài: `MAX(CASE grp WHEN 1/2/3 THEN ... END)` và `GROUP BY grp_rnk`.",
+      "hint": "Xếp hạng toàn cục -> Phân nhóm & đánh số nội bộ -> Pivot theo số thứ tự nội bộ.",
+      "order_index": 23
+    },
+    {
+      "id": "c443d0f4-dd53-453f-bff0-76f18b509f2c",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.8, vì sao phải dùng `DENSE_RANK()` thay vì `RANK()` để phân loại `TOP_3` (`rnk <= 3`)?",
+      "back_text": "`DENSE_RANK()` cho phép đồng hạng (ties) mà không tạo khoảng trống thứ hạng (no gaps): khi SCOTT và FORD đồng hạng 2 (lương 3000), JONES (2975) vẫn nhận hạng 3 và nằm trong `TOP_3`. Nếu dùng `RANK()`, JONES sẽ nhảy lên hạng 4 và rơi sang `NEXT_3`.",
+      "hint": "Chuyện gì xảy ra với người đứng ngay sau cặp đồng hạng 2?",
+      "order_index": 24
+    },
+    {
+      "id": "65277092-c7a5-475b-bcf9-0a1895f713a3",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.8, vai trò của `RPAD(ename, 6)` và ưu điểm hiệu năng của giải pháp dùng window functions là gì?",
+      "back_text": "- `RPAD(ename, 6)` đệm khoảng trắng bên phải tên nhân viên để phần ` (SAL)` thẳng cột đẹp mắt.\n- Về hiệu năng: bảng `EMP` chỉ bị truy cập đúng 1 lần duy nhất (single table access), không cần self-join hay bảng tạm.",
+      "hint": "Một ý về định dạng hiển thị, một ý về số lần đọc bảng `EMP`.",
+      "order_index": 25
+    },
+    {
+      "id": "406d09ef-c462-42ea-b30f-8ec3c3174088",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Kỹ thuật 'Stack 'n' Pivot with a Cartesian Twist' trong Recipe 14.9 giải quyết vấn đề thiếu chỗ chèn tiêu đề `DEPTNO` bằng cách nào?",
+      "back_text": "1) Tính số nhân viên mỗi phòng ban: `COUNT(*) OVER (PARTITION BY deptno) cnt`.\n2) Nhân tích Đề-các với 2 dòng từ `DUAL` (`CONNECT BY level <= 2`) để tạo `cnt * 2` dòng.\n3) Đánh số `ROW_NUMBER() OVER (PARTITION BY deptno ORDER BY y.id) rn` và lọc `WHERE rn <= cnt + 1`.\n4) Dùng `DECODE(rn, 1, TO_CHAR(deptno), ' '||ename)` để chèn tiêu đề vào `rn = 1`.",
+      "hint": "Tại sao phải nhân với 2 dòng rồi lọc `cnt + 1`?",
+      "order_index": 26
+    },
+    {
+      "id": "ecb3d1ba-f100-4966-b16d-fae4503a002b",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.9, tại sao việc thay dòng `rn = 1` bằng tiêu đề `DEPTNO` không làm mất nhân viên đứng ở vị trí `rn = 1`?",
+      "back_text": "Vì phép nhân tích Đề-các với 2 dòng đã tạo bản sao cho từng nhân viên theo `y.id = 2`; bản sao của nhân viên vốn ở `rn = 1` nằm đúng tại vị trí `rn = cnt + 1`, nên khi lọc `WHERE rn <= cnt + 1`, nhân viên đó vẫn được giữ lại ở cuối danh sách của phòng ban.",
+      "hint": "Ai nằm ở vị trí `rn = cnt + 1`?",
+      "order_index": 27
+    },
+    {
+      "id": "8ea1802b-eabb-4a03-a120-842311137058",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.9, vai trò của `flag1`, `flag2` và biểu thức `SUM(flag1) OVER (PARTITION BY flag2 ORDER BY flag1, rownum) flag` là gì?",
+      "back_text": "- `flag2` (0 hoặc 1) phân biệt nguồn từ `IT_RESEARCH` hay `IT_APPS`.\n- `flag1` (luôn là 1) được tính tổng tích lũy (running total) trong từng nhóm `flag2` để sinh số thứ tự dòng `flag` (1, 2, 3...) làm khóa `GROUP BY flag` khi pivot hai cột đứng song song.",
+      "hint": "Một cờ phân biệt cột trái/phải, một cờ để đếm dòng liên tục trong từng cột.",
+      "order_index": 28
+    },
+    {
+      "id": "72e624e2-cc9f-4999-bafc-a888c934a782",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Làm thế nào để một scalar subquery trong mệnh đề `SELECT` của Oracle trả về nhiều thuộc tính (`dname`, `loc`, `today`) trong Recipe 14.10?",
+      "back_text": "Tạo một Oracle Object Type (ví dụ `CREATE TYPE generic_obj AS OBJECT (val1 varchar2(10), val2 varchar2(10), val3 date)`), gọi constructor `generic_obj(d.dname, d.loc, sysdate+1)` trong scalar subquery (trả về 1 giá trị đối tượng duy nhất), rồi bọc vào inline view có alias để truy xuất `x.multival.val1`, `val2`, `val3`.",
+      "hint": "Đóng gói nhiều trường thành một thực thể duy nhất trong Oracle.",
+      "order_index": 29
+    },
+    {
+      "id": "281b8b13-7d88-44ae-aeb3-f31239789ebb",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Ngoại lệ cú pháp đặc biệt nào về inline view trong Oracle được nhấn mạnh ở Recipe 14.10?",
+      "back_text": "Thông thường Oracle không yêu cầu đặt tên (alias) cho inline view, nhưng khi trích xuất thuộc tính của một Object Type trả về từ inline view thì BẮT BUỘC phải đặt alias (như `x`), nếu không sẽ không thể viết `x.multival.val1`.",
+      "hint": "Cần gì phía trước `.multival.val1`?",
+      "order_index": 30
+    },
+    {
+      "id": "a784c8d6-5112-44ee-981f-96f69e2230a0",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.11 (phân tích chuỗi tuần tự hóa phân cách bởi dấu `:`), công thức xác định số phần tử cần duyệt trong mỗi chuỗi là gì?",
+      "back_text": "`c.id <= (LENGTH(v.strings) - LENGTH(REPLACE(v.strings, ':'))) - 1` (tổng số dấu `:` trong chuỗi trừ đi 1, vì mỗi phần tử nằm kẹp giữa hai dấu `:` liên tiếp).",
+      "hint": "Dùng hiệu độ dài trước và sau khi xóa dấu `:`.",
+      "order_index": 31
+    },
+    {
+      "id": "b2ec8a11-6b22-4de9-8aa2-1369d0673848",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.11, cách tính vị trí `p1`, khoảng cách `p2` và biểu thức trích xuất từng phần tử của chuỗi phân cách bởi `:` là gì?",
+      "back_text": "- `p1 = INSTR(v.strings, ':', 1, c.id)` (vị trí dấu `:` mở).\n- `p2 = INSTR(v.strings, ':', 1, c.id + 1) - INSTR(v.strings, ':', 1, c.id)` (khoảng cách tới dấu `:` kế tiếp).\n- Trích xuất: `SUBSTR(strings, p1 + 1, p2 - 1)`.",
+      "hint": "Khoảng cách giữa hai dấu `:` liên tiếp trừ 1 là độ dài phần tử.",
+      "order_index": 32
+    },
+    {
+      "id": "ea1c4e05-6d9e-4550-8e70-994d18f13541",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.11, chuỗi thiếu giá trị như `'entry:::flanders:'` được xử lý thế nào để `'flanders'` rơi đúng vào `VAL3` còn `VAL1`, `VAL2` là `NULL`?",
+      "back_text": "Tại `id = 1` và `id = 2`, hai dấu `:` đứng sát nhau nên `p2 = 1` -> độ dài `p2 - 1 = 0`, khiến `SUBSTR` trong Oracle trả về `NULL`. Đến `id = 3`, `SUBSTR` trích đúng `'flanders'`. Sau đó `MAX(DECODE(id, 1/2/3, ...))` với `GROUP BY strings` đặt nó vào đúng cột `VAL3`.",
+      "hint": "Điều gì xảy ra khi độ dài `p2 - 1` bằng 0 trong `SUBSTR`?",
+      "order_index": 33
+    },
+    {
+      "id": "2aceed63-df83-4695-bb78-f294870ab25a",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Hàm phân tích đặc thù của Oracle trong Recipe 14.12 để tính tỷ lệ phần trăm lương so với toàn bộ tập kết quả là gì, và viết cú pháp ra sao?",
+      "back_text": "Hàm `RATIO_TO_REPORT`: `RATIO_TO_REPORT(sal) OVER () * 100`. Mệnh đề `OVER ()` để trống để lấy mẫu số là tổng lương toàn bảng, nhân 100 để chuyển từ số thập phân sang phần trăm, rồi truy vấn ngoài `SUM(ROUND(pct))` theo `GROUP BY job, num_emps`.",
+      "hint": "Tên hàm thể hiện 'tỷ số so với toàn báo cáo'.",
+      "order_index": 34
+    },
+    {
+      "id": "baa2ad14-2c4b-4cb5-b040-d80649c42287",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.13, làm sao kiểm tra một sinh viên có đậu ít nhất 1 bài thi (`pass_fail = 1`) trong kỳ `period_id` và gắn cờ cho TẤT CẢ các dòng của kỳ đó?",
+      "back_text": "Dùng hàm cửa sổ `MAX(pass_fail) OVER (PARTITION BY student_id, grade_id, period_id) grp_p_f`. Vì `pass_fail` chỉ gồm `0` và `1`, chỉ cần có ít nhất 1 bài đậu thì `MAX` trả về `1` cho cả nhóm, ngược lại trả về `0`.",
+      "hint": "Hàm tổng hợp cửa sổ nào phát hiện được sự có mặt của số 1 trong tập {0, 1}?",
+      "order_index": 35
+    },
+    {
+      "id": "127e4df2-5085-4de6-a01a-8b6568c08ba3",
+      "chapter_id": "66a3a364-34b2-45a8-aebf-d6e222a0bd6d",
+      "front_text": "Trong Recipe 14.13, logic xác định cột `IN_PROGRESS` (bằng 1 nếu chưa đậu bài nào trong kỳ và là ngày thi muộn nhất của kỳ, ngược lại bằng 0) được viết như thế nào?",
+      "back_text": "Tính thêm `MAX(test_date) OVER (PARTITION BY student_id, grade_id, period_id) last_test` trong inline view, sau đó ở truy vấn ngoài dùng:\n`DECODE(grp_p_f, 1, 0, DECODE(test_date, last_test, 1, 0))` (hoặc biểu thức `CASE` tương đương).",
+      "hint": "Kiểm tra điều kiện đã đậu trước (`grp_p_f = 1 -> 0`), nếu chưa mới so sánh `test_date = last_test`.",
+      "order_index": 36
+    }
+  ]
+}

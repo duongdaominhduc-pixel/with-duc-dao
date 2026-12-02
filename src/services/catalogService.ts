@@ -18,6 +18,7 @@ export interface BookItem {
   title: string;
   author: string;
   description: string;
+  cover?: string;
   cover_style: string;
   official_url?: string;
   order_index: number;
@@ -62,8 +63,8 @@ const BOOK_COVER_MAP: Record<string, string> = {
   'cassandra-er': './assets/withducdao-domain-covers/domain-cassandra.webp',
 };
 
-export function resolveBookCover(slug: string): string {
-  return BOOK_COVER_MAP[slug] || './assets/withducdao-domain-covers/domain-sql.webp';
+export function resolveBookCover(slug: string, cover?: string): string {
+  return cover || BOOK_COVER_MAP[slug] || './assets/withducdao-domain-covers/domain-sql.webp';
 }
 
 export function resolveDomainCover(slug: string): string {
@@ -111,6 +112,7 @@ export async function getBooksByDomain(domainSlug: string): Promise<{
       title: b.title,
       author: b.author,
       description: b.description,
+      cover: b.cover,
       cover_style: b.cover_style,
       official_url: b.official_url,
       order_index: b.order_index,
@@ -163,6 +165,7 @@ export async function getDomainBooksEnriched(domainSlug: string): Promise<{
         title: b.title,
         author: b.author,
         description: b.description,
+        cover: b.cover,
         cover_style: b.cover_style,
         official_url: b.official_url,
         order_index: b.order_index,
@@ -201,6 +204,7 @@ export async function getBookWithChapters(
     title: rawBook.title,
     author: rawBook.author,
     description: rawBook.description,
+    cover: rawBook.cover,
     cover_style: rawBook.cover_style,
     official_url: rawBook.official_url,
     order_index: rawBook.order_index,

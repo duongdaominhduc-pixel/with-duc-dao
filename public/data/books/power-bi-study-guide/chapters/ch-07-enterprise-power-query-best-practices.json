@@ -1,0 +1,1131 @@
+{
+  "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+  "chapter_number": 7,
+  "slug": "ch-07-enterprise-power-query-best-practices",
+  "title": "Chương 7: Enterprise Power Query Best Practices (Thực hành tốt nhất Power Query cấp doanh nghiệp)",
+  "summary": "Hướng dẫn thực hành tốt nhất Power Query ở quy mô doanh nghiệp: từ tổ chức truy vấn, tham số hóa, xử lý lỗi chất lượng dữ liệu thực tế trên nguồn CSV đến nâng cấp kiến trúc lên Fabric Lakehouse (SQL Analytics endpoint), tối ưu Query Folding và triển khai Incremental Refresh với Partitions.",
+  "questions": [
+    {
+      "id": "c758c53c-6536-41b4-b91e-22c1e48b3379",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Bản chất của cơ chế Query Folding trong Power Query là gì và vì sao nó đặc biệt quan trọng ở quy mô doanh nghiệp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dịch các bước biến đổi Power Query thành truy vấn gốc để nguồn dữ liệu thực thi trực tiếp, giúp tận dụng năng lực xử lý của hệ quản trị CSDL thay vì dồn tải về Power Query engine."
+        },
+        {
+          "id": "b",
+          "text": "Nén toàn bộ các bước trong Applied Steps thành một hàm M duy nhất để chạy song song trên bộ nhớ RAM cục bộ của Power BI Desktop mà không cần gửi lệnh lên máy chủ nguồn."
+        },
+        {
+          "id": "c",
+          "text": "Lưu đệm (cache) kết quả trung gian của từng bước biến đổi trên ổ đĩa cục bộ nhằm bỏ qua việc đọc lại dữ liệu từ nguồn trong những lần refresh kế tiếp."
+        },
+        {
+          "id": "d",
+          "text": "Tự động chuyển đổi mọi tệp văn bản phẳng như CSV hoặc JSON sang định dạng Delta Parquet trước khi nạp vào mô hình ngữ nghĩa của Power BI."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Query Folding dịch các phép biến đổi Power Query sang ngôn ngữ truy vấn gốc (native query) của nguồn dữ liệu để đẩy khối lượng xử lý lên upstream, khắc phục hạn chế về khả năng mở rộng của Power Query engine. B sai vì Query Folding đẩy việc xử lý lên nguồn chứ không chạy cục bộ trên RAM; C mô tả caching chứ không phải folding; D sai vì flat files không tự chuyển sang Delta Parquet.",
+      "order_index": 1
+    },
+    {
+      "id": "055af3e3-538a-493f-89d3-ff62da123ae3",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Trong các nguồn dữ liệu sau đây, nguồn nào KHÔNG hỗ trợ Query Folding, buộc Power Query phải nạp và xử lý toàn bộ dữ liệu tại engine cục bộ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cơ sở dữ liệu Azure SQL Database được kết nối qua tham số máy chủ và tên cơ sở dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "Tập hợp các tệp CSV nằm trong thư mục mạng (file share) hoặc thư mục lưu trữ phẳng (storage container)."
+        },
+        {
+          "id": "c",
+          "text": "Bảng Delta Parquet trong Fabric Lakehouse được truy cập thông qua SQL Analytics endpoint."
+        },
+        {
+          "id": "d",
+          "text": "Các view đã được đánh chỉ mục (indexed views) trên máy chủ SQL Server tại chỗ (on-premises)."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Các tệp phẳng (flat files như CSV) trong thư mục cục bộ, file share hoặc storage container không có bộ máy truy vấn để thực thi lệnh gốc nên không hỗ trợ Query Folding. A, C và D đều hỗ trợ Query Folding (riêng Fabric Lakehouse hỗ trợ thông qua SQL Analytics endpoint hoạt động như SQL Server).",
+      "order_index": 2
+    },
+    {
+      "id": "8c7ead91-cb8f-4fcd-b537-288c05804474",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "multi_select",
+      "prompt": "Theo Chương 7, những sản phẩm và dịch vụ Microsoft nào sau đây tích hợp sẵn công cụ biến đổi dữ liệu Power Query? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Microsoft Excel và Power BI Desktop."
+        },
+        {
+          "id": "b",
+          "text": "Azure Data Factory và Azure Synapse Analytics."
+        },
+        {
+          "id": "c",
+          "text": "SQL Server Management Studio (SSMS) và SQL Server Profiler."
+        },
+        {
+          "id": "d",
+          "text": "Fabric Dataflow Gen2 và Fabric Data Warehouse visual query."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Chương 7 liệt kê 10 sản phẩm/dịch vụ tích hợp Power Query gồm: Excel, Azure Data Factory, Azure Synapse Analytics, Dataverse, Power Apps, Dynamics 365 Insights & Finance and Operations, Power BI Dataflow Gen1, Fabric Dataflow Gen2, Fabric Data Warehouse visual query và Power BI Desktop. SSMS và SQL Server Profiler (C) không tích hợp Power Query.",
+      "order_index": 3
+    },
+    {
+      "id": "8a920a80-216e-492e-94bf-7621f2e3cb3f",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Khi sử dụng Folder connector với tùy chọn Combine & Transform Data để gộp nhiều tệp CSV hàng tháng, điều kiện tiên quyết và cơ chế xử lý của Power Query là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các tệp có thể có cấu trúc cột hoàn toàn khác nhau; Power Query sẽ đẩy lệnh gộp lên hệ điều hành để chỉ đọc các tệp mới nhất."
+        },
+        {
+          "id": "b",
+          "text": "Tất cả các tệp phải nằm trong cùng một thư mục gốc không có thư mục con; Power Query chỉ tải một tệp mẫu duy nhất vào bộ nhớ khi refresh."
+        },
+        {
+          "id": "c",
+          "text": "Tất cả các tệp trong thư mục phải dùng chung một định dạng; với mỗi tệp, Power Query gọi hàm Transform File, nạp nội dung vào bộ nhớ rồi gộp thành một tập kết quả."
+        },
+        {
+          "id": "d",
+          "text": "Mỗi tệp phải được đổi tên theo quy ước RangeStart và RangeEnd; Power Query tự động bỏ qua các tệp lịch sử không thay đổi trong lần refresh sau."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Folder connector yêu cầu các tệp chia sẻ cùng định dạng (cùng cấu trúc cột), và khi chạy nó sẽ gọi hàm `Transform File` cho từng tệp, nạp nội dung từng tệp vào bộ nhớ rồi gộp lại. A và D sai vì Folder connector không hỗ trợ folding hay incremental skip tệp cũ; B sai vì Power Query phải nạp lần lượt tất cả các tệp, không chỉ tệp mẫu.",
+      "order_index": 4
+    },
+    {
+      "id": "599220b0-4611-4ab3-8edb-db2796a8443b",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Tại sao cần bỏ chọn tùy chọn Enable load đối với các truy vấn trung gian như Airline Performance Base và L_UNIQUE_CARRIERS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để vô hiệu hóa quá trình kiểm tra lỗi cú pháp M trong Advanced Editor khi làm việc với các tệp CSV dung lượng lớn."
+        },
+        {
+          "id": "b",
+          "text": "Để ngăn các truy vấn con tham chiếu (Reference) đọc dữ liệu từ truy vấn gốc trong quá trình làm mới dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Để bật tự động cơ chế Query Folding cho các tệp văn bản phẳng trước khi tải dữ liệu vào Power BI Desktop."
+        },
+        {
+          "id": "d",
+          "text": "Để các truy vấn nền này chỉ phục vụ biến đổi trung gian mà không bị nạp thành bảng vật lý gây phình mô hình dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Bỏ chọn `Enable load` giúp các truy vấn trung gian (Base queries, Lookup queries, Helper queries) không bị tạo thành bảng trong semantic model, tránh trùng lặp dữ liệu và giảm dung lượng mô hình. A sai vì lỗi M vẫn được kiểm tra; B sai vì truy vấn Reference vẫn đọc được bình thường; C sai vì `Enable load` không tạo ra Query Folding.",
+      "order_index": 5
+    },
+    {
+      "id": "7328189f-4953-4b40-b876-16d97d1fc9d7",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "multi_select",
+      "prompt": "Những thực hành tổ chức dự án Power Query nào sau đây được khuyến nghị ở quy mô doanh nghiệp trong Chương 7? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu dự án định dạng .pbip trong thư mục Git local repo hoặc lưu .pbix trong thư mục đồng bộ OneDrive để sao lưu."
+        },
+        {
+          "id": "b",
+          "text": "Nhấn Close & Apply ngay sau mỗi bước nhỏ trên Base query để kiểm tra tốc độ nạp toàn bộ dữ liệu vào mô hình."
+        },
+        {
+          "id": "c",
+          "text": "Phân chia các truy vấn thành các Query Groups logic như Parameters, Base Queries, Output Queries và Helper Queries."
+        },
+        {
+          "id": "d",
+          "text": "Đặt tên các truy vấn đầu ra theo chuẩn Title Case rõ ràng, dễ hiểu đối với người xây dựng và tiêu thụ báo cáo."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Chương 7 khuyến nghị dùng Git local repo cho `.pbip` (hoặc OneDrive cho `.pbix`), tổ chức truy vấn theo Query Groups logic và đặt tên truy vấn chuẩn Title Case. B sai vì nên dùng Save / Close trước khi mọi truy vấn đã sẵn sàng để tránh nạp dữ liệu không cần thiết quá sớm.",
+      "order_index": 6
+    },
+    {
+      "id": "2ecd82c1-ff2d-4aa7-9f9d-20db3bae5af0",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Khi phát hiện tên cột `Operating_Airline ` trong tệp CSV có một khoảng trắng thừa ở cuối (trailing space), cách xử lý chuẩn xác nhất theo Chương 7 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa khoảng trắng thừa sớm nhất có thể ngay trong Base query, đồng thời đổi tên bước và ghi mô tả rõ trong Step Properties."
+        },
+        {
+          "id": "b",
+          "text": "Giữ nguyên tên cột ở Base query để không làm hỏng cấu trúc gốc, chỉ đổi tên riêng lẻ ở từng bảng Dimension và Fact."
+        },
+        {
+          "id": "c",
+          "text": "Bỏ qua khoảng trắng thừa trong Power Query vì DAX và Report view sẽ tự động cắt khoảng trắng ở cuối tên cột khi nạp."
+        },
+        {
+          "id": "d",
+          "text": "Dùng hàm Text.Trim trên dữ liệu bên trong cột Operating_Airline để hệ thống tự động chuẩn hóa luôn tiêu đề cột."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Lỗi chất lượng dữ liệu ở tiêu đề cột như khoảng trắng thừa cần được sửa sớm nhất có thể trong Base query để mọi truy vấn con thừa hưởng tên sạch, kèm đổi tên bước và mô tả trong `Step Properties` để dễ bảo trì. B gây lặp công và dễ sót; C sai vì trailing space gây lỗi khó gỡ rối ở downstream; D sai vì `Text.Trim` chỉ xử lý giá trị ô, không đổi tên cột.",
+      "order_index": 7
+    },
+    {
+      "id": "f65ecb7a-ae0d-4602-812c-e42d14c6949c",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Trong cấu trúc một truy vấn ngôn ngữ M (có nguồn gốc từ TypeScript) với khối `let ... in ...`, vai trò của từng phần là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khối `let` khai báo các tham số đầu vào toàn cục cho toàn bộ tệp .pbix, còn khối `in` chứa câu lệnh SQL gửi lên máy chủ."
+        },
+        {
+          "id": "b",
+          "text": "Khối `let` gán các đối tượng hoặc giá trị cho từng biến tương ứng với các bước trong Applied Steps, còn khối `in` trả về biến cuối làm đầu ra truy vấn."
+        },
+        {
+          "id": "c",
+          "text": "Khối `let` chỉ định các cột cần loại bỏ khỏi bộ nhớ, còn khối `in` thực hiện nén bảng dữ liệu trước khi nạp vào VertiPaq."
+        },
+        {
+          "id": "d",
+          "text": "Khối `let` định nghĩa các kiểu dữ liệu tùy chỉnh cho bảng, còn khối `in` chứa các biểu thức DAX tính toán cột mới."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong M, mỗi dòng trong khối `let` gán một giá trị hoặc đối tượng bảng mới cho một biến (tương ứng một bước trong Applied Steps, nhận bảng từ bước trước và trả về bảng mới), còn `in` trả về kết quả cuối cùng của truy vấn. A, C và D đều gán sai chức năng của `let ... in ...`.",
+      "order_index": 8
+    },
+    {
+      "id": "df76dc98-85be-4a01-b636-8398ecc77f0a",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra khi bạn thêm chú thích một dòng bằng cú pháp `// ...` ngay phía trên một bước trong Advanced Editor của Power Query?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bước biến đổi phía dưới dòng chú thích sẽ tạm thời bị vô hiệu hóa và bỏ qua khi thực hiện refresh dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "Chú thích chỉ tồn tại trong mã M của Advanced Editor và không hiển thị ở bất kỳ đâu trên giao diện Power Query Editor."
+        },
+        {
+          "id": "c",
+          "text": "Nội dung chú thích đồng bộ hai chiều với mục Description trong Step Properties và hiện biểu tượng tooltip bên cạnh bước đó."
+        },
+        {
+          "id": "d",
+          "text": "Power Query sẽ tự động gộp dòng chú thích vào tên hiển thị chính thức của bước trong danh sách Applied Steps."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Chú thích `// ...` trong Advanced Editor đồng bộ hai chiều với trường `Description` của `Step Properties` và tạo biểu tượng tooltip trên bước tương ứng trong `Applied Steps`. A sai vì chú thích trên dòng riêng không vô hiệu hóa bước kế tiếp; B sai vì nó hiển thị thành tooltip; D sai vì nó không đổi `Name` của bước.",
+      "order_index": 9
+    },
+    {
+      "id": "eaf93ced-040d-40e4-9b05-6e6b46f2453f",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Giả sử bạn đã tạo tham số `SourceFilePath` (kiểu Text) có giá trị `C:\\Data\\Airline Ontime Performance`. Biểu thức M nào sau đây nối tham số đúng cú pháp để đọc các tệp trong thư mục con `CSV Header`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`= Folder.Files( \"SourceFilePath\\CSV Header\" )`"
+        },
+        {
+          "id": "b",
+          "text": "`= Folder.Files( SourceFilePath + \"\\CSV Header\" )`"
+        },
+        {
+          "id": "c",
+          "text": "`= File.Contents( SourceFilePath & \"\\CSV Header\" )`"
+        },
+        {
+          "id": "d",
+          "text": "`= Folder.Files( SourceFilePath & \"\\CSV Header\" )`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong ngôn ngữ M, toán tử nối chuỗi là `&` và tên tham số không đặt trong dấu ngoặc kép; hàm đọc danh sách tệp trong thư mục là `Folder.Files(...)`. A sai vì biến `SourceFilePath` bị biến thành chuỗi tĩnh; B sai vì M không dùng `+` để nối chuỗi; C sai vì `File.Contents` dùng cho một tệp đơn lẻ chứ không phải thư mục.",
+      "order_index": 10
+    },
+    {
+      "id": "4d6a38ce-bdae-45e9-8529-53bd999be136",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "multi_select",
+      "prompt": "Những thông số cấu hình nào sau đây nên được tập trung hóa bằng Power Query Parameters theo hướng dẫn của Chương 7? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đường dẫn tệp/thư mục cục bộ hoặc URL nguồn dữ liệu (ví dụ: `SourceFilePath`)."
+        },
+        {
+          "id": "b",
+          "text": "Tên máy chủ và tên cơ sở dữ liệu/lakehouse (ví dụ: `SQLServerName`, `SQLDatabaseName`)."
+        },
+        {
+          "id": "c",
+          "text": "Khoảng thời gian và tiêu chí lọc dữ liệu (ví dụ: `FlightDateStart`, `FlightDateEnd`)."
+        },
+        {
+          "id": "d",
+          "text": "Định dạng màu sắc và phông chữ hiển thị của các biểu đồ trong Power BI Report view."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Power Query Parameters dùng để quản lý tập trung các cấu hình biến đổi như đường dẫn file/URL, tên server/database và khoảng ngày/tiêu chí lọc. Định dạng màu sắc và phông chữ báo cáo (D) thuộc về Power BI Theme JSON ở tầng báo cáo, không thuộc Power Query Parameters.",
+      "order_index": 11
+    },
+    {
+      "id": "d1374222-a663-4620-90d7-ca187a61aa3e",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Khi tạo các truy vấn Dimension (`Origin Airports`, `Dest Airports`, `Airlines`) từ `Airline Performance Base`, vì sao nên chọn `Reference` thay vì `Duplicate`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`Reference` lấy đầu ra của Base query làm bước Source, nên mọi sửa lỗi làm sạch trên Base query sẽ tự động được thừa hưởng mà không nhân bản mã M."
+        },
+        {
+          "id": "b",
+          "text": "`Reference` tự động lưu đệm kết quả Base query vào ổ đĩa cứng nên các tệp CSV chỉ cần được đọc đúng một lần duy nhất trong suốt quá trình refresh."
+        },
+        {
+          "id": "c",
+          "text": "`Reference` cho phép chỉnh sửa các bước bên trong Base query trực tiếp từ truy vấn con mà không ảnh hưởng đến các truy vấn khác."
+        },
+        {
+          "id": "d",
+          "text": "`Reference` tự động bật Query Folding cho các tệp CSV trong khi `Duplicate` luôn làm gãy Query Folding ở bước đầu tiên."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`Reference` trỏ bước `Source` tới kết quả của truy vấn gốc giúp tái sử dụng logic làm sạch tập trung (sửa một chỗ áp dụng cho tất cả), còn `Duplicate` sao chép toàn bộ mã M độc lập gây khó bảo trì. B sai vì Power Query không tự cache kết quả CSV dùng chung cho mọi nhánh Reference; C sai vì chỉnh sửa bước gốc ảnh hưởng mọi nhánh Reference; D sai vì CSV vốn không hỗ trợ folding.",
+      "order_index": 12
+    },
+    {
+      "id": "b80cc86c-a844-4a6b-9dc1-d1fbd2f55705",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Trong truy vấn `Origin Airports`, bạn tạo một Custom Column với công thức `= [Origin Airport Code] & \"-\" & [Origin City Name]`. Một lỗi thường gặp sau bước này là gì và cần xử lý ra sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cột mới tự động mang kiểu Whole Number nếu mã sân bay ngắn, nên cần dùng hàm Text.From bọc từng cột trong công thức."
+        },
+        {
+          "id": "b",
+          "text": "Custom Column mặc định có kiểu dữ liệu chưa xác định (`ABC 123` / Any), nên bắt buộc phải đổi kiểu tường minh sang `Text`."
+        },
+        {
+          "id": "c",
+          "text": "Phép nối `&` sẽ tự động xóa khoảng trắng trong tên thành phố, nên cần thay bằng hàm Text.Combine để giữ nguyên chuỗi."
+        },
+        {
+          "id": "d",
+          "text": "Cột mới bị ẩn tự động khỏi mô hình dữ liệu nếu không đổi tên bước thành `Added: ...` trong Step Properties."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Custom Column trong Power Query mặc định mang kiểu chưa xác định (`ABC 123` / `Any`), vì vậy luôn cần gán kiểu dữ liệu tường minh (ở đây là `Text`) để tránh lỗi kiểu hoặc suy giảm hiệu năng mô hình. A, C và D đều là nhận định sai về hành vi của Custom Column.",
+      "order_index": 13
+    },
+    {
+      "id": "8dac53e5-a1dd-4478-be1f-2dec27137db0",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Để xây dựng bảng Dimension `Airlines` từ `Airline Performance Base` kết hợp bảng tra cứu `L_UNIQUE_CARRIERS` (hơn 740 hãng) sao cho chỉ giữ các hãng thực sự có chuyến bay, cách cấu hình Merge & Expand nào là chuẩn nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng Right Outer join giữ toàn bộ `L_UNIQUE_CARRIERS`, sau đó Expand tất cả các cột kèm tiền tố tên bảng gốc."
+        },
+        {
+          "id": "b",
+          "text": "Dùng Full Outer join giữa hai bảng rồi lọc bỏ giá trị null ở cột Description, giữ nguyên tùy chọn thêm tiền tố."
+        },
+        {
+          "id": "c",
+          "text": "Giữ cột `Operating_Airline`, dùng `Remove Duplicates`, thực hiện `Inner join` với `L_UNIQUE_CARRIERS` rồi chỉ Expand cột `Description` và bỏ chọn \"Use original column name as prefix\"."
+        },
+        {
+          "id": "d",
+          "text": "Bỏ qua bước `Remove Duplicates` để tiết kiệm bộ nhớ, sau đó dùng Left Anti join với `L_UNIQUE_CARRIERS` để lấy tên hãng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Giữ duy nhất cột `Operating_Airline`, loại trùng bằng `Remove Duplicates` (lưu ý bước này tốn tài nguyên vì phải nạp hết các tệp CSV vào bộ nhớ), rồi dùng `Inner join` giúp loại bỏ các hãng không hoạt động trong số 740+ hãng; khi Expand chỉ lấy `Description` và bỏ chọn tiền tố để cột gọn gàng trước khi đổi tên. A và B giữ thừa dữ liệu không cần thiết; D dùng sai phép nối (`Left Anti` tìm dòng KHÔNG khớp).",
+      "order_index": 14
+    },
+    {
+      "id": "b30260ee-c805-432a-b571-b61a39d5640c",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Khi tạo bảng `Flight Date` từ Blank Query bằng biểu thức M `{ Number.From(FlightDateStart)..Number.From(FlightDateEnd) }`, vì sao bắt buộc phải bọc hai tham số ngày trong hàm `Number.From`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Power Query không hỗ trợ định dạng ngày tháng theo chuẩn Mỹ (MM/DD/YYYY) trong các tham số đầu vào."
+        },
+        {
+          "id": "b",
+          "text": "Vì hàm `Number.From` tự động thêm các cột Year, Month và Day of Week vào danh sách ngay lập tức."
+        },
+        {
+          "id": "c",
+          "text": "Vì toán tử `..` chỉ hoạt động khi danh sách có dưới 365 phần tử trừ khi được ép kiểu sang số nguyên."
+        },
+        {
+          "id": "d",
+          "text": "Vì toán tử sinh dãy `{ a..b }` trong M hoạt động trên số nguyên, nên cần đổi ngày sang số thứ tự nội bộ (ví dụ 1/1/2022 thành 44562) trước khi chuyển lại sang Date."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong M, cú pháp sinh danh sách liên tiếp `{ start..end }` yêu cầu số nguyên (hoặc ký tự), không chạy trực tiếp trên kiểu `Date`. `Number.From` chuyển ngày thành số serial nội bộ (như `1/1/2022` → `44562`), sau khi `To Table` ta mới đổi kiểu cột từ `123` sang `Date`. A, B và C đều sai về cơ chế của M.",
+      "order_index": 15
+    },
+    {
+      "id": "b8ba142e-3eb4-461e-9844-69a606402886",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Đối với bảng chiều thời gian (Date Dimension) trong mô hình Power BI cấp doanh nghiệp, đâu là khuyến nghị chuẩn xác nhất theo Chương 7?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhập bảng Date chuẩn từ nguồn dữ liệu doanh nghiệp upstream nếu có; nếu không, tạo bảng Date đầy đủ các năm (tháng 1–12) trong Power Query và không dùng Auto Date/Time."
+        },
+        {
+          "id": "b",
+          "text": "Luôn bật tính năng Auto Date/Time của Power BI cho mọi cột ngày trong bảng Fact để giảm số lượng truy vấn cần quản lý trong Power Query."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ tạo bảng Date chứa đúng những ngày có phát sinh giao dịch trong bảng Fact nhằm tiết kiệm tối đa dung lượng bộ nhớ."
+        },
+        {
+          "id": "d",
+          "text": "Tạo riêng một bảng Date cho từng năm tài chính để tránh phải thực hiện bước lọc theo tham số trên bảng dữ liệu lớn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Chuẩn doanh nghiệp là ưu tiên dùng bảng Date chuẩn từ upstream; nếu tự tạo trong Power Query thì phải phủ trọn các năm đầy đủ (tháng 1 đến tháng 12) và tránh dùng `Auto Date/Time` vì tính năng này sinh nhiều bảng ẩn gây phình mô hình và thiếu chuẩn hóa. C sai vì bảng Date phải liên tục đủ năm cho Time Intelligence; D vi phạm nguyên tắc không tách bảng theo từng năm.",
+      "order_index": 16
+    },
+    {
+      "id": "8ff1bed2-a89e-4919-9876-fc9eec34ddb3",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Trong bài toán \"The Curse of Military Time\" với dữ liệu hàng không USDOT, nguyên nhân khiến Power Query báo lỗi ở một số ít bản ghi khi chuyển đổi cột giờ sang kiểu `Time` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power Query chỉ hỗ trợ định dạng 12 giờ có hậu tố AM/PM và không hiểu định dạng 24 giờ."
+        },
+        {
+          "id": "b",
+          "text": "Ngành hàng không mã hóa nửa đêm là `2400`, trong khi hệ thống số và Power Query chỉ nhận đến `23:59` và xem nửa đêm là `0000` (`00:00`)."
+        },
+        {
+          "id": "c",
+          "text": "Các chuyến bay bị hủy (`Cancelled = 1`) luôn chứa ký tự `NULL` khiến bước Change Type dừng toàn bộ quá trình nạp dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Power Query không cho phép chuyển đổi kiểu `Time` cho các cột chứa giờ bay vượt qua múi giờ khác nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Theo quy ước quân đội/hàng không (từ Hải quân Mỹ năm 1920), nửa đêm được ghi là `2400`, nhưng Power Query và các hệ CSDL số chỉ hợp lệ từ `00:00` đến `23:59`. Cần thay `\"2400\"` thành `\"0000\"` trước khi chuyển sang kiểu `Time`. A sai vì Power Query hiểu giờ 24h; C và D không phải nguyên nhân của lỗi `2400`.",
+      "order_index": 17
+    },
+    {
+      "id": "792acda3-44c8-4c9e-856b-5fa4a8f18567",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Trước khi thực hiện thay `\"2400\"` thành `\"0000\"` và chuyển 6 cột giờ bay sang kiểu `Time`, vì sao bắt buộc phải hủy bước tự động đổi kiểu sang `Whole Number` của các cột này ở Base query?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì bước `Replace Values` trong Power Query không thể chạy trên cột có kiểu dữ liệu là số nguyên."
+        },
+        {
+          "id": "b",
+          "text": "Vì cột kiểu `Whole Number` chiếm dung lượng RAM lớn hơn gấp đôi so với cột kiểu `Text` khi đọc từ CSV."
+        },
+        {
+          "id": "c",
+          "text": "Vì đổi sang số nguyên sẽ làm mất chữ số 0 ở đầu (ví dụ `\"0130\"` thành `130`), khiến bước chuyển đổi sang kiểu `Time` (`1:30 AM`) sau đó bị lỗi."
+        },
+        {
+          "id": "d",
+          "text": "Vì Power Query chỉ cho phép chọn đồng thời nhiều cột để đổi kiểu khi tất cả chúng đang ở định dạng `Text`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Các mã giờ 4 chữ số như `\"0130\"` cần giữ nguyên dạng chuỗi `Text` để bảo toàn chữ số 0 ở đầu; nếu bị ép sang `Whole Number` thành `130`, Power Query không thể phân tích thành `01:30`. A sai vì `Replace Values` chạy được trên số; B sai về bộ nhớ; D sai vì vẫn chọn nhiều cột khác kiểu được.",
+      "order_index": 18
+    },
+    {
+      "id": "7a37ae6a-4e8a-457f-bdf7-e7892ae5096c",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Khi tối ưu hóa thao tác thay `\"2400\"` → `\"0000\"` và đổi kiểu `Time` cho 6 cột giờ trong bảng Fact `Airline Performance`, kết quả thử nghiệm thực tế trong Chương 7 rút ra bài học nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nên thực hiện xen kẽ 6 cặp Replace và Change Type từng cột một để Power Query giải phóng bộ nhớ sau mỗi cột."
+        },
+        {
+          "id": "b",
+          "text": "Viết thủ công hàm `Text.Replacer` gộp cả 6 cột vào một bước M duy nhất giúp giảm một nửa thời gian tải dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Số lượng bước trong Applied Steps không ảnh hưởng đến hiệu năng nên không cần gộp các bước `Change Type`."
+        },
+        {
+          "id": "d",
+          "text": "Gộp 6 bước `Change Type` thành 1 bước duy nhất chạy nhanh hơn, nhưng viết M code gộp 6 bước Replace bằng `Text.Replacer` lại KHÔNG nhanh hơn và làm giảm tính dễ đọc."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Thử nghiệm thực tế trong Chương 7 chỉ ra: chọn đồng thời cả 6 cột để đổi kiểu `Time` trong 1 bước duy nhất cho tốc độ tốt hơn, còn việc cố hack mã M với `Text.Replacer` để gộp 6 bước Replace thành 1 không nhanh hơn trong khi tách bước giúp tài liệu hóa rõ ràng hơn. A, B và C đều trái với kết quả thực nghiệm này.",
+      "order_index": 19
+    },
+    {
+      "id": "67f7902a-39ce-45ad-bb65-aeaf50e117ac",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Theo quy ước đặt tên cột cho bảng Fact (`Airline Performance`) trong Chương 7, đâu là cách tiếp cận hợp lý giữa cột hiển thị và cột ẩn trong mô hình?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ đổi tên sang Title Case thân thiện người dùng cho các cột hiển thị trên báo cáo; các cột ẩn như khóa (keys) hoặc cột sort-by có thể giữ nguyên tên chuẩn database."
+        },
+        {
+          "id": "b",
+          "text": "Bắt buộc đổi toàn bộ 29 cột sang Title Case kèm tiền tố `Fact_` kể cả các khóa ngoại bị ẩn để DAX chạy nhanh hơn."
+        },
+        {
+          "id": "c",
+          "text": "Giữ nguyên tên kỹ thuật có dấu gạch dưới cho tất cả các cột trong Power Query và chỉ đổi tên hiển thị thủ công trên từng biểu đồ."
+        },
+        {
+          "id": "d",
+          "text": "Xóa toàn bộ các cột số và cột khóa không hiển thị trực tiếp trên biểu đồ ngay tại bước `Choose Columns`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đổi tên sang Title Case cho các cột hiển thị giúp người dùng báo cáo dễ hiểu, còn các cột ẩn (khóa chính/khóa ngoại, cột sắp xếp) giữ quy ước đặt tên của database giúp kỹ sư dễ đối chiếu và đỡ tốn công đổi tên thừa. B sai vì tiền tố không tăng tốc DAX; C gây lặp công ở tầng visual; D sai vì cần giữ cột khóa để tạo quan hệ và cột số cho measure.",
+      "order_index": 20
+    },
+    {
+      "id": "951dc5d9-9c27-49a1-8d8f-05a11939362b",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Khi chuyển nguồn dữ liệu từ CSV cục bộ sang **Fabric Lakehouse**, có một ràng buộc quan trọng về đặt tên khác biệt so với SQL Server hoặc Fabric Warehouse là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fabric Lakehouse không cho phép tên cột chứa ký tự viết hoa, buộc mọi cột phải chuyển sang chữ thường hoàn toàn."
+        },
+        {
+          "id": "b",
+          "text": "Fabric Lakehouse không hỗ trợ khoảng trắng trong tên bảng và tên cột, nên cần thêm bước `Renamed Columns` nhẹ trong Power Query."
+        },
+        {
+          "id": "c",
+          "text": "Fabric Lakehouse giới hạn độ dài tên cột tối đa 16 ký tự và không hỗ trợ ký tự gạch dưới `_`."
+        },
+        {
+          "id": "d",
+          "text": "Fabric Lakehouse tự động thêm tiền tố `lh_` vào mọi tên cột khi đọc qua connector SQL Server."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khác với SQL Server hoặc Fabric Warehouse, Fabric Lakehouse (lưu bảng dưới dạng Delta Parquet) không hỗ trợ khoảng trắng trong tên bảng và tên cột. Do đó, các cột vẫn cần một bước `Renamed Columns` gọn nhẹ trong Power Query để hiển thị thân thiện. A, C và D không phải là ràng buộc của Fabric Lakehouse.",
+      "order_index": 21
+    },
+    {
+      "id": "f77f4deb-eb80-48b9-99db-a62885d31190",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Trong Ví dụ 2 của Chương 7, Power BI Desktop kết nối tới các bảng Delta Parquet lưu trong Fabric Lakehouse bằng thành phần và hàm M tiêu chuẩn nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng connector Azure Blob Storage với hàm `AzureStorage.Blobs(...)` để đọc trực tiếp từng tệp Parquet."
+        },
+        {
+          "id": "b",
+          "text": "Dùng connector Folder kết hợp hàm `Parquet.Document(...)` trỏ thẳng tới ổ đĩa OneLake cục bộ."
+        },
+        {
+          "id": "c",
+          "text": "Kết nối tới `SQL Analytics endpoint` của Lakehouse bằng connector `SQL Server` tiêu chuẩn: `Sql.Database(SQLServerName, SQLDatabaseName)`."
+        },
+        {
+          "id": "d",
+          "text": "Dùng connector OData Feed kết hợp hàm `OData.Feed(...)` để truy vấn bảng Lakehouse qua REST API."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Fabric Lakehouse cung cấp `SQL Analytics endpoint` cho phép truy cập các bảng Delta Parquet như một cơ sở dữ liệu SQL Server thông qua connector `SQL Server` chuẩn `Sql.Database(SQLServerName, SQLDatabaseName)`, đảm bảo Query Folding và tương thích đồng nhất với SQL Server/Azure SQL/Fabric Warehouse. A, B và D không tận dụng SQL Analytics endpoint.",
+      "order_index": 22
+    },
+    {
+      "id": "f64b0607-6da7-46d2-aad0-1c46776c6f4e",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Khi thực hiện full refresh 32 tháng dữ liệu (~20 triệu dòng) từ Fabric Lakehouse, Power BI Service (cùng capacity và Azure region) mất khoảng 6 phút, trong khi Power BI Desktop ở cách đó hơn 2.000 dặm mất khoảng 12 phút. Nguyên nhân chính của chênh lệch này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI Desktop tự động tắt hoàn toàn Query Folding khi kết nối tới SQL Analytics endpoint."
+        },
+        {
+          "id": "b",
+          "text": "Power BI Service bỏ qua các bước đổi tên cột và lọc ngày nhằm rút ngắn một nửa thời gian xử lý."
+        },
+        {
+          "id": "c",
+          "text": "Fabric Lakehouse giới hạn băng thông tối đa 10 triệu dòng mỗi lần truy vấn đối với kết nối từ máy trạm Desktop."
+        },
+        {
+          "id": "d",
+          "text": "Độ trễ mạng internet (network latency) khi truyền tải khối lượng dữ liệu rất lớn qua khoảng cách địa lý xa."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi Power BI Service nằm cùng capacity và Azure region với Fabric Lakehouse, dữ liệu di chuyển nội bộ rất nhanh (~6 phút); ngược lại, kéo 20 triệu dòng qua internet về máy Desktop cách hơn 2.000 dặm chịu độ trễ mạng (network latency) nên chậm gấp đôi (~12 phút). A, B và C đều sai sự thật.",
+      "order_index": 23
+    },
+    {
+      "id": "4598ad26-a80b-485a-af43-8ca6782c9310",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "multi_select",
+      "prompt": "Để thiết lập Incremental Refresh hợp lệ và chính xác trong Power BI Desktop, những yêu cầu bắt buộc nào sau đây phải được đáp ứng? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nguồn dữ liệu của bảng Fact phải hỗ trợ cơ chế Query Folding."
+        },
+        {
+          "id": "b",
+          "text": "Tạo đúng hai tham số phân biệt chữ hoa-thường là `RangeStart` và `RangeEnd` với kiểu dữ liệu `Date/Time`."
+        },
+        {
+          "id": "c",
+          "text": "Áp dụng bộ lọc `is after or equal to` cho `RangeStart` và `is before or equal to` cho `RangeEnd` để không sót dữ liệu cuối kỳ."
+        },
+        {
+          "id": "d",
+          "text": "Áp dụng bộ lọc `is after or equal to` (`>=`) cho `RangeStart` và `is before` (`<`) cho `RangeEnd` trên một cột kiểu `Date/Time`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Incremental Refresh bắt buộc: (1) nguồn hỗ trợ Query Folding, (2) tham số đúng tên `RangeStart` và `RangeEnd` (case-sensitive) kiểu `Date/Time`, và (3) điều kiện lọc `>= RangeStart` và `< RangeEnd` (exclusive end) để tránh đếm trùng các mốc ranh giới giữa các partition. C sai vì dùng `<=` ở `RangeEnd` sẽ gây trùng lặp bản ghi nằm đúng mốc ranh giới.",
+      "order_index": 24
+    },
+    {
+      "id": "c0a5e2c7-3265-43e9-9cdf-d170306032fb",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Trong ví dụ USDOT (dữ liệu công bố trễ 3–6 tháng), chính sách Incremental Refresh cấu hình Archive 36 tháng và Incrementally refresh 6 tháng. Cơ chế **Partitions** của Analysis Services giúp giảm thời gian refresh định kỳ xuống dưới 1 phút (1–3 phút) như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chia bảng thành các partition lưu trữ nội bộ độc lập theo tháng, cho phép xử lý song song và chỉ làm mới các partition thuộc cửa sổ 6 tháng gần nhất mà không nạp lại 36 tháng lịch sử."
+        },
+        {
+          "id": "b",
+          "text": "Tự động xóa toàn bộ dữ liệu cũ hơn 6 tháng khỏi mô hình Power BI Service để giữ dung lượng bảng luôn ở mức tối thiểu."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển đổi 30 tháng dữ liệu lịch sử sang chế độ DirectQuery và chỉ lưu 6 tháng gần nhất ở chế độ Import."
+        },
+        {
+          "id": "d",
+          "text": "Tách mỗi tháng thành một bảng riêng biệt hiển thị trong Fields pane để người dùng tự chọn tháng cần tải báo cáo."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Analysis Services chia bảng thành các partition nội bộ (người dùng báo cáo không thấy), có thể xử lý độc lập và song song; lần refresh đầu nạp song song toàn bộ (~3 phút cho 20 triệu dòng), còn các lần sau chỉ làm mới các partition trong cửa sổ 6 tháng (~dưới 1 phút). B sai vì 36 tháng vẫn được lưu giữ (Archive); C sai vì đây là cơ chế Import partitions; D sai vì partitions ẩn hoàn toàn với người dùng báo cáo.",
+      "order_index": 25
+    },
+    {
+      "id": "3f5fa955-ea33-424f-a907-eaa4c87dcb60",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "single_choice",
+      "prompt": "Vì sao Chương 7 khuyên luôn nên tạo bộ lọc `RangeStart`/`RangeEnd` cho các bảng Fact chuỗi thời gian lớn ngay cả khi chưa triển khai Incremental Refresh ngay lập tức?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Power BI Desktop sẽ từ chối lưu tệp `.pbix` nếu bảng Fact vượt quá 1 triệu dòng mà không có tham số ngày."
+        },
+        {
+          "id": "b",
+          "text": "Để giới hạn tập dữ liệu nhỏ khi phát triển cục bộ giúp tăng tốc refresh và giữ tệp `.pbix` nhẹ; khi publish lên Service, Incremental Refresh sẽ ghi đè để nạp đủ lịch sử."
+        },
+        {
+          "id": "c",
+          "text": "Vì hai tham số này tự động chuyển đổi cột kiểu `Date` sang kiểu `Date/Time` mà không cần nhân bản cột."
+        },
+        {
+          "id": "d",
+          "text": "Để cho phép bảng Fact kết nối trực tiếp vào nhiều thư mục CSV khác nhau mà không cần dùng Folder connector."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Lọc sẵn khoảng ngày nhỏ bằng `RangeStart`/`RangeEnd` giúp quá trình phát triển trên Desktop nhanh hơn và tệp `.pbix` gọn nhẹ; khi đẩy lên Service, chính sách Incremental Refresh tự động ghi đè phạm vi tham số cục bộ để tải đầy đủ dữ liệu lịch sử. A, C và D đều sai.",
+      "order_index": 26
+    },
+    {
+      "id": "f16d60ec-4740-4a22-9dac-d7b3cc2bff44",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "multi_select",
+      "prompt": "Theo tổng kết Thực hành tốt nhất cuối Chương 7, những nguyên tắc nào sau đây cần tuân thủ khi xây dựng truy vấn Power Query cấp doanh nghiệp? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đẩy logic xử lý lên upstream bằng bảng/view có chỉ mục và tránh viết câu lệnh SQL trực tiếp (`in-line SQL`) cho nguồn bảng Fact lớn."
+        },
+        {
+          "id": "b",
+          "text": "Giữ lại toàn bộ các cột \"phòng hờ\" (`just in case`) trong bảng Fact ngay từ đầu để tránh phải mở lại Power Query sau này."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ áp dụng bước sắp xếp (`Sort`) khi thực sự cần thiết vì thao tác này rất tốn thời gian và tài nguyên trên dữ liệu lớn."
+        },
+        {
+          "id": "d",
+          "text": "Tránh tách dữ liệu thành từng bảng/truy vấn riêng cho từng năm (period-specific tables); hãy gộp vào một bảng duy nhất."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Chương 7 nhấn mạnh: đẩy xử lý lên upstream bằng bảng/view có index và tránh in-line SQL (dễ làm gãy Query Folding), hạn chế `Sort` không cần thiết (chỉ dùng khi buộc phải có cho một số phép biến đổi hoặc hỗ trợ nén dữ liệu), và không tách bảng theo từng năm. B sai vì phải luôn loại bỏ các cột không cần thiết (rất dễ thêm lại sau nếu cần).",
+      "order_index": 27
+    },
+    {
+      "id": "db1e6bc6-6718-4aca-ba66-ae33a764b142",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "question_type": "multi_select",
+      "prompt": "Dựa trên bảng so sánh thời gian xử lý 32 tháng dữ liệu (~20 triệu dòng, Table 7-4) và bài học ROI của Chương 7, những nhận định nào sau đây là chính xác? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xử lý CSV trên Azure Storage bằng Fabric Pipelines & Spark Notebooks (12 phút) nhanh hơn đáng kể so với Fabric Dataflow Gen2 (30 phút)."
+        },
+        {
+          "id": "b",
+          "text": "Dù Fabric Dataflow Gen2 tốn 30 phút tương đương Power BI Desktop, nó mang lại giá trị lớn nhờ tập trung hóa dữ liệu sạch vào Lakehouse để nhiều báo cáo tái sử dụng."
+        },
+        {
+          "id": "c",
+          "text": "Không bắt buộc phải chuyển mọi giải pháp lên kho dữ liệu doanh nghiệp nếu lợi tức đầu tư (ROI) không tương xứng với quy mô và vòng đời dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Đọc trực tiếp CSV cục bộ bằng Power BI Desktop luôn nhanh hơn việc đọc từ Fabric Lakehouse qua SQL Analytics endpoint vì không tốn thời gian mạng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Theo Table 7-4 (20 triệu dòng): Desktop CSV = 30 phút; Dataflow Gen2 = 30 phút (nhưng tập trung hóa vào Lakehouse để tái sử dụng); Fabric Pipelines & Spark Notebooks = 12 phút; Lakehouse + Desktop = 6 phút; Lakehouse + Service Incremental Refresh = 1–3 phút. D sai vì đọc Lakehouse (6 phút) nhanh hơn gấp 5 lần đọc CSV cục bộ (30 phút).",
+      "order_index": 28
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "fc214dd7-0d94-427d-ae09-504272afa27e",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Query Folding trong Power Query là gì?",
+      "back_text": "Cơ chế dịch các bước biến đổi Power Query thành truy vấn gốc (native query) để nguồn dữ liệu (như SQL Server, Lakehouse SQL endpoint) thực thi trực tiếp ở upstream, thay vì xử lý cục bộ trên Power Query engine.",
+      "hint": "Đẩy xử lý lên nguồn",
+      "order_index": 1
+    },
+    {
+      "id": "f963b17a-7e03-4204-80c7-1c695d5f646b",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Liệt kê các sản phẩm Microsoft tiêu biểu tích hợp Power Query engine.",
+      "back_text": "10 sản phẩm/dịch vụ: Excel, Power BI Desktop, Power BI Dataflow Gen1, Fabric Dataflow Gen2, Fabric Data Warehouse visual query, Azure Data Factory, Azure Synapse Analytics, Dataverse, Power Apps, và Dynamics 365 (Insights, Finance & Operations).",
+      "hint": "10 nền tảng Microsoft",
+      "order_index": 2
+    },
+    {
+      "id": "26f719be-11cb-4500-bcc5-c5277c251f6e",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Flat files (CSV/Folder) vs Relational Database về mặt Query Folding?",
+      "back_text": "Flat files trong thư mục/file share/storage container KHÔNG hỗ trợ Query Folding nên xử lý chậm và khó mở rộng khi dữ liệu lớn; ngược lại, CSDL quan hệ (SQL Server, Azure SQL, Fabric Lakehouse SQL endpoint) hỗ trợ Query Folding.",
+      "hint": "Nguồn nào hỗ trợ folding?",
+      "order_index": 3
+    },
+    {
+      "id": "24d47a18-b780-4d0e-8941-d16ba0625fdd",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Khi dùng Folder connector (`Combine & Transform Data`), Power Query tự động tạo nhóm `Helper Queries` gồm những thành phần nào?",
+      "back_text": "Gồm `Sample File`, `Parameter1 (Sample File)`, hàm `Transform File` (`fx`), và `Transform Sample File`. Với mỗi tệp trong thư mục (cùng định dạng), Power Query gọi `Transform File` nạp từng tệp vào bộ nhớ rồi gộp lại.",
+      "hint": "4 đối tượng tự sinh",
+      "order_index": 4
+    },
+    {
+      "id": "3d85eaee-91f6-4b96-b1ea-31fb7cf04de3",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Hạn chế lớn nhất về kiến trúc khi nạp dữ liệu lịch sử nhiều năm bằng Folder connector từ tệp CSV?",
+      "back_text": "Mỗi lần thêm tệp mới vào thư mục, Power Query buộc phải đọc và xử lý lại TOÀN BỘ các tệp lịch sử cũ không hề thay đổi (ví dụ: 32 tệp / 20 triệu dòng mất ~30 phút trên laptop 16 GB RAM).",
+      "hint": "Tái xử lý toàn bộ",
+      "order_index": 5
+    },
+    {
+      "id": "97cfdc9c-4512-4d8a-a974-228ef2713b53",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Khi nào nên bỏ chọn `Enable load` trên một truy vấn Power Query?",
+      "back_text": "Luôn bỏ chọn `Enable load` trên các truy vấn trung gian (`Base Queries`, bảng tra cứu chỉ dùng để Merge như `L_UNIQUE_CARRIERS`, và `Helper Queries`) để không nạp chúng thành bảng vật lý gây phình semantic model.",
+      "hint": "Truy vấn trung gian",
+      "order_index": 6
+    },
+    {
+      "id": "b630c95d-f490-4c44-80e1-4dd13b9e875d",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Cách tổ chức Query Groups chuẩn doanh nghiệp trong Power Query Editor?",
+      "back_text": "Gom nhóm truy vấn theo vai trò logic: `Parameters`, `Base Queries`, `Output Queries`, `Transform File ...` (`Helper Queries`), và `Other Queries`, giúp dự án dễ đọc và bảo trì.",
+      "hint": "Phân nhóm truy vấn",
+      "order_index": 7
+    },
+    {
+      "id": "e72f3f49-69c9-4437-bac1-2f0993a85952",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Khuyến nghị lưu trữ tệp dự án Power BI (`.pbip` vs `.pbix`) khi bắt đầu phát triển?",
+      "back_text": "Dùng thư mục Git local repo (ví dụ `C:\\GitHub Repos\\...`) cho dự án định dạng `.pbip` để quản lý phiên bản, hoặc thư mục đồng bộ OneDrive cho tệp `.pbix` để tự động sao lưu.",
+      "hint": "Quản lý phiên bản, sao lưu",
+      "order_index": 8
+    },
+    {
+      "id": "a4a30fe5-f843-4c96-a13a-c44ea6ae9401",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Cách xử lý Data Quality Problem #1: khoảng trắng thừa ở cuối tên cột (`Operating_Airline `)?",
+      "back_text": "Sửa sớm nhất có thể ngay trong `Base query` để mọi truy vấn con thừa hưởng tên sạch; đổi tên bước (Step Name) và ghi `Description` trong `Step Properties` để giải thích lý do sửa.",
+      "hint": "Sửa lỗi tiêu đề cột",
+      "order_index": 9
+    },
+    {
+      "id": "3d186eb6-1b1d-473b-a8f2-81e5bafee2cc",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Chú thích `// ...` trong Advanced Editor có mối liên hệ gì với `Step Properties`?",
+      "back_text": "Đồng bộ hai chiều: chú thích `// ...` viết phía trên một bước trong mã M sẽ hiện trong trường `Description` của `Step Properties` và hiển thị thành biểu tượng tooltip trên bước đó ở danh sách `Applied Steps`.",
+      "hint": "Đồng bộ mã M và UI",
+      "order_index": 10
+    },
+    {
+      "id": "c771c39e-f864-4d04-b04c-c37d2c212665",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Cấu trúc khối `let ... in ...` trong ngôn ngữ M hoạt động như thế nào?",
+      "back_text": "Khối `let` gán các biểu thức/đối tượng bảng cho từng biến (mỗi biến tương ứng một bước trong `Applied Steps`, nhận bảng từ bước trước và trả về bảng mới); khối `in` trả về biến cuối làm đầu ra truy vấn.",
+      "hint": "Cấu trúc cơ bản mã M",
+      "order_index": 11
+    },
+    {
+      "id": "90056020-1fc1-4669-885b-01fbc68ec8f4",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Ngôn ngữ M bắt nguồn từ đâu và có đặc điểm lập trình gì?",
+      "back_text": "M có nguồn gốc từ TypeScript (tiến hóa từ JavaScript và JSON), hỗ trợ các khái niệm hướng đối tượng đơn giản hóa (classes, methods, functions); các hàm Table nhận vào một bảng và trả về một đối tượng bảng mới.",
+      "hint": "Nguồn gốc ngôn ngữ M",
+      "order_index": 12
+    },
+    {
+      "id": "c2b7b2c3-94ca-4e67-bacb-91376f5fc995",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Mục đích của Power Query Parameters trong giải pháp doanh nghiệp là gì?",
+      "back_text": "Quản lý tập trung các giá trị cấu hình dễ thay đổi như đường dẫn tệp/thư mục, URL, tên server/database, khoảng ngày và điều kiện lọc — giúp đổi môi trường (Dev/Test/Prod) chỉ tại một chỗ.",
+      "hint": "Cấu hình tập trung",
+      "order_index": 13
+    },
+    {
+      "id": "bef8c64b-6d4d-440b-aca3-45ba8d79f601",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Viết cú pháp M nối tham số `SourceFilePath` để đọc thư mục con `CSV Header` và tệp `L_UNIQUE_CARRIERS.csv`.",
+      "back_text": "Thư mục: `Folder.Files( SourceFilePath & \"\\CSV Header\" )`\nTệp CSV: `Csv.Document(File.Contents( SourceFilePath & \"\\Lookup Tables\\L_UNIQUE_CARRIERS.csv\" ), ...)` (dùng toán tử `&` để nối chuỗi).",
+      "hint": "Toán tử nối chuỗi M",
+      "order_index": 14
+    },
+    {
+      "id": "c42734a5-2611-498c-963a-ba2b19d94893",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "`Reference` vs `Duplicate` khi tạo truy vấn con từ một Base query?",
+      "back_text": "`Reference` lấy kết quả đầu ra của Base query làm bước `Source` (kế thừa mọi thay đổi làm sạch ở gốc); `Duplicate` sao chép toàn bộ mã M thành bản độc lập (sửa gốc không cập nhật sang bản sao).",
+      "hint": "Kế thừa hay sao chép?",
+      "order_index": 15
+    },
+    {
+      "id": "9707bd01-95cb-45f2-b4f5-8dd4df8701bd",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Bẫy kiểu dữ liệu khi tạo Custom Column trong Power Query là gì?",
+      "back_text": "Custom Column mặc định mang kiểu chưa xác định (`ABC 123` / Any). Luôn phải thêm bước đổi kiểu tường minh (ví dụ `Text`) sau khi tạo, ví dụ cho cột `[Origin Airport Code] & \"-\" & [Origin City Name]`.",
+      "hint": "Kiểu mặc định ABC 123",
+      "order_index": 16
+    },
+    {
+      "id": "88a78356-1dba-4624-9ea1-5c191516ef09",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Lưu ý hiệu năng khi dùng `Remove Duplicates` để trích xuất Dimension từ nguồn CSV?",
+      "back_text": "`Remove Duplicates` trên nguồn không hỗ trợ Query Folding (như thư mục CSV) rất tốn tài nguyên vì Power Query phải nạp toàn bộ mọi tệp CSV vào bộ nhớ để lọc trùng trên toàn tập dữ liệu.",
+      "hint": "Chi phí lọc trùng CSV",
+      "order_index": 17
+    },
+    {
+      "id": "255f85f9-7790-4e8f-a5c1-a073c0f1bb61",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Khi Merge `Airlines` (từ Fact) với `L_UNIQUE_CARRIERS` (740+ hãng), nên dùng loại Join nào và lưu ý gì khi Expand?",
+      "back_text": "Dùng **Inner join** (only matching rows) để loại bỏ các hãng không hoạt động; khi Expand chỉ chọn cột cần thiết (`Description`) và **bỏ chọn** \"Use original column name as prefix\".",
+      "hint": "Loại Join và tùy chọn Expand",
+      "order_index": 18
+    },
+    {
+      "id": "cebe2879-265d-46e2-b453-8184eb05fedf",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Giải thích biểu thức M `{ Number.From(FlightDateStart)..Number.From(FlightDateEnd) }` khi tạo bảng Date.",
+      "back_text": "Toán tử `{ a..b }` sinh danh sách số nguyên liên tiếp, nên `Number.From` chuyển kiểu `Date` sang số serial nội bộ (ví dụ `1/1/2022` → `44562`). Sau đó chọn `To Table` rồi đổi kiểu cột từ `123` sang `Date`.",
+      "hint": "Sinh dãy ngày trong M",
+      "order_index": 19
+    },
+    {
+      "id": "44d84b0c-4c03-4e8b-9f5f-cf9b55130bb7",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Thực hành tốt nhất cho bảng Date: Power Query Date Table vs `Auto Date/Time`?",
+      "back_text": "Ưu tiên nhập bảng Date chuẩn của tổ chức từ upstream; nếu tự tạo trong Power Query thì phải sinh đầy đủ các năm (tháng 1–12) để tái sử dụng. **Tuyệt đối không dùng `Auto Date/Time`**.",
+      "hint": "Quy tắc bảng Date",
+      "order_index": 20
+    },
+    {
+      "id": "7c526435-0a23-40c5-8550-ae1f0795be88",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Data Quality Problem #2 — \"The Curse of Military Time\" là gì và cách khắc phục?",
+      "back_text": "Ngành hàng không/quân đội ghi nửa đêm là `\"2400\"`, nhưng Power Query chỉ nhận `00:00` đến `23:59` nên báo lỗi khi ép kiểu `Time`. Khắc phục: `Replace Values` đổi `\"2400\"` → `\"0000\"` trước khi đổi sang `Time`.",
+      "hint": "Lỗi nửa đêm 2400",
+      "order_index": 21
+    },
+    {
+      "id": "05a02979-71c4-4a8e-9c29-f8233e55c15b",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Bẫy Leading-Zero khi xử lý cột giờ 4 chữ số (ví dụ `\"0130\"`) trong Power Query là gì?",
+      "back_text": "Phải hủy bước tự động ép kiểu sang `Whole Number` ở Base query để giữ cột ở dạng `Text`. Nếu thành số `130` (mất số 0 đầu), bước chuyển sang kiểu `Time` (`1:30 AM`) sẽ thất bại.",
+      "hint": "Mất số 0 ở đầu",
+      "order_index": 22
+    },
+    {
+      "id": "795e6e82-9ea2-424c-b40a-ad8dd2bb4593",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Kết quả thực nghiệm tối ưu hóa bước (Step Consolidation) cho 6 cột giờ trong Chương 7?",
+      "back_text": "Chọn đồng thời cả 6 cột để gộp 6 bước `Change Type` thành 1 bước duy nhất chạy nhanh hơn; nhưng cố viết M code `Text.Replacer` gộp 6 bước Replace thành 1 lại **không nhanh hơn** mà làm kém rõ ràng.",
+      "hint": "Gộp Change Type vs Replace",
+      "order_index": 23
+    },
+    {
+      "id": "dd645e28-93ef-4b9c-ab99-032d0f9d8507",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Quy ước đặt tên cột hiển thị vs cột ẩn (keys, sort-by) trong bảng Fact?",
+      "back_text": "Cột hiển thị cho người dùng báo cáo đổi sang **Title Case** thân thiện; các cột bị ẩn trong mô hình (khóa chính/ngoại, cột sort-by) có thể giữ nguyên quy ước đặt tên của database.",
+      "hint": "Title Case vs Database naming",
+      "order_index": 24
+    },
+    {
+      "id": "8c72c990-45ac-4e92-9fe4-a958fe0bd017",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Kiến trúc Lakehouse ở Ví dụ 2 lưu trữ dữ liệu ở định dạng nào và kết nối từ Power BI ra sao?",
+      "back_text": "Dữ liệu sạch từ Azure BLOB → Dataflow Gen2/Spark được lưu trong **Fabric Lakehouse** dạng tệp **Delta Parquet** trên OneLake; Power BI kết nối qua **SQL Analytics endpoint** bằng connector `SQL Server` (`Sql.Database(SQLServerName, SQLDatabaseName)`).",
+      "hint": "Delta Parquet & SQL endpoint",
+      "order_index": 25
+    },
+    {
+      "id": "f548deef-f134-43aa-bc60-63c92a2d1937",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Ràng buộc đặt tên của Fabric Lakehouse khác gì so với SQL Server và Fabric Warehouse?",
+      "back_text": "Fabric Lakehouse **không hỗ trợ khoảng trắng** trong tên bảng và tên cột (khác với SQL Server/Fabric Warehouse), vì vậy cần một bước `Renamed Columns` nhẹ trong Power Query.",
+      "hint": "Khoảng trắng trong tên cột",
+      "order_index": 26
+    },
+    {
+      "id": "a8028329-6cc5-4607-bc09-be6814c1f0ec",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Network Latency ảnh hưởng thế nào khi Refresh bảng lớn từ Fabric Lakehouse trên Desktop vs Service?",
+      "back_text": "Full refresh 20 triệu dòng trên Power BI Service (cùng capacity và Azure region) mất ~6 phút, nhưng chạy trên Power BI Desktop cách xa >2.000 dặm mất ~12 phút (gấp đôi) do độ trễ mạng internet.",
+      "hint": "Desktop xa vs Service cùng region",
+      "order_index": 27
+    },
+    {
+      "id": "02c03e3e-178c-4c69-822f-ed1ab0308e7b",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Điều kiện tiên quyết và tên tham số bắt buộc của Incremental Refresh trong Power Query?",
+      "back_text": "Bắt buộc nguồn hỗ trợ **Query Folding**, và tạo đúng 2 tham số phân biệt hoa-thường là `RangeStart` và `RangeEnd`, cả hai đều có kiểu **`Date/Time`** (không phải Date).",
+      "hint": "3 yêu cầu bắt buộc",
+      "order_index": 28
+    },
+    {
+      "id": "b699096e-375d-4f79-884d-8a9961bd1a8a",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Quy tắc toán tử lọc cho `RangeStart` và `RangeEnd` để tránh đếm trùng dữ liệu?",
+      "back_text": "`RangeStart` dùng inclusive (`is after or equal to` / `>=`, vd `1/1/2024`); `RangeEnd` dùng **exclusive** (`is before` / `<`, vd `1/1/2025` để lấy trọn năm 2024 mà không trùng mốc giao thời).",
+      "hint": "Inclusive start, exclusive end",
+      "order_index": 29
+    },
+    {
+      "id": "37905321-c9bc-4c02-b041-f707bcafa668",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Làm thế nào áp dụng Incremental Refresh nếu bảng Fact chỉ có cột kiểu `Date` (như `FlightDate`)?",
+      "back_text": "Nhân bản (Duplicate) cột `FlightDate`, đổi tên (vd `FlightDateTime`), chuyển kiểu sang **`Date/Time`**, rồi áp dụng bộ lọc `Date/Time Filters` → `Between` với `RangeStart` (`>=`) và `RangeEnd` (`<`).",
+      "hint": "Chuyển Date sang Date/Time",
+      "order_index": 30
+    },
+    {
+      "id": "75984193-303e-4846-b2ec-d4e58f4a58fe",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Vì sao vẫn nên tạo `RangeStart`/`RangeEnd` trên bảng Fact lớn ngay cả khi chưa bật Incremental Refresh?",
+      "back_text": "Giúp giới hạn lượng dòng tải về Power BI Desktop khi phát triển, tăng tốc refresh cục bộ và giữ tệp `.pbix` nhỏ gọn; khi publish lên Service, Incremental Refresh sẽ ghi đè để nạp đầy đủ lịch sử.",
+      "hint": "Lợi ích phát triển cục bộ",
+      "order_index": 31
+    },
+    {
+      "id": "8708161b-67f6-4691-8339-aa40f7bd8976",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Cơ chế **Partitions** của Analysis Services giúp Incremental Refresh tăng tốc như thế nào?",
+      "back_text": "Chia bảng thành các partition lưu trữ nội bộ độc lập (ẩn với người dùng báo cáo), cho phép xử lý **riêng biệt và song song**: lần đầu nạp 20 triệu dòng chỉ mất ~3 phút, các lần sau chỉ nạp cửa sổ mới mất dưới 1 phút.",
+      "hint": "Xử lý song song độc lập",
+      "order_index": 32
+    },
+    {
+      "id": "75e73285-0a7a-4ded-a10c-7e90a9926416",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "So sánh tốc độ xử lý 32 tháng (~20 triệu dòng) trong Table 7-4 của Chương 7.",
+      "back_text": "- Local CSV + Desktop: **30 phút**\n- Azure CSV + Dataflow Gen2: **30 phút** (tái sử dụng qua Lakehouse)\n- Azure CSV + Fabric Pipelines & Spark: **12 phút**\n- Lakehouse + Desktop: **6 phút**\n- Lakehouse + Service Incremental Refresh: **1–3 phút**.",
+      "hint": "5 mốc thời gian Table 7-4",
+      "order_index": 33
+    },
+    {
+      "id": "d0edab18-bebc-4eee-a5f1-d4d64768b163",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "9 bước chuẩn trong quy trình Enterprise Power Query Best Practices (Figure 7-57)?",
+      "back_text": "1) Tạo parameters → 2) Dùng đối tượng hỗ trợ Query Folding → 3) Lọc khoảng ngày bảng Fact lớn → 4) Xóa cột thừa → 5) Đổi tên cột → 6) Đổi kiểu dữ liệu tất cả cột → 7) Áp dụng biến đổi → 8) Đổi tên & chú thích bước → 9) Gộp & tối ưu bước.",
+      "hint": "Thứ tự 9 bước Figure 7-57",
+      "order_index": 34
+    },
+    {
+      "id": "a0174389-f62a-4baf-9426-2f9b3f89c1a2",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Tại sao nên tránh câu lệnh `in-line SQL` cho nguồn truy vấn Power Query (đặc biệt trên bảng Fact lớn)?",
+      "back_text": "Viết `in-line SQL` trực tiếp trong connector thường làm gãy hoặc cản trở Query Folding. Thay vào đó, hãy đóng gói logic vào bảng hoặc **indexed view** ở upstream rồi kết nối trực tiếp tới đối tượng đó.",
+      "hint": "In-line SQL vs Indexed View",
+      "order_index": 35
+    },
+    {
+      "id": "fd17b7a9-8a3a-4669-87e3-1c87319060e2",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "3 công cụ Data Profiling trong Power Query dùng để kiểm tra chất lượng dữ liệu là gì?",
+      "back_text": "`Column Distribution`, `Column Profile`, và `Column Quality` — giúp phát hiện nhanh giá trị trùng lặp (duplicates), giá trị thiếu (missing/null) và giá trị rỗng (empty).",
+      "hint": "3 công cụ kiểm tra cột",
+      "order_index": 36
+    },
+    {
+      "id": "7a56db13-e51d-48d1-8cf3-62af27a34175",
+      "chapter_id": "9a5a3c10-1ae6-42e8-b385-9e5a0fb2c1f8",
+      "front_text": "Quy tắc về cột thừa, bảng tách theo năm, Surrogate Keys và thao tác `Sort` trong Power Query?",
+      "back_text": "- Luôn xóa cột \"just in case\" (dễ thêm lại sau).\n- Không tách bảng theo từng năm (dùng 1 bảng thống nhất).\n- Tạo surrogate key ở ETL upstream (hoặc Index key cho Dimension nếu nguồn không đảm bảo duy nhất).\n- Chỉ `Sort` khi thật sự cần vì rất tốn tài nguyên.",
+      "hint": "Quy tắc tối ưu mô hình",
+      "order_index": 37
+    }
+  ]
+}

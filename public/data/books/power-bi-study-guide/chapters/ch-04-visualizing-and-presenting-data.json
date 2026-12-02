@@ -1,0 +1,1394 @@
+{
+  "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+  "chapter_number": 4,
+  "slug": "ch-04-visualizing-and-presenting-data",
+  "title": "Chương 4: Visualizing and Presenting Data (Trực quan hóa và trình bày dữ liệu)",
+  "summary": "Chương 4 trình bày toàn diện về các loại hình báo cáo trong Power BI (interactive report, paginated report, Analyze in Excel, scorecard, dashboard), thiết kế thẩm mỹ với theme, tương tác và điều hướng (visual interactions, drilldown, drillthrough, tooltips, bookmarks, slicers/filters), tính năng ngôn ngữ tự nhiên (Q&A, Narratives) cùng tiêu chí lựa chọn biểu đồ chuẩn, custom visuals, phân cấp/nhóm và visual AI nâng cao.",
+  "questions": [
+    {
+      "id": "0fe370fd-bb7e-424d-8105-4f9b83dc1d00",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Bộ phận kế toán cần một báo cáo danh sách hóa đơn dài hàng trăm trang, định dạng chuẩn xác từng dòng để in ấn và xuất ra file PDF hoặc Excel hàng tháng. Loại báo cáo nào trong hệ sinh thái Power BI phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Paginated report được xây dựng dựa trên công nghệ SQL Server Reporting Services (SSRS)."
+        },
+        {
+          "id": "b",
+          "text": "Power BI dashboard ghim trực tiếp các bảng dữ liệu từ nhiều report khác nhau."
+        },
+        {
+          "id": "c",
+          "text": "Power BI Scorecard sử dụng tính năng Metrics để theo dõi tiến độ từng hóa đơn."
+        },
+        {
+          "id": "d",
+          "text": "Power BI interactive report thiết kế bằng visual Table với thanh cuộn dọc."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Paginated report (tích hợp từ SSRS vào Power BI service từ năm 2019) được tối ưu cho danh sách, bảng và ma trận trải dài nhiều trang với độ chính xác cao khi in ấn và xuất ra PDF/Excel. Interactive report ưu tiên tương tác trên một màn hình thay vì xuất/in nhiều trang; dashboard chỉ ghim tile tóm tắt; scorecard dùng cho KPI/OKR.",
+      "order_index": 1
+    },
+    {
+      "id": "c105bfa8-b9d7-4331-ba03-bce0e17bfd08",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Người dùng tài chính muốn phân tích dữ liệu Power BI bằng PivotTable và các hàm cube ngay trong Excel mà không tạo bản sao dữ liệu ngoại tuyến rời rạc. Tính năng Analyze in Excel hoạt động theo cơ chế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sao chép một bản sao cục bộ của semantic model vào trong tệp Excel khi tải xuống."
+        },
+        {
+          "id": "b",
+          "text": "Thiết lập kết nối trực tiếp (live connection) từ Excel đến semantic model đã xuất bản."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển đổi báo cáo Power BI thành paginated report rồi nhúng ảnh chụp vào Excel."
+        },
+        {
+          "id": "d",
+          "text": "Tự động xuất toàn bộ bảng dữ liệu sang tệp CSV rồi nạp vào workbook Excel."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Analyze in Excel không sao chép hay tách rời dữ liệu mà duy trì live connection trực tiếp từ Excel (bản web hoặc desktop) tới semantic model được quản lý tập trung trên Power BI service, hỗ trợ PivotTable và cube functions. Các phương án xuất CSV, sao chép cục bộ hay nhúng ảnh đều sai bản chất live connection.",
+      "order_index": 2
+    },
+    {
+      "id": "84a92cf9-1ccb-4def-aed1-b8086463ab21",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây đúng về đối tượng Dashboard trong Power BI service?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ có thể được tạo trong Power BI service, không thể tạo trong Power BI Desktop."
+        },
+        {
+          "id": "b",
+          "text": "Cho phép ghim (pin) các visual được chọn từ nhiều report khác nhau thành các tile trên một lưới."
+        },
+        {
+          "id": "c",
+          "text": "Các visual được ghim trên cùng một dashboard sẽ tự động cross-filter lẫn nhau khi người dùng nhấp chọn."
+        },
+        {
+          "id": "d",
+          "text": "Khi nhấp vào một tile trên dashboard, người dùng sẽ được điều hướng về report gốc chứa visual đó."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Trong Power BI service, dashboard được tạo trên web (không tạo trong Desktop), gồm các tile ghim từ nhiều report (hoặc video, trang web) và nhấp vào tile sẽ mở report nguồn. Phương án c sai vì khác với Power BI report, các visual ghim trên dashboard KHÔNG tương tác hay cross-filter lẫn nhau.",
+      "order_index": 3
+    },
+    {
+      "id": "b8f55a6b-a571-4626-bacb-aa857765d3a3",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Tính năng Metrics (và Scorecards) trong Power BI service phục vụ mục đích chính nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ghim các visual tương tác từ nhiều workspace vào một trang duy nhất để thực hiện cross-filtering chéo."
+        },
+        {
+          "id": "b",
+          "text": "Theo dõi chỉ số hiệu năng tải trang và thống kê lượt xem báo cáo trên toàn bộ tenant Power BI."
+        },
+        {
+          "id": "c",
+          "text": "Cung cấp khung cấu trúc để định nghĩa và theo dõi Objectives and Key Results (OKRs) và KPI theo chuỗi thời gian."
+        },
+        {
+          "id": "d",
+          "text": "Tự động tạo các measure DAX phức tạp bằng trí tuệ nhân tạo cho mọi bảng dữ liệu trong semantic model."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Tính năng Metrics trong Power BI service độc lập với báo cáo thông thường, cung cấp giao diện đơn giản để tạo scorecard, định nghĩa và theo dõi OKRs/KPIs theo chuỗi thời gian (nhập tay hoặc liên kết từ report đã xuất bản) và chia sẻ lên metrics hub. Nó không phải báo cáo usage metrics (b), không tự sinh DAX (d) và không phải dashboard (a).",
+      "order_index": 4
+    },
+    {
+      "id": "a1c4f58d-7bb2-44bc-8f25-6c5fd40a508d",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Trong hệ sinh thái kể chuyện bằng dữ liệu (data storytelling) của Power BI, vai trò riêng biệt của Power BI App là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cung cấp trình soạn thảo kéo-thả để thiết kế bảng biểu in ấn nhiều trang theo chuẩn báo cáo vận hành."
+        },
+        {
+          "id": "b",
+          "text": "Thay thế hoàn toàn semantic model bằng cách lưu trữ dữ liệu thô trực tiếp trong từng trang báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép người dùng cuối chỉnh sửa trực tiếp công thức DAX và cấu trúc quan hệ bảng trên trình duyệt."
+        },
+        {
+          "id": "d",
+          "text": "Đóng gói các dashboard và report thành trải nghiệm có chọn lọc, kiểm soát nội dung lãnh đạo nhìn thấy để tránh quá tải thông tin."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Power BI App đóng gói dashboard và report một cách có tổ chức, kiểm soát những gì lãnh đạo nhìn thấy để tránh quá tải thông tin, kết nối từ dashboard phát hiện vấn đề sang report phân tích nguyên nhân. Paginated report mới phục vụ in ấn nhiều trang (a); App không thay thế semantic model (b) hay cho phép sửa DAX (c).",
+      "order_index": 5
+    },
+    {
+      "id": "13bee359-5c63-4d64-b2b3-d829a7f40015",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Khi thiết kế báo cáo theo nguyên lý Form, Fit và Function, việc áp dụng một tệp Power BI Theme (định dạng JSON) mang lại lợi ích cốt lõi nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đảm bảo diện mạo và nhận diện thương hiệu nhất quán về màu sắc, phông chữ, nền và đường viền trên toàn báo cáo."
+        },
+        {
+          "id": "b",
+          "text": "Áp dụng các quy tắc bảo mật cấp dòng (RLS) và nhãn nhạy cảm đồng bộ cho tất cả trang báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển đổi tự động nguồn dữ liệu của báo cáo giữa môi trường phát triển và môi trường vận hành."
+        },
+        {
+          "id": "d",
+          "text": "Tự động tối ưu hóa tốc độ làm mới dữ liệu và giảm dung lượng lưu trữ của tệp .pbix."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Power BI Theme là tệp JSON định nghĩa background colors, font styles/sizes, chart colors và border styles, giúp đảm bảo tính nhất quán về thẩm mỹ và thương hiệu cho toàn báo cáo và các visual dùng thuộc tính mặc định. Theme không ảnh hưởng dung lượng/tốc độ refresh (d), bảo mật (b) hay nguồn dữ liệu (c).",
+      "order_index": 6
+    },
+    {
+      "id": "05443366-3610-44c5-8077-a556e94c73d6",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Một nhà phát triển chọn màu cho một biểu đồ cột bằng liên kết 'More colors' (bộ trộn màu) thay vì chọn trong bảng 'Theme colors'. Điều gì xảy ra khi sau đó họ đổi sang một Power BI Theme khác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI tự động ánh xạ màu đó sang sắc độ gần nhất trong 8 màu cơ sở của theme mới."
+        },
+        {
+          "id": "b",
+          "text": "Màu đã chọn qua 'More colors' được giữ nguyên cố định và không thay đổi theo theme mới."
+        },
+        {
+          "id": "c",
+          "text": "Biểu đồ sẽ quay về màu xanh dương mặc định ban đầu của Power BI Desktop."
+        },
+        {
+          "id": "d",
+          "text": "Power BI báo lỗi xung đột JSON và từ chối áp dụng theme mới cho toàn bộ trang."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Chọn màu qua 'More colors' tạo ra một ngoại lệ màu tường minh (explicit color) mà Power BI luôn giữ cố định bất kể bạn đổi sang theme nào. Do đó, thực hành tốt là dùng màu trong bảng Theme colors (8 màu cơ sở + đen/trắng cùng 5 sắc độ sáng/tối) để visual tự động cập nhật khi đổi theme.",
+      "order_index": 7
+    },
+    {
+      "id": "63f916c9-17aa-4f04-8cfc-000d5b4dd2cf",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Bạn cần tối ưu một báo cáo Power BI để ban lãnh đạo xem thuận tiện trên điện thoại thông qua ứng dụng Power BI mobile app. Phương án nào sau đây đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc chuyển toàn bộ báo cáo sang bảng màu đơn sắc để đáp ứng tiêu chuẩn hiển thị của nhà mạng viễn thông."
+        },
+        {
+          "id": "b",
+          "text": "Thiết lập kích thước pixel trang báo cáo khớp chính xác với độ phân giải màn hình của một mẫu điện thoại cụ thể."
+        },
+        {
+          "id": "c",
+          "text": "Sử dụng Page view và Mobile layout để chọn lọc, sắp xếp các visual theo chiều dọc sao cho báo cáo responsive và dễ dùng."
+        },
+        {
+          "id": "d",
+          "text": "Hướng dẫn lãnh đạo mở Power BI mobile app để tự chỉnh sửa bố cục và thêm visual mới ngay trên điện thoại."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong Desktop hoặc web report designer, bạn dùng Page view và Mobile layout để chọn các visual cần thiết từ bản desktop và sắp xếp theo chiều dọc (hỗ trợ cuộn dọc) giúp báo cáo responsive và dễ sử dụng. Không cần cố định pixel theo một thiết bị (b); Power BI mobile app chỉ để XEM, không cho chỉnh sửa (d); (a) không có thật.",
+      "order_index": 8
+    },
+    {
+      "id": "8abd822d-4060-4015-8737-551c5dd92fac",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Trên trang báo cáo có một Matrix (danh mục sản phẩm) và một Bar chart (doanh thu theo nhà sản xuất). Khi chọn 'Cameras and camcorders' trong Matrix, bạn muốn Bar chart vẫn hiển thị đầy đủ tất cả nhà sản xuất nhưng làm nổi bật phần doanh thu thuộc danh mục đó. Bạn cần cấu hình gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mở thẻ View, bật Sync slicers và liên kết Matrix với Bar chart theo chế độ hiển thị toàn phần."
+        },
+        {
+          "id": "b",
+          "text": "Đổi loại biểu đồ của Bar chart sang Pie chart vì chỉ biểu đồ tròn mới hỗ trợ chế độ làm nổi bật."
+        },
+        {
+          "id": "c",
+          "text": "Thêm một bộ lọc cấp trang (Page-level filter) trong Filters pane với điều kiện 'Cameras and camcorders'."
+        },
+        {
+          "id": "d",
+          "text": "Mở thẻ Format, chọn Edit interactions khi đang chọn Matrix và đổi biểu tượng tương tác trên Bar chart từ Filter sang Highlight."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Từ thẻ Format, tính năng Edit interactions cho phép thay đổi cách một visual phản ứng khi người dùng chọn giá trị ở visual khác. Chế độ Filter ẩn hoàn toàn các nhà sản xuất không liên quan, còn chế độ Highlight giữ nguyên tất cả nhà sản xuất và làm nổi bật phần giá trị tương ứng. Sync slicers chỉ dành cho slicer; Page-level filter sẽ lọc cứng cả trang.",
+      "order_index": 9
+    },
+    {
+      "id": "5c0b42ed-0d67-49c6-9c51-0461b6ba6277",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Điều kiện cốt lõi để một biểu đồ đường (line chart) hỗ trợ điều hướng Drilldown nhiều cấp từ Year xuống Month rồi xuống Date là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt một natural hierarchy (hoặc chuỗi trường phân cấp Year, Month, Date) vào trục x-axis của biểu đồ."
+        },
+        {
+          "id": "b",
+          "text": "Cấu hình ít nhất ba Bookmark tương ứng với từng cấp độ thời gian và gán chúng vào các nút điều hướng."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển biểu đồ đường sang biểu đồ Decomposition tree vì line chart không hỗ trợ thao tác Drill down."
+        },
+        {
+          "id": "d",
+          "text": "Tạo ba trang báo cáo riêng biệt cho Year, Month, Date và bật tính năng Keep all filters trên cả ba trang."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Drilldown hoạt động ngay trong cùng một visual khi các trường được sắp xếp theo phân cấp tự nhiên (natural hierarchy như Year -> Month -> Date hoặc Continent -> Country -> State -> City) trên trục của visual. Tạo nhiều trang là Drillthrough (d); không cần Bookmark (b); line chart hoàn toàn hỗ trợ Drill down (c).",
+      "order_index": 10
+    },
+    {
+      "id": "cd9193fb-5994-40bb-9d57-84a7ce55abcb",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "multi_select",
+      "prompt": "Để thiết lập điều hướng Drillthrough từ một visual tổng quan sang trang báo cáo chi tiết (target page) trong Power BI, bạn cần thực hiện những thao tác nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bật tùy chọn 'Keep all filters' trên trang đích nếu muốn mang theo toàn bộ bộ lọc từ trang nguồn sang."
+        },
+        {
+          "id": "b",
+          "text": "Thiết lập thuộc tính Page type của trang đích thành 'Drill through' trong nhóm Page information."
+        },
+        {
+          "id": "c",
+          "text": "Đưa một hoặc nhiều trường làm tham số lọc (drillthrough fields) vào vùng cấu hình drillthrough trên trang đích."
+        },
+        {
+          "id": "d",
+          "text": "Cấu hình thủ công từng visual ở trang nguồn để bật menu chuột phải 'Drill through' cho trường đó."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Khi bạn đặt Page type là 'Drill through' và thêm trường tham số lọc vào trang đích, Power BI TỰ ĐỘNG kích hoạt tùy chọn 'Drill through' trên mọi visual ở trang nguồn có nhóm theo trường đó (nên c sai). Tùy chọn 'Keep all filters' giúp giữ nguyên các bộ lọc khác từ trang nguồn sang trang đích.",
+      "order_index": 11
+    },
+    {
+      "id": "f6ab7cc8-752d-4cd8-8af6-f10f533d3ada",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Quy trình đúng để tạo và áp dụng một Custom Tooltip (chú giải tùy chỉnh chứa biểu đồ nhỏ) khi di chuột qua một biểu đồ đường trong Power BI là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một báo cáo Power BI mới hoàn toàn rồi liên kết URL của báo cáo đó vào thuộc tính Tooltip của biểu đồ nguồn."
+        },
+        {
+          "id": "b",
+          "text": "Tạo trang báo cáo mới, đặt Page type thành 'Tooltip' (Allow use as tooltip), thêm trường lọc, rồi chọn Type là 'Report page' ở visual nguồn."
+        },
+        {
+          "id": "c",
+          "text": "Đặt một biểu đồ ẩn đè lên biểu đồ đường trên cùng trang rồi dùng Bookmark để bật hiển thị khi người dùng di chuột."
+        },
+        {
+          "id": "d",
+          "text": "Mở Canvas settings pane trên trang hiện tại và bật trình thiết kế Tooltip designer tích hợp sẵn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Custom tooltip được tạo bằng một trang chuyên biệt trong CÙNG báo cáo: đặt Page type = 'Tooltip' (hoặc Allow use as tooltip), kéo trường tham số lọc vào mục 'Show tooltip on', sau đó trên visual nguồn bật Tooltip với Type = 'Report page' (chọn trang cụ thể hoặc Auto). Không thể liên kết báo cáo khác (a), không dùng bookmark cho hover (c), và Canvas settings không có Tooltip designer (d).",
+      "order_index": 12
+    },
+    {
+      "id": "a64391d3-c9de-4615-a108-da7642540510",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt cốt lõi giữa Visual Storytelling (kể chuyện bằng dữ liệu) và Self-service analytics (phân tích tự phục vụ) trong Power BI là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Visual Storytelling chỉ sử dụng một trang báo cáo duy nhất và không được phép dùng bookmark hay đường dẫn điều hướng."
+        },
+        {
+          "id": "b",
+          "text": "Visual Storytelling không sử dụng semantic model mà chỉ nhập số liệu thủ công vào các hộp văn bản."
+        },
+        {
+          "id": "c",
+          "text": "Visual Storytelling là trải nghiệm có định hướng (guided experience) với mạch dẫn, điểm nhấn và kết luận, dùng dữ liệu sống tương tác."
+        },
+        {
+          "id": "d",
+          "text": "Visual Storytelling bắt buộc phải xuất báo cáo sang tệp PowerPoint tĩnh để ngăn khán giả tương tác với số liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khác với self-service analytics mang tính tự do khám phá, Visual Storytelling là trải nghiệm có dẫn dắt (guided experience) kết hợp báo cáo nhiều trang, visual tương tác, bookmarks và navigation paths — giống như bài thuyết trình PowerPoint nhưng chạy trên dữ liệu sống tương tác để đưa ra kết luận và tạo đồng thuận.",
+      "order_index": 13
+    },
+    {
+      "id": "ee41fdc7-482b-4bb3-b4fa-391e69efdb42",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "multi_select",
+      "prompt": "Những đặc điểm nào sau đây mô tả đúng cách hoạt động của tính năng Q&A trong Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có thể sử dụng thông qua Q&A visual trong report designer hoặc thanh Q&A prompt trên Power BI dashboard."
+        },
+        {
+          "id": "b",
+          "text": "Tự động làm sạch dữ liệu lỗi chính tả trong Power Query trước khi nạp vào semantic model."
+        },
+        {
+          "id": "c",
+          "text": "Khớp các cụm từ ngôn ngữ tự nhiên với đối tượng trong semantic model rồi chuyển đổi thành truy vấn DAX để vẽ visual mới."
+        },
+        {
+          "id": "d",
+          "text": "Cho phép khai báo danh sách từ đồng nghĩa (synonyms) trong model để người dùng có thể hỏi bằng các từ khóa thay thế."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Q&A dịch câu hỏi ngôn ngữ tự nhiên (gõ hoặc nói) sang truy vấn DAX dựa trên đối tượng trong semantic model, hỗ trợ synonyms để nhận diện thuật ngữ thay thế, và dùng được ở cả Q&A visual trên report lẫn Q&A prompt trên dashboard. Q&A không làm sạch dữ liệu trong Power Query (b).",
+      "order_index": 14
+    },
+    {
+      "id": "01d7c9f2-299c-4f82-9675-e31f5cfc5c5b",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Bạn muốn thêm Narrative visual vào trang báo cáo và dùng Copilot để tạo bản tóm tắt dữ liệu tự động bằng AI cho ban điều hành. Điều kiện bắt buộc nào cần phải đáp ứng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc viết sẵn toàn bộ kịch bản văn bản bằng ngôn ngữ Python hoặc R bên trong visual Narrative."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ hoạt động khi toàn bộ trang báo cáo chỉ chứa duy nhất một visual dạng Table hoặc Matrix."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ cần cài đặt Power BI Desktop phiên bản mới nhất và chạy hoàn toàn ngoại tuyến không cần kết nối mạng."
+        },
+        {
+          "id": "d",
+          "text": "Phải kết nối với Power BI service và có quyền truy cập vào Premium capacity để dùng Copilot tạo narrative bằng AI."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Để tạo Narrative visual, bạn phải kết nối tới Power BI service; riêng tùy chọn Copilot (tạo narrative bằng AI theo prompt như tóm tắt cho lãnh đạo, tìm median/outlier) yêu cầu quyền truy cập Premium capacity. Tùy chọn Custom cho phép tự chọn/sửa các cụm câu narrative có sẵn. Narrative thường tóm tắt ngữ cảnh cho nhiều visual trên trang, không giới hạn 1 bảng.",
+      "order_index": 15
+    },
+    {
+      "id": "31641144-dc98-4589-a7cf-566e4bf29f7f",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Bạn thêm một Gauge visual để hiển thị chỉ số Store Sales Revenue hiện tại là $40.41M, đặt Target là $45.68M nhưng KHÔNG thiết lập giá trị Maximum cho thang đo. Biểu đồ Gauge sẽ hiển thị như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giá trị $40.41M luôn nằm ở vị trí 50% vòng cung và giá trị Maximum hiển thị gấp đôi nó ($80.82M)."
+        },
+        {
+          "id": "b",
+          "text": "Biểu đồ Gauge báo lỗi thiếu tham số và không hiển thị vòng cung cho tới khi nhập Maximum."
+        },
+        {
+          "id": "c",
+          "text": "Giá trị $40.41M sẽ tự động đẩy kịch kim ở mức 100% của thang đo."
+        },
+        {
+          "id": "d",
+          "text": "Power BI tự động lấy giá trị Target ($45.68M) làm điểm Maximum ở cuối vòng cung."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đây là một đặc điểm/bẫy kinh điển của Gauge visual: nếu không thiết lập giá trị Maximum ('no maximum'), giá trị hiện tại luôn nằm đúng ở mức 50% và Maximum tự động hiển thị bằng gấp đôi giá trị đó (ví dụ $40.41M -> Max $80.82M). Nếu biết rõ min và max, nên cấu hình tường minh hai thuộc tính này.",
+      "order_index": 16
+    },
+    {
+      "id": "bcb15771-0190-4304-a4b3-d12b9ac48741",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Bạn cần so sánh doanh thu (Store Sales Revenue) giữa các nhà sản xuất sản phẩm (Manufacturer). Vì sao Column chart là lựa chọn phù hợp hơn Line chart trong tình huống này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Line chart không cho phép hiển thị giá trị tiền tệ trên trục tung (y-axis)."
+        },
+        {
+          "id": "b",
+          "text": "Vì danh sách nhà sản xuất là các danh mục rời rạc, không đại diện cho chuỗi thời gian hay tiến trình liên tục."
+        },
+        {
+          "id": "c",
+          "text": "Vì Column chart tự động loại bỏ các nhà sản xuất có doanh thu nhỏ để tránh rối trục hoành."
+        },
+        {
+          "id": "d",
+          "text": "Vì Line chart chỉ hỗ trợ tối đa 5 giá trị trên trục hoành trong Power BI Desktop."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Line chart phù hợp cho chuỗi thời gian hoặc tiến trình liên tục từ giai đoạn này sang giai đoạn khác. Nhà sản xuất (Manufacturer) là nhóm danh mục rời rạc (categorical grouping), nên dùng Column chart hoặc Bar chart để so sánh giá trị. Column chart không tự loại bỏ giá trị nhỏ nếu bạn không lọc Top N (c).",
+      "order_index": 17
+    },
+    {
+      "id": "453f5358-6b92-4287-899c-281ceda16b90",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Biểu đồ cột theo Manufacturer có quá nhiều nhà sản xuất nhỏ khiến trục x bị dày đặc và khó đọc. Trước khi lọc biểu đồ chỉ hiển thị Top 10 nhà sản xuất có doanh thu cao nhất, bạn cần lưu ý nguyên tắc nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển biểu đồ cột sang Pie chart vì biểu đồ tròn xử lý tốt hơn khi có rất nhiều danh mục nhỏ."
+        },
+        {
+          "id": "b",
+          "text": "Tự ý lọc Top 10 và giữ nguyên tiêu đề chung 'Store Sales Revenue by Manufacturer' cho gọn gàng."
+        },
+        {
+          "id": "c",
+          "text": "Xác nhận yêu cầu bằng văn bản từ business stakeholder và đặt tiêu đề rõ ràng để người xem biết đây chỉ là nhóm Top 10."
+        },
+        {
+          "id": "d",
+          "text": "Xóa toàn bộ bản ghi của các nhà sản xuất ngoài Top 10 ngay trong Power Query để giảm dung lượng báo cáo."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Quyết định chỉ tập trung vào Top performers là câu hỏi nghiệp vụ cần do business stakeholder xác nhận (tốt nhất bằng văn bản khi thay đổi yêu cầu), đồng thời tiêu đề báo cáo phải nêu rõ đang hiển thị nhóm Top để tránh gây hiểu nhầm cho người đọc. Xóa dữ liệu ở Power Query làm mất số tổng thực tế; Pie chart còn tệ hơn khi có nhiều danh mục.",
+      "order_index": 18
+    },
+    {
+      "id": "3972a506-428c-4009-86ab-ca6b1140c91e",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Lợi ích chính của việc sắp xếp (sorting) các giá trị danh mục theo doanh thu trên biểu đồ cột hoặc biểu đồ thanh là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động thu nhỏ kích thước biểu đồ để đặt được nhiều visual hơn trên cùng một trang báo cáo."
+        },
+        {
+          "id": "b",
+          "text": "Đồng bộ hóa bảng màu của các cột với các biểu đồ khác trên cùng trang báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Tối ưu hóa tốc độ chạy truy vấn DAX bằng cách giảm số lượng dòng phải quét trong semantic model."
+        },
+        {
+          "id": "d",
+          "text": "Tổ chức các điểm dữ liệu theo thứ tự rõ ràng, logic để người xem dễ dàng xếp hạng và diễn giải."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Sắp xếp giá trị giúp tạo ngữ cảnh xếp hạng (ranking) và tổ chức điểm dữ liệu theo thứ tự logic, rõ ràng giúp dễ đọc và diễn giải hơn. Sắp xếp không làm thay đổi kích thước biểu đồ (a), không đổi bảng màu (b) và không giảm số dòng quét trong model (c).",
+      "order_index": 19
+    },
+    {
+      "id": "c363324c-490d-40aa-90eb-e0219b8acf43",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Khi thêm trường Continent vào Legend của biểu đồ cột doanh thu theo Manufacturer, sự đánh đổi (trade-off) giữa Clustered column chart và Stacked column chart là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Clustered column dễ so sánh chính xác từng giá trị trong cụm nhưng tốn không gian ngang; Stacked column tiết kiệm không gian ngang nhưng khó ước lượng chiều cao tương đối của các đoạn xếp chồng."
+        },
+        {
+          "id": "b",
+          "text": "Clustered column chỉ hiển thị được tỷ lệ phần trăm 100%; Stacked column chỉ hiển thị được giá trị tuyệt đối."
+        },
+        {
+          "id": "c",
+          "text": "Clustered column không hỗ trợ Legend; Stacked column bắt buộc phải dùng trục thời gian ở trục hoành."
+        },
+        {
+          "id": "d",
+          "text": "Clustered column tiết kiệm không gian ngang hơn nhưng khó đo lường chính xác từng cột; Stacked column tốn chỗ hơn nhưng so sánh chính xác hơn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Clustered column đặt các cột cạnh nhau trên cùng đường cơ sở (baseline) nên so sánh giá trị từng nhóm rất chính xác, nhưng nhanh chóng bị chật chội theo chiều ngang. Stacked column tận dụng không gian ngang tốt hơn nhưng các phân đoạn phía trên không cùng đường cơ sở nên khó ước lượng chính xác chiều cao tương đối.",
+      "order_index": 20
+    },
+    {
+      "id": "8a22ef92-cfd5-4b24-805c-7201e180af4f",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây đúng khi lựa chọn Bar chart (biểu đồ thanh ngang) so với Column chart (biểu đồ cột dọc)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phù hợp với thói quen đọc tự nhiên từ trái sang phải của con người khi so sánh giá trị."
+        },
+        {
+          "id": "b",
+          "text": "Khi số danh mục vượt quá chiều cao hiển thị và được sắp xếp giảm dần, người dùng có thể cuộn xuống để xem các giá trị nhỏ hơn."
+        },
+        {
+          "id": "c",
+          "text": "Là lựa chọn tối ưu nhất để phân tích xu hướng chuỗi thời gian (time series trend analysis)."
+        },
+        {
+          "id": "d",
+          "text": "Tận dụng không gian màn hình hiệu quả hơn cho các nhãn danh mục (category labels) dài."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Bar chart (xoay column chart 90 độ) hiển thị nhãn danh mục dài rất gọn, thuận chiều đọc trái-sang-phải và hỗ trợ cuộn dọc khi có nhiều danh mục. Tuy nhiên, Bar chart KHÔNG phù hợp cho phân tích xu hướng chuỗi thời gian (c sai) — line chart và area chart mới là lựa chọn tốt nhất cho time series.",
+      "order_index": 21
+    },
+    {
+      "id": "fa0047d2-1c18-4556-ab75-e3474d5f8937",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Khi trực quan hóa doanh thu hàng tháng của một năm trên Line chart, tháng 9 không có giao dịch phát sinh nào. Cách hiển thị nào là đúng đắn nhất về mặt phân tích chuỗi thời gian?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ hoàn toàn tháng 9 khỏi trục hoành để đường biểu đồ nối liền trực tiếp từ tháng 8 sang tháng 10."
+        },
+        {
+          "id": "b",
+          "text": "Giữ nguyên đầy đủ 12 tháng theo thứ tự thời gian nhờ bảng Date dimension và hiển thị khoảng ngắt (gap) tại tháng 9."
+        },
+        {
+          "id": "c",
+          "text": "Sắp xếp lại trục hoành theo thứ tự bảng chữ cái của tên tháng để ẩn đi sự thiếu hụt dữ liệu tháng 9."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển sang dùng Pie chart vì biểu đồ tròn tự động bỏ qua các tháng không có doanh thu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong chuỗi thời gian (time series), các kỳ trên trục x phải sắp xếp đúng thứ tự thời gian và không được bỏ khuyết kỳ nào (đây là lý do cần bảng Date dimension đầy đủ). Nếu tháng 9 không có dữ liệu, hiển thị khoảng trống/ngắt (gap) trên đường biểu đồ chính xác và trung thực hơn nhiều so với việc xóa tháng 9 khỏi trục.",
+      "order_index": 22
+    },
+    {
+      "id": "b72247d1-41b4-44e8-9458-6a45a77c29f8",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "multi_select",
+      "prompt": "Những hạn chế và rủi ro phổ biến nào khiến Pie chart (biểu đồ tròn) trở thành lựa chọn kém khi so sánh nhiều danh mục hoặc các giá trị gần bằng nhau?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi có quá nhiều danh mục, các lát cắt quá nhỏ không hiển thị rõ, legend bị thiếu chỗ và phải tái sử dụng màu sắc."
+        },
+        {
+          "id": "b",
+          "text": "Thiên kiến nhận thức về màu sắc và văn hóa (màu tối có cảm giác 'nặng/lớn' hơn màu sáng; màu đỏ mang nghĩa khác nhau ở mỗi nền văn hóa)."
+        },
+        {
+          "id": "c",
+          "text": "Power BI không cho phép bật nhãn giá trị (value labels) hoặc chú giải (legend) trên biểu đồ tròn."
+        },
+        {
+          "id": "d",
+          "text": "Khoảng 4,5% dân số thế giới gặp khiếm khuyết về thị giác màu sắc và bản in đen trắng làm các màu trông giống nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Pie chart chỉ phù hợp khi số danh mục ít và giá trị chênh lệch rõ ràng. Nó dễ gây thiên kiến nhận thức/văn hóa (b), bất lợi cho ~4,5% người khiếm khuyết màu sắc hoặc khi in đen trắng (d), và bị vỡ bố cục khi quá nhiều danh mục (a). Power BI vẫn hỗ trợ value labels và legend trên pie chart nên (c) sai.",
+      "order_index": 23
+    },
+    {
+      "id": "11637ca5-0e42-4100-8116-adc7c0d8784d",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Khi bạn gán Data category địa lý (như Country, State Province, City, Latitude/Longitude) cho các cột dữ liệu và kéo vào canvas, điều gì xảy ra và đâu là tập hợp các visual bản đồ chuẩn có sẵn trong Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI tự động vẽ biểu đồ cột theo tên thành phố và chỉ hỗ trợ duy nhất dịch vụ Google Maps."
+        },
+        {
+          "id": "b",
+          "text": "Các trường địa lý không thể đưa vào hierarchy nên không hỗ trợ thao tác drilldown từ Continent xuống State."
+        },
+        {
+          "id": "c",
+          "text": "Power BI tự động chọn visual bản đồ phù hợp; 5 visual chuẩn gồm Map (Bing Maps), Filled map, Azure map, Shape map và ArcGIS for Power BI."
+        },
+        {
+          "id": "d",
+          "text": "Power BI bắt buộc tải thêm custom visual trả phí từ AppSource vì không có visual bản đồ nào tích hợp sẵn."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi phân loại trường là đối tượng địa lý, Power BI cố gắng tự động chọn visual bản đồ phù hợp và hỗ trợ drilldown qua hierarchy địa lý (Continent -> Country -> State). Năm visual bản đồ chuẩn gồm: Map (dùng Bing Maps), Filled map, Azure map, Shape map và ArcGIS for Power BI (của Esri).",
+      "order_index": 24
+    },
+    {
+      "id": "e2a50e71-60ad-4aa4-b75b-e8c1ec4ac2bf",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây chính xác về Custom Visuals trong Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các visual gắn nhãn 'Power BI Certified' đã được Microsoft kiểm thử và phê duyệt về độ an toàn, chức năng và chất lượng."
+        },
+        {
+          "id": "b",
+          "text": "Mọi custom visual trên AppSource đều miễn phí và được đảm bảo tương thích vĩnh viễn với các bản cập nhật Power BI tương lai."
+        },
+        {
+          "id": "c",
+          "text": "Có thể thêm từ tệp cục bộ hoặc từ Microsoft AppSource qua nút dấu ba chấm ('Get more visuals'), khi cài sẽ được nhúng vào báo cáo."
+        },
+        {
+          "id": "d",
+          "text": "Tenant administrator có thể bật hoặc tắt bất kỳ custom visual nào thông qua Power BI Admin portal."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Custom visuals đáp ứng nhu cầu trực quan hóa chuyên biệt, được thêm qua AppSource/file và nhúng vào report (c); nhãn 'Power BI Certified' chứng nhận đã qua kiểm thử của Microsoft (a); Tenant Admin kiểm soát bật/tắt trong Admin portal (d). Phương án (b) sai vì nhiều custom visual thu phí bản quyền và visual cũ/cộng đồng có rủi ro không được hỗ trợ hoặc không tận dụng tính năng mới.",
+      "order_index": 25
+    },
+    {
+      "id": "be19a055-d05f-4613-87e4-32749c118f59",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Thay vì lập trình custom visual từ đầu, các nhà thiết kế có thể dùng bộ công cụ (visual toolkits) nào trong Power BI để tạo biểu đồ tùy biến sâu dựa trên đặc tả JSON hoặc giao diện thiết kế web?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tabular Editor (dựa trên ngôn ngữ M) và DAX Studio (công cụ vẽ biểu đồ bản đồ tương tác)."
+        },
+        {
+          "id": "b",
+          "text": "Power BI Report Builder (dựa trên HTML5) và SQL Server Management Studio (SSMS)."
+        },
+        {
+          "id": "c",
+          "text": "Performance Analyzer (dựa trên Vega-Lite) và OneLake Catalog (công cụ vẽ heatmap và radial chart)."
+        },
+        {
+          "id": "d",
+          "text": "Deneb (dựa trên ngôn ngữ khai báo Vega-Lite bằng JSON) và Charticulator (công cụ thiết kế web của Microsoft Research)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Deneb (dựa trên ngôn ngữ khai báo Vega-Lite, dùng đặc tả JSON kiểm soát data binding, scales, axes, legends, marks) và Charticulator (do Microsoft Research phát triển, thiết kế trên web để tạo heatmap, radial chart, unit chart...) là hai visual toolkits nổi bật thay thế cho việc lập trình custom visual thuần túy.",
+      "order_index": 26
+    },
+    {
+      "id": "65bbe5e1-46c9-44df-ae69-79db75aa7dbc",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "multi_select",
+      "prompt": "Sự khác biệt cơ bản giữa Slicers và Filters trong thiết kế báo cáo Power BI là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Filters phải được đặt trực tiếp trên report canvas nên chiếm diện tích hiển thị tương tự như slicers."
+        },
+        {
+          "id": "b",
+          "text": "Filters được cấu hình trong Filters pane (nằm ngoài report canvas) và có thể áp dụng ở cấp toàn báo cáo, cấp trang hoặc cấp từng visual."
+        },
+        {
+          "id": "c",
+          "text": "Slicers chỉ lọc ẩn các nhãn trên trục biểu đồ nhưng không làm thay đổi giá trị số được tính toán trong visual."
+        },
+        {
+          "id": "d",
+          "text": "Slicers là các visual được đặt trực tiếp trên report canvas và tác động đến các visual trên trang đó."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "d"
+      ],
+      "explanation": "Slicers là các visual đặt trên canvas để mang lại trải nghiệm lọc trực quan cho người dùng và mặc định ảnh hưởng các visual trên cùng trang. Filters nằm trong Filters pane (ngoài canvas) và áp dụng được ở 3 cấp: entire report, report page, hoặc specific visual. Slicer thực sự lọc dữ liệu và làm thay đổi giá trị số (c sai); Filters không đặt trên canvas (a sai).",
+      "order_index": 27
+    },
+    {
+      "id": "dba3fa3f-e999-4758-82bc-fcab1d36dedf",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Tập hợp nào sau đây liệt kê ĐÚNG các tùy chọn kiểu hiển thị và chế độ lọc của một Slicer visual trong Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vertical list, Drop-down list, Tile, Between (range), Before, After và Relative date/time."
+        },
+        {
+          "id": "b",
+          "text": "Cross-report filter, Page-level filter, Visual-level filter và Top N."
+        },
+        {
+          "id": "c",
+          "text": "Vertical list, Gum shape emulator, Top N và Drillthrough parameter."
+        },
+        {
+          "id": "d",
+          "text": "Basic filtering, Advanced filtering, Top N, Between và Relative date."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Slicer hỗ trợ các kiểu hiển thị Vertical list, Drop-down list, Tiles (dọc, ngang, lưới) cùng các chế độ nâng cao cho số (range/between, before, after) và ngày/giờ (relative date, relative time). Các tùy chọn Basic, Advanced và Top N là thuộc tính của Filters pane chứ không phải tùy chọn của Slicer.",
+      "order_index": 28
+    },
+    {
+      "id": "945db23b-8fbf-43e2-b149-210f4e111be5",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Bạn muốn người dùng chọn năm trên một Slicer đặt ở Trang 1 và lựa chọn đó tự động lọc cả các visual ở Trang 2 mà KHÔNG hiển thị thêm Slicer thứ hai gây chật chội trên Trang 2. Cách làm đúng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một Bookmark trên Trang 1 và bật chế độ Data để Slicer tự động lọc chéo sang Trang 2."
+        },
+        {
+          "id": "b",
+          "text": "Sao chép Slicer từ Trang 1 sang Trang 2, chọn Sync trong hộp thoại 'Sync visuals' (hoặc dùng Sync slicers pane), rồi ẩn Slicer trên Trang 2."
+        },
+        {
+          "id": "c",
+          "text": "Mở thuộc tính của Slicer trên Trang 1 và chuyển phạm vi áp dụng (Scope) từ 'Current Page' sang 'All Pages'."
+        },
+        {
+          "id": "d",
+          "text": "Liên kết trực tiếp Slicer trên Trang 1 vào một Report-level filter trong Filters pane."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Một slicer trên trang này không thể trực tiếp tương tác với trang khác, nhưng có thể đồng bộ qua 'Sync slicers' pane (thẻ View) hoặc copy-paste sang Trang 2 rồi chọn Sync. Ẩn (hide) slicer đã đồng bộ trên Trang 2 giúp duy nhất một slicer hiển thị ở Trang 1 vẫn lọc được toàn bộ visual ở Trang 2. Slicer không có tùy chọn 'All Pages' (c).",
+      "order_index": 29
+    },
+    {
+      "id": "c98b43a4-2ec2-4a96-83b6-865e14dcec60",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "multi_select",
+      "prompt": "Tính năng Bookmarks trong Power BI có thể được ứng dụng hiệu quả cho những mục đích nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu và khôi phục trạng thái bộ lọc dữ liệu cùng các thuộc tính hiển thị của visual tại một thời điểm."
+        },
+        {
+          "id": "b",
+          "text": "Ẩn và hiện động các report visual để chuyển đổi qua lại giữa các loại biểu đồ hoặc chế độ xem."
+        },
+        {
+          "id": "c",
+          "text": "Tạo các nút bấm và liên kết điều hướng tùy chỉnh giúp báo cáo hoạt động như một trang web động."
+        },
+        {
+          "id": "d",
+          "text": "Đánh dấu vị trí đang làm việc dở dang trong tệp .pbix và chuyển đổi nguồn dữ liệu giữa DEV và PROD."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Bookmarks lưu giữ trạng thái thuộc tính visual và trạng thái lọc dữ liệu tại một thời điểm, rất mạnh để tạo custom navigation buttons/links và ẩn/hiện động visual (như chuyển đổi loại biểu đồ). Bookmarks không dùng để nhớ vị trí làm việc dở trong dự án hay đổi data source (d sai).",
+      "order_index": 30
+    },
+    {
+      "id": "a4cc6eba-9e21-4184-a7f8-e21f1952b7f2",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "multi_select",
+      "prompt": "Đối với các cột trường/measure trong visual Table hoặc Matrix, những tính năng Conditional Formatting nào sau đây được Power BI hỗ trợ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động ẩn các visual không quan trọng trên trang báo cáo và định dạng ngày theo ngôn ngữ vùng."
+        },
+        {
+          "id": "b",
+          "text": "Data bars (thanh dữ liệu tỷ lệ theo giá trị) và Icons (biểu tượng trạng thái/KPI)."
+        },
+        {
+          "id": "c",
+          "text": "Background color (màu nền ô) và Font color (màu chữ)."
+        },
+        {
+          "id": "d",
+          "text": "Web URLs (chuyển giá trị ô thành liên kết web có điều kiện)."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Conditional formatting trên cột của Table/Matrix hỗ trợ đúng 5 tính năng: Background color, Font color, Data bars, Icons và Web URLs (dựa trên giá trị tương đối, trường/measure hoặc công thức DAX). Nó giúp nhận diện nhanh thông tin quan trọng, không dùng để ẩn visual khác hay thiết lập định dạng vùng miền (a sai).",
+      "order_index": 31
+    },
+    {
+      "id": "290dbbf9-74b2-4b23-956b-68e7d798fa18",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Những tính năng phân tích ngữ cảnh chuyên biệt nào có thể được thêm trực tiếp vào một Line chart trong Power BI (và vùng màu xám trong Forecast thể hiện điều gì)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Callout notes, reference dots và dynamic icons; vùng màu xám thể hiện sai số làm tròn của kiểu dữ liệu số thập phân."
+        },
+        {
+          "id": "b",
+          "text": "Conditional Web URLs và KPI sparklines; vùng màu xám thể hiện giới hạn giá trị tối đa của trục y."
+        },
+        {
+          "id": "c",
+          "text": "Reference lines, error bars và forecast projections; vùng màu xám thể hiện khoảng tin cậy (range of confidence) của thuật toán dự báo."
+        },
+        {
+          "id": "d",
+          "text": "Play axis với các điểm dữ liệu chuyển động và data bars; vùng màu xám thể hiện dữ liệu bị thiếu trong quá khứ."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Line chart hỗ trợ 3 tính năng ngữ cảnh nổi bật: Reference lines (giá trị tĩnh như target hoặc thống kê min/max/avg), Error bars và Forecast projections (dự báo tương lai dựa trên dữ liệu thực tế quá khứ, với vùng bóng xám biểu thị khoảng tin cậy — range of confidence). Play axis thuộc về Scatter chart, không phải Line chart.",
+      "order_index": 32
+    },
+    {
+      "id": "ce85c9e5-5dc2-473e-b2ea-952d0d5b551e",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt cốt lõi giữa Hierarchy và Group trong Power BI là gì, và tính năng Grouping/Binning được thực hiện ở đâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hierarchy chỉ gom nhóm thủ công giá trị số thành các khoảng; Group tự động phân cấp theo nhiều cột; Grouping/Binning thực hiện trong Power Query Editor."
+        },
+        {
+          "id": "b",
+          "text": "Hierarchy và Group đều tự động cập nhật khi có dữ liệu mới; cả hai chỉ có thể tạo trong Data model diagram view hoặc Tabular Editor."
+        },
+        {
+          "id": "c",
+          "text": "Hierarchy chỉ áp dụng cho ngày tháng; Group áp dụng cho mọi bảng nhưng không thể kéo vào field well thay thế cho một trường thông thường."
+        },
+        {
+          "id": "d",
+          "text": "Hierarchy có nhiều cấp từ nhiều trường và tự động thích ứng khi có dữ liệu mới; Group chọn thủ công điểm dữ liệu nên có thể phải cập nhật khi dữ liệu đổi; Grouping/Binning thực hiện trong report page designer."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Hierarchy gồm nhiều cấp từ các trường tự nhiên (như Y-Q-M-D, Category-Subcategory) và tự động đón nhận giá trị mới từ nguồn. Group là tập hợp ad hoc chọn thủ công (List) hoặc chia khoảng tự động (Binning cho số/ngày) và có thể cần cập nhật nếu dữ liệu thay đổi. Binning, clustering và grouping là tính năng cấp báo cáo thực hiện trong report page designer.",
+      "order_index": 33
+    },
+    {
+      "id": "c243449b-0763-4875-a882-2196e8254869",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Trong số 30 nhà sản xuất, bạn chỉ muốn so sánh công ty mình ('Contoso, Ltd') với 4 đối thủ hàng đầu ('Top Competitors') và gom toàn bộ 25 nhà sản xuất còn lại vào một nhóm chung. Cách cấu hình nhanh nhất trong hộp thoại Groups là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một Hierarchy ba cấp từ trường Manufacturer rồi bật thuộc tính 'Group remaining items'."
+        },
+        {
+          "id": "b",
+          "text": "Chọn Group type là Binning, đặt kích thước bin bằng 3 rồi đặt tên lại cho từng khoảng."
+        },
+        {
+          "id": "c",
+          "text": "Chọn Group type là List, tạo nhóm cho 'Contoso, Ltd' và nhóm 'Top Competitors' gồm 4 đối thủ, rồi tích chọn 'Include Other group'."
+        },
+        {
+          "id": "d",
+          "text": "Chọn Group type là List và bắt buộc chọn thủ công từng cái một trong 25 nhà sản xuất còn lại để tạo nhóm thứ ba."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Với dữ liệu danh mục (text), dùng Group type = List để tạo các nhóm mong muốn và tích vào hộp kiểm 'Include Other group' — Power BI sẽ tự động gom tất cả các giá trị chưa được nhóm vào nhóm 'Other'. Binning chỉ dùng để tự động chia khoảng cho trường số (numeric) hoặc ngày (date).",
+      "order_index": 34
+    },
+    {
+      "id": "3b40f66e-7c05-470b-99ae-5907ebcb24df",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây đúng về các visual nâng cao và chuyên biệt (Advanced and Specialized Visuals) trong Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "R và Python visuals được kết xuất dưới dạng đồ họa raster (raster graphics) nên không thể dùng chúng để tương tác chéo (cross-filter) với các visual khác trên trang."
+        },
+        {
+          "id": "b",
+          "text": "R và Python visuals hoàn toàn tách biệt với semantic model nên không bị ảnh hưởng bởi các Slicer đặt trên cùng trang báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Key influencers visual sử dụng thuật toán AI để xác định các trường/yếu tố tác động mạnh nhất đến một chỉ số hoặc kết quả đầu ra."
+        },
+        {
+          "id": "d",
+          "text": "Decomposition tree cho phép người dùng tự do phân rã một measure theo nhiều danh mục và nhánh phân cấp khác nhau, không bị bó buộc vào một hierarchy cố định."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Decomposition tree vượt trội hơn drilldown thông thường ở khả năng rẽ nhánh linh hoạt qua nhiều trường/hierarchy; Key influencers tìm các yếu tố ảnh hưởng chính đến một metric; R và Python visuals xuất ra ảnh raster nên không click vào để tương tác với visual khác được (a, c, d đúng). Tuy nhiên R/Python visuals VẪN lấy dữ liệu từ semantic model và chịu tác động khi người dùng lọc bằng slicer (b sai).",
+      "order_index": 35
+    },
+    {
+      "id": "8f5818a8-4b0c-46fa-bbdd-0d59b21a737a",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "question_type": "single_choice",
+      "prompt": "Trong phân tích dữ liệu với Power BI, mục đích chính của việc phát hiện các điểm ngoại lai (outliers/anomalies) là gì và cần xử lý chúng như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để Power BI tự động xóa vĩnh viễn mọi điểm ngoại lai khỏi semantic model ngay khi làm mới dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "Để gộp chung các điểm ngoại lai vào phép tổng hợp nhằm đảm bảo chúng không làm lệch giá trị trung bình."
+        },
+        {
+          "id": "c",
+          "text": "Để tự động thay đổi bảng màu chủ đề (color theme) của toàn bộ trang báo cáo sang cảnh báo màu đỏ."
+        },
+        {
+          "id": "d",
+          "text": "Giúp hiểu rõ các quy luật và độ lệch so với giá trị chuẩn (norm/median/average), từ đó khi thích hợp có thể cô lập hoặc loại bỏ để tăng độ chính xác của phân tích xu hướng và dự báo."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phát hiện outliers (điểm nằm ngoài chuẩn thống kê như median, average) giúp người dùng hiểu quy luật và độ lệch bất thường; khi phù hợp, việc cô lập hoặc loại bỏ chúng giúp cải thiện hiệu quả phân tích xu hướng và dự báo. Không nên tự động xóa mù quáng khỏi model (b — có thể làm sai lệch thực tế) hay gộp chung (c — càng làm lệch kết quả).",
+      "order_index": 36
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "f73cce9d-e1c8-4b20-a67d-00ca9f1c5e55",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Mục đích cốt lõi của một báo cáo (report) trong Power BI là gì?",
+      "back_text": "Chuyển đổi dữ liệu thô (số và ký tự) thành thông tin có ngữ cảnh ở định dạng dễ đọc để người dùng doanh nghiệp hiểu, ra quyết định và hành động. Cách trình bày phụ thuộc vào đối tượng (audience) và mục đích sử dụng.",
+      "hint": "Dữ liệu thô sang hành động",
+      "order_index": 1
+    },
+    {
+      "id": "5548a6f8-327d-4ba2-8b0d-ba831f2dfade",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Power BI interactive report vs Paginated report: Khi nào dùng loại nào?",
+      "back_text": "• Interactive report: Khám phá dữ liệu, trực quan hóa dạng dashboard trên một màn hình (cross-filtering, slicing, drilldown, drillthrough).\n• Paginated report (SSRS): Báo cáo vận hành, bảng/danh sách trải dài nhiều trang cần in ấn hoặc xuất PDF/Excel chính xác từng chi tiết.",
+      "hint": "Tương tác vs In ấn",
+      "order_index": 2
+    },
+    {
+      "id": "98550229-ce2c-420c-b0a4-38557dc9705d",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Static & operational reports là gì? Khi nào có thể làm bằng Power BI?",
+      "back_text": "Báo cáo cung cấp thông tin chi tiết về hoạt động thường nhật (danh sách nhân sự, hóa đơn, phiếu giao hàng, sổ kế toán), ít tương tác. Có thể làm bằng Power BI nếu thông tin vừa khung xem và mục tiêu là XEM hơn là in/xuất theo mẫu cố định.",
+      "hint": "Hóa đơn, danh sách tĩnh",
+      "order_index": 3
+    },
+    {
+      "id": "40aa0cf9-d1af-44f3-82e0-f478216b7517",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Tính năng Analyze in Excel hoạt động như thế nào?",
+      "back_text": "Tạo kết nối trực tiếp (live connection) từ Excel (web hoặc desktop) tới semantic model đã xuất bản mà KHÔNG sao chép dữ liệu ngoại tuyến. Cho phép dùng PivotTable hoặc cube functions trên dữ liệu được quản lý tập trung.",
+      "hint": "Kết nối trực tiếp từ Excel",
+      "order_index": 4
+    },
+    {
+      "id": "1893955d-da58-4d3f-aecd-fa8809c996de",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Scorecards và Metrics trong Power BI service dùng để làm gì?",
+      "back_text": "Tạo bảng điểm (scorecard) tập hợp các chỉ số KPI/OKR theo chuỗi thời gian (nhập tay hoặc lấy từ Power BI report đã xuất bản), hỗ trợ liên kết giữa các scorecard và chia sẻ lên metrics hub của tổ chức.",
+      "hint": "Theo dõi OKRs và KPIs",
+      "order_index": 5
+    },
+    {
+      "id": "a7813e08-e16d-454d-a22f-57b81f33a7b5",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Power BI Dashboard (đối tượng trong service) khác gì với Power BI Report?",
+      "back_text": "• Dashboard: Chỉ tạo trong Power BI service (không tạo ở Desktop), ghim các tile từ NHIỀU report/video/web lên một lưới, các tile KHÔNG cross-filter lẫn nhau, nhấp tile sẽ mở report nguồn.\n• Report: Tạo ở Desktop/service, nhiều trang, các visual tương tác chéo nhau.",
+      "hint": "Tạo trên web, không cross-filter",
+      "order_index": 6
+    },
+    {
+      "id": "8f3840fd-9ca2-4165-b466-0997df4509bc",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Vai trò của Power BI App trong hệ sinh thái Data Storytelling là gì?",
+      "back_text": "Đóng gói các dashboard và report thành một trải nghiệm có tổ chức, kiểm soát nội dung hiển thị để tránh quá tải thông tin cho lãnh đạo — từ dashboard phát hiện vấn đề dẫn sang report phân tích nguyên nhân.",
+      "hint": "Đóng gói trải nghiệm báo cáo",
+      "order_index": 7
+    },
+    {
+      "id": "14d23a3f-704b-46e7-91e6-83a6703fec48",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Các tính năng Analyze (phân tích ad hoc) trong Power BI gồm những gì?",
+      "back_text": "Quick Insights, Q&A và Decomposition tree — cho phép khám phá dữ liệu ad hoc ngoài khuôn khổ báo cáo dựng sẵn để nhận diện và làm nổi bật quy luật (patterns) và xu hướng (trends) trong semantic model.",
+      "hint": "Khám phá ad hoc nhanh",
+      "order_index": 8
+    },
+    {
+      "id": "9dd35d64-df5f-4869-ba8d-19017751654e",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Nguyên lý Form, Fit và Function trong thiết kế báo cáo là gì?",
+      "back_text": "• Form: Bố cục và thiết kế thẩm mỹ.\n• Fit: Chế độ/loại báo cáo phù hợp với yêu cầu nghiệp vụ.\n• Function: Các tính năng và năng lực tương tác của báo cáo.",
+      "hint": "Ba yếu tố thiết kế",
+      "order_index": 9
+    },
+    {
+      "id": "296fa5bb-d01e-45d6-a16c-a5378ec14625",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Power BI Theme là tệp định dạng gì và kiểm soát những nhóm thuộc tính nào?",
+      "back_text": "Là tệp JSON chứa định nghĩa kiểu dáng giúp đồng bộ diện mạo và thương hiệu toàn báo cáo, gồm: Background colors, Font styles and sizes, Chart colors và Border styles.",
+      "hint": "Tệp JSON đồng bộ thương hiệu",
+      "order_index": 10
+    },
+    {
+      "id": "b0bb61a8-5732-4947-a734-f78cb316fff9",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Cấu trúc bảng màu chuẩn của một Power BI Theme gồm bao nhiêu màu và sắc độ?",
+      "back_text": "Gồm 8 màu cơ sở (base colors) + đen + trắng = 10 màu ở hàng 'Theme colors'. Mỗi màu tự sinh 5 sắc độ: 60% lighter, 40% lighter, 20% lighter, 25% darker và 50% darker.",
+      "hint": "8 màu gốc, 5 sắc độ",
+      "order_index": 11
+    },
+    {
+      "id": "51c6d997-8891-4927-b5dc-562491fcf453",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Bẫy khi chọn màu bằng liên kết 'More colors' trong Power BI là gì?",
+      "back_text": "Tạo ra một màu tường minh (explicit color) ghi đè lên theme — khi bạn đổi sang theme khác, thuộc tính đó sẽ KHÔNG tự cập nhật theo theme mới. Thực hành tốt: luôn ưu tiên dùng bảng Theme colors.",
+      "hint": "Màu cứng không theo theme",
+      "order_index": 12
+    },
+    {
+      "id": "7b735bcf-efc8-465a-b657-a7200b6c5083",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Power BI mobile app và Mobile layout có đặc điểm gì cần nhớ?",
+      "back_text": "• Mobile app (iOS/Android) chỉ dùng để XEM (không chỉnh sửa), dùng thao tác chạm-giữ (tap-and-hold).\n• Mobile layout (trong Desktop/web) cho phép chọn lọc visual từ Page view và xếp dọc (cuộn dọc) để tối ưu màn hình nhỏ.",
+      "hint": "Chỉ xem, xếp dọc responsive",
+      "order_index": 13
+    },
+    {
+      "id": "e2d1060f-052a-4c26-b124-cc75c8e46cae",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Trong Edit Visual Interactions (thẻ Format), chế độ Filter khác gì với Highlight?",
+      "back_text": "• Filter (mặc định ở nhiều visual): Chỉ giữ lại các danh mục/giá trị khớp với lựa chọn, ẩn các mục khác.\n• Highlight: Vẫn hiển thị toàn bộ các danh mục nhưng làm nổi bật phần giá trị khớp với lựa chọn.",
+      "hint": "Ẩn mục vs Làm nổi bật",
+      "order_index": 14
+    },
+    {
+      "id": "e7b17fc4-bb81-4865-9d02-7e6d741afe62",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Drilldown navigation vs Drillthrough navigation khác nhau thế nào?",
+      "back_text": "• Drilldown: Đi sâu qua các cấp của một natural hierarchy ngay trong CÙNG một visual (ví dụ Year -> Month -> Date).\n• Drillthrough: Điều hướng từ visual tổng quan sang một TRANG báo cáo chi tiết khác kèm theo tham số lọc.",
+      "hint": "Cùng visual vs Sang trang",
+      "order_index": 15
+    },
+    {
+      "id": "72e3a23e-d2a2-42af-97c8-654629bf5e51",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Cách cấu hình một trang Drillthrough đích (target page)?",
+      "back_text": "Trong Page information của trang đích, đặt Page type = 'Drill through' và kéo trường lọc vào vùng drillthrough. Mọi visual ở trang nguồn nhóm theo trường đó sẽ tự động có menu chuột phải 'Drill through'. Bật 'Keep all filters' nếu muốn giữ toàn bộ bộ lọc từ trang nguồn.",
+      "hint": "Page type và tham số lọc",
+      "order_index": 16
+    },
+    {
+      "id": "b87ced4d-ee16-4237-911d-84a462758376",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Cách triển khai Custom Tooltip (chú giải tùy chỉnh) bằng trang báo cáo?",
+      "back_text": "1) Tạo trang mới -> Page information -> Page type = 'Tooltip' (Allow use as tooltip) -> thêm trường lọc vào 'Show tooltip on'.\n2) Trên visual nguồn -> Properties -> bật Tooltip -> Type = 'Report page' -> chọn trang tooltip (hoặc Auto).",
+      "hint": "Trang Tooltip và Report page",
+      "order_index": 17
+    },
+    {
+      "id": "07597a12-38ec-4b97-a630-505714afd049",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Visual Storytelling khác gì với Self-service analytics?",
+      "back_text": "Visual Storytelling là trải nghiệm có dẫn dắt (guided experience) dùng báo cáo nhiều trang, bookmarks và navigation paths để trình bày kết luận trên dữ liệu sống (như PowerPoint tương tác), khác với self-service là tự do duyệt dữ liệu.",
+      "hint": "Trải nghiệm có dẫn dắt",
+      "order_index": 18
+    },
+    {
+      "id": "44ab6679-dbfd-4aa4-9d59-4803cecdfebb",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Tính năng Q&A hoạt động ra sao và vai trò của Synonyms là gì?",
+      "back_text": "Q&A khớp câu hỏi ngôn ngữ tự nhiên (gõ/nói) với đối tượng trong semantic model rồi dịch sang truy vấn DAX để vẽ visual (có trên Q&A visual và dashboard). Synonyms (từ đồng nghĩa) giúp Q&A hiểu các từ khóa thay thế của người dùng.",
+      "hint": "Ngôn ngữ tự nhiên sang DAX",
+      "order_index": 19
+    },
+    {
+      "id": "09ed17a2-ee9a-454e-9d2b-68b1ab60d7d8",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Narrative visual có những chế độ nào và điều kiện dùng Copilot là gì?",
+      "back_text": "Gồm 2 chế độ: Custom (tự chọn/sửa các cụm câu tóm tắt) và Copilot (AI tạo bản tóm tắt theo prompt). Bắt buộc phải kết nối Power BI service để tạo narrative, và cần Premium capacity để dùng Copilot.",
+      "hint": "Custom vs Copilot, cần Premium",
+      "order_index": 20
+    },
+    {
+      "id": "b9db7c3a-07ad-4101-8349-064c5862bbf2",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Scalar value là gì? Hai visual chuẩn nào dùng để hiển thị giá trị scalar?",
+      "back_text": "Scalar value là một đại lượng đơn lẻ, không thể chia nhỏ trong một miền dữ liệu (ví dụ tổng doanh thu).\n• Card visual: Hiển thị nổi bật một con số đơn lẻ.\n• Gauge visual: Hiển thị giá trị trên thang đo số có Min, Max và Target tùy chọn.",
+      "hint": "Giá trị đơn, Card, Gauge",
+      "order_index": 21
+    },
+    {
+      "id": "445abd4c-78d3-4560-a7be-efd3b6afa671",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Bẫy mặc định của Gauge visual khi KHÔNG đặt giá trị Maximum là gì?",
+      "back_text": "Nếu không thiết lập Maximum ('no maximum'), giá trị hiện tại luôn nằm cố định ở mức 50% vòng cung và giá trị Maximum tự động hiển thị gấp đôi giá trị hiện tại (ví dụ Value = 40M -> Max = 80M).",
+      "hint": "Luôn đứng ở mức 50%",
+      "order_index": 22
+    },
+    {
+      "id": "518b2518-c458-4482-82e4-8ee03c6e9652",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Clustered column chart vs Stacked column chart: Ưu và nhược điểm của từng loại?",
+      "back_text": "• Clustered: Dễ so sánh chính xác từng cột trên cùng đường cơ sở, nhưng tốn không gian ngang nên dễ rối khi nhiều cụm.\n• Stacked: Tiết kiệm không gian ngang, thấy tổng và tỷ trọng, nhưng khó đo chính xác chiều cao các đoạn xếp trên vì không cùng đường cơ sở.",
+      "hint": "Chung baseline vs Tiết kiệm chỗ",
+      "order_index": 23
+    },
+    {
+      "id": "9b148437-6199-409e-931c-c8e4f0e14ff6",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Khi nào nên dùng Bar chart (thanh ngang) thay vì Column chart, và khi nào KHÔNG nên dùng?",
+      "back_text": "• Nên dùng: So sánh/tương quan danh mục có nhãn dài (đọc trái-sang-phải tự nhiên, cuộn dọc khi nhiều mục).\n• KHÔNG nên dùng: Phân tích xu hướng chuỗi thời gian (time series trend analysis).",
+      "hint": "Nhãn dài, tránh time series",
+      "order_index": 24
+    },
+    {
+      "id": "edd6bf42-d6a9-4854-b2ff-c3e78617a26c",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Quy tắc xử lý khi lọc Top N trên biểu đồ cột có quá nhiều danh mục nhỏ là gì?",
+      "back_text": "Việc bỏ qua danh mục nhỏ là quyết định nghiệp vụ: phải lấy xác nhận bằng văn bản từ business stakeholder và đặt tiêu đề biểu đồ rõ ràng để người xem biết họ chỉ đang thấy nhóm Top N chứ không phải toàn bộ.",
+      "hint": "Xác nhận và tiêu đề rõ",
+      "order_index": 25
+    },
+    {
+      "id": "2f616f93-6627-46c6-8b17-d850aead67c3",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Hai quy tắc quan trọng khi vẽ Line/Area chart cho chuỗi thời gian (Time Series)?",
+      "back_text": "1) Trục x phải sắp xếp đúng thứ tự thời gian (chronologically).\n2) Không có khoảng khuyết kỳ trên trục (dùng bảng Date dimension đầy đủ). Nếu một tháng không có dữ liệu, hãy hiển thị khoảng ngắt (gap) trên đường thay vì xóa tháng đó.",
+      "hint": "Thứ tự và khoảng ngắt",
+      "order_index": 26
+    },
+    {
+      "id": "bbf7ed51-e735-4e76-a40c-1f7e0a4879dc",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Khi nào Pie chart / Donut chart / Treemap hiệu quả, và khi nào nên đổi sang Column/Bar chart?",
+      "back_text": "• Hiệu quả: So sánh tỷ trọng phần-của-tổng (parts of a whole) với ÍT danh mục và giá trị chênh lệch rõ ràng.\n• Đổi sang Column/Bar chart: Khi nhiều danh mục, giá trị gần bằng nhau, hoặc cần so sánh chính xác (tránh thiên kiến màu và bất lợi cho ~4,5% người khiếm khuyết màu sắc).",
+      "hint": "Ít nhóm vs So sánh chuẩn",
+      "order_index": 27
+    },
+    {
+      "id": "d0937dd6-2efc-4f26-aae3-2bd34b4700c3",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Kể tên 5 visual bản đồ địa lý chuẩn (standard geographic visuals) có sẵn trong Power BI.",
+      "back_text": "1) Map (dùng Bing Maps)\n2) Filled map\n3) Azure map\n4) Shape map\n5) ArcGIS for Power BI (của Esri).\nGán Data category địa lý giúp Power BI tự chọn bản đồ phù hợp.",
+      "hint": "Bing, Filled, Azure, Shape, ArcGIS",
+      "order_index": 28
+    },
+    {
+      "id": "497c8223-115a-4388-9363-4dad3a50ebd2",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Power BI Certified custom visual nghĩa là gì và ai kiểm soát quyền dùng custom visuals?",
+      "back_text": "'Power BI Certified' là custom visual trên Microsoft AppSource đã được Microsoft kiểm thử và phê duyệt về độ an toàn, chức năng và chất lượng (vẫn cần xem kỹ điều khoản bản quyền trả phí). Tenant administrator có thể bật/tắt custom visuals trong Power BI Admin portal.",
+      "hint": "Chứng nhận Microsoft và Admin portal",
+      "order_index": 29
+    },
+    {
+      "id": "2db94160-844a-481c-9586-6610b4edd912",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Deneb và Charticulator khác nhau như thế nào trong nhóm visual toolkits?",
+      "back_text": "• Deneb: Dựa trên ngôn ngữ khai báo Vega-Lite, dùng đặc tả JSON để kiểm soát chi tiết data binding, scales, axes, legends, marks.\n• Charticulator: Công cụ thiết kế trực quan trên web của Microsoft Research, tạo biểu đồ phức tạp như heatmap, radial chart, unit chart.",
+      "hint": "Vega-Lite JSON vs Web designer",
+      "order_index": 30
+    },
+    {
+      "id": "1565aa57-088a-4eed-8572-e75acd6f8def",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Slicers vs Filters trong Power BI khác nhau cơ bản ở điểm nào?",
+      "back_text": "• Filters: Nằm ngoài canvas (trong Filters pane), áp dụng ở 3 cấp: toàn báo cáo (report), cấp trang (page), hoặc từng visual.\n• Slicers: Là visual đặt trực tiếp trên report canvas để người dùng tương tác lọc dữ liệu cho trang đó.",
+      "hint": "Filters pane vs Visual trên canvas",
+      "order_index": 31
+    },
+    {
+      "id": "7b1ad8a9-b3f5-490c-8648-ed83d9c21a82",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Các tùy chọn hiển thị và lọc chuẩn của Slicer gồm những gì (khác gì với Filters pane)?",
+      "back_text": "Slicer: Vertical list, Drop-down list, Tiles (dọc/ngang/lưới); Số: range (between), before, after; Ngày/giờ: relative date/time.\nLưu ý: Basic, Advanced và Top N là tùy chọn của Filters pane, KHÔNG phải Slicer.",
+      "hint": "List, dropdown, tile, relative date",
+      "order_index": 32
+    },
+    {
+      "id": "9c479967-8bfd-4014-9f98-4eedef318543",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Làm sao để một Slicer trên Trang 1 lọc được các visual trên Trang 2 mà không hiện thêm Slicer ở Trang 2?",
+      "back_text": "Copy-paste slicer từ Trang 1 sang Trang 2, chọn Sync trong hộp thoại 'Sync visuals' (hoặc cấu hình trong View -> Sync slicers pane), sau đó ẩn (hide) slicer trên Trang 2.",
+      "hint": "Sync slicers và ẩn trang 2",
+      "order_index": 33
+    },
+    {
+      "id": "929de4df-8bfd-4bac-8173-2ebc8032223e",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Bookmarks trong Power BI dùng để làm gì?",
+      "back_text": "Chụp và lưu giữ trạng thái thuộc tính visual cùng trạng thái lọc dữ liệu tại một thời điểm. Ứng dụng: tạo nút điều hướng tùy chỉnh, ẩn/hiện động visual (chuyển đổi loại biểu đồ), biến báo cáo hoạt động như trang web động.",
+      "hint": "Lưu trạng thái lọc và ẩn/hiện",
+      "order_index": 34
+    },
+    {
+      "id": "4b76962b-2b77-4148-8125-a56fdd0e0d33",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "5 tính năng Conditional Formatting cho cột trong Table hoặc Matrix là gì?",
+      "back_text": "1) Background color\n2) Font color\n3) Data bars\n4) Icons\n5) Web URLs.\nCó thể cấu hình theo giá trị tương đối, trường/measure hoặc công thức DAX để làm nổi bật ngữ cảnh và trạng thái KPI.",
+      "hint": "Màu nền, chữ, thanh, icon, URL",
+      "order_index": 35
+    },
+    {
+      "id": "ee1e45eb-273c-43be-9be4-1a08d304c7c4",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "3 tính năng tăng cường ngữ cảnh đặc biệt trên Line chart là gì?",
+      "back_text": "1) Reference lines (đường mục tiêu tĩnh hoặc thống kê min/max/avg).\n2) Error bars.\n3) Forecast projections (dự báo tương lai từ quá khứ; vùng xám là khoảng tin cậy — range of confidence).",
+      "hint": "Reference, Error bars, Forecast",
+      "order_index": 36
+    },
+    {
+      "id": "956bcc63-54b2-4536-b8e3-871f3b038023",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Hierarchy vs Group trong Power BI khác nhau thế nào khi có dữ liệu mới?",
+      "back_text": "• Hierarchy: Gồm nhiều cấp từ nhiều trường (ví dụ Y-Q-M-D), TỰ ĐỘNG thích ứng khi có giá trị mới từ nguồn dữ liệu.\n• Group: Tập hợp ad hoc chọn thủ công (List) hoặc chia khoảng (Binning), có thể cần CẬP NHẬT thủ công khi dữ liệu mới xuất hiện.",
+      "hint": "Tự động vs Cập nhật tay",
+      "order_index": 37
+    },
+    {
+      "id": "e3cf2afc-402d-4f3c-850b-e524791e10e0",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Grouping (List) vs Binning khác nhau thế nào và được thực hiện ở đâu trong Power BI?",
+      "back_text": "Cả hai thực hiện trong Report page designer (không phải Query Editor hay Diagram view).\n• List group: Gom thủ công giá trị danh mục, có hộp kiểm 'Include Other group' để gom phần còn lại.\n• Binning: Tự động gom giá trị Date hoặc Numeric thành các khoảng (bins).",
+      "hint": "Report designer, List vs khoảng số",
+      "order_index": 38
+    },
+    {
+      "id": "0f11cb8f-4965-4a25-b1e1-27b7c61a4a01",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Decomposition tree vs Key influencers visual dùng trong bài toán nào?",
+      "back_text": "• Decomposition tree: Cho phép người dùng tự do phân rã một measure theo NHIỀU nhánh danh mục/phân cấp khác nhau (linh hoạt hơn drilldown một hierarchy).\n• Key influencers: Dùng AI xác định các trường/yếu tố ảnh hưởng mạnh nhất đến một chỉ số/kết quả.",
+      "hint": "Phân rã nhánh vs Tác nhân",
+      "order_index": 39
+    },
+    {
+      "id": "12729079-0229-42cb-847a-42cef4dd826e",
+      "chapter_id": "be2feea0-5fe5-4cfc-8c75-523d099bf68b",
+      "front_text": "Giới hạn tương tác quan trọng của R và Python visuals trên trang báo cáo Power BI là gì?",
+      "back_text": "R và Python visuals được kết xuất dưới dạng đồ họa raster (raster graphics), nên KHÔNG thể nhấp vào chúng để tương tác/cross-filter các visual khác trên trang (dù chúng vẫn chịu lọc từ slicers và visual khác).",
+      "hint": "Đồ họa raster, không cross-filter",
+      "order_index": 40
+    }
+  ]
+}

@@ -1,0 +1,1061 @@
+{
+  "chapter_id": "0523932d-00a2-4a8e-8cd6-0be5aae28439",
+  "chapter_number": 7,
+  "slug": "ch-07-working-with-numbers",
+  "title": "Chương 7: Working with Numbers (Xử lý số và thống kê)",
+  "summary": "Xử lý số và thống kê (Recipes 7.1–7.17): AVG/MIN/MAX/SUM/COUNT và cách bỏ qua NULL, đếm dòng với COUNT(*) vs COUNT(col), tính tổng tích lũy (running total) và tích tích lũy (running product bằng EXP/SUM/LN) với Window Functions, làm mượt chuỗi giá trị (moving average/smoothing), tính hiệu tích lũy, tìm yếu vị (mode), trung vị (median với PERCENTILE_CONT), phần trăm đóng góp trên tổng, tổng hợp cột có NULL bằng COALESCE, trung bình loại bỏ cực trị (trimmed mean), chuyển chuỗi chữ-số thành số, thay đổi giá trị trong running total, phát hiện ngoại lệ bằng MAD (Median Absolute Deviation), và kiểm định phân phối bằng định luật Benford (Benford's Law).",
+  "questions": [
+    {
+      "id": "47c7673d-7cc0-485d-96c4-5266c4ecc5c5",
+      "question_type": "single_choice",
+      "prompt": "Bảng `t2` có 3 bản ghi với cột `sal` lần lượt là `10`, `20` và `NULL`. Kết quả trả về của `SELECT AVG(sal) FROM t2` và `SELECT AVG(COALESCE(sal, 0)) FROM t2` lần lượt là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`10` và `10`, vì `AVG` luôn tự động coi mọi giá trị `NULL` là `0` khi chia cho tổng số hàng."
+        },
+        {
+          "id": "b",
+          "text": "`15` và `15`, vì `COALESCE(sal, 0)` chỉ thay đổi giá trị hiển thị mà không làm thay đổi mẫu số của `AVG`."
+        },
+        {
+          "id": "c",
+          "text": "`15` và `10`, vì `AVG` mặc định bỏ qua `NULL` còn `COALESCE(sal, 0)` đưa `NULL` về `0` trước khi tính."
+        },
+        {
+          "id": "d",
+          "text": "`NULL` và `10`, vì bất kỳ phép toán tổng hợp nào gặp giá trị `NULL` đều lan truyền thành `NULL`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Hàm `AVG` tự động bỏ qua `NULL`, nên `AVG(sal)` tính `(10 + 20) / 2 = 15`. Khi bọc `COALESCE(sal, 0)`, giá trị `NULL` được đổi thành `0` và tham gia vào cả tử số lẫn mẫu số: `(10 + 20 + 0) / 3 = 10`. Phương án a sai vì `AVG` không coi `NULL` là `0`; d sai vì hàm tổng hợp SQL bỏ qua `NULL` thay vì lan truyền `NULL` như phép cộng số học; b sai vì `COALESCE` chạy trước khi tổng hợp nên mẫu số tăng từ 2 lên 3.",
+      "order_index": 1
+    },
+    {
+      "id": "de9e8afc-6a1a-4d39-838a-9fc85d1fe489",
+      "question_type": "multi_select",
+      "prompt": "Khi sử dụng các hàm tổng hợp như `AVG`, `MIN`, `MAX`, `SUM` cùng mệnh đề `GROUP BY`, những nhận định nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cột xuất hiện trong mệnh đề `GROUP BY` không bắt buộc phải được liệt kê trong danh sách `SELECT`."
+        },
+        {
+          "id": "b",
+          "text": "Mọi cột không nằm trong hàm tổng hợp nhưng xuất hiện ở danh sách `SELECT` bắt buộc phải có mặt trong `GROUP BY`."
+        },
+        {
+          "id": "c",
+          "text": "Khi bỏ qua mệnh đề `GROUP BY`, danh sách `SELECT` vẫn có thể trộn tự do một cột thường với `AVG(sal)` theo chuẩn SQL."
+        },
+        {
+          "id": "d",
+          "text": "Nếu muốn tính hàm tổng hợp trên toàn bộ bảng, ta không cần viết mệnh đề `GROUP BY`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Theo chuẩn SQL (mục 7.1–7.2): bạn không bắt buộc phải đưa cột `GROUP BY` lên `SELECT` (dù nên đưa để dễ đọc — a đúng); ngược lại, bất kỳ cột không tổng hợp nào trong `SELECT` đều phải có trong `GROUP BY` (b đúng); và khi tổng hợp toàn bảng thì chỉ cần bỏ `GROUP BY` (d đúng). Phương án c sai vì trộn cột thường không tổng hợp với `AVG(sal)` mà không có `GROUP BY` vi phạm quy tắc phân nhóm.",
+      "order_index": 2
+    },
+    {
+      "id": "6d2d950a-e712-4ef7-8246-3b7d666686d8",
+      "question_type": "single_choice",
+      "prompt": "Trong bảng `EMP`, toàn bộ nhân viên của `DEPTNO = 10` và `DEPTNO = 20` đều có `COMM` là `NULL`, trong khi `DEPTNO = 30` có các giá trị `COMM` khác `NULL`. Khi chạy `SELECT deptno, MIN(comm), MAX(comm) FROM emp GROUP BY deptno`, kết quả cho `DEPTNO = 10` sẽ như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhóm `DEPTNO = 10` bị tự động loại khỏi kết quả đầu ra vì `MIN` và `MAX` bỏ qua các dòng `NULL`."
+        },
+        {
+          "id": "b",
+          "text": "`MIN(comm)` và `MAX(comm)` đều trả về `0`, vì SQL quy ước nhóm rỗng giá trị số bằng `0`."
+        },
+        {
+          "id": "c",
+          "text": "`MIN(comm)` và `MAX(comm)` đều trả về `NULL`, vì nhóm này không có giá trị non-NULL nào."
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn phát sinh lỗi runtime vì `MIN` và `MAX` không thể tính trên một nhóm chỉ toàn `NULL`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Dù `MIN` và `MAX` bỏ qua giá trị `NULL` khi so sánh, nhóm `DEPTNO = 10` vẫn được giữ lại trong kết quả `GROUP BY` và trả về `NULL` cho cả `MIN(comm)` lẫn `MAX(comm)` vì không có giá trị non-NULL nào. Phương án b sai vì SQL không tự đổi thành `0`; a sai vì `GROUP BY` vẫn tạo nhóm cho `DEPTNO = 10`; d sai vì không có lỗi runtime.",
+      "order_index": 3
+    },
+    {
+      "id": "0ad6bc51-d633-4433-a819-8522b5c691b4",
+      "question_type": "single_choice",
+      "prompt": "Khi chạy `SELECT deptno, SUM(comm) FROM emp GROUP BY deptno` trên bảng `EMP` (trong đó mọi nhân viên thuộc `DEPTNO = 10` đều có `COMM IS NULL`), giá trị `SUM(comm)` của nhóm `DEPTNO = 10` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`0`, vì tổng của một tập hợp không có phần tử khác `NULL` trong SQL luôn bằng `0`."
+        },
+        {
+          "id": "b",
+          "text": "Báo lỗi chia/cộng `NULL` trừ khi bọc thêm `COALESCE(comm, 0)` bên trong hàm `SUM`."
+        },
+        {
+          "id": "c",
+          "text": "Không xuất hiện dòng `DEPTNO = 10`, vì `SUM` lọc bỏ toàn bộ các hàng có `COMM IS NULL` trước khi nhóm."
+        },
+        {
+          "id": "d",
+          "text": "`NULL`, vì `SUM` bỏ qua `NULL` và khi cả nhóm toàn `NULL` thì không có giá trị nào để cộng."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong SQL (mục 7.3), `SUM` bỏ qua các giá trị `NULL`, nhưng nếu toàn bộ giá trị trong một nhóm đều là `NULL` (như `COMM` của `DEPTNO 10`) thì `SUM(comm)` trả về `NULL`. Phương án a nhầm lẫn với hành vi của `COUNT`; c sai vì `SUM` không lọc bỏ nhóm của `GROUP BY`; b sai vì `SUM` xử lý được `NULL` mà không phát sinh lỗi.",
+      "order_index": 4
+    },
+    {
+      "id": "01768cdc-5f72-4d75-8eb7-f5886001afa0",
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt cốt lõi giữa `COUNT(*)` (hoặc `COUNT('hello')`) và `COUNT(comm)` khi truy vấn bảng `EMP` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`COUNT('hello')` trả về lỗi cú pháp trên hầu hết DBMS, chỉ `COUNT(*)` mới đếm được hàng có `NULL`."
+        },
+        {
+          "id": "b",
+          "text": "`COUNT(*)` đếm mọi hàng bất kể `NULL`, còn `COUNT(comm)` chỉ đếm các hàng có `comm` khác `NULL`."
+        },
+        {
+          "id": "c",
+          "text": "`COUNT(*)` chỉ đếm các hàng không có bất kỳ cột nào là `NULL`, còn `COUNT(comm)` đếm mọi hàng kể cả `NULL`."
+        },
+        {
+          "id": "d",
+          "text": "`COUNT(comm)` trả về `NULL` nếu cả cột toàn `NULL`, còn `COUNT(*)` mới trả về `0` khi bảng rỗng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Theo mục 7.4 và 7.5, `COUNT(*)` hoặc `COUNT` với một hằng số bất kỳ (như `COUNT('hello')`) đếm tất cả các hàng trong bảng/nhóm bất kể giá trị `NULL` (14 hàng trong `EMP`), trong khi `COUNT(comm)` chỉ đếm số giá trị non-NULL của cột `comm` (4 giá trị). Phương án c đảo ngược bản chất; a sai vì truyền hằng số vào `COUNT` là hợp lệ và cho kết quả giống `COUNT(*)`; d sai vì cả `COUNT(*)` lẫn `COUNT(comm)` đều trả về `0` (không phải `NULL`) khi không có hàng/giá trị nào.",
+      "order_index": 5
+    },
+    {
+      "id": "99f63200-221f-423e-93d1-d123414dac56",
+      "question_type": "multi_select",
+      "prompt": "Xét một nhóm `GROUP BY` trong đó mọi hàng đều có giá trị `NULL` tại cột `comm`. Những phát biểu nào sau đây mô tả đúng kết quả của các hàm tổng hợp trên cột `comm` cho nhóm đó?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`COUNT(comm)` trả về `NULL` giống như `SUM(comm)` để báo hiệu thiếu dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "`MIN(comm)` và `MAX(comm)` đều trả về `NULL`."
+        },
+        {
+          "id": "c",
+          "text": "`SUM(comm)` và `AVG(comm)` đều trả về `NULL`."
+        },
+        {
+          "id": "d",
+          "text": "`COUNT(comm)` trả về `0` thay vì `NULL`."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đây là khác biệt quan trọng giữa `COUNT` và các hàm tổng hợp số khác trong Chương 7: trên nhóm toàn `NULL` (ví dụ `DEPTNO 10` và `20` với cột `comm`), `COUNT(comm)` luôn trả về `0` (d đúng, a sai), trong khi `SUM`, `AVG`, `MIN`, `MAX` đều trả về `NULL` (c và b đúng).",
+      "order_index": 6
+    },
+    {
+      "id": "33adfeef-d37b-4a70-8d7f-686e01a9eb3f",
+      "question_type": "single_choice",
+      "prompt": "Khi tính tổng tích lũy lương (running total) trên bảng `EMP` bằng `SUM(sal) OVER (ORDER BY sal)`, điều gì sẽ xảy ra với hai nhân viên WARD và MARTIN cùng có `sal = 1250`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giá trị trùng thứ hai bị bỏ qua khỏi tổng tích lũy nên cả hai dòng đều hiển thị `4100`."
+        },
+        {
+          "id": "b",
+          "text": "DBMS báo lỗi trùng khóa sắp xếp và yêu cầu bắt buộc thêm cột duy nhất vào mệnh đề `ORDER BY`."
+        },
+        {
+          "id": "c",
+          "text": "Cả hai dòng đều nhận cùng một tổng tích lũy đã cộng gộp cả hai mức lương `1250` (nhảy thẳng từ `2850` lên `5350`)."
+        },
+        {
+          "id": "d",
+          "text": "Dòng thứ nhất tăng thêm `1250` (`4100`) và dòng thứ hai tăng thêm `1250` (`5350`) theo thứ tự vật lý trên đĩa."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Theo mục 7.6, khi `ORDER BY` trong `SUM(sal) OVER (ORDER BY sal)` có giá trị trùng lặp, khung cửa sổ mặc định (`RANGE`) cộng gộp toàn bộ các hàng cùng giá trị `sal` vào tổng tích lũy của từng hàng trùng đó (từ `2850` nhảy thẳng lên `5350` cho cả WARD và MARTIN). Để tránh bẫy này và cộng tuần tự từng dòng, cần thêm một cột duy nhất như khóa chính `empno`: `ORDER BY sal, empno`. Các phương án d, b, a đều mô tả sai hành vi của window function.",
+      "order_index": 7
+    },
+    {
+      "id": "876d36ec-68c4-4f81-a17c-d4101a26dc6f",
+      "question_type": "single_choice",
+      "prompt": "Trong SQL chuẩn (Oracle, PostgreSQL, DB2, MySQL), biểu thức nào dùng để tính tích tích lũy (running product) của cột số dương `sal` theo thứ tự `sal, empno`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`SUM(EXP(LN(sal))) OVER (ORDER BY sal, empno)`"
+        },
+        {
+          "id": "b",
+          "text": "`LN(SUM(EXP(sal)) OVER (ORDER BY sal, empno))`"
+        },
+        {
+          "id": "c",
+          "text": "`PROD(sal) OVER (ORDER BY sal, empno)`"
+        },
+        {
+          "id": "d",
+          "text": "`EXP(SUM(LN(sal)) OVER (ORDER BY sal, empno))`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Vì SQL không có hàm tổng hợp `PROD` sẵn (c sai), mục 7.7 áp dụng tính chất toán học: tổng các logarit tự nhiên tương ứng với logarit của tích, sau đó lấy hàm mũ `EXP` để quy đổi ngược lại thành tích: `EXP(SUM(LN(sal)) OVER (ORDER BY sal, empno))`. Phương án b đảo ngược thứ tự `EXP` và `LN` (sai toán học); a thực chất chỉ tính tổng của `sal` vì `EXP(LN(sal)) = sal`.",
+      "order_index": 8
+    },
+    {
+      "id": "887775a2-70ee-4656-9549-e070c03f47e0",
+      "question_type": "multi_select",
+      "prompt": "Khi triển khai bài toán Running Product bằng kỹ thuật logarit và hàm mũ (mục 7.7), những lưu ý và khác biệt DBMS nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm `LN` trong SQL tự động trả về `0` khi gặp số âm nên có thể áp dụng an toàn cho mọi cột số thực."
+        },
+        {
+          "id": "b",
+          "text": "SQL Server sử dụng hàm `LOG` thay cho hàm `LN` để tính logarit tự nhiên."
+        },
+        {
+          "id": "c",
+          "text": "Giá trị bằng `0` hoặc số âm trong cột dữ liệu là không hợp lệ vì logarit của số `<= 0` nằm ngoài miền xác định trong SQL."
+        },
+        {
+          "id": "d",
+          "text": "Nếu dữ liệu chỉ có số `0` và số dương (không có số âm), có thể tạm xử lý bằng cách cộng thêm `1` vào mọi giá trị vì `ln(1) = 0`."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Mục 7.7 chỉ rõ: SQL Server dùng `LOG` thay cho `LN` (b đúng); trong SQL không thể lấy logarit của số `<= 0` (c đúng, a sai); và nếu cột có số `0` nhưng không có số âm, một cách xử lý tình huống là cộng `1` vào mọi giá trị do `ln(1) = 0` (d đúng).",
+      "order_index": 9
+    },
+    {
+      "id": "c1cad8cb-4b48-4f81-a1eb-3ba4ac2f0b7d",
+      "question_type": "single_choice",
+      "prompt": "Khi tính đường trung bình động đơn giản 3 điểm (3-point Simple Moving Average) cho chuỗi doanh số theo ngày bằng biểu thức `(sales + LAG(sales,1) OVER(ORDER BY date1) + LAG(sales,2) OVER(ORDER BY date1)) / 3`, vì sao 2 dòng đầu tiên của kết quả trả về `NULL`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hàm `LAG` mặc định bỏ qua 2 bản ghi đầu tiên của bảng khi không khai báo mệnh đề `PARTITION BY`."
+        },
+        {
+          "id": "b",
+          "text": "Vì phép chia cho `3` trong SQL tự động trả về `NULL` nếu số lượng phần tử thực tế nhỏ hơn `3`."
+        },
+        {
+          "id": "c",
+          "text": "Vì `ORDER BY date1` xếp các giá trị `NULL` lên đầu chuỗi trước khi tính toán trung bình động."
+        },
+        {
+          "id": "d",
+          "text": "Vì ở dòng 1 và dòng 2 không có đủ 1 hoặc 2 dòng liền trước nên `LAG` trả về `NULL`, làm cả phép cộng thành `NULL`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Ở dòng thứ nhất, cả `LAG(sales, 1)` và `LAG(sales, 2)` đều không có dòng trước đó nên trả về `NULL`; ở dòng thứ hai, `LAG(sales, 2)` trả về `NULL`. Trong số học SQL, cộng với `NULL` cho kết quả `NULL` (mục 7.8). Phương án a sai vì `LAG` không tự bỏ qua dòng khi thiếu `PARTITION BY`; b sai vì phép chia `/ 3` không biết số phần tử; c sai vì `date1` không chứa `NULL`.",
+      "order_index": 10
+    },
+    {
+      "id": "a0b3df18-4e70-49f7-b114-3e1f88eaf16e",
+      "question_type": "single_choice",
+      "prompt": "Để làm mượt chuỗi thời gian nhưng ưu tiên trọng số cao hơn cho dữ liệu gần nhất (3-point Weighted Moving Average), công thức nào trong mục 7.8 là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`((3 * sales) + (2 * LAG(sales,1) OVER(ORDER BY date1)) + LAG(sales,2) OVER(ORDER BY date1)) / 3`"
+        },
+        {
+          "id": "b",
+          "text": "`(sales + (2 * LAG(sales,1) OVER(ORDER BY date1)) + (3 * LAG(sales,2) OVER(ORDER BY date1))) / 6`"
+        },
+        {
+          "id": "c",
+          "text": "`(sales + LAG(sales,1) OVER(ORDER BY date1) + LAG(sales,2) OVER(ORDER BY date1)) / 6`"
+        },
+        {
+          "id": "d",
+          "text": "`((3 * sales) + (2 * LAG(sales,1) OVER(ORDER BY date1)) + LAG(sales,2) OVER(ORDER BY date1)) / 6`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong 3-point WMA (mục 7.8), giá trị hiện tại nhận trọng số `3`, kỳ trước nhận trọng số `2`, và 2 kỳ trước nhận trọng số `1`, sau đó chia cho tổng trọng số `3 + 2 + 1 = 6`. Phương án a chia sai mẫu số (`/ 3` thay vì `/ 6`); b gán trọng số lớn nhất cho dữ liệu cũ nhất (`LAG(..., 2)`); c không nhân trọng số mà lại chia cho `6`.",
+      "order_index": 11
+    },
+    {
+      "id": "fd76b9ba-67e1-49c5-b9c7-6538a4bf0252",
+      "question_type": "single_choice",
+      "prompt": "Trên Oracle, câu lệnh `SELECT MAX(sal) KEEP(DENSE_RANK FIRST ORDER BY cnt DESC) sal FROM (SELECT sal, COUNT(*) cnt FROM emp WHERE deptno = 20 GROUP BY sal)` có hạn chế gì khi tập dữ liệu có nhiều hơn một giá trị Mode (đồng hạng tần suất cao nhất)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động cộng gộp tất cả các giá trị Mode đồng hạng lại với nhau thành một con số duy nhất."
+        },
+        {
+          "id": "b",
+          "text": "Trả về `NULL` để cảnh báo rằng tập dữ liệu là đa đỉnh (multimodal) và không có Mode duy nhất."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ trả về đúng một giá trị Mode (mức lương lớn nhất trong số các giá trị đồng hạng), bỏ sót các Mode còn lại."
+        },
+        {
+          "id": "d",
+          "text": "Phát sinh lỗi runtime vì `DENSE_RANK FIRST` không cho phép tồn tại nhiều hàng cùng hạng nhất."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Mục 7.9 lưu ý rõ: cú pháp `MAX(sal) KEEP(DENSE_RANK FIRST ORDER BY cnt DESC)` trên Oracle rất gọn nhưng vì dùng `MAX(sal)`, nếu có nhiều mức lương cùng đạt tần suất cao nhất (ties), truy vấn chỉ trả về 1 mức lương lớn nhất trong nhóm đó. Nếu cần xem đầy đủ mọi Mode, phải dùng giải pháp `DENSE_RANK()` ở truy vấn con rồi lọc `WHERE rnk = 1`. Các phương án d, a, b đều không đúng với hành vi thực tế của Oracle.",
+      "order_index": 12
+    },
+    {
+      "id": "d2202ffe-8cf2-40f9-aaaa-ad561b059d6a",
+      "question_type": "single_choice",
+      "prompt": "Khi tính Mode trên DB2, MySQL, PostgreSQL và SQL Server bằng truy vấn lồng nhau có `GROUP BY sal` kèm `COUNT(*) AS cnt`, vì sao ta sử dụng `DENSE_RANK() OVER (ORDER BY cnt DESC)` rồi lọc `WHERE rnk = 1`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để loại bỏ các giá trị `sal` xuất hiện hơn 1 lần và chỉ giữ lại các mức lương duy nhất."
+        },
+        {
+          "id": "b",
+          "text": "Để giữ lại toàn bộ các giá trị `sal` cùng đạt tần suất cao nhất nếu tập dữ liệu có nhiều Mode đồng hạng."
+        },
+        {
+          "id": "c",
+          "text": "Vì `DENSE_RANK()` tự động thực hiện `GROUP BY` nên không cần đếm `COUNT(*)` ở truy vấn bên trong."
+        },
+        {
+          "id": "d",
+          "text": "Vì `ROW_NUMBER()` không được hỗ trợ kết hợp với mệnh đề `ORDER BY cnt DESC` trong truy vấn con."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`DENSE_RANK() OVER (ORDER BY cnt DESC)` gán cùng hạng `1` cho mọi mức lương có `cnt` cao nhất (ties), nên khi lọc `WHERE rnk = 1` ở lớp ngoài ta thu được đầy đủ mọi Mode của tập dữ liệu (mục 7.9). Phương án d sai vì `ROW_NUMBER()` vẫn chạy được nhưng chỉ lấy 1 dòng tùy ý khi đồng hạng; a ngược nghĩa với định nghĩa Mode; c sai vì vẫn cần inline view `GROUP BY sal` để tính `cnt` trước.",
+      "order_index": 13
+    },
+    {
+      "id": "d894d498-6c5a-435c-819b-6b9137aaecf2",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt cú pháp quan trọng nhất khi dùng `PERCENTILE_CONT(0.5)` để tính Median giữa SQL Server và PostgreSQL/DB2 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL và DB2 bắt buộc phải kèm `OVER()`, còn SQL Server dùng `PERCENTILE_CONT` như một hàm tổng hợp thông thường."
+        },
+        {
+          "id": "b",
+          "text": "PostgreSQL và DB2 yêu cầu truyền tham số `50` thay vì `0.5`, còn SQL Server dùng giá trị thập phân `0.5`."
+        },
+        {
+          "id": "c",
+          "text": "SQL Server bắt buộc phải kèm mệnh đề `OVER()` vì xem `PERCENTILE_CONT` là window function, còn PostgreSQL/DB2 dùng như hàm tổng hợp không cần `OVER()`."
+        },
+        {
+          "id": "d",
+          "text": "SQL Server không hỗ trợ mệnh đề `WITHIN GROUP(ORDER BY sal)` mà truyền thẳng cột `sal` vào tham số thứ hai của hàm."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Theo mục 7.10, DB2 và PostgreSQL cài đặt `PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY sal)` như một ordered-set aggregate function (không có `OVER()`). Ngược lại, SQL Server coi `PERCENTILE_CONT` thuần túy là window function nên bắt buộc viết `PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY sal) OVER()` (và thường kèm `DISTINCT` để không lặp trên từng dòng). Các phương án a, d, b đều sai về cú pháp.",
+      "order_index": 14
+    },
+    {
+      "id": "b4a3bb32-7869-40dc-acb4-3bf8fdba1e6f",
+      "question_type": "multi_select",
+      "prompt": "Theo Chương 7 (mục 7.10), những cách tính Median (trung vị) nào sau đây là hợp lệ và tương ứng đúng với hệ quản trị CSDL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MySQL không có sẵn `MEDIAN` hay `PERCENTILE_CONT` nên cần dùng CTE kết hợp `CUME_DIST() OVER (ORDER BY sal)`."
+        },
+        {
+          "id": "b",
+          "text": "DB2 và PostgreSQL dùng `PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY sal)`."
+        },
+        {
+          "id": "c",
+          "text": "MySQL hỗ trợ trực tiếp hàm `MEDIAN(sal)` tương tự Oracle mà không cần viết CTE."
+        },
+        {
+          "id": "d",
+          "text": "Oracle có thể dùng hàm tích hợp sẵn `MEDIAN(sal)` hoặc `PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY sal)`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Mục 7.10 trình bày rõ: Oracle có cả `MEDIAN(sal)` lẫn `PERCENTILE_CONT` (d đúng); DB2 và PostgreSQL dùng `PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY sal)` (b đúng); MySQL thiếu cả hai hàm này nên phải dựng giải pháp bằng CTE + `CUME_DIST()` (a đúng, c sai).",
+      "order_index": 15
+    },
+    {
+      "id": "7c5b688e-cbe8-4930-835f-f3404d975fb8",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp tính Median trên MySQL bằng `CUME_DIST() OVER (ORDER BY sal)`, vì sao phải đặt biểu thức `CUME_DIST()` trong một CTE trước rồi mới lọc, đồng thời lấy trung bình giữa hai phía `>= 0.5` và `<= 0.5`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì MySQL không hỗ trợ hàm `AVG` bên trong truy vấn chính nếu không khai báo CTE trước đó."
+        },
+        {
+          "id": "b",
+          "text": "Vì `CUME_DIST()` chỉ trả về kết quả chính xác khi tổng số dòng trong bảng là số chẵn."
+        },
+        {
+          "id": "c",
+          "text": "Vì CTE giúp MySQL tự động kích hoạt hàm `PERCENTILE_CONT` ẩn bên trong bộ tối ưu hóa."
+        },
+        {
+          "id": "d",
+          "text": "Vì window function không được phép dùng trực tiếp trong `WHERE`, và lấy trung bình hai biên giúp xử lý đúng cả tập có số dòng chẵn lẫn lẻ."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong SQL, window function (`CUME_DIST`) không được phép xuất hiện trực tiếp trong mệnh đề `WHERE`, do đó cần bọc trong CTE (hoặc inline view). Ngoài ra, lấy trung bình của giá trị lớn nhất `<= median` và giá trị nhỏ nhất `>= median` đảm bảo đúng cho cả hai trường hợp: số dòng chẵn (trung bình 2 giá trị giữa) và số dòng lẻ (trung bình 2 số bằng nhau nên vẫn ra đúng số giữa). Phương án a, b, c đều sai.",
+      "order_index": 16
+    },
+    {
+      "id": "287682ca-8d12-4ce0-aa21-15bdefd8697e",
+      "question_type": "single_choice",
+      "prompt": "Khi tính tỷ lệ phần trăm lương của `DEPTNO = 10` trên tổng lương công ty bằng window function (`SUM(sal) OVER() total` và `SUM(sal) OVER(PARTITION BY deptno) d10`), điều gì xảy ra nếu ta đặt `WHERE deptno = 10` bên trong inline view thay vì ở truy vấn ngoài?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`d10` sẽ bằng `NULL` do `PARTITION BY deptno` cần tối thiểu 2 phòng ban khác nhau để phân vùng."
+        },
+        {
+          "id": "b",
+          "text": "Kết quả sẽ luôn ra `100%`, vì mệnh đề `WHERE` chạy trước window function khiến `total` chỉ còn là tổng lương của riêng `DEPTNO = 10`."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn báo lỗi vì `SUM(sal) OVER()` không được phép dùng chung với mệnh đề `WHERE` trong cùng một block."
+        },
+        {
+          "id": "d",
+          "text": "Kết quả vẫn giữ nguyên như khi đặt ở ngoài, nhưng truy vấn chạy nhanh hơn nhờ giảm số dòng sớm."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Theo mục 7.11, window function luôn được đánh giá *sau* mệnh đề `WHERE`. Nếu lọc `WHERE deptno = 10` bên trong inline view, tập dữ liệu đầu vào cho `SUM(sal) OVER()` chỉ còn lại nhân viên phòng 10 (`total = 8750 = d10`), dẫn đến tỷ lệ sai là `100%`. Do đó bắt buộc phải tính `total` và `d10` ở inline view trước, rồi mới lọc `WHERE deptno = 10` ở truy vấn ngoài.",
+      "order_index": 17
+    },
+    {
+      "id": "4567ec19-682c-434b-8b16-1e9430a84293",
+      "question_type": "multi_select",
+      "prompt": "Khi triển khai bài toán tính tỷ lệ phần trăm trên tổng (Percentage of a Total — mục 7.11), những điểm kỹ thuật nào sau đây cần đặc biệt lưu ý?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong cách dùng `SUM(CASE WHEN deptno = 10 THEN sal END) / SUM(sal) * 100`, không cần viết nhánh `ELSE 0` vì `SUM` tự bỏ qua `NULL`."
+        },
+        {
+          "id": "b",
+          "text": "Trên DB2, SQL Server và PostgreSQL, nếu `sal` là kiểu số nguyên (integer), cần dùng `CAST(... AS DECIMAL)` trước khi chia để tránh bị cắt cụt phần thập phân."
+        },
+        {
+          "id": "c",
+          "text": "Trên MySQL và PostgreSQL, `CASE WHEN` không có nhánh `ELSE` sẽ khiến `SUM` trả về `NULL` cho toàn bộ phép tính."
+        },
+        {
+          "id": "d",
+          "text": "Khi dùng window function ở inline view (`d10` và `total`), truy vấn ngoài cần dùng `DISTINCT` để tránh trả về nhiều dòng phần trăm lặp lại cho mỗi nhân viên phòng 10."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Mục 7.11 nhấn mạnh 3 điểm: (1) tránh phép chia số nguyên bị làm tròn xuống 0 trên DB2, SQL Server, PostgreSQL bằng `CAST(... AS DECIMAL)` (b đúng); (2) trong `SUM(CASE WHEN deptno = 10 THEN sal END)`, bỏ qua `ELSE` tạo ra `NULL` và `SUM` tự bỏ qua `NULL` đó (a đúng, c sai); (3) vì window function trả về kết quả trên từng hàng nhân viên, truy vấn ngoài cần `DISTINCT` để chỉ lấy 1 dòng kết quả phần trăm cho phòng 10 (d đúng).",
+      "order_index": 18
+    },
+    {
+      "id": "33be1a0b-969e-4dab-9fdb-b7777befaac1",
+      "question_type": "single_choice",
+      "prompt": "Trên phòng ban `DEPTNO = 30` (có 6 nhân viên, trong đó 4 người có hoa hồng tổng cộng `2200` và 2 người có `COMM IS NULL`), `AVG(comm)` trả về `550` còn `AVG(COALESCE(comm, 0))` trả về `366.67`. Cách diễn giải ngữ nghĩa nào là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`550` là hoa hồng trung bình của những nhân viên phòng 30 có thể hưởng hoa hồng; `366.67` là hoa hồng trung bình tính trên toàn bộ nhân viên phòng 30."
+        },
+        {
+          "id": "b",
+          "text": "Hai câu lệnh trả lời cùng một câu hỏi nghiệp vụ nhưng `COALESCE` làm tròn xuống theo quy tắc số nguyên."
+        },
+        {
+          "id": "c",
+          "text": "`550` luôn là kết quả sai do lỗi `NULL` của SQL; `366.67` mới là kết quả đúng duy nhất cho mọi báo cáo hoa hồng."
+        },
+        {
+          "id": "d",
+          "text": "`366.67` là hoa hồng trung bình của những nhân viên hưởng hoa hồng; `550` là hoa hồng trung bình khi loại bỏ người hưởng cao nhất."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Mục 7.12 nhấn mạnh sự khác biệt về *câu hỏi nghiệp vụ*: `AVG(comm)` bỏ qua 2 nhân viên có `COMM IS NULL` (`2200 / 4 = 550`), nên nó trả lời câu hỏi 'mức hoa hồng trung bình của nhân viên phòng 30 *có hưởng hoa hồng*'. Ngược lại, `AVG(COALESCE(comm, 0))` tính `2200 / 6 = 366.67`, trả lời câu hỏi 'mức hoa hồng trung bình của *tất cả* nhân viên phòng 30'. Cả hai đều đúng tùy theo câu hỏi cần trả lời, nên c, d, b sai.",
+      "order_index": 19
+    },
+    {
+      "id": "ceb7cb8d-ac5b-44de-979b-73d8bc795577",
+      "question_type": "single_choice",
+      "prompt": "Trong thống kê, trung bình cộng sau khi loại bỏ các giá trị lớn nhất và nhỏ nhất (mục 7.13) được gọi là gì và vì sao nó hữu ích?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trimmed mean — một thước đo bền vững (robust statistic), ít bị ảnh hưởng bởi độ lệch/ngoại lai và không đòi hỏi giả định phân phối chuẩn."
+        },
+        {
+          "id": "b",
+          "text": "Weighted mean — gán trọng số bằng 0 cho mọi giá trị nằm dưới mức trung vị của tập dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Geometric mean — chỉ áp dụng được khi mọi giá trị trong cột đều là số nguyên dương liên tiếp."
+        },
+        {
+          "id": "d",
+          "text": "Harmonic mean — chỉ dùng cho dữ liệu tỷ lệ và yêu cầu tập dữ liệu phải tuân theo phân phối chuẩn nghiêm ngặt."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Mục 7.13 gọi trung bình loại bỏ các giá trị cực trị là **trimmed mean** và giải thích đây là một **robust statistic** (thống kê bền vững): ít nhạy cảm với sự méo lệch (skew/bias) của ngoại lai và không cần giả định dữ liệu phân phối chuẩn. Các khái niệm harmonic mean, weighted mean, geometric mean ở d, b, c đều không phải là khái niệm của mục 7.13.",
+      "order_index": 20
+    },
+    {
+      "id": "b2a26632-2ee7-4781-a335-163ddd302e4a",
+      "question_type": "single_choice",
+      "prompt": "Nếu bảng `EMP` có 2 nhân viên cùng nhận mức lương thấp nhất (`800`), sự khác biệt giữa `SELECT AVG(sal) FROM emp WHERE sal NOT IN ((SELECT MIN(sal) FROM emp), (SELECT MAX(sal) FROM emp))` và `SELECT (SUM(sal) - MIN(sal) - MAX(sal)) / (COUNT(*) - 2) FROM emp` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truy vấn `NOT IN` chỉ loại bỏ đúng 1 bản ghi lương `800`, còn công thức `SUM - MIN - MAX` loại bỏ tất cả các bản ghi trùng với `MIN` và `MAX`."
+        },
+        {
+          "id": "b",
+          "text": "Công thức `(SUM - MIN - MAX) / (COUNT(*) - 2)` không chạy được nếu có giá trị trùng lặp ở `MIN` hoặc `MAX`."
+        },
+        {
+          "id": "c",
+          "text": "Hai truy vấn luôn cho cùng một kết quả số học ngay cả khi có nhiều nhân viên cùng đạt mức lương tối thiểu hoặc tối đa."
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn `NOT IN` loại bỏ cả 2 bản ghi lương `800`, còn công thức `(SUM - MIN - MAX) / (COUNT(*) - 2)` chỉ loại bỏ đúng 1 bản ghi `800` và 1 bản ghi lương cao nhất."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mục 7.13 chỉ rõ edge case này: cả hai giải pháp dùng `WHERE sal NOT IN (...)` (subquery hoặc window function) đều loại bỏ *mọi* dòng có giá trị bằng min hoặc max. Nếu yêu cầu nghiệp vụ chỉ muốn trừ đi đúng *một phiên bản* của min và một phiên bản của max, ta dùng `(SUM(sal) - MIN(sal) - MAX(sal)) / (COUNT(*) - 2)`. Các phương án a, c, b đều sai.",
+      "order_index": 21
+    },
+    {
+      "id": "8797a156-cc01-49ab-a1e6-64afa7f19422",
+      "question_type": "single_choice",
+      "prompt": "Khi trích xuất số `123321` từ chuỗi `'paul123f321'` bằng `TRANSLATE`, `REPLACE` và `CAST` (mục 7.14), khác biệt nào sau đây giữa các DBMS là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Oracle và PostgreSQL dùng `REPEAT('#', 26)` giống DB2, còn SQL Server là hệ duy nhất không hỗ trợ `TRANSLATE`."
+        },
+        {
+          "id": "b",
+          "text": "DB2 và MySQL đều dùng `TRANSLATE(str, from_chars, to_chars)` nhưng không cần bước `REPLACE` để xóa ký tự `'#'`."
+        },
+        {
+          "id": "c",
+          "text": "Tất cả 5 DBMS (DB2, Oracle, PostgreSQL, SQL Server, MySQL) đều dùng chung thứ tự `TRANSLATE(str, from_chars, to_chars)` và hàm `RPAD`."
+        },
+        {
+          "id": "d",
+          "text": "DB2 dùng `TRANSLATE(str, to_chars, from_chars)` kèm `REPEAT('#', 26)`, còn Oracle/PostgreSQL/SQL Server dùng `TRANSLATE(str, from_chars, to_chars)` kèm `RPAD('#', 26, '#')`, trong khi MySQL không hỗ trợ `TRANSLATE`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mục 7.14 nêu rõ 3 khác biệt: (1) DB2 đảo thứ tự tham số thành `TRANSLATE(string, to_chars, from_chars)` và dùng `REPEAT('#', 26)`; (2) Oracle, PostgreSQL, SQL Server dùng `TRANSLATE(string, from_chars, to_chars)` và `RPAD('#', 26, '#')`; (3) MySQL không hỗ trợ hàm `TRANSLATE`. Các phương án c, a, b đều sai về thứ tự tham số hoặc khả năng hỗ trợ của DBMS.",
+      "order_index": 22
+    },
+    {
+      "id": "9f402c20-be8f-46cc-8b0c-c314b7478667",
+      "question_type": "single_choice",
+      "prompt": "Khi chuỗi đầu vào có thể chứa các ký tự phi số bất kỳ ngoài chữ cái `a–z` (ví dụ ký tự hoa, dấu câu, ký hiệu đặc biệt), kỹ thuật Double-`TRANSLATE` trong mục 7.14 hoạt động như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`TRANSLATE` trong cùng chuyển mọi ký tự phi số thành khoảng trắng, còn `TRANSLATE` ngoài chuyển khoảng trắng thành số `0`."
+        },
+        {
+          "id": "b",
+          "text": "`TRANSLATE` trong cùng đổi `'0123456789'` thành `'#'` rồi `REPLACE` xóa `'#'` để thu đúng tập ký tự phi số; `TRANSLATE` ngoài đổi toàn bộ các ký tự phi số đó trong chuỗi gốc thành `'#'` rồi `REPLACE` xóa sạch."
+        },
+        {
+          "id": "c",
+          "text": "`TRANSLATE` trong cùng ép chuỗi sang `INTEGER` trước, rồi `TRANSLATE` ngoài loại bỏ các ký tự gây lỗi chuyển đổi."
+        },
+        {
+          "id": "d",
+          "text": "Gọi `TRANSLATE` hai lần liên tiếp với cùng bảng chữ cái `'a-z'` để xử lý riêng chữ thường ở lần 1 và chữ hoa ở lần 2."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Kỹ thuật Double-`TRANSLATE` (mục 7.14) rất thông minh ở chỗ không cần liệt kê thủ công mọi ký tự phi số: lớp trong dùng `TRANSLATE` đổi 10 chữ số `'0123456789'` sang `'#'` và `REPLACE` bỏ `'#'` -> kết quả còn lại chính là toàn bộ các ký tự phi số có trong chuỗi (ví dụ `'paulf'`); lớp ngoài đưa đúng tập ký tự phi số đó vào `TRANSLATE` để đổi chúng trên chuỗi gốc thành `'#'` (với `RPAD('#', LENGTH(str), '#')` hoặc `REPEAT`), cuối cùng `REPLACE` xóa `'#'` để chỉ còn lại các chữ số.",
+      "order_index": 23
+    },
+    {
+      "id": "37575cae-11a4-453c-8476-28cb5fb9ede8",
+      "question_type": "single_choice",
+      "prompt": "Bảng giao dịch thẻ tín dụng `V` có các cột `id`, `amt`, `trx` với `trx = 'PR'` là giao dịch mua hàng (cộng vào dư nợ) và `trx = 'PY'` là giao dịch thanh toán (trừ khỏi dư nợ). Biểu thức nào tính đúng số dư tích lũy `balance` (mục 7.15)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`CASE WHEN trx = 'PY' THEN -SUM(amt) ELSE SUM(amt) END OVER (ORDER BY id, amt)`"
+        },
+        {
+          "id": "b",
+          "text": "`SUM(CASE WHEN trx = 'PY' THEN -amt ELSE amt END) OVER (ORDER BY id, amt)`"
+        },
+        {
+          "id": "c",
+          "text": "`SUM(amt) OVER (PARTITION BY trx ORDER BY id, amt)`"
+        },
+        {
+          "id": "d",
+          "text": "`SUM(CASE WHEN trx = 'PR' THEN -amt ELSE amt END) OVER (ORDER BY id, amt)`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Để đổi dấu giá trị trong running total (mục 7.15), ta đặt `CASE` *bên trong* hàm `SUM(...) OVER (...)`: khi `trx = 'PY'` (thanh toán) thì lấy `-amt`, còn lại (`'PR'` — mua hàng) lấy `amt`. Phương án d đảo ngược dấu mua và trả; a sai cú pháp vì `OVER()` phải gắn liền với hàm cửa sổ `SUM`, không gắn sau `END`; c phân vùng riêng theo `trx` nên không cộng/trừ chung vào một số dư duy nhất.",
+      "order_index": 24
+    },
+    {
+      "id": "34aa287d-0e7f-442e-96b9-964fc2059603",
+      "question_type": "single_choice",
+      "prompt": "Vì sao mục 7.16 đề xuất dùng Median Absolute Deviation (MAD) thay cho quy tắc độ lệch chuẩn (Standard Deviation — SD) khi phát hiện ngoại lai trên các tập dữ liệu bị lệch (skewed/asymmetrical)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì SQL không thể tính căn bậc hai hay trung bình cộng nên không thể cài đặt công thức Standard Deviation."
+        },
+        {
+          "id": "b",
+          "text": "Vì MAD luôn cho giá trị lớn hơn Standard Deviation gấp 3 lần nên phát hiện được nhiều ngoại lai hơn trong mọi trường hợp."
+        },
+        {
+          "id": "c",
+          "text": "Vì Standard Deviation chỉ áp dụng được cho biến phân loại, còn MAD mới dùng được cho biến định lượng."
+        },
+        {
+          "id": "d",
+          "text": "Vì quy tắc SD giả định dữ liệu có phân phối chuẩn (hình chuông), còn MAD là thống kê phi tham số và bền vững (nonparametric/robust) vẫn hợp lệ trên phân phối lệch hoặc đuôi dày."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mục 7.16 giải thích: quy tắc ngoại lai theo SD (ví dụ > 3 SD) dựa trên giả định dữ liệu tuân theo phân phối chuẩn đối xứng; trên dữ liệu bị lệch (skewed) hoặc đuôi dày, SD dễ nhận diện sai ngoại lai. MAD là thống kê phi tham số (nonparametric) và bền vững (robust) nên hoạt động đáng tin cậy ngay cả khi phân phối không chuẩn. Phương án a, b, c đều sai về bản chất toán học và SQL.",
+      "order_index": 25
+    },
+    {
+      "id": "8970b558-4372-4c9d-91ea-8841ffa388ac",
+      "question_type": "multi_select",
+      "prompt": "Về quy trình phát hiện ngoại lai bằng Median Absolute Deviation (MAD) và cách triển khai trên các DBMS (mục 7.16), những nhận định nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trên SQL Server, có thể bỏ qua mệnh đề `OVER()` khi gọi `PERCENTILE_CONT(0.5)` bên trong các CTE tính MAD."
+        },
+        {
+          "id": "b",
+          "text": "Oracle cho phép viết gọn chuỗi CTE nhờ hàm `MEDIAN()` tích hợp sẵn, còn MySQL dài dòng nhất vì phải lặp lại kỹ thuật `CUME_DIST()` hai lần."
+        },
+        {
+          "id": "c",
+          "text": "Quy trình gồm: tính trung vị gốc -> tính độ lệch tuyệt đối `ABS(sal - median)` cho từng hàng -> tính MAD bằng trung vị của các độ lệch tuyệt đối -> tính tỉ số độ lệch trên MAD."
+        },
+        {
+          "id": "d",
+          "text": "Các giá trị có tỉ số độ lệch so với trung vị đạt từ `3` lần MAD trở lên thường được xem là ngoại lai (như mức lương của CEO KING trong `EMP`)."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Mục 7.16 mô tả chính xác 4 bước tính MAD (c đúng), quy ước ngưỡng `>= 3` lần MAD (d đúng — KING là ngoại lai trong `EMP`), và sự khác biệt giữa các DBMS: Oracle dùng `MEDIAN()` gọn nhất, PostgreSQL/DB2 dùng `PERCENTILE_CONT` dạng aggregate, SQL Server vẫn phải dùng `DISTINCT PERCENTILE_CONT(...) OVER()` (nên a sai), còn MySQL phải viết chuỗi CTE dùng `CUME_DIST()` hai lần cho median gốc và median độ lệch (b đúng).",
+      "order_index": 26
+    },
+    {
+      "id": "db41fffc-a6c5-415b-9afc-e3760c2c8bd8",
+      "question_type": "single_choice",
+      "prompt": "Khi áp dụng Benford's Law trong SQL (mục 7.17), công thức tính tần suất kỳ vọng cho chữ số đầu tiên `d` (từ 1 đến 9) là gì và vì sao truy vấn cuối dùng `RIGHT JOIN ExpectedBenford` kết hợp `COALESCE(..., 0)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`1 / d`; dùng `RIGHT JOIN` để chỉ giữ lại những chữ số đầu tiên vi phạm ngưỡng gian lận."
+        },
+        {
+          "id": "b",
+          "text": "`LN(d + 1) - LN(d)`; dùng `RIGHT JOIN` để loại bỏ các chữ số có tần suất thực tế bằng `0` khỏi bảng so sánh."
+        },
+        {
+          "id": "c",
+          "text": "`LOG10(d + 1) - LOG10(d)`; dùng `RIGHT JOIN` và `COALESCE(..., 0)` để các chữ số 1–9 không xuất hiện trong dữ liệu thực tế vẫn hiển thị với tần suất bằng `0`."
+        },
+        {
+          "id": "d",
+          "text": "`LOG10(d) / LOG10(10)`; dùng `RIGHT JOIN` nhằm nhân đôi số bản ghi của bảng `T10` để tính tổng mẫu."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Công thức Benford's Law là $\\log_{10}((d+1)/d) = \\log_{10}(d+1) - \\log_{10}(d)$ (tính bằng `LOG10(value + 1) - LOG10(value)` trên bảng pivot `T10` với `value < 10`). Trong truy vấn cuối, `RIGHT JOIN ExpectedBenford` đảm bảo đủ cả 9 chữ số từ 1 đến 9 ngay cả khi một chữ số nào đó không xuất hiện lần nào trong bảng `EMP`, và `COALESCE(..., 0)` thay `NULL` thành `0` cho tần suất thực tế. Các phương án b, d, a sai cả về công thức lẫn mục đích của `RIGHT JOIN`.",
+      "order_index": 27
+    },
+    {
+      "id": "33c97dd2-545f-4e50-a7ed-d6088ebb5edd",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây đúng về điều kiện áp dụng Benford's Law (mục 7.17) và vai trò của SQL trong phân tích thống kê (mục 7.18)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Benford's Law hoạt động tốt nhất trên tập dữ liệu có kích thước tương đối lớn và trải rộng qua nhiều bậc độ lớn (orders of magnitude như 10, 100, 1.000...)."
+        },
+        {
+          "id": "b",
+          "text": "Dù SQL không có bộ công cụ thống kê đầy đủ như SAS, R hay Python, phần lớn dữ liệu doanh nghiệp nằm trong CSDL SQL nên thực hiện thống kê trực tiếp bằng SQL vẫn rất hiệu quả."
+        },
+        {
+          "id": "c",
+          "text": "Benford's Law có thể phát hiện bất thường, gian lận hoặc dữ liệu trùng lặp ngay cả khi tập dữ liệu không có các điểm ngoại lai (outliers) rõ rệt."
+        },
+        {
+          "id": "d",
+          "text": "Benford's Law chỉ phát huy tác dụng khi toàn bộ các con số trong cột nằm gói gọn trong cùng một bậc độ lớn (ví dụ chỉ từ 100 đến 999)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Mục 7.17 chỉ rõ Benford's Law hữu ích để phát hiện bất thường/gian lận/trùng lặp kể cả khi không có ngoại lai rõ rệt (c đúng), và phát huy hiệu quả nhất trên tập dữ liệu đủ lớn trải rộng qua nhiều bậc độ lớn (a đúng, d sai). Mục 7.18 (Summing Up) kết luận tuy SQL không thay thế hoàn toàn hệ sinh thái thống kê của SAS/R/Python, dữ liệu doanh nghiệp nằm sẵn trong CSDL SQL nên nắm vững các kỹ thuật thống kê trong SQL rất giá trị (b đúng).",
+      "order_index": 28
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "857526b1-3cd3-4443-afb3-eb4d2fb4343d",
+      "front_text": "Cú pháp tính trung bình toàn bảng và trung bình theo từng nhóm `deptno` với `AVG` (Mục 7.1)?",
+      "back_text": "Toàn bảng (không `GROUP BY`): `SELECT AVG(sal) AS avg_sal FROM emp;`\nTheo nhóm: `SELECT deptno, AVG(sal) AS avg_sal FROM emp GROUP BY deptno;`",
+      "hint": "Phân biệt khi nào cần và không cần mệnh đề phân nhóm.",
+      "order_index": 1
+    },
+    {
+      "id": "102b69b1-f009-407b-89f8-0802bdf79d05",
+      "front_text": "Hàm `AVG` xử lý giá trị `NULL` như thế nào? Cho ví dụ với tập `(10, 20, NULL)`.",
+      "back_text": "`AVG` bỏ qua `NULL`: `AVG(sal)` = `(10 + 20) / 2 = 15`.\nNếu muốn tính `NULL` là `0`, bọc `COALESCE`: `AVG(COALESCE(sal, 0))` = `(10 + 20 + 0) / 3 = 10`.",
+      "hint": "Chú ý sự thay đổi của mẫu số khi có và không có `COALESCE`.",
+      "order_index": 2
+    },
+    {
+      "id": "9309a757-d01e-4d90-bd0a-0ec8b07edb99",
+      "front_text": "Quy tắc giữa danh sách cột trong `SELECT` và mệnh đề `GROUP BY` khi dùng hàm tổng hợp là gì?",
+      "back_text": "1) Cột nằm trong `GROUP BY` **không bắt buộc** phải xuất hiện trong `SELECT` (nhưng nên có để dễ đọc).\n2) Mọi cột không tổng hợp xuất hiện trong `SELECT` **bắt buộc** phải có trong `GROUP BY`.",
+      "hint": "Nhớ chiều nào là 'tùy chọn' và chiều nào là 'bắt buộc'.",
+      "order_index": 3
+    },
+    {
+      "id": "abf0a757-d357-4480-b789-9e34eb59353c",
+      "front_text": "Hàm `MIN` và `MAX` hoạt động ra sao khi có giá trị `NULL` hoặc khi cả một nhóm `GROUP BY` đều là `NULL` (Mục 7.2)?",
+      "back_text": "`MIN` và `MAX` bỏ qua các giá trị `NULL` khi so sánh. Tuy nhiên, nếu toàn bộ giá trị trong một nhóm đều là `NULL` (như cột `comm` của `DEPTNO 10` và `20`), nhóm đó vẫn xuất hiện và trả về `NULL`.",
+      "hint": "Nghĩ đến trường hợp 'nhóm toàn NULL' (NULL groups) trên cột `comm`.",
+      "order_index": 4
+    },
+    {
+      "id": "f4b0bc3e-bee1-435c-ab6b-4958e5dd8af5",
+      "front_text": "Hàm `SUM` trả về gì khi cộng một cột có lẫn `NULL` và khi cộng một nhóm chỉ toàn `NULL` (Mục 7.3)?",
+      "back_text": "`SUM` bỏ qua các giá trị `NULL` khi cộng các giá trị hợp lệ. Nếu cả nhóm đều là `NULL` (ví dụ `SUM(comm)` của `DEPTNO 10`), kết quả trả về là `NULL`, không phải `0`.",
+      "hint": "Khác biệt với `COUNT` ở trường hợp không có giá trị non-NULL nào.",
+      "order_index": 5
+    },
+    {
+      "id": "0e0c8f4d-4480-4802-94e8-242190c057e3",
+      "front_text": "`COUNT(*)` và `COUNT('hello')` khác gì nhau? `COUNT` trả về gì khi bảng rỗng hoặc nhóm toàn `NULL` (Mục 7.4)?",
+      "back_text": "`COUNT(*)` và `COUNT` với bất kỳ hằng số nào (như `'hello'`) đều đếm tổng số hàng bất kể `NULL`.\nNếu bảng rỗng hoặc cả cột trong nhóm đều `NULL`, `COUNT` luôn trả về `0` (khác với `SUM`/`AVG`/`MIN`/`MAX` trả về `NULL`).",
+      "hint": "Đếm không có phần tử nào thì kết quả là một con số cụ thể chứ không phải `NULL`.",
+      "order_index": 6
+    },
+    {
+      "id": "10cab93b-8629-4f02-9350-ab132ce740b7",
+      "front_text": "So sánh sự khác biệt giữa `COUNT(*)` và `COUNT(column)` (Mục 7.5).",
+      "back_text": "- `COUNT(*)`: đếm **số hàng** (bao gồm cả hàng chứa `NULL`, ví dụ `14` trong `EMP`).\n- `COUNT(column)`: đếm **số giá trị khác `NULL`** trong cột đó (ví dụ `COUNT(comm) = 4`).",
+      "hint": "Một bên đếm dòng (rows), một bên đếm giá trị không rỗng (non-NULL values).",
+      "order_index": 7
+    },
+    {
+      "id": "1eb58785-65b5-4e5f-9011-c58dee0b46fe",
+      "front_text": "Cú pháp chuẩn để tạo tổng tích lũy (Running Total) bằng window function (Mục 7.6)?",
+      "back_text": "`SELECT ename, sal, SUM(sal) OVER (ORDER BY sal, empno) AS running_total FROM emp ORDER BY 2;`",
+      "hint": "Dùng `SUM(...) OVER (ORDER BY ...)` với cột sắp xếp và khóa duy nhất.",
+      "order_index": 8
+    },
+    {
+      "id": "1836d625-6416-48c8-883b-5f887e0dff2d",
+      "front_text": "Bẫy giá trị trùng lặp (duplicate values) trong Running Total là gì và cách khắc phục (Mục 7.6)?",
+      "back_text": "Nếu chỉ viết `ORDER BY sal`, các hàng có cùng `sal` (như WARD & MARTIN = 1250) bị cộng gộp chung tổng vào từng hàng (nhảy từ 2850 lên 5350 cho cả hai).\n**Khắc phục**: thêm cột duy nhất/khóa chính vào `ORDER BY`, ví dụ `ORDER BY sal, empno`.",
+      "hint": "Tại sao hai nhân viên cùng lương `1250` lại nhận cùng một tổng nhảy vọt?",
+      "order_index": 9
+    },
+    {
+      "id": "bc5b7d4a-1471-4071-8530-940975003b35",
+      "front_text": "Làm thế nào để tính tích tích lũy (Running Product) trong SQL khi không có hàm `PROD` (Mục 7.7)?",
+      "back_text": "Chuyển phép nhân thành phép cộng bằng logarit rồi lấy hàm mũ:\n`EXP(SUM(LN(sal)) OVER (ORDER BY sal, empno)) AS running_prod`",
+      "hint": "Nhớ đẳng thức toán học: $e^{\\sum \\ln(x_i)} = \\prod x_i$.",
+      "order_index": 10
+    },
+    {
+      "id": "a64e4b74-1544-48af-9de9-bfb0c6c45e41",
+      "front_text": "Khác biệt DBMS và ngoại lệ toán học cần lưu ý khi tính Running Product bằng logarit (Mục 7.7)?",
+      "back_text": "- **SQL Server**: dùng `LOG` thay vì `LN`.\n- **Ngoại lệ**: không thể lấy logarit của số `<= 0` (số 0 hoặc số âm).\n- **Mẹo khi có số 0 (không có số âm)**: cộng `1` vào mọi giá trị vì `ln(1) = 0`.",
+      "hint": "Nhớ tên hàm trên SQL Server và miền xác định của hàm logarit.",
+      "order_index": 11
+    },
+    {
+      "id": "c58710e1-c311-459a-9ce6-59bc08644db4",
+      "front_text": "Công thức 3-point Simple Moving Average (SMA) dùng `LAG()` và lý do 2 dòng đầu trả về `NULL` (Mục 7.8)?",
+      "back_text": "`(sales + LAG(sales,1) OVER(ORDER BY date1) + LAG(sales,2) OVER(ORDER BY date1)) / 3`\nHai dòng đầu ra `NULL` vì không có đủ 1 hoặc 2 dòng trước đó nên `LAG` trả về `NULL`.",
+      "hint": "Dùng hàm cửa sổ nhìn về các kỳ liền trước và chia đều cho số điểm.",
+      "order_index": 12
+    },
+    {
+      "id": "b519c0c4-15db-447c-8be6-486e13dd2066",
+      "front_text": "Công thức 3-point Weighted Moving Average (WMA) dùng `LAG()` và mục đích của nó so với SMA (Mục 7.8)?",
+      "back_text": "`((3 * sales) + (2 * LAG(sales,1) OVER(ORDER BY date1)) + LAG(sales,2) OVER(ORDER BY date1)) / 6`\nMục đích: làm mượt chuỗi nhưng nhấn mạnh trọng số lớn hơn cho dữ liệu gần nhất (chia cho tổng trọng số `3+2+1 = 6`).",
+      "hint": "Trọng số 3–2–1 giảm dần theo độ cũ của dữ liệu, mẫu số là tổng trọng số.",
+      "order_index": 13
+    },
+    {
+      "id": "4866a458-b47e-4f53-b46f-a9e1586270c4",
+      "front_text": "Mode là gì và cách tính Mode trả về đầy đủ các giá trị đồng hạng (ties) trên DB2, MySQL, PostgreSQL, SQL Server (Mục 7.9)?",
+      "back_text": "Mode là giá trị xuất hiện nhiều lần nhất.\n**Cách tính**: (1) Inline view `GROUP BY sal` tính `COUNT(*) AS cnt`; (2) Inline view dùng `DENSE_RANK() OVER (ORDER BY cnt DESC) AS rnk`; (3) Truy vấn ngoài lọc `WHERE rnk = 1`.",
+      "hint": "Cần 2 bước xếp hạng tần suất: đếm trước, rồi dùng hàm xếp hạng cho phép đồng hạng 1.",
+      "order_index": 14
+    },
+    {
+      "id": "50565735-c0ca-44d7-8101-2fd6b3dc19f9",
+      "front_text": "Cú pháp tính Mode gọn trên Oracle và hạn chế của nó khi có nhiều Mode đồng hạng (Mục 7.9)?",
+      "back_text": "`SELECT MAX(sal) KEEP(DENSE_RANK FIRST ORDER BY cnt DESC) sal FROM (SELECT sal, COUNT(*) cnt FROM emp WHERE deptno=20 GROUP BY sal)`\n**Hạn chế**: nếu có nhiều giá trị cùng tần suất cao nhất, chỉ trả về **1 Mode lớn nhất**; muốn lấy hết phải dùng giải pháp `DENSE_RANK()`.",
+      "hint": "Cú pháp `KEEP(DENSE_RANK FIRST ...)` bọc bên ngoài bằng hàm `MAX`.",
+      "order_index": 15
+    },
+    {
+      "id": "7bb3dfe2-a9ff-477b-b9e3-726682a97926",
+      "front_text": "Median là gì và ngoài Median, các phân vị (percentiles) khác thường dùng để làm gì (Mục 7.10)?",
+      "back_text": "Median là giá trị nằm chính giữa tập dữ liệu đã sắp xếp (phân vị thứ 50 — 50th percentile).\nCác phân vị cực biên như 5th hoặc 95th percentile thường dùng để phát hiện ngoại lai (outlier detection).",
+      "hint": "Nghĩ đến vị trí 50% và hai đầu 5% / 95% của phân phối.",
+      "order_index": 16
+    },
+    {
+      "id": "9834b414-8df5-4851-a11d-21f3d9fb76e4",
+      "front_text": "Cú pháp tính Median (phân vị 0.5) trên DB2 và PostgreSQL (Mục 7.10)?",
+      "back_text": "`SELECT PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY sal) FROM emp WHERE deptno = 20;`\n(Là ordered-set aggregate function, không cần mệnh đề `OVER()`).",
+      "hint": "Hàm `PERCENTILE_CONT` đi kèm `WITHIN GROUP`.",
+      "order_index": 17
+    },
+    {
+      "id": "935d4fa2-9299-4ab5-9f78-c683fd964879",
+      "front_text": "Điểm khác biệt bắt buộc khi dùng `PERCENTILE_CONT(0.5)` trên SQL Server so với PostgreSQL/DB2 (Mục 7.10)?",
+      "back_text": "SQL Server coi `PERCENTILE_CONT` là **window function** nên bắt buộc phải có `OVER()`:\n`SELECT DISTINCT PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY sal) OVER() FROM emp WHERE deptno = 20;`",
+      "hint": "Thiếu mệnh đề nào thì SQL Server sẽ báo lỗi cú pháp?",
+      "order_index": 18
+    },
+    {
+      "id": "0a7c0d6a-ce12-4986-8bc8-b65f66f32480",
+      "front_text": "Hai cách tính Median hợp lệ trên Oracle (Mục 7.10)?",
+      "back_text": "1) Hàm tích hợp sẵn ngắn gọn: `SELECT MEDIAN(sal) FROM emp WHERE deptno = 20;`\n2) Hoặc chuẩn ordered-set aggregate: `SELECT PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY sal) FROM emp WHERE deptno = 20;`",
+      "hint": "Oracle có sẵn một hàm đặt tên trực tiếp theo tên thống kê này.",
+      "order_index": 19
+    },
+    {
+      "id": "6caaff7c-e2d8-49f9-a551-b44c3c4557d6",
+      "front_text": "Cách tính Median trên MySQL khi không có sẵn `MEDIAN` hay `PERCENTILE_CONT` (Mục 7.10)?",
+      "back_text": "Dùng CTE tính `CUME_DIST() OVER (ORDER BY sal) AS rank_sal` (vì không đặt window function trong `WHERE` được), sau đó lấy trung bình của giá trị lớn nhất có `rank_sal <= 0.5` và giá trị nhỏ nhất có `rank_sal >= 0.5` (xử lý đúng cả số hàng chẵn và lẻ).",
+      "hint": "Hàm phân phối tích lũy nào đi kèm CTE để tìm ranh giới 0.5?",
+      "order_index": 20
+    },
+    {
+      "id": "dacb0e6a-6ba4-41dc-aa46-234bb90e53af",
+      "front_text": "Cách tính tỷ lệ phần trăm lương `DEPTNO = 10` trên tổng lương bằng `CASE` (MySQL & PostgreSQL) và vì sao không cần `ELSE` (Mục 7.11)?",
+      "back_text": "`SELECT (SUM(CASE WHEN deptno = 10 THEN sal END) / SUM(sal)) * 100 AS pct FROM emp;`\nKhông cần `ELSE` vì nhánh không khớp trả về `NULL` và hàm `SUM` tự động bỏ qua `NULL`.",
+      "hint": "Hàm tổng hợp phản ứng thế nào với các dòng không thỏa `WHEN`?",
+      "order_index": 21
+    },
+    {
+      "id": "8e8d3a21-6ba5-4bdd-bd41-01ea073242d5",
+      "front_text": "Khi tính Percentage of a Total bằng window function (`SUM(sal) OVER()` và `SUM(sal) OVER(PARTITION BY deptno)`), vì sao `WHERE deptno = 10` phải đặt ở truy vấn ngoài (Mục 7.11)?",
+      "back_text": "Vì **window function thực thi sau `WHERE`**. Nếu lọc `WHERE deptno = 10` ở truy vấn trong, `total` chỉ tính trên phòng 10 (`total = d10`) dẫn đến kết quả sai là `100%`. Ngoài ra truy vấn ngoài cần `DISTINCT`.",
+      "hint": "Nhớ thứ tự thực thi SQL giữa `WHERE` và window function.",
+      "order_index": 22
+    },
+    {
+      "id": "fdba23d6-d862-43c1-a1a3-73ff74a29c8e",
+      "front_text": "Bẫy phép chia số nguyên (integer division) khi tính phần trăm trên DB2, SQL Server, PostgreSQL là gì và cách tránh (Mục 7.11)?",
+      "back_text": "Nếu cột `sal` có kiểu số nguyên (`INT`), phép chia `d10 / total` có thể bị cắt cụt phần thập phân (về `0`).\n**Khắc phục**: ép kiểu trước khi chia bằng `CAST(... AS DECIMAL)`.",
+      "hint": "Chuyện gì xảy ra khi lấy `8750 / 29025` theo kiểu số nguyên?",
+      "order_index": 23
+    },
+    {
+      "id": "b5ff97b8-d5fc-49b6-b651-da1c79bd051a",
+      "front_text": "Phân biệt ý nghĩa nghiệp vụ giữa `AVG(comm)` và `AVG(COALESCE(comm, 0))` cho `DEPTNO = 30` (Mục 7.12).",
+      "back_text": "- `AVG(comm)` (= `550`): hoa hồng trung bình của những nhân viên phòng 30 **có thể hưởng hoa hồng**.\n- `AVG(COALESCE(comm, 0))` (= `366.67`): hoa hồng trung bình tính trên **toàn bộ nhân viên** phòng 30.",
+      "hint": "Mỗi công thức trả lời một câu hỏi nghiệp vụ khác nhau về đối tượng tính trung bình.",
+      "order_index": 24
+    },
+    {
+      "id": "02fbf5d1-6d35-4c03-bfad-bb51d41adfb0",
+      "front_text": "Trimmed mean là gì và tại sao nó được xem là một *robust statistic* (Mục 7.13)?",
+      "back_text": "Trimmed mean là trung bình cộng sau khi loại bỏ các giá trị cực trị (cao nhất và thấp nhất). Nó là *robust statistic* vì ít nhạy cảm với sự lệch/ngoại lai (skew/bias) và không đòi hỏi giả định phân phối chuẩn.",
+      "hint": "Liên hệ giữa việc cắt hai đầu phân phối và tính ổn định trước ngoại lai.",
+      "order_index": 25
+    },
+    {
+      "id": "2e2d981a-d971-4be9-84b5-a46f978bb0e9",
+      "front_text": "Hai cách viết SQL tính Trimmed Mean loại bỏ *tất cả* các bản ghi đạt min hoặc max (Mục 7.13)?",
+      "back_text": "- **MySQL/PostgreSQL (subquery)**: `WHERE sal NOT IN ((SELECT MIN(sal) FROM emp), (SELECT MAX(sal) FROM emp))`\n- **DB2/Oracle/SQL Server (window function)**: inline view tính `MIN(sal) OVER() min_sal, MAX(sal) OVER() max_sal`, truy vấn ngoài lọc `WHERE sal NOT IN (min_sal, max_sal)`.",
+      "hint": "Cả hai cách đều dùng điều kiện `NOT IN` để loại trừ min và max.",
+      "order_index": 26
+    },
+    {
+      "id": "8964e841-5628-424b-9963-f669f02e8aa4",
+      "front_text": "Làm thế nào để tính Trimmed Mean mà chỉ loại bỏ đúng *1 phiên bản* của min và 1 phiên bản của max khi có giá trị cực trị trùng lặp (Mục 7.13)?",
+      "back_text": "`SELECT (SUM(sal) - MIN(sal) - MAX(sal)) / (COUNT(*) - 2) FROM emp;`\nCách này chỉ trừ đúng 1 giá trị `MIN` và 1 giá trị `MAX`, rồi giảm mẫu số đi 2.",
+      "hint": "Thay vì lọc bằng `NOT IN`, hãy trừ trực tiếp từ `SUM` và `COUNT(*)`.",
+      "order_index": 27
+    },
+    {
+      "id": "d02d064a-e8a3-4af3-b6d7-e0a0cdb282fb",
+      "front_text": "So sánh cú pháp `TRANSLATE` để tách số từ `'paul123f321'` giữa DB2 và Oracle/PostgreSQL/SQL Server (Mục 7.14).",
+      "back_text": "- **DB2**: `CAST(REPLACE(TRANSLATE(str, REPEAT('#',26), 'a..z'), '#', '') AS INTEGER)` (`to_chars` trước `from_chars`, dùng `REPEAT`).\n- **Oracle/PostgreSQL/SQL Server**: `CAST(REPLACE(TRANSLATE(str, 'a..z', RPAD('#',26,'#')), '#', '') AS INTEGER)` (`from_chars` trước `to_chars`, dùng `RPAD`).",
+      "hint": "Chú ý thứ tự `from_chars` / `to_chars` và hàm lặp chuỗi (`REPEAT` vs `RPAD`).",
+      "order_index": 28
+    },
+    {
+      "id": "7f29b920-ad34-41c5-8017-1b2a3886503b",
+      "front_text": "Kỹ thuật Double-`TRANSLATE` hoạt động ra sao khi chuỗi chứa ký tự phi số bất kỳ ngoài `a–z`? MySQL có hỗ trợ không (Mục 7.14)?",
+      "back_text": "1) `TRANSLATE` trong đổi `'0123456789'` thành `'#'` rồi `REPLACE` bỏ `'#'` -> thu đúng các ký tự phi số.\n2) `TRANSLATE` ngoài đổi toàn bộ các ký tự phi số đó trong chuỗi gốc thành `'#'` rồi `REPLACE` xóa sạch.\n**Lưu ý**: MySQL không hỗ trợ `TRANSLATE`.",
+      "hint": "Dùng lần 1 để tìm ra 'danh sách đen' các ký tự không phải số.",
+      "order_index": 29
+    },
+    {
+      "id": "9c15c456-d8a0-4d27-ac5b-64b10d78c680",
+      "front_text": "Cú pháp đổi dấu giá trị trong Running Total cho bảng giao dịch thẻ tín dụng (`PR` = mua cộng vào, `PY` = trả trừ đi — Mục 7.15)?",
+      "back_text": "`SUM(CASE WHEN trx = 'PY' THEN -amt ELSE amt END) OVER (ORDER BY id, amt) AS balance`",
+      "hint": "Đặt biểu thức `CASE` đổi dấu ngay bên trong hàm `SUM(...) OVER (...)`.",
+      "order_index": 30
+    },
+    {
+      "id": "4cd75753-9d6f-4f8c-ab48-242c41197966",
+      "front_text": "So sánh Median Absolute Deviation (MAD) và Standard Deviation (SD) khi phát hiện ngoại lai (Mục 7.16).",
+      "back_text": "- **SD** (> 3 SD): giả định phân phối chuẩn (hình chuông), dễ nhận diện sai ngoại lai trên dữ liệu bị lệch (skewed) hoặc đuôi dày.\n- **MAD**: thống kê phi tham số (nonparametric) và bền vững (robust), đáng tin cậy ngay cả khi dữ liệu không chuẩn.",
+      "hint": "Một bên phụ thuộc giả định phân phối chuẩn, một bên là thống kê phi tham số.",
+      "order_index": 31
+    },
+    {
+      "id": "dddb0dc5-39af-4f53-978c-d641b890e542",
+      "front_text": "Nêu quy trình 4 bước tính MAD và ngưỡng phát hiện ngoại lai trong SQL (Mục 7.16).",
+      "back_text": "1) Tính trung vị gốc (`median`) của cột dữ liệu.\n2) Tính độ lệch tuyệt đối `ABS(sal - median)` cho từng hàng.\n3) Tính `MAD` = trung vị của các độ lệch tuyệt đối đó.\n4) Tính tỉ số độ lệch trên `MAD`; ngưỡng `>= 3` thường coi là ngoại lai (như CEO KING trong `EMP`).",
+      "hint": "Đi từ trung vị gốc -> độ lệch tuyệt đối -> trung vị của độ lệch -> tỉ số so với ngưỡng 3.",
+      "order_index": 32
+    },
+    {
+      "id": "c1fab0fe-6671-4e39-8a53-72792e1d16b7",
+      "front_text": "Khác biệt triển khai truy vấn tính MAD giữa Oracle, PostgreSQL/DB2, SQL Server và MySQL (Mục 7.16)?",
+      "back_text": "- **Oracle**: ngắn gọn nhất nhờ hàm `MEDIAN()` trong các CTE.\n- **PostgreSQL & DB2**: dùng `PERCENTILE_CONT(0.5) WITHIN GROUP(...)` dạng aggregate.\n- **SQL Server**: dùng `DISTINCT PERCENTILE_CONT(0.5) WITHIN GROUP(...) OVER()` và `JOIN ... ON 1=1`.\n- **MySQL**: dài nhất vì phải lặp kỹ thuật `CUME_DIST()` hai lần trong chuỗi CTE.",
+      "hint": "Sự khác biệt bắt nguồn từ cách mỗi DBMS hỗ trợ tính Median.",
+      "order_index": 33
+    },
+    {
+      "id": "4bd9b72e-f424-49d2-bf6d-9c1e21445dc8",
+      "front_text": "Benford's Law là gì, công thức tính tần suất kỳ vọng chữ số đầu tiên `d` (1–9) là gì và nó giúp phát hiện điều gì (Mục 7.17)?",
+      "back_text": "Benford's Law mô tả phân phối xác suất tự nhiên của chữ số đầu tiên `d` (1–9): $\\log_{10}((d+1)/d) = \\log_{10}(d+1) - \\log_{10}(d)$.\nGiúp phát hiện bất thường, gian lận hoặc dữ liệu trùng lặp ngay cả khi không có ngoại lai rõ rệt.",
+      "hint": "Chữ số `1` xuất hiện nhiều nhất (~30.1%) và giảm dần đến `9` theo công thức logarit cơ số 10.",
+      "order_index": 34
+    },
+    {
+      "id": "f5f5eec7-eba4-48b8-ac30-a4ab4d8ff93a",
+      "front_text": "Các thành phần SQL cốt lõi để triển khai Benford's Law trên bảng `EMP` (Mục 7.17)?",
+      "back_text": "1) `FirstDigits`: lấy chữ số đầu bằng `LEFT(CAST(sal AS CHAR), 1)`.\n2) `TotalCount`: đếm `COUNT(*)`.\n3) `ExpectedBenford`: dùng bảng pivot `T10` (`value < 10`) tính `LOG10(value + 1) - LOG10(value)`.\n4) Truy vấn chính: `RIGHT JOIN ExpectedBenford` + `COALESCE(..., 0)` để hiện đủ cả chữ số có tần suất 0.",
+      "hint": "Nhớ cách tách chữ số đầu, bảng pivot `T10`, và lý do dùng `RIGHT JOIN`.",
+      "order_index": 35
+    },
+    {
+      "id": "dd96941b-d17c-4542-ba19-7024ca771e03",
+      "front_text": "Điều kiện để Benford's Law hoạt động tốt và tổng kết vai trò của SQL trong thống kê (Mục 7.17–7.18)?",
+      "back_text": "- **Benford's Law**: hiệu quả nhất với tập dữ liệu tương đối lớn và trải rộng qua nhiều bậc độ lớn (orders of magnitude: 10, 100, 1.000...).\n- **Vai trò SQL**: tuy không đầy đủ như SAS/R/Python, dữ liệu doanh nghiệp nằm sẵn trong CSDL SQL nên SQL cung cấp bộ công cụ rất mạnh để khám phá tính chất thống kê trực tiếp.",
+      "hint": "Liên hệ kích thước mẫu, bậc độ lớn (orders of magnitude) và vị trí lưu trữ dữ liệu doanh nghiệp.",
+      "order_index": 36
+    }
+  ]
+}

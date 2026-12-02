@@ -251,7 +251,7 @@ onUnmounted(() => {
               style="filter: url(#wdd-ink-blot);"
             >
               <img
-                :src="resolveBookCover(book.slug)"
+                :src="resolveBookCover(book.slug, book.cover)"
                 :alt="book.title"
                 class="w-full h-full object-cover"
               />

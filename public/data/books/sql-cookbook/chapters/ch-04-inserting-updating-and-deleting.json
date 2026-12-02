@@ -1,0 +1,1014 @@
+{
+  "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+  "chapter_number": 4,
+  "slug": "ch-04-inserting-updating-and-deleting",
+  "title": "Chương 4: Inserting, Updating, and Deleting (Thêm, sửa và xóa dữ liệu)",
+  "summary": "Thêm, sửa và xóa dữ liệu (Recipes 4.1–4.17): INSERT bản ghi mới và giá trị DEFAULT, ghi đè DEFAULT bằng NULL, sao chép dòng và cấu trúc bảng (INSERT INTO...SELECT, CREATE TABLE...AS/WHERE 1=0), INSERT đa bảng đồng thời (INSERT ALL/FIRST trong Oracle), khóa cột khi chèn bằng view, UPDATE có điều kiện và cập nhật từ bảng khác (correlated subquery, UPDATE FROM, inline view, MERGE), xóa bản ghi (DELETE, TRUNCATE), xóa trùng lặp giữ lại một bản ghi, và xóa dựa trên tham chiếu hoặc số lần xuất hiện ở bảng khác.",
+  "questions": [
+    {
+      "id": "2ca7635e-8196-481e-9e4e-b71763d56b36",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Khi dùng câu lệnh INSERT INTO dept VALUES (...) mà bỏ qua danh sách tên cột (column list), quy tắc nào sau đây bắt buộc phải tuân thủ theo Recipe 4.1?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải cung cấp đủ giá trị cho mọi cột của bảng theo đúng thứ tự cột được hiển thị khi chạy SELECT *."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ cần cung cấp giá trị cho các cột có ràng buộc NOT NULL, các cột còn lại sẽ tự động bỏ qua."
+        },
+        {
+          "id": "c",
+          "text": "Có thể truyền giá trị theo bất kỳ thứ tự nào miễn là kiểu dữ liệu khớp với định nghĩa bảng."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ áp dụng được khi bảng có ít nhất một cột đã khai báo giá trị DEFAULT từ trước."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Theo Recipe 4.1, nếu bỏ qua danh sách cột trong INSERT INTO, bạn bắt buộc phải truyền giá trị cho tất cả các cột theo đúng thứ tự mà SELECT * trả về. Phương án b sai vì nếu muốn bỏ qua cột thì phải liệt kê rõ tên các cột cần chèn; c sai vì hệ quản trị CSDL ghép giá trị theo vị trí; d sai vì quy tắc này không phụ thuộc vào ràng buộc DEFAULT.",
+      "order_index": 1
+    },
+    {
+      "id": "bf1a980f-8f73-475b-bdfa-9b4cf60fd431",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "multi_select",
+      "prompt": "Trong Recipe 4.1, những hệ quản trị CSDL nào hỗ trợ chèn nhiều bản ghi trong cùng một câu lệnh bằng cú pháp INSERT INTO dept (deptno, dname, loc) VALUES (1, 'A', 'B'), (2, 'B', 'C')?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL và MySQL."
+        },
+        {
+          "id": "b",
+          "text": "DB2 và SQL Server."
+        },
+        {
+          "id": "c",
+          "text": "Oracle phiên bản chuẩn theo ví dụ của sách."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ duy nhất MySQL mới hỗ trợ danh sách VALUES nhiều bộ giá trị."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Recipe 4.1 nêu rõ cú pháp chèn nhiều dòng bằng nhiều nhóm VALUES cách nhau bởi dấu phẩy được hỗ trợ bởi DB2, SQL Server, PostgreSQL và MySQL (nên a và b đúng). Oracle không hỗ trợ cú pháp multi-row VALUES này (c sai), và d sai vì đây không phải tính năng độc quyền của MySQL.",
+      "order_index": 2
+    },
+    {
+      "id": "31d39e35-6d7c-4652-a5a7-414cf1051f2a",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Cho bảng D được tạo bởi CREATE TABLE D (id INTEGER DEFAULT 0). Cặp hệ quản trị CSDL nào sau đây hỗ trợ cú pháp rút gọn INSERT INTO D DEFAULT VALUES để chèn giá trị mặc định cho toàn bộ cột?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL và SQL Server."
+        },
+        {
+          "id": "b",
+          "text": "MySQL và Oracle8i."
+        },
+        {
+          "id": "c",
+          "text": "DB2 và MySQL."
+        },
+        {
+          "id": "d",
+          "text": "Oracle9i trở lên và DB2."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Theo Recipe 4.2, PostgreSQL và SQL Server hỗ trợ mệnh đề DEFAULT VALUES (INSERT INTO D DEFAULT VALUES). MySQL dùng danh sách rỗng INSERT INTO D VALUES () (b và c sai), Oracle8i thậm chí chưa hỗ trợ từ khóa DEFAULT (được thêm từ Oracle9i), còn DB2 và Oracle9i+ dùng từ khóa DEFAULT trong mệnh đề VALUES (d sai).",
+      "order_index": 3
+    },
+    {
+      "id": "fc27a0aa-c6d8-482e-90f4-f855c6fc7b1a",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Cho bảng D có hai cột: id INTEGER DEFAULT 0 và foo VARCHAR(10). Bạn muốn chèn bản ghi mới có foo = 'Brighten' nhưng cột id phải nhận giá trị NULL thay vì giá trị mặc định 0. Câu lệnh nào thực hiện đúng yêu cầu này (giả sử cột id không có ràng buộc NOT NULL)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "INSERT INTO d (foo) VALUES ('Brighten');"
+        },
+        {
+          "id": "b",
+          "text": "INSERT INTO d (id, foo) VALUES (NULL, 'Brighten');"
+        },
+        {
+          "id": "c",
+          "text": "INSERT INTO d (id, foo) VALUES (DEFAULT, 'Brighten');"
+        },
+        {
+          "id": "d",
+          "text": "INSERT INTO d VALUES ('Brighten');"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Theo Recipe 4.3, muốn ghi đè giá trị DEFAULT bằng NULL thì phải chỉ định tường minh NULL trong danh sách VALUES (phương án b). Phương án a và c đều khiến cột id nhận giá trị mặc định 0 (Recipe 4.2); phương án d gây lỗi thiếu giá trị cột vì bỏ qua danh sách tên cột nhưng chỉ truyền 1 giá trị cho bảng có 2 cột.",
+      "order_index": 4
+    },
+    {
+      "id": "4ab98b7e-0206-447a-aeaa-e7be9e95f44a",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Khi sao chép các phòng ban ở 'NEW YORK' và 'BOSTON' từ bảng DEPT sang bảng DEPT_EAST bằng câu lệnh INSERT INTO ... SELECT ... (Recipe 4.4), điều nào sau đây đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc phải viết thêm từ khóa VALUES ngay trước câu lệnh SELECT thì hệ thống mới chấp nhận."
+        },
+        {
+          "id": "b",
+          "text": "Có thể bỏ qua danh sách cột sau tên bảng đích nếu câu SELECT trả về đủ các cột theo đúng thứ tự của bảng đích."
+        },
+        {
+          "id": "c",
+          "text": "Nếu bỏ qua mệnh đề WHERE trong câu SELECT, câu lệnh sẽ không sao chép dòng nào để tránh trùng lặp."
+        },
+        {
+          "id": "d",
+          "text": "Câu lệnh chỉ sao chép được tối đa một bản ghi mỗi lần chạy trừ khi dùng vòng lặp cursor."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Recipe 4.4 dùng cú pháp INSERT INTO target (cols) SELECT cols FROM source WHERE ..., không dùng từ khóa VALUES (a sai). Giống Recipe 4.1, danh sách cột đích có thể bỏ qua nếu chèn vào mọi cột theo đúng thứ tự SELECT (b đúng). Nếu bỏ WHERE, toàn bộ các dòng của bảng nguồn sẽ được sao chép (c sai), và một câu INSERT ... SELECT sao chép được nhiều dòng cùng lúc (d sai).",
+      "order_index": 5
+    },
+    {
+      "id": "140b3e1b-b4a1-4348-85d6-dfcaf0076cdf",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "multi_select",
+      "prompt": "Để sao chép duy nhất định nghĩa cấu trúc bảng DEPT sang bảng mới DEPT_2 mà KHÔNG sao chép bất kỳ dòng dữ liệu nào (Recipe 4.5), những câu lệnh nào sau đây đúng với hệ quản trị CSDL tương ứng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB2: CREATE TABLE dept_2 LIKE dept;"
+        },
+        {
+          "id": "b",
+          "text": "Oracle, MySQL, PostgreSQL: CREATE TABLE dept_2 AS SELECT * FROM dept WHERE 1 = 0;"
+        },
+        {
+          "id": "c",
+          "text": "SQL Server: SELECT * INTO dept_2 FROM dept WHERE 1 = 0;"
+        },
+        {
+          "id": "d",
+          "text": "SQL Server: CREATE TABLE dept_2 AS SELECT * FROM dept WHERE 1 = 1;"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Recipe 4.5 trình bày đúng 3 nhóm cú pháp: DB2 dùng CREATE TABLE ... LIKE (a đúng); Oracle, MySQL và PostgreSQL dùng CTAS kèm điều kiện luôn sai WHERE 1 = 0 (b đúng); SQL Server dùng SELECT * INTO ... WHERE 1 = 0 (c đúng). Phương án d sai cả cú pháp (SQL Server không dùng CTAS kiểu đó) lẫn logic (WHERE 1 = 1 sẽ sao chép toàn bộ dữ liệu).",
+      "order_index": 6
+    },
+    {
+      "id": "dfe2fcf5-4474-4f97-9d1b-fba38c861b9e",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Trong cú pháp CTAS (CREATE TABLE dept_2 AS SELECT * FROM dept WHERE 1 = 0) của Recipe 4.5, mệnh đề WHERE 1 = 0 đóng vai trò gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đảm bảo câu truy vấn nguồn không trả về bản ghi nào, nhờ đó bảng mới chỉ kế thừa định nghĩa cột mà không chép dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "Sao chép đầy đủ cả các ràng buộc khóa chính, khóa ngoại và chỉ mục từ bảng DEPT sang DEPT_2."
+        },
+        {
+          "id": "c",
+          "text": "Yêu cầu hệ quản trị CSDL chỉ lấy duy nhất dòng đầu tiên của bảng DEPT để suy luận kiểu dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Ngăn không cho các phiên làm việc khác truy cập bảng DEPT trong suốt quá trình tạo bảng mới."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Nếu không có điều kiện luôn sai như WHERE 1 = 0, CTAS (và SELECT INTO) sẽ sao chép toàn bộ dữ liệu từ bảng nguồn sang bảng mới. Điều kiện 1 = 0 khiến tập kết quả rỗng nên chỉ tạo cấu trúc cột (a đúng). Các phương án b, c, d đều không phải tác dụng của điều kiện WHERE 1 = 0.",
+      "order_index": 7
+    },
+    {
+      "id": "cf7fac6c-3273-4f07-a472-e8f64b24270d",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Trong Oracle, khi thực hiện chèn dữ liệu vào nhiều bảng cùng lúc bằng câu lệnh đa bảng (Recipe 4.6), sự khác biệt cốt lõi giữa INSERT FIRST và INSERT ALL là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "INSERT FIRST dừng kiểm tra các mệnh đề WHEN còn lại ngay khi gặp điều kiện đúng đầu tiên, còn INSERT ALL kiểm tra mọi mệnh đề WHEN nên một dòng có thể vào nhiều bảng."
+        },
+        {
+          "id": "b",
+          "text": "INSERT FIRST chỉ chèn dòng đầu tiên từ câu SELECT nguồn, còn INSERT ALL chèn toàn bộ các dòng từ câu SELECT nguồn."
+        },
+        {
+          "id": "c",
+          "text": "INSERT FIRST không cho phép dùng mệnh đề ELSE INTO, còn INSERT ALL bắt buộc phải có mệnh đề ELSE INTO."
+        },
+        {
+          "id": "d",
+          "text": "INSERT FIRST chỉ chạy trên các bảng đã có ràng buộc CHECK duy nhất, còn INSERT ALL không cần điều kiện WHEN."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Theo Recipe 4.6, với mỗi dòng từ SELECT, INSERT FIRST thoát khỏi quá trình đánh giá ngay sau khi mệnh đề WHEN đầu tiên đúng; ngược lại INSERT ALL đánh giá tất cả các mệnh đề WHEN kể cả khi điều kiện trước đó đã đúng, cho phép cùng một bản ghi được chèn vào nhiều bảng đích (a đúng). Phương án b nhầm giữa 'dòng đầu tiên' và 'điều kiện đúng đầu tiên'; c sai về cú pháp ELSE; d nhầm với cơ chế CHECK constraint của DB2.",
+      "order_index": 8
+    },
+    {
+      "id": "2727ed41-97a8-40a6-a1f7-09db7d656de1",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Trong DB2, kỹ thuật chèn dữ liệu vào nhiều bảng cùng lúc bằng cách INSERT vào một inline view chứa UNION ALL của các bảng đích (Recipe 4.6) đòi hỏi điều kiện tiên quyết nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi bảng đích phải có ràng buộc CHECK riêng biệt và không chồng lấn để DB2 xác định chính xác dòng dữ liệu thuộc bảng nào."
+        },
+        {
+          "id": "b",
+          "text": "Các bảng đích phải có tên cột khác nhau hoàn toàn để tránh xung đột khi hợp nhất bằng UNION ALL."
+        },
+        {
+          "id": "c",
+          "text": "Câu lệnh phải dùng từ khóa INSERT ALL kết hợp mệnh đề WHEN ... THEN INTO giống Oracle."
+        },
+        {
+          "id": "d",
+          "text": "Tất cả các bảng đích phải được khóa độc quyền bằng lệnh TRUNCATE trước khi chạy UNION ALL."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Recipe 4.6 chỉ rõ DB2 định tuyến bản ghi từ inline view UNION ALL vào đúng bảng đích dựa trên các ràng buộc CHECK duy nhất (ví dụ loc IN ('NEW YORK','BOSTON'), loc = 'CHICAGO', loc = 'DALLAS'). Nếu các ràng buộc CHECK không duy nhất/chồng lấn, DB2 không biết chèn dòng vào đâu và câu INSERT sẽ thất bại (a đúng). Phương án b sai vì UNION ALL yêu cầu cấu trúc cột tương thích; c là cú pháp Oracle; d sai hoàn toàn.",
+      "order_index": 9
+    },
+    {
+      "id": "7a8bca09-96c8-463e-9f2a-fa88a2d2df2d",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "multi_select",
+      "prompt": "Theo nội dung Recipe 4.6 trong SQL Cookbook (2nd Edition), những hệ quản trị CSDL nào KHÔNG hỗ trợ chèn dữ liệu vào nhiều bảng đích trong cùng một câu lệnh INSERT duy nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MySQL và PostgreSQL."
+        },
+        {
+          "id": "b",
+          "text": "SQL Server."
+        },
+        {
+          "id": "c",
+          "text": "Oracle."
+        },
+        {
+          "id": "d",
+          "text": "DB2."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Recipe 4.6 ghi nhận tại thời điểm viết sách, MySQL, PostgreSQL và SQL Server không hỗ trợ multitable insert trong một câu lệnh duy nhất (a và b đúng). Ngược lại, Oracle hỗ trợ qua INSERT ALL / INSERT FIRST (c sai) và DB2 hỗ trợ qua INSERT vào inline view UNION ALL kèm CHECK constraints (d sai).",
+      "order_index": 10
+    },
+    {
+      "id": "30c347b9-b66c-45be-9cdf-1bc4066ab403",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Để cho phép người dùng hoặc ứng dụng chỉ được chèn dữ liệu vào 3 cột (empno, ename, job) của bảng EMP và chặn không cho chèn vào các cột còn lại (Recipe 4.7), giải pháp chuẩn trên mọi hệ quản trị CSDL là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một view chỉ gồm 3 cột được phép, cấp quyền INSERT trên view đó và không cấp quyền INSERT trên bảng gốc EMP."
+        },
+        {
+          "id": "b",
+          "text": "Tạo trigger AFTER SELECT trên bảng EMP để xóa giá trị ở các cột không được phép sau khi người dùng chèn xong."
+        },
+        {
+          "id": "c",
+          "text": "Viết câu lệnh INSERT INTO (SELECT empno, ename, job FROM emp) trực tiếp trong ứng dụng để tự động khóa quyền truy cập."
+        },
+        {
+          "id": "d",
+          "text": "Đặt ràng buộc NOT NULL lên tất cả các cột còn lại của bảng EMP để người dùng không thể điền giá trị vào đó."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Recipe 4.7 giải quyết bằng cách tạo view đơn giản (ví dụ new_emps) chỉ lộ các cột được phép, cấp quyền INSERT lên view và không cấp quyền INSERT lên bảng gốc; hệ quản trị CSDL sẽ tự dịch lệnh INSERT trên view thành INSERT vào bảng gốc (a đúng). Phương án c là cú pháp inline view chỉ có ở Oracle và sách lưu ý nó ít hữu ích cho mục đích kiểm soát quyền; b và d sai về cơ chế lẫn mục đích.",
+      "order_index": 11
+    },
+    {
+      "id": "d8abee86-9448-4bf3-a292-93343674da82",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Trước khi thực thi một lệnh UPDATE hàng loạt như tăng lương 10% cho nhân viên phòng ban 20 (Recipe 4.8), thực hành an toàn nào được tác giả khuyến nghị?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy trước một câu SELECT với cùng mệnh đề WHERE và các biểu thức tính toán dự kiến của mệnh đề SET để kiểm tra kết quả."
+        },
+        {
+          "id": "b",
+          "text": "Bỏ mệnh đề WHERE để hệ thống chạy thử trên toàn bảng rồi kiểm tra lại số dòng bị ảnh hưởng."
+        },
+        {
+          "id": "c",
+          "text": "Dùng TRUNCATE trên các cột cần cập nhật trước khi chạy UPDATE để tránh sai số làm tròn."
+        },
+        {
+          "id": "d",
+          "text": "Thay mệnh đề SET bằng VALUES để hệ quản trị CSDL tự động tạo bản sao lưu trước khi ghi."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Recipe 4.8 khuyên nên xem trước tác động của phép tính UPDATE bằng một câu SELECT hiển thị cả giá trị cũ, phần chênh lệch và giá trị mới (sal, sal*.10, sal*1.10) với đúng điều kiện WHERE (a đúng). Bỏ WHERE sẽ cập nhật toàn bộ bảng (b sai); c và d đều sai cú pháp và sai bản chất SQL.",
+      "order_index": 12
+    },
+    {
+      "id": "614af896-f92c-42b7-8dcd-49e3ef9d7abb",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Trong Recipe 4.9, câu lệnh UPDATE emp SET sal = sal * 1.20 WHERE EXISTS (SELECT NULL FROM emp_bonus WHERE emp.empno = emp_bonus.empno) sử dụng SELECT NULL bên trong EXISTS nhằm mục đích gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tăng tính dễ đọc, nhấn mạnh rằng mệnh đề WHERE của subquery mới là yếu tố quyết định dòng nào được cập nhật chứ không phải danh sách SELECT."
+        },
+        {
+          "id": "b",
+          "text": "Gán giá trị NULL cho các cột không được liệt kê trong bảng EMP_BONUS để tiết kiệm bộ nhớ tạm."
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ các nhân viên có giá trị hoa hồng (COMM) là NULL trước khi tăng lương 20%."
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc phải dùng NULL thay vì dấu sao (*) vì toán tử EXISTS sẽ báo lỗi cú pháp nếu chọn tên cột."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Recipe 4.9 giải thích SELECT NULL trong EXISTS không gây tác động xấu nào đến kết quả mà còn cải thiện khả năng đọc hiểu: nó cho người đọc thấy rõ điều kiện nối ở WHERE trong subquery mới điều khiển việc khớp bản ghi, không phải cột được SELECT (a đúng). Các phương án b, c, d đều hiểu sai cách hoạt động của EXISTS.",
+      "order_index": 13
+    },
+    {
+      "id": "02e73c9c-7231-4e1c-ab23-ab0a6dfcb566",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Xét câu lệnh cập nhật lương từ bảng NEW_SAL (Recipe 4.10) bằng correlated subquery nhưng THIẾU mệnh đề WHERE ở câu UPDATE ngoài:\nUPDATE emp e SET (e.sal, e.comm) = (SELECT ns.sal, ns.sal/2 FROM new_sal ns WHERE ns.deptno = e.deptno);\nĐiều gì sẽ xảy ra với những nhân viên thuộc phòng ban không tồn tại trong NEW_SAL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các cột SAL và COMM của những nhân viên không khớp đó sẽ bị ghi đè thành NULL."
+        },
+        {
+          "id": "b",
+          "text": "Các nhân viên không khớp sẽ được giữ nguyên giá trị SAL và COMM cũ nhờ mệnh đề WHERE bên trong subquery."
+        },
+        {
+          "id": "c",
+          "text": "Hệ quản trị CSDL tự động xóa các bản ghi nhân viên không có phòng ban tương ứng trong NEW_SAL."
+        },
+        {
+          "id": "d",
+          "text": "Câu lệnh báo lỗi biên dịch vì thiếu từ khóa JOIN giữa bảng EMP và bảng NEW_SAL."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đây là cạm bẫy kinh điển trong Recipe 4.10: mệnh đề WHERE bên trong correlated subquery của SET không giới hạn số dòng bị UPDATE ở bảng ngoài. Vì thiếu WHERE EXISTS (...) ở ngoài, toàn bộ bảng EMP đều bị cập nhật; với các dòng không khớp (như phòng 20, 30), subquery trả về rỗng và ghi đè NULL vào SAL và COMM (a đúng; b, c, d sai).",
+      "order_index": 14
+    },
+    {
+      "id": "a6ba35e9-adc4-4e4f-8064-b88af5a16007",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Trong Oracle, khi cập nhật dữ liệu bằng cách chạy UPDATE trực tiếp lên một inline join view nối giữa EMP và NEW_SAL (Recipe 4.10), yêu cầu 'key-preservation' có nghĩa là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cột nối (DEPTNO) của bảng nguồn NEW_SAL phải là khóa chính hoặc có ràng buộc duy nhất (unique) trong bảng gốc của nó."
+        },
+        {
+          "id": "b",
+          "text": "Mỗi giá trị DEPTNO của bảng NEW_SAL chỉ được phép xuất hiện tối đa đúng một lần trong tập kết quả sau khi join."
+        },
+        {
+          "id": "c",
+          "text": "Cả hai bảng EMP và NEW_SAL bắt buộc phải dùng chung một khóa chính tổng hợp trước khi tạo inline view."
+        },
+        {
+          "id": "d",
+          "text": "Không được phép cập nhật quá một cột trong cùng một câu lệnh UPDATE lên inline view."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Recipe 4.10 giải thích để UPDATE thành công trên join view của Oracle, bảng NEW_SAL phải key-preserved — tức cột nối DEPTNO là primary key/unique trong bảng gốc NEW_SAL (a đúng). Sách nhấn mạnh rõ giá trị DEPTNO vẫn có thể xuất hiện nhiều lần trong kết quả join (b sai); c và d không phải định nghĩa của key-preservation.",
+      "order_index": 15
+    },
+    {
+      "id": "95b802f6-950f-4b45-9687-38977d4f5b28",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "multi_select",
+      "prompt": "Xét các cú pháp UPDATE dựa trên phép nối bảng từ bảng khác trong Recipe 4.10. Những phát biểu nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL dùng mệnh đề FROM trong UPDATE: UPDATE emp SET ... FROM new_sal ns WHERE ns.deptno = emp.deptno."
+        },
+        {
+          "id": "b",
+          "text": "SQL Server cho phép đặt bí danh cho bảng đích ngay sau UPDATE và liệt kê cả hai bảng trong FROM: UPDATE e SET ... FROM emp e, new_sal ns WHERE ..."
+        },
+        {
+          "id": "c",
+          "text": "MySQL hỗ trợ UPDATE nhiều bảng bằng cách liệt kê các bảng ngay sau UPDATE: UPDATE emp e, new_sal ns SET ... WHERE e.deptno = ns.deptno."
+        },
+        {
+          "id": "d",
+          "text": "Các cú pháp UPDATE có join này vẫn ghi đè NULL lên các dòng không khớp ở bảng EMP giống như correlated subquery thiếu WHERE ngoài."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Recipe 4.10 minh họa chính xác 3 cú pháp join-based UPDATE của PostgreSQL (a), SQL Server (b) và MySQL (c). Phương án d sai vì ưu điểm lớn của UPDATE dựa trên join là phép nối tường minh chỉ chọn đúng các dòng khớp để cập nhật, tránh hoàn toàn lỗi ghi đè NULL lên dòng không khớp.",
+      "order_index": 16
+    },
+    {
+      "id": "809d333b-d3ec-4039-90ad-39b10b34fa01",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Trong câu lệnh MERGE của Recipe 4.11:\nWHEN MATCHED THEN UPDATE SET ec.comm = 1000 DELETE WHERE (sal < 2000)\nWHEN NOT MATCHED THEN INSERT (...) VALUES (...)\nChuyện gì xảy ra với một nhân viên tồn tại ở cả hai bảng EMP và EMP_COMMISSION nhưng có mức lương SAL = 1300?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhánh WHEN MATCHED được kích hoạt để cập nhật COMM = 1000, sau đó mệnh đề DELETE WHERE (sal < 2000) xóa bản ghi đó khỏi EMP_COMMISSION."
+        },
+        {
+          "id": "b",
+          "text": "Bản ghi bị bỏ qua ở nhánh WHEN MATCHED và tự động chuyển sang nhánh WHEN NOT MATCHED để chèn mới."
+        },
+        {
+          "id": "c",
+          "text": "Mệnh đề DELETE WHERE chỉ xóa bản ghi ở bảng nguồn EMP chứ không ảnh hưởng đến bảng đích EMP_COMMISSION."
+        },
+        {
+          "id": "d",
+          "text": "Câu lệnh phát sinh lỗi xung đột vì một bản ghi không thể vừa thuộc diện UPDATE vừa thuộc diện DELETE trong MERGE."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong ví dụ nhân viên MILLER (SAL = 1300 < 2000) ở Recipe 4.11, vì khớp điều kiện ON nên nhánh WHEN MATCHED chạy UPDATE trước, rồi mệnh đề DELETE WHERE (sal < 2000) loại bỏ dòng vừa cập nhật khỏi bảng đích EMP_COMMISSION (a đúng). Các phương án b, c, d đều sai về luồng thực thi của MERGE.",
+      "order_index": 17
+    },
+    {
+      "id": "afc3954d-c28f-4ecc-b370-0b91fed30c9b",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Trong số 5 hệ quản trị CSDL chính được đề cập xuyên suốt SQL Cookbook (DB2, Oracle, PostgreSQL, SQL Server, MySQL), hệ quản trị nào KHÔNG hỗ trợ câu lệnh MERGE theo ghi nhận của Recipe 4.11?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MySQL."
+        },
+        {
+          "id": "b",
+          "text": "DB2."
+        },
+        {
+          "id": "c",
+          "text": "SQL Server."
+        },
+        {
+          "id": "d",
+          "text": "Oracle."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Recipe 4.11 nêu rõ câu lệnh MERGE được hỗ trợ trên DB2, Oracle, PostgreSQL và SQL Server, còn MySQL không có câu lệnh MERGE (tại thời điểm xuất bản sách). Vì vậy a đúng, còn b, c, d đều có hỗ trợ MERGE.",
+      "order_index": 18
+    },
+    {
+      "id": "5fe5450e-ba29-4ec4-8e9f-6333736728bf",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Khi cần xóa toàn bộ dữ liệu trong một bảng (Recipe 4.12), điểm khác biệt quan trọng nhất cần cân nhắc giữa DELETE FROM emp và TRUNCATE TABLE emp là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TRUNCATE thao tác ở mức bảng (không có WHERE) nên thường nhanh hơn, nhưng khả năng hoàn tác (rollback) khác nhau giữa các DBMS (ví dụ Oracle không thể rollback TRUNCATE)."
+        },
+        {
+          "id": "b",
+          "text": "DELETE FROM emp xóa luôn cả cấu trúc bảng khỏi cơ sở dữ liệu, còn TRUNCATE chỉ xóa các dòng thỏa mãn điều kiện WHERE."
+        },
+        {
+          "id": "c",
+          "text": "TRUNCATE cho phép lọc dòng cần xóa bằng mệnh đề WHERE, trong khi DELETE luôn buộc phải xóa sạch toàn bộ bảng."
+        },
+        {
+          "id": "d",
+          "text": "DELETE luôn chạy nhanh hơn TRUNCATE vì không cần ghi nhận thông tin giao dịch để phục vụ rollback."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Theo Recipe 4.12, DELETE không có WHERE xóa mọi dòng, còn TRUNCATE thao tác ở cấp độ bảng nên thường nhanh hơn nhưng có sự khác biệt về rollback giữa các hãng (ít nhất trong Oracle, TRUNCATE không thể undo/rollback) (a đúng). Phương án b và c đảo ngược bản chất của hai lệnh (xóa cấu trúc bảng là DROP TABLE); d sai vì DELETE thường chậm hơn do ghi log phục vụ rollback.",
+      "order_index": 19
+    },
+    {
+      "id": "e3c03af0-7467-459f-ba83-b2d2c807fe80",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Làm thế nào để đảm bảo chắc chắn rằng một câu lệnh DELETE sẽ xóa tối đa duy nhất một bản ghi trong bảng EMP (Recipe 4.14)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lọc trong mệnh đề WHERE theo một cột khóa chính (primary key) hoặc khóa duy nhất (unique key) như EMPNO = 7782."
+        },
+        {
+          "id": "b",
+          "text": "Đặt tên cột cần xóa ngay sau từ khóa DELETE để giới hạn phạm vi tác động ở một dòng."
+        },
+        {
+          "id": "c",
+          "text": "Lọc theo bất kỳ cột kiểu chuỗi nào như ENAME vì tên nhân viên trong bảng thường không trùng nhau."
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng mệnh đề GROUP BY EMPNO bên trong câu lệnh DELETE để gom các dòng trùng về một dòng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Recipe 4.14 nhấn mạnh cách chắc chắn nhất để xóa đúng một bản ghi là dùng điều kiện WHERE theo primary key hoặc unique key, bởi RDBMS ngăn không cho tồn tại giá trị trùng lặp ở các cột này (a đúng). Cột ENAME có thể trùng tên (c sai); b và d đều sai cú pháp SQL chuẩn.",
+      "order_index": 20
+    },
+    {
+      "id": "aff09d4e-aae9-4bf1-beaf-e4d6146b3fd7",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "multi_select",
+      "prompt": "Để xóa các bản ghi vi phạm toàn vẹn tham chiếu (referential integrity) — cụ thể là các nhân viên trong EMP có DEPTNO không tồn tại trong bảng DEPT (Recipe 4.15) — những câu lệnh nào sau đây hợp lệ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DELETE FROM emp WHERE NOT EXISTS (SELECT * FROM dept WHERE dept.deptno = emp.deptno);"
+        },
+        {
+          "id": "b",
+          "text": "DELETE FROM emp WHERE deptno NOT IN (SELECT deptno FROM dept);"
+        },
+        {
+          "id": "c",
+          "text": "DELETE FROM emp WHERE deptno = (SELECT deptno FROM dept);"
+        },
+        {
+          "id": "d",
+          "text": "DELETE FROM emp WHERE EXISTS (SELECT * FROM dept WHERE dept.deptno = emp.deptno);"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Recipe 4.15 đưa ra hai cách viết chuẩn là dùng NOT EXISTS với correlated subquery (a đúng) hoặc dùng NOT IN (b đúng). Phương án c sai vì toán tử '=' lỗi khi subquery trả về nhiều dòng và cũng đảo ngược logic; phương án d sẽ xóa nhầm tất cả nhân viên hợp lệ (có phòng ban tồn tại).",
+      "order_index": 21
+    },
+    {
+      "id": "5917162a-465b-45b2-9273-f3b475728a9d",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Trong giải pháp xóa bản ghi trùng lặp (Recipe 4.16): DELETE FROM dupes WHERE id NOT IN (SELECT MIN(id) FROM dupes GROUP BY name), vai trò của cặp GROUP BY name và MIN(id) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gom các dòng có cùng NAME thành từng nhóm rồi chọn giữ lại đúng một đại diện có ID nhỏ nhất trong mỗi nhóm, các ID còn lại sẽ bị xóa."
+        },
+        {
+          "id": "b",
+          "text": "Tìm ra đúng một bản ghi có ID nhỏ nhất trên toàn bộ bảng DUPES và xóa toàn bộ các bản ghi khác bất kể NAME."
+        },
+        {
+          "id": "c",
+          "text": "Xóa bản ghi có ID nhỏ nhất trong mỗi nhóm NAME và giữ lại tất cả các bản ghi có ID lớn hơn."
+        },
+        {
+          "id": "d",
+          "text": "Sắp xếp lại bảng DUPES theo thứ tự tăng dần của NAME rồi xóa ngẫu nhiên một nửa số dòng trùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Recipe 4.16 yêu cầu trước hết xác định tiêu chí trùng (cùng NAME), sau đó dùng cột phân biệt (khóa chính ID) với hàm tổng hợp MIN(id) và GROUP BY name để chọn ra một ID đại diện cần giữ lại cho mỗi nhóm; toán tử NOT IN sẽ xóa mọi dòng trùng còn lại (a đúng). Phương án b sai vì có GROUP BY name; c đảo ngược ý nghĩa NOT IN; d sai hoàn toàn.",
+      "order_index": 22
+    },
+    {
+      "id": "2e25b38c-11c9-411b-9705-7fdb0fb335ac",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Khi chạy câu lệnh xóa bản ghi trùng lặp DELETE FROM dupes WHERE id NOT IN (SELECT MIN(id) FROM dupes GROUP BY name) trên MySQL (Recipe 4.16), điều gì xảy ra và cách khắc phục là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MySQL không cho phép tham chiếu trực tiếp bảng đích DUPES trong subquery của lệnh DELETE; cần bọc truy vấn con trong một derived table (inline view) có bí danh như tmp."
+        },
+        {
+          "id": "b",
+          "text": "MySQL không hỗ trợ hàm MIN() bên trong mệnh đề NOT IN; cần đổi sang dùng hàm MAX() hoặc COUNT()."
+        },
+        {
+          "id": "c",
+          "text": "MySQL yêu cầu thay từ khóa DELETE FROM thành TRUNCATE TABLE khi xóa dữ liệu trùng lặp."
+        },
+        {
+          "id": "d",
+          "text": "MySQL tự động chuyển câu lệnh thành MERGE nên không cần chỉnh sửa cú pháp."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Recipe 4.16 nêu rõ giới hạn đặc thù của MySQL: không thể tham chiếu trực tiếp bảng đang bị DELETE ở trong subquery. Giải pháp là lồng thêm một derived table có alias: SELECT min(id) FROM (SELECT id, name FROM dupes) tmp GROUP BY name (a đúng). Các phương án b, c, d đều sai.",
+      "order_index": 23
+    },
+    {
+      "id": "3f1212bb-38d3-4a9f-bae3-369da9dd5ec8",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Để xóa tất cả nhân viên trong bảng EMP thuộc các phòng ban đã xảy ra từ 3 vụ tai nạn trở lên được ghi nhận trong bảng DEPT_ACCIDENTS (Recipe 4.17), truy vấn nào sau đây chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DELETE FROM emp WHERE deptno IN (SELECT deptno FROM dept_accidents GROUP BY deptno HAVING COUNT(*) >= 3);"
+        },
+        {
+          "id": "b",
+          "text": "DELETE FROM emp WHERE deptno IN (SELECT deptno FROM dept_accidents WHERE COUNT(*) >= 3 GROUP BY deptno);"
+        },
+        {
+          "id": "c",
+          "text": "DELETE FROM emp WHERE COUNT(deptno) >= 3 AND deptno IN (SELECT deptno FROM dept_accidents);"
+        },
+        {
+          "id": "d",
+          "text": "DELETE FROM emp GROUP BY deptno HAVING COUNT(*) >= 3;"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Recipe 4.17 dùng subquery gom nhóm theo deptno trên bảng dept_accidents và lọc các nhóm có từ 3 bản ghi trở lên bằng HAVING COUNT(*) >= 3, sau đó dùng IN ở câu DELETE ngoài (a đúng). Phương án b sai vì không được đặt hàm tổng hợp COUNT(*) trong WHERE; c và d sai cú pháp SQL vì đặt điều kiện tổng hợp sai vị trí và không đếm trên bảng dept_accidents.",
+      "order_index": 24
+    },
+    {
+      "id": "bb44b75b-fee8-49ba-8f45-97a2e80e7eb9",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "multi_select",
+      "prompt": "Xuyên suốt Chương 4 (Recipes 4.8, 4.12, 4.13, 4.15, 4.18), những nguyên tắc an toàn dữ liệu nào được tác giả nhấn mạnh khi thực hiện các thao tác UPDATE, DELETE và TRUNCATE?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn chạy thử câu lệnh SELECT với cùng mệnh đề WHERE (và biểu thức SET nếu UPDATE) để kiểm tra trước các dòng sẽ bị ảnh hưởng."
+        },
+        {
+          "id": "b",
+          "text": "Nắm rõ hành vi hoàn tác (rollback) của từng lệnh trên RDBMS đang dùng vì lệnh như TRUNCATE có thể không hoàn tác được."
+        },
+        {
+          "id": "c",
+          "text": "Hiểu rằng 'xóa dữ liệu thực chất xoay quanh việc chọn đúng dữ liệu' (deleting is really all about selecting) nên trọng tâm là viết chuẩn mệnh đề WHERE."
+        },
+        {
+          "id": "d",
+          "text": "Luôn bỏ qua mệnh đề WHERE khi kiểm thử trên bảng thật vì mọi thao tác DML trên mọi DBMS đều có thể rollback miễn phí."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Tác giả lặp đi lặp lại 3 nguyên tắc vàng: xem trước bằng SELECT (a đúng — Recipes 4.8, 4.13, 4.18), hiểu rõ giới hạn rollback/undo của từng RDBMS đặc biệt với TRUNCATE (b đúng — Recipes 4.12, 4.18), và cốt lõi của DELETE là chọn đúng dòng bằng WHERE (c đúng — Recipe 4.15). Phương án d cực kỳ nguy hiểm và sai hoàn toàn.",
+      "order_index": 25
+    },
+    {
+      "id": "4079f1f3-ea52-441b-a976-792002159e1e",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "question_type": "single_choice",
+      "prompt": "Một hệ thống cần đồng bộ dữ liệu từ nguồn nạp bên ngoài (external data feed / flat file) vào bảng đích sao cho: bản ghi đã tồn tại thì cập nhật, bản ghi thỏa điều kiện loại bỏ sau cập nhật thì xóa, còn bản ghi chưa tồn tại thì chèn mới — tất cả trong một câu lệnh duy nhất. Kỹ thuật nào ở Chương 4 phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sử dụng câu lệnh MERGE (Recipe 4.11) với các nhánh WHEN MATCHED (UPDATE + DELETE WHERE) và WHEN NOT MATCHED (INSERT)."
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng câu lệnh INSERT ALL (Recipe 4.6) để vừa chèn mới vừa xóa các bản ghi trùng khớp."
+        },
+        {
+          "id": "c",
+          "text": "Sử dụng câu lệnh CREATE TABLE ... AS SELECT với WHERE 1 = 0 (Recipe 4.5) để tự động đồng bộ hai bảng."
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng câu lệnh INSERT INTO ... SELECT (Recipe 4.4) vì lệnh này tự động cập nhật nếu gặp khóa chính trùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Ngay từ phần mở đầu Chương 4 và Recipe 4.11, tác giả nêu rõ MERGE được thiết kế cho bài toán đồng bộ bảng với nguồn dữ liệu ngoài (như flat files) khi cần thực hiện có điều kiện cả INSERT, UPDATE và DELETE trong một câu lệnh (a đúng). INSERT ALL chỉ chèn dữ liệu (b sai); CTAS chỉ tạo bảng mới rỗng (c sai); INSERT ... SELECT không tự UPDATE hay DELETE (d sai).",
+      "order_index": 26
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "c68a6996-57de-4bb5-a097-b5a250ea7de5",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Quy tắc bắt buộc khi bỏ qua danh sách tên cột (column list) trong câu lệnh INSERT INTO table VALUES (...) (Recipe 4.1) là gì?",
+      "back_text": "Phải cung cấp giá trị cho TẤT CẢ các cột của bảng theo đúng thứ tự cột xuất hiện khi chạy SELECT *.",
+      "hint": "Liên quan đến số lượng giá trị và thứ tự cột của SELECT *",
+      "order_index": 1
+    },
+    {
+      "id": "27f017fa-d396-4c69-b00a-bf94de4b673d",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Cú pháp chèn nhiều bản ghi trong cùng một lệnh INSERT INTO ... VALUES (...), (...) (Recipe 4.1) được hỗ trợ bởi những DBMS nào và KHÔNG hỗ trợ ở đâu?",
+      "back_text": "Hỗ trợ trên DB2, SQL Server, PostgreSQL và MySQL. Oracle KHÔNG hỗ trợ cú pháp danh sách nhiều bộ VALUES này.",
+      "hint": "4 trên 5 hệ quản trị trong sách hỗ trợ; hãng nào bị loại trừ?",
+      "order_index": 2
+    },
+    {
+      "id": "084875b1-177c-48c4-a494-789b6604be83",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Điều gì xảy ra nếu bạn bỏ qua một cột (không có giá trị DEFAULT) khỏi danh sách cột trong lệnh INSERT (Recipe 4.1)?",
+      "back_text": "Cột đó sẽ được chèn giá trị NULL. Nếu cột có ràng buộc NOT NULL, câu lệnh INSERT sẽ báo lỗi và thất bại.",
+      "hint": "Giá trị mặc định khi không khai báo DEFAULT và tác động của NOT NULL",
+      "order_index": 3
+    },
+    {
+      "id": "4836ffd8-1d94-4270-abc3-4d8b11a42892",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Cách chuẩn trên các DBMS hiện đại để chèn giá trị mặc định cho một cột là gì? Lưu ý lịch sử với Oracle (Recipe 4.2)?",
+      "back_text": "Dùng từ khóa DEFAULT trong mệnh đề VALUES: INSERT INTO D VALUES (DEFAULT). Lưu ý: từ khóa DEFAULT chỉ được hỗ trợ từ Oracle9i trở lên (Oracle8i trở về trước không hỗ trợ).",
+      "hint": "Từ khóa viết trực tiếp trong VALUES và mốc phiên bản Oracle",
+      "order_index": 4
+    },
+    {
+      "id": "863787ad-7e32-4208-b04b-75d7e2ba6784",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "So sánh cú pháp rút gọn chèn giá trị mặc định cho toàn bộ cột của bảng D (Recipe 4.2) giữa MySQL với PostgreSQL / SQL Server.",
+      "back_text": "MySQL dùng danh sách VALUES rỗng: INSERT INTO D VALUES (); còn PostgreSQL và SQL Server dùng mệnh đề DEFAULT VALUES: INSERT INTO D DEFAULT VALUES.",
+      "hint": "Một bên dùng cặp ngoặc rỗng (), bên kia dùng cụm 2 từ khóa",
+      "order_index": 5
+    },
+    {
+      "id": "d00652e8-e0f6-4b51-9991-30dac3153f74",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Nếu bảng có cả cột có DEFAULT (ví dụ id DEFAULT 0) và cột không có DEFAULT (ví dụ foo), làm sao để cột id tự nhận giá trị mặc định khi chèn foo (Recipe 4.2)?",
+      "back_text": "Chỉ cần bỏ qua cột có DEFAULT khỏi danh sách cột và danh sách VALUES: INSERT INTO D (foo) VALUES ('Bar'). Khi đó cột id tự động nhận 0.",
+      "hint": "Không liệt kê cột có DEFAULT trong lệnh INSERT",
+      "order_index": 6
+    },
+    {
+      "id": "0b40d9a8-4a2b-48a1-a2f8-8b5cb97b7795",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Làm thế nào để ghi đè (override) giá trị DEFAULT của một cột bằng NULL khi chèn bản ghi mới (Recipe 4.3)?",
+      "back_text": "Chỉ định tường minh NULL trong mệnh đề VALUES (ví dụ: INSERT INTO d (id, foo) VALUES (NULL, 'Brighten')), với điều kiện cột đó không có ràng buộc NOT NULL. Nếu chỉ bỏ qua cột, nó sẽ nhận giá trị DEFAULT chứ không phải NULL.",
+      "hint": "Phân biệt giữa việc bỏ qua cột và truyền tường minh NULL",
+      "order_index": 7
+    },
+    {
+      "id": "24e2ff83-eb9c-492e-b852-43ad4f63f8ab",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Cú pháp sao chép các dòng thỏa điều kiện từ bảng DEPT sang bảng DEPT_EAST (Recipe 4.4) là gì?",
+      "back_text": "INSERT INTO dept_east (deptno, dname, loc) SELECT deptno, dname, loc FROM dept WHERE loc IN ('NEW YORK', 'BOSTON'). Nếu bỏ WHERE sẽ sao chép toàn bộ bảng; có thể bỏ danh sách cột đích nếu chèn đủ mọi cột theo đúng thứ tự.",
+      "hint": "Kết hợp INSERT INTO với SELECT thay vì VALUES",
+      "order_index": 8
+    },
+    {
+      "id": "71dd574e-84ef-4fa8-92b5-3932c8769bab",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Cách sao chép chỉ định nghĩa bảng (không lấy dữ liệu) từ DEPT sang DEPT_2 trong DB2 (Recipe 4.5)?",
+      "back_text": "CREATE TABLE dept_2 LIKE dept.",
+      "hint": "Sử dụng mệnh đề CREATE TABLE ... LIKE",
+      "order_index": 9
+    },
+    {
+      "id": "81efe5e9-ba71-45d8-8804-31afa9fad720",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Cách sao chép chỉ định nghĩa bảng (không lấy dữ liệu) trong Oracle, MySQL và PostgreSQL (Recipe 4.5)?",
+      "back_text": "Dùng CTAS (Create Table As Select) kèm điều kiện luôn sai: CREATE TABLE dept_2 AS SELECT * FROM dept WHERE 1 = 0.",
+      "hint": "CTAS kết hợp với một điều kiện WHERE luôn trả về false",
+      "order_index": 10
+    },
+    {
+      "id": "cfb7fb4e-f497-4a63-8cbd-a852762f2f94",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Cách sao chép chỉ định nghĩa bảng (không lấy dữ liệu) trong SQL Server (Recipe 4.5) và lý do cần WHERE 1 = 0?",
+      "back_text": "SELECT * INTO dept_2 FROM dept WHERE 1 = 0. Nếu không có điều kiện luôn sai như 1 = 0, SELECT INTO (cũng như CTAS) sẽ sao chép toàn bộ các dòng dữ liệu sang bảng mới.",
+      "hint": "SQL Server dùng SELECT ... INTO thay vì CREATE TABLE AS",
+      "order_index": 11
+    },
+    {
+      "id": "19225f96-d802-4841-8821-b43a22c78247",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "So sánh INSERT ALL và INSERT FIRST trong Oracle khi chèn vào nhiều bảng cùng lúc (Recipe 4.6).",
+      "back_text": "INSERT FIRST dừng đánh giá ngay khi gặp mệnh đề WHEN đầu tiên đúng. INSERT ALL đánh giá TẤT CẢ các mệnh đề WHEN kể cả sau khi đã có điều kiện đúng trước đó, nên một dòng có thể được chèn vào nhiều bảng đích.",
+      "hint": "Dừng ở điều kiện đúng đầu tiên vs kiểm tra toàn bộ các WHEN",
+      "order_index": 12
+    },
+    {
+      "id": "35c282e4-7d45-4306-8354-729d093ab1cc",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "DB2 thực hiện chèn dữ liệu vào nhiều bảng trong một câu lệnh (Recipe 4.6) như thế nào và cần ràng buộc gì?",
+      "back_text": "Chèn vào một inline view chứa UNION ALL của các bảng đích: INSERT INTO (SELECT * FROM dept_west UNION ALL SELECT * FROM dept_east UNION ALL SELECT * FROM dept_mid) SELECT * FROM dept. Bắt buộc mỗi bảng đích phải có ràng buộc CHECK duy nhất (không chồng lấn), nếu không DB2 không biết định tuyến dòng vào đâu và lệnh INSERT sẽ lỗi.",
+      "hint": "Inline view UNION ALL + ràng buộc CHECK không chồng lấn",
+      "order_index": 13
+    },
+    {
+      "id": "8c8598d4-469f-45a0-ae37-c38d78fe2069",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Những hệ quản trị CSDL nào KHÔNG hỗ trợ multitable insert trong một câu lệnh duy nhất theo Recipe 4.6?",
+      "back_text": "MySQL, PostgreSQL và SQL Server (chỉ Oracle và DB2 có giải pháp single-statement multitable insert trong sách).",
+      "hint": "3 DBMS còn lại ngoài Oracle và DB2",
+      "order_index": 14
+    },
+    {
+      "id": "f90c8537-0b0e-4465-ab66-e28645ad78fb",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Làm thế nào để chặn người dùng chèn dữ liệu vào một số cột nhất định của bảng EMP (Recipe 4.7)?",
+      "back_text": "Tạo một view đơn giản chỉ gồm các cột được phép (CREATE VIEW new_emps AS SELECT empno, ename, job FROM emp), cấp quyền INSERT trên view đó và KHÔNG cấp quyền INSERT trên bảng gốc EMP. DBMS sẽ tự dịch lệnh INSERT vào view thành INSERT vào bảng gốc.",
+      "hint": "Dùng View chỉ lộ cột cho phép kết hợp phân quyền INSERT",
+      "order_index": 15
+    },
+    {
+      "id": "7a35f796-0344-401e-91eb-f46c028329bf",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Ngoài việc tạo view lưu sẵn, Oracle còn hỗ trợ cú pháp gì ở Recipe 4.7 và lưu ý quan trọng khi chèn qua view là gì?",
+      "back_text": "Oracle cho phép chèn trực tiếp vào inline view: INSERT INTO (SELECT empno, ename, job FROM emp) VALUES (...), nhưng ít hữu ích cho kiểm soát quyền truy cập. Lưu ý chung: quy tắc chèn dữ liệu qua view trở nên phức tạp rất nhanh ngoài các view đơn giản, cần xem tài liệu từng DBMS.",
+      "hint": "Inline view của Oracle và cảnh báo về độ phức tạp của view",
+      "order_index": 16
+    },
+    {
+      "id": "f1a855b2-d174-4b28-aac3-70c02043d2e3",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Điều gì xảy ra nếu bỏ quên mệnh đề WHERE trong câu lệnh UPDATE, và nên làm gì trước khi chạy UPDATE hàng loạt (Recipe 4.8)?",
+      "back_text": "Bỏ WHERE sẽ cập nhật TOÀN BỘ các dòng trong bảng. Thực hành an toàn là chạy trước câu SELECT với cùng WHERE và các biểu thức tính toán dự kiến (ví dụ sal, sal*.10, sal*1.10) để kiểm tra trước kết quả.",
+      "hint": "Tác động toàn bảng và bước xem trước bằng SELECT",
+      "order_index": 17
+    },
+    {
+      "id": "48fe400f-da30-4ff9-80af-86bd14424331",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Hai cách viết phổ biến để UPDATE bảng EMP chỉ cho những nhân viên có mặt trong EMP_BONUS (Recipe 4.9) là gì? Vì sao nên dùng SELECT NULL trong EXISTS?",
+      "back_text": "Dùng WHERE empno IN (SELECT empno FROM emp_bonus) hoặc WHERE EXISTS (SELECT NULL FROM emp_bonus WHERE emp.empno = emp_bonus.empno). Dùng SELECT NULL trong EXISTS không gây hại mà còn giúp người đọc thấy rõ mệnh đề WHERE của subquery mới quyết định dòng được cập nhật.",
+      "hint": "IN vs correlated EXISTS và ý nghĩa tăng tính dễ đọc của SELECT NULL",
+      "order_index": 18
+    },
+    {
+      "id": "da569486-b764-48d9-932d-b34de19918ef",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Cạm bẫy nghiêm trọng khi UPDATE bảng EMP bằng correlated subquery trong mệnh đề SET mà quên mệnh đề WHERE EXISTS ở ngoài (Recipe 4.10) là gì?",
+      "back_text": "Mệnh đề WHERE bên trong subquery của SET KHÔNG giới hạn số dòng bị UPDATE ở bảng ngoài. Mọi dòng trong EMP không khớp với NEW_SAL sẽ vẫn bị cập nhật và bị ghi đè thành NULL.",
+      "hint": "Chuyện gì xảy ra với các dòng không khớp ở bảng đích?",
+      "order_index": 19
+    },
+    {
+      "id": "193c86cc-5eb0-42f5-aa3d-754246daff8d",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Cú pháp chuẩn (DB2 / chạy được trên mọi DBMS) để UPDATE nhiều cột của EMP từ NEW_SAL một cách an toàn (Recipe 4.10)?",
+      "back_text": "UPDATE emp e SET (e.sal, e.comm) = (SELECT ns.sal, ns.sal/2 FROM new_sal ns WHERE ns.deptno = e.deptno) WHERE EXISTS (SELECT * FROM new_sal ns WHERE ns.deptno = e.deptno).",
+      "hint": "Correlated subquery trong SET + điều kiện bảo vệ ở WHERE ngoài",
+      "order_index": 20
+    },
+    {
+      "id": "ccf9186d-0e04-4539-aa05-470ab2d5c1e8",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Để UPDATE trực tiếp trên một inline join view trong Oracle (Recipe 4.10), quy tắc 'key-preservation' đòi hỏi điều gì?",
+      "back_text": "Bảng nguồn/tham chiếu (NEW_SAL) phải là key-preserved: cột dùng để nối (DEPTNO) phải là khóa chính (primary key) hoặc duy nhất (unique) trong bảng gốc của nó, dù giá trị đó có thể lặp lại nhiều lần trong tập kết quả join.",
+      "hint": "Ràng buộc khóa chính/duy nhất trên cột nối của bảng gốc",
+      "order_index": 21
+    },
+    {
+      "id": "457d6993-41e7-43b4-8b44-943e67b86625",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "So sánh cú pháp join-based UPDATE từ bảng khác giữa MySQL, PostgreSQL và SQL Server (Recipe 4.10) cùng ưu điểm chung của chúng.",
+      "back_text": "MySQL: UPDATE emp e, new_sal ns SET ... WHERE e.deptno = ns.deptno. PostgreSQL: UPDATE emp SET ... FROM new_sal ns WHERE ns.deptno = emp.deptno. SQL Server: UPDATE e SET ... FROM emp e, new_sal ns WHERE ns.deptno = e.deptno. Ưu điểm chung: phép join tường minh tự động chỉ cập nhật dòng khớp, tránh lỗi ghi đè NULL.",
+      "hint": "Vị trí đặt tên bảng đích và mệnh đề FROM ở 3 DBMS",
+      "order_index": 22
+    },
+    {
+      "id": "a3c9874e-94be-4d72-b911-1f18b3bdf2da",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Câu lệnh MERGE (Recipe 4.11) giải quyết bài toán gì và các mệnh đề chính hoạt động ra sao?",
+      "back_text": "MERGE cho phép thực hiện có điều kiện cả INSERT, UPDATE và DELETE trong một câu lệnh (rất hữu ích khi đồng bộ bảng với external data feed / flat files). Mệnh đề ON phân loại dòng khớp/không khớp: WHEN MATCHED chạy UPDATE (và có thể kèm DELETE WHERE để xóa dòng vừa cập nhật thỏa điều kiện); WHEN NOT MATCHED chạy INSERT.",
+      "hint": "3 thao tác DML trong 1 lệnh + ON / WHEN MATCHED / WHEN NOT MATCHED",
+      "order_index": 23
+    },
+    {
+      "id": "a45f3ad5-55bf-499d-986c-252918003453",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Trong 5 DBMS của sách (DB2, Oracle, PostgreSQL, SQL Server, MySQL), hãng nào không hỗ trợ câu lệnh MERGE (Recipe 4.11)?",
+      "back_text": "MySQL không có câu lệnh MERGE (tại thời điểm viết sách). Bốn hệ quản trị còn lại (DB2, Oracle, PostgreSQL, SQL Server) đều hỗ trợ MERGE.",
+      "hint": "Hệ quản trị mã nguồn mở phổ biến nhất trong cặp MySQL/PostgreSQL",
+      "order_index": 24
+    },
+    {
+      "id": "5d91179c-66dc-4c4a-bcd7-433bd0a508d6",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "So sánh DELETE FROM emp (không có WHERE) và TRUNCATE TABLE emp (Recipe 4.12).",
+      "back_text": "Cả hai đều xóa toàn bộ bản ghi trong bảng. TRUNCATE thao tác ở mức bảng (không có mệnh đề WHERE) nên thường nhanh hơn, nhưng hành vi rollback khác nhau giữa các DBMS — ít nhất trong Oracle, TRUNCATE không thể hoàn tác (rollback).",
+      "hint": "Tốc độ ở cấp độ bảng vs khả năng undo/rollback",
+      "order_index": 25
+    },
+    {
+      "id": "52f79200-14d3-497f-92a8-dd722ad491a4",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Làm thế nào để xóa một nhóm bản ghi cụ thể an toàn (Recipe 4.13) và làm thế nào để chắc chắn chỉ xóa tối đa 1 bản ghi (Recipe 4.14)?",
+      "back_text": "Luôn chạy thử mệnh đề WHERE bằng câu SELECT trước khi DELETE để tránh lỗi gõ nhầm điều kiện (4.13). Để chắc chắn xóa tối đa 1 dòng, hãy lọc theo cột primary key hoặc unique key (ví dụ WHERE empno = 7782) vì RDBMS cấm trùng lặp giá trị trên các cột này (4.14).",
+      "hint": "Preview bằng SELECT và lọc theo Primary Key / Unique Key",
+      "order_index": 26
+    },
+    {
+      "id": "f037b116-a180-4f8b-8137-eb779863787a",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Hai cách xóa các bản ghi vi phạm toàn vẹn tham chiếu (orphan rows có DEPTNO không tồn tại trong DEPT) ở Recipe 4.15 là gì?",
+      "back_text": "1) NOT EXISTS với correlated subquery: DELETE FROM emp WHERE NOT EXISTS (SELECT * FROM dept WHERE dept.deptno = emp.deptno). 2) NOT IN: DELETE FROM emp WHERE deptno NOT IN (SELECT deptno FROM dept). Nguyên lý cốt lõi: 'Deleting is really all about selecting'.",
+      "hint": "Hai toán tử phủ định phổ biến với subquery",
+      "order_index": 27
+    },
+    {
+      "id": "fa9b33a7-9785-4cdd-8446-1768db43d116",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Cách xóa bản ghi trùng lặp (cùng NAME) trong bảng DUPES mà vẫn giữ lại đúng một bản ghi cho mỗi nhóm (Recipe 4.16)?",
+      "back_text": "Xác định tiêu chí trùng (NAME) và cột phân biệt/khóa chính (ID), sau đó dùng hàm tổng hợp MIN(id) kèm GROUP BY name: DELETE FROM dupes WHERE id NOT IN (SELECT MIN(id) FROM dupes GROUP BY name).",
+      "hint": "Dùng NOT IN kết hợp MIN(id) và GROUP BY",
+      "order_index": 28
+    },
+    {
+      "id": "a51ab0e7-81fc-429b-ab2c-9b9e8592408c",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Vì sao câu lệnh DELETE FROM dupes WHERE id NOT IN (SELECT MIN(id) FROM dupes GROUP BY name) bị lỗi trên MySQL và cách sửa là gì (Recipe 4.16)?",
+      "back_text": "MySQL không cho phép tham chiếu trực tiếp bảng đang bị DELETE ở trong subquery. Cách sửa là bọc subquery vào một derived table (inline view) có bí danh: DELETE FROM dupes WHERE id NOT IN (SELECT min(id) FROM (SELECT id, name FROM dupes) tmp GROUP BY name).",
+      "hint": "Bọc thêm một tầng inline view có alias (tmp)",
+      "order_index": 29
+    },
+    {
+      "id": "6b330b75-f28f-452a-b421-90bab316c61b",
+      "chapter_id": "4d36a4f0-e23a-41b9-8f9f-4c5f8942283b",
+      "front_text": "Cách xóa nhân viên thuộc các phòng ban có từ 3 vụ tai nạn trở lên trong bảng DEPT_ACCIDENTS (Recipe 4.17) và thông điệp an toàn cuối Chương 4 (Recipe 4.18)?",
+      "back_text": "Dùng subquery tổng hợp với GROUP BY và HAVING: DELETE FROM emp WHERE deptno IN (SELECT deptno FROM dept_accidents GROUP BY deptno HAVING COUNT(*) >= 3). Thông điệp 4.18: các lệnh phá hủy dữ liệu có hậu quả lâu dài — luôn xem trước dữ liệu cần xóa và nắm rõ quy tắc rollback của RDBMS đang dùng.",
+      "hint": "IN + GROUP BY + HAVING COUNT(*) >= 3 và nguyên tắc phòng ngừa rủi ro",
+      "order_index": 30
+    }
+  ]
+}

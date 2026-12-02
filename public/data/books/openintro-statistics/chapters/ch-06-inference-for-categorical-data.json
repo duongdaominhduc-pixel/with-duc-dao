@@ -1,0 +1,1526 @@
+{
+  "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+  "chapter_number": 6,
+  "slug": "ch-06-inference-for-categorical-data",
+  "title": "Chương 6: Inference for Categorical Data (Suy luận cho dữ liệu phân loại & Chi-Square)",
+  "summary": "Chương 6 trình bày toàn diện các phương pháp suy luận thống kê cho dữ liệu phân loại: (6.1) suy luận cho một tỷ lệ đơn lẻ (1-proportion Z) gồm khoảng tin cậy, kiểm định giả thuyết dùng p0, xử lý khi vi phạm điều kiện (simulation, Clopper-Pearson) và tính cỡ mẫu tối thiểu cho margin of error; (6.2) suy luận cho hiệu hai tỷ lệ độc lập (2-proportion Z), phân biệt rạch ròi khi nào dùng hay không dùng pooled proportion (p_hat_pooled) và nguồn gốc cộng phương sai của SE; (6.3) kiểm định Chi-square Goodness-of-Fit cho bảng một chiều với X^2, bậc tự do df = k - 1, phân phối Chi-square lệch phải, điều kiện expected count >= 5 và quy tắc luôn kiểm định đuôi phải; (6.4) kiểm định Chi-square Test of Independence cho bảng hai chiều với expected count = (row total * col total) / table total và df = (R - 1)(C - 1).",
+  "questions": [
+    {
+      "id": "f78cbab4-0a71-47fc-94da-8af37d359c80",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một nhà nghiên cứu muốn ước lượng tỷ lệ dân số ủng hộ chính sách mới bằng khoảng tin cậy (confidence interval) cho một tỷ lệ đơn lẻ (single proportion). Với mẫu ngẫu nhiên đơn cỡ n = 400 và tỷ lệ mẫu p_hat = 0.02, điều gì xảy ra với phân phối mẫu (sampling distribution) của p_hat?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phân phối mẫu bị lệch trái (left-skewed) vì số lần thất bại n * (1 - p_hat) = 392 quá lớn so với số lần thành công."
+        },
+        {
+          "id": "b",
+          "text": "Phân phối mẫu bị lệch phải (right-skewed) vì điều kiện success-failure không thỏa mãn (n * p_hat = 8 < 10)."
+        },
+        {
+          "id": "c",
+          "text": "Phân phối mẫu tuân theo phân phối Chi-square với bậc tự do df = 399 vì tỷ lệ mẫu quá nhỏ."
+        },
+        {
+          "id": "d",
+          "text": "Phân phối mẫu vẫn xấp xỉ chuẩn vì cỡ mẫu n = 400 lớn hơn nhiều so với ngưỡng 30."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì để phân phối mẫu của p_hat xấp xỉ chuẩn, điều kiện success-failure yêu cầu cả n*p >= 10 và n*(1-p) >= 10. Ở đây n*p_hat = 400 * 0.02 = 8 < 10, khiến phân phối bị chặn dưới ở 0 và kéo dài đuôi về phía phải (right-skewed). Đáp án d sai vì quy tắc n >= 30 không áp dụng cho tỷ lệ (proportions). Đáp án a sai vì phân phối chỉ lệch trái khi p gần 1 và n*(1-p) < 10. Đáp án c sai vì p_hat của 1 tỷ lệ không chuyển sang phân phối Chi-square với df = n - 1.",
+      "order_index": 1
+    },
+    {
+      "id": "7a1f7d8c-68d1-4bbc-84e0-a9baf1aa6ef8",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Khi kiểm tra điều kiện success-failure và tính Standard Error (SE) cho một tỷ lệ đơn lẻ (1-proportion Z), sự khác biệt cốt lõi giữa việc xây dựng Confidence Interval (CI) và thực hiện Hypothesis Test (kiểm định H0: p = p0) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CI dùng p = 0.5 để bảo thủ nhất; Hypothesis Test dùng trung bình cộng của p_hat và p0 để tính SE."
+        },
+        {
+          "id": "b",
+          "text": "Cả CI và Hypothesis Test đều dùng p_hat để kiểm tra điều kiện success-failure, nhưng chỉ Hypothesis Test dùng p0 khi tính SE."
+        },
+        {
+          "id": "c",
+          "text": "CI dùng tỷ lệ mẫu p_hat cho cả điều kiện success-failure và SE; Hypothesis Test dùng giá trị giả thuyết p0 cho cả hai."
+        },
+        {
+          "id": "d",
+          "text": "CI dùng giá trị giả thuyết p0 để đảm bảo không thiên lệch; Hypothesis Test dùng tỷ lệ mẫu p_hat để phản ánh dữ liệu quan sát."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì khi xây dựng CI ta không có giả thuyết H0 nên phải thay thế p bằng ước lượng tốt nhất là p_hat (n*p_hat >= 10, n*(1-p_hat) >= 10 và SE = sqrt(p_hat*(1-p_hat)/n)). Ngược lại, Hypothesis Test luôn giả định H0: p = p0 là đúng nên phải dùng p0 cho cả success-failure (n*p0 >= 10, n*(1-p0) >= 10) và SE = sqrt(p0*(1-p0)/n). Đáp án d đảo ngược hoàn toàn hai trường hợp. Đáp án b sai vì Hypothesis Test cũng phải dùng p0 để kiểm tra điều kiện success-failure. Đáp án a sai vì p = 0.5 chỉ dùng khi tính cỡ mẫu tối thiểu chưa có ước lượng trước.",
+      "order_index": 2
+    },
+    {
+      "id": "598df6b4-8fc5-49f5-881f-ba6b0ab56e84",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một khảo sát ngẫu nhiên trên n = 400 sinh viên cho thấy 240 người (p_hat = 0.60) thích học trực tiếp hơn học trực tuyến. Để kiểm định giả thuyết H0: p = 0.50 so với HA: p != 0.50, giá trị Standard Error (SE) và thống kê kiểm định Z lần lượt bằng bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SE = 0.0245 và Z = 4.08"
+        },
+        {
+          "id": "b",
+          "text": "SE = 0.000625 và Z = 160.0"
+        },
+        {
+          "id": "c",
+          "text": "SE = 0.025 và Z = 2.00"
+        },
+        {
+          "id": "d",
+          "text": "SE = 0.025 và Z = 4.00"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: trong kiểm định giả thuyết 1 tỷ lệ với H0: p = 0.50, ta dùng p0 = 0.50 để tính SE = sqrt(0.50 * 0.50 / 400) = 0.50 / 20 = 0.025, từ đó Z = (p_hat - p0) / SE = (0.60 - 0.50) / 0.025 = 4.00. Đáp án a sai vì dùng nhầm p_hat = 0.60 để tính SE = sqrt(0.60 * 0.40 / 400) = 0.0245 (chỉ dùng cho CI). Đáp án c sai do chia nhầm tử số hoặc nhân đôi mẫu số. Đáp án b sai vì quên lấy căn bậc hai khi tính SE (0.50 * 0.50 / 400 = 0.000625 là phương sai, không phải SE).",
+      "order_index": 3
+    },
+    {
+      "id": "f767bb9d-fe2f-42d0-8896-32cbfdcb7702",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Trong ví dụ khảo sát người vay tiền ngắn hạn (payday loan borrowers) với n = 826, tỷ lệ mẫu p_hat = 0.70 ủng hộ quy định mới, khoảng tin cậy 95% thu được là (0.669, 0.731). Cách diễn giải nào sau đây là CHÍNH XÁC nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có 95% khả năng tỷ lệ mẫu p_hat của mẫu n = 826 này nằm trong khoảng từ 66.9% đến 73.1%."
+        },
+        {
+          "id": "b",
+          "text": "Nếu lặp lại khảo sát nhiều lần với cùng cỡ mẫu, 95% các tỷ lệ mẫu p_hat trong tương lai sẽ rơi vào đúng khoảng (0.669, 0.731)."
+        },
+        {
+          "id": "c",
+          "text": "Chúng ta tự tin 95% rằng tỷ lệ thực sự p của toàn bộ tổng thể người vay tiền ngắn hạn ủng hộ quy định mới nằm trong khoảng từ 66.9% đến 73.1%."
+        },
+        {
+          "id": "d",
+          "text": "Khoảng 95% người vay tiền ngắn hạn trong mẫu có mức độ ủng hộ nằm giữa 66.9% và 73.1%."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì khoảng tin cậy (confidence interval) luôn ước lượng tham số tổng thể p (population proportion) chưa biết. Đáp án a sai vì p_hat = 0.70 đã biết chắc chắn 100% nằm đúng tâm khoảng (0.669, 0.731). Đáp án b sai vì độ tin cậy 95% nghĩa là 95% các khoảng tin cậy xây dựng từ các mẫu khác nhau sẽ chứa p, chứ không phải 95% các p_hat tương lai rơi vào khoảng cố định này. Đáp án d sai vì mỗi cá nhân chỉ có 2 trạng thái (ủng hộ / không ủng hộ), không phải một con số phần trăm.",
+      "order_index": 4
+    },
+    {
+      "id": "15dee428-ed05-43e5-9876-39322d1afb35",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Bạn muốn ước lượng tỷ lệ khách hàng hài lòng với khoảng tin cậy 95% (z* = 1.96) và biên sai số (margin of error) không vượt quá m = 0.04. Nếu hoàn toàn CHƯA có ước lượng trước về tỷ lệ p, cỡ mẫu tối thiểu n cần thu thập là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "n = 600"
+        },
+        {
+          "id": "b",
+          "text": "n = 423"
+        },
+        {
+          "id": "c",
+          "text": "n = 385"
+        },
+        {
+          "id": "d",
+          "text": "n = 601"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: khi chưa có ước lượng trước về p, ta dùng giá trị bảo thủ (worst-case) p = 0.5 để tối đa hóa p(1-p). Công thức n > (z*)^2 * p*(1-p) / m^2 = (1.96)^2 * 0.25 / (0.04)^2 = 3.8416 * 0.25 / 0.0016 = 600.25. Luôn phải làm tròn LÊN (round up) để đảm bảo ME < m, nên n = 601. Đáp án a sai vì làm tròn xuống 600 sẽ khiến ME = 0.040008 > 0.04. Đáp án b sai vì dùng z* = 1.645 (cho CI 90%). Đáp án c sai vì tính cho m = 0.05 (cho ra 384.16 -> 385).",
+      "order_index": 5
+    },
+    {
+      "id": "0051afa0-fdd4-4600-967d-3ce533b92ec8",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một nghiên cứu trước đây cho thấy tỷ lệ người dân ủng hộ dự án giao thông là p_hat = 0.70. Nếu bạn muốn lặp lại khảo sát với khoảng tin cậy 95% (z* = 1.96) và margin of error tối đa m = 0.05, cỡ mẫu tối thiểu n cần chọn là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "n = 385"
+        },
+        {
+          "id": "b",
+          "text": "n = 228"
+        },
+        {
+          "id": "c",
+          "text": "n = 322"
+        },
+        {
+          "id": "d",
+          "text": "n = 323"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: vì đã có ước lượng trước p_hat = 0.70, ta thay trực tiếp vào công thức n > (1.96)^2 * 0.70 * 0.30 / (0.05)^2 = 3.8416 * 0.21 / 0.0025 = 322.6944, làm tròn lên thành n = 323. Đáp án a sai vì bỏ qua ước lượng trước và dùng p = 0.5 (gây lãng phí chi phí lấy mẫu). Đáp án c sai vì làm tròn xuống 322 khiến biên sai số vượt 0.05. Đáp án b sai vì dùng z* = 1.645 (mức tin cậy 90%) thay vì 1.96.",
+      "order_index": 6
+    },
+    {
+      "id": "6514a735-8d47-4e2d-a789-287d74e7d579",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Giữ nguyên mức độ tin cậy (confidence level) và tỷ lệ ước lượng p, nếu bạn muốn giảm biên sai số (margin of error, ME) xuống còn một nửa (1/2) so với ban đầu, cỡ mẫu n cần thay đổi như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tăng cỡ mẫu lên gấp căn bậc hai của 2 (khoảng 1.41 lần)."
+        },
+        {
+          "id": "b",
+          "text": "Tăng cỡ mẫu lên gấp 2 lần."
+        },
+        {
+          "id": "c",
+          "text": "Tăng cỡ mẫu lên gấp 4 lần."
+        },
+        {
+          "id": "d",
+          "text": "Giảm cỡ mẫu xuống còn 1/4 lần."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì ME = z* * sqrt(p(1-p)/n) tỷ lệ nghịch với sqrt(n). Do đó, để ME giảm đi 2 lần, sqrt(n) phải tăng 2 lần, tức n phải tăng 2^2 = 4 lần. Đáp án b sai vì tăng n gấp 2 lần chỉ giảm ME đi sqrt(2) lần (khoảng 29%). Đáp án a sai vì nhầm lẫn hướng lũy thừa giữa n và ME. Đáp án d sai vì giảm cỡ mẫu sẽ làm SE và ME tăng gấp đôi thay vì giảm một nửa.",
+      "order_index": 7
+    },
+    {
+      "id": "c75b9ac4-d2e2-40f5-a911-b7cee5a1f81f",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "multi_select",
+      "prompt": "Khi một hoặc nhiều điều kiện cho suy luận 1 tỷ lệ (Section 6.1) KHÔNG được thỏa mãn, những hướng xử lý nào sau đây là ĐÚNG theo OpenIntro Statistics?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu điều kiện success-failure thất bại khi tính Confidence Interval, có thể sử dụng khoảng tin cậy chính xác Clopper-Pearson interval."
+        },
+        {
+          "id": "b",
+          "text": "Nếu điều kiện độc lập bị vi phạm do lấy mẫu cụm (cluster sample), vẫn tồn tại các phương pháp thống kê nâng cao phù hợp để xử lý cấu trúc cụm."
+        },
+        {
+          "id": "c",
+          "text": "Nếu điều kiện success-failure thất bại trong Hypothesis Test, có thể dùng mô phỏng (simulation) phân phối null của p_hat dựa trên giá trị p0."
+        },
+        {
+          "id": "d",
+          "text": "Nếu điều kiện độc lập (independence) bị vi phạm do lấy mẫu tiện lợi (convenience sample), có thể khắc phục hoàn toàn bằng cách tăng cỡ mẫu n lên trên 1,000."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án c, a và b đều đúng theo Mục 6.1.4: mô phỏng phân phối null giải quyết việc vi phạm success-failure trong kiểm định giả thuyết; Clopper-Pearson interval dùng cho CI khi số thành công/thất bại nhỏ; và lấy mẫu cụm có các phương pháp thống kê nâng cao riêng. Đáp án d sai vì mẫu tiện lợi (convenience sample) chứa sai lệch hệ thống (bias) không thể khắc phục bằng việc tăng cỡ mẫu hay các kỹ thuật thống kê thông thường.",
+      "order_index": 8
+    },
+    {
+      "id": "3a05bf9e-8bf7-4d1d-af6b-d3cf681d9b79",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây là ĐÚNG về việc chọn cỡ mẫu n để đảm bảo margin of error không vượt quá m khi ước lượng một tỷ lệ đơn lẻ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm p(1 - p) đạt giá trị lớn nhất tại p = 0.5, do đó dùng p = 0.5 cho cỡ mẫu lớn nhất và an toàn nhất khi chưa biết p."
+        },
+        {
+          "id": "b",
+          "text": "Sau khi tính ra n bằng công thức cỡ mẫu và thu thập đủ n quan sát, ta không cần kiểm tra lại điều kiện success-failure trên mẫu thực tế nữa."
+        },
+        {
+          "id": "c",
+          "text": "Nếu có ước lượng trước đáng tin cậy rằng p gần 0.05 hoặc 0.95, việc dùng ước lượng đó thay cho p = 0.5 sẽ giúp tiết kiệm đáng kể cỡ mẫu cần thu thập."
+        },
+        {
+          "id": "d",
+          "text": "Khi giữ nguyên p và m, tăng mức tin cậy từ 90% lên 99% sẽ làm tăng cỡ mẫu tối thiểu n cần thiết."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án a đúng vì p(1-p) đạt cực đại bằng 0.25 tại p = 0.5. Đáp án c đúng vì khi p tiến gần 0 hoặc 1, tích p(1-p) nhỏ hơn nhiều so với 0.25 nên n giảm mạnh (như ví dụ lốp xe p = 1.7%). Đáp án d đúng vì z* tăng từ 1.645 lên 2.576 khiến (z*)^2 tăng đáng kể. Đáp án b sai (như lưu ý ở Ví dụ 6.9): kể cả khi đã tính n theo công thức ME, ta vẫn phải kiểm tra điều kiện success-failure trên dữ liệu thực tế thu được (đặc biệt khi p rất nhỏ).",
+      "order_index": 9
+    },
+    {
+      "id": "6737940f-24dd-4bc9-8fc9-d2a6a9c6a81e",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "multi_select",
+      "prompt": "Trong kiểm định giả thuyết hai phía (two-sided test) cho một tỷ lệ đơn lẻ H0: p = 0.50, HA: p != 0.50 với n = 826 và p_hat = 0.51, ta tính được Z = 0.59 và diện tích đuôi phải P(Z > 0.59) = 0.2776. Những kết luận nào sau đây là ĐÚNG ở mức ý nghĩa alpha = 0.05?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kết quả này chứng minh chắc chắn rằng tỷ lệ tổng thể p bằng đúng 0.50."
+        },
+        {
+          "id": "b",
+          "text": "Dữ liệu không cung cấp đủ bằng chứng thuyết phục để kết luận rằng tỷ lệ tổng thể khác 0.50."
+        },
+        {
+          "id": "c",
+          "text": "Giá trị p-value của kiểm định hai phía này là 2 * 0.2776 = 0.5552."
+        },
+        {
+          "id": "d",
+          "text": "Ta không bác bỏ H0 (fail to reject H0) vì p-value = 0.5552 > 0.05."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án c đúng vì kiểm định hai phía (HA: p != 0.50) phải nhân đôi diện tích một đuôi: p-value = 2 * 0.2776 = 0.5552. Đáp án d và b đúng vì p-value > alpha = 0.05 nên ta không bác bỏ H0 và kết luận chưa đủ bằng chứng cho HA. Đáp án a sai vì 'không bác bỏ H0' (fail to reject H0) tuyệt đối không đồng nghĩa với việc chứng minh hay chấp nhận H0 là đúng.",
+      "order_index": 10
+    },
+    {
+      "id": "df7faae4-c0e0-43fa-b180-1b5491ddade8",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Trong một nghiên cứu đánh giá phương pháp học tập chủ động (active learning), 50 sinh viên được kiểm tra đạt/không đạt trước khóa học, sau đó chính 50 sinh viên đó được kiểm tra lại sau khóa học. Tại sao KHÔNG ĐƯỢC áp dụng công thức suy luận hiệu hai tỷ lệ (2-proportion Z) ở Mục 6.2 cho dữ liệu này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hai nhóm có cùng cỡ mẫu n1 = n2 = 50 nên không thể tính được tỷ lệ gộp p_hat_pooled."
+        },
+        {
+          "id": "b",
+          "text": "Vì cỡ mẫu mỗi nhóm chỉ bằng 50, nhỏ hơn ngưỡng tối thiểu 100 cho kiểm định hai tỷ lệ."
+        },
+        {
+          "id": "c",
+          "text": "Vì dữ liệu trước và sau luôn yêu cầu sử dụng kiểm định Chi-square Goodness-of-Fit."
+        },
+        {
+          "id": "d",
+          "text": "Vì điều kiện độc lập giữa hai nhóm (independence between groups) bị vi phạm do dữ liệu ghép cặp (paired) trên cùng một nhóm sinh viên."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì suy luận cho hiệu hai tỷ lệ p1 - p2 đòi hỏi 'extended independence': độc lập BÊN TRONG từng nhóm và độc lập GIỮA hai nhóm. Đo lường trước-sau trên cùng đối tượng tạo ra dữ liệu ghép cặp (paired), vi phạm tính độc lập giữa hai nhóm. Đáp án b sai vì không có quy tắc n >= 100 (chỉ cần success-failure >= 10 mỗi nhóm). Đáp án a sai vì n1 = n2 vẫn tính p_hat_pooled bình thường nếu hai nhóm độc lập. Đáp án c sai vì Chi-square Goodness-of-Fit cũng đòi hỏi các quan sát độc lập và dùng cho biến phân loại 1 chiều.",
+      "order_index": 11
+    },
+    {
+      "id": "fd4715a9-e24e-4b08-8de9-f5b95cc0f64b",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một thử nghiệm ngẫu nhiên so sánh tỷ lệ chuyển đổi giữa giao diện A (40 thành công / 100 lượt) và giao diện B (60 thành công / 300 lượt) để kiểm định H0: pA - pB = 0. Giá trị tỷ lệ gộp (pooled proportion) p_hat_pooled bằng bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0.40"
+        },
+        {
+          "id": "b",
+          "text": "0.20"
+        },
+        {
+          "id": "c",
+          "text": "0.30"
+        },
+        {
+          "id": "d",
+          "text": "0.25"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: p_hat_pooled = (tổng số thành công) / (tổng cỡ mẫu) = (40 + 60) / (100 + 300) = 100 / 400 = 0.25. Đáp án c sai vì đây là bẫy rất phổ biến: lấy trung bình cộng không trọng số (0.40 + 0.20) / 2 = 0.30, bỏ qua sự chênh lệch cỡ mẫu (nB gấp 3 lần nA). Đáp án b và a sai vì chỉ lấy riêng tỷ lệ của nhóm B (0.20) hoặc nhóm A (0.40).",
+      "order_index": 12
+    },
+    {
+      "id": "0a16dd3d-e76f-46b7-b585-e04bac7e9e84",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Khi làm việc với hiệu hai tỷ lệ (p1 - p2), trong trường hợp nào sau đây bạn BẮT BUỘC phải sử dụng pooled proportion (p_hat_pooled) để kiểm tra điều kiện success-failure và tính Standard Error (SE)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi thực hiện kiểm định giả thuyết với H0: p1 - p2 = d0 khác 0 (ví dụ H0: p1 - p2 = 0.03)."
+        },
+        {
+          "id": "b",
+          "text": "Trong cả việc xây dựng khoảng tin cậy (CI) lẫn mọi kiểm định giả thuyết cho hiệu hai tỷ lệ."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ khi thực hiện kiểm định giả thuyết với giả thuyết không H0: p1 - p2 = 0 (tức p1 = p2)."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ khi xây dựng khoảng tin cậy (CI) cho p1 - p2 nhằm thu hẹp biên sai số."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: p_hat_pooled là ước lượng tốt nhất cho tỷ lệ chung p dưới giả định H0: p1 = p2 (tức p1 - p2 = 0), nên nó chỉ được dùng trong trường hợp kiểm định H0: p1 - p2 = 0. Đáp án b và d sai vì khi xây dựng CI ta không giả định p1 = p2 nên tuyệt đối KHÔNG dùng p_hat_pooled mà dùng riêng p_hat_1 và p_hat_2. Đáp án a sai vì khi H0: p1 - p2 = d0 != 0, giả thuyết không khẳng định hai tỷ lệ khác nhau nên không thể gộp chung (Mục 6.2.4).",
+      "order_index": 13
+    },
+    {
+      "id": "178d7360-e5c6-4026-a256-0a598878e3e9",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một hãng sản xuất drone kiểm định xem tỷ lệ cánh quạt đạt chuẩn của nhà cung cấp mới (p1) có cao hơn nhà cung cấp cũ (p2) ít nhất 3% hay không, với H0: p1 - p2 = 0.03 và HA: p1 - p2 > 0.03. Công thức tính Standard Error (SE) nào là ĐÚNG cho kiểm định này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SE = sqrt( 0.03*(1 - 0.03)/n1 + 0.03*(1 - 0.03)/n2 )"
+        },
+        {
+          "id": "b",
+          "text": "SE = sqrt( p_hat_1*(1 - p_hat_1)/n1 - p_hat_2*(1 - p_hat_2)/n2 )"
+        },
+        {
+          "id": "c",
+          "text": "SE = sqrt( p_hat_pooled*(1 - p_hat_pooled)/n1 + p_hat_pooled*(1 - p_hat_pooled)/n2 )"
+        },
+        {
+          "id": "d",
+          "text": "SE = sqrt( p_hat_1*(1 - p_hat_1)/n1 + p_hat_2*(1 - p_hat_2)/n2 )"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng theo Mục 6.2.4 (ví dụ cánh quạt quadcopter): khi giá trị null khác 0 (H0: p1 - p2 = 0.03 != 0), ta không giả định p1 = p2 nên KHÔNG dùng p_hat_pooled mà dùng p_hat_1 và p_hat_2 riêng lẻ để tính SE và kiểm tra success-failure. Đáp án c sai vì dùng p_hat_pooled chỉ hợp lệ khi H0: p1 - p2 = 0. Đáp án a sai vì 0.03 là hiệu hai tỷ lệ chứ không phải giá trị của từng tỷ lệ. Đáp án b sai vì phương sai của hiệu hai biến độc lập luôn CỘNG lại, không bao giờ trừ đi.",
+      "order_index": 14
+    },
+    {
+      "id": "22b1b063-26ec-4841-a29f-33f47c849bbc",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Tại sao công thức Standard Error của hiệu hai tỷ lệ mẫu độc lập là SE = sqrt( SE1^2 + SE2^2 ) với dấu CỘNG bên trong căn bậc hai, mặc dù ta đang tính HIỆU (p_hat_1 - p_hat_2)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì theo lý thuyết xác suất, phương sai của hiệu hai biến ngẫu nhiên độc lập bằng tổng phương sai của chúng: Var(X - Y) = Var(X) + Var(Y)."
+        },
+        {
+          "id": "b",
+          "text": "Vì nếu dùng dấu trừ thì giá trị bên trong căn bậc hai luôn luôn bằng 0 khi hai nhóm có cùng tỷ lệ."
+        },
+        {
+          "id": "c",
+          "text": "Vì p_hat_1 và p_hat_2 luôn có tương quan âm hoàn hảo nên hiệp phương sai làm đổi dấu trừ thành dấu cộng."
+        },
+        {
+          "id": "d",
+          "text": "Vì dấu cộng chỉ là quy ước nhằm làm tăng biên sai số lên gấp đôi để giảm sai lầm loại I."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng theo Mục 6.2.5: với hai biến ngẫu nhiên độc lập X và Y, bất kể ta cộng hay trừ chúng, độ bất định (phương sai) đều cộng dồn: Var(X - Y) = Var(X) + (-1)^2 * Var(Y) = Var(X) + Var(Y), do đó SE(p_hat_1 - p_hat_2) = sqrt(SE1^2 + SE2^2). Đáp án b chỉ nêu hệ quả toán học phụ chứ không giải thích bản chất xác suất. Đáp án d sai vì đây là định lý toán học chính xác, không phải quy ước tùy ý. Đáp án c sai vì hai mẫu độc lập có hiệp phương sai bằng 0.",
+      "order_index": 15
+    },
+    {
+      "id": "1109bdd9-59da-4fc0-b91e-7aa900a9435a",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Trong một thử nghiệm lâm sàng về thuốc chống đông máu sau hồi sức tim phổi (CPR), khoảng tin cậy 90% cho hiệu tỷ lệ sống sót (p_treatment - p_control) là (-0.027, 0.287). Nếu bạn đảo ngược thứ tự trừ để tính khoảng tin cậy 90% cho (p_control - p_treatment), kết quả sẽ là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "(0.027, 0.287)"
+        },
+        {
+          "id": "b",
+          "text": "(-0.287, 0.027)"
+        },
+        {
+          "id": "c",
+          "text": "(-0.027, 0.287)"
+        },
+        {
+          "id": "d",
+          "text": "(0.027, -0.287)"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: vì (p_control - p_treatment) = -(p_treatment - p_control), cả hai đầu mút khoảng tin cậy đều đổi dấu và đảo vị trí từ nhỏ đến lớn: -0.287 trở thành cận dưới và +0.027 trở thành cận trên, cho ra (-0.287, 0.027). Đáp án d sai thứ tự chuẩn của khoảng (cận dưới phải nhỏ hơn cận trên). Đáp án c giữ nguyên dấu là sai. Đáp án a đổi dấu sai cận trên 0.287.",
+      "order_index": 16
+    },
+    {
+      "id": "5359af5f-f48d-4069-92f3-f648a44ba5f1",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Trong nghiên cứu dầu cá (fish oil) với gần 26,000 người tham gia, khoảng tin cậy 95% cho hiệu tỷ lệ đau tim (p_fish_oil - p_placebo) là (-0.0071, -0.0015). Kết luận nào sau đây là phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không có sự khác biệt đáng kể giữa hai nhóm vì các con số -0.0071 và -0.0015 rất gần với 0."
+        },
+        {
+          "id": "b",
+          "text": "Không thể kết luận gì từ khoảng tin cậy này vì chưa thực hiện kiểm định giả thuyết bằng pooled proportion."
+        },
+        {
+          "id": "c",
+          "text": "Dầu cá làm tăng tỷ lệ đau tim vì cả hai cận của khoảng tin cậy đều mang dấu âm."
+        },
+        {
+          "id": "d",
+          "text": "Có bằng chứng mạnh mẽ ở mức ý nghĩa 5% cho thấy dầu cá làm giảm tỷ lệ đau tim vì toàn bộ khoảng tin cậy 95% đều nhỏ hơn 0."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: vì giá trị 0 (không có sự khác biệt) nằm hoàn toàn bên ngoài khoảng tin cậy 95% (-0.0071, -0.0015) và toàn bộ khoảng đều âm, ta có bằng chứng thuyết phục rằng p_fish_oil < p_placebo (dầu cá giúp giảm tỷ lệ đau tim từ 0.15% đến 0.71%). Đáp án a sai vì nhầm lẫn giữa giá trị nhỏ về mặt tuyệt đối và không có ý nghĩa thống kê (với sự kiện hiếm ~1.5%, giảm 0.43% tương ứng giảm gần 28% nguy cơ tương đối). Đáp án c diễn giải ngược dấu. Đáp án b sai vì CI 95% tương ứng trực tiếp với kiểm định hai phía ở mức alpha = 0.05.",
+      "order_index": 17
+    },
+    {
+      "id": "40cf5a9d-9a40-463e-84de-048a3db53a85",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một khảo sát với cỡ mẫu rất lớn (hơn 150,000 người) so sánh tỷ lệ mắc bệnh tiểu đường giữa nhóm thất nghiệp (8.6%) và nhóm có việc làm (7.6%) thu được p-value gần bằng 0.00001. Nhận xét nào sau đây phản ánh đúng nhất mối quan hệ giữa ý nghĩa thống kê (statistical significance) và ý nghĩa thực tiễn (practical significance)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì p-value < 0.0001, ta có thể khẳng định thất nghiệp là nguyên nhân trực tiếp gây ra phần lớn các ca bệnh tiểu đường."
+        },
+        {
+          "id": "b",
+          "text": "Cỡ mẫu lớn làm giảm độ chính xác của ước lượng SE, dẫn đến p-value nhỏ giả tạo."
+        },
+        {
+          "id": "c",
+          "text": "Sự khác biệt 1 điểm phần trăm có ý nghĩa thống kê rất mạnh do cỡ mẫu khổng lồ, nhưng mức độ quan trọng trong thực tiễn cần được cân nhắc độc lập với p-value."
+        },
+        {
+          "id": "d",
+          "text": "Vì chênh lệch chỉ là 1%, kết quả kiểm định bị sai và không có ý nghĩa thống kê."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng (từ Bài tập 6.46): khi cỡ mẫu rất lớn, Standard Error trở nên cực nhỏ nên ngay cả một khác biệt nhỏ (1%) cũng dễ dàng đạt p-value rất nhỏ (có ý nghĩa thống kê). Tuy nhiên, ý nghĩa thực tiễn phụ thuộc vào độ lớn hiệu ứng (effect size), bối cảnh y tế và chi phí, không chỉ nhìn vào p-value. Đáp án a sai vì đây là nghiên cứu quan sát (observational study), không suy ra quan hệ nhân quả. Đáp án d sai vì kết quả hoàn toàn có ý nghĩa thống kê. Đáp án b sai vì cỡ mẫu lớn làm TĂNG độ chính xác (giảm SE), không phải giảm độ chính xác.",
+      "order_index": 18
+    },
+    {
+      "id": "3bb0d5e1-35cf-4da5-bdf4-e71f420f600c",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "multi_select",
+      "prompt": "Để áp dụng mô hình phân phối chuẩn (Normal model) cho hiệu hai tỷ lệ mẫu (p_hat_1 - p_hat_2) khi kiểm định giả thuyết H0: p1 - p2 = 0, những điều kiện nào sau đây phải được thỏa mãn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cỡ mẫu của hai nhóm bắt buộc phải bằng nhau (n1 = n2) để công thức SE cân bằng."
+        },
+        {
+          "id": "b",
+          "text": "Điều kiện success-failure được kiểm tra bằng p_hat_pooled: n1*p_hat_pooled, n1*(1-p_hat_pooled), n2*p_hat_pooled, và n2*(1-p_hat_pooled) đều phải >= 10."
+        },
+        {
+          "id": "c",
+          "text": "Hai nhóm phải độc lập với nhau (ví dụ: hai mẫu ngẫu nhiên độc lập hoặc phân nhóm ngẫu nhiên trong thí nghiệm)."
+        },
+        {
+          "id": "d",
+          "text": "Các quan sát bên trong mỗi nhóm phải độc lập với nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Các đáp án d, c và b đều đúng theo Mục 6.2.1 và 6.2.3: cần độc lập mở rộng (trong từng nhóm và giữa hai nhóm) và cả 4 giá trị kỳ vọng thành công/thất bại tính bằng p_hat_pooled đều >= 10. Đáp án a sai vì n1 và n2 hoàn toàn có thể khác nhau (như ví dụ CPR có n1 = 40 và n2 = 50).",
+      "order_index": 19
+    },
+    {
+      "id": "ca99c16b-c8aa-4af5-b061-3b49fe140ddb",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "multi_select",
+      "prompt": "Trong nghiên cứu chụp nhũ ảnh (mammogram) kéo dài 30 năm trên gần 90,000 phụ nữ, tỷ lệ tử vong do ung thư vú ở hai nhóm gần như bằng nhau (500/44,925 và 505/44,910), cho Z = -0.17 và p-value = 0.8650. Những điểm lưu ý thực tế nào sau đây được OpenIntro Statistics nhấn mạnh từ kết quả này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không bác bỏ H0 không có nghĩa là ta 'chấp nhận H0' hay chứng minh chụp nhũ ảnh hoàn toàn không có tác dụng."
+        },
+        {
+          "id": "b",
+          "text": "Nếu lợi ích thực sự tồn tại, cỡ mẫu lớn cùng p-value cao gợi ý rằng mức giảm tỷ lệ tử vong (nếu có) có khả năng rất nhỏ."
+        },
+        {
+          "id": "c",
+          "text": "Khi đưa ra khuyến nghị y tế, cần cân nhắc thêm các yếu tố ngoài p-value như chi phí chụp chiếu và rủi ro chẩn đoán quá mức (overdiagnosis)."
+        },
+        {
+          "id": "d",
+          "text": "Vì p-value = 0.8650 > 0.50, ta kết luận chụp nhũ ảnh làm tăng tỷ lệ tử vong do ung thư vú."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b và c đều đúng theo Ví dụ 6.18 trong sách: không bao giờ nói 'accept H0', cần đánh giá độ lớn hiệu ứng tiềm năng và cân nhắc chi phí cũng như chẩn đoán quá mức (overdiagnosis) trong quyết định thực tiễn. Đáp án d sai vì p-value cao chỉ cho thấy dữ liệu nhất quán với H0 (không có bằng chứng khác biệt), không hề chứng minh tác hại.",
+      "order_index": 20
+    },
+    {
+      "id": "f4b0dc4a-4372-4a18-afbb-e9cb1845eb46",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "multi_select",
+      "prompt": "So sánh giữa việc tính Confidence Interval (CI) cho p1 - p2 và kiểm định giả thuyết (Hypothesis Test) cho H0: p1 - p2 = 0. Những phát biểu nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả hai đều yêu cầu tính độc lập mở rộng (độc lập trong từng nhóm và giữa hai nhóm)."
+        },
+        {
+          "id": "b",
+          "text": "Trong một số trường hợp biên (borderline), CI 95% và kiểm định hai phía ở mức alpha = 0.05 có thể cho kết quả hơi khác nhau nhẹ vì chúng dùng hai công thức SE khác nhau."
+        },
+        {
+          "id": "c",
+          "text": "Cả hai đều sử dụng p_hat_pooled để kiểm tra điều kiện success-failure nhằm đảm bảo tính nhất quán."
+        },
+        {
+          "id": "d",
+          "text": "CI dùng p_hat_1 và p_hat_2 riêng rẽ để tính SE, còn Hypothesis Test với H0: p1 - p2 = 0 dùng p_hat_pooled để tính SE."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án a đúng vì cả hai đều dựa trên phân phối mẫu của (p_hat_1 - p_hat_2). Đáp án d đúng vì CI không giả định p1 = p2 nên dùng p_hat riêng, còn HT với H0: p1 - p2 = 0 dùng p_hat_pooled. Đáp án b đúng vì sự khác biệt giữa SE không gộp (CI) và SE gộp (HT) có thể tạo ra chênh lệch nhỏ ở vùng ranh giới quyết định. Đáp án c sai vì CI kiểm tra success-failure bằng số quan sát thực tế của từng nhóm (n1*p_hat_1, v.v.), không dùng p_hat_pooled.",
+      "order_index": 21
+    },
+    {
+      "id": "bd3a05de-aa49-4cf6-b38a-a3529e93de46",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một khảo sát phân loại n = 200 khách hàng vào 4 phân khúc (A, B, C, D) và ghi nhận tần số quan sát (Observed) lần lượt là (90, 60, 30, 20). Kiểm định Chi-square Goodness-of-Fit cho giả thuyết H0 rằng tỷ lệ phân khúc theo chuẩn thị trường là (50%, 25%, 15%, 10%) cho giá trị thống kê X^2 và bậc tự do df bằng bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "X^2 = 3.0 và df = 3"
+        },
+        {
+          "id": "b",
+          "text": "X^2 = 3.33 và df = 199"
+        },
+        {
+          "id": "c",
+          "text": "X^2 = 200.0 và df = 3"
+        },
+        {
+          "id": "d",
+          "text": "X^2 = 3.0 và df = 4"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: tần số kỳ vọng E_i = n * p_i lần lượt là (100, 50, 30, 20). Ta có X^2 = (90-100)^2/100 + (60-50)^2/50 + (30-30)^2/30 + (20-20)^2/20 = 100/100 + 100/50 + 0 + 0 = 1 + 2 = 3.0. Với k = 4 nhóm, bậc tự do df = k - 1 = 4 - 1 = 3. Đáp án d sai vì lấy df = k = 4. Đáp án c sai vì quên chia cho E_i. Đáp án b sai vì dùng nhầm O_i ở mẫu số và lấy df = n - 1.",
+      "order_index": 22
+    },
+    {
+      "id": "fd5cf74e-c669-45cc-8fca-eb18ce12b73b",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Tại sao kiểm định Chi-square (cả Goodness-of-Fit lẫn Independence) LUÔN LUÔN là kiểm định đuôi phải (upper-tail test), bất kể giả thuyết thay thế có vẻ mang tính 'khác biệt hai chiều'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì phân phối Chi-square chỉ có bảng tra cho đuôi phải nên các nhà thống kê quy ước bỏ qua đuôi trái."
+        },
+        {
+          "id": "b",
+          "text": "Vì các tần số quan sát O_i luôn lớn hơn tần số kỳ vọng E_i nên X^2 luôn nằm bên phải."
+        },
+        {
+          "id": "c",
+          "text": "Vì bậc tự do df luôn lớn hơn 1 nên diện tích đuôi trái luôn bằng đúng 0."
+        },
+        {
+          "id": "d",
+          "text": "Vì X^2 là tổng các bình phương độ lệch chuẩn hóa nên luôn >= 0; giá trị gần 0 thể hiện dữ liệu khớp tốt với H0, còn chỉ các giá trị X^2 lớn ở đuôi phải mới là bằng chứng bác bỏ H0."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: trong công thức X^2 = sum((O_i - E_i)^2 / E_i), việc bình phương khiến mọi độ lệch (dù O_i > E_i hay O_i < E_i) đều đóng góp giá trị dương. Do đó X^2 = 0 nghĩa là khớp hoàn hảo với H0, và X^2 càng lớn thì dữ liệu càng lệch xa H0 — tức chỉ vùng đuôi phải mới chứa bằng chứng chống lại H0. Đáp án a sai vì lý do nằm ở bản chất toán học của X^2, không phải do bảng tra. Đáp án c sai vì đuôi trái vẫn có diện tích dương nhưng nó đại diện cho sự khớp rất tốt với H0. Đáp án b sai vì tổng O_i bằng tổng E_i nên luôn có ô O_i < E_i khi có ô O_i > E_i.",
+      "order_index": 23
+    },
+    {
+      "id": "a9eaee98-93d6-496a-9ca7-607d4fac56c5",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Trong công thức thống kê Chi-square Goodness-of-Fit, từng thành phần Z_i = (O_i - E_i) / sqrt(E_i) được bình phương lên thành Z_i^2. Việc bình phương này phục vụ hai mục đích chính nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ nhu cầu kiểm tra điều kiện độc lập và cho phép expected count nhỏ hơn 5."
+        },
+        {
+          "id": "b",
+          "text": "Biến phân phối Chi-square thành phân phối chuẩn đối xứng quanh 0."
+        },
+        {
+          "id": "c",
+          "text": "Làm cho mọi số hạng đều không âm (tránh triệt tiêu nhau) và khuếch đại các độ lệch lớn bất thường."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển đổi tần số đếm thành tỷ lệ phần trăm và đảm bảo tổng X^2 luôn nhỏ hơn 1."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng theo Mục 6.3.2: bình phương Z_i giúp (1) mọi thành phần đều >= 0 để độ lệch dương và âm giữa các nhóm không triệt tiêu lẫn nhau khi cộng lại, và (2) phạt nặng hơn / khuếch đại các độ lệch lớn bất thường so với kỳ vọng. Đáp án d sai vì X^2 không có cận trên là 1 và không phải tỷ lệ phần trăm. Đáp án a sai vì vẫn cần độc lập và E_i >= 5. Đáp án b sai vì phân phối Chi-square luôn dương và lệch phải.",
+      "order_index": 24
+    },
+    {
+      "id": "4a03adb2-9524-4a13-835e-0ac5255b4efe",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra với hình dạng và vị trí của phân phối Chi-square khi bậc tự do (df) tăng lên?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tâm phân phối giữ nguyên nhưng đuôi phải kéo dài và lệch phải mạnh hơn."
+        },
+        {
+          "id": "b",
+          "text": "Tâm phân phối dịch chuyển sang phải, độ phân tán tăng lên và hình dạng trở nên đối xứng hơn (ít lệch phải hơn)."
+        },
+        {
+          "id": "c",
+          "text": "Tâm phân phối dịch chuyển sang trái về gần 0 và độ phân tán thu hẹp lại."
+        },
+        {
+          "id": "d",
+          "text": "Phân phối chuyển thành phân phối đều (uniform) trên khoảng [0, df]."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng theo Mục 6.3.3: phân phối Chi-square chỉ có 1 tham số duy nhất là df (mean = df). Khi df tăng, tâm dịch sang phải, độ trải rộng (variability) tăng lên, và phân phối dần trở nên đối xứng hơn (tiến gần dạng hình chuông). Đáp án c, a và d đều mô tả sai hoàn toàn tính chất của phân phối Chi-square.",
+      "order_index": 25
+    },
+    {
+      "id": "498b7f99-c359-4d9c-bbaf-1acf338f2a87",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Trong ví dụ kiểm tra xem thời gian chờ (tính bằng số ngày giao dịch) cho đến một ngày tăng điểm của chỉ số S&P500 có tuân theo phân phối hình học (Geometric distribution) hay không, một số ngày chờ dài (7, 8, 9 ngày...) có tần số kỳ vọng nhỏ hơn 5. Cách xử lý đúng theo Mục 6.3.5 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa bỏ hoàn toàn các quan sát có thời gian chờ từ 7 ngày trở lên khỏi bộ dữ liệu rồi tính X^2 trên phần còn lại."
+        },
+        {
+          "id": "b",
+          "text": "Bỏ qua điều kiện expected count >= 5 vì tổng cỡ mẫu n = 1,362 đã rất lớn."
+        },
+        {
+          "id": "c",
+          "text": "Gộp các nhóm đuôi có tần số kỳ vọng nhỏ lại thành một nhóm chung (ví dụ '7+') sao cho mọi nhóm sau khi gộp đều có expected count >= 5."
+        },
+        {
+          "id": "d",
+          "text": "Giữ nguyên tất cả các nhóm và tự động thay thế mọi expected count < 5 bằng số 5."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng theo Mục 6.3.5: khi kiểm định Goodness-of-Fit cho một phân phối lý thuyết mà các nhóm ở đuôi có expected count < 5, ta gộp chúng thành một nhóm đuôi (như '7+') để đảm bảo mọi nhóm đều thỏa mãn E_i >= 5, sau đó tính df = k_mới - 1 (ở ví dụ S&P500 là 7 - 1 = 6). Đáp án a sai vì xóa dữ liệu làm sai lệch tổng mẫu và loại bỏ đúng các quan sát cực trị. Đáp án d sai vì thay E_i bằng 5 làm sai lệch hoàn toàn công thức X^2. Đáp án b sai vì tổng n lớn không bù đắp được cho việc từng ô có E_i < 5.",
+      "order_index": 26
+    },
+    {
+      "id": "85385e0e-4780-4d65-9991-de6dc68114c0",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Trong ví dụ kiểm tra thành phần chủng tộc của bồi thẩm đoàn (n = 275, gồm 4 nhóm), tần số kỳ vọng (expected count) của nhóm người da đen là E = 275 * 0.07 = 19.25. Nhận định nào sau đây là ĐÚNG về con số 19.25 này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho thấy giả thuyết không H0 bị sai ngay lập tức vì không thể quan sát được 19.25 bồi thẩm viên."
+        },
+        {
+          "id": "b",
+          "text": "Bắt buộc phải làm tròn lên thành 20 để đảm bảo tính bảo thủ cho kiểm định."
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc phải làm tròn thành số nguyên 19 trước khi tính X^2 vì số người không thể là số thập phân."
+        },
+        {
+          "id": "d",
+          "text": "Hoàn toàn hợp lệ để giữ nguyên số thập phân 19.25 khi tính X^2, vì expected count là giá trị trung bình kỳ vọng chứ không phải số đếm nguyên."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng theo Mục 6.3.1: expected count E_i = n * p_i là giá trị trung bình kỳ vọng nếu H0 đúng, nên việc nó là số thập phân (như 19.25 hay 24.75) là hoàn toàn bình thường và cần giữ nguyên độ chính xác khi tính X^2. Đáp án c và b sai vì làm tròn sớm sẽ gây sai số cho thống kê X^2 và phá vỡ tổng sum(E_i) = n. Đáp án a sai vì giá trị kỳ vọng không cần phải là giá trị có thể xảy ra ở một mẫu đơn lẻ.",
+      "order_index": 27
+    },
+    {
+      "id": "0c1e3ad7-84a8-4a2f-8f5b-2410c9f7b048",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một biến phân loại chỉ có ĐÚNG 2 hạng mục (k = 2, ví dụ: Có/Không). Theo hướng dẫn trong Mục 6.3 của OpenIntro Statistics, phương pháp suy luận nào nên được ưu tiên sử dụng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc dùng Chi-square Goodness-of-Fit với df = 2 vì nó chính xác hơn phân phối chuẩn."
+        },
+        {
+          "id": "b",
+          "text": "Không thể dùng bất kỳ kiểm định nào trong Chương 6 vì Chi-square chỉ áp dụng khi k >= 3 và Z chỉ áp dụng cho dữ liệu số."
+        },
+        {
+          "id": "c",
+          "text": "Chọn một hạng mục làm 'thành công' và dùng phương pháp 1-proportion Z (Mục 6.1) vì nó cho phép kiểm định một phía/hai phía và xây dựng khoảng tin cậy."
+        },
+        {
+          "id": "d",
+          "text": "Dùng kiểm định Chi-square Independence vì có 2 hạng mục cần so sánh độc lập."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng theo hướng dẫn ở Mục 6.3.4: khi chỉ có 2 nhóm (k = 2), nên chọn một nhóm và dùng 1-proportion Z (Mục 6.1) vì nó linh hoạt hơn (có hướng, tính được CI). Đáp án a sai vì với k = 2 thì df = 1 (không phải 2) và thực chất X^2 = Z^2, nhưng 1-proportion Z vẫn được ưu tiên. Đáp án d sai vì chỉ có 1 biến phân loại (bảng 1 chiều), không phải bảng 2 chiều. Đáp án b sai vì Mục 6.1 chính là Z-test cho dữ liệu phân loại 2 trạng thái.",
+      "order_index": 28
+    },
+    {
+      "id": "e8d34703-ecc8-453c-aac5-faac03aaa0ab",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Trong kiểm định Chi-square Goodness-of-Fit, điều kiện kích thước mẫu yêu cầu ngưỡng >= 5 phải được kiểm tra trên đại lượng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bậc tự do df = k - 1 của phân phối Chi-square."
+        },
+        {
+          "id": "b",
+          "text": "Tần số quan sát (observed count O_i) của từng hạng mục."
+        },
+        {
+          "id": "c",
+          "text": "Tần số kỳ vọng (expected count E_i) của từng hạng mục."
+        },
+        {
+          "id": "d",
+          "text": "Độ chênh lệch tuyệt đối |O_i - E_i| của từng hạng mục."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: điều kiện kích thước mẫu cho kiểm định Chi-square yêu cầu MỖI hạng mục phải có expected count E_i >= 5 (ngay cả khi một vài observed count O_i tình cờ nhỏ hơn 5 vẫn hợp lệ miễn là E_i >= 5). Đáp án b là lỗi nhầm lẫn rất phổ biến giữa observed và expected. Đáp án d và a sai vì |O_i - E_i| có thể bằng 0 và df hoàn toàn có thể bằng 2 hoặc 3 (nhỏ hơn 5).",
+      "order_index": 29
+    },
+    {
+      "id": "06f701ec-4ece-43a0-b869-3739de7fc4e5",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "multi_select",
+      "prompt": "Kiểm định Chi-square Goodness-of-Fit (Mục 6.3) thường được sử dụng cho hai bài toán thực tế chính nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra xem một mẫu phân chia theo k nhóm có đại diện cho tỷ lệ của một tổng thể biết trước hay không (ví dụ: chủng tộc của bồi thẩm đoàn so với cử tri đăng ký)."
+        },
+        {
+          "id": "b",
+          "text": "Đánh giá xem dữ liệu quan sát có khớp với một phân phối xác suất lý thuyết cụ thể hay không (ví dụ: thời gian chờ S&P500 so với phân phối Geometric)."
+        },
+        {
+          "id": "c",
+          "text": "Kiểm tra xem hai biến phân loại trong cùng một bảng chéo (two-way table) có độc lập với nhau hay không."
+        },
+        {
+          "id": "d",
+          "text": "Ước lượng khoảng tin cậy 95% cho hiệu tỷ lệ giữa hai nhóm độc lập."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Đáp án a và b đúng theo mở đầu Mục 6.3 (hai ứng dụng trọng tâm là kiểm tra tính đại diện của mẫu và kiểm tra độ khớp với mô hình phân phối lý thuyết). Đáp án c sai vì đó là nhiệm vụ của Chi-square Test of Independence (Mục 6.4). Đáp án d sai vì đó là khoảng tin cậy hiệu hai tỷ lệ (Mục 6.2), và Chi-square không tạo ra khoảng tin cậy cho hiệu tỷ lệ.",
+      "order_index": 30
+    },
+    {
+      "id": "3b65a134-8f0f-4d58-a816-f7518a2b2e19",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây là ĐÚNG về phân phối Chi-square?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khác với phân phối chuẩn cần hai tham số (mean và SD), biết df là đủ để xác định hoàn toàn đường cong phân phối Chi-square."
+        },
+        {
+          "id": "b",
+          "text": "Phân phối Chi-square chỉ phụ thuộc vào duy nhất một tham số là bậc tự do (degrees of freedom, df)."
+        },
+        {
+          "id": "c",
+          "text": "Khi tính p-value cho kiểm định Chi-square hai phía, ta luôn phải nhân đôi diện tích đuôi phải."
+        },
+        {
+          "id": "d",
+          "text": "Phân phối Chi-square luôn nhận giá trị không âm (>= 0) và luôn có dạng lệch phải (right-skewed)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án b, d và a đều đúng theo Mục 6.3.3. Đáp án c sai nghiêm trọng: kiểm định Chi-square luôn chỉ dùng diện tích một đuôi (đuôi phải P(Chi^2 > X^2)) và TUYỆT ĐỐI không bao giờ nhân đôi diện tích đuôi.",
+      "order_index": 31
+    },
+    {
+      "id": "9a5ccd18-4a50-49d4-b626-97a7160be771",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một bảng chéo (two-way contingency table) gồm 3 hàng (nhóm tuổi) và 4 cột (kênh mua sắm ưa thích) khảo sát tổng cộng n = 200 người (không tính hàng/cột tổng). Biết tổng hàng 2 là 50 và tổng cột 3 là 80. Tần số kỳ vọng (expected count) của ô (Hàng 2, Cột 3) và bậc tự do df của kiểm định Chi-square Independence lần lượt là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Expected count = 20 và df = 6"
+        },
+        {
+          "id": "b",
+          "text": "Expected count = 25 và df = 12"
+        },
+        {
+          "id": "c",
+          "text": "Expected count = 16.67 và df = 6"
+        },
+        {
+          "id": "d",
+          "text": "Expected count = 20 và df = 11"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: trong bảng hai chiều, Expected Count = (Row Total * Column Total) / Table Total = (50 * 80) / 200 = 4000 / 200 = 20. Bậc tự do df = (R - 1)(C - 1) = (3 - 1)(4 - 1) = 2 * 3 = 6. Đáp án d sai vì tính nhầm df = R*C - 1 = 11 (nhầm với công thức Goodness-of-Fit). Đáp án c sai vì chia nhầm tổng n = 200 cho 12 ô (200/12 = 16.67). Đáp án b sai cả expected count lẫn df = R*C = 12.",
+      "order_index": 32
+    },
+    {
+      "id": "a5265183-1927-44da-9592-f4e77ea8e4a9",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một công ty thương mại điện tử muốn kiểm tra xem tỷ lệ khách hàng hài lòng (Hài lòng / Không hài lòng) có khác nhau giữa 3 đơn vị vận chuyển (A, B, C) hay không trên một mẫu ngẫu nhiên 600 đơn hàng độc lập. Phương pháp kiểm định nào là PHÙ HỢP NHẤT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chi-square Test of Independence cho bảng hai chiều (2 x 3) với df = 2."
+        },
+        {
+          "id": "b",
+          "text": "Chi-square Goodness-of-Fit test với df = 5."
+        },
+        {
+          "id": "c",
+          "text": "Kiểm định 2-proportion Z thực hiện một lần duy nhất cho cả 3 đơn vị."
+        },
+        {
+          "id": "d",
+          "text": "Kiểm định 1-proportion Z với p0 = 0.50."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì ta đang xét mối liên hệ giữa 2 biến phân loại: trạng thái hài lòng (2 mức) và đơn vị vận chuyển (3 mức), tạo thành bảng two-way 2 x 3 nên dùng Chi-square Test of Independence với df = (2-1)(3-1) = 2. Đáp án b sai vì Goodness-of-Fit chỉ dùng cho bảng 1 chiều (1 biến phân loại so với tỷ lệ lý thuyết biết trước). Đáp án c sai vì 2-proportion Z chỉ so sánh được tối đa 2 nhóm cùng lúc. Đáp án d sai vì không phải bài toán 1 tỷ lệ đơn lẻ.",
+      "order_index": 33
+    },
+    {
+      "id": "d9f6a745-0e0a-45ce-8b71-94393f2fc437",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một nhà nghiên cứu muốn kiểm tra xem tỷ lệ mắc bệnh có khác nhau giữa nhóm dùng thuốc mới và nhóm giả dược hay không (dữ liệu trình bày trong bảng 2 x 2, hai nhóm độc lập). Theo khuyến nghị ở Mục 6.4.2 của OpenIntro Statistics, nên ưu tiên phương pháp nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc dùng Chi-square Test of Independence vì bảng 2 x 2 không thể áp dụng công thức Z."
+        },
+        {
+          "id": "b",
+          "text": "Dùng kiểm định 1-proportion Z hai lần riêng rẽ rồi cộng hai p-value lại."
+        },
+        {
+          "id": "c",
+          "text": "Ưu tiên phương pháp 2-proportion Z (Mục 6.2) vì ngoài việc kiểm định còn cho biết chiều hướng khác biệt và cho phép xây dựng khoảng tin cậy cho p1 - p2."
+        },
+        {
+          "id": "d",
+          "text": "Dùng Chi-square Goodness-of-Fit với df = 3 vì có 4 ô dữ liệu trong bảng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng theo quy tắc trong Mục 6.4.2: với bảng 2 x 2, nên dùng 2-proportion Z (Mục 6.2) thay vì Chi-square vì nó cung cấp thêm thông tin về hướng (nhóm nào cao hơn) và khoảng tin cậy (CI) cho hiệu hai tỷ lệ. Đáp án a sai vì bảng 2 x 2 hoàn toàn tương đương với bài toán so sánh 2 tỷ lệ. Đáp án d sai vì đây là bảng hai chiều, không phải 1 chiều. Đáp án b sai về mặt thống kê (không bao giờ cộng hai p-value của hai mẫu riêng).",
+      "order_index": 34
+    },
+    {
+      "id": "13d5f9f9-b61b-4d5f-be92-fff4c64f7ba0",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Trong thí nghiệm về việc bán iPod cũ (219 người bán được chia ngẫu nhiên vào 3 nhóm câu hỏi khác nhau: General, Positive assumption, Negative assumption; kết quả ghi nhận: Tiết lộ lỗi / Giấu lỗi), kiểm định Chi-square cho X^2 = 40.13, df = 2 và p-value = 0.000000002. Kết luận nào là CHÍNH XÁC nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tỷ lệ tiết lộ lỗi của cả 3 nhóm câu hỏi đều khác nhau từng đôi một một cách có ý nghĩa thống kê."
+        },
+        {
+          "id": "b",
+          "text": "Cách đặt câu hỏi và việc tiết lộ lỗi độc lập với nhau vì bậc tự do df = 2 rất nhỏ."
+        },
+        {
+          "id": "c",
+          "text": "Có bằng chứng rất mạnh rằng cách đặt câu hỏi ảnh hưởng đến tỷ lệ người bán tiết lộ lỗi (tỷ lệ tiết lộ không giống nhau giữa 3 nhóm câu hỏi)."
+        },
+        {
+          "id": "d",
+          "text": "Không thể kết luận quan hệ nhân quả dù đây là thí nghiệm phân nhóm ngẫu nhiên vì ta dùng kiểm định Chi-square."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: p-value cực nhỏ (< 0.05) cho phép bác bỏ H0 (rằng cách đặt câu hỏi và việc tiết lộ lỗi độc lập), kết luận có mối liên hệ (và vì đây là randomized experiment nên có thể suy ra quan hệ nhân quả giữa cách hỏi và tỷ lệ tiết lộ). Đáp án a sai vì Chi-square chỉ kết luận 'ít nhất một nhóm khác biệt', không tự động khẳng định mọi cặp đều khác nhau. Đáp án b sai vì bác bỏ H0 nghĩa là KHÔNG độc lập. Đáp án d sai vì khả năng suy luận nhân quả phụ thuộc vào thiết kế nghiên cứu (random assignment), không phụ thuộc vào việc dùng Z-test hay Chi-square.",
+      "order_index": 35
+    },
+    {
+      "id": "ee5da102-f1c5-4c50-b141-2d38a9662a11",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Một nghiên cứu quan sát (observational study) trên 50,739 phụ nữ kiểm định mối liên hệ giữa lượng cà phê uống mỗi ngày (5 mức) và tình trạng trầm cảm lâm sàng (Có / Không), thu được X^2 = 20.93, df = 4 và p-value = 0.0003. Kết luận nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Uống nhiều cà phê chắc chắn làm giảm trực tiếp nguy cơ trầm cảm vì p-value = 0.0003 rất nhỏ."
+        },
+        {
+          "id": "b",
+          "text": "Không có mối liên hệ nào giữa cà phê và trầm cảm vì df = 4 quá lớn so với 2 trạng thái trầm cảm."
+        },
+        {
+          "id": "c",
+          "text": "Kiểm định này không hợp lệ vì tổng cỡ mẫu 50,739 quá lớn đối với phân phối Chi-square."
+        },
+        {
+          "id": "d",
+          "text": "Có bằng chứng thống kê mạnh mẽ về mối liên hệ giữa lượng cà phê tiêu thụ và tỷ lệ trầm cảm, nhưng không thể kết luận uống cà phê trực tiếp gây ra hay ngăn ngừa trầm cảm."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng (từ Bài tập 6.50): p-value = 0.0003 < 0.05 bác bỏ H0 (độc lập), chứng tỏ có mối liên hệ (association) giữa hai biến. Tuy nhiên, vì đây là nghiên cứu quan sát (không có phân bổ ngẫu nhiên), các biến gây nhiễu (confounding variables) có thể tồn tại nên không thể kết luận nhân quả (causation). Đáp án a sai khi nhảy từ association sang causation. Đáp án b sai vì df = (2-1)(5-1) = 4 là hoàn toàn chính xác. Đáp án c sai vì cỡ mẫu lớn càng giúp xấp xỉ Chi-square tốt hơn.",
+      "order_index": 36
+    },
+    {
+      "id": "0e710fbd-f24f-4cb0-985f-f174c4808c56",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Trong khảo sát phương thức gửi quà Giáng sinh phân theo 3 nhóm tuổi (18-34, 35-54, 55+) và 4 phương thức gửi quà (USPS, UPS/FedEx, Something else, Not sure), các ô ở nhóm 55+ có tần số kỳ vọng lần lượt là 72, 21, 4, và 3. Điều gì xảy ra với điều kiện áp dụng kiểm định Chi-square Independence?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Điều kiện vẫn được thỏa mãn vì đa số các ô (10 trên 12 ô) đều có tần số kỳ vọng lớn hơn 5."
+        },
+        {
+          "id": "b",
+          "text": "Điều kiện kích thước mẫu bị vi phạm vì có 2 ô mang tần số kỳ vọng nhỏ hơn 5 (4 và 3), do đó không nên áp dụng trực tiếp kiểm định Chi-square trên bảng gốc."
+        },
+        {
+          "id": "c",
+          "text": "Điều kiện vẫn được thỏa mãn miễn là tần số quan sát (observed count) ở các ô đó lớn hơn 0."
+        },
+        {
+          "id": "d",
+          "text": "Điều kiện chỉ bị vi phạm khi tổng hàng hoặc tổng cột nhỏ hơn 5."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng (từ Bài tập 6.41): điều kiện mẫu cho kiểm định Chi-square đòi hỏi MỌI ô (every cell) trong bảng phải có expected count >= 5. Ở đây hai ô có E = 4 và E = 3 đều < 5 nên vi phạm điều kiện (cần gộp nhóm hợp lý hoặc dùng phương pháp mô phỏng/exact test). Đáp án a, c và d đều làm lỏng sai quy tắc chuẩn trong OpenIntro Statistics.",
+      "order_index": 37
+    },
+    {
+      "id": "6605307a-8798-4f52-8210-692f99e4a3e7",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "single_choice",
+      "prompt": "Đâu là điểm khác biệt cốt lõi nhất về bản chất dữ liệu và cách tính tần số kỳ vọng (expected count) giữa Chi-square Goodness-of-Fit (Mục 6.3) và Chi-square Test of Independence (Mục 6.4)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Goodness-of-Fit dùng cho 1 biến phân loại (bảng 1 chiều) với E_i = n * p_i từ tỷ lệ giả thuyết biết trước; Independence dùng cho 2 biến phân loại (bảng 2 chiều) với E_ij = (Row_i Total * Col_j Total) / Table Total."
+        },
+        {
+          "id": "b",
+          "text": "Goodness-of-Fit sử dụng kiểm định hai đuôi; Independence chỉ sử dụng kiểm định đuôi phải."
+        },
+        {
+          "id": "c",
+          "text": "Goodness-of-Fit dùng cho biến định lượng liên tục; Independence dùng cho biến phân loại rời rạc."
+        },
+        {
+          "id": "d",
+          "text": "Goodness-of-Fit yêu cầu expected count >= 10; Independence yêu cầu expected count >= 5."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: Goodness-of-Fit kiểm tra 1 biến phân loại (1-way table) so với các tỷ lệ null p_i đã cho trước (E_i = n*p_i, df = k - 1), còn Test of Independence kiểm tra mối liên hệ giữa 2 biến phân loại (2-way table) bằng cách ước lượng E_ij từ tổng biên hàng và cột (df = (R-1)(C-1)). Đáp án c sai vì cả hai đều dùng cho dữ liệu phân loại (hoặc dữ liệu đã phân bin). Đáp án b sai vì cả hai đều chỉ dùng đuôi phải. Đáp án d sai vì cả hai đều yêu cầu expected count >= 5 (ngưỡng >= 10 là của điều kiện success-failure cho Z-test).",
+      "order_index": 38
+    },
+    {
+      "id": "c13cd712-9e94-4bd4-9534-0a50e2dc4354",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "multi_select",
+      "prompt": "Một thử nghiệm lâm sàng ngẫu nhiên (n = 699) so sánh hiệu quả (Thành công / Thất bại) của 3 phác đồ điều trị tiểu đường tuýp 2 (Rosiglitazone, Metformin, Lifestyle). Kiểm định Chi-square trên bảng 3 x 2 cho X^2 = 8.16, df = 2 và p-value = 0.017. Những nhận định nào sau đây là ĐÚNG ở mức ý nghĩa alpha = 0.05?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ta bác bỏ H0 (p-value = 0.017 < 0.05) và kết luận có bằng chứng thuyết phục rằng hiệu quả điều trị khác nhau giữa các phác đồ."
+        },
+        {
+          "id": "b",
+          "text": "Bậc tự do được tính đúng bằng df = (3 - 1)(2 - 1) = 2."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ riêng kết quả X^2 = 8.16 và p-value = 0.017 đã đủ để khẳng định phác đồ Lifestyle kém hơn đáng kể so với Metformin."
+        },
+        {
+          "id": "d",
+          "text": "Vì đây là thí nghiệm phân bổ ngẫu nhiên, ta có thể suy luận rằng sự khác biệt về phác đồ điều trị gây ra sự khác biệt về tỷ lệ thành công."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án b đúng vì bảng 3 x 2 có df = (3-1)(2-1) = 2. Đáp án a đúng vì p-value = 0.017 < 0.05. Đáp án d đúng vì bệnh nhân được phân bổ ngẫu nhiên vào 3 phác đồ (randomized experiment). Đáp án c sai vì kiểm định Chi-square tổng thể chỉ cho biết có ít nhất một phác đồ khác biệt, không tự chỉ rõ cặp phác đồ cụ thể nào khác nhau (muốn so sánh từng cặp phải phân tích hậu kiểm / so sánh cặp riêng).",
+      "order_index": 39
+    },
+    {
+      "id": "860af9c8-d7cf-4412-ad4d-2af6392cc886",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "question_type": "multi_select",
+      "prompt": "Xét bảng hai chiều (two-way table) có R hàng và C cột (không bao gồm hàng tổng và cột tổng). Những phát biểu nào sau đây là ĐÚNG khi thực hiện Chi-square Test of Independence?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi tính bậc tự do df = (R - 1)(C - 1), ta cần cộng thêm hàng Total và cột Total vào giá trị của R và C."
+        },
+        {
+          "id": "b",
+          "text": "Công thức tính tần số kỳ vọng E_ij = (Row_i Total * Col_j Total) / Table Total xuất phát từ việc áp dụng tỷ lệ chung của từng hàng (Row_i Total / Table Total) đồng đều cho mỗi cột."
+        },
+        {
+          "id": "c",
+          "text": "Công thức thống kê X^2 = sum((O - E)^2 / E) cộng dồn trên tất cả R * C ô dữ liệu của bảng (không cộng hàng tổng và cột tổng)."
+        },
+        {
+          "id": "d",
+          "text": "Giả thuyết không H0 phát biểu rằng hai biến phân loại độc lập với nhau (tỷ lệ phân bố theo hàng giống nhau ở mọi cột)."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án d, b và c đều đúng theo Mục 6.4.1 và 6.4.2. Đáp án a sai rất phổ biến: R và C chỉ đếm số hạng mục thực sự của hai biến (tuyệt đối không tính hàng Total và cột Total).",
+      "order_index": 40
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "5ab07d3e-9e69-4654-a33d-6f5972f8ed2d",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Phân phối mẫu (sampling distribution) của tỷ lệ mẫu p_hat tuân theo quy luật nào khi các điều kiện được thỏa mãn?",
+      "back_text": "Phân phối mẫu của p_hat xấp xỉ chuẩn: N(mean = p, SE = sqrt(p(1 - p) / n)), trong đó p là tỷ lệ tổng thể thực sự và n là cỡ mẫu.",
+      "hint": "Nhớ trung bình bằng tham số thực và mẫu số của SE là căn bậc hai của n.",
+      "order_index": 1
+    },
+    {
+      "id": "3a2f5f21-47d4-4eb8-b6f2-82a9c55d0b4c",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Hai điều kiện bắt buộc để phân phối mẫu của một tỷ lệ đơn lẻ p_hat xấp xỉ chuẩn là gì?",
+      "back_text": "1. Independence: các quan sát độc lập nhau (mẫu ngẫu nhiên đơn; thường kiểm tra n < 10% tổng thể nếu lấy mẫu không hoàn lại).\n2. Success-failure condition: n*p >= 10 và n*(1 - p) >= 10 (ít nhất 10 thành công và 10 thất bại kỳ vọng).",
+      "hint": "Gồm tính độc lập và quy tắc ngưỡng số 10.",
+      "order_index": 2
+    },
+    {
+      "id": "97ec191b-6ed4-4e4c-890e-3b79281b625d",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Phân biệt cách thay thế giá trị p khi kiểm tra success-failure và tính SE: Confidence Interval (CI) vs Hypothesis Test (1-proportion Z).",
+      "back_text": "- Confidence Interval: dùng tỷ lệ mẫu p_hat -> kiểm tra n*p_hat >= 10, n*(1-p_hat) >= 10 và tính SE = sqrt(p_hat*(1-p_hat)/n).\n- Hypothesis Test (H0: p = p0): dùng giá trị giả thuyết p0 -> kiểm tra n*p0 >= 10, n*(1-p0) >= 10 và tính SE = sqrt(p0*(1-p0)/n).",
+      "hint": "Hỏi xem ta có giả định H0: p = p0 là đúng hay không.",
+      "order_index": 3
+    },
+    {
+      "id": "6558635f-5b6f-4ada-9c30-1736af770d03",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Công thức khoảng tin cậy (Confidence Interval) cho một tỷ lệ đơn lẻ p và các giá trị z* thường gặp?",
+      "back_text": "Công thức: p_hat +/- z* * sqrt(p_hat*(1 - p_hat) / n).\nCác mức z* phổ biến: 90% -> 1.65 (1.645), 95% -> 1.96, 98% -> 2.33, 99% -> 2.58.",
+      "hint": "Point estimate +/- critical value * SE.",
+      "order_index": 4
+    },
+    {
+      "id": "85ee513d-04d1-48a5-8968-c1e4f22ba95a",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Bốn bước chuẩn trong quy trình suy luận (Confidence Interval & Hypothesis Test) của OpenIntro Statistics là gì?",
+      "back_text": "1. Prepare: xác định tham số, giả thuyết (nếu có), mức tin cậy/ý nghĩa và tóm tắt dữ liệu.\n2. Check: kiểm tra điều kiện độc lập và success-failure.\n3. Calculate: tính SE, CI hoặc Z-score và p-value.\n4. Conclude: diễn giải kết quả bằng ngôn ngữ thực tế theo ngữ cảnh bài toán.",
+      "hint": "Nhớ 4 động từ tiếng Anh: P - C - C - C.",
+      "order_index": 5
+    },
+    {
+      "id": "e40c11be-b0c3-4086-abd5-e1b1071bb8a5",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Công thức thống kê kiểm định Z và cách tính p-value hai phía cho một tỷ lệ đơn lẻ (H0: p = p0, HA: p != p0)?",
+      "back_text": "- Z = (p_hat - p0) / SE, với SE = sqrt(p0*(1 - p0) / n).\n- p-value (two-sided) = 2 * diện tích một đuôi (từ |Z| trở ra vô cực).",
+      "hint": "Lấy hiệu giữa quan sát và giả thuyết chia cho SE tính từ p0.",
+      "order_index": 6
+    },
+    {
+      "id": "76020f98-75a9-475d-8476-017df4a487d1",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Điều gì xảy ra với hình dạng phân phối mẫu của p_hat khi điều kiện success-failure bị vi phạm?",
+      "back_text": "- Nếu n*p < 10 (p nhỏ gần 0): phân phối bị lệch phải (right-skewed).\n- Nếu n*(1 - p) < 10 (p lớn gần 1): phân phối bị lệch trái (left-skewed).\n(Lưu ý: quy tắc n >= 30 KHÔNG áp dụng cho tỷ lệ.)",
+      "hint": "Tỷ lệ p_hat bị chặn cứng ở hai biên 0 và 1.",
+      "order_index": 7
+    },
+    {
+      "id": "721b51ea-c02e-4916-93f4-22b99700f4e3",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Khi điều kiện success-failure bị vi phạm cho 1 tỷ lệ, cần thay thế bằng phương pháp nào trong Hypothesis Test vs Confidence Interval?",
+      "back_text": "- Hypothesis Test: dùng mô phỏng (simulation) để tạo phân phối null của p_hat dưới giả định p = p0.\n- Confidence Interval: dùng khoảng tin cậy chính xác Clopper-Pearson interval (dựa trên phân phối Nhị thức).",
+      "hint": "Một bên dùng simulation, một bên mang tên hai nhà thống kê C-P.",
+      "order_index": 8
+    },
+    {
+      "id": "2a0b3f5b-41af-4f7f-bac3-6aad968dfb77",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "So sánh khả năng khắc phục khi điều kiện độc lập bị vi phạm do Cluster sample vs Convenience sample?",
+      "back_text": "- Cluster sample (lấy mẫu cụm): vẫn có thể xử lý bằng các phương pháp thống kê nâng cao chuyên biệt cho dữ liệu cụm.\n- Convenience sample (lấy mẫu tiện lợi): chứa sai lệch hệ thống (bias) nghiêm trọng mà hầu như không có kỹ thuật thống kê nào khắc phục đáng tin cậy được.",
+      "hint": "Một loại có cấu trúc xác suất rõ ràng, một loại bị thiên lệch ngay từ khâu chọn mẫu.",
+      "order_index": 9
+    },
+    {
+      "id": "6bb21633-9f3b-4d0b-b852-a8ecdd7095c1",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Công thức tính cỡ mẫu tối thiểu n để margin of error không vượt quá m khi ước lượng 1 tỷ lệ, và quy tắc khi chưa biết p?",
+      "back_text": "- Công thức: n > (z*)^2 * p*(1 - p) / m^2, luôn làm tròn LÊN (round up) tới số nguyên tiếp theo.\n- Nếu chưa có ước lượng trước về p: dùng p = 0.5 (worst-case vì p(1-p) đạt cực đại = 0.25 tại p = 0.5).\n- Nếu có ước lượng trước p_hat: thay p_hat vào để tiết kiệm cỡ mẫu.",
+      "hint": "Giải bất đẳng thức z* * sqrt(p(1-p)/n) < m theo n.",
+      "order_index": 10
+    },
+    {
+      "id": "fdd1174d-2139-481e-b0aa-3dc063b32e15",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Quy tắc tỷ lệ giữa biên sai số (Margin of Error, ME) và cỡ mẫu n: muốn giảm ME đi k lần thì n phải tăng bao nhiêu lần?",
+      "back_text": "Phải tăng cỡ mẫu n lên gấp k^2 lần (ví dụ: giảm ME còn 1/2 cần tăng n gấp 4 lần; giảm ME còn 1/3 cần tăng n gấp 9 lần), vì ME tỷ lệ nghịch với sqrt(n).",
+      "hint": "Nhìn vào căn bậc hai của n ở mẫu số của SE.",
+      "order_index": 11
+    },
+    {
+      "id": "21343af8-6650-4c29-80bb-5d222598b56e",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Hai điều kiện để áp dụng mô hình chuẩn cho hiệu hai tỷ lệ mẫu (p_hat_1 - p_hat_2) là gì?",
+      "back_text": "1. Independence, extended: các quan sát độc lập BÊN TRONG từng nhóm VÀ hai nhóm độc lập với nhau.\n2. Success-failure condition: cả hai nhóm đều phải có ít nhất 10 thành công và 10 thất bại (kiểm tra riêng từng nhóm cho CI/H0 != 0, hoặc bằng p_hat_pooled cho H0: p1 - p2 = 0).",
+      "hint": "Độc lập 'mở rộng' (2 cấp độ) và ngưỡng 10 cho cả hai nhóm.",
+      "order_index": 12
+    },
+    {
+      "id": "c4244ad1-7cf4-4215-a609-83e978513309",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Bẫy dữ liệu ghép cặp (Paired data trap) trong bài toán hiệu hai tỷ lệ là gì?",
+      "back_text": "Khi cùng một nhóm đối tượng được đo hai lần (ví dụ: trước và sau can thiệp), hai nhóm tỷ lệ KHÔNG độc lập với nhau. Điều kiện extended independence bị vi phạm nên KHÔNG được dùng công thức 2-proportion Z ở Mục 6.2.",
+      "hint": "Kiểm tra xem đối tượng ở nhóm 1 và nhóm 2 có trùng nhau không.",
+      "order_index": 13
+    },
+    {
+      "id": "041adaea-c55e-43a5-b5bd-d10d351e1001",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Công thức khoảng tin cậy (Confidence Interval) cho hiệu hai tỷ lệ (p1 - p2)?",
+      "back_text": "(p_hat_1 - p_hat_2) +/- z* * sqrt( p_hat_1*(1 - p_hat_1)/n1 + p_hat_2*(1 - p_hat_2)/n2 ).\nLưu ý: TUYỆT ĐỐI KHÔNG dùng pooled proportion cho CI.",
+      "hint": "Dùng p_hat riêng của từng nhóm trong SE.",
+      "order_index": 14
+    },
+    {
+      "id": "b3afe114-0801-48ec-9b99-b769a821cf8a",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Nếu đảo ngược thứ tự trừ từ (p1 - p2) sang (p2 - p1), khoảng tin cậy (L, U) thay đổi như thế nào?",
+      "back_text": "Đổi dấu cả hai đầu mút và đảo vị trí cận dưới - cận trên: (-U, -L). Ví dụ: (0.02, 0.06) trở thành (-0.06, -0.02).",
+      "hint": "Nhân cả hai đầu mút với -1 rồi sắp xếp từ nhỏ đến lớn.",
+      "order_index": 15
+    },
+    {
+      "id": "ad774024-82d8-4865-8164-da6dbbc123fd",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Công thức tính tỷ lệ gộp (pooled proportion) p_hat_pooled là gì và lỗi sai phổ biến khi tính nó?",
+      "back_text": "p_hat_pooled = (tổng số thành công của 2 nhóm) / (n1 + n2) = (n1*p_hat_1 + n2*p_hat_2) / (n1 + n2).\nLỗi sai phổ biến: lấy trung bình cộng (p_hat_1 + p_hat_2)/2 khi n1 != n2.",
+      "hint": "Là trung bình có trọng số theo cỡ mẫu, không phải trung bình cộng đơn thuần.",
+      "order_index": 16
+    },
+    {
+      "id": "0a8e2982-7fa2-4a29-bf01-5881b9a5dfa9",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Khi nào DÙNG và khi nào KHÔNG DÙNG pooled proportion (p_hat_pooled) trong suy luận hiệu hai tỷ lệ?",
+      "back_text": "- DÙNG p_hat_pooled: CHỈ khi kiểm định giả thuyết với H0: p1 - p2 = 0 (dùng cho cả kiểm tra success-failure và tính SE).\n- KHÔNG DÙNG p_hat_pooled: khi tính Confidence Interval cho (p1 - p2), HOẶC khi kiểm định giả thuyết với H0: p1 - p2 = d0 != 0.",
+      "hint": "Chỉ gộp khi giả thuyết không khẳng định hai tỷ lệ bằng nhau.",
+      "order_index": 17
+    },
+    {
+      "id": "54e30266-b2ef-42de-a088-e3f96c0d276b",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Công thức Standard Error (SE) khi kiểm định H0: p1 - p2 = 0 (dùng pooled proportion)?",
+      "back_text": "SE = sqrt( p_hat_pooled*(1 - p_hat_pooled)/n1 + p_hat_pooled*(1 - p_hat_pooled)/n2 ).\n(Tương đương sqrt( p_hat_pooled*(1 - p_hat_pooled) * (1/n1 + 1/n2) )).",
+      "hint": "Thay cả p1 và p2 bằng cùng một ước lượng chung p_hat_pooled.",
+      "order_index": 18
+    },
+    {
+      "id": "449b029f-0b03-4a39-9c42-98ebef70d866",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Cách thực hiện kiểm định hiệu hai tỷ lệ khi giá trị null khác 0 (H0: p1 - p2 = d0 != 0)?",
+      "back_text": "- KHÔNG dùng p_hat_pooled.\n- Kiểm tra success-failure và tính SE bằng p_hat_1, p_hat_2 riêng rẽ: SE = sqrt( p_hat_1*(1-p_hat_1)/n1 + p_hat_2*(1-p_hat_2)/n2 ).\n- Tính Z = ((p_hat_1 - p_hat_2) - d0) / SE.",
+      "hint": "Nhớ ví dụ cánh quạt quadcopter với H0: p1 - p2 = 0.03.",
+      "order_index": 19
+    },
+    {
+      "id": "7d4e4738-2f5e-4700-857b-e4cf9193ce39",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Tại sao phương sai trong công thức SE của HIỆU hai tỷ lệ (p_hat_1 - p_hat_2) lại CỘNG với nhau thay vì trừ đi?",
+      "back_text": "Vì với hai biến ngẫu nhiên độc lập X và Y, phương sai của hiệu bằng tổng hai phương sai: Var(X - Y) = Var(X) + Var(Y). Do đó SE(p_hat_1 - p_hat_2) = sqrt(SE1^2 + SE2^2).",
+      "hint": "Độ bất định luôn cộng dồn bất kể cộng hay trừ hai biến độc lập.",
+      "order_index": 20
+    },
+    {
+      "id": "97a9ae13-077c-4e2f-83c9-82993806197b",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Mối liên hệ giữa Confidence Interval cho (p1 - p2) và quyết định kiểm định H0: p1 - p2 = 0?",
+      "back_text": "- Nếu 0 nằm NGOÀI CI (ví dụ toàn bộ CI đều âm hoặc đều dương): có bằng chứng bác bỏ H0 (hai tỷ lệ khác nhau).\n- Nếu 0 nằm TRONG CI: chưa đủ bằng chứng bác bỏ H0.\n(Lưu ý: trường hợp sát biên có thể chênh nhẹ vì CI không dùng SE gộp.)",
+      "hint": "Giá trị null 0 có nằm trong khoảng các giá trị hợp lý hay không?",
+      "order_index": 21
+    },
+    {
+      "id": "8570a8c7-24e5-4412-9009-1aa927883f7d",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Phân biệt Statistical Significance (ý nghĩa thống kê) và Practical Significance (ý nghĩa thực tiễn) khi cỡ mẫu rất lớn?",
+      "back_text": "- Statistical significance: p-value < alpha (khi n cực lớn, SE rất nhỏ nên khác biệt 1% cũng dễ có p-value ~ 0).\n- Practical significance: mức độ quan trọng thực tế dựa trên độ lớn hiệu ứng (effect size), chi phí và rủi ro (ví dụ overdiagnosis trong chụp nhũ ảnh).",
+      "hint": "p-value nhỏ chỉ nói 'khó do ngẫu nhiên', không nói 'khác biệt đủ lớn để hành động'.",
+      "order_index": 22
+    },
+    {
+      "id": "81f89a15-fcbc-48bf-8beb-5882d882906d",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Hai ứng dụng chính của kiểm định Chi-square Goodness-of-Fit (Mục 6.3) là gì?",
+      "back_text": "1. Kiểm tra tính đại diện: so sánh phân bố mẫu trên k nhóm với tỷ lệ tổng thể biết trước (ví dụ: bồi thẩm đoàn vs cử tri).\n2. Kiểm tra độ khớp phân phối: đánh giá dữ liệu có tuân theo một phân phối lý thuyết (như Geometric, Poisson) hay không.",
+      "hint": "Một là so với tổng thể (population), hai là so với mô hình xác suất (distribution).",
+      "order_index": 23
+    },
+    {
+      "id": "3f65eb51-10b4-412a-9e40-abe9ee60f500",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Công thức tính tần số kỳ vọng E_i và thống kê kiểm định Chi-square (X^2) trong Goodness-of-Fit?",
+      "back_text": "- Tần số kỳ vọng: E_i = n * p_i (giữ nguyên số thập phân nếu có, không làm tròn).\n- Thống kê kiểm định: X^2 = sum_{i=1..k} [ (O_i - E_i)^2 / E_i ].",
+      "hint": "Tổng bình phương chênh lệch giữa Observed và Expected chia cho Expected.",
+      "order_index": 24
+    },
+    {
+      "id": "5299a33c-d86b-48ff-8428-4abeb70e3f5c",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Trong công thức X^2 = sum(Z_i^2) với Z_i = (O_i - E_i)/sqrt(E_i), tại sao ta phải bình phương từng Z_i?",
+      "back_text": "Hai lý do:\n1. Khiến mọi thành phần đều không âm (>= 0) để các độ lệch âm và dương không triệt tiêu nhau.\n2. Khuếch đại (phạt nặng hơn) các độ lệch lớn bất thường so với giá trị kỳ vọng.",
+      "hint": "Nghĩ về dấu âm/dương và tác động lên độ lệch lớn.",
+      "order_index": 25
+    },
+    {
+      "id": "96a0502b-dd07-4136-9706-e5f164cd3d1b",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Công thức tính bậc tự do (df) cho Chi-square Goodness-of-Fit là gì?",
+      "back_text": "df = k - 1, trong đó k là số hạng mục/nhóm (bins) của biến phân loại (KHÔNG phải cỡ mẫu n).",
+      "hint": "Số nhóm trừ đi 1 vì biết k - 1 nhóm và tổng n thì nhóm cuối tự xác định.",
+      "order_index": 26
+    },
+    {
+      "id": "fe16f0d3-e420-4796-b1e6-77124f487506",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Các đặc điểm cốt lõi của phân phối Chi-square là gì?",
+      "back_text": "- Luôn nhận giá trị không âm (>= 0) và luôn lệch phải (right-skewed).\n- Chỉ có DUY NHẤT 1 tham số: bậc tự do df (trung bình bằng df).\n- Khi df tăng: tâm dịch sang phải, độ phân tán tăng, hình dạng trở nên đối xứng hơn.",
+      "hint": "So sánh với phân phối chuẩn (có 2 tham số) và nhớ chiều hướng khi df tăng.",
+      "order_index": 27
+    },
+    {
+      "id": "b7cf1f60-b885-41d9-a243-39f72782c9d7",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Tại sao kiểm định Chi-square LUÔN là kiểm định đuôi phải (upper-tail test) và không bao giờ nhân đôi p-value?",
+      "back_text": "Vì X^2 >= 0 là tổng bình phương độ lệch. X^2 gần 0 nghĩa là dữ liệu khớp rất tốt với H0; chỉ khi X^2 đủ lớn (nằm ở đuôi phải) mới cung cấp bằng chứng chống lại H0. Do đó p-value luôn là P(Chi^2 > X^2).",
+      "hint": "X^2 = 0 có phải bằng chứng bác bỏ H0 không?",
+      "order_index": 28
+    },
+    {
+      "id": "ecaf87be-018c-466a-aceb-6eaaeecfa9fb",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Hai điều kiện áp dụng cho kiểm định Chi-square Goodness-of-Fit là gì?",
+      "back_text": "1. Independence: mỗi quan sát đóng góp vào bảng đếm phải độc lập với tất cả các quan sát khác.\n2. Sample size / distribution: mọi hạng mục (cell/bin) phải có tần số kỳ vọng E_i >= 5 (lưu ý: kiểm tra EXPECTED count, không phải observed count).",
+      "hint": "Độc lập và ngưỡng tối thiểu bằng 5 trên giá trị kỳ vọng.",
+      "order_index": 29
+    },
+    {
+      "id": "5f4ca3cd-daaf-4de2-8171-7abedb81fa9e",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Cần làm gì khi một số nhóm ở phần đuôi của bài toán Goodness-of-Fit có expected count < 5?",
+      "back_text": "Gộp (bin/combine) các nhóm đuôi lại thành một nhóm chung (ví dụ nhóm '7+' trong ví dụ S&P500) sao cho mọi nhóm sau khi gộp đều có expected count >= 5, rồi tính lại k và df = k - 1 theo số nhóm mới.",
+      "hint": "Gộp đuôi thay vì xóa dữ liệu.",
+      "order_index": 30
+    },
+    {
+      "id": "64c40a7c-5d26-4be1-a814-a9d4b32c78de",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Quy tắc lựa chọn kiểm định khi biến phân loại chỉ có k = 2 hạng mục?",
+      "back_text": "Ưu tiên chọn một hạng mục và dùng phương pháp 1-proportion Z (Mục 6.1) thay vì Chi-square Goodness-of-Fit, vì 1-proportion Z hỗ trợ kiểm định 1 phía và tính khoảng tin cậy (CI).",
+      "hint": "2 hạng mục = bài toán 1 tỷ lệ đơn lẻ.",
+      "order_index": 31
+    },
+    {
+      "id": "0e049fbd-3d37-4780-8fb6-a4278d30deff",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "So sánh điều kiện kích thước mẫu giữa kiểm định Z cho tỷ lệ (Mục 6.1–6.2) vs kiểm định Chi-square (Mục 6.3–6.4)?",
+      "back_text": "- Z-test (1 hoặc 2 tỷ lệ): điều kiện success-failure yêu cầu ít nhất 10 thành công và 10 thất bại kỳ vọng trong mỗi nhóm (>= 10).\n- Chi-square (GoF & Independence): yêu cầu mỗi ô/hạng mục có expected count >= 5.",
+      "hint": "Nhớ cặp con số 10 vs 5.",
+      "order_index": 32
+    },
+    {
+      "id": "87b80972-3c26-4f14-846e-ef25e50c5468",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Phân biệt bảng một chiều (One-way table) vs bảng hai chiều (Two-way / contingency table)?",
+      "back_text": "- One-way table: mô tả tần số các hạng mục của 1 biến phân loại duy nhất -> dùng Chi-square Goodness-of-Fit (Mục 6.3).\n- Two-way table: mô tả tần số cho tổ hợp kết quả của 2 biến phân loại -> dùng Chi-square Test of Independence (Mục 6.4).",
+      "hint": "Đếm xem có 1 hay 2 biến phân loại.",
+      "order_index": 33
+    },
+    {
+      "id": "a6d37d75-908e-47f1-873e-d9ebe46c81bb",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Công thức tính tần số kỳ vọng (Expected Count) cho ô ở hàng i, cột j trong bảng hai chiều và cơ sở trực giác của nó?",
+      "back_text": "E_ij = (Row_i Total * Column_j Total) / Table Total.\nCơ sở: dưới H0 (hai biến độc lập), tỷ lệ chung của hàng i là (Row_i Total / Table Total) sẽ áp dụng đồng đều cho mọi cột j.",
+      "hint": "Tích tổng hàng và tổng cột chia cho tổng toàn bảng.",
+      "order_index": 34
+    },
+    {
+      "id": "0b77c6e0-1e99-489d-a688-951dc770f8d9",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Công thức tính bậc tự do (df) cho Chi-square Test of Independence trên bảng hai chiều?",
+      "back_text": "df = (R - 1)(C - 1), trong đó R là số hàng và C là số cột của bảng dữ liệu (KHÔNG tính hàng Total và cột Total).",
+      "hint": "Tích của (số hàng - 1) và (số cột - 1).",
+      "order_index": 35
+    },
+    {
+      "id": "5c56ece5-3cf5-4fe8-b2a2-573b4c064dd3",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Giả thuyết không (H0) và giả thuyết thay thế (HA) trong Chi-square Test of Independence được phát biểu như thế nào?",
+      "back_text": "- H0: Hai biến phân loại độc lập nhau (không có mối liên hệ; tỷ lệ phân bố của biến này giống nhau qua mọi nhóm của biến kia).\n- HA: Hai biến phân loại có mối liên hệ (không độc lập; ít nhất một nhóm có tỷ lệ phân bố khác biệt).",
+      "hint": "H0 luôn khẳng định 'độc lập' (không khác biệt giữa các nhóm).",
+      "order_index": 36
+    },
+    {
+      "id": "0874b61c-0582-461f-8532-9714112d0f31",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Hai điều kiện để áp dụng Chi-square Test of Independence trên bảng hai chiều là gì?",
+      "back_text": "1. Independence: mỗi trường hợp (case) đóng góp vào bảng phải độc lập với các trường hợp khác.\n2. Sample size: TẤT CẢ các ô (every cell) trong bảng phải có expected count E_ij >= 5.",
+      "hint": "Giống hệt điều kiện của Goodness-of-Fit, áp dụng cho mọi ô R x C.",
+      "order_index": 37
+    },
+    {
+      "id": "5b0bebe4-f081-48e3-bab5-be83efbaa5fc",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Quy tắc lựa chọn kiểm định cho bảng hai chiều kích thước 2 x 2?",
+      "back_text": "Ưu tiên dùng phương pháp 2-proportion Z (Mục 6.2) thay vì Chi-square Test of Independence, vì 2-proportion Z cho biết hướng chênh lệch (nhóm nào lớn hơn) và tính được khoảng tin cậy (CI) cho p1 - p2.",
+      "hint": "Bảng 2 x 2 chính là so sánh 2 tỷ lệ.",
+      "order_index": 38
+    },
+    {
+      "id": "1dd743b3-12ad-4b99-b274-b2ae2067cbc0",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Khi bác bỏ H0 trong Chi-square Test of Independence (ví dụ so sánh 3 phác đồ điều trị), kiểm định này nói cho ta biết điều gì và KHÔNG nói cho ta biết điều gì?",
+      "back_text": "- Biết được: có mối liên hệ giữa hai biến (ít nhất một nhóm có tỷ lệ khác biệt so với các nhóm còn lại).\n- KHÔNG tự cho biết: cặp nhóm cụ thể nào khác nhau hay chiều hướng chênh lệch cụ thể (cần kiểm tra dữ liệu từng ô hoặc so sánh cặp bổ sung).",
+      "hint": "Chi-square là kiểm định tổng thể (omnibus test).",
+      "order_index": 39
+    },
+    {
+      "id": "4847b45d-4739-4baf-8776-3c76dc156587",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Khi bác bỏ H0 trong kiểm định Chi-square Independence, khi nào được kết luận quan hệ nhân quả (causation) và khi nào chỉ được kết luận mối liên hệ (association)?",
+      "back_text": "- Chỉ được kết luận nhân quả nếu dữ liệu đến từ thí nghiệm có phân bổ ngẫu nhiên (randomized experiment, như thí nghiệm iPod hay phác đồ tiểu đường).\n- Nếu là nghiên cứu quan sát (observational study, như cà phê & trầm cảm), chỉ được kết luận có mối liên hệ (association).",
+      "hint": "Phụ thuộc vào thiết kế nghiên cứu (random assignment), không phụ thuộc vào p-value.",
+      "order_index": 40
+    },
+    {
+      "id": "49291d32-9aae-4108-8f4e-a6fb6d2f6a29",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "Sơ đồ chọn nhanh 4 kiểm định cốt lõi trong Chương 6 (1-prop Z, 2-prop Z, Chi-square GoF, Chi-square Independence)?",
+      "back_text": "- 1 biến phân loại, 2 mức -> 1-proportion Z (6.1).\n- 1 biến phân loại, >= 3 mức so với tỷ lệ lý thuyết -> Chi-square Goodness-of-Fit (6.3).\n- 2 biến phân loại, bảng 2 x 2 (2 nhóm độc lập) -> 2-proportion Z (6.2).\n- 2 biến phân loại, bảng lớn hơn 2 x 2 (R >= 3 hoặc C >= 3) -> Chi-square Independence (6.4).",
+      "hint": "Xác định 2 trục: số biến phân loại (1 vs 2) và số mức của mỗi biến (2 vs >= 3).",
+      "order_index": 41
+    },
+    {
+      "id": "0f62e957-27cd-404b-aaaf-db48b3c16b76",
+      "chapter_id": "64880f3b-37e3-4c5a-9e33-7996ccb20a4a",
+      "front_text": "So sánh nhanh Chi-square Goodness-of-Fit (6.3) vs Chi-square Independence (6.4) về: số biến, công thức E, và bậc tự do df?",
+      "back_text": "- Số biến: GoF dùng 1 biến (bảng 1 chiều) vs Independence dùng 2 biến (bảng 2 chiều).\n- Expected count: GoF là E_i = n*p_i vs Independence là E_ij = (Row_i * Col_j) / Total.\n- Bậc tự do: GoF là df = k - 1 vs Independence là df = (R - 1)(C - 1).\n- Điểm chung: cùng công thức X^2, cùng điều kiện E >= 5, cùng kiểm định đuôi phải.",
+      "hint": "Khác ở số chiều dữ liệu, cách tính E và df; giống ở X^2, điều kiện và đuôi phải.",
+      "order_index": 42
+    }
+  ]
+}

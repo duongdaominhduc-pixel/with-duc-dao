@@ -266,7 +266,7 @@ onUnmounted(() => {
 
             <!-- Tab 1: Book Info -->
             <div v-if="sidebarTab === 'info'">
-              <img :src="resolveBookCover(book.slug)" :alt="book.title" class="w-full aspect-[4/3] object-cover rounded-2xl mb-4" />
+              <img :src="resolveBookCover(book.slug, book.cover)" :alt="book.title" class="w-full aspect-[4/3] object-cover rounded-2xl mb-4" />
               <span class="inline-block font-mono text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF3F8] text-[#3B66A8] border border-[#3B66A8]/20 mb-2">
                 Tài liệu ôn tập độc lập
               </span>

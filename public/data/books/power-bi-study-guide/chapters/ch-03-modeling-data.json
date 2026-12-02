@@ -1,0 +1,1333 @@
+{
+  "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+  "chapter_number": 3,
+  "slug": "ch-03-modeling-data",
+  "title": "Chương 3: Modeling Data (Mô hình hóa dữ liệu & DAX cốt lõi)",
+  "summary": "Toàn bộ kiến thức cốt lõi về Semantic Data Model, VertiPaq engine, các chế độ lưu trữ (Import, DirectQuery, Dual), tối ưu nén, thiết kế Star Schema, Cardinality, Filter Propagation, Date Tables, Role-Playing Dimensions, DAX nền tảng (Measures, CALCULATE, Time Intelligence, DAX Query View, Performance Analyzer) và các tính năng nâng cao (Calculation Groups, RLS, Incremental Refresh).",
+  "questions": [
+    {
+      "id": "8f8ac216-a6a7-4c4f-bb20-0ca282377b20",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "multi_select",
+      "prompt": "Trong Power BI, những cách nào sau đây đúng để tạo và sử dụng lại một shared semantic model? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo semantic model bằng Power BI Report Builder rồi xuất bản trực tiếp lên trình thiết kế web để chia sẻ."
+        },
+        {
+          "id": "b",
+          "text": "Xuất bản file .pbix hoặc .pbip từ Power BI Desktop lên workspace, kể cả khi chưa tạo trang báo cáo hay visual nào."
+        },
+        {
+          "id": "c",
+          "text": "Mở Power BI Desktop, vào Get Data → Power BI Semantic Models và chọn một semantic model đã xuất bản."
+        },
+        {
+          "id": "d",
+          "text": "Trong Power BI service, mở menu dấu ba chấm (...) của semantic model đã xuất bản và chọn New Report."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Khi xuất bản file .pbix/.pbip từ Power BI Desktop, cả semantic model và report đều được triển khai vào workspace (bạn có thể xóa report nếu chỉ muốn giữ lại model). Sau đó người dùng có thể kết nối tới model này từ Power BI Desktop (Get Data → Power BI Semantic Models) hoặc tạo báo cáo trực tiếp trên web (New Report). Phương án A sai vì Power BI Report Builder dùng để tạo paginated reports, không dùng để tạo shared semantic models.",
+      "order_index": 1
+    },
+    {
+      "id": "786e69d0-c91b-454c-9107-5581719e8d4e",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Cơ chế cốt lõi nào giúp VertiPaq engine trong Power BI giảm dung lượng bộ nhớ của bảng từ 10 đến 20 lần và đạt tốc độ truy vấn cực nhanh?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu trữ dữ liệu theo từng dòng (row-oriented) kèm chỉ mục B-tree truyền thống trên ổ cứng máy chủ."
+        },
+        {
+          "id": "b",
+          "text": "Nén dữ liệu riêng cho từng cột (column-level compression), chỉ lưu các giá trị duy nhất kèm con trỏ và khóa định vị trong RAM."
+        },
+        {
+          "id": "c",
+          "text": "Tự động dịch mọi truy vấn người dùng thành câu lệnh SQL và đẩy toàn bộ việc xử lý về cơ sở dữ liệu nguồn."
+        },
+        {
+          "id": "d",
+          "text": "Tải trước toàn bộ bản sao dữ liệu đã giải nén về bộ nhớ đệm trên trình duyệt của từng người xem báo cáo."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "VertiPaq là cơ sở dữ liệu phân tích trong bộ nhớ (in-memory) sử dụng nén cấp cột (column-level compression) với nhiều kỹ thuật encoding để chỉ lưu các giá trị duy nhất cùng con trỏ/khóa. Phương án A mô tả cơ sở dữ liệu giao dịch truyền thống; C mô tả DirectQuery; D sai vì semantic model luôn nằm trên máy chủ Power BI service, không tải về máy người dùng.",
+      "order_index": 2
+    },
+    {
+      "id": "bc97f91a-d0b8-4db2-b9b7-758adb285174",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Khi một semantic model sử dụng Import mode được xuất bản lên Power BI service, dữ liệu của nó được lưu trữ và phục vụ báo cáo như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu được nạp từ các truy vấn vào bộ nhớ (RAM) trên máy chủ data center và được chia sẻ chung cho nhiều báo cáo."
+        },
+        {
+          "id": "b",
+          "text": "Hệ thống tự động nhân bản một bản sao độc lập của semantic model cho từng báo cáo kết nối tới nó để tránh xung đột."
+        },
+        {
+          "id": "c",
+          "text": "Mỗi khi người dùng bấm chọn trên visual, Power BI service gửi truy vấn trực tiếp về cơ sở dữ liệu nguồn để lấy số liệu mới."
+        },
+        {
+          "id": "d",
+          "text": "Một bản sao cục bộ của semantic model sẽ được tải xuống máy tính người dùng mỗi khi họ mở báo cáo trên trình duyệt."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong Import mode trên Power BI service, chỉ có một bản sao duy nhất của semantic model được nạp vào RAM trên máy chủ data center và phục vụ chung cho nhiều báo cáo. Dữ liệu chỉ đọc lại từ nguồn khi refresh (loại C), không nhân bản cho từng báo cáo (loại B) và không tải về máy người dùng (loại D).",
+      "order_index": 3
+    },
+    {
+      "id": "a6a6be6d-b5dc-441c-bf2a-ae5ad3b7962a",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây mô tả đúng sự khác biệt giữa bảng ở chế độ Import mode và DirectQuery mode? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tương tác visual dùng bảng Import mode thường nhanh hơn vì dữ liệu đã được nạp sẵn và nén trong bộ nhớ."
+        },
+        {
+          "id": "b",
+          "text": "Visual dùng bảng DirectQuery mode thường chạy nhanh hơn vì truy vấn được đẩy trực tiếp sang máy chủ cơ sở dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Bảng DirectQuery không bị giới hạn dung lượng lưu trữ trong semantic model vì model chỉ lưu metadata chứ không lưu dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Một số hàm DAX phức tạp (như iterator hoặc so sánh chuỗi thời gian) khó tối ưu hóa hoặc có thể lỗi khi chạy trên bảng DirectQuery lớn."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Import mode nhanh hơn nhờ lưu dữ liệu nén trong RAM (A đúng). DirectQuery chỉ lưu metadata nên không tốn dung lượng model (C đúng), nhưng phải dịch DAX sang truy vấn gốc qua mạng nên thường chậm hơn (B sai) và bị giới hạn tối ưu hóa với nhiều hàm DAX phức tạp trên dữ liệu lớn (D đúng).",
+      "order_index": 4
+    },
+    {
+      "id": "46ffca51-86a8-40ce-9a6a-e06a0fe29da5",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Dữ liệu đơn hàng trong kho dữ liệu doanh nghiệp được cập nhật mỗi 30 phút trong giờ làm việc. Có 10 nhân viên kinh doanh xem báo cáo trên một workspace không có Premium (chỉ dùng giấy phép Power BI Pro) và cần thấy đơn hàng mới trong vòng 30 phút. Giải pháp nào đáp ứng được yêu cầu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kết nối bảng Sales bằng Import mode và đặt lịch Scheduled Refresh chạy mỗi 30 phút một lần."
+        },
+        {
+          "id": "b",
+          "text": "Cấu hình Incremental Refresh cho bảng Sales với cửa sổ làm mới định kỳ mỗi 30 phút."
+        },
+        {
+          "id": "c",
+          "text": "Kết nối bảng Sales bằng DirectQuery mode (có thể kết hợp trang drillthrough) để đọc dữ liệu thời gian thực từ nguồn."
+        },
+        {
+          "id": "d",
+          "text": "Kết nối bảng Sales bằng Import mode rồi cấu hình báo cáo tự động tải lại trang trình duyệt sau mỗi 30 phút."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Giấy phép Power BI Pro chỉ cho phép tối đa 8 lần scheduled refresh mỗi ngày (cần Premium/PPU mới được tới 48 lần/ngày, tức mỗi 30 phút). Do đó phương án A và B đều không khả thi với Pro license, còn D chỉ tải lại giao diện chứ không làm mới dữ liệu trong model. Dùng DirectQuery (C) đọc trực tiếp từ nguồn là giải pháp duy nhất đáp ứng độ trễ 30 phút trên Pro.",
+      "order_index": 5
+    },
+    {
+      "id": "86b7372f-b113-4ae0-a3d9-6837ab07ffc9",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Để cấu hình một bảng sang chế độ lưu trữ Dual mode trong Power BI Desktop, trình tự nào sau đây là bắt buộc?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhập bảng ban đầu ở chế độ Import mode, sau đó chuyển Storage mode sang Dual trong Model designer."
+        },
+        {
+          "id": "b",
+          "text": "Kết nối bảng ban đầu ở chế độ DirectQuery mode, sau đó chuyển Storage mode sang Dual trong Model designer."
+        },
+        {
+          "id": "c",
+          "text": "Tạo hai bản sao của cùng một bảng (một Import và một DirectQuery) rồi gộp chúng bằng tính năng Manage Aggregations."
+        },
+        {
+          "id": "d",
+          "text": "Bật tùy chọn Dual mode trực tiếp trong hộp thoại Connect to data source ngay khi kết nối cơ sở dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Theo cơ chế của Power BI, để dùng Dual mode (lai giữa Import và DirectQuery), bạn phải khởi tạo bảng ở chế độ DirectQuery trước rồi mới đổi thuộc tính Storage mode sang Dual trong Model designer. Bạn không thể chuyển một bảng đang ở Import mode sang DirectQuery hoặc Dual (loại A), và hộp thoại Get Data chỉ có Import hoặc DirectQuery (loại D).",
+      "order_index": 6
+    },
+    {
+      "id": "13b7edb9-ea74-4022-a473-6a06db2e3549",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Bảng chi tiết đơn hàng trong database có hơn 200 cột (gồm nhiều trường ghi chú văn bản dài) và hàng trăm triệu dòng, nhưng dashboard tổng quan chỉ cần tổng hợp theo 20 cột chính và thỉnh thoảng người dùng mới tra cứu chi tiết một đơn hàng cụ thể. Thiết kế lưu trữ nào tối ưu nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nạp toàn bộ 200 cột vào một bảng duy nhất ở chế độ Import mode để mọi trang báo cáo đều phản hồi tức thì."
+        },
+        {
+          "id": "b",
+          "text": "Đặt toàn bộ mô hình ở chế độ DirectQuery mode để loại bỏ hoàn toàn vấn đề dung lượng bộ nhớ."
+        },
+        {
+          "id": "c",
+          "text": "Lưu bảng tổng hợp Sales Summary (20 cột, dáng cao và hẹp) ở Import mode và nối với bảng Sales Order Details ở DirectQuery mode qua drillthrough."
+        },
+        {
+          "id": "d",
+          "text": "Tách 200 cột thành 10 bảng nhỏ khác nhau rồi đặt tất cả ở chế độ Dual mode để cân bằng tải bộ nhớ."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Import mode rất mạnh với bảng 'tall & narrow' (nhiều dòng, ít cột, dễ nén) nhưng kém với bảng quá rộng và nhiều text dài (loại A). DirectQuery toàn bộ lại làm chậm dashboard tổng hợp (loại B). Kết hợp Import cho bảng tổng hợp và DirectQuery cho bảng chi tiết truy cập qua drillthrough (composite model) tận dụng ưu điểm của cả hai chế độ.",
+      "order_index": 7
+    },
+    {
+      "id": "85c82445-0092-49ad-b677-24afe8019db5",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Một bảng hàng triệu dòng có cột Description chứa toàn các đoạn văn bản duy nhất (mỗi dòng một khác). Bạn thay thế cột này bằng một cột Category chỉ gồm 20 giá trị văn bản lặp lại xuyên suốt bảng. Thay đổi này tạo ra tác động gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hầu như không có tác động nào vì cả hai cột vẫn giữ nguyên kiểu dữ liệu là Text."
+        },
+        {
+          "id": "b",
+          "text": "Dữ liệu cột được nén mạnh hơn nhiều, giúp giảm đáng kể dung lượng lưu trữ, RAM và tăng tốc độ báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Power BI tự động tách 20 giá trị đó ra thành một bảng dimension riêng trong mô hình dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Báo cáo chạy chậm hơn vì engine phải tốn thêm thời gian sắp xếp và gom nhóm các giá trị lặp lại."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "VertiPaq nén theo cột bằng cách chỉ lưu danh sách các giá trị duy nhất (dictionary). Giảm từ hàng triệu chuỗi duy nhất xuống còn 20 giá trị lặp lại giúp tỷ lệ nén tăng vọt, tiết kiệm bộ nhớ/dung lượng và giúp gom nhóm, sắp xếp nhanh hơn (loại A, D). Power BI không tự sinh bảng dimension mới (loại C).",
+      "order_index": 8
+    },
+    {
+      "id": "53767152-acd2-4f66-bfb7-01fe5ac44f5c",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "multi_select",
+      "prompt": "File .pbix của bạn chứa 5 năm dữ liệu bán hàng và đang tiệm cận giới hạn 1 GB của Power BI Pro. Những biện pháp nào giúp giảm kích thước file hiệu quả? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa bỏ tất cả các cột không phục vụ yêu cầu báo cáo (đặc biệt là cột có nhiều giá trị duy nhất hoặc văn bản dài)."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển đổi kiểu dữ liệu trong Power Query sang kiểu tiết kiệm nhất (như Whole Number thay cho Text/Decimal, tách Date và Time khỏi Date/time)."
+        },
+        {
+          "id": "c",
+          "text": "Dùng query parameters để lọc bớt phạm vi dữ liệu bảng lớn khi phát triển trên Desktop, rồi cập nhật lại parameter trên service sau khi xuất bản."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển toàn bộ cột số Fixed Decimal sang kiểu Floating-point Decimal và xóa bớt số trang báo cáo."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Xóa cột thừa (A), dùng kiểu dữ liệu tiết kiệm (B) và dùng parameter lọc bảng lớn khi làm việc cục bộ (C) đều giúp giảm đáng kể kích thước .pbix. Phương án D sai vì Floating-point tốn nhiều bộ nhớ/độ nén kém hơn Fixed Decimal, còn số trang/visual chiếm dung lượng không đáng kể so với dữ liệu trong model.",
+      "order_index": 9
+    },
+    {
+      "id": "b38b870b-b70e-4daa-b6aa-843ea77ad457",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Khi dữ liệu nguồn ở mức giao dịch chi tiết (transaction-level) nhưng báo cáo phân tích không yêu cầu xem từng giao dịch lẻ, đâu là thực hành được khuyến nghị trong Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn nạp toàn bộ bản ghi mức giao dịch vào semantic model để đề phòng người dùng cần drill down về sau."
+        },
+        {
+          "id": "b",
+          "text": "Nhóm và tổng hợp (group and summarize) dữ liệu ở mức độ chi tiết thấp nhất đáp ứng yêu cầu báo cáo để giảm khối lượng dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Gộp bảng tổng hợp và bảng chi tiết bằng Merge trong Power Query thành một bảng phẳng duy nhất cho dễ truy vấn."
+        },
+        {
+          "id": "d",
+          "text": "Giữ nguyên dữ liệu giao dịch trong Power BI nhưng dùng bộ lọc cấp báo cáo (report-level filter) để ẩn bớt dòng cũ."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Nguyên tắc BI là 'when in doubt, leave it out' và lưu ở mức hạt (grain) thô nhất đáp ứng đủ yêu cầu báo cáo (B đúng). Nạp thừa chi tiết làm phình model (loại A); gộp thành bảng phẳng phá vỡ star schema và filter propagation (loại C); report-level filter không hề giảm dung lượng dữ liệu đã nạp (loại D).",
+      "order_index": 10
+    },
+    {
+      "id": "d5a97129-8f04-4983-88de-209444dcdd16",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Trong mô hình chiều (star schema) của Power BI, phát biểu nào sau đây đúng về khóa quan hệ (relational keys) giữa bảng Dimension và bảng Fact?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cột khóa bắt buộc phải là số nguyên tăng dần tuần tự (sequential integer) thì Power BI mới cho phép tạo quan hệ."
+        },
+        {
+          "id": "b",
+          "text": "Giá trị khóa ở bảng Dimension phải duy nhất (unique), còn ở bảng Fact có thể lặp lại; Power BI không bắt buộc khóa phải tuần tự miễn giá trị khớp nhau."
+        },
+        {
+          "id": "c",
+          "text": "Cả bảng Dimension và bảng Fact đều phải có giá trị khóa duy nhất và không được phép chứa giá trị trống (blank)."
+        },
+        {
+          "id": "d",
+          "text": "Trong Power BI, bảng Fact nằm ở phía 'one' (1) còn các bảng Dimension nằm ở phía 'many' (*) của mối quan hệ."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong star schema, mỗi bảng Dimension xác định duy nhất một thực thể (phía '1'), còn bảng Fact chứa nhiều giao dịch nên khóa có thể lặp lại (phía '*'). Dù khóa kiểu integer tối ưu cho bộ nhớ, Power BI không ép buộc khóa phải là số tuần tự hay một kiểu cụ thể nào miễn giá trị hai bên khớp nhau (loại A). C mô tả 1:1, còn D đảo ngược chiều của star schema.",
+      "order_index": 11
+    },
+    {
+      "id": "99d1e333-6fdc-47b9-96a4-e0bc36d79ecf",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Khi mô hình dữ liệu có nhiều bảng Fact và bảng Dimension, làm thế nào để quản lý sơ đồ quan hệ dễ dàng hơn trong Model view và cần lưu ý điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo các layout riêng cho từng bảng Fact (kéo bảng Fact vào rồi chọn Add Related Tables); lưu ý mỗi layout chỉ hiển thị quan hệ giữa các bảng có mặt trong layout đó."
+        },
+        {
+          "id": "b",
+          "text": "Xóa bớt các bảng Dimension khỏi tab All Tables để sơ đồ gọn hơn, vì việc xóa khỏi diagram không ảnh hưởng đến mô hình."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ có thể xem tối đa 10 bảng trong một mô hình Power BI; nếu nhiều hơn phải tách sang file .pbix khác."
+        },
+        {
+          "id": "d",
+          "text": "Mọi mối quan hệ trong toàn bộ semantic model đều tự động vẽ đường nối chéo qua tất cả các tab layout dù bảng liên quan không nằm trên tab đó."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Bạn nên tạo quan hệ trong All Tables rồi tạo từng layout riêng theo từng Fact table (dùng Add Related Tables từ menu dấu ba chấm). Lưu ý quan trọng: một layout phụ chỉ hiển thị các relationship nối giữa những bảng hiện diện trong layout đó (loại D). Xóa bảng khỏi mô hình sẽ mất dữ liệu (loại B) và không có giới hạn 10 bảng (loại C).",
+      "order_index": 12
+    },
+    {
+      "id": "1f12a1a7-0939-47b6-82fe-b8371b981815",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Giữa bảng Dim Product (phía 1) và bảng Fact Online Sales (phía *) có quan hệ one-to-many trên cột ProductKey. Điều gì xảy ra nếu trong lần nạp dữ liệu (refresh) tiếp theo, bảng Dim Product xuất hiện hai dòng có cùng ProductKey hoặc có một dòng bị blank ở cột ProductKey?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI tự động giữ lại dòng đầu tiên trong Dim Product và bỏ qua các dòng trùng lặp hoặc blank."
+        },
+        {
+          "id": "b",
+          "text": "Power BI tự động chuyển mối quan hệ sang chế độ Many-to-many để quá trình làm mới hoàn tất suôn sẻ."
+        },
+        {
+          "id": "c",
+          "text": "Quá trình refresh dữ liệu sẽ thất bại (fail) vì vi phạm ràng buộc không trùng lặp và không trống ở phía 'one'."
+        },
+        {
+          "id": "d",
+          "text": "Quá trình refresh vẫn thành công nhưng mối quan hệ sẽ tự động chuyển sang trạng thái không hoạt động (inactive)."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong quan hệ 1:* (hoặc 1:1), phía 'one' chỉ cho phép giá trị nonduplicate và nonblank. Power BI modeling engine luôn kiểm tra quy tắc cardinality mỗi khi nạp dữ liệu; nếu vi phạm ở các lần nạp sau, quá trình data refresh sẽ bị lỗi (fail) chứ không tự loại bỏ dòng hay tự đổi cardinality.",
+      "order_index": 13
+    },
+    {
+      "id": "c1dad3de-4e2c-47cd-bc29-09dc80de01ef",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Tại sao bạn nên tránh sử dụng tùy chọn quan hệ Many-to-many (*:*) trực tiếp trong Power BI và giải pháp thay thế được khuyến nghị là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Power BI không hỗ trợ lọc chéo trên quan hệ Many-to-many; giải pháp thay thế là dùng hàm LOOKUPVALUE trong mọi measure."
+        },
+        {
+          "id": "b",
+          "text": "Vì quan hệ Many-to-many vô hiệu hóa toàn bộ explicit measures; nên chuyển sang dùng implicit measures."
+        },
+        {
+          "id": "c",
+          "text": "Vì quan hệ Many-to-many chỉ hoạt động ở chế độ DirectQuery; nên chuyển toàn bộ mô hình sang Import mode."
+        },
+        {
+          "id": "d",
+          "text": "Vì thiếu ràng buộc quan hệ (cho phép trùng và blank ở cả hai bên) dễ gây kết quả bất ngờ; nên dùng bảng trung gian (bridging table) có quan hệ kiểm soát ở hai bên."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Cardinality Many-to-many cho phép giá trị trùng và blank ở cả hai phía nên thiếu tính toàn vẹn quan hệ và dễ tạo kết quả sai lệch khó đoán. Giải pháp chuẩn là thiết kế một bridging table ở giữa với các quan hệ 1:* được thực thi rõ ràng ở cả hai bên.",
+      "order_index": 14
+    },
+    {
+      "id": "a206ff9f-b6ab-49ba-86de-43d0d5cf00e4",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Mô hình có Dim Product (1) → (*) Fact Online Sales (*) ← (1) Dim Customer, cả hai quan hệ đều có Cross-filter direction là Single. Trên báo cáo có bảng danh sách sản phẩm, bảng danh sách khách hàng và thẻ hiển thị Count of CustomerKey. Khi người dùng chọn một sản phẩm chỉ có 5 đơn hàng, điều gì xảy ra với bảng khách hàng và Count of CustomerKey?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả hai đều được lọc xuống chỉ còn 5 khách hàng đã mua sản phẩm đó."
+        },
+        {
+          "id": "b",
+          "text": "Báo cáo báo lỗi thiếu đường dẫn lọc (ambiguous path) cho đến khi bật Bidirectional trên cả hai quan hệ."
+        },
+        {
+          "id": "c",
+          "text": "Count of CustomerKey giảm xuống 5 nhưng bảng danh sách khách hàng vẫn hiển thị toàn bộ khách hàng."
+        },
+        {
+          "id": "d",
+          "text": "Bảng khách hàng không thay đổi và Count of CustomerKey vẫn giữ nguyên tổng số khách hàng toàn bảng vì bộ lọc không chảy ngược từ phía '*' sang phía '1'."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Bộ lọc một chiều (Single) hoạt động như diode: chỉ chảy từ phía '1' sang phía '*'. Chọn 1 sản phẩm sẽ lọc Fact Online Sales xuống 5 đơn hàng, nhưng bộ lọc dừng lại ở bảng Fact và KHÔNG chảy ngược lên Dim Customer. Do đó cả danh sách khách hàng và Count of CustomerKey đều không đổi.",
+      "order_index": 15
+    },
+    {
+      "id": "1ddee1d3-e103-4c38-a261-f03efab3b6d7",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Vì sao bật bộ lọc hai chiều (Bidirectional / Both) trên quan hệ giữa bảng Fact lớn và bảng Dimension có thể làm giảm nghiêm trọng hiệu năng báo cáo?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì bộ lọc hai chiều buộc Power BI tắt nén VertiPaq và chuyển bảng Fact sang đọc trực tiếp từ ổ cứng."
+        },
+        {
+          "id": "b",
+          "text": "Vì khi bật Both, mọi hàm tổng hợp đơn giản như SUM() đều bị buộc chuyển thành hàm iterator SUMX()."
+        },
+        {
+          "id": "c",
+          "text": "Vì bộ lọc hai chiều tự động nhân đôi toàn bộ số dòng của bảng Dimension trong RAM khi refresh."
+        },
+        {
+          "id": "d",
+          "text": "Vì với mỗi bản ghi trả về từ bảng Fact sau bước lọc đầu tiên, engine phải thực hiện một lượt quét riêng biệt trên bảng Dimension để tìm bản ghi khớp."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi Dim Product lọc Fact Online Sales (1 chiều), engine chỉ cần quét bảng Fact một lần. Khi bật Both giữa Fact và Dim Customer, với mỗi dòng Fact khớp từ lần lọc đầu, Power BI phải quét lại bảng Dim Customer để tìm khóa khớp (nếu có hàng triệu dòng Fact khớp sẽ kéo theo rất nhiều lượt quét), làm thời gian phản hồi tăng từ mili-giây lên nhiều giây.",
+      "order_index": 16
+    },
+    {
+      "id": "0380bfd4-2900-4588-94dd-93792747b805",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Khi nhập một bảng Date tùy chỉnh vào semantic model để sử dụng các hàm Time Intelligence, yêu cầu nào sau đây là bắt buộc và chính xác nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đánh dấu bảng bằng 'Mark as date table' và chỉ định một cột kiểu Date có các giá trị duy nhất, liên tục không bỏ sót ngày nào (dù cột khóa nối với Fact có thể là Whole Number)."
+        },
+        {
+          "id": "b",
+          "text": "Cột dùng để đánh dấu 'Mark as date table' bắt buộc phải có kiểu Date/time để hỗ trợ cả tính toán theo giờ."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ cần giữ nguyên tính năng Auto Date/Time bật mặc định để bảng Date tùy chỉnh tự kế thừa lịch chuẩn."
+        },
+        {
+          "id": "d",
+          "text": "Bảng Date chỉ cần chứa những ngày thực sự phát sinh giao dịch trong bảng Fact để tiết kiệm bộ nhớ."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Để Time Intelligence hoạt động chuẩn, bạn phải dùng 'Mark as date table' và chọn một cột kiểu Date (không phải Date/time hay Time — loại B) chứa các ngày duy nhất và liên tục suốt trọn năm (không được bỏ trống ngày không có giao dịch — loại D). Khóa nối với bảng Fact có thể là Whole Number (như DateKey) miễn bảng vẫn có cột Date chuẩn. Chuyên gia luôn tắt Auto Date/Time (loại C).",
+      "order_index": 17
+    },
+    {
+      "id": "0475d03c-412c-4887-851f-bf6c19051990",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "multi_select",
+      "prompt": "Việc thiết kế một bảng Date dùng chung (common/conformed Date table) liên kết với nhiều bảng Fact mang lại những lợi ích chính nào? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cung cấp khuôn mẫu tự động cho tính năng Auto Date/Time của Power BI Desktop."
+        },
+        {
+          "id": "b",
+          "text": "Cho phép lọc đồng thời nhiều bảng Fact trong cùng một mô hình chỉ bằng một slicer hoặc visual chung."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép gom nhóm và phân tích ngày tháng theo các thuộc tính chuẩn như Year, Quarter, Month và Week."
+        },
+        {
+          "id": "d",
+          "text": "Tự động cấu hình lịch làm mới dữ liệu (Scheduled Refresh) trên Power BI service."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c"
+      ],
+      "explanation": "Một common Date table nối tới nhiều bảng Fact (như Online Sales, Store Sales, Sales Quota) giúp một slicer duy nhất lọc đồng bộ nhiều bảng Fact (B) và cung cấp các cột cấp độ thời gian chuẩn để nhóm dữ liệu (C). Nó không liên quan đến Auto Date/Time (A) hay lịch refresh (D).",
+      "order_index": 18
+    },
+    {
+      "id": "6f717170-c527-4eea-b338-6da0ba2d583b",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "multi_select",
+      "prompt": "Doanh nghiệp sử dụng lịch tài chính không khớp với tháng dương lịch (ví dụ kỳ kế toán 4-4-5 hoặc ngày bắt đầu/kết thúc tùy chỉnh). Những cách nào sau đây giúp triển khai báo cáo theo kỳ tài chính trong Power BI? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy công cụ Calendar Wizard có sẵn trong Power BI Desktop và chọn mẫu lịch 4-4-5 hoặc 5-4-4."
+        },
+        {
+          "id": "b",
+          "text": "Tạo bảng kỳ tài chính (fiscal periods table) có cột chỉ mục số nguyên liên tục (whole-number index) và các cột kỳ báo cáo để điều hướng kỳ trước bằng DAX."
+        },
+        {
+          "id": "c",
+          "text": "Thêm các cột kỳ tài chính (tên kỳ, năm tài chính, chỉ mục tuần tự) trực tiếp vào bảng Date chuẩn tương ứng với từng ngày dương lịch."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển đổi dữ liệu sang Excel vì Power BI không hỗ trợ báo cáo theo các kỳ kế toán phi chuẩn."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c"
+      ],
+      "explanation": "Power BI không có Calendar Wizard (loại A) nhưng hoàn toàn hỗ trợ lịch tài chính (loại D). Bạn có thể thêm cột kỳ tài chính và cột chỉ mục số nguyên tuần tự vào bảng Date chuẩn (C), hoặc xây dựng bảng fiscal periods riêng có whole-number index (B) để dễ dàng sắp xếp, đếm và so sánh kỳ (ví dụ kỳ 93 so với kỳ 81, cách 12 kỳ).",
+      "order_index": 19
+    },
+    {
+      "id": "1f552efe-1e0b-4425-ab43-0e4bfdf3af8c",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Một bảng Fact có hai cột ngày là Order Date và Delivery Date, và người dùng cần phân tích Time Intelligence độc lập theo cả hai ngày này. Cách triển khai mô hình Role-Playing Dimension chuẩn trong Power BI là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một base query bảng Date trong Power Query (tắt Enable Load), rồi tạo hai bảng riêng biệt (Order Date và Delivery Date) bằng Reference queries."
+        },
+        {
+          "id": "b",
+          "text": "Bật tính năng Role-Playing Dimension tự động trong phần Properties của bảng Date ở Model view."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển bảng Date sang chế độ Dual mode rồi tạo hai mối quan hệ đều đang hoạt động (active) tới cùng một bảng Fact."
+        },
+        {
+          "id": "d",
+          "text": "Giữ một bảng Date duy nhất và cấu hình Visual Interactions trên từng trang báo cáo để đổi vai trò ngày."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Power BI không có tính năng role-playing dimension tích hợp như SSAS Multidimensional (loại B) và không cho phép đồng thời hai quan hệ active giữa hai bảng (loại C). Cách triển khai chuẩn là tạo một base query chuẩn trong Power Query với Enable Load tắt, sau đó tạo hai bảng độc lập qua Reference queries (A).",
+      "order_index": 20
+    },
+    {
+      "id": "da17e4c3-f623-47a8-a63e-87826372324c",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "multi_select",
+      "prompt": "Khi thiết lập thuộc tính cột (Column Properties) trong semantic model, những cấu hình nào sau đây đúng với thực hành chuẩn? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt Summarization thành 'Do not summarize' cho các cột số như Year hoặc các cột khóa số (numeric keys)."
+        },
+        {
+          "id": "b",
+          "text": "Dùng 'Sort by Column' trên ribbon Column Tools để sắp xếp cột Month Name theo cột Month Number thay vì theo bảng chữ cái."
+        },
+        {
+          "id": "c",
+          "text": "Gán Data Category là Country, City hoặc Postal Code để báo cáo tự nhận diện và sinh biểu đồ bản đồ (map visual)."
+        },
+        {
+          "id": "d",
+          "text": "Gán Data Category là Web URL để Power BI tự động chuyển cột văn bản thành bảng dimension liên kết ngoài."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các cột số không nên cộng dồn như Year hay key cần đặt 'Do not summarize' (A); 'Sort by Column' giải quyết lỗi sắp xếp tháng theo chữ cái A-Z (B); gán Data Category địa lý giúp tự động nhận diện bản đồ (C). Phương án D sai vì Data Category = Web URL chỉ hiển thị giá trị dưới dạng siêu liên kết bấm được chứ không tạo bảng dimension.",
+      "order_index": 21
+    },
+    {
+      "id": "120d8727-95c1-4b75-91c3-06aee84a8c43",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây đúng khi so sánh Implicit measures và Explicit measures trong Power BI? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Explicit measures sử dụng công thức DAX được định nghĩa tường minh để tổng hợp dữ liệu và áp dụng quy tắc nghiệp vụ."
+        },
+        {
+          "id": "b",
+          "text": "Implicit measures là các cột số tự động tổng hợp mặc định, không chứa hàm DAX và có thể tạo kết quả tổng hợp sai trong một số điều kiện."
+        },
+        {
+          "id": "c",
+          "text": "Implicit measures hoạt động hoàn toàn tương thích với Calculation groups và Excel PivotTables."
+        },
+        {
+          "id": "d",
+          "text": "Trong thiết kế semantic model cấp doanh nghiệp, thực hành tốt nhất là tạo explicit measures cho mọi phép tính và ẩn các cột số gốc."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Explicit measures dùng DAX linh hoạt và chuẩn xác (A); implicit measures chỉ là cột số tổng hợp mặc định dễ gây sai lệch (B); enterprise best practice là ẩn cột số gốc và thay bằng explicit measures (D). Phương án C sai vì Excel PivotTables hầu như không hỗ trợ implicit measures, còn Calculation groups bắt buộc vô hiệu hóa implicit measures.",
+      "order_index": 22
+    },
+    {
+      "id": "c615d711-214c-4d51-9715-d5d203921f56",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Đâu là cách hiệu quả nhất để thực hiện các phép tính thống kê động (như trung vị, độ lệch chuẩn, trung bình) trong Power BI theo ngữ cảnh lọc của người dùng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo calculated columns bằng DAX áp dụng các hàm MEDIAN(), STDEV() và AVERAGE()."
+        },
+        {
+          "id": "b",
+          "text": "Dùng bước Group By trong Power Query để tính sẵn các giá trị thống kê trước khi nạp vào model."
+        },
+        {
+          "id": "c",
+          "text": "Tạo các DAX measures sử dụng những hàm tổng hợp thống kê như MEDIAN(), STDEV() và AVERAGE()."
+        },
+        {
+          "id": "d",
+          "text": "Dùng R hoặc Python visual để nạp thư viện thống kê và tính trực tiếp trên trang báo cáo."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "DAX measures được tính toán động theo đúng ngữ cảnh lọc/nhóm (filter context) trên visual, nên dùng measure với MEDIAN(), STDEV(), AVERAGE() là hiệu quả nhất (C). Calculated columns (A) và Power Query Group By (B) đều tính tĩnh lúc refresh, không đổi theo slicer. R/Python visuals (D) không tương tác chéo và chỉ dùng cho biểu đồ đặc thù.",
+      "order_index": 23
+    },
+    {
+      "id": "d6e61726-de2b-4be6-9d59-86bc4e953eca",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Cho measure sau:\nOnline Cell phone Sales Qty = CALCULATE( SUM('Fact Online Sales'[SalesQuantity]), 'Dim Product'[Category Name] = \"Cell phones\" )\nKhi đặt measure này vào một bảng hiển thị tất cả các Category Name (Audio, Computers, Cell phones...), kết quả trên dòng 'Audio' sẽ như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về giá trị trống (Blank) vì dòng hiện tại là 'Audio' không khớp với 'Cell phones'."
+        },
+        {
+          "id": "b",
+          "text": "Báo lỗi cú pháp vì hàm CALCULATE() chỉ nhận tham số là một bảng chứ không nhận biểu thức so sánh cột."
+        },
+        {
+          "id": "c",
+          "text": "Trả về tổng gộp của cả hai danh mục 'Audio' và 'Cell phones'."
+        },
+        {
+          "id": "d",
+          "text": "Trả về đúng tổng số lượng bán của 'Cell phones' vì CALCULATE() ghi đè ngữ cảnh lọc (filter context) trên cột Category Name."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "CALCULATE() thay đổi (áp dụng, ghi đè hoặc xóa) filter context của biểu thức tổng hợp. Với điều kiện 'Dim Product'[Category Name] = \"Cell phones\", bộ lọc mới ghi đè bộ lọc hiện tại trên cột Category Name — nên bất kể báo cáo nhóm hay lọc theo Category nào, measure vẫn trả về tổng SalesQuantity của 'Cell phones'.",
+      "order_index": 24
+    },
+    {
+      "id": "2979f05b-9a79-421f-beec-2725a21b286c",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Nhận định nào sau đây mô tả đúng mối quan hệ giữa TOTALMTD() với CALCULATE() và DATESMTD() trong DAX?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TOTALMTD() là một wrapper function thực hiện gộp cả vai trò của CALCULATE() lẫn DATESMTD(), và nên truyền vào một base measure thay vì lặp lại hàm SUM()."
+        },
+        {
+          "id": "b",
+          "text": "TOTALMTD() chỉ trả về một bảng ngày đã lọc nên bắt buộc phải đặt bên trong hàm CALCULATE() mới tính ra số liệu."
+        },
+        {
+          "id": "c",
+          "text": "DATESMTD() tự động tính tổng lũy kế theo tháng mà không cần CALCULATE(), còn TOTALMTD() chỉ dùng cho calculated columns."
+        },
+        {
+          "id": "d",
+          "text": "TOTALMTD() có thể chạy trên bất kỳ cột ngày nào mà không cần bảng Date có đủ từng ngày liên tục."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "DATESMTD() trả về một bảng ngày đã lọc nên phải lồng trong CALCULATE(). Ngược lại, TOTALMTD() là wrapper function gói gọn sẵn cả CALCULATE() và DATESMTD() bên trong; thực hành tốt là truyền base measure (như [Online Sales Qty]) vào TOTALMTD() để tránh lặp lại logic. Cả hai đều yêu cầu bảng Date chuẩn liên tục.",
+      "order_index": 25
+    },
+    {
+      "id": "763397e9-4c6a-4fb7-a0b5-6766188efeb6",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Nhóm hàm nào sau đây đều là các hàm DAX Time Intelligence hợp lệ trong Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "GETDATE, DATENAME, DATEPART"
+        },
+        {
+          "id": "b",
+          "text": "Date.AddDays, DateTime.FixedLocalNow, Time.Minute"
+        },
+        {
+          "id": "c",
+          "text": "TOTALYTD, DATESMTD, PARALLELPERIOD"
+        },
+        {
+          "id": "d",
+          "text": "FirstDate, StartOfMonth, DatesBetween (thuộc nhóm hàm Power Query M)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "TOTALYTD(), DATESMTD() và PARALLELPERIOD() đều là các hàm DAX Time Intelligence chuẩn. Phương án A là các hàm T-SQL (SQL Server); phương án B là các hàm Power Query M; phương án D sai khi gán nhãn chúng là hàm Power Query M (và theo sách Appendix Q21, đáp án chuẩn cho Time Intelligence là TOTALYTD, DATESMTD, PARALLELPERIOD).",
+      "order_index": 26
+    },
+    {
+      "id": "04744a4d-9e23-4179-a304-08bbee4c9c82",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Phát biểu nào sau đây đúng về giới hạn và thời điểm tính toán của Calculated Columns và Calculated Tables trong Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả hai đều được tính toán động mỗi khi người dùng thay đổi slicer trên trang báo cáo."
+        },
+        {
+          "id": "b",
+          "text": "Cả hai đều được xử lý tại thời điểm nạp/làm mới dữ liệu (refresh), lưu tĩnh trong model; và calculated columns không thể thêm vào bảng DirectQuery hoặc model Direct Lake."
+        },
+        {
+          "id": "c",
+          "text": "Calculated columns được tính lúc refresh, còn calculated tables được tính toán động theo từng tương tác của visual."
+        },
+        {
+          "id": "d",
+          "text": "Calculated columns có thể tham chiếu trực tiếp ngữ cảnh lọc của visual nên rất thích hợp để tính MTD và YTD."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Calculated columns (phạm vi từng dòng) và calculated tables đều chỉ được tính toán lúc data load/refresh và lưu tĩnh trong bộ nhớ model — không thay đổi theo slicer nên không dùng cho MTD/YTD (loại A, C, D). Theo sách, calculated columns không thể thêm vào bảng dùng DirectQuery hoặc semantic model dùng Direct Lake (phải tính trước ở upstream).",
+      "order_index": 27
+    },
+    {
+      "id": "a2685762-2f2b-4c13-943d-2badb6f247fc",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Trong một câu truy vấn DAX (DAX query) dùng để xuất tập kết quả bảng, vai trò của cặp lệnh EVALUATE và hàm TREATAS() là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "EVALUATE trả về kết quả của biểu thức bảng dưới dạng tập dòng và cột; TREATAS() truyền một bảng giá trị (như {2022}) để áp bộ lọc lên một cột của bảng trong mô hình."
+        },
+        {
+          "id": "b",
+          "text": "EVALUATE tạo một bảng tính toán lưu vĩnh viễn vào mô hình; TREATAS() chuyển đổi kiểu dữ liệu của cột trong Power Query."
+        },
+        {
+          "id": "c",
+          "text": "EVALUATE dùng để định nghĩa biến cục bộ trong measure; TREATAS() dùng để tạo mối quan hệ hai chiều giữa hai bảng."
+        },
+        {
+          "id": "d",
+          "text": "EVALUATE chỉ dùng trong công cụ bên thứ ba như DAX Studio và không thể chạy trong Power BI Desktop."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Câu lệnh EVALUATE là bắt buộc để trả về kết quả dạng bảng của một DAX query (thường kết hợp SUMMARIZECOLUMNS()), còn TREATAS({2022}, 'Dim Date'[Year]) áp bảng giá trị làm bộ lọc lên cột đích (có thể gán qua DEFINE VAR). Từ năm 2024, Power BI Desktop đã tích hợp sẵn DAX Query View để chạy trực tiếp (loại D).",
+      "order_index": 28
+    },
+    {
+      "id": "37268413-3e96-44f8-98d4-4c42c8a53ae6",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Một trang báo cáo tải rất chậm khi người dùng tương tác. Phương pháp hiệu quả nhất để chẩn đoán nguyên nhân gốc rễ và cải thiện hiệu năng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mở View menu trong Power Query Editor để bật Performance Analyzer và xem đặc tính cột của từng bảng."
+        },
+        {
+          "id": "b",
+          "text": "Xóa bớt một nửa số visual trên trang hoặc nâng cấp ngay lên gói Premium capacity mà không cần kiểm tra truy vấn."
+        },
+        {
+          "id": "c",
+          "text": "Bật Performance Analyzer từ tab View trong Report designer, ghi lại thời gian chạy (ms) và DAX query của các visual chậm nhất rồi mở trong DAX Query View để tối ưu measure/model."
+        },
+        {
+          "id": "d",
+          "text": "Vào Applied Steps trong Power Query để xem native query vì mọi vấn đề chậm của visual đều do Power Query gây ra."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Performance Analyzer nằm ở tab View của Report designer (không phải Power Query hay cổng portal — loại A, D). Cách chẩn đoán hiệu quả nhất là ghi nhận thời gian từng visual, xác định visual/measure chậm nhất và tối ưu mã DAX hoặc mô hình (thay vì né tránh bằng cách xóa bớt nội dung hay nâng cấp capacity mù quáng — loại B).",
+      "order_index": 29
+    },
+    {
+      "id": "ee314f32-234e-4e33-851e-b68da3487fd5",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "multi_select",
+      "prompt": "Khi thêm một Calculation group trong Model view của Power BI Desktop, những điều nào sau đây là đúng? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giảm mạnh số lượng measure cần tạo và bảo trì bằng cách viết logic (như MTD, YTD, YoY %) một lần rồi áp lên bất kỳ selected measure nào qua hàm SELECTEDMEASURE()."
+        },
+        {
+          "id": "b",
+          "text": "Cho phép dùng SELECTEDMEASUREFORMATSTRING() để giữ nguyên định dạng của measure gốc, hoặc chỉ định chuỗi định dạng động riêng (như \"0.0%\")."
+        },
+        {
+          "id": "c",
+          "text": "Các implicit measures và phép tổng hợp mặc định của cột số vẫn tiếp tục hoạt động bình thường song song với calculation group."
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc phải cập nhật cấu hình semantic model để vô hiệu hóa (discourage) implicit measures."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Calculation group gom logic tính toán vào một nơi dùng chung cho mọi measure qua SELECTEDMEASURE() (A) và hỗ trợ định dạng động qua SELECTEDMEASUREFORMATSTRING() hoặc format string riêng (B). Tuy nhiên đánh đổi quan trọng là Power BI sẽ bật tùy chọn discourage implicit measures, vô hiệu hóa hoàn toàn implicit measures (D đúng, C sai).",
+      "order_index": 30
+    },
+    {
+      "id": "e1cd53b2-78e3-4d21-a597-27c108e00a05",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "multi_select",
+      "prompt": "Một semantic model đã được cấu hình Row-Level Security (RLS) và xuất bản lên Power BI service. Những hành vi nào sau đây là đúng? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các bản ghi và tổng số (totals) của measure được lọc tự động theo vai trò (role) của người dùng và lan truyền qua các relationship liên quan."
+        },
+        {
+          "id": "b",
+          "text": "Những người dùng thuộc các role khác nhau có thể nhìn thấy các giá trị khác nhau trên cùng một visual báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Người dùng có quyền Member hoặc Contributor trong workspace vẫn bị giới hạn dữ liệu đúng theo RLS role mà họ được gán."
+        },
+        {
+          "id": "d",
+          "text": "Bộ lọc RLS được thực thi nhất quán ngay cả khi người dùng kết nối bằng Analyze in Excel, paginated report hoặc công cụ bên thứ ba."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "RLS lọc ở tầng semantic model nên lan truyền theo relationship, thay đổi cả totals/giá trị visual theo từng user (A, B) và áp dụng cho mọi công cụ kết nối tới model (D). Phương án C sai — đây là bẫy kinh điển: RLS CHỈ áp dụng cho người dùng có quyền Viewer; các quyền cao hơn (Admin, Member, Contributor) sẽ bỏ qua hoàn toàn RLS.",
+      "order_index": 31
+    },
+    {
+      "id": "7696c133-d2b6-4cf3-a60b-f1fdf8def9e7",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Bạn cần triển khai Dynamic RLS sử dụng bảng ánh xạ RLSStoreContinentMap (chứa cột UserName và ContinentName, trong đó cả hai cột đều có thể chứa giá trị trùng lặp). Cách thiết lập đúng và đánh đổi đi kèm là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một measure chứa hàm USERPRINCIPALNAME() rồi kéo vào bộ lọc cấp trang (page-level filter) để lọc dữ liệu nhanh nhất."
+        },
+        {
+          "id": "b",
+          "text": "Tạo một security role trên bảng dimension (Dim Geography) dùng biểu thức DAX với LOOKUPVALUE() và USERNAME()/USERPRINCIPALNAME(); lưu ý cách này làm giảm hiệu năng vì phải đánh giá trên từng dòng bảng bị lọc."
+        },
+        {
+          "id": "c",
+          "text": "Nối quan hệ 1:* trực tiếp từ RLSStoreContinentMap sang Dim Geography để Power BI tự động lọc mà không cần viết biểu thức DAX."
+        },
+        {
+          "id": "d",
+          "text": "Tạo riêng một workspace và một bản sao semantic model cho từng châu lục để tránh tác động hiệu năng của Dynamic RLS."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Dynamic RLS phải định nghĩa trên security role của bảng dimension (không thể dùng measure hay page-level filter — loại A). Vì cả UserName và ContinentName đều không duy nhất nên không thể tạo quan hệ 1:* trực tiếp (loại C); thay vào đó dùng DAX với LOOKUPVALUE() kết hợp USERNAME()/USERPRINCIPALNAME(). Đánh đổi là biểu thức phải chạy trên từng dòng của bảng nên ảnh hưởng hiệu năng (B đúng).",
+      "order_index": 32
+    },
+    {
+      "id": "9f0bb655-169b-4722-9805-e718f17061cf",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Để cấu hình Incremental Refresh cho một bảng Fact lớn trong Power BI Desktop, điều kiện bắt buộc nào sau đây phải được thiết lập trong Power Query trước khi bật chính sách?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo hai tham số kiểu Date tên là StartDate và EndDate, rồi lọc cột ngày với điều kiện 'is after StartDate' AND 'is before or equal to EndDate'."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển bảng Fact sang chế độ DirectQuery trước khi định nghĩa chính sách Incremental Refresh."
+        },
+        {
+          "id": "c",
+          "text": "Nâng cấp workspace lên Power BI Premium vì giấy phép Power BI Pro không hỗ trợ bất kỳ tính năng nào của Incremental Refresh."
+        },
+        {
+          "id": "d",
+          "text": "Có một cột kiểu Date/time dùng để phân vùng (partitioning), tạo hai tham số kiểu Date/time tên chính xác là RangeStart và RangeEnd, và lọc cột đó với 'is after or equal to RangeStart' AND 'is before RangeEnd'."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Incremental Refresh bắt buộc: (1) cột phân vùng kiểu Date/time (nếu chỉ có Date thì duplicate/đổi sang Date/time), (2) đúng hai tham số kiểu Date/time tên RangeStart và RangeEnd, (3) lọc biên nửa mở >= RangeStart và < RangeEnd để tránh trùng bản ghi ranh giới giữa các partition. Power BI Pro vẫn hỗ trợ các tính năng cốt lõi của Incremental Refresh (trong giới hạn 1 GB — loại C).",
+      "order_index": 33
+    },
+    {
+      "id": "6d28cafa-a095-4fb4-b453-312cbef7a579",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "question_type": "single_choice",
+      "prompt": "Điều gì sẽ xảy ra nếu bạn áp dụng Incremental Refresh cho một bảng mà truy vấn Power Query của nó KHÔNG hỗ trợ query folding (nonfoldable query)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI service sẽ tự động chuyển đổi các bước M code sang T-SQL để vẫn đạt tốc độ phân vùng tối ưu."
+        },
+        {
+          "id": "b",
+          "text": "Các partition lịch sử sẽ tự động chuyển sang DirectQuery mode để giảm tải cho quá trình refresh."
+        },
+        {
+          "id": "c",
+          "text": "Power BI Desktop sẽ không cho phép xuất bản file .pbix lên service cho đến khi mọi bước đều hỗ trợ query folding."
+        },
+        {
+          "id": "d",
+          "text": "Hiệu năng làm mới và mức tiêu thụ tài nguyên capacity sẽ bị ảnh hưởng tiêu cực nghiêm trọng, vì service phải chạy truy vấn riêng cho từng partition và kéo lại toàn bộ dữ liệu nguồn nhiều lần."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Với Incremental Refresh, Power BI service thực thi một truy vấn riêng cho mỗi partition (thay thế cặp giá trị RangeStart/RangeEnd tương ứng). Nếu truy vấn không fold được về nguồn, nguồn không lọc trước theo ngày mà đẩy toàn bộ dữ liệu vào Power BI cho MỖI partition, gây chậm nặng và ngốn tài nguyên capacity nghiêm trọng.",
+      "order_index": 34
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "8df5f22a-8c1a-4f9d-957a-e0276ebbb97a",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Semantic Model (trước đây gọi là Dataset)",
+      "back_text": "Mô hình dữ liệu phân tích đứng sau báo cáo Power BI, chứa bảng, quan hệ, measures và bảo mật. Khi publish file .pbix/.pbip từ Desktop, cả semantic model và report đều được deploy cùng tên vào workspace.",
+      "hint": "Tên mới của dataset từ 2024",
+      "order_index": 1
+    },
+    {
+      "id": "ee2978ff-d8c7-4df1-aeb4-38aab689ddf2",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Hai cách tạo báo cáo mới kết nối tới Shared Semantic Model đã publish",
+      "back_text": "1) Power BI Desktop: Home → Get Data → Power BI Semantic Models → chọn model.\n2) Power BI Service (web): mở menu dấu ba chấm (...) của semantic model trong workspace → chọn New Report.",
+      "hint": "Desktop Get Data vs Web Service",
+      "order_index": 2
+    },
+    {
+      "id": "0dd44a3f-0a2b-4f63-951d-75370af73584",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "VertiPaq Engine hoạt động như thế nào?",
+      "back_text": "Cơ sở dữ liệu phân tích in-memory (dùng chung cho Power BI, SSAS Tabular, AAS, Power Pivot, Direct Lake). Nén dữ liệu theo từng cột (column-level compression), chỉ lưu giá trị duy nhất kèm con trỏ/khóa → giảm RAM 10–20 lần.",
+      "hint": "Nén cấp cột trong bộ nhớ",
+      "order_index": 3
+    },
+    {
+      "id": "02ee6ae3-570e-4bd0-924b-2525f642797c",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Import Mode vs DirectQuery Mode",
+      "back_text": "- Import (mặc định): nạp & nén vào RAM, nhanh nhất, hỗ trợ đủ DAX phức tạp; hợp bảng 'tall & narrow', kém với bảng quá rộng/text dài.\n- DirectQuery: không lưu dữ liệu trong model (chỉ metadata), đọc real-time qua mạng; chậm hơn, một số DAX (iterator, time series) không tối ưu được.",
+      "hint": "Tốc độ RAM vs real-time",
+      "order_index": 4
+    },
+    {
+      "id": "61c56b27-23b9-4f68-8b89-e4506f97a04b",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Giới hạn số lần Scheduled Refresh mỗi ngày: Power BI Pro vs Premium",
+      "back_text": "- Power BI Pro: tối đa 8 lần/ngày.\n- Premium capacity (hoặc PPU): tối đa 48 lần/ngày (mỗi 30 phút).\nQuy tắc: Cần thấy dữ liệu mới mỗi 30 phút trên Pro → bắt buộc dùng DirectQuery.",
+      "hint": "8 lần vs 48 lần/ngày",
+      "order_index": 5
+    },
+    {
+      "id": "02e73477-a58a-4a97-9894-14fbd7b15c03",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Dual Storage Mode là gì và cách kích hoạt?",
+      "back_text": "Chế độ lai giữa Import và DirectQuery trong composite model: lưu dữ liệu trong RAM như Import nhưng dùng DirectQuery khi cần.\nBắt buộc: khởi tạo bảng ở DirectQuery trước rồi mới đổi Storage mode sang Dual trong Model designer.",
+      "hint": "Phải bắt đầu từ DirectQuery",
+      "order_index": 6
+    },
+    {
+      "id": "626b964d-83eb-4e4e-be50-25a30cb10b7f",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Khi nào nên dùng Composite Model (Import + DirectQuery)?",
+      "back_text": "Khi cần vừa phân tích tổng hợp nhanh vừa tra cứu chi tiết khổng lồ. Ví dụ: Sales Summary (ít cột, nhiều dòng) dùng Import mode nối với Sales Order Details (200+ cột, text dài) ở DirectQuery mode qua trang drillthrough.",
+      "hint": "Summary Import + Details DirectQuery",
+      "order_index": 7
+    },
+    {
+      "id": "2f6870b4-610a-44a5-b126-d9545df44dd5",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Nguyên tắc lưu trữ dữ liệu BI so với Transactional DB",
+      "back_text": "Transactional DB: 'When in doubt, include it.'\nBI Semantic Model: 'When in doubt, leave it out!' — luôn xóa dòng/cột không phục vụ báo cáo để giảm dung lượng và độ phức tạp.",
+      "hint": "When in doubt, leave it out",
+      "order_index": 8
+    },
+    {
+      "id": "67d7920a-1ac0-4ea5-8923-412e86d02be4",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "3 thực hành cốt lõi tối ưu kích thước mô hình Import (dưới giới hạn 1 GB của Pro)",
+      "back_text": "1) Xóa cột thừa (đặc biệt cột text dài/giá trị duy nhất).\n2) Dùng kiểu dữ liệu tiết kiệm nhất: Whole Number < Fixed Decimal < Floating-point; tách Date và Time khỏi Date/time.\n3) Nhóm & tổng hợp dữ liệu ở mức chi tiết thô nhất đáp ứng báo cáo.",
+      "hint": "Bỏ cột thừa, tối ưu grain",
+      "order_index": 9
+    },
+    {
+      "id": "e20afe4c-42dd-48df-8d5d-258555399f29",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Tại sao thay cột Description duy nhất bằng 20 giá trị Category lặp lại giúp giảm RAM mạnh?",
+      "back_text": "Vì VertiPaq nén theo cột và chỉ lưu danh sách giá trị duy nhất (dictionary). Giảm từ hàng triệu chuỗi duy nhất xuống 20 giá trị giúp tỷ lệ nén tăng vọt, tốn rất ít RAM/storage và tăng tốc gom nhóm.",
+      "hint": "Tối ưu từ điển giá trị",
+      "order_index": 10
+    },
+    {
+      "id": "b4c1a441-24f7-4c7a-9820-dc0522119ecf",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Star Schema vs Snowflake Schema",
+      "back_text": "- Star schema: Fact tables ở trung tâm, nối trực tiếp 1:* với các bảng Dimension xung quanh (chuẩn tối ưu cho Power BI).\n- Snowflake schema: một bảng Dimension nối tiếp với bảng Dimension khác (VD: Dim Geography → Dim Store → Fact Store Sales).",
+      "hint": "Cấu trúc bảng Dimension phẳng",
+      "order_index": 11
+    },
+    {
+      "id": "ad9cf442-6f6b-4938-bc5c-2e094d26c586",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "4 loại Relationship Cardinality trong Power BI",
+      "back_text": "- One-to-many (1:*) & Many-to-one (*:1): bên '1' không trùng, không blank; bên '*' cho phép trùng & trống.\n- One-to-one (1:1): cả hai bên không trùng, không blank.\n- Many-to-many (*:*): cho phép trùng & blank ở cả hai bên.",
+      "hint": "1:*, *:1, 1:1, *:*",
+      "order_index": 12
+    },
+    {
+      "id": "77f6a94c-2af7-43dd-86a6-82bfc73b9ad2",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Điều gì xảy ra nếu lần refresh sau vi phạm Cardinality (xuất hiện trùng hoặc blank ở phía '1')?",
+      "back_text": "Power BI modeling engine kiểm tra cardinality mỗi khi nạp dữ liệu; nếu vi phạm quy tắc ở phía 'one', quá trình data refresh sẽ thất bại (fail).",
+      "hint": "Validation lúc nạp dữ liệu",
+      "order_index": 13
+    },
+    {
+      "id": "84af90df-d024-4dcf-a0c0-3c3b9dbb4036",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Tại sao nên tránh Many-to-many (*:*) trực tiếp và thay bằng gì?",
+      "back_text": "Vì M2M thiếu ràng buộc toàn vẹn quan hệ nên dễ sinh kết quả bất ngờ, khó kiểm soát. Thay thế chuẩn: dùng một Bridging table ở giữa với các quan hệ 1:* được kiểm soát ở cả hai bên.",
+      "hint": "Giải pháp thay thế cho *:*",
+      "order_index": 14
+    },
+    {
+      "id": "9ac28d1f-a156-4f39-aa2b-79193966153a",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Model Layouts trong Model view hoạt động ra sao?",
+      "back_text": "Ngoài tab 'All Tables', nên tạo layout riêng cho từng Fact table (kéo Fact vào → bấm ... → Add Related Tables). Lưu ý: mỗi layout chỉ hiển thị các đường quan hệ giữa những bảng có mặt trong layout đó.",
+      "hint": "Add Related Tables cho từng Fact",
+      "order_index": 15
+    },
+    {
+      "id": "0bd180e5-8d14-422f-bd3c-98e50d7ef0db",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Filter Propagation: Single-direction vs Bidirectional (Both)",
+      "back_text": "- Single (giống diode): bộ lọc chỉ chảy 1 chiều từ phía '1' (Dimension) sang phía '*' (Fact), KHÔNG chảy ngược.\n- Both (2 chiều): bộ lọc chảy ngược từ '*' lên '1', giúp một Dimension lọc chéo sang Dimension khác qua bảng Fact.",
+      "hint": "Hướng dòng chảy bộ lọc",
+      "order_index": 16
+    },
+    {
+      "id": "0a043d65-431c-4776-b235-066174d18807",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Tại sao Bidirectional filter (Both) gây suy giảm hiệu năng nghiêm trọng?",
+      "back_text": "Với mỗi dòng Fact trả về từ bộ lọc đầu tiên, engine phải thực hiện một lượt quét riêng trên bảng Dimension đích. Nếu bảng Fact khớp hàng triệu dòng, bảng Dimension bị quét lặp lại rất nhiều lần (từ ms lên nhiều giây).",
+      "hint": "Chi phí quét lặp lại",
+      "order_index": 17
+    },
+    {
+      "id": "7bed1555-029d-4cf3-b0c7-4ed27c245f32",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Yêu cầu bắt buộc của một Date Table chuẩn để dùng Time Intelligence",
+      "back_text": "1) Phải đánh dấu 'Mark as date table' và chọn 1 cột kiểu Date (không phải Date/time).\n2) Mỗi ngày đúng 1 dòng, duy nhất và liên tục (contiguous), không bỏ sót ngày nào (phủ trọn từ 1/1 năm đầu đến 31/12 năm cuối).\nLưu ý: Khóa nối Fact có thể là Whole Number miễn bảng có cột Date chuẩn.",
+      "hint": "Cấu hình bảng ngày chuẩn",
+      "order_index": 18
+    },
+    {
+      "id": "517bbc5a-c714-4dfb-8acd-a66a0421d9c0",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Tại sao chuyên gia thường tắt tính năng Auto Date/Time?",
+      "back_text": "Auto Date/Time tự động sinh một bảng ngày ẩn cho MỌI cột kiểu ngày trong mô hình, làm phình dung lượng và không phù hợp cho báo cáo doanh nghiệp. Thay vào đó nên tự tạo hoặc import một Common Date table.",
+      "hint": "Bảng ẩn tự sinh theo cột",
+      "order_index": 19
+    },
+    {
+      "id": "af8d2139-0d6f-47c4-9028-21de2d5c4cfc",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Lợi ích của Common (Conformed) Date Table",
+      "back_text": "1) Cho phép dùng một slicer duy nhất để lọc đồng thời nhiều bảng Fact liên kết với nó.\n2) Cung cấp các thuộc tính ngày chuẩn (Year, Quarter, Month, Week) để gom nhóm và điều hướng thống nhất.",
+      "hint": "1 slicer lọc nhiều Fact",
+      "order_index": 20
+    },
+    {
+      "id": "8cfc7cad-7d72-4436-b6f6-37e5ddab2c44",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Cách triển khai lịch tài chính phi chuẩn (Fiscal Calendar / 4-4-5) trong Power BI",
+      "back_text": "Power BI không có Calendar Wizard. Có 2 cách:\n1) Thêm cột kỳ tài chính + cột chỉ mục số nguyên tuần tự (sequential index) vào Date table chuẩn.\n2) Tạo bảng fiscal periods có whole-number index liên tục để dùng DAX so sánh kỳ (VD: kỳ 93 vs kỳ 81).",
+      "hint": "Lịch phi chuẩn dùng cột index",
+      "order_index": 21
+    },
+    {
+      "id": "b77249d0-785f-4c6b-96d0-d5698e80aa98",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Role-Playing Dimension là gì và cách triển khai trong Power BI?",
+      "back_text": "Một mẫu bảng dimension dùng cho nhiều vai trò khác nhau (VD: Order Date và Delivery Date). Triển khai: tạo 1 base query Date trong Power Query (tắt Enable Load), sau đó tạo các bảng riêng bằng Reference queries.",
+      "hint": "Tái sử dụng bảng chiều",
+      "order_index": 22
+    },
+    {
+      "id": "23a14fc3-16e4-4077-b03d-22876217a093",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Khi nào đặt thuộc tính Summarization = 'Do not summarize'?",
+      "back_text": "Cho các cột kiểu số nhưng không có ý nghĩa khi cộng tổng (SUM), như Year, Postal Code dạng số, hoặc các cột khóa số (numeric keys).",
+      "hint": "Year và numeric keys",
+      "order_index": 23
+    },
+    {
+      "id": "20b49d2d-e9f8-45e5-8e6b-745fca4781d4",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Công dụng của Data Category (cột & measure)",
+      "back_text": "Gắn ngữ nghĩa đặc biệt để Power BI tự chọn cách hiển thị phù hợp: Country/City/Postal Code → tự sinh Map visual; Web URL → link bấm được; Image URL → hiển thị ảnh; Barcode → mã vạch.",
+      "hint": "Map, Web URL, Image URL",
+      "order_index": 24
+    },
+    {
+      "id": "bc9fcff9-a374-40a7-8898-19d38b31b3f6",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Công dụng của Sort by Column",
+      "back_text": "Trên ribbon Column Tools, chọn một cột khác làm chuẩn sắp xếp. Ví dụ kinh điển: sắp xếp Month Name theo Month Number (January, February, March) thay vì theo bảng chữ cái (February, January, March).",
+      "hint": "Sắp xếp tháng đúng thứ tự",
+      "order_index": 25
+    },
+    {
+      "id": "c62c22e1-1237-4629-800d-c324b8d7513f",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Các thuộc tính quan trọng của Measure (Home table, Display folder, Format)",
+      "back_text": "- Home table: bảng chứa measure (dù measure có phạm vi toàn model, có thể đổi Home table dễ dàng).\n- Format & Thousands separator: định dạng số/ngày dễ đọc.\n- Display folder: gom nhóm measure thành thư mục/thư mục con trong bảng.",
+      "hint": "Home table & Display folder",
+      "order_index": 26
+    },
+    {
+      "id": "70fe1b44-0d60-4e0d-9ddc-16869efe43ec",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "7 ứng dụng chính của ngôn ngữ DAX trong Power BI",
+      "back_text": "1) Measures (tính động)\n2) Calculated columns (tính tĩnh lúc refresh)\n3) Calculated tables (tính tĩnh lúc refresh)\n4) Auto-generated DAX queries (do visual tự sinh)\n5) Hand-typed/tool DAX queries\n6) Row-level security (RLS) filters\n7) Special-purpose objects (Calculation groups, Field parameters).",
+      "hint": "Không chỉ để viết Measure",
+      "order_index": 27
+    },
+    {
+      "id": "b0f11015-91dc-4448-ae11-106572d95145",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Implicit Measure vs Explicit Measure",
+      "back_text": "- Implicit: cột số tự tổng hợp mặc định, không dùng DAX, dễ tổng hợp sai, không chạy được với Calculation groups và hầu hết Excel PivotTables.\n- Explicit: viết bằng DAX, linh hoạt, nhất quán. Best practice: tạo explicit measures và ẩn cột số gốc.",
+      "hint": "Tự tổng hợp vs viết DAX",
+      "order_index": 28
+    },
+    {
+      "id": "69f18723-0648-48f0-9e57-886c0e176f6b",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Aggregator Functions vs Iterator Functions trong DAX",
+      "back_text": "- Aggregators: SUM(), AVERAGE(), MIN(), MAX(), MEDIAN(), STDEV(), COUNT() — tổng hợp trực tiếp trên 1 cột.\n- Iterators (đuôi X): SUMX(), AVERAGEX(), MINX(), MAXX() — duyệt từng dòng của bảng, tính biểu thức cấp dòng rồi mới tổng hợp.",
+      "hint": "SUM() vs SUMX()",
+      "order_index": 29
+    },
+    {
+      "id": "7cf35ad2-d8ea-4174-a800-1e2d4635844c",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Vai trò cốt lõi của hàm CALCULATE() trong DAX",
+      "back_text": "Thay đổi (áp dụng, ghi đè hoặc gỡ bỏ) filter context của một biểu thức tổng hợp trong measure. Tự nó không thực hiện aggregation và không lưu kết quả vào bảng.\nVD: CALCULATE([Online Sales Qty], 'Dim Product'[Category Name] = \"Cell phones\")",
+      "hint": "Hàm thay đổi Filter Context",
+      "order_index": 30
+    },
+    {
+      "id": "7e793032-2822-4d2e-ad3f-ba9aca46a227",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "DATESMTD() / DATESYTD() / PARALLELPERIOD() vs TOTALMTD() / TOTALYTD()",
+      "back_text": "- DATESMTD(), DATESYTD(), PARALLELPERIOD(): trả về bảng ngày đã lọc → phải đặt bên trong CALCULATE().\n- TOTALMTD(), TOTALYTD(): là wrapper functions gộp sẵn cả CALCULATE() lẫn lọc ngày.\nVD: TOTALMTD([Online Sales Qty], 'Dim Date'[Date])",
+      "hint": "Hàm bảng vs hàm bọc sẵn",
+      "order_index": 31
+    },
+    {
+      "id": "118250e0-e007-419a-afcb-5085af34989f",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Calculated Column vs Measure (thời điểm tính & giới hạn lưu trữ)",
+      "back_text": "- Calculated column: phạm vi 1 dòng, tính lúc refresh, lưu tĩnh tốn RAM; KHÔNG thêm được vào bảng DirectQuery hoặc model Direct Lake. Dùng cho binning, flag, aging bucket.\n- Measure: tính động theo filter context khi tương tác visual, không tốn RAM lưu trữ.",
+      "hint": "Thời điểm tính và lưu trữ",
+      "order_index": 32
+    },
+    {
+      "id": "0c4be269-baad-4e2d-86f2-145209a1a2a9",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Cú pháp tạo bảng ngày bằng Calculated Table trong DAX",
+      "back_text": "Dùng CALENDAR(DATE(y1,m1,d1), DATE(y2,m2,d2)) bọc trong ADDCOLUMNS() để thêm các cột Year, Month Name, Month Number:\nADDCOLUMNS(CALENDAR(...), \"Year\", YEAR([Date]), \"Month Name\", FORMAT([Date], \"MMMM\"))",
+      "hint": "ADDCOLUMNS + CALENDAR",
+      "order_index": 33
+    },
+    {
+      "id": "4eca1ecb-26b0-41f5-a38d-6c63bae95525",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Cấu trúc một DAX Query chuẩn (EVALUATE, SUMMARIZECOLUMNS, TREATAS, DEFINE VAR)",
+      "back_text": "- DEFINE VAR: khai báo biến (như bảng lọc).\n- TREATAS({2022}, 'Dim Date'[Year]): áp tập giá trị làm bộ lọc lên cột.\n- EVALUATE SUMMARIZECOLUMNS(...): trả về tập kết quả dạng dòng và cột.",
+      "hint": "DEFINE VAR + EVALUATE + TREATAS",
+      "order_index": 34
+    },
+    {
+      "id": "323c8c8b-9aab-4f09-9e60-83d2a1ef943e",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Performance Analyzer & DAX Query View dùng để làm gì?",
+      "back_text": "- Performance Analyzer (tab View trong Report designer): ghi lại DAX query và thời gian chạy (ms) của từng visual để tìm visual/measure chậm nhất.\n- DAX Query View (tích hợp từ 2024): mở, chỉnh sửa và chạy trực tiếp DAX query ngay trong Power BI Desktop.",
+      "hint": "Đo độ chậm và chạy DAX",
+      "order_index": 35
+    },
+    {
+      "id": "bf107358-0fed-472a-a3db-efaff347a4fe",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Calculation Group là gì và đánh đổi (trade-off) lớn nhất khi bật?",
+      "back_text": "Định nghĩa logic tính toán (như MTD, YTD, Prev Month % Diff) một lần trong Model view của Power BI Desktop rồi áp lên mọi measure qua SELECTEDMEASURE() và SELECTEDMEASUREFORMATSTRING().\nĐánh đổi: bắt buộc vô hiệu hóa (discourage) toàn bộ implicit measures trong model.",
+      "hint": "SELECTEDMEASURE() & mất implicit measures",
+      "order_index": 36
+    },
+    {
+      "id": "dd89b672-7d85-478b-be7c-38d306379de2",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Quyền truy cập bắt buộc để Row-Level Security (RLS) có tác dụng",
+      "back_text": "Người dùng PHẢI có quyền Viewer đối với semantic model/workspace. Các quyền cao hơn (Admin, Member, Contributor) sẽ KHÔNG bị ảnh hưởng bởi bộ lọc RLS.",
+      "hint": "Chỉ Viewer mới bị lọc RLS",
+      "order_index": 37
+    },
+    {
+      "id": "08280b88-8bb0-48b9-a1ad-c8c3a117dc39",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Standard (Role-based) RLS vs Dynamic RLS",
+      "back_text": "- Standard RLS: điều kiện lọc cố định cho từng role (VD: ContinentName = \"North America\"). Hợp khi ít điều kiện.\n- Dynamic RLS: dựa trên bảng mapping user ↔ key và biểu thức DAX dùng USERNAME() hoặc USERPRINCIPALNAME() (VD: LOOKUPVALUE()). Linh hoạt nhưng giảm hiệu năng vì đánh giá trên từng dòng.",
+      "hint": "Lọc tĩnh vs lọc theo user",
+      "order_index": 38
+    },
+    {
+      "id": "8451a21c-041c-459b-8225-c8248adfa838",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "USERNAME() vs USERPRINCIPALNAME() trong Desktop và Power BI Service",
+      "back_text": "- Power BI Desktop: USERNAME() trả về dạng domain\\user (VD: AzureAD\\PaulTurley), còn USERPRINCIPALNAME() trả về email UPN (paul@intelligentbiz.net).\n- Power BI Service: cả hai đều trả về email UPN của người dùng đăng nhập.",
+      "hint": "Domain\\User vs Email UPN",
+      "order_index": 39
+    },
+    {
+      "id": "5c22b666-9825-43db-862a-0531a73a5c26",
+      "chapter_id": "2f481f0c-4b60-4d15-b783-9699dfa02380",
+      "front_text": "Incremental Refresh: 3 yêu cầu bắt buộc & bẫy Non-Foldable Queries",
+      "back_text": "Yêu cầu: (1) cột phân vùng kiểu Date/time, (2) 2 tham số Date/time tên RangeStart & RangeEnd, (3) lọc >= RangeStart AND < RangeEnd. Hỗ trợ cả Pro (tối đa 1 GB) & Premium.\nBẫy: nếu truy vấn không hỗ trợ query folding, service chạy truy vấn cho từng partition → kéo lại toàn bộ nguồn nhiều lần, cực chậm!",
+      "hint": "RangeStart/RangeEnd + Query Folding",
+      "order_index": 40
+    }
+  ]
+}

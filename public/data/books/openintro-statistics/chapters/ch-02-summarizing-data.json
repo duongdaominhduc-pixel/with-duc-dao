@@ -1,0 +1,1529 @@
+{
+  "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+  "chapter_number": 2,
+  "slug": "ch-02-summarizing-data",
+  "title": "Chương 2: Summarizing Data (Tóm tắt dữ liệu số & phân loại)",
+  "summary": "Chương 2 trình bày toàn diện các phương pháp tóm tắt bằng số và trực quan hóa cho cả dữ liệu số (scatterplot, dot plot, histogram, box plot, mean, weighted mean, variance, standard deviation, median, IQR, outlier fences, robust statistics, biến đổi dữ liệu log và intensity map) lẫn dữ liệu phân loại (frequency table, contingency table, row/column proportions, stacked/side-by-side/standardized bar plots, mosaic plot, pie chart, và so sánh biến số qua các nhóm bằng side-by-side box plots & hollow histograms). Phần cuối chương giới thiệu tư duy suy luận thống kê qua Case Study 2.3 (thí nghiệm ngẫu nhiên vắc-xin sốt rét PfSPZ) sử dụng kiểm định mô phỏng ngẫu nhiên (randomization test) để đánh giá giữa mô hình độc lập H0 và mô hình đối HA.",
+  "questions": [
+    {
+      "id": "22201e55-7ad6-4a7b-a39f-88849a126614",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Một tập dữ liệu khách hàng chứa các cột: `zip_code` (mã bưu chính), `loan_amount` (số tiền vay, USD), `area_code` (mã vùng điện thoại) và `interest_rate` (lãi suất, %). Theo tiêu chuẩn phân loại dữ liệu trong Chương 2, biến nào sau đây KHÔNG phải là biến số (numerical variable) dù được lưu dưới dạng chữ số?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`loan_amount` vì số tiền vay thường được làm tròn theo bội số của 100 USD."
+        },
+        {
+          "id": "b",
+          "text": "`zip_code` và `area_code` vì hiệu số học giữa hai giá trị không mang ý nghĩa định lượng thực tế."
+        },
+        {
+          "id": "c",
+          "text": "`interest_rate` vì lãi suất được biểu diễn bằng đơn vị phần trăm thay vì số nguyên."
+        },
+        {
+          "id": "d",
+          "text": "`loan_amount` và `interest_rate` vì chúng thuộc tập mẫu `loan50` có kích thước nhỏ."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Một biến số (numerical variable) thực thụ phải cho phép thực hiện các phép toán số học (cộng, trừ, tính trung bình) có ý nghĩa; `zip_code` và `area_code` chỉ là nhãn định danh địa lý (categorical) dù viết bằng chữ số. Phương án a sai vì làm tròn không làm mất bản chất định lượng của số tiền. Phương án c sai vì phần trăm vẫn cộng trừ và tính trung bình có nghĩa. Phương án d sai vì kích thước mẫu không quyết định loại biến.",
+      "order_index": 1
+    },
+    {
+      "id": "c2428618-8c12-4c0b-9ad4-4fc149dd1e5a",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Khi vẽ scatterplot giữa `median_hh_income` (thu nhập hộ gia đình trung vị) và `poverty` (tỷ lệ nghèo) cho 3,142 quận của Mỹ, các điểm tạo thành một đường cong giảm dần (nonlinear association). Trường hợp nào sau đây thể hiện mối liên hệ hình móng ngựa (horseshoe-shaped / ∩) trên scatterplot?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thu nhập càng cao thì số tiền vay càng tăng theo một đường thẳng ổn định."
+        },
+        {
+          "id": "b",
+          "text": "Lượng nước uống mỗi ngày rất ít hoặc quá nhiều đều gây hại cho sức khỏe, còn mức trung bình mang lại sức khỏe tối ưu."
+        },
+        {
+          "id": "c",
+          "text": "Tỷ lệ thất nghiệp và tỷ lệ sở hữu nhà hoàn toàn độc lập, tạo thành đám mây điểm phân tán ngẫu nhiên."
+        },
+        {
+          "id": "d",
+          "text": "Lãi suất cho vay tăng đều khi điểm tín dụng của người vay giảm xuống."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Mối liên hệ hình móng ngựa (∩) xảy ra khi biến phản hồi tăng lên đến mức tối ưu ở vùng giữa của biến giải thích rồi lại giảm xuống ở hai cực (như sức khỏe theo lượng nước tiêu thụ trong Guided Practice 2.3). Phương án a và d mô tả mối liên hệ tuyến tính (dương và âm). Phương án c mô tả trạng thái không có mối liên hệ (no association).",
+      "order_index": 2
+    },
+    {
+      "id": "9b583601-d48f-4b51-98a4-cc1614508062",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trong tập mẫu `loan50` ($n = 50$), lãi suất trung bình mẫu là $\\bar{x} = 11.57\\%$. Phát biểu nào sau đây mô tả ĐÚNG nhất mối quan hệ giữa $\\bar{x}$ và trung bình tổng thể $\\mu$?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\bar{x}$ luôn bằng chính xác $\\mu$ miễn là dữ liệu được trực quan hóa bằng stacked dot plot."
+        },
+        {
+          "id": "b",
+          "text": "$\\bar{x}$ là một ước lượng điểm (point estimate) cho $\\mu$, và nhìn chung sẽ chính xác hơn khi kích thước mẫu $n$ lớn hơn."
+        },
+        {
+          "id": "c",
+          "text": "$\\mu$ được tính từ 50 khoản vay trong mẫu, còn $\\bar{x}$ là giá trị lý thuyết của toàn bộ các khoản vay trên Lending Club."
+        },
+        {
+          "id": "d",
+          "text": "$\\bar{x}$ chỉ dùng để ước lượng $\\mu$ khi phân phối của dữ liệu hoàn toàn đối xứng (symmetric)."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Trung bình mẫu $\\bar{x}$ là ước lượng điểm (point estimate) cho trung bình tổng thể $\\mu$; mẫu càng lớn (và đại diện tốt) thì ước lượng càng gần $\\mu$. Phương án a sai vì mẫu luôn có biến động chọn mẫu nên $\\bar{x}$ hiếm khi bằng chính xác $\\mu$. Phương án c đảo ngược ký hiệu giữa tổng thể ($\\mu$) và mẫu ($\\bar{x}$). Phương án d sai vì $\\bar{x}$ vẫn là ước lượng cho $\\mu$ ngay cả khi dữ liệu lệch (chỉ là không còn đại diện tốt cho giá trị 'điển hình' của cá thể).",
+      "order_index": 3
+    },
+    {
+      "id": "10468da5-39ad-461f-afe4-6e02ec041c05",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Một bệnh viện A ghi nhận 200 ca lên cơn hen suyễn trên 500 bệnh nhân, còn bệnh viện B ghi nhận 300 ca trên 1,000 bệnh nhân. Sử dụng giá trị trung bình (mean) để chuẩn hóa so sánh, kết luận nào sau đây chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bệnh viện B có mức độ nghiêm trọng cao hơn vì tổng số ca (300) lớn hơn bệnh viện A (200)."
+        },
+        {
+          "id": "b",
+          "text": "Bệnh viện A có số ca trung bình trên mỗi bệnh nhân cao hơn (0.40 ca/người so với 0.30 ca/người)."
+        },
+        {
+          "id": "c",
+          "text": "Hai bệnh viện có mức độ như nhau vì số bệnh nhân ở B gấp đôi A."
+        },
+        {
+          "id": "d",
+          "text": "Không thể so sánh bằng mean vì số ca lên cơn hen là số nguyên rời rạc."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Mean giúp chuẩn hóa chỉ số trên cùng đơn vị quy mô: bệnh viện A có $200/500 = 0.40$ ca/bệnh nhân, cao hơn bệnh viện B là $300/1000 = 0.30$ ca/bệnh nhân (tương tự Example 2.7). Phương án a sai vì bỏ qua sự chênh lệch quy mô mẫu. Phương án c sai vì tỷ lệ 300/200 = 1.5 chứ không phải 2. Phương án d sai vì mean hoàn toàn áp dụng được cho biến số rời rạc.",
+      "order_index": 4
+    },
+    {
+      "id": "f4f84628-1140-44a6-9f83-74fe98b5fb4e",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trong một lớp có 24 sinh viên thi đúng lịch với điểm trung bình là 74. Sau đó, 1 sinh viên thi bù và đạt 64 điểm. Điểm trung bình mới của cả 25 sinh viên và tác động lên độ lệch chuẩn (SD) là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trung bình mới là 69.0 điểm; SD giảm vì điểm mới nằm dưới trung bình."
+        },
+        {
+          "id": "b",
+          "text": "Trung bình mới là 73.6 điểm; SD tăng vì điểm 64 cách trung bình 74 một khoảng khá lớn (10 điểm)."
+        },
+        {
+          "id": "c",
+          "text": "Trung bình mới là 73.6 điểm; SD giữ nguyên vì chỉ thêm đúng 1 quan sát."
+        },
+        {
+          "id": "d",
+          "text": "Trung bình mới là 74.0 điểm; SD không đổi vì trung bình có tính bền vững (robust)."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Áp dụng weighted mean (Exercise 2.27): $\\bar{x}_{\\text{mới}} = \\frac{24 \\times 74 + 64}{25} = \\frac{1840}{25} = 73.6$. Vì 64 nằm cách trung bình 10 điểm (xa hơn mức dao động điển hình quanh 74), việc thêm điểm này làm tăng độ phân tán (SD tăng). Phương án a sai vì lấy trung bình cộng đơn giản $(74+64)/2 = 69$, bỏ qua trọng số 24 vs 1. Phương án c sai vì thêm một điểm cách xa trung bình sẽ làm thay đổi SD. Phương án d sai vì mean không có tính robust.",
+      "order_index": 5
+    },
+    {
+      "id": "cd31f9ff-ab1e-480b-9485-b3c7258c5621",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Khi tính thu nhập bình quân đầu người (per capita income) của toàn nước Mỹ từ dữ liệu thu nhập bình quân của 3,142 quận, tại sao trung bình có trọng số theo dân số ($\\$30,861$) lại khác biệt đáng kể so với trung bình cộng đơn giản của 3,142 quận ($\\$26,093$)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì trung bình cộng đơn giản gán trọng số như nhau cho quận đông dân (thường thu nhập cao hơn) và quận ít dân (thường thu nhập thấp hơn)."
+        },
+        {
+          "id": "b",
+          "text": "Vì trung bình có trọng số tự động loại bỏ các quận ngoại lai (outliers) trước khi tính toán."
+        },
+        {
+          "id": "c",
+          "text": "Vì trung bình cộng đơn giản chia cho $n - 1$ thay vì chia cho $n$."
+        },
+        {
+          "id": "d",
+          "text": "Vì dữ liệu thu nhập của 3,142 quận là biến phân loại nên không thể tính trung bình đơn giản."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Trong Example 2.8, mỗi quận có quy mô dân số rất khác nhau; các quận đô thị đông dân thường có thu nhập bình quân cao hơn, nên weighted mean theo dân số phản ánh đúng thu nhập bình quân đầu người toàn quốc ($\\$30,861$), còn simple mean đánh đồng mọi quận dẫn đến bị kéo xuống ($\\$26,093$). Phương án b sai vì weighted mean không loại bỏ outliers. Phương án c nhầm công thức của sample variance ($n-1$). Phương án d sai vì thu nhập là biến số.",
+      "order_index": 6
+    },
+    {
+      "id": "2742a43a-e1e8-4b4e-b1f0-743817ade4dd",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trên một histogram có các khoảng chia (bins) là $[5, 7.5)$, $[7.5, 10)$, $[10, 12.5)$... theo quy ước tiêu chuẩn của *OpenIntro Statistics* (giá trị biên rơi vào khoảng bên trái/thấp hơn, tức nửa khoảng $(a, b]$), một khoản vay có lãi suất đúng bằng $10.00\\%$ sẽ được xếp vào bin nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bin thấp hơn: từ $7.5\\%$ đến $10.0\\%$."
+        },
+        {
+          "id": "b",
+          "text": "Bin cao hơn: từ $10.0\\%$ đến $12.5\\%$."
+        },
+        {
+          "id": "c",
+          "text": "Chia đều 0.5 đơn vị cho cả hai bin liền kề."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ khỏi histogram vì nằm đúng trên đường biên."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Trong mục 2.1.3 của *OpenIntro Statistics*, sách nêu rõ quy ước rằng một giá trị rơi đúng vào đường biên (như $10.00\\%$) sẽ được tính vào bin thấp hơn (lower bin: $7.5\\%$–$10.0\\%$). Phương án b ngược với quy ước trong sách. Phương án c và d đều sai về cách đếm tần suất trong histogram.",
+      "order_index": 7
+    },
+    {
+      "id": "0702b9dc-5033-439d-b7e5-fceca6be056b",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "multi_select",
+      "prompt": "Chọn TẤT CẢ các phát biểu ĐÚNG về khái niệm mode (đỉnh phân phối) và hình dạng phân phối (distribution shape) trong phân tích dữ liệu thực tế:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong phân tích dữ liệu, mode được hiểu là đỉnh nổi bật (prominent peak) trên histogram thay vì giá trị lặp lại nhiều lần nhất theo nghĩa toán học cứng nhắc."
+        },
+        {
+          "id": "b",
+          "text": "Phân phối chiều cao gộp chung của học sinh tiểu học (lớp K–3) và giáo viên trưởng thành trong trường có khả năng là phân phối hai đỉnh (bimodal)."
+        },
+        {
+          "id": "c",
+          "text": "Một phân phối lệch phải (right-skewed) có đuôi dài kéo về phía bên trái (các giá trị nhỏ)."
+        },
+        {
+          "id": "d",
+          "text": "Histogram giúp quan sát mật độ dữ liệu (data density) tốt hơn dot plot khi kích thước mẫu lên tới hàng nghìn quan sát."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là a, b, d: (a) Đúng vì với dữ liệu liên tục thực tế, các giá trị hiếm khi trùng khớp chính xác nên mode chỉ đỉnh nổi bật; (b) Đúng (Guided Practice 2.12), hai nhóm có chiều cao trung tâm tách biệt tạo 2 đỉnh rõ rệt; (d) Đúng vì dot plot bị rối khi $n$ rất lớn còn histogram gom nhóm theo bin rất gọn. Phương án c sai vì right-skewed (lệch phải) có đuôi dài kéo về phía bên phải (các giá trị lớn/dương).",
+      "order_index": 8
+    },
+    {
+      "id": "5878b58e-d580-4eca-bbdb-b9014c734d24",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Một khảo sát về số lượng bạn bè trên Facebook của người dùng cho thấy $\\text{median} = 100$ và $\\text{mean} = 190$. Dựa vào tỷ số $\\bar{x} / \\text{median} = 1.9 > 1$, bạn có thể suy luận gì về hình dạng phân phối dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phân phối đối xứng (symmetric) với một đỉnh duy nhất."
+        },
+        {
+          "id": "b",
+          "text": "Phân phối lệch phải (right-skewed), có một số người dùng sở hữu lượng bạn bè rất lớn kéo mean lên cao."
+        },
+        {
+          "id": "c",
+          "text": "Phân phối lệch trái (left-skewed), phần lớn người dùng có gần 0 bạn bè."
+        },
+        {
+          "id": "d",
+          "text": "Phân phối đồng nhất (uniform) từ 100 đến 190 bạn bè."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Khi $\\text{mean} > \\text{median}$ (tức $\\bar{x}/\\text{median} > 1$, như Exercise 2.14 & 2.30), các giá trị cực lớn ở đuôi phải kéo giá trị trung bình lên cao hơn trung vị, biểu thị phân phối lệch phải (right-skewed). Phương án a sai vì phân phối đối xứng có $\\bar{x} \\approx \\text{median}$. Phương án c sai vì lệch trái có $\\bar{x} < \\text{median}$. Phương án d sai vì phân phối đồng nhất đối xứng nên $\\text{mean} = \\text{median}$.",
+      "order_index": 9
+    },
+    {
+      "id": "cf3bfd32-c5b4-4272-811b-1650d7823e78",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trong một kỳ thi Lịch sử có điểm tối đa là 100, kết quả lớp học đạt $\\bar{x} = 85$ và $s = 15$. Chỉ dựa trên hai con số này và giới hạn điểm tối đa 100, hình dạng phân phối điểm thi có khả năng cao nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lệch phải (right-skewed) vì điểm trung bình cao hơn 50."
+        },
+        {
+          "id": "b",
+          "text": "Lệch trái (left-skewed) vì phía trên $\\bar{x}$ bị chặn cứng ở 100 (chỉ cách $1\\,s$), nên để đạt $s = 15$ phải có đuôi kéo dài về phía điểm thấp."
+        },
+        {
+          "id": "c",
+          "text": "Hoàn toàn đối xứng quanh 85 vì khoảng $\\bar{x} \\pm 2s$ nằm trọn trong $[0, 100]$."
+        },
+        {
+          "id": "d",
+          "text": "Hai đỉnh (bimodal) với một đỉnh ở 70 và một đỉnh ở 100."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Tương tự Exercise 2.32, điểm tối đa là 100 chỉ cách $\\bar{x} = 85$ đúng $1\\,s$ ($85 + 15 = 100$), không thể có điểm vượt quá 100. Để độ lệch chuẩn lớn tới 15, dữ liệu phải có đuôi dài kéo về phía điểm thấp hơn 85, tức lệch trái (left-skewed). Phương án a nhầm giữa giá trị lớn và hướng lệch. Phương án c sai vì $85 + 2(15) = 115 > 100$, vượt giới hạn tối đa. Phương án d không có căn cứ để khẳng định có đúng hai đỉnh.",
+      "order_index": 10
+    },
+    {
+      "id": "3381e75e-26ea-42ed-8faf-a66c7ab0f745",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Công thức tính phương sai mẫu (sample variance) là $s^2 = \\frac{\\sum_{i=1}^n (x_i - \\bar{x})^2}{n - 1}$. Tại sao độ lệch chuẩn mẫu $s = \\sqrt{s^2}$ thường được ưu tiên khi diễn giải độ phân tán của lãi suất (`interest_rate`, đơn vị %) so với $s^2$?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì $s$ có cùng đơn vị đo (%) với dữ liệu gốc, còn $s^2$ mang đơn vị bình phương ($\\%^2$) khó diễn giải trực tiếp."
+        },
+        {
+          "id": "b",
+          "text": "Vì $s$ là thống kê bền vững (robust) không bị ảnh hưởng bởi ngoại lai, trong khi $s^2$ bị ảnh hưởng."
+        },
+        {
+          "id": "c",
+          "text": "Vì $s$ chia cho $n$ nên luôn nhỏ hơn $s^2$ trong mọi bộ dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Vì $s$ cho phép nhận giá trị âm để biểu thị hướng lệch của phân phối."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Lấy căn bậc hai giúp $s$ quay về đúng đơn vị của dữ liệu gốc (ví dụ $s = 5.05\\%$ thay vì $s^2 = 25.52\\%^2$), giúp mô tả khoảng cách điển hình quanh mean một cách trực quan. Phương án b sai vì cả $s$ và $s^2$ đều không bền vững trước outliers. Phương án c sai vì cả hai đều chia $n-1$, và nếu $0 < s^2 < 1$ thì $s > s^2$. Phương án d sai vì độ lệch chuẩn không bao giờ âm ($s \\ge 0$).",
+      "order_index": 11
+    },
+    {
+      "id": "09cd106a-5ec1-4f2b-bdef-f8018431e8b8",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "multi_select",
+      "prompt": "Trong công thức phương sai mẫu $s^2 = \\frac{\\sum (x_i - \\bar{x})^2}{n - 1}$, việc bình phương từng độ lệch $(x_i - \\bar{x})^2$ mang lại những hệ quả toán học nào sau đây? (Chọn TẤT CẢ đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ dấu âm để các độ lệch dương và âm không triệt tiêu nhau khi cộng tổng."
+        },
+        {
+          "id": "b",
+          "text": "Khuếch đại (đánh trọng số lớn hơn) đối với các quan sát nằm rất xa giá trị trung bình."
+        },
+        {
+          "id": "c",
+          "text": "Đảm bảo $s^2$ không bao giờ bị thay đổi khi thêm một giá trị ngoại lai cực lớn vào mẫu."
+        },
+        {
+          "id": "d",
+          "text": "Làm cho $s^2$ luôn lớn hơn hoặc bằng 0."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là a, b, d: Tổng các độ lệch chưa bình phương $\\sum (x_i - \\bar{x})$ luôn bằng 0, nên bình phương giúp khử dấu âm (a), làm $s^2 \\ge 0$ (d), đồng thời phạt nặng hơn các điểm xa trung bình (b). Phương án c sai hoàn toàn vì chính việc bình phương khiến $s^2$ và $s$ cực kỳ nhạy cảm với outliers.",
+      "order_index": 12
+    },
+    {
+      "id": "597d7b62-c514-4317-acbf-9d68314bee35",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Cho ba phân phối rất khác nhau (một phân phối hai đỉnh đối xứng, một phân phối một đỉnh đối xứng, và một phân phối lệch phải mạnh) nhưng CẢ BA đều có cùng $\\mu = 0$ và $\\sigma = 1$ (như Hình 2.9 trong sách). Bài học quan trọng nhất rút ra từ ví dụ này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trung bình và độ lệch chuẩn là đủ để tái tạo hoàn toàn hình dạng của mọi phân phối số."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ báo cáo mean và SD là chưa đủ; cần mô tả thêm hình dạng phân phối (độ lệch và số đỉnh) hoặc trực quan hóa bằng biểu đồ."
+        },
+        {
+          "id": "c",
+          "text": "Mọi phân phối có $\\mu = 0, \\sigma = 1$ đều tuân thủ chính xác quy tắc 70% trong 1 SD và 95% trong 2 SD."
+        },
+        {
+          "id": "d",
+          "text": "Độ lệch chuẩn $\\sigma$ chỉ có giá trị sử dụng cho phân phối một đỉnh đối xứng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Hình 2.9 chứng minh rằng các phân phối có hình dạng cực kỳ khác biệt vẫn có thể có cùng $\\mu$ và $\\sigma$; do đó luôn cần kết hợp thống kê mô tả với hình dạng (skew, modality) và biểu đồ. Phương án a trái ngược với kết luận này. Phương án c sai vì sách nhấn mạnh quy tắc ~70% / ~95% chỉ là ước lượng thô (rough rule of thumb), không phải quy luật cứng cho mọi phân phối. Phương án d sai vì $\\sigma$ vẫn tính được cho mọi phân phối số, chỉ cần hiểu giới hạn của nó.",
+      "order_index": 13
+    },
+    {
+      "id": "228894b3-49cc-43e3-8ce5-c95f43dddb69",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Một bộ dữ liệu gồm 8 quan sát đã sắp xếp tăng dần: `4, 6, 8, 10, 14, 16, 20, 42`. Giá trị trung vị (median) của bộ dữ liệu này là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10"
+        },
+        {
+          "id": "b",
+          "text": "12"
+        },
+        {
+          "id": "c",
+          "text": "14"
+        },
+        {
+          "id": "d",
+          "text": "15"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Vì $n = 8$ là số chẵn, median là trung bình cộng của hai giá trị nằm chính giữa (vị trí thứ 4 là 10 và vị trí thứ 5 là 14): $(10 + 14)/2 = 12$. Phương án a và c chỉ lấy một trong hai số ở giữa. Phương án d ($15$) là giá trị trung bình cộng (mean) của cả 8 số, bị kéo lên bởi giá trị ngoại lai 42.",
+      "order_index": 14
+    },
+    {
+      "id": "f78b1d4a-3ff3-4f15-9a97-c5c105594f09",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trong tập `loan50`, lãi suất có $Q_1 = 7.96\\%$, $\\text{median} = 9.93\\%$, và $Q_3 = 13.72\\%$. Ngưỡng trên (upper fence) dùng để xác định ngoại lai nghi ngờ (suspected outliers) trên box plot là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "19.48%"
+        },
+        {
+          "id": "b",
+          "text": "22.36%"
+        },
+        {
+          "id": "c",
+          "text": "16.60%"
+        },
+        {
+          "id": "d",
+          "text": "18.57%"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Ta có $\\text{IQR} = Q_3 - Q_1 = 13.72 - 7.96 = 5.76\\%$. Ngưỡng trên (upper fence) $= Q_3 + 1.5 \\times \\text{IQR} = 13.72 + 1.5 \\times 5.76 = 13.72 + 8.64 = 22.36\\%$. Phương án a tính nhầm $Q_3 + 1.0 \\times \\text{IQR}$. Phương án c tính nhầm $Q_3 + 0.5 \\times \\text{IQR}$. Phương án d dùng nhầm $\\text{median} + 1.5 \\times \\text{IQR}$.",
+      "order_index": 15
+    },
+    {
+      "id": "db1a7931-b1f6-443f-97bf-0d3b1408b449",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Quy tắc vẽ râu (whisker) của box plot trong *OpenIntro Statistics* hoạt động như thế nào khi dữ liệu KHÔNG có điểm nào nằm đúng tại ngưỡng $Q_3 + 1.5 \\times \\text{IQR}$?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Râu trên luôn kéo dài chính xác đến đúng vị trí $Q_3 + 1.5 \\times \\text{IQR}$ bất kể có điểm dữ liệu tại đó hay không."
+        },
+        {
+          "id": "b",
+          "text": "Râu trên chỉ kéo dài đến giá trị quan sát thực tế lớn nhất nhưng vẫn nằm trong (không vượt quá) ngưỡng $Q_3 + 1.5 \\times \\text{IQR}$."
+        },
+        {
+          "id": "c",
+          "text": "Râu trên kéo dài đến giá trị lớn nhất của toàn bộ tập dữ liệu, kể cả các ngoại lai."
+        },
+        {
+          "id": "d",
+          "text": "Râu trên luôn có độ dài bằng đúng độ dài của râu dưới để đảm bảo tính cân đối."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Ngưỡng $Q_3 + 1.5 \\times \\text{IQR}$ chỉ là giới hạn tối đa (maximum reach) của râu; thực tế râu luôn dừng lại ở quan sát thực tế xa nhất còn nằm trong hàng rào (fence). Phương án a là lỗi hiểu nhầm rất phổ biến. Phương án c mô tả dạng box plot không tách outlier, trái với chuẩn của sách. Phương án d sai vì dữ liệu lệch sẽ có hai râu dài ngắn khác nhau.",
+      "order_index": 16
+    },
+    {
+      "id": "d40225e7-de47-49aa-982c-9c109f869db0",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "multi_select",
+      "prompt": "So sánh ưu và nhược điểm giữa histogram và box plot khi biểu diễn cùng một biến số (như Exercise 2.13). Chọn TẤT CẢ các phát biểu ĐÚNG:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Histogram cho thấy rõ phân phối có hai đỉnh (bimodal) hay nhiều đỉnh, trong khi box plot che mất đặc điểm này."
+        },
+        {
+          "id": "b",
+          "text": "Box plot giúp đọc trực tiếp trung vị ($Q_2$), $Q_1$, $Q_3$, IQR và đánh dấu rõ các điểm nghi ngờ là ngoại lai (outliers)."
+        },
+        {
+          "id": "c",
+          "text": "Box plot luôn hiển thị chính xác giá trị trung bình mẫu ($\\bar{x}$) bằng đường kẻ đậm bên trong hộp."
+        },
+        {
+          "id": "d",
+          "text": "Khi cần kiểm tra ngoại lai, các mục đích quan trọng gồm phát hiện độ lệch mạnh, bắt lỗi nhập/thu thập dữ liệu, và khám phá đặc tính thú vị của dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là a, b, d: (a) Đúng, box plot chỉ tóm tắt 5 số nên không thể hiện được tính hai đỉnh; (b) Đúng, đây là thế mạnh cốt lõi của box plot; (d) Đúng theo 3 lý do kiểm tra outlier ở mục 2.1.5. Phương án c sai vì đường kẻ đậm bên trong hộp của box plot là trung vị (median), không phải trung bình ($\\bar{x}$).",
+      "order_index": 17
+    },
+    {
+      "id": "00922446-3a73-4d39-8752-f0fbd0aef9e3",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trong tập `loan50`, lãi suất cao nhất là $26.30\\%$. Giả sử do lỗi gõ nhầm, giá trị này bị sửa thành $35.00\\%$ (các giá trị còn lại giữ nguyên). Điều gì xảy ra với các thống kê mô tả của bộ dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả mean, SD, median và IQR đều tăng mạnh."
+        },
+        {
+          "id": "b",
+          "text": "Mean và SD đều tăng lên, còn median ($9.93\\%$) và IQR ($5.76\\%$) giữ nguyên không đổi."
+        },
+        {
+          "id": "c",
+          "text": "Mean tăng nhưng SD giảm vì khoảng cách giữa các giá trị ở giữa không đổi."
+        },
+        {
+          "id": "d",
+          "text": "Median tăng nhẹ còn IQR không đổi."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Median và IQR là các thống kê bền vững (robust statistics), chỉ nhạy cảm với các quan sát quanh $Q_1$, median và $Q_3$, nên việc đẩy cực trị từ $26.30\\%$ lên $35.00\\%$ không làm thay đổi chúng (mục 2.1.6: $\\bar{x}$ tăng $11.57\\% \\to 11.74\\%$, $s$ tăng $5.05\\% \\to 5.68\\%$). Phương án a, c, d đều sai về tính chất bền vững và phản ứng của SD trước ngoại lai.",
+      "order_index": 18
+    },
+    {
+      "id": "67755d94-ea9b-455b-8aad-a4c046433947",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Một nhà phân tích đề xuất dùng chỉ số `midrange` $= \\frac{\\min + \\max}{2}$ để đo tâm phân phối của thu nhập khách hàng tại một quán cà phê vì dễ tính. Nhận định nào sau đây về tính bền vững (robustness) của `midrange` là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`midrange` rất bền vững vì nó chỉ dùng hai con số thay vì toàn bộ $n$ quan sát."
+        },
+        {
+          "id": "b",
+          "text": "`midrange` KHÔNG bền vững vì nó phụ thuộc hoàn toàn vào hai giá trị cực biên ($\\min$ và $\\max$), nên chỉ cần 1 ngoại lai là giá trị thay đổi dữ dội."
+        },
+        {
+          "id": "c",
+          "text": "`midrange` có mức độ bền vững tương đương với median."
+        },
+        {
+          "id": "d",
+          "text": "`midrange` luôn bằng với mean trong mọi tập dữ liệu có ngoại lai."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Tương tự Exercise 2.18, vì chỉ dựa vào $\\min$ và $\\max$, `midrange` thậm chí còn nhạy cảm với ngoại lai hơn cả mean — chỉ cần một tỷ phú bước vào quán cà phê, $\\max$ tăng vọt kéo `midrange` tăng mạnh ngay lập tức. Phương án a và c sai vì nhầm sự đơn giản với tính robust. Phương án d sai vì `midrange` và mean nhìn chung khác nhau.",
+      "order_index": 19
+    },
+    {
+      "id": "170295d9-49c5-4195-8c38-600023a4d26f",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Một ngân hàng muốn lập kế hoạch ngân sách để ước tính TỔNG số tiền vốn cần chuẩn bị nhằm giải ngân cho 1,000 khoản vay sắp tới, biết rằng phân phối số tiền vay hơi lệch phải. Ngân hàng nên dùng giá trị nào để nhân với 1,000?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Median, vì phân phối lệch phải nên median luôn là lựa chọn duy nhất hợp lệ."
+        },
+        {
+          "id": "b",
+          "text": "Mean, vì tổng số tiền bằng $n \\times \\bar{x}$, nên mean là thống kê duy nhất mở rộng chính xác theo quy mô tổng thể (scalable)."
+        },
+        {
+          "id": "c",
+          "text": "IQR, vì IQR phản ánh 50% khoản vay ở giữa."
+        },
+        {
+          "id": "d",
+          "text": "Mode, vì đa số khách hàng vay ở mức đỉnh phân phối."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Theo Guided Practice 2.19, dù median tốt hơn khi mô tả 'một khoản vay điển hình' trong dữ liệu lệch, nhưng khi mục tiêu là dự toán TỔNG ngân sách cho $N$ trường hợp, ta bắt buộc phải dùng mean vì $\\text{Total} = N \\times \\text{Mean}$ (dùng median sẽ đánh giá thấp tổng vốn cần thiết khi phân phối lệch phải). Phương án a áp dụng máy móc quy tắc lệch $\\to$ median mà quên mục tiêu bài toán. Phương án c và d không thể nhân với $N$ để ra tổng.",
+      "order_index": 20
+    },
+    {
+      "id": "87183996-36c4-41e2-b685-5763e0663d80",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Sau khi áp dụng phép biến đổi $\\log_{10}(\\text{pop})$ cho dân số của 3,142 quận ở Mỹ, trục hoành trên histogram có giá trị nhãn là `4` và `6`. Hai giá trị này tương ứng với mức dân số thực tế là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "400 người và 600 người."
+        },
+        {
+          "id": "b",
+          "text": "4,000 người và 6,000 người."
+        },
+        {
+          "id": "c",
+          "text": "10,000 người và 1,000,000 người."
+        },
+        {
+          "id": "d",
+          "text": "$e^4$ người và $e^6$ người."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là c: Với logarit cơ số 10 ($\\log_{10}$), giá trị $k$ trên trục đã biến đổi tương ứng với $10^k$ ở thang đo gốc: $10^4 = 10,000$ người và $10^6 = 1,000,000$ người (mục 2.1.7). Phương án a và b nhầm phép lũy thừa với phép nhân. Phương án d nhầm sang logarit tự nhiên ($\\ln$).",
+      "order_index": 21
+    },
+    {
+      "id": "ec613563-5f06-4695-9ace-50b4699ec774",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "multi_select",
+      "prompt": "Chọn TẤT CẢ các tình huống mà phép biến đổi dữ liệu (như $\\log_{10}(x)$, $\\sqrt{x}$, hoặc $1/x$) mang lại lợi ích rõ rệt trong phân tích thống kê:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu dương lệch phải rất mạnh và cụm dày đặc gần 0 (ví dụ: dân số quận, tỷ lệ dân số gốc Hispanic theo quận)."
+        },
+        {
+          "id": "b",
+          "text": "Cần làm thẳng mối quan hệ phi tuyến trên scatterplot để hỗ trợ xây dựng mô hình tuyến tính."
+        },
+        {
+          "id": "c",
+          "text": "Dữ liệu thời gian đi làm (commute times) vốn đã có hình dạng gần như đối xứng và không có ngoại lai cực đoan."
+        },
+        {
+          "id": "d",
+          "text": "Giúp quan sát cấu trúc phân phối và sự khác biệt ở nhóm giá trị nhỏ bị dồn nén trên thang đo gốc."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là a, b, d: Mục 2.1.7 nêu rõ phép biến đổi log/căn bậc hai/nghịch đảo hữu ích khi dữ liệu dương lệch mạnh gần 0 (a), giúp lộ rõ cấu trúc bị nén (d) và làm thẳng quan hệ trên scatterplot để mô hình hóa dễ hơn (b). Phương án c sai (xem Exercise 2.19) vì khi dữ liệu đã đối xứng, biến đổi log không cần thiết và thậm chí có thể làm dữ liệu bị lệch trái, gây khó diễn giải.",
+      "order_index": 22
+    },
+    {
+      "id": "c85e96d7-736a-438a-a751-344c4ba64e6c",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Khi sử dụng bản đồ cường độ (intensity map) để so sánh tỷ lệ nghèo (`poverty`) và tỷ lệ thất nghiệp (`unemployment_rate`) giữa 3,142 quận của Mỹ, phát biểu nào sau đây phản ánh ĐÚNG ưu điểm và hạn chế của loại biểu đồ này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rất tốt để đọc chính xác từng con số đến 2 chữ số thập phân của từng quận, nhưng không thể hiện được xu hướng vùng miền."
+        },
+        {
+          "id": "b",
+          "text": "Khó đọc giá trị chính xác của từng quận cụ thể, nhưng cực kỳ hiệu quả trong việc phát hiện mô hình không gian (spatial patterns) và gợi mở giả thuyết nghiên cứu."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ áp dụng được cho biến phân loại (categorical), không dùng được cho biến số như thu nhập hay tỷ lệ nghèo."
+        },
+        {
+          "id": "d",
+          "text": "Cho phép kết luận ngay lập tức rằng thất nghiệp là nguyên nhân duy nhất gây ra nghèo đói."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Mục 2.1.8 chỉ rõ intensity map không tối ưu để tra cứu giá trị chính xác của từng quận, nhưng rất mạnh trong việc nhận diện phân bố địa lý (như cụm thu nhập cao quanh các đô thị lớn) và gợi giả thuyết (ví dụ: tỷ lệ nghèo cao hơn nhiều tỷ lệ thất nghiệp gợi ý hiện tượng 'working poor'). Phương án a đảo ngược ưu và nhược điểm. Phương án c sai vì bản đồ cường độ dùng thang màu liên tục cho biến số. Phương án d sai vì dữ liệu quan sát địa lý không chứng minh quan hệ nhân quả.",
+      "order_index": 23
+    },
+    {
+      "id": "ad82214b-d042-464a-ad99-7dd82c4bde3c",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trong bảng chéo (contingency table) của tập dữ liệu `loans` ($n = 10,000$), có 3,496 hồ sơ vừa là `individual` vừa `rent`. Tổng số hồ sơ `individual` (row total) là 8,505 và tổng số hồ sơ `rent` (column total) là 3,858. Tỷ lệ $3,496 / 3,858 \\approx 0.906$ biểu thị điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "90.6% trong số tất cả các hồ sơ nộp đơn cá nhân (`individual`) là người thuê nhà (`rent`)."
+        },
+        {
+          "id": "b",
+          "text": "90.6% trong số tất cả người thuê nhà (`rent`) đã nộp đơn theo hình thức cá nhân (`individual`)."
+        },
+        {
+          "id": "c",
+          "text": "90.6% trong toàn bộ 10,000 hồ sơ vay vốn là người thuê nhà nộp đơn cá nhân."
+        },
+        {
+          "id": "d",
+          "text": "Xác suất một người nộp đơn chung (`joint`) là người thuê nhà."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Mẫu số là tổng cột `rent` ($3,858$), nên đây là column proportion — nghĩa là trong nhóm những người thuê nhà, có 90.6% nộp đơn cá nhân (`individual`). Phương án a mô tả row proportion ($3,496/8,505 = 41.1\\%$). Phương án c mô tả joint proportion trên toàn mẫu ($3,496/10,000 = 34.96\\%$). Phương án d hoàn toàn sai nhóm đối tượng.",
+      "order_index": 24
+    },
+    {
+      "id": "680cb766-974e-4e72-b7ad-8cca36e400bf",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trong bộ dữ liệu `email`, nhà nghiên cứu muốn kiểm tra xem định dạng email (`format`: plain text vs HTML — biến giải thích) có liên quan đến khả năng email là thư rác (`spam` — biến phản hồi) hay không. Biết có 209 thư rác trong tổng số 1,195 email plain text, và 158 thư rác trong tổng số 2,726 email HTML. Bạn nên tính tỷ lệ nào để trả lời câu hỏi này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tỷ lệ theo biến giải thích (`format`): $209/1,195 = 17.5\\%$ ở plain text so với $158/2,726 = 5.8\\%$ ở HTML."
+        },
+        {
+          "id": "b",
+          "text": "Tỷ lệ theo biến phản hồi (`spam`): $209/(209+158) = 56.9\\%$ so với $158/367 = 43.1\\%$."
+        },
+        {
+          "id": "c",
+          "text": "So sánh trực tiếp số lượng tuyệt đối: 209 lớn hơn 158 nên plain text nhiều spam hơn."
+        },
+        {
+          "id": "d",
+          "text": "Chia cả hai số cho tổng số email trong toàn bộ tập dữ liệu ($3,921$)."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: Nguyên tắc vàng ở mục 2.2.2 (và Example 2.25–2.26) là luôn tính tỷ lệ có điều kiện trên biến giải thích (condition on the explanatory variable): tỷ lệ bị spam ở nhóm plain text ($17.5\\%$) cao gấp khoảng 3 lần nhóm HTML ($5.8\\%$). Phương án b tính điều kiện ngược trên `spam`, không phản ánh nguy cơ spam của từng định dạng khi số lượng email HTML lớn hơn nhiều. Phương án c và d bỏ qua sự chênh lệch kích thước giữa hai nhóm định dạng.",
+      "order_index": 25
+    },
+    {
+      "id": "bd147c22-b1a1-48a5-9cf5-fb4ba8ec4087",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trong tập `loans`, tỷ lệ người nộp đơn cá nhân (`individual`) lần lượt là $90.6\\%$ ở nhóm `rent`, $80.2\\%$ ở nhóm `mortgage`, và $86.5\\%$ ở nhóm `own`. Dựa trên các column proportions này, nhận định nào sau đây là phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hai biến `homeownership` và `app_type` độc lập với nhau vì tất cả các tỷ lệ đều vượt quá 80%."
+        },
+        {
+          "id": "b",
+          "text": "Hai biến `homeownership` và `app_type` có vẻ có mối liên hệ (associated) vì tỷ lệ nộp đơn cá nhân thay đổi đáng kể giữa các nhóm sở hữu nhà (đặc biệt nhóm `mortgage` thấp hơn rõ rệt)."
+        },
+        {
+          "id": "c",
+          "text": "Sở hữu nhà trả góp (`mortgage`) là nguyên nhân trực tiếp ép buộc mọi người phải nộp đơn chung (`joint`)."
+        },
+        {
+          "id": "d",
+          "text": "Không thể kết luận gì vì chưa biết tổng số hồ sơ của nhóm `own`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Khi tỷ lệ có điều kiện của một biến thay đổi rõ rệt qua các mức của biến kia ($90.6\\%$ vs $80.2\\%$ vs $86.5\\%$), điều đó cho thấy dấu hiệu có mối liên hệ (association) giữa hai biến phân loại. Phương án a sai vì độc lập đòi hỏi các tỷ lệ phải gần bằng nhau chứ không phải cùng lớn hơn 80%. Phương án c sai vì đây là dữ liệu quan sát, không thể suy luận nhân quả. Phương án d sai vì các tỷ lệ theo nhóm đã được chuẩn hóa theo kích thước từng nhóm.",
+      "order_index": 26
+    },
+    {
+      "id": "b6e1ee66-8536-42fc-a3e5-ca3e8b0c0cea",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "multi_select",
+      "prompt": "Chọn TẤT CẢ các phát biểu ĐÚNG về bảng tần suất (frequency table) và bảng chéo (contingency table):",
+      "options": [
+        {
+          "id": "a",
+          "text": "Frequency table tóm tắt phân bố của duy nhất 1 biến phân loại, còn contingency table tóm tắt đồng thời 2 biến phân loại."
+        },
+        {
+          "id": "b",
+          "text": "Trong contingency table, row proportion và column proportion của cùng một ô nhìn chung KHÔNG bằng nhau."
+        },
+        {
+          "id": "c",
+          "text": "Tổng tất cả các row proportions trên một hàng bất kỳ luôn bằng 1 (hoặc 100%)."
+        },
+        {
+          "id": "d",
+          "text": "Contingency table chỉ dùng được khi cả hai biến đều có đúng 2 mức giá trị (bảng $2 \\times 2$)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án đúng là a, b, c: (a) Đúng định nghĩa mục 2.2.1; (b) Đúng vì mẫu số là row total khác với column total (ví dụ 41.1% vs 90.6%); (c) Đúng vì chia từng ô trong hàng cho tổng chính hàng đó nên tổng bằng 1. Phương án d sai vì contingency table áp dụng cho mọi kích thước $r \\times c$ (ví dụ bảng $2 \\times 3$ trong tập `loans`).",
+      "order_index": 27
+    },
+    {
+      "id": "ed9ec070-3043-47b6-826a-c3cf751fe3ce",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Nhược điểm LỚN NHẤT của biểu đồ cột chồng chuẩn hóa (standardized stacked bar plot, trong đó mọi cột đều có tổng chiều cao bằng 1.0) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không thể so sánh tỷ lệ phần trăm giữa các nhóm có kích thước chênh lệch nhau."
+        },
+        {
+          "id": "b",
+          "text": "Làm mất hoàn toàn thông tin về quy mô mẫu (sample size) của từng nhóm trên biến chính."
+        },
+        {
+          "id": "c",
+          "text": "Không thể hiển thị khi biến phụ có từ 2 mức giá trị trở lên."
+        },
+        {
+          "id": "d",
+          "text": "Các cột bị dàn trải theo chiều ngang khiến biểu đồ quá chật chội."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Vì mọi cột đều bị kéo bằng nhau về chiều cao 1.0 (100%), người xem rất dễ so sánh tỷ lệ để kiểm tra association, nhưng không thể biết nhóm nào có 5,000 quan sát và nhóm nào chỉ có 50 quan sát (mục 2.2.3). Phương án a ngược lại — đó chính là ưu điểm của nó. Phương án c sai vì có thể chia nhiều phân đoạn màu. Phương án d là nhược điểm của side-by-side bar plot.",
+      "order_index": 28
+    },
+    {
+      "id": "14785e3e-d4d7-4292-9974-81e9563e0822",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Loại biểu đồ nào khắc phục được nhược điểm mất thông tin quy mô mẫu của standardized stacked bar plot bằng cách cho độ rộng (width) mỗi cột tỷ lệ thuận với số lượng quan sát của nhóm đó?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Side-by-side bar plot."
+        },
+        {
+          "id": "b",
+          "text": "Mosaic plot."
+        },
+        {
+          "id": "c",
+          "text": "Pie chart."
+        },
+        {
+          "id": "d",
+          "text": "Hollow histogram."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Mosaic plot (mục 2.2.4) kết hợp ưu điểm của standardized stacked bar plot với việc mã hóa kích thước tương đối của các nhóm biến chính thông qua độ rộng cột, nhờ đó diện tích (area) mỗi ô tỷ lệ thuận với số lượng quan sát thực tế. Phương án a giữ chiều rộng cột bằng nhau và dùng chiều cao cho số đếm. Phương án c chỉ biểu diễn 1 biến và khó so sánh. Phương án d dùng để so sánh biến số qua các nhóm.",
+      "order_index": 29
+    },
+    {
+      "id": "20131735-1078-4954-b0b4-038d3831423e",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "multi_select",
+      "prompt": "Chọn TẤT CẢ các phát biểu ĐÚNG khi lựa chọn biểu đồ cho dữ liệu phân loại (categorical data):",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong mosaic plot, diện tích của mỗi hình chữ nhật đại diện cho số lượng (hoặc tỷ lệ) quan sát rơi vào tổ hợp tương ứng, và dấu hiệu của association thể hiện qua việc đường cắt ngang giữa các cột nằm ở các độ cao khác nhau."
+        },
+        {
+          "id": "b",
+          "text": "Side-by-side bar plot không áp đặt biến nào là explanatory hay response, giúp đọc số lượng từng ô khá dễ nhưng khó đánh giá association khi quy mô nhóm chênh lệch lớn."
+        },
+        {
+          "id": "c",
+          "text": "Pie chart được khuyến nghị ưu tiên thay cho bar plot mỗi khi cần so sánh hai nhóm có tỷ lệ xấp xỉ nhau (như 38.6% và 47.9%)."
+        },
+        {
+          "id": "d",
+          "text": "Khi vẽ mosaic plot, biến giải thích (explanatory variable) thường được dùng cho phép chia đầu tiên (tạo các cột chính)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là a, b, d: (a) Đúng theo mục 2.2.4; (b) Đúng đặc tính của side-by-side bar plot ở mục 2.2.3; (d) Đúng nguyên tắc thiết kế mosaic plot. Phương án c sai hoàn toàn vì mục 2.2.5 nhấn mạnh mắt người rất kém khi so sánh diện tích/góc hình quạt có kích thước gần nhau, nên bar plot luôn được ưu tiên hơn pie chart.",
+      "order_index": 30
+    },
+    {
+      "id": "0340841c-8b6c-44ae-a58d-ce0cd79cf8b7",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "multi_select",
+      "prompt": "Khi muốn so sánh một biến số (như `median_hh_income`) giữa hai nhóm phân loại (`Population Gain` và `No Gain`), sự kết hợp giữa side-by-side box plots và hollow histograms mang lại những lợi thế nào? (Chọn TẤT CẢ đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Side-by-side box plots giúp so sánh nhanh trung vị (center), IQR (spread) và các điểm ngoại lai giữa hai nhóm."
+        },
+        {
+          "id": "b",
+          "text": "Hollow histograms (chỉ vẽ đường viền của hai histogram chồng lên cùng một hệ trục) giúp so sánh hình dạng phân phối, độ lệch và số đỉnh mà không bị che khuất nhau."
+        },
+        {
+          "id": "c",
+          "text": "Hollow histograms cho phép chứng minh rằng tăng dân số là nguyên nhân trực tiếp làm tăng thu nhập hộ gia đình."
+        },
+        {
+          "id": "d",
+          "text": "Nếu chỉ dùng side-by-side box plots, ta có thể bỏ sót đặc điểm hai đỉnh (bimodality) hoặc các điểm bất thường cục bộ bên trong từng nhóm."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là a, b, d: (a) Đúng thế mạnh của side-by-side box plots; (b) Đúng ưu điểm của hollow histograms (mục 2.2.6); (d) Đúng giới hạn của box plot. Phương án c sai vì dữ liệu quận của Mỹ là dữ liệu quan sát (observational data), nên biểu đồ chỉ cho thấy sự liên hệ chứ không thể kết luận nhân quả.",
+      "order_index": 31
+    },
+    {
+      "id": "7ec03b8d-5a21-4865-bacc-218507f81345",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Một biểu đồ histogram thời gian về đích của người thắng cuộc giải chạy Marathon New York qua các năm cho thấy hình dạng hai đỉnh (bimodal) rất rõ rệt. Giải thích hợp lý nhất cho hiện tượng này và biểu đồ phù hợp để xem xu hướng theo thời gian là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hai đỉnh do sai số đồng hồ bấm giờ; nên dùng pie chart để xem xu hướng theo năm."
+        },
+        {
+          "id": "b",
+          "text": "Hai đỉnh phản ánh hai nhóm khác nhau là vận động viên nam và nữ; nên dùng time series plot (hoặc scatterplot theo năm) để quan sát sự thay đổi thành tích theo thời gian."
+        },
+        {
+          "id": "c",
+          "text": "Hai đỉnh chứng tỏ dữ liệu bị lệch trái mạnh; nên dùng mosaic plot để phân tích theo năm."
+        },
+        {
+          "id": "d",
+          "text": "Hai đỉnh cho thấy cần loại bỏ một nửa dữ liệu; nên dùng intensity map để xem xu hướng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Tương tự Exercise 2.34, gộp thành tích nam và nữ vào cùng một histogram tạo ra phân phối hai đỉnh rõ rệt; đồng thời histogram xóa mất thứ tự thời gian, nên cần time series plot (vẽ thời gian về đích theo từng năm) để thấy xu hướng cải thiện thành tích qua các thập kỷ. Các phương án a, c, d đều gán sai nguyên nhân và chọn sai hoàn toàn loại biểu đồ.",
+      "order_index": 32
+    },
+    {
+      "id": "3423c66e-e039-4084-81c9-dc49c31589d7",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trong thí nghiệm ngẫu nhiên về vắc-xin sốt rét PfSPZ (mục 2.3, $n = 20$), nhóm tiêm vắc-xin có 5/14 người bị nhiễm ($35.7\\%$), còn nhóm giả dược (placebo) có 6/6 người bị nhiễm ($100\\%$), tạo ra chênh lệch quan sát $64.3\\%$. Dù đây là thí nghiệm ngẫu nhiên (randomized experiment), vì sao ta vẫn chưa thể vội khẳng định ngay vắc-xin có hiệu quả mà phải làm kiểm định mô phỏng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì thí nghiệm ngẫu nhiên không bao giờ cho phép suy luận quan hệ nhân quả."
+        },
+        {
+          "id": "b",
+          "text": "Vì cỡ mẫu quá nhỏ ($n = 20$) nên sự chênh lệch $64.3\\%$ hoàn toàn có thể chỉ xuất phát từ may rủi ngẫu nhiên khi chia nhóm."
+        },
+        {
+          "id": "c",
+          "text": "Vì nhóm giả dược không có người nào không bị nhiễm nên không tính được tỷ lệ."
+        },
+        {
+          "id": "d",
+          "text": "Vì số lượng người trong hai nhóm không bằng nhau (14 và 6) nên thí nghiệm bị vô hiệu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Thiết kế thí nghiệm ngẫu nhiên cho phép suy luận nhân quả nếu hiệu ứng là có thật, nhưng vì cỡ mẫu chỉ có 20 người, cần kiểm tra xem chênh lệch $64.3\\%$ có dễ xảy ra tình cờ do nhiễu ngẫu nhiên (random chance) hay không. Phương án a sai vì thí nghiệm ngẫu nhiên chính là chuẩn vàng để suy luận nhân quả. Phương án c sai vì tỷ lệ nhiễm vẫn tính bình thường là $6/6 = 100\\%$. Phương án d sai vì cỡ hai nhóm không nhất thiết phải bằng nhau (14 vs 6 hoàn toàn hợp lệ).",
+      "order_index": 33
+    },
+    {
+      "id": "08fa7c51-e3d5-4ee3-935b-18052b47f986",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trong nghiên cứu vắc-xin sốt rét PfSPZ, giả thuyết không $H_0$ (independence model — mô hình độc lập) phát biểu điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vắc-xin PfSPZ chắc chắn làm giảm ít nhất 50% nguy cơ nhiễm sốt rét."
+        },
+        {
+          "id": "b",
+          "text": "Việc tiêm vắc-xin và kết quả nhiễm bệnh là độc lập với nhau; 11 người vẫn sẽ nhiễm và 9 người không nhiễm bất kể họ thuộc nhóm nào, còn chênh lệch 64.3% chỉ là do ngẫu nhiên."
+        },
+        {
+          "id": "c",
+          "text": "Tỷ lệ nhiễm bệnh của cả hai nhóm đều phải bằng đúng 50%."
+        },
+        {
+          "id": "d",
+          "text": "Những người khỏe mạnh hơn đã tự chọn vào nhóm tiêm vắc-xin."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Theo mô hình độc lập ($H_0$) ở mục 2.3.1, biến `treatment` và `outcome` không liên quan đến nhau — vắc-xin không có tác dụng, nên 11 người bị nhiễm vốn dĩ vẫn bị nhiễm dù xếp vào nhóm nào, sự chênh lệch $64.3\\%$ chỉ do may rủi lúc chia ngẫu nhiên. Phương án a là dạng giả thuyết đối ($H_A$). Phương án c sai vì tỷ lệ tổng thể là $11/20 = 55\\%$, không phải 50%. Phương án d sai vì đối tượng được phân bổ ngẫu nhiên (randomly assigned).",
+      "order_index": 34
+    },
+    {
+      "id": "10c611ed-2969-4887-bdc1-473ba30ae678",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "multi_select",
+      "prompt": "Để mô phỏng nghiên cứu vắc-xin sốt rét PfSPZ dưới giả định $H_0$ đúng bằng bộ thẻ (notecards) như mục 2.3.2, những thao tác nào sau đây là ĐÚNG? (Chọn TẤT CẢ đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuẩn bị 20 tấm thẻ: 11 thẻ ghi 'infection' và 9 thẻ ghi 'no infection'."
+        },
+        {
+          "id": "b",
+          "text": "Trộn kỹ 20 tấm thẻ rồi chia ngẫu nhiên thành 1 chồng 14 thẻ (nhóm vaccine) và 1 chồng 6 thẻ (nhóm placebo)."
+        },
+        {
+          "id": "c",
+          "text": "Tính hiệu tỷ lệ nhiễm bệnh mô phỏng $\\hat{p}_{\\text{placebo, sim}} - \\hat{p}_{\\text{vaccine, sim}}$ và lặp lại quá trình này rất nhiều lần (ví dụ 100 lần)."
+        },
+        {
+          "id": "d",
+          "text": "Chia đều thành 2 chồng mỗi chồng 10 thẻ để hai nhóm cân bằng trước khi tính hiệu tỷ lệ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án đúng là a, b, c: Quy trình randomization test dưới $H_0$ phải giữ nguyên tổng số kết quả thực tế (11 infection, 9 no infection) và cấu trúc cỡ nhóm gốc (14 vaccine, 6 placebo), trộn ngẫu nhiên nhiều lần để xây dựng phân phối của hiệu tỷ lệ khi chỉ có may rủi tác động. Phương án d sai vì phải giữ đúng cỡ nhóm 14 và 6 của thí nghiệm gốc.",
+      "order_index": 35
+    },
+    {
+      "id": "18b126d0-18c7-4dd6-9ec8-34cc2067b9b0",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "multi_select",
+      "prompt": "Sau 100 lần mô phỏng bằng máy tính dưới $H_0$ cho thí nghiệm vắc-xin PfSPZ (Hình 2.31), phân phối hiệu tỷ lệ mô phỏng tập trung quanh 0 và chỉ có 2/100 lần ($\\approx 2\\%$) đạt chênh lệch $\\ge 64.3\\%$. Chọn TẤT CẢ các kết luận ĐÚNG từ kết quả này:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chênh lệch quan sát $64.3\\%$ là một biến cố rất hiếm gặp dưới giả định $H_0$, cung cấp bằng chứng mạnh để bác bỏ $H_0$ và ủng hộ $H_A$ (vắc-xin có hiệu quả bảo vệ)."
+        },
+        {
+          "id": "b",
+          "text": "Kết quả này chứng minh chắc chắn 100% không thể có sai lầm rằng vắc-xin hiệu quả cho mọi chủng sốt rét ngoài tự nhiên."
+        },
+        {
+          "id": "c",
+          "text": "Logic 'biến cố hiếm gặp' của kiểm định mô phỏng chỉ áp dụng cho giả thuyết khoa học đặt ra có hệ thống, KHÔNG áp dụng cho bằng chứng giai thoại (anecdotal evidence) như một người trúng xổ số Powerball."
+        },
+        {
+          "id": "d",
+          "text": "Trong nghiên cứu quan sát như thuốc Avandia (Exercise 2.25), ngay cả khi tỷ lệ biến cố tim mạch khác biệt rõ giữa hai nhóm, ta vẫn cần so sánh theo tỷ lệ (3.8% vs 3.4%) thay vì số đếm thô và không thể tự động kết luận nhân quả như thí nghiệm ngẫu nhiên."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là a, c, d: (a) Đúng, xác suất mô phỏng ~2% rất nhỏ nên bác bỏ $H_0$ theo hướng ủng hộ vắc-xin (mục 2.3.3); (c) Đúng theo Footnote 28 cảnh báo về logic biến cố hiếm với giai thoại Powerball; (d) Đúng theo Exercise 2.25 về nghiên cứu quan sát Avandia. Phương án b sai vì suy luận thống kê luôn tồn tại rủi ro sai lầm (không bao giờ 100% tuyệt đối) và thí nghiệm chỉ thử trên một chủng nhạy thuốc trong môi trường lâm sàng.",
+      "order_index": 36
+    },
+    {
+      "id": "83231561-3f2b-4f8c-a65b-d4656c50a0a1",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trong nghiên cứu quan sát về thuốc trị tiểu đường Avandia (Exercise 2.25), tổng cộng có 227,571 bệnh nhân, trong đó 67,593 người dùng Rosiglitazone (Avandia) và tổng số ca có biến cố tim mạch trên cả hai nhóm là 7,979. Nếu loại thuốc và biến cố tim mạch hoàn toàn độc lập, số ca biến cố tim mạch kỳ vọng (expected count) ở nhóm dùng Rosiglitazone là khoảng bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3,990 ca."
+        },
+        {
+          "id": "b",
+          "text": "2,370 ca."
+        },
+        {
+          "id": "c",
+          "text": "5,386 ca."
+        },
+        {
+          "id": "d",
+          "text": "2,593 ca."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là b: Dưới giả định độc lập, tỷ lệ biến cố chung là $7,979 / 227,571 \\approx 3.506\\%$. Số ca kỳ vọng ở nhóm Rosiglitazone $= 67,593 \\times \\frac{7,979}{227,571} \\approx 2,370$ ca. Phương án a chia đôi tổng số ca (bỏ qua việc cỡ hai nhóm không bằng nhau). Phương án c là số ca quan sát của nhóm Pioglitazone. Phương án d ($2,593$) là số ca quan sát thực tế của nhóm Rosiglitazone, cao hơn mức kỳ vọng 2,370.",
+      "order_index": 37
+    },
+    {
+      "id": "1380c670-d28f-4e22-9a9b-f2e4403b3ddf",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "multi_select",
+      "prompt": "Khi chọn cặp thống kê đo tâm (center) và độ phân tán (spread) để tóm tắt một biến số, những quy tắc áp dụng nào sau đây là CHUẨN XÁC? (Chọn TẤT CẢ đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng mean và SD khi phân phối tương đối đối xứng và không có ngoại lai mạnh."
+        },
+        {
+          "id": "b",
+          "text": "Dùng median và IQR khi phân phối bị lệch rõ rệt (skewed) hoặc chứa các ngoại lai cực đoan."
+        },
+        {
+          "id": "c",
+          "text": "Luôn dùng median và SD cùng nhau để kết hợp tính bền vững của tâm và độ nhạy của phân tán."
+        },
+        {
+          "id": "d",
+          "text": "Trong một số bài toán thực tiễn cần tính tổng quy mô (như tổng chi phí hoặc tổng dư nợ), mean vẫn cần thiết ngay cả khi dữ liệu hơi lệch."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là a, b, d: (a) và (b) là nguyên tắc chọn thống kê cốt lõi của mục 2.1.6 (và Exercise 2.15–2.16); (d) là lưu ý quan trọng của Guided Practice 2.19 về tính cộng gộp theo quy mô của mean. Phương án c sai vì ta luôn ghép cặp đồng bộ: mean đi với SD (cả hai không robust) và median đi với IQR (cả hai đều robust).",
+      "order_index": 38
+    },
+    {
+      "id": "b24f1add-6fda-4de8-90dd-9824868905e4",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "single_choice",
+      "prompt": "Trên một box plot chuẩn, tỷ lệ phần trăm số quan sát nằm giữa $Q_1$ và đường trung vị (median), và tỷ lệ nằm trong toàn bộ chiều dài của chiếc hộp (từ $Q_1$ đến $Q_3$) lần lượt là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "25% và 50%."
+        },
+        {
+          "id": "b",
+          "text": "50% và 75%."
+        },
+        {
+          "id": "c",
+          "text": "25% và 75%."
+        },
+        {
+          "id": "d",
+          "text": "34% và 68%."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là a: $Q_1$ là phân vị thứ 25, median là phân vị thứ 50, và $Q_3$ là phân vị thứ 75; do đó có khoảng 25% dữ liệu nằm giữa $Q_1$ và median, và khoảng 50% dữ liệu ở giữa nằm trong hộp $[Q_1, Q_3]$ (độ rộng chính là IQR). Phương án b và c nhầm lẫn mốc phân vị với khoảng phần trăm. Phương án d là quy tắc thực nghiệm của khoảng $\\pm 1$ SD cho phân phối hình chuông, không phải tứ phân vị.",
+      "order_index": 39
+    },
+    {
+      "id": "4c806f1b-df55-4c10-a734-aca5386e9401",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "question_type": "multi_select",
+      "prompt": "Trong nghiên cứu ghép tim Stanford (Stanford Heart Transplant Study, Exercise 2.26), nhà nghiên cứu sử dụng cả mosaic plot (tình trạng sống/chết theo nhóm điều trị) lẫn side-by-side box plot (thời gian sống thêm tính theo ngày). Chọn TẤT CẢ các nhận định ĐÚNG về cách tiếp cận này:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mosaic plot giúp so sánh đồng thời tỷ lệ sống sót giữa nhóm ghép tim và nhóm đối chứng cùng với quy mô tương đối của hai nhóm."
+        },
+        {
+          "id": "b",
+          "text": "Side-by-side box plot bổ sung thông tin định lượng về thời gian sống thêm (trung vị, IQR và các ca sống rất lâu) mà biến nhị phân sống/chết không thể hiện được."
+        },
+        {
+          "id": "c",
+          "text": "Để kiểm định bằng mô phỏng (randomization test) xem hiệu quả ghép tim có thể chỉ do ngẫu nhiên hay không, ta cần trộn ngẫu nhiên các nhãn kết quả (sống/chết) vào hai nhóm theo đúng cỡ mẫu ban đầu."
+        },
+        {
+          "id": "d",
+          "text": "Side-by-side box plot dùng để biểu diễn hai biến phân loại, còn mosaic plot dùng để biểu diễn hai biến số."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án đúng là a, b, c: (a) Đúng chức năng của mosaic plot cho 2 biến phân loại; (b) Đúng chức năng của side-by-side box plot khi so sánh biến số (survival time) qua 2 nhóm; (c) Đúng cơ chế randomization test dưới $H_0$. Phương án d đảo ngược hoàn toàn loại biến của hai biểu đồ.",
+      "order_index": 40
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "4b1d4661-5994-4c92-9cba-e0292a18d270",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Tiêu chuẩn nào phân biệt biến số (numerical variable) với biến phân loại (categorical variable) được ghi bằng chữ số (như `zip_code`, `area_code`)?",
+      "back_text": "Biến số thực thụ phải cho phép thực hiện các phép toán số học (cộng, trừ, tính trung bình) mang ý nghĩa định lượng. `zip_code` và `area_code` chỉ là nhãn địa lý nên là biến phân loại.",
+      "hint": "Nghĩ xem hiệu số giữa hai mã bưu chính có ý nghĩa thực tế không.",
+      "order_index": 1
+    },
+    {
+      "id": "ebb5c8cf-3c4a-4a7e-afbf-6ccac58f2f4f",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Scatterplot dùng để làm gì và có thể phát hiện những dạng mối liên hệ nào?",
+      "back_text": "Scatterplot cung cấp góc nhìn từng quan sát (case-by-case) cho mối quan hệ giữa 2 biến số. Nó phát hiện được liên hệ tuyến tính (dương/âm), phi tuyến (đường cong như `median_hh_income` vs `poverty`), hình móng ngựa ($\\cap$), hoặc không có liên hệ.",
+      "hint": "Biểu đồ chấm cho hai biến số ghép cặp.",
+      "order_index": 2
+    },
+    {
+      "id": "b696b0f0-b393-4086-b27a-0e4e87a99a7e",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Phân biệt ký hiệu và vai trò của $\\bar{x}$ và $\\mu$.",
+      "back_text": "- $\\bar{x} = \\frac{x_1 + \\dots + x_n}{n}$: Trung bình mẫu (sample mean), tính từ dữ liệu quan sát.\n- $\\mu$ (hoặc $\\mu_x$): Trung bình tổng thể (population mean), thường chưa biết.\n- $\\bar{x}$ là ước lượng điểm (point estimate) cho $\\mu$; $n$ càng lớn ước lượng càng chính xác.",
+      "hint": "Một ký hiệu là chữ Latinh (mẫu), một là chữ Hy Lạp (tổng thể).",
+      "order_index": 3
+    },
+    {
+      "id": "eda25057-772f-453b-b05b-aa360f8accc0",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Ý nghĩa hình học/vật lý của mean ($\\bar{x}$) trên dot plot là gì?",
+      "back_text": "Mean là **điểm cân bằng (balancing point)** của phân phối dữ liệu — nơi tổng các độ lệch âm và dương triệt tiêu nhau ($\\sum (x_i - \\bar{x}) = 0$).",
+      "hint": "Tưởng tượng một chiếc bập bênh có các chấm dữ liệu đặt trên đó.",
+      "order_index": 4
+    },
+    {
+      "id": "53645d7b-fcc0-492b-8988-b3de1b3103da",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Khi nào phải dùng trung bình có trọng số (weighted mean) thay vì trung bình cộng đơn giản?",
+      "back_text": "Khi các nhóm/đơn vị có quy mô khác nhau (ví dụ: tính thu nhập bình quân đầu người toàn nước Mỹ từ 3,142 quận có dân số rất khác nhau, hoặc gộp điểm 24 sinh viên với 1 sinh viên thi bù).\nCông thức: $\\bar{x}_w = \\frac{\\sum w_i x_i}{\\sum w_i}$.",
+      "hint": "Nhớ ví dụ thu nhập 3,142 quận Mỹ ($\\$30,861$ vs $\\$26,093$).",
+      "order_index": 5
+    },
+    {
+      "id": "60990d9b-e1a2-454e-896f-513d207c2a0b",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Tại sao mean hữu ích khi so sánh hai nhóm có quy mô khác nhau (ví dụ: số ca hen suyễn ở hai bệnh viện)?",
+      "back_text": "Mean chuẩn hóa tổng số đếm theo quy mô mẫu (số ca trên mỗi đơn vị/bệnh nhân), giúp so sánh công bằng thay vì bị đánh lừa bởi tổng số tuyệt đối (VD: 200/500 = 0.40 cao hơn 300/1000 = 0.30).",
+      "hint": "Chia tổng cho quy mô mẫu.",
+      "order_index": 6
+    },
+    {
+      "id": "726f3e5b-8708-4152-bc04-33f1410238f0",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "So sánh Dot plot và Histogram: khi nào nên dùng loại nào?",
+      "back_text": "- **Dot plot**: Hiển thị chính xác từng giá trị cá biệt; tốt cho cỡ mẫu nhỏ (như $n=50$).\n- **Histogram**: Gom dữ liệu vào các khoảng (bins) để thấy mật độ dữ liệu (data density) và hình dạng; mở rộng tốt cho cỡ mẫu lớn (hàng nghìn quan sát).",
+      "hint": "So sánh khả năng đọc giá trị từng điểm vs khả năng xử lý $n$ lớn.",
+      "order_index": 7
+    },
+    {
+      "id": "843961da-496d-4e20-bb6b-4723c45cd9b8",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Theo quy ước của *OpenIntro Statistics*, một giá trị nằm đúng trên đường biên giữa hai bin của histogram (VD: 10.00%) được xếp vào bin nào?",
+      "back_text": "Được xếp vào **bin thấp hơn (lower bin)** (tức khoảng bên trái chứa biên trên là 10.00%).",
+      "hint": "Trái (thấp hơn) hay phải (cao hơn)?",
+      "order_index": 8
+    },
+    {
+      "id": "db676aca-6ed3-416b-b438-3c23e19ebe39",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Phân biệt Right-skewed, Left-skewed và Symmetric distribution.",
+      "back_text": "- **Right-skewed (lệch phải)**: Đuôi dài kéo về bên phải (giá trị lớn/dương); thường có $\\text{mean} > \\text{median}$.\n- **Left-skewed (lệch trái)**: Đuôi dài kéo về bên trái (giá trị nhỏ); thường có $\\text{mean} < \\text{median}$.\n- **Symmetric (đối xứng)**: Hai bên cân đối quanh tâm; $\\text{mean} \\approx \\text{median}$.",
+      "hint": "Tên độ lệch luôn gọi theo hướng của **cái đuôi dài**.",
+      "order_index": 9
+    },
+    {
+      "id": "c9eb7774-8603-47d9-9b3c-8b2fcb2f0353",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Trong phân tích dữ liệu, khái niệm Mode khác gì so với định nghĩa toán học sơ cấp? Phân biệt Unimodal, Bimodal, Multimodal.",
+      "back_text": "Trong phân tích dữ liệu, **mode** là một **đỉnh nổi bật (prominent peak)** trên phân phối (vì dữ liệu liên tục hiếm khi trùng khớp từng chữ số).\n- **Unimodal**: 1 đỉnh.\n- **Bimodal**: 2 đỉnh (VD: chiều cao học sinh K–3 + giáo viên, hoặc thành tích marathon nam + nữ).\n- **Multimodal**: Từ 3 đỉnh nổi bật trở lên.",
+      "hint": "Chú ý chữ 'peak' trên histogram.",
+      "order_index": 10
+    },
+    {
+      "id": "2770711a-218d-4e0c-bd73-abd344bee524",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Viết công thức Sample Variance ($s^2$) và Sample Standard Deviation ($s$). Nêu ký hiệu tương ứng của tổng thể.",
+      "back_text": "- Sample variance: $s^2 = \\frac{\\sum_{i=1}^n (x_i - \\bar{x})^2}{n - 1}$\n- Sample SD: $s = \\sqrt{s^2}$\n- Ký hiệu tổng thể: phương sai $\\sigma^2$, độ lệch chuẩn $\\sigma$.",
+      "hint": "Nhớ mẫu số là $n-1$ và ký hiệu Hy Lạp cho tổng thể.",
+      "order_index": 11
+    },
+    {
+      "id": "46f93170-7849-48e9-9586-7add479aca9a",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Tại sao công thức phương sai $s^2$ phải bình phương độ lệch $(x_i - \\bar{x})^2$, và tại sao $s$ dễ diễn giải hơn $s^2$?",
+      "back_text": "- Bình phương giúp **khử dấu âm** (tránh triệt tiêu tổng bằng 0) và **khuếch đại các độ lệch lớn**.\n- Lấy căn để ra $s$ giúp **đưa về đúng đơn vị đo của dữ liệu gốc** (VD: % thay vì $\\%^2$).",
+      "hint": "Hai mục đích của bình phương + vấn đề đơn vị đo.",
+      "order_index": 12
+    },
+    {
+      "id": "320f4212-4e5d-40ec-95d2-74baecb836ee",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Quy tắc thực nghiệm thô (rough rule of thumb) về tỷ lệ dữ liệu nằm trong 1 SD và 2 SD quanh trung bình là gì? Có phải quy luật cứng không?",
+      "back_text": "Khoảng **~70%** quan sát nằm trong $\\bar{x} \\pm 1s$ và khoảng **~95%** nằm trong $\\bar{x} \\pm 2s$. Đây **KHÔNG phải quy luật cứng** — tỷ lệ thực tế phụ thuộc vào hình dạng phân phối.",
+      "hint": "Nhớ hai mốc ~70% và ~95%.",
+      "order_index": 13
+    },
+    {
+      "id": "7a9d159f-4748-4e37-98f0-34a0ebfc0b0a",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Tại sao chỉ báo cáo $\\bar{x}$ và $s$ là chưa đủ để mô tả một biến số?",
+      "back_text": "Vì những phân phối có hình dạng cực kỳ khác nhau (bimodal, unimodal đối xứng, lệch phải mạnh — Hình 2.9) vẫn có thể có cùng $\\mu = 0$ và $\\sigma = 1$. Luôn cần mô tả thêm **hình dạng** (skew, modality) và xem biểu đồ.",
+      "hint": "Nhớ Hình 2.9 trong sách với 3 đường cong khác hẳn nhau.",
+      "order_index": 14
+    },
+    {
+      "id": "7d4ab3ad-6c0d-4001-9584-b09947fe71a6",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Làm thế nào để suy luận nhanh hướng lệch của phân phối chỉ từ $\\bar{x}$, $s$ và một giới hạn tự nhiên (như min = 0 hoặc max = 100)?",
+      "back_text": "- Nếu bị chặn dưới ở 0 mà $\\bar{x} - 2s < 0$ (VD: giờ xem TV $\\bar{x}=4.71, s=4.18$) $\\Rightarrow$ **lệch phải**.\n- Nếu bị chặn trên ở 100 mà $\\bar{x} + 2s > 100$ (VD: điểm thi $\\bar{x}=85, s=15$) $\\Rightarrow$ **lệch trái**.",
+      "hint": "Kiểm tra xem khoảng $\\bar{x} \\pm 2s$ có đụng biên tự nhiên không.",
+      "order_index": 15
+    },
+    {
+      "id": "fe623b75-f7ad-4c81-aa9e-f73493840205",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Cách tính Median (trung vị) khi cỡ mẫu $n$ lẻ và khi $n$ chẵn?",
+      "back_text": "Sắp xếp dữ liệu tăng dần:\n- Nếu $n$ **lẻ**: lấy đúng giá trị ở vị trí chính giữa.\n- Nếu $n$ **chẵn**: lấy trung bình cộng của **hai giá trị ở giữa** (VD: `loan50` có $n=50$ nên lấy trung bình giá trị thứ 25 và 26).",
+      "hint": "Khác biệt ở số lượng phần tử nằm giữa.",
+      "order_index": 16
+    },
+    {
+      "id": "4089851b-73e2-4508-80b9-43e42b5d3e7a",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Định nghĩa $Q_1$, $Q_3$ và IQR (Interquartile Range). IQR bao phủ bao nhiêu phần trăm dữ liệu?",
+      "back_text": "- $Q_1$: Phân vị thứ 25 (25th percentile).\n- $Q_3$: Phân vị thứ 75 (75th percentile).\n- $\\text{IQR} = Q_3 - Q_1$: Đo độ phân tán của **50% dữ liệu ở giữa** (25% từ $Q_1$ đến median, 25% từ median đến $Q_3$).",
+      "hint": "Khoảng tứ phân vị = hiệu của phân vị 75 và 25.",
+      "order_index": 17
+    },
+    {
+      "id": "a307ff14-e227-40e8-a32d-981d2c5cfb05",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Công thức hàng rào xác định ngoại lai (outlier fences) trên box plot và quy tắc vẽ râu (whiskers)?",
+      "back_text": "- Lower fence $= Q_1 - 1.5 \\times \\text{IQR}$; Upper fence $= Q_3 + 1.5 \\times \\text{IQR}$.\n- **Whiskers**: Kéo tối đa tới hai ngưỡng này nhưng **dừng lại tại quan sát thực tế xa nhất còn nằm trong hàng rào**.\n- **Outliers**: Các điểm vượt quá hàng rào, vẽ bằng dấu chấm riêng.",
+      "hint": "Hệ số 1.5 và điểm dừng thực tế của râu.",
+      "order_index": 18
+    },
+    {
+      "id": "9abd4017-644b-4ddd-9b94-ea4af635e0b0",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Nêu 3 lý do quan trọng cần kiểm tra kỹ các điểm ngoại lai (outliers) trong phân tích dữ liệu.",
+      "back_text": "1. Nhận diện độ lệch (skew) mạnh trong phân phối.\n2. Phát hiện lỗi nhập liệu hoặc lỗi thu thập dữ liệu.\n3. Khám phá các đặc tính hoặc trường hợp thú vị, đáng chú ý trong dữ liệu.",
+      "hint": "Skew — Lỗi dữ liệu — Đặc tính thú vị.",
+      "order_index": 19
+    },
+    {
+      "id": "d5705732-ed80-41bf-8812-5ab828fcbb30",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "So sánh Histogram vs Box plot: mỗi biểu đồ nhìn thấy rõ điều gì và che mất điều gì?",
+      "back_text": "- **Histogram**: Thấy rõ số đỉnh (bimodality/multimodality) và hình dạng chi tiết, nhưng khó đọc chính xác $Q_1$, median, $Q_3$ và ngưỡng outlier.\n- **Box plot**: Đọc nhanh 5 số tóm tắt, IQR và outliers, nhưng **che mất tính hai đỉnh/nhiều đỉnh**.",
+      "hint": "Tính đa đỉnh vs 5 thống kê tóm tắt.",
+      "order_index": 20
+    },
+    {
+      "id": "393e71d6-4d41-49a4-ae85-595eb9933c09",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Thống kê bền vững (Robust statistics) là gì? Phân loại cặp (Median, IQR) và cặp (Mean, SD).",
+      "back_text": "**Robust statistics** là các thống kê ít bị ảnh hưởng bởi các quan sát cực đoan (outliers) hoặc độ lệch mạnh.\n- **Robust**: Median và IQR.\n- **Không robust**: Mean, SD (và phương sai $s^2$, midrange).",
+      "hint": "Thử tưởng tượng thay giá trị lớn nhất từ 26% lên 35%.",
+      "order_index": 21
+    },
+    {
+      "id": "641af288-609c-4b47-a790-39287fd31265",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Tại sao `midrange` $= (\\min + \\max)/2$ KHÔNG phải là thống kê bền vững?",
+      "back_text": "Vì nó phụ thuộc hoàn toàn vào hai cực trị nhỏ nhất và lớn nhất; chỉ cần 1 điểm ngoại lai cực lớn xuất hiện là `midrange` thay đổi dữ dội (còn nhạy cảm hơn cả mean).",
+      "hint": "Xem các thành phần nằm trong công thức.",
+      "order_index": 22
+    },
+    {
+      "id": "aa84bde3-90f6-4e6a-83fe-343dfc1cd562",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Quy tắc chọn cặp thống kê (Mean & SD) vs (Median & IQR), và trường hợp ngoại lệ nào vẫn cần Mean khi dữ liệu lệch?",
+      "back_text": "- Dữ liệu **đối xứng, ít ngoại lai** $\\Rightarrow$ dùng **Mean & SD**.\n- Dữ liệu **lệch hoặc có ngoại lai** $\\Rightarrow$ dùng **Median & IQR** (để mô tả cá thể điển hình).\n- **Ngoại lệ**: Khi cần dự toán **tổng quy mô** (VD: tổng vốn cho 1,000 khoản vay), vẫn phải dùng **Mean** vì $\\text{Total} = N \\times \\text{Mean}$.",
+      "hint": "Đối xứng vs lệch, và bài toán dự toán tổng ngân sách.",
+      "order_index": 23
+    },
+    {
+      "id": "c79980af-63fb-4157-a06a-b04b5eca39cf",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Tỷ số $\\bar{x} / \\text{median}$ cho biết điều gì về hình dạng phân phối?",
+      "back_text": "- $\\bar{x} / \\text{median} \\approx 1$: Phân phối đối xứng (symmetric).\n- $\\bar{x} / \\text{median} > 1$: Phân phối lệch phải (right-skewed).\n- $\\bar{x} / \\text{median} < 1$: Phân phối lệch trái (left-skewed).",
+      "hint": "Mean bị kéo về phía cái đuôi dài.",
+      "order_index": 24
+    },
+    {
+      "id": "000a2d4c-beea-431d-ad85-d3493770d442",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Phép biến đổi dữ liệu (Data Transformation, VD: $\\log_{10}(x)$) dùng khi nào và nhằm mục đích gì?",
+      "back_text": "Dùng cho dữ liệu dương lệch phải rất mạnh, dồn cụm gần 0 (như dân số quận).\nMục đích: giảm độ lệch để thấy rõ cấu trúc dữ liệu, làm thẳng mối quan hệ phi tuyến trên scatterplot, và hỗ trợ xây dựng mô hình. (Ngoài $\\log$, còn có $\\sqrt{x}$, $1/x$.)",
+      "hint": "Dữ liệu dương lệch phải mạnh gần 0.",
+      "order_index": 25
+    },
+    {
+      "id": "3ab2fcc4-1c8c-4a9a-96f2-07603796dafa",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Cách đọc giá trị trên trục đã biến đổi $\\log_{10}(x)$ về lại thang đo gốc?",
+      "back_text": "Một giá trị $k$ trên trục $\\log_{10}(x)$ tương ứng với $10^k$ ở thang đo gốc. Ví dụ: nhãn `4` $\\to 10^4 = 10,000$; nhãn `5` $\\to 10^5 = 100,000$.",
+      "hint": "Phép toán ngược của $\\log_{10}$ là lũy thừa cơ số 10.",
+      "order_index": 26
+    },
+    {
+      "id": "f96c88ff-d19b-403f-9e61-a55ce05b5115",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Khi nào KHÔNG nên áp dụng phép biến đổi log cho dữ liệu?",
+      "back_text": "Khi phân phối gốc vốn đã tương đối đối xứng và không có ngoại lai cực đoan (như dữ liệu thời gian đi làm `commute times`), hoặc khi dữ liệu chứa giá trị bằng 0 hay số âm (log không xác định).",
+      "hint": "Nhớ ví dụ thời gian đi làm (Exercise 2.19) và tập xác định của hàm log.",
+      "order_index": 27
+    },
+    {
+      "id": "15e076e0-ab31-4209-b2ce-557d2f93b5f7",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Bản đồ cường độ (Intensity map) có ưu điểm và hạn chế gì?",
+      "back_text": "- **Ưu điểm**: Tuyệt vời để phát hiện mẫu hình không gian/địa lý (spatial patterns) và gợi mở giả thuyết (VD: nghèo đói vs thất nghiệp gợi ý nhóm 'working poor').\n- **Hạn chế**: Khó đọc giá trị số chính xác của từng khu vực cụ thể.",
+      "hint": "Thấy bức tranh địa lý tổng thể vs tra cứu con số chính xác.",
+      "order_index": 28
+    },
+    {
+      "id": "a56c045d-7958-4b33-a838-e6123efed600",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Phân biệt Frequency table và Contingency table.",
+      "back_text": "- **Frequency table**: Bảng đếm số lượng (tần suất) cho **1 biến phân loại**.\n- **Contingency table** (bảng chéo): Bảng đếm đồng thời cho **2 biến phân loại**, có tổng hàng (row totals), tổng cột (column totals) và tổng chung (grand total).",
+      "hint": "1 biến phân loại vs 2 biến phân loại.",
+      "order_index": 29
+    },
+    {
+      "id": "3b5b471c-afcc-4d88-a2a5-f1dd506ac00b",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Phân biệt Row proportion và Column proportion trong Contingency table.",
+      "back_text": "- **Row proportion** $= \\frac{\\text{giá trị ô}}{\\text{tổng hàng}}$ (tỷ lệ trong nhóm của biến hàng).\n- **Column proportion** $= \\frac{\\text{giá trị ô}}{\\text{tổng cột}}$ (tỷ lệ trong nhóm của biến cột).\n- Hai tỷ lệ này trả lời hai câu hỏi khác nhau và nhìn chung **không bằng nhau**.",
+      "hint": "Mẫu số là tổng hàng hay tổng cột?",
+      "order_index": 30
+    },
+    {
+      "id": "b68f4117-23e2-4f9d-b068-69dfeb6470c4",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Khi có một biến giải thích (explanatory) và một biến phản hồi (response) trong bảng chéo, nên tính tỷ lệ có điều kiện theo biến nào?",
+      "back_text": "Luôn tính tỷ lệ **có điều kiện trên biến giải thích (condition on the explanatory variable)** — ví dụ: tính % spam trong từng nhóm định dạng email (`plain text`: 17.5% vs `HTML`: 5.8%) thay vì ngược lại.",
+      "hint": "Chia cho tổng của biến nguyên nhân/giải thích.",
+      "order_index": 31
+    },
+    {
+      "id": "8a2bf6b1-d00b-436b-821b-1ddb3cb6654d",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Làm sao nhận biết hai biến phân loại có mối liên hệ (associated) từ bảng chéo?",
+      "back_text": "So sánh các tỷ lệ có điều kiện (row hoặc column proportions) giữa các nhóm: nếu tỷ lệ thay đổi đáng kể giữa các mức (VD: tỷ lệ nộp đơn cá nhân là 90.6% ở `rent` vs 80.2% ở `mortgage`), hai biến có mối liên hệ.",
+      "hint": "Các tỷ lệ giữa các nhóm giống nhau hay khác nhau?",
+      "order_index": 32
+    },
+    {
+      "id": "68b04896-c7f9-44fd-9224-b31f22267fc1",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "So sánh Stacked bar plot, Side-by-side bar plot và Standardized stacked bar plot.",
+      "back_text": "- **Stacked**: Chồng lên nhau theo số đếm; phù hợp khi có 1 biến explanatory, 1 response.\n- **Side-by-side**: Đặt cạnh nhau; trung lập về vai trò biến, dễ đọc số đếm từng ô, nhưng dễ chật chội và khó thấy association khi cỡ nhóm lệch.\n- **Standardized stacked**: Mọi cột cao 1.0 (100%); cực dễ kiểm tra association, nhưng **mất hoàn toàn thông tin cỡ mẫu từng nhóm**.",
+      "hint": "Chú ý sự đánh đổi giữa kiểm tra tỷ lệ và giữ thông tin cỡ mẫu.",
+      "order_index": 33
+    },
+    {
+      "id": "9a7b8841-acca-4d52-ae0d-ed0046935f2a",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Mosaic plot hoạt động như thế nào và khắc phục nhược điểm gì của Standardized stacked bar plot?",
+      "back_text": "Mosaic plot giữ cấu trúc chia tỷ lệ dọc của standardized stacked bar plot nhưng cho **độ rộng mỗi cột tỷ lệ thuận với quy mô nhóm** (thường chia theo biến giải thích trước). Nhờ đó **diện tích mỗi ô = số lượng quan sát**, vừa kiểm tra được association (đường cắt ngang lệch nhau) vừa giữ nguyên thông tin cỡ mẫu.",
+      "hint": "Chiều cao là tỷ lệ, độ rộng là cỡ mẫu, diện tích là gì?",
+      "order_index": 34
+    },
+    {
+      "id": "53006b2d-d1fa-47f3-a478-a9fc8afc5d61",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Tại sao Bar plot gần như luôn được ưu tiên hơn Pie chart?",
+      "back_text": "Mắt người so sánh chiều dài/chiều cao cột trên bar plot chính xác hơn nhiều so với so sánh góc và diện tích hình quạt trên pie chart, đặc biệt khi các nhóm có tỷ lệ xấp xỉ nhau.",
+      "hint": "Chiều cao cột vs góc hình quạt.",
+      "order_index": 35
+    },
+    {
+      "id": "7b585fc9-240f-4395-8fd3-3648b1c2f212",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "So sánh Side-by-side box plots và Hollow histograms khi so sánh một biến số giữa các nhóm phân loại.",
+      "back_text": "- **Side-by-side box plots**: Tối ưu để so sánh nhanh trung vị (center), IQR (spread) và outliers giữa nhiều nhóm.\n- **Hollow histograms**: Chỉ vẽ đường viền histogram trên cùng trục; tối ưu để so sánh **hình dạng phân phối** (độ lệch, số đỉnh, bất thường cục bộ).",
+      "hint": "So sánh center/spread vs so sánh shape/modality.",
+      "order_index": 36
+    },
+    {
+      "id": "bf2a4dd5-cc5c-48e0-932b-c04dcf3cf5a6",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Tóm tắt thiết kế và kết quả quan sát của Case Study 2.3 (Vắc-xin sốt rét PfSPZ).",
+      "back_text": "- **Thiết kế**: Thí nghiệm ngẫu nhiên ($n = 20$): 14 người tiêm vắc-xin, 6 người dùng giả dược (placebo).\n- **Kết quả**: Nhóm vắc-xin có 5/14 nhiễm ($35.7\\%$); nhóm giả dược có 6/6 nhiễm ($100\\%$); tổng 11 nhiễm, 9 không nhiễm.\n- **Chênh lệch quan sát**: $100\\% - 35.7\\% = 64.3\\%$.",
+      "hint": "Nhớ cỡ mẫu 14 vs 6 và tỷ lệ nhiễm 35.7% vs 100%.",
+      "order_index": 37
+    },
+    {
+      "id": "5f1f76f3-5858-4177-97cd-8f905bad259a",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Phân biệt $H_0$ (Independence model) và $H_A$ (Alternative model) trong nghiên cứu vắc-xin PfSPZ.",
+      "back_text": "- **$H_0$ (Independence model)**: Tiêm vắc-xin và kết quả nhiễm bệnh độc lập nhau; chênh lệch 64.3% chỉ do may rủi khi chia ngẫu nhiên.\n- **$H_A$ (Alternative model)**: Hai biến không độc lập; vắc-xin thực sự tác động đến tỷ lệ nhiễm sốt rét.",
+      "hint": "Mô hình 'chỉ do ngẫu nhiên' vs mô hình 'có hiệu ứng thật'.",
+      "order_index": 38
+    },
+    {
+      "id": "95154587-9ed2-41d7-b33f-d340522b7e95",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Mô tả 4 bước thực hiện Randomization test bằng thẻ giấy (notecards) cho thí nghiệm PfSPZ.",
+      "back_text": "1. Ghi 20 thẻ đúng theo kết quả thực tế: 11 thẻ `infection`, 9 thẻ `no infection`.\n2. Trộn kỹ toàn bộ 20 thẻ.\n3. Chia ngẫu nhiên thành 14 thẻ (vaccine) và 6 thẻ (placebo).\n4. Tính hiệu tỷ lệ nhiễm mô phỏng ($\\hat{p}_{\\text{placebo}} - \\hat{p}_{\\text{vaccine}}$) và lặp lại nhiều lần.",
+      "hint": "Giữ nguyên tổng kết quả (11/9) và cỡ nhóm gốc (14/6).",
+      "order_index": 39
+    },
+    {
+      "id": "8f9bb65a-5c78-4c12-aa29-6a4e0a35e042",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Cách đọc biểu đồ chấm kết quả mô phỏng (100 simulations) ở mục 2.3.3 để ra quyết định giữa $H_0$ và $H_A$?",
+      "back_text": "Phân phối mô phỏng dưới $H_0$ tập trung quanh 0. Đếm tỷ lệ lần mô phỏng cho chênh lệch $\\ge$ mức quan sát thực tế ($64.3\\%$): chỉ có **2/100 ($\\approx 2\\%$)**. Vì biến cố này rất hiếm nếu $H_0$ đúng, ta **bác bỏ $H_0$** và ủng hộ $H_A$.",
+      "hint": "Đếm phần đuôi cực đoan từ mức quan sát $64.3\\%$ trở lên.",
+      "order_index": 40
+    },
+    {
+      "id": "54bb94b9-5d2b-4047-8261-bdb9ca416d99",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Cạm bẫy thống kê (Footnote 28): Tại sao logic 'biến cố hiếm gặp $\\Rightarrow$ bác bỏ ngẫu nhiên' không áp dụng cho bằng chứng giai thoại (anecdotal evidence) như trúng xổ số Powerball?",
+      "back_text": "Với hàng triệu người chơi, việc *ai đó* trúng giải 1-trong-292 triệu là chuyện bình thường nếu ta chỉ nhặt ra đúng người trúng sau khi sự kiện đã xảy ra. Kiểm định thống kê chỉ hợp lệ khi giả thuyết được đặt ra trước và kiểm chứng có hệ thống trên dữ liệu thu thập bài bản.",
+      "hint": "Phân biệt giả thuyết kiểm định có hệ thống vs chọn lọc sau sự kiện.",
+      "order_index": 41
+    },
+    {
+      "id": "d1eb3f55-f483-4d03-8e1a-410ce65b6feb",
+      "chapter_id": "ef54e4c5-00d5-48d8-8fdc-101049c39b57",
+      "front_text": "Công thức tính số ca kỳ vọng (expected count) của một ô trong bảng chéo dưới giả định hai biến độc lập (như bài tập Avandia)?",
+      "back_text": "$\\text{Expected count} = \\frac{\\text{Row Total} \\times \\text{Column Total}}{\\text{Grand Total}}$\nVD (Avandia): $67,593 \\times \\frac{7,979}{227,571} \\approx 2,370$ ca.",
+      "hint": "(Tổng hàng $\\times$ Tổng cột) chia Tổng chung.",
+      "order_index": 42
+    }
+  ]
+}
