@@ -20,11 +20,11 @@ export const SKIN_CATALOG: SkinDefinition[] = [
     badgeColor: '#3B66A8',
     accentBg: '#EEF3F8',
     poses: {
-      walk: './assets/chibi-walk.webp',
-      hi: './assets/chibi-hi.webp',
-      study: './assets/chibi-study.webp',
-      peek: './assets/chibi-peek.webp',
-      card: './assets/chibi-hi.webp',
+      walk: './assets/skins/dai-hoc/chibi-walk.webp',
+      hi: './assets/skins/dai-hoc/chibi-hi.webp',
+      study: './assets/skins/dai-hoc/chibi-study.webp',
+      peek: './assets/skins/dai-hoc/chibi-peek.webp',
+      card: './assets/skins/dai-hoc/chibi-hi.webp',
     },
   },
   {
