@@ -1,3 +1,5 @@
+import { supabase } from './supabase';
+
 export interface RawDomain {
   id: string;
   slug: string;
@@ -72,17 +74,167 @@ function dataUrl(relativePath: string): string {
   return `${normalizedBase}data/${relativePath}`;
 }
 
+async function loadStaticCatalog(): Promise<CatalogData> {
+  const res = await fetch(dataUrl('catalog.json'));
+  if (!res.ok) {
+    throw new Error('Không tải được dữ liệu danh mục học tập từ JSON.');
+  }
+  return (await res.json()) as CatalogData;
+}
+
+async function loadDatabaseCatalog(): Promise<CatalogData | null> {
+  let domainsRes;
+  let booksRes;
+  let chaptersRes;
+  try {
+    [domainsRes, booksRes, chaptersRes] = await Promise.all([
+      supabase
+        .from('domains')
+        .select('id, slug, title, description, accent_color, order_index, is_active'),
+      supabase
+        .from('books')
+        .select('id, domain_id, slug, title, author, description, cover, cover_style, official_url, order_index'),
+      supabase
+        .from('chapters')
+        .select('id, book_id, chapter_number, slug, title, summary'),
+    ]);
+  } catch (error) {
+    console.warn('[contentLoader] Supabase catalog request failed; using static catalog fallback.', error);
+    return null;
+  }
+  const failedQuery = [domainsRes, booksRes, chaptersRes].find((result) => result.error);
+  if (failedQuery?.error) {
+    console.warn('[contentLoader] Supabase catalog unavailable; using static catalog fallback.', failedQuery.error);
+    return null;
+  }
+
+  const domainSlugById = new Map((domainsRes.data || []).map((domain) => [domain.id, domain.slug]));
+  return {
+    domains: (domainsRes.data || []) as RawDomain[],
+    books: (booksRes.data || []).map((book) => ({
+      ...book,
+      domain_slug: domainSlugById.get(book.domain_id) || '',
+    })) as RawBook[],
+    chapters: (chaptersRes.data || []).map((chapter) => {
+      const chapterId = chapter.id;
+      return {
+        ...chapter,
+        book_slug: (booksRes.data || []).find((book) => book.id === chapter.book_id)?.slug || '',
+        questionCount: 0,
+        flashcardCount: 0,
+        content_path: undefined,
+        id: chapterId,
+      };
+    }) as RawChapter[],
+  };
+}
+
+function mergeById<T extends { id: string }>(staticRows: T[], databaseRows: T[]): T[] {
+  const merged = new Map(staticRows.map((row) => [row.id, row]));
+  for (const row of databaseRows) merged.set(row.id, { ...merged.get(row.id), ...row });
+  return [...merged.values()];
+}
+
 export function loadCatalog(): Promise<CatalogData> {
   if (!catalogPromise) {
-    catalogPromise = fetch(dataUrl('catalog.json')).then(async (res) => {
-      if (!res.ok) {
-        catalogPromise = null;
-        throw new Error('Không tải được dữ liệu danh mục học tập.');
+    const request = Promise.all([
+      loadStaticCatalog().then((data) => ({ data })).catch((error: unknown) => ({ error })),
+      loadDatabaseCatalog(),
+    ]).then(([staticResult, databaseCatalog]) => {
+      if ('error' in staticResult) {
+        if (databaseCatalog) return databaseCatalog;
+        throw staticResult.error;
       }
-      return (await res.json()) as CatalogData;
+
+      if (!databaseCatalog) return staticResult.data;
+      return {
+        domains: mergeById(staticResult.data.domains, databaseCatalog.domains),
+        books: mergeById(staticResult.data.books, databaseCatalog.books),
+        chapters: mergeById(staticResult.data.chapters, databaseCatalog.chapters).map((chapter) => {
+          const staticChapter = staticResult.data.chapters.find((item) => item.id === chapter.id);
+          return {
+            ...chapter,
+            questionCount: staticChapter?.questionCount ?? chapter.questionCount,
+            flashcardCount: staticChapter?.flashcardCount ?? chapter.flashcardCount,
+            content_path: staticChapter?.content_path ?? chapter.content_path,
+          };
+        }),
+      };
+    });
+    catalogPromise = request.catch((error: unknown) => {
+      catalogPromise = null;
+      throw error;
     });
   }
   return catalogPromise;
+}
+
+async function loadDatabaseChapterContent(chapterId: string): Promise<ChapterContentData | null> {
+  let chapterRes;
+  try {
+    chapterRes = await supabase
+      .from('chapters')
+      .select('id')
+      .eq('id', chapterId)
+      .maybeSingle();
+  } catch (error) {
+    console.warn(`[contentLoader] Supabase chapter lookup failed for ${chapterId}; using JSON fallback.`, error);
+    return null;
+  }
+  if (chapterRes.error) {
+    console.warn(`[contentLoader] Supabase chapter lookup failed for ${chapterId}; using JSON fallback.`, chapterRes.error);
+    return null;
+  }
+  if (!chapterRes.data) return null;
+
+  let questionsRes;
+  let flashcardsRes;
+  try {
+    [questionsRes, flashcardsRes] = await Promise.all([
+      supabase
+        .from('questions')
+        .select('id, chapter_id, question_type, prompt, options, correct_option_ids, explanation, order_index')
+        .eq('chapter_id', chapterId)
+        .order('order_index'),
+      supabase
+        .from('flashcards')
+        .select('id, chapter_id, front_text, back_text, hint, order_index')
+        .eq('chapter_id', chapterId)
+        .order('order_index'),
+    ]);
+  } catch (error) {
+    console.warn(`[contentLoader] Supabase study content unavailable for ${chapterId}; using JSON fallback.`, error);
+    return null;
+  }
+  const failedQuery = [questionsRes, flashcardsRes].find((result) => result.error);
+  if (failedQuery?.error) {
+    console.warn(`[contentLoader] Supabase study content unavailable for ${chapterId}; using JSON fallback.`, failedQuery.error);
+    return null;
+  }
+
+  return {
+    chapter_id: chapterId,
+    questions: (questionsRes.data || []) as ChapterContentData['questions'],
+    flashcards: (flashcardsRes.data || []) as ChapterContentData['flashcards'],
+  };
+}
+
+async function loadStaticChapterContent(chapterId: string): Promise<ChapterContentData | null> {
+  const catalog = await loadCatalog();
+  const meta = catalog.chapters.find((chapter) => chapter.id === chapterId);
+  const paths: string[] = [];
+  if (meta?.content_path) paths.push(meta.content_path);
+  paths.push(`chapters/${encodeURIComponent(chapterId)}.json`);
+
+  for (const relPath of paths) {
+    try {
+      const res = await fetch(dataUrl(relPath));
+      if (res.ok) return (await res.json()) as ChapterContentData;
+    } catch {
+      // Try the next compatibility path.
+    }
+  }
+  return null;
 }
 
 export function loadChapterContent(chapterId: string): Promise<ChapterContentData | null> {
@@ -90,26 +242,10 @@ export function loadChapterContent(chapterId: string): Promise<ChapterContentDat
   const existing = chapterCache.get(chapterId);
   if (existing) return existing;
 
-  const req = (async () => {
-    const catalog = await loadCatalog().catch(() => null);
-    const meta = catalog?.chapters.find((c) => c.id === chapterId);
-    const paths: string[] = [];
-    if (meta?.content_path) paths.push(meta.content_path);
-    paths.push(`chapters/${encodeURIComponent(chapterId)}.json`);
-
-    for (const relPath of paths) {
-      try {
-        const res = await fetch(dataUrl(relPath));
-        if (res.ok) {
-          return (await res.json()) as ChapterContentData;
-        }
-      } catch {
-        // try next fallback path
-      }
-    }
-    return null;
+  const request = (async () => {
+    const databaseContent = await loadDatabaseChapterContent(chapterId);
+    return databaseContent || loadStaticChapterContent(chapterId);
   })();
-
-  chapterCache.set(chapterId, req);
-  return req;
+  chapterCache.set(chapterId, request);
+  return request;
 }

@@ -72,15 +72,30 @@ for (const folderName of bookFolders) {
   }
 
   const book = readJson(bookJsonPath);
+  const manifestPath = path.join(bookDir, 'book_manifest.json');
+  const manifest = fs.existsSync(manifestPath) ? readJson(manifestPath) : null;
   if (!book.id || !book.slug || !book.title || !book.domain_slug) {
     fail(`book.json in ${folderName} missing required fields (id, slug, title, domain_slug).`);
   }
-  if (book.slug !== folderName) {
+  if (book.slug !== folderName && manifest?.book_slug !== book.slug) {
     fail(`Folder name "${folderName}" does not match book.slug "${book.slug}" in book.json.`);
   }
   const dom = domainBySlug.get(book.domain_slug);
   if (!dom) {
     fail(`Book "${book.slug}" references unknown domain_slug "${book.domain_slug}".`);
+  }
+  if (manifest && (manifest.book_slug !== book.slug || manifest.domain_slug !== book.domain_slug)) {
+    fail(`book_manifest.json in ${folderName} does not match book.json slug/domain_slug.`);
+  }
+  const manifestChapters = new Map();
+  if (manifest && !Array.isArray(manifest.chapters)) {
+    fail(`book_manifest.json in ${folderName} must contain a chapters array.`);
+  }
+  for (const chapter of manifest?.chapters || []) {
+    if (!chapter.id || manifestChapters.has(chapter.id)) {
+      fail(`book_manifest.json in ${folderName} has a missing or duplicate chapter id.`);
+    }
+    manifestChapters.set(chapter.id, chapter);
   }
   if (seenBookIds.has(book.id)) fail(`Duplicate book id: ${book.id}`);
   if (seenBookSlugs.has(book.slug)) fail(`Duplicate book slug: ${book.slug}`);
@@ -112,6 +127,7 @@ for (const folderName of bookFolders) {
     .sort();
 
   const seenChapterSlugsInBook = new Set();
+  const seenChapterIdsInBook = new Set();
   for (const fileName of chapterFiles) {
     const chPath = path.join(chaptersDir, fileName);
     const chData = readJson(chPath);
@@ -125,15 +141,17 @@ for (const folderName of bookFolders) {
       fail(`${relLabel}: duplicate chapter_id "${chapterId}".`);
     }
     seenChapterIds.add(chapterId);
+    seenChapterIdsInBook.add(chapterId);
 
     const baseSlug = fileName.replace(/\.json$/i, '');
-    const chSlug = chData.slug || baseSlug;
+    const manifestChapter = manifestChapters.get(chapterId);
+    const chSlug = chData.slug || manifestChapter?.slug || baseSlug;
     if (seenChapterSlugsInBook.has(chSlug)) {
       fail(`${relLabel}: duplicate chapter slug "${chSlug}" in book "${book.slug}".`);
     }
     seenChapterSlugsInBook.add(chSlug);
 
-    let chNumber = chData.chapter_number;
+    let chNumber = chData.chapter_number ?? manifestChapter?.chapter_number;
     if (typeof chNumber !== 'number') {
       const m = chSlug.match(/^ch-(\d+)/i);
       if (m) chNumber = Number(m[1]);
@@ -142,12 +160,20 @@ for (const folderName of bookFolders) {
       fail(`${relLabel}: missing numeric chapter_number.`);
     }
 
-    if (!chData.title) {
+    const title = chData.title || manifestChapter?.title;
+    const summary = chData.summary || manifestChapter?.summary || '';
+    if (!title) {
       fail(`${relLabel}: missing chapter title.`);
     }
 
     const questions = Array.isArray(chData.questions) ? chData.questions : [];
     const flashcards = Array.isArray(chData.flashcards) ? chData.flashcards : [];
+    if (manifestChapter && (
+      manifestChapter.questionCount !== questions.length ||
+      manifestChapter.flashcardCount !== flashcards.length
+    )) {
+      fail(`${relLabel}: question/flashcard counts do not match book_manifest.json.`);
+    }
 
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
@@ -175,12 +201,23 @@ for (const folderName of bookFolders) {
       book_slug: book.slug,
       chapter_number: chNumber,
       slug: chSlug,
-      title: chData.title,
-      summary: chData.summary || '',
+      title,
+      summary,
       questionCount: questions.length,
       flashcardCount: flashcards.length,
       content_path: `books/${folderName}/chapters/${fileName}`,
     });
+  }
+
+  if (manifest) {
+    for (const chapterId of manifestChapters.keys()) {
+      if (!seenChapterIdsInBook.has(chapterId)) {
+        fail(`book_manifest.json in ${folderName} references missing chapter file "${chapterId}.json".`);
+      }
+    }
+    if (manifestChapters.size !== chapterFiles.length) {
+      fail(`book_manifest.json in ${folderName} has a different number of chapters than its chapter files.`);
+    }
   }
 }
 

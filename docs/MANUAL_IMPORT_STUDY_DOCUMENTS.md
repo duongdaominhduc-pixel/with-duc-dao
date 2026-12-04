@@ -77,6 +77,31 @@ public/
 
 ---
 
+## Đồng bộ bộ sách lên Supabase
+
+`npm run sync-data` chỉ kiểm tra dữ liệu cục bộ và sinh `public/data/catalog.json`; lệnh đó **không ghi vào Supabase**. Với bộ BI có `book_manifest.json`, metadata chương được ghép theo UUID từ manifest và các file nội dung.
+
+1. Kiểm tra `book.json` và manifest, rồi sinh lại catalog:
+   ```powershell
+   npm run sync-data
+   ```
+2. Chạy dry-run để xác nhận số lượng trước khi ghi:
+   ```powershell
+   npm run import-book-db
+   ```
+   Với `bi-with-power-bi-and-tableau`, kết quả mong đợi là **8 chapters, 209 questions, 246 flashcards**.
+3. Áp dụng migration [004_book_content_import.sql](../modeling/004_book_content_import.sql) một lần vào Supabase SQL Editor. Migration cấp quyền đọc catalog cho khách chưa đăng nhập và tạo RPC import trong transaction.
+4. Cấp `SUPABASE_URL` và `SUPABASE_SERVICE_ROLE_KEY` trong terminal/CI an toàn, sau đó chạy:
+   ```powershell
+   npm run import-book-db -- --commit
+   ```
+   Không dùng anon key để import và không đưa service-role key vào `VITE_*` hoặc client bundle. Script upsert theo UUID và không xóa bản ghi cũ.
+5. Build/deploy web. Web ưu tiên dữ liệu DB, ghép catalog DB với catalog tĩnh để các sách chưa chuyển vẫn hiển thị, và fallback về JSON khi DB chưa sẵn sàng.
+
+Thông tin tác giả của bộ BI chưa có trong manifest nên `book.json` để trống `author`; cập nhật metadata ở đó nếu có thông tin chính xác. Chạy lại `npm run sync-data` sau khi sửa dữ liệu tĩnh.
+
+---
+
 ## Kiểm tra & Đẩy lên Web (Deploy)
 
 1. **Đồng bộ & kiểm tra dữ liệu:**

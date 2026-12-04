@@ -14,7 +14,7 @@ THÔNG TIN CHƯƠNG:
 - domain_slug: [ví dụ: sql]
 - book_slug: [ví dụ: sql-cookbook]
 - chapter_number: [ví dụ: 2]
-- chapter_slug: [chỉ gồm a-z, 0-9, dấu gạch ngang, ví dụ: ch-02-sorting-query-results]
+- chapter_slug: [bắt buộc bắt đầu bằng ch-XX- với 2 chữ số, chỉ gồm a-z, 0-9, dấu gạch ngang, ví dụ: ch-01-introduction-to-data, ch-02-sorting-query-results]
 - chapter_title: [ví dụ: Chương 2: Sorting Query Results (Sắp xếp kết quả)]
 
 QUY TRÌNH BẮT BUỘC (LÀM LẦN LƯỢT TRƯỚC KHI XUẤT JSON):
@@ -123,19 +123,19 @@ Khi import nguyên cuốn sách PDF dày (200–600 trang), nếu bắt 1 AI là
 1. **Giai đoạn 1 — Orchestrator (Phân tích & Cắt chương)**:
    - Đọc Mục lục (TOC) của file PDF, xác định danh sách các chương và khoảng trang `[start_page, end_page]` của từng chương.
    - Cắt file PDF gốc thành từng file nhỏ (`ch-01.pdf`, `ch-02.pdf`, ...) bằng Python (`pypdf` / `pymupdf`) để mỗi Subagent chỉ đọc đúng chương của mình.
-   - Cấp sẵn `chapter_id` (UUID v4) và `chapter_slug` cho từng chương.
+   - Cấp sẵn `chapter_id` (UUID v4) và `chapter_slug` chuẩn **`ch-XX-<ten-chuong>`** (2 chữ số: `ch-01-...`, `ch-02-...`, ..., `ch-10-...`) cho từng chương.
 2. **Giai đoạn 2 — Subagents song song (1 Subagent = 1 Chương)**:
-   - Mỗi Subagent nhận đúng 1 file `ch-XX.pdf` + thông tin chương, chạy quy trình **Coverage Audit → Quiz 3 mức độ → Flashcard Active Recall**, rồi xuất `meta_XX.json` và `<chapter_id>.json`.
+   - Mỗi Subagent nhận đúng 1 file `ch-XX.pdf` + thông tin chương, chạy quy trình **Coverage Audit → Quiz 3 mức độ → Flashcard Active Recall**, rồi xuất **đúng 1 file JSON tự mô tả**: `chapters/<chapter_slug>.json` (ví dụ `chapters/ch-01-introduction-to-data.json`).
 3. **Giai đoạn 3 — Orchestrator (Kiểm tra & Đóng gói 1 file `.zip` duy nhất)**:
-   - Kiểm tra schema JSON, UUID, `questionCount === questions.length`, `flashcardCount === flashcards.length`.
-   - Gộp toàn bộ `meta_XX.json` vào `book_manifest.json` và nén chung với thư mục `chapters/` thành **1 file `<book_slug>-complete.zip`**:
+   - Kiểm tra schema JSON, UUID, `question_type`, `correct_option_ids`, và khớp tên file `ch-XX-<slug>.json`.
+   - Nén toàn bộ thư mục `chapters/` (kèm `book.json` nếu là sách mới) thành **1 file `<book_slug>-complete.zip`** để giải nén thẳng vào `public/data/books/<book_slug>/` rồi chạy `npm run sync-data`:
 
 ```text
 <book_slug>-complete.zip
-├── book_manifest.json
+├── book.json                                  (nếu là sách mới)
 └── chapters/
-    ├── <chapter_1_id>.json
-    ├── <chapter_2_id>.json
+    ├── ch-01-introduction-to-data.json
+    ├── ch-02-summarizing-data.json
     └── ...
 ```
 
@@ -145,7 +145,7 @@ Khi import nguyên cuốn sách PDF dày (200–600 trang), nếu bắt 1 AI là
 
 ```text
 Hãy đóng vai Orchestrator (Điều phối viên trưởng) & Chuyên gia Thiết kế Học liệu (Instructional Designer).
-Tôi đính kèm file PDF toàn bộ một cuốn sách. Nhiệm vụ của bạn là điều phối quy trình trích xuất TOÀN BỘ cuốn sách thành bộ Quiz + Flashcard chất lượng cao, chia việc cho các Subagent (`1 Subagent = 1 Chương`), kiểm định chất lượng tự động và đóng gói thành ĐÚNG 1 file `<book_slug>-complete.zip`.
+Tôi đính kèm file PDF toàn bộ một cuốn sách. Nhiệm vụ của bạn là điều phối quy trình trích xuất TOÀN BỘ cuốn sách thành bộ Quiz + Flashcard chất lượng cao, chia việc cho các Subagent (`1 Subagent = 1 Chương`), kiểm định chất lượng tự động và đóng gói thành ĐÚNG 1 file `<book_slug>-complete.zip` khớp chuẩn thư mục `public/data/books/<book_slug>/`.
 
 THÔNG TIN SÁCH:
 - domain_slug: [ví dụ: sql]
@@ -162,7 +162,7 @@ GIAI ĐOẠN 1 — PHÂN TÍCH MỤC LỤC & CẮT PDF THEO CHƯƠNG
    - Nếu một chương quá dài (> 40 trang), ghi chú rõ để Subagent đọc lần lượt từng phần (tuyệt đối không đọc lướt hay bỏ sót phần cuối chương).
 4. Cấp sẵn cho mỗi chương:
    - `chapter_number` (1, 2, 3...)
-   - `chapter_slug` (chỉ gồm `a-z`, `0-9`, `-`, ví dụ `ch-01-retrieving-records`)
+   - `chapter_slug` (BẮT BUỘC đúng mẫu `ch-XX-<slug-tieng-anh>` với số thứ tự 2 chữ số, chỉ gồm `a-z`, `0-9`, `-`, ví dụ `ch-01-retrieving-records`, `ch-10-working-with-ranges`)
    - `chapter_title` (ví dụ `Chương 1: Retrieving Records (Truy vấn cơ bản)`)
    - `chapter_id`: 1 UUID v4 hợp lệ, duy nhất (`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`, chữ thường).
 
@@ -208,25 +208,13 @@ Bước 3 — Thiết kế Flashcard chuẩn Active Recall:
 - `hint`: Gợi ý 2–6 từ (không làm lộ đáp án).
 - Phủ hết mọi khái niệm/cú pháp/bẫy cốt lõi trong chương.
 
-Bước 4 — Xuất đúng 2 file JSON cho chương này:
-- File 1: `out/<chapter_slug>/meta.json`
-{
-  "domain_slug": "<domain_slug>",
-  "book_slug": "<book_slug>",
-  "chapter": {
-    "id": "<chapter_id>",
-    "chapter_number": <chapter_number>,
-    "slug": "<chapter_slug>",
-    "title": "<chapter_title>",
-    "summary": "Tóm tắt súc tích 1-2 câu về toàn bộ nội dung trọng tâm của chương.",
-    "questionCount": <đúng bằng questions.length>,
-    "flashcardCount": <đúng bằng flashcards.length>
-  }
-}
-
-- File 2: `out/chapters/<chapter_id>.json`
+Bước 4 — Xuất đúng 1 file JSON tự mô tả tại `out/chapters/<chapter_slug>.json` (ví dụ `out/chapters/ch-01-retrieving-records.json`):
 {
   "chapter_id": "<chapter_id>",
+  "chapter_number": <chapter_number>,
+  "slug": "<chapter_slug>",
+  "title": "<chapter_title>",
+  "summary": "Tóm tắt súc tích 1-2 câu về toàn bộ nội dung trọng tâm của chương.",
   "questions": [
     {
       "id": "<uuid-v4-riêng>",
@@ -260,26 +248,19 @@ Bước 4 — Xuất đúng 2 file JSON cho chương này:
 ====================================================================
 GIAI ĐOẠN 3 — KIỂM ĐỊNH CHẤT LƯỢNG (QUALITY GATE) & ĐÓNG GÓI .ZIP
 ====================================================================
-1. Viết và chạy 1 script Python kiểm tra TẤT CẢ các file output của mọi Subagent:
+1. Viết và chạy 1 script Python kiểm tra TẤT CẢ các file `out/chapters/<chapter_slug>.json` của mọi Subagent:
+   - Tên file đúng chuẩn `ch-XX-<slug>.json` (2 chữ số, khớp với trường `slug` và `chapter_number` bên trong).
    - Parse JSON hợp lệ UTF-8 (không trailing comma, không markdown fence).
    - Mọi `chapter_id`, `question.id`, `flashcard.id` đều là UUID v4 hợp lệ và KHÔNG trùng lặp trên toàn bộ cuốn sách.
-   - `chapter_id` khớp nhau giữa `meta.json`, `<chapter_id>.json`, từng question và từng flashcard.
-   - `questionCount === len(questions)` và `flashcardCount === len(flashcards)` (và không chương nào bị rỗng `0` câu).
-   - Mỗi câu hỏi có đủ 4 options (`a`, `b`, `c`, `d`); `single_choice` có đúng 1 đáp án; `multi_select` có >= 2 đáp án; không chứa cụm từ cấm ("tất cả các đáp án", "cả a và b", "không có đáp án nào").
+   - `chapter_id` khớp nhau giữa root, từng question và từng flashcard.
+   - `questions` và `flashcards` đều khác rỗng; mỗi câu hỏi có đủ 4 options (`a`, `b`, `c`, `d`); `single_choice` có đúng 1 đáp án; `multi_select` có >= 2 đáp án; không chứa cụm từ cấm ("tất cả các đáp án", "cả a và b", "không có đáp án nào").
    - `order_index` đánh số liên tục `1, 2, 3, ...`.
    - Nếu chương nào lỗi validation hoặc quá sơ sài so với số trang của chương đó → yêu cầu đúng Subagent của chương đó sửa/bổ sung lại trước khi đóng gói.
 
-2. Tạo file `book_manifest.json` tổng hợp toàn sách:
-{
-  "domain_slug": "<domain_slug>",
-  "book_slug": "<book_slug>",
-  "chapters": [ <mảng các object chapter từ meta.json của từng chương, sắp xếp theo chapter_number tăng dần> ]
-}
+2. Nén thư mục `chapters/` (chứa các file `ch-XX-<slug>.json`) thành ĐÚNG 1 file `<book_slug>-complete.zip`.
 
-3. Nén `book_manifest.json` và thư mục `chapters/<chapter_id>.json` thành ĐÚNG 1 file `<book_slug>-complete.zip`.
-
-4. Trả về cho tôi:
-   - Bảng tổng kết từng chương: `chapter_number` | `chapter_title` | Số trang PDF | Số câu Quiz | Số Flashcard | Các mảng kiến thức đã bao phủ.
+3. Trả về cho tôi:
+   - Bảng tổng kết từng chương: `chapter_number` | `chapter_slug` | `chapter_title` | Số trang PDF | Số câu Quiz | Số Flashcard | Các mảng kiến thức đã bao phủ.
    - Link tải trực tiếp file `<book_slug>-complete.zip`.
 ```
 
