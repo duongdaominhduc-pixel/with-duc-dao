@@ -6,6 +6,7 @@ const props = defineProps<{
   domains: DomainItem[];
   currentDomainSlug: string;
   currentDomainAccent?: string;
+  collectionLabel?: string;
   books: EnrichedBookItem[];
   activeIndex: number;
 }>();
@@ -351,7 +352,7 @@ onUnmounted(() => {
       <div
         ref="tabBarRef"
         role="tablist"
-        aria-label="Chuyển nhanh lĩnh vực"
+        :aria-label="`Chuyển nhanh ${collectionLabel || 'lĩnh vực'}`"
         class="relative inline-flex flex-wrap items-center justify-center gap-1.5 p-2 rounded-[24px] bg-white/85 border border-[rgba(30,36,43,0.1)] shadow-[0_8px_24px_-16px_rgba(30,36,43,0.16)] backdrop-blur-sm"
       >
         <!-- Sliding cobalt pill -->

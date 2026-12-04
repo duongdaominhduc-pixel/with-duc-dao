@@ -6,6 +6,7 @@ import ParallaxSky from '../components/ParallaxSky.vue';
 import { getDomainsWithStats, resolveDomainCover, type DomainItem } from '../services/catalogService';
 import { getSession, getMyProfile, profileState } from '../services/authService';
 import { useSkinStore } from '../stores/skinStore';
+import { LANGUAGES } from '../lib/languages';
 
 const { getPoseSrc, handlePoseError } = useSkinStore();
 
@@ -419,6 +420,74 @@ onUnmounted(() => {
               </article>
             </RouterLink>
           </div>
+        </div>
+      </section>
+
+      <section id="languages" aria-labelledby="languages-heading" class="pt-4 pb-14 md:pt-6 md:pb-20">
+        <div class="mb-6 flex flex-col gap-2">
+          <span class="inline-flex w-fit items-center gap-2 font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#FFF2E5] text-[#A45624] font-medium">
+            LANGUAGE NOTEBOOK
+          </span>
+          <h2 id="languages-heading" class="font-serif-display font-semibold text-[#1E242B] leading-[1.08]" style="font-size: clamp(2.25rem, 4vw, 3.6rem);">
+            Chọn Ngôn ngữ để mở Sách
+          </h2>
+          <p class="text-sm sm:text-base text-[#5A6570]">
+            Ba chiếc kệ nhỏ để bạn học ngoại ngữ theo nhịp riêng.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
+          <RouterLink
+            v-for="(language, index) in LANGUAGES"
+            :key="language.id"
+            :to="`/language/${language.slug}`"
+            :aria-label="`Mở kệ sách ${language.title}`"
+            class="group relative min-h-[260px] overflow-hidden rounded-[28px] border p-5 sm:p-6 no-underline text-[#1E242B] shadow-[0_20px_48px_-32px_rgba(30,36,43,0.38)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_56px_-30px_rgba(30,36,43,0.42)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B66A8]"
+            :style="{ background: language.background, borderColor: `${language.accent_color}30` }"
+          >
+            <span
+              aria-hidden="true"
+              class="absolute -right-7 -top-9 h-36 w-36 rounded-full opacity-50 transition-transform duration-500 group-hover:scale-125"
+              :style="{ backgroundColor: `${language.accent_color}18` }"
+            />
+            <span
+              aria-hidden="true"
+              class="absolute right-8 top-8 font-serif-display text-7xl font-bold opacity-[0.07] sm:text-8xl"
+              :style="{ color: language.accent_color }"
+            >
+              {{ language.code }}
+            </span>
+
+            <div class="relative flex h-full flex-col">
+              <div class="flex items-start justify-between gap-3">
+                <span
+                  class="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wider shadow-sm"
+                  :style="{ color: language.accent_color }"
+                >
+                  <span class="h-2 w-2 rounded-full" :style="{ backgroundColor: language.accent_color }" />
+                  {{ language.code }} · LANGUAGE
+                </span>
+                <span class="text-4xl drop-shadow-sm sm:text-5xl" aria-hidden="true">{{ language.flag }}</span>
+              </div>
+
+              <div class="mt-7">
+                <p class="mb-1 font-serif-display text-sm italic text-[#5A6570]">{{ language.note }}</p>
+                <h3 class="font-serif-display text-3xl font-semibold tracking-tight sm:text-[2rem]">
+                  {{ language.title }}
+                </h3>
+                <p class="mt-2 max-w-[28ch] text-sm leading-relaxed text-[#5A6570]">
+                  {{ language.description }}
+                </p>
+              </div>
+
+              <div class="mt-auto flex items-center justify-between border-t border-dashed pt-4 text-xs font-mono" :style="{ borderColor: `${language.accent_color}40` }">
+                <span class="text-[#5A6570]">{{ String(index + 1).padStart(2, '0') }} / 03 · KỆ NGÔN NGỮ</span>
+                <span class="inline-flex items-center gap-2 font-semibold transition-transform group-hover:translate-x-1" :style="{ color: language.accent_color }">
+                  Mở kệ sách <span aria-hidden="true">→</span>
+                </span>
+              </div>
+            </div>
+          </RouterLink>
         </div>
       </section>
     </main>

@@ -12,8 +12,9 @@ export interface RawDomain {
 
 export interface RawBook {
   id: string;
-  domain_id: string;
-  domain_slug: string;
+  domain_id: string | null;
+  domain_slug: string | null;
+  language_slug?: string;
   slug: string;
   title: string;
   author: string;

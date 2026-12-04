@@ -10,6 +10,7 @@ const BOOKS_DIR = path.join(DATA_DIR, 'books');
 const CATALOG_PATH = path.join(DATA_DIR, 'catalog.json');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const LANGUAGE_SLUGS = new Set(['english', 'german', 'japanese']);
 
 function readJson(filePath) {
   const raw = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
@@ -74,14 +75,20 @@ for (const folderName of bookFolders) {
   const book = readJson(bookJsonPath);
   const manifestPath = path.join(bookDir, 'book_manifest.json');
   const manifest = fs.existsSync(manifestPath) ? readJson(manifestPath) : null;
-  if (!book.id || !book.slug || !book.title || !book.domain_slug) {
-    fail(`book.json in ${folderName} missing required fields (id, slug, title, domain_slug).`);
+  if (!book.id || !book.slug || !book.title || (!book.domain_slug && !book.language_slug)) {
+    fail(`book.json in ${folderName} must include id, slug, title, and either domain_slug or language_slug.`);
+  }
+  if (book.language_slug && !LANGUAGE_SLUGS.has(book.language_slug)) {
+    fail(`book.json in ${folderName} has unsupported language_slug "${book.language_slug}".`);
+  }
+  if (book.language_slug && book.domain_slug) {
+    fail(`Language book "${book.slug}" must not also specify domain_slug.`);
   }
   if (book.slug !== folderName && manifest?.book_slug !== book.slug) {
     fail(`Folder name "${folderName}" does not match book.slug "${book.slug}" in book.json.`);
   }
-  const dom = domainBySlug.get(book.domain_slug);
-  if (!dom) {
+  const dom = book.domain_slug ? domainBySlug.get(book.domain_slug) : null;
+  if (book.domain_slug && !dom) {
     fail(`Book "${book.slug}" references unknown domain_slug "${book.domain_slug}".`);
   }
   if (manifest && (manifest.book_slug !== book.slug || manifest.domain_slug !== book.domain_slug)) {
@@ -104,8 +111,9 @@ for (const folderName of bookFolders) {
 
   const normalizedBook = {
     id: book.id,
-    domain_id: dom.id,
-    domain_slug: dom.slug,
+    domain_id: dom?.id || null,
+    domain_slug: dom?.slug || null,
+    ...(book.language_slug ? { language_slug: book.language_slug } : {}),
     slug: book.slug,
     title: book.title,
     author: book.author || '',

@@ -19,6 +19,10 @@ public/
         │       ├── ch-01-retrieving-records.json
         │       ├── ch-02-sorting-query-results.json
         │       └── ...
+        ├── english-grammar-in-use/
+        │   ├── book.json             # Thêm language_slug: "english"
+        │   └── chapters/
+        │       └── ...
         ├── trustworthy-experiments/
         │   ├── book.json
         │   └── chapters/
@@ -74,6 +78,16 @@ public/
    *(Không cần sửa bất kỳ file `.ts` nào — `cover` trong `book.json` được web đọc tự động).*
 4. Bỏ các file `<chapter_slug>.json` vào `public/data/books/<book_slug>/chapters/`.
 5. Chạy `npm run sync-data`.
+
+## Trường hợp 3: Thêm sách vào mục Ngôn ngữ
+
+1. Tạo nội dung theo [AI_LANGUAGE_BOOK_GENERATOR_FLOW.md](./AI_LANGUAGE_BOOK_GENERATOR_FLOW.md), rồi giải nén `<book_slug>-complete.zip` vào `public/data/books/`.
+2. Trong `book.json`, đặt `language_slug` thành `english`, `german` hoặc `japanese`; không đặt `domain_slug`. Các sách này được phân loại riêng và không xuất hiện lẫn trong kệ Lĩnh vực.
+3. Chạy kiểm tra và tạo lại catalog:
+   ```powershell
+   npm run sync-data
+   ```
+4. Chạy web, mở mục Ngôn ngữ và kiểm tra sách cùng từng chương. Tài liệu ngôn ngữ hiện được nạp từ catalog tĩnh; flow này không yêu cầu import Supabase.
 
 ---
 

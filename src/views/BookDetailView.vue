@@ -7,6 +7,7 @@ import ParallaxSky from '../components/ParallaxSky.vue';
 import { getSession, getMyProfile, profileState } from '../services/authService';
 import { getBookWithChapters, resolveBookCover, type BookItem, type ChapterItem } from '../services/catalogService';
 import { useSkinStore } from '../stores/skinStore';
+import { LANGUAGES } from '../lib/languages';
 import {
   getBookLeaderboard,
   formatRelativeStudyDate,
@@ -21,6 +22,7 @@ interface RoadSegment {
 const route = useRoute();
 const { getPoseSrc, handlePoseError } = useSkinStore();
 const book = ref<BookItem | null>(null);
+const bookLanguage = computed(() => LANGUAGES.find((language) => language.slug === book.value?.language_slug));
 const chapters = ref<ChapterItem[]>([]);
 const loading = ref(true);
 const expandedChapterId = ref<string | null>(null);
@@ -218,7 +220,10 @@ onUnmounted(() => {
         <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-mono text-[#5A6570] mb-7">
           <RouterLink to="/" class="hover:text-[#1E242B] no-underline text-[#5A6570]">TRANG CHỦ</RouterLink>
           <span>/</span>
-          <RouterLink v-if="book.domain" :to="`/domain/${book.domain.slug}`" class="hover:text-[#1E242B] no-underline text-[#5A6570]">
+          <RouterLink v-if="bookLanguage" :to="`/language/${bookLanguage.slug}`" class="hover:text-[#1E242B] no-underline text-[#5A6570]">
+            {{ bookLanguage.title.toUpperCase() }}
+          </RouterLink>
+          <RouterLink v-else-if="book.domain" :to="`/domain/${book.domain.slug}`" class="hover:text-[#1E242B] no-underline text-[#5A6570]">
             {{ book.domain.title.toUpperCase() }}
           </RouterLink>
           <span>/</span>

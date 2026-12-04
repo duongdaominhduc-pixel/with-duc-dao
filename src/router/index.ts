@@ -24,6 +24,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/language/:slug',
+      name: 'language',
+      component: () => import('../views/LanguageView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/book/:slug',
       name: 'book-detail',
       component: () => import('../views/BookDetailView.vue'),
