@@ -445,7 +445,20 @@ onUnmounted(() => {
             class="group relative min-h-[260px] overflow-hidden rounded-[28px] border p-5 sm:p-6 no-underline text-[#1E242B] shadow-[0_20px_48px_-32px_rgba(30,36,43,0.38)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_56px_-30px_rgba(30,36,43,0.42)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B66A8]"
             :style="{ background: language.background, borderColor: `${language.accent_color}30` }"
           >
+            <template v-if="language.coverImage">
+              <img
+                :src="encodeURI(language.coverImage)"
+                :alt="`Minh họa ${language.title}`"
+                class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+              />
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(255,250,252,0.52) 0%, rgba(255,244,248,0.88) 56%, rgba(255,242,246,0.96) 100%);"
+              />
+            </template>
             <span
+              v-else
               aria-hidden="true"
               class="absolute -right-7 -top-9 h-36 w-36 rounded-full opacity-50 transition-transform duration-500 group-hover:scale-125"
               :style="{ backgroundColor: `${language.accent_color}18` }"
@@ -488,6 +501,37 @@ onUnmounted(() => {
               </div>
             </div>
           </RouterLink>
+        </div>
+      </section>
+
+      <section id="contribute-banner" aria-labelledby="contribute-heading" class="pb-14 md:pb-20">
+        <div class="relative isolate flex min-h-[320px] items-center justify-center overflow-hidden rounded-[28px] border border-[rgba(59,102,168,0.16)] bg-[#FBFAF4] shadow-[0_24px_56px_-28px_rgba(30,36,43,0.22)] sm:min-h-[360px]">
+          <img
+            :src="encodeURI('./assets/banner góp tài liệu.png')"
+            alt=""
+            aria-hidden="true"
+            class="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+          />
+          <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.82)_38%,rgba(255,255,255,0.08)_78%)]" />
+
+          <div class="mx-auto flex max-w-3xl flex-col items-center px-5 py-10 text-center sm:px-8">
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#EEF3F8]/90 px-3 py-1 font-mono text-xs font-medium uppercase tracking-widest text-[#3B66A8]">
+              COMMUNITY LIBRARY
+            </span>
+            <h2 id="contribute-heading" class="mt-4 font-serif-display font-semibold leading-[1.12] text-[#1E242B]" style="font-size: clamp(1.75rem, 3.2vw, 2.75rem);">
+              Có tài liệu hay? Gửi lên cùng ôn tập nha!
+            </h2>
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-[#46515D] sm:text-base">
+              Đóng góp sách, đề cương hoặc bộ quiz bạn tâm đắc để tụi mình cùng mở rộng thư viện cho mọi người.
+            </p>
+            <RouterLink
+              to="/contribute"
+              class="btn-pastel mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white no-underline shadow-sm sm:text-base"
+            >
+              <span>Đóng góp tài liệu</span>
+              <span aria-hidden="true">→</span>
+            </RouterLink>
+          </div>
         </div>
       </section>
     </main>

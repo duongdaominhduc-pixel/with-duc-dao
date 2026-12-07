@@ -9,6 +9,7 @@ export interface LanguageItem {
   code: string;
   background: string;
   note: string;
+  coverImage?: string;
 }
 
 export const LANGUAGES: LanguageItem[] = [
@@ -45,7 +46,8 @@ export const LANGUAGES: LanguageItem[] = [
     order_index: 3,
     flag: '🇯🇵',
     code: 'JP',
-    background: 'linear-gradient(135deg, #FFFFFF 0%, #FFF0F3 100%)',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #FFF0F3 0%)',
     note: '一緒に学びましょう',
+    coverImage: './assets/card tiếng nhật.png',
   },
 ];

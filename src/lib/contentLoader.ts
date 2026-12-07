@@ -136,6 +136,18 @@ function mergeById<T extends { id: string }>(staticRows: T[], databaseRows: T[])
   return [...merged.values()];
 }
 
+function hasIdentityConflict<T extends { id: string }>(
+  staticRows: T[],
+  databaseRows: T[],
+  getKey: (row: T) => string
+): boolean {
+  const staticIdsByKey = new Map(staticRows.map((row) => [getKey(row), row.id]));
+  return databaseRows.some((row) => {
+    const staticId = staticIdsByKey.get(getKey(row));
+    return staticId !== undefined && staticId !== row.id;
+  });
+}
+
 export function loadCatalog(): Promise<CatalogData> {
   if (!catalogPromise) {
     const request = Promise.all([
@@ -148,6 +160,23 @@ export function loadCatalog(): Promise<CatalogData> {
       }
 
       if (!databaseCatalog) return staticResult.data;
+      const hasConflictingIds =
+        hasIdentityConflict(staticResult.data.domains, databaseCatalog.domains, (domain) => domain.slug) ||
+        hasIdentityConflict(
+          staticResult.data.books,
+          databaseCatalog.books,
+          (book) => `${book.domain_slug ?? ''}/${book.slug}`
+        ) ||
+        hasIdentityConflict(
+          staticResult.data.chapters,
+          databaseCatalog.chapters,
+          (chapter) => `${chapter.book_slug}/${chapter.slug}`
+        );
+      if (hasConflictingIds) {
+        console.warn('[contentLoader] Supabase catalog IDs conflict with the static catalog; using static catalog fallback.');
+        return staticResult.data;
+      }
+
       return {
         domains: mergeById(staticResult.data.domains, databaseCatalog.domains),
         books: mergeById(staticResult.data.books, databaseCatalog.books),
