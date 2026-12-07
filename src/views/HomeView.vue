@@ -436,66 +436,62 @@ onUnmounted(() => {
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
           <RouterLink
             v-for="(language, index) in LANGUAGES"
             :key="language.id"
             :to="`/language/${language.slug}`"
             :aria-label="`Mở kệ sách ${language.title}`"
-            class="group relative min-h-[260px] overflow-hidden rounded-[28px] border p-5 sm:p-6 no-underline text-[#1E242B] shadow-[0_20px_48px_-32px_rgba(30,36,43,0.38)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_56px_-30px_rgba(30,36,43,0.42)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B66A8]"
-            :style="{ background: language.background, borderColor: `${language.accent_color}30` }"
+            class="group relative flex flex-col rounded-[24px] border border-[rgba(30,36,43,0.12)] bg-[#FFFDF9] p-4 sm:p-5 no-underline text-[#1E242B] shadow-[0_18px_40px_-26px_rgba(30,36,43,0.22)] transition-all duration-300 hover:-translate-y-1 hover:border-[#3B66A8] hover:shadow-[0_24px_48px_-24px_rgba(59,102,168,0.24)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B66A8]"
           >
-            <template v-if="language.coverImage">
+            <!-- Framed Visual Window (16:10) -->
+            <div
+              class="relative w-full aspect-[16/10] overflow-hidden rounded-2xl mb-4 border border-[rgba(30,36,43,0.08)]"
+              :style="{ background: language.background }"
+            >
               <img
+                v-if="language.coverImage"
                 :src="encodeURI(language.coverImage)"
                 :alt="`Minh họa ${language.title}`"
-                class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <span
-                aria-hidden="true"
-                class="pointer-events-none absolute inset-0"
-                style="background: linear-gradient(180deg, rgba(255,250,252,0.52) 0%, rgba(255,244,248,0.88) 56%, rgba(255,242,246,0.96) 100%);"
-              />
-            </template>
-            <span
-              v-else
-              aria-hidden="true"
-              class="absolute -right-7 -top-9 h-36 w-36 rounded-full opacity-50 transition-transform duration-500 group-hover:scale-125"
-              :style="{ backgroundColor: `${language.accent_color}18` }"
-            />
-            <span
-              aria-hidden="true"
-              class="absolute right-8 top-8 font-serif-display text-7xl font-bold opacity-[0.07] sm:text-8xl"
-              :style="{ color: language.accent_color }"
-            >
-              {{ language.code }}
-            </span>
-
-            <div class="relative flex h-full flex-col">
-              <div class="flex items-start justify-between gap-3">
+              <template v-else>
                 <span
-                  class="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wider shadow-sm"
+                  aria-hidden="true"
+                  class="absolute -right-6 -bottom-6 font-serif-display text-8xl font-bold opacity-[0.1] select-none"
                   :style="{ color: language.accent_color }"
                 >
-                  <span class="h-2 w-2 rounded-full" :style="{ backgroundColor: language.accent_color }" />
-                  {{ language.code }} · LANGUAGE
+                  {{ language.code }}
                 </span>
-                <span class="text-4xl drop-shadow-sm sm:text-5xl" aria-hidden="true">{{ language.flag }}</span>
-              </div>
+                <div class="w-full h-full flex items-center justify-center">
+                  <span class="text-5xl drop-shadow-sm transition-transform duration-300 group-hover:scale-110" aria-hidden="true">
+                    {{ language.flag }}
+                  </span>
+                </div>
+              </template>
 
-              <div class="mt-7">
-                <p class="mb-1 font-serif-display text-sm italic text-[#5A6570]">{{ language.note }}</p>
-                <h3 class="font-serif-display text-3xl font-semibold tracking-tight sm:text-[2rem]">
-                  {{ language.title }}
-                </h3>
-                <p class="mt-2 max-w-[28ch] text-sm leading-relaxed text-[#5A6570]">
-                  {{ language.description }}
-                </p>
-              </div>
+              <span
+                class="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider shadow-xs border border-[rgba(30,36,43,0.08)]"
+                :style="{ color: language.accent_color }"
+              >
+                <span class="h-1.5 w-1.5 rounded-full" :style="{ backgroundColor: language.accent_color }" />
+                {{ language.code }} · LANGUAGE
+              </span>
+            </div>
 
-              <div class="mt-auto flex items-center justify-between border-t border-dashed pt-4 text-xs font-mono" :style="{ borderColor: `${language.accent_color}40` }">
+            <!-- Card Body -->
+            <div class="flex-1 flex flex-col px-1">
+              <p class="mb-0.5 font-serif-display text-xs italic text-[#5A6570]">{{ language.note }}</p>
+              <h3 class="font-serif-display text-2xl font-semibold tracking-tight text-[#1E242B]">
+                {{ language.title }}
+              </h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-[#5A6570] mb-4">
+                {{ language.description }}
+              </p>
+
+              <div class="mt-auto flex items-center justify-between border-t border-dashed border-[rgba(30,36,43,0.14)] pt-3 text-xs font-mono">
                 <span class="text-[#5A6570]">{{ String(index + 1).padStart(2, '0') }} / 03 · KỆ NGÔN NGỮ</span>
-                <span class="inline-flex items-center gap-2 font-semibold transition-transform group-hover:translate-x-1" :style="{ color: language.accent_color }">
+                <span class="inline-flex items-center gap-1.5 font-semibold transition-transform group-hover:translate-x-1" :style="{ color: language.accent_color }">
                   Mở kệ sách <span aria-hidden="true">→</span>
                 </span>
               </div>
@@ -505,32 +501,40 @@ onUnmounted(() => {
       </section>
 
       <section id="contribute-banner" aria-labelledby="contribute-heading" class="pb-14 md:pb-20">
-        <div class="relative isolate flex min-h-[320px] items-center justify-center overflow-hidden rounded-[28px] border border-[rgba(59,102,168,0.16)] bg-[#FBFAF4] shadow-[0_24px_56px_-28px_rgba(30,36,43,0.22)] sm:min-h-[360px]">
-          <img
-            :src="encodeURI('./assets/banner góp tài liệu.png')"
-            alt=""
-            aria-hidden="true"
-            class="absolute inset-0 -z-10 h-full w-full object-cover object-center"
-          />
-          <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.82)_38%,rgba(255,255,255,0.08)_78%)]" />
+        <div class="relative rounded-3xl border border-[rgba(59,102,168,0.16)] bg-[#FFFDF9] p-4 sm:p-6 md:p-8 shadow-[0_24px_60px_-28px_rgba(59,102,168,0.24)] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div class="absolute -top-3 left-8 px-4 py-1 rounded-sm washi-tape font-mono text-[11px] text-[#3B66A8] -rotate-2 z-10">
+            with-duc-dao · community
+          </div>
 
-          <div class="mx-auto flex max-w-3xl flex-col items-center px-5 py-10 text-center sm:px-8">
-            <span class="inline-flex items-center gap-2 rounded-full bg-[#EEF3F8]/90 px-3 py-1 font-mono text-xs font-medium uppercase tracking-widest text-[#3B66A8]">
+          <div class="lg:col-span-6 space-y-4 px-1 sm:px-2">
+            <span class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#EEF3F8] text-[#3B66A8] font-medium">
               COMMUNITY LIBRARY
             </span>
-            <h2 id="contribute-heading" class="mt-4 font-serif-display font-semibold leading-[1.12] text-[#1E242B]" style="font-size: clamp(1.75rem, 3.2vw, 2.75rem);">
+            <h2 id="contribute-heading" class="font-serif-display font-semibold text-[#1E242B] leading-[1.12]" style="font-size: clamp(1.75rem, 3.2vw, 2.75rem);">
               Có tài liệu hay? Gửi lên cùng ôn tập nha!
             </h2>
-            <p class="mt-3 max-w-xl text-sm leading-relaxed text-[#46515D] sm:text-base">
+            <p class="text-sm sm:text-base text-[#5A6570] leading-relaxed max-w-xl">
               Đóng góp sách, đề cương hoặc bộ quiz bạn tâm đắc để tụi mình cùng mở rộng thư viện cho mọi người.
             </p>
-            <RouterLink
-              to="/contribute"
-              class="btn-pastel mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white no-underline shadow-sm sm:text-base"
-            >
-              <span>Đóng góp tài liệu</span>
-              <span aria-hidden="true">→</span>
-            </RouterLink>
+            <div class="pt-1">
+              <RouterLink
+                to="/contribute"
+                class="btn-pastel inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-semibold text-sm sm:text-base no-underline shadow-sm"
+              >
+                <span>Đóng góp tài liệu</span>
+                <span aria-hidden="true">→</span>
+              </RouterLink>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="overflow-hidden rounded-2xl border border-[rgba(59,102,168,0.14)] bg-[#FAFBF7]">
+              <img
+                :src="encodeURI('./assets/banner góp tài liệu.png')"
+                alt="Đóng góp tài liệu học tập cùng WithĐứcĐào"
+                class="w-full aspect-[16/10] object-cover block"
+              />
+            </div>
           </div>
         </div>
       </section>
