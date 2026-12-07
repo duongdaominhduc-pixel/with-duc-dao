@@ -501,40 +501,32 @@ onUnmounted(() => {
       </section>
 
       <section id="contribute-banner" aria-labelledby="contribute-heading" class="pb-14 md:pb-20">
-        <div class="relative rounded-3xl border border-[rgba(59,102,168,0.16)] bg-[#FFFDF9] p-4 sm:p-6 md:p-8 shadow-[0_24px_60px_-28px_rgba(59,102,168,0.24)] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          <div class="absolute -top-3 left-8 px-4 py-1 rounded-sm washi-tape font-mono text-[11px] text-[#3B66A8] -rotate-2 z-10">
-            with-duc-dao · community
-          </div>
+        <div class="relative isolate flex min-h-[320px] items-center justify-center overflow-hidden rounded-[28px] border border-[rgba(59,102,168,0.16)] bg-[#FBFAF4] shadow-[0_24px_56px_-28px_rgba(30,36,43,0.22)] sm:min-h-[360px]">
+          <img
+            :src="encodeURI('./assets/banner góp tài liệu.png')"
+            alt=""
+            aria-hidden="true"
+            class="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+          />
+          <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.82)_38%,rgba(255,255,255,0.08)_78%)]" />
 
-          <div class="lg:col-span-6 space-y-4 px-1 sm:px-2">
-            <span class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#EEF3F8] text-[#3B66A8] font-medium">
+          <div class="mx-auto flex max-w-3xl flex-col items-center px-5 py-10 text-center sm:px-8">
+            <span class="inline-flex items-center gap-2 rounded-full bg-[#EEF3F8]/90 px-3 py-1 font-mono text-xs font-medium uppercase tracking-widest text-[#3B66A8]">
               COMMUNITY LIBRARY
             </span>
-            <h2 id="contribute-heading" class="font-serif-display font-semibold text-[#1E242B] leading-[1.12]" style="font-size: clamp(1.75rem, 3.2vw, 2.75rem);">
+            <h2 id="contribute-heading" class="mt-4 font-serif-display font-semibold leading-[1.12] text-[#1E242B]" style="font-size: clamp(1.75rem, 3.2vw, 2.75rem);">
               Có tài liệu hay? Gửi lên cùng ôn tập nha!
             </h2>
-            <p class="text-sm sm:text-base text-[#5A6570] leading-relaxed max-w-xl">
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-[#46515D] sm:text-base">
               Đóng góp sách, đề cương hoặc bộ quiz bạn tâm đắc để tụi mình cùng mở rộng thư viện cho mọi người.
             </p>
-            <div class="pt-1">
-              <RouterLink
-                to="/contribute"
-                class="btn-pastel inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-semibold text-sm sm:text-base no-underline shadow-sm"
-              >
-                <span>Đóng góp tài liệu</span>
-                <span aria-hidden="true">→</span>
-              </RouterLink>
-            </div>
-          </div>
-
-          <div class="lg:col-span-6">
-            <div class="overflow-hidden rounded-2xl border border-[rgba(59,102,168,0.14)] bg-[#FAFBF7]">
-              <img
-                :src="encodeURI('./assets/banner góp tài liệu.png')"
-                alt="Đóng góp tài liệu học tập cùng WithĐứcĐào"
-                class="w-full aspect-[16/10] object-cover block"
-              />
-            </div>
+            <RouterLink
+              to="/contribute"
+              class="btn-pastel mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white no-underline shadow-sm sm:text-base"
+            >
+              <span>Đóng góp tài liệu</span>
+              <span aria-hidden="true">→</span>
+            </RouterLink>
           </div>
         </div>
       </section>
