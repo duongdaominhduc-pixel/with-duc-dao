@@ -1,0 +1,1392 @@
+{
+  "chapter_id": "d91ed669-aa88-49fb-a1d9-6ce30bd65659",
+  "chapter_number": 4,
+  "slug": "ch-04-designing-import-directquery-and-composite-data-models",
+  "title": "Chương 4: Designing Import, DirectQuery, and Composite Data Models (Thiết kế mô hình dữ liệu Import, DirectQuery và Composite)",
+  "summary": "Chương 4 trình bày quy trình thiết kế mô hình dữ liệu (Data Model) trong Power BI theo ba chế độ lưu trữ: Import, DirectQuery và Composite. Nội dung bao gồm kiến trúc 3 lớp của dataset (M Queries, Data Model, DAX Measures), vị thế của Power BI Premium như tập cha (superset) của Azure Analysis Services, cách sử dụng Model view, Data view và Report view, cũng như thiết kế Fact table, Dimension table (Hierarchies, Custom sort) và Parameter table (Measure groups, Current Date, Measure Support, Display folders). Chương cũng đi sâu vào các nguyên tắc quan hệ (Uniqueness, Ambiguity, Single-direction vs Bidirectional, Direct flights, CROSSFILTER), chuẩn hóa Model metadata (Visibility, Default summarization, Data format, 13 Data categories, Description) và các kỹ thuật tối ưu hiệu năng: nén cột xVelocity/VertiPaq, Query caching, DMV, Columnstore index/HTAP, Automatic aggregations và Aggregation tables.",
+  "questions": [
+    {
+      "id": "4ed7b628-2411-4365-9cfa-275f8f2299ed",
+      "question_type": "single_choice",
+      "difficulty": "conceptual",
+      "prompt": "Trong kiến trúc 3 lớp của một Power BI dataset, tác giả khuyến nghị nên thực hiện việc làm sạch và tích hợp dữ liệu ở lớp nào để lớp DAX tập trung hoàn toàn vào phân tích?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ở lớp nguồn dữ liệu, SQL view hoặc lớp M queries"
+        },
+        {
+          "id": "b",
+          "text": "Ở lớp Data Model thông qua các DAX calculated tables"
+        },
+        {
+          "id": "c",
+          "text": "Ở lớp Report view thông qua bộ lọc cấp trang (page-level filters)"
+        },
+        {
+          "id": "d",
+          "text": "Ở lớp DAX measures bằng các biểu thức xử lý lỗi chuỗi"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A vì ở lớp Data Model, mọi tích hợp và biến đổi dữ liệu phải hoàn tất trước đó tại nguồn, SQL view hoặc M queries, giúp DAX tập trung thuần túy vào phân tích. Phương án B và D làm phình bộ nhớ và giảm hiệu năng nén cột, còn C chỉ là lọc hiển thị ở tầng báo cáo. (Tham chiếu: Chương 4 – Mục Dataset layers)",
+      "order_index": 1
+    },
+    {
+      "id": "aaceed93-3dcb-4e42-83f1-870557c9b1b9",
+      "question_type": "multi_select",
+      "difficulty": "conceptual",
+      "prompt": "Những tính năng mô hình hóa doanh nghiệp nào sau đây là độc quyền trên Power BI Premium-hosted datasets so với Azure Analysis Services (AAS)? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Composite models kết hợp bảng Import và DirectQuery"
+        },
+        {
+          "id": "b",
+          "text": "Bảng tổng hợp (Aggregation tables) tăng tốc truy vấn trên nguồn lớn"
+        },
+        {
+          "id": "c",
+          "text": "Chính sách làm mới gia tăng (Incremental refresh) do Power BI service quản lý"
+        },
+        {
+          "id": "d",
+          "text": "Hỗ trợ tạo quan hệ một-nhiều (1:*) giữa bảng chiều và bảng sự kiện"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Power BI Premium đóng vai trò là superset của AAS với các tính năng độc quyền gồm Composite models (A), Aggregation tables (B) và Incremental refresh được quản lý bởi Power BI service (C). Quan hệ 1:* (D) là tính năng cơ bản có sẵn trên cả AAS và SSAS. (Tham chiếu: Chương 4 – Mục Power BI as a superset of Azure Analysis Services)",
+      "order_index": 2
+    },
+    {
+      "id": "40aab3b1-20d5-4261-879c-cba1616a4729",
+      "question_type": "single_choice",
+      "difficulty": "scenario",
+      "prompt": "Một nhóm BI triển khai dataset chuẩn nhưng người dùng cuối vẫn phàn nàn báo cáo tải chậm do tác giả báo cáo đặt 15 biểu đồ cùng một bảng trích xuất dữ liệu rộng (wide data-extract table) trên một trang. Theo Chương 4, vấn đề này thuộc nhóm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lỗi thiếu cột khóa ngoại trong Data Warehouse Bus Matrix"
+        },
+        {
+          "id": "b",
+          "text": "Yếu tố bên ngoài (External factors) về thiết kế báo cáo và giới hạn đồng thời"
+        },
+        {
+          "id": "c",
+          "text": "Xung đột mục tiêu Version control giữa các nhóm phát triển"
+        },
+        {
+          "id": "d",
+          "text": "Lỗi không bật Assume referential integrity trên mô hình Import"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì bảng trích xuất rộng (gây bất lợi cho lưu trữ dạng cột) và đặt 12–15+ visual trên một trang là các yếu tố bên ngoài (External factors) gây nghẽn (throttling) ngay cả khi dataset thiết kế tốt. A và C không liên quan đến hiệu năng render, còn D chỉ áp dụng cho DirectQuery. (Tham chiếu: Chương 4 – Mục External factors)",
+      "order_index": 3
+    },
+    {
+      "id": "121d569b-0750-43e8-acec-4eccd29d4328",
+      "question_type": "single_choice",
+      "difficulty": "scenario",
+      "prompt": "Doanh nghiệp cần phân tích bảng giao dịch chứa 2 tỷ dòng nhưng không đủ RAM để nạp toàn bộ vào Import mode, đồng thời vẫn muốn báo cáo tổng hợp theo tháng phản hồi tức thì. Giải pháp cân bằng các mục tiêu cạnh tranh (Competing objectives) phù hợp nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển toàn bộ mô hình sang DirectQuery và tắt Query caching"
+        },
+        {
+          "id": "b",
+          "text": "Tạo nhiều report-level measures cục bộ trong từng file báo cáo .pbix"
+        },
+        {
+          "id": "c",
+          "text": "Thiết kế Composite model gồm bảng Fact DirectQuery kết hợp bảng Aggregation ở chế độ Import"
+        },
+        {
+          "id": "d",
+          "text": "Dùng DAX calculated table sao chép bảng Fact để nén lại bằng VertiPaq"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì Composite model với bảng Fact ở DirectQuery và bảng Aggregation ở Import giải quyết xung đột giữa hiệu năng bộ nhớ (in-memory) và khả năng mở rộng (scalability) hàng tỷ dòng. A sẽ chậm ở truy vấn tổng hợp, B vi phạm mục tiêu Analytics/Version control, D vẫn vượt quá RAM. (Tham chiếu: Chương 4 – Mục Competing objectives)",
+      "order_index": 4
+    },
+    {
+      "id": "958acfd8-1bd2-480e-94c8-a44212a92d19",
+      "question_type": "single_choice",
+      "difficulty": "conceptual",
+      "prompt": "Trong Model view của một Composite data model, dấu hiệu trực quan nào giúp nhận biết một bảng đang ở chế độ Dual mode và quan hệ yếu (weak/limited relationship)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng Dual có vạch liền nét phía trên tên bảng; quan hệ yếu hiển thị bằng đường chấm đứt đoạn toàn phần"
+        },
+        {
+          "id": "b",
+          "text": "Bảng Dual có màu xám mờ; quan hệ yếu hiển thị bằng đường kẻ đôi màu đỏ"
+        },
+        {
+          "id": "c",
+          "text": "Bảng Dual có biểu tượng máy tính ở đầu danh sách; quan hệ yếu có hai mũi tên lọc hai chiều"
+        },
+        {
+          "id": "d",
+          "text": "Bảng Dual có đường nét đứt phía trên tên bảng; quan hệ yếu có khoảng ngắt và hình bán nguyệt ở hai đầu đường nối"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D chính xác: bảng Dual mode có đường nét đứt phía trên tên bảng (bảng DirectQuery có vạch liền nét), còn quan hệ yếu (giữa các storage mode khác nhau) hiển thị với khoảng ngắt và hình bán nguyệt ở hai đầu đường nối. Đường chấm đứt đoạn (A) là quan hệ inactive, biểu tượng máy tính (C) là measure group. (Tham chiếu: Chương 4 – Mục The Model view)",
+      "order_index": 5
+    },
+    {
+      "id": "41a5bbbe-a372-4947-a2fd-5d35a3fd1029",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi thiết kế một Composite model trong Power BI Desktop, điều kiện bắt buộc để chuyển đổi một bảng sang chế độ lưu trữ Dual mode là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ những bảng đang ở chế độ DirectQuery mới có thể chuyển sang Dual mode"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ những bảng đang ở chế độ Import mới có thể chuyển sang Dual mode"
+        },
+        {
+          "id": "c",
+          "text": "Bảng đó phải là bảng Fact có ít nhất một DAX calculated column"
+        },
+        {
+          "id": "d",
+          "text": "Bảng đó phải được ẩn khỏi Report view trước khi đổi sang Dual mode"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: theo Chương 4, chỉ các bảng DirectQuery mới có thể chuyển sang Dual mode trong mục Advanced của Properties pane (Model view). Bảng Import (B) không thể chuyển trực tiếp sang Dual; C và D không phải điều kiện của Dual mode. (Tham chiếu: Chương 4 – Mục The Model view)",
+      "order_index": 6
+    },
+    {
+      "id": "0377f4f5-6d24-4e25-a19e-516a677b1997",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Điểm khác biệt quan trọng nào về giao diện và thao tác mô hình hóa xảy ra khi làm việc với một dataset thuần DirectQuery so với Import mode?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DirectQuery không có Model view nên phải viết toàn bộ quan hệ bằng câu lệnh DAX"
+        },
+        {
+          "id": "b",
+          "text": "DirectQuery không có Data view; cần dùng Column tools ở Report view cho metadata và table visual để xem trước dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "DirectQuery không hỗ trợ tạo User-defined hierarchies trong Report view"
+        },
+        {
+          "id": "d",
+          "text": "DirectQuery tự động ẩn toàn bộ cột số và không cho phép đổi Default summarization"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì Data view chỉ có ở Import và Composite models, không có ở DirectQuery; do đó nhà thiết kế phải cấu hình metadata qua tab Column tools ở Report view và dùng table visual để xem trước dữ liệu. A, C, D đều sai vì Model view, hierarchies và Default summarization vẫn khả dụng. (Tham chiếu: Chương 4 – Mục The Data view)",
+      "order_index": 7
+    },
+    {
+      "id": "8ae0c555-9a1e-40f5-b1d2-1dffbd2602b8",
+      "question_type": "single_choice",
+      "difficulty": "scenario",
+      "prompt": "Khi tối ưu bảng Fact `Reseller Sales` cho mô hình Import, tại sao nên loại bỏ các cột dẫn xuất như `ExtendedAmount`, `TotalProductCost` và `SalesAmount` qua SQL view hoặc `Table.RemoveColumns()`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Power BI cấm nhập các cột tiền tệ có công thức tính sẵn từ SQL Server"
+        },
+        {
+          "id": "b",
+          "text": "Vì các cột dẫn xuất luôn gây ra lỗi vòng lặp quan hệ (ambiguous relationships)"
+        },
+        {
+          "id": "c",
+          "text": "Để tiết kiệm dung lượng bộ nhớ và dùng `SUMX()` trên các cột gốc có độ phân biệt thấp (low cardinality)"
+        },
+        {
+          "id": "d",
+          "text": "Để bắt buộc Power BI chuyển bảng Fact đó sang chế độ DirectQuery"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: trong Import mode, loại bỏ các cột dẫn xuất và tính bằng `SUMX()` trên cột gốc ít giá trị duy nhất (`UnitPrice`, `OrderQuantity`, `ProductStandardCost`) giúp tiết kiệm bộ nhớ đáng kể mà không làm giảm hiệu năng truy vấn. Lưu ý trong DirectQuery thì vẫn giữ các cột dẫn xuất để tận dụng SQL `SUM()`. (Tham chiếu: Chương 4 – Mục Fact table columns)",
+      "order_index": 8
+    },
+    {
+      "id": "f52b5f4a-761f-4c36-ad9b-48342baa6083",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Kiểu dữ liệu nào được khuyến nghị cho các cột tài chính trên bảng Fact nếu 4 chữ số thập phân là đủ chính xác, và cần lưu ý rủi ro gì khi tổng hợp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Decimal number (15 chữ số có nghĩa); rủi ro mất kết nối với DirectQuery"
+        },
+        {
+          "id": "b",
+          "text": "Text; rủi ro không thể dùng trong hàm SUMX()"
+        },
+        {
+          "id": "c",
+          "text": "Whole number (Int64.Type); rủi ro tự động làm tròn lên bội số của 10"
+        },
+        {
+          "id": "d",
+          "text": "Fixed decimal number (nội bộ 19,4); cần tránh lỗi tràn số (overflow) khi phép tổng hợp vượt giới hạn"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng: Fixed decimal number (`Currency.Type`, lưu trữ nội bộ 19,4) tránh được sai số làm tròn dấu phẩy động và tiết kiệm dung lượng/tính toán hơn Decimal number, nhưng kết quả phép tổng hợp cũng mang kiểu (19,4) nên cần đề phòng lỗi tràn số (overflow). A dùng cho độ chính xác khoa học; C chỉ cho số nguyên; B sai hoàn toàn. (Tham chiếu: Chương 4 – Mục Fact column data types)",
+      "order_index": 9
+    },
+    {
+      "id": "f0a50d7e-ac69-4ebb-b2d5-24002a3343a5",
+      "question_type": "multi_select",
+      "difficulty": "scenario",
+      "prompt": "Bảng Fact `Internet Sales` có ba cột ngày (`OrderDateKey`, `DueDateKey`, `ShipDateKey`) cùng nối tới một bảng `Date` duy nhất, trong đó `OrderDateKey` là quan hệ active. Những phát biểu nào sau đây đúng về cách thiết kế và sử dụng mô hình này? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả ba quan hệ tới cùng một bảng Date đều có thể đặt ở trạng thái active đồng thời"
+        },
+        {
+          "id": "b",
+          "text": "Hai quan hệ `DueDateKey` và `ShipDateKey` hiển thị dưới dạng đường chấm đứt đoạn (inactive)"
+        },
+        {
+          "id": "c",
+          "text": "Có thể kích hoạt quan hệ theo ngày giao hàng trong measure bằng `CALCULATE(..., USERELATIONSHIP(...))`"
+        },
+        {
+          "id": "d",
+          "text": "Một phương án thay thế là tải nhiều bảng Date đóng vai trò (role-playing) nếu cần đặt 2 trục ngày trên cùng một matrix"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Power BI chỉ cho phép tối đa 1 quan hệ active giữa hai bảng, nên hai quan hệ còn lại phải ở trạng thái inactive/đường chấm (B) và được gọi qua `CALCULATE(..., USERELATIONSHIP(...))` (C). Phương án thay thế là dùng nhiều bảng Date role-playing để hỗ trợ matrix 2 trục ngày khác nhau (D). A sai vì Power BI không cho phép nhiều quan hệ active cùng lúc giữa hai bảng. (Tham chiếu: Chương 4 – Mục Fact-to-dimension relationships)",
+      "order_index": 10
+    },
+    {
+      "id": "e70f281e-bf18-4863-a131-d200f881498e",
+      "question_type": "single_choice",
+      "difficulty": "conceptual",
+      "prompt": "Tại sao cấu trúc phân cấp ngày tự nhiên (natural date hierarchy) như `2017-Sep` được khuyến nghị mạnh mẽ hơn cấu trúc không tự nhiên như `September`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì mỗi giá trị ở cấp con chỉ thuộc về duy nhất một giá trị cấp cha, tránh nhập nhằng giữa các năm"
+        },
+        {
+          "id": "b",
+          "text": "Vì Power BI chỉ cho phép tạo Drill-down trên các cột có chứa cả số và chữ"
+        },
+        {
+          "id": "c",
+          "text": "Vì cột `September` không thể áp dụng tính năng Sort by column"
+        },
+        {
+          "id": "d",
+          "text": "Vì cấu trúc tự nhiên tự động chuyển đổi mô hình sang Dual mode"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: trong natural hierarchy, mỗi giá trị con (`2017-Sep`) chỉ có một cha duy nhất (`2017`), còn `September` có thể thuộc về 2015, 2016 hay 2017 gây rối cho người xem báo cáo. B, C, D đều là nhận định sai. (Tham chiếu: Chương 4 – Mục Hierarchies)",
+      "order_index": 11
+    },
+    {
+      "id": "0a248f30-b75d-4b73-9c0b-1335a1291fc7",
+      "question_type": "single_choice",
+      "difficulty": "conceptual",
+      "prompt": "Trường hợp hiếm hoi nào mà việc tạo DAX calculated column trên bảng Dimension lại được coi là lựa chọn phù hợp hơn so với các giải pháp khác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi cần tính tổng doanh thu trên bảng Fact có hàng triệu dòng"
+        },
+        {
+          "id": "b",
+          "text": "Khi xây dựng các cột phân cấp cha-con (parent-child hierarchy) bằng hàm `PATH()` và `PATHITEM()`"
+        },
+        {
+          "id": "c",
+          "text": "Khi cần đổi kiểu dữ liệu cột khóa ngoại trong mô hình DirectQuery"
+        },
+        {
+          "id": "d",
+          "text": "Khi cần loại bỏ khoảng trắng thừa của tên khách hàng"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: hàm `PATH()` và `PATHITEM()` trong DAX xử lý cấu trúc phân cấp cha-con (như sơ đồ tổ chức hoặc hệ thống tài khoản kế toán) là một trong số ít ngoại lệ nên dùng DAX calculated column. A làm phình bộ nhớ Fact table, C làm chậm DirectQuery, D nên làm ở M/SQL. (Tham chiếu: Chương 4 – Mục Hierarchies)",
+      "order_index": 12
+    },
+    {
+      "id": "5e5df606-ca1a-4ba9-a8fc-0d5b0984816b",
+      "question_type": "single_choice",
+      "difficulty": "scenario",
+      "prompt": "Để biến một Parameter table (như `Adventure Works Sales`) thành Measure Group có biểu tượng máy tính (calculator icon) ở đầu danh sách Fields trong Report view, cần đáp ứng đồng thời hai điều kiện nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo ít nhất một quan hệ 1:* và đặt tên bảng bắt đầu bằng ký tự `_`"
+        },
+        {
+          "id": "b",
+          "text": "Chuyển bảng sang Dual mode và bật thuộc tính IsParameterTable"
+        },
+        {
+          "id": "c",
+          "text": "Ẩn toàn bộ các cột của bảng đó khỏi Report view và gán `Home table` của ít nhất một DAX measure vào bảng đó"
+        },
+        {
+          "id": "d",
+          "text": "Đặt Default summarization của cột Dummy thành Sum và tạo Display folder"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: khi mọi cột (ví dụ cột `Dummy`) đều bị ẩn khỏi Report view và có ít nhất một DAX measure chọn bảng đó làm `Home table`, Power BI sẽ hiển thị bảng với biểu tượng máy tính ở đầu Fields list. A sai vì Parameter table không có quan hệ; B và D không tạo ra measure group icon. (Tham chiếu: Chương 4 – Mục Measure groups)",
+      "order_index": 13
+    },
+    {
+      "id": "b9243754-7408-4000-ad12-ac757c29b33b",
+      "question_type": "single_choice",
+      "difficulty": "scenario",
+      "prompt": "Khi bảng kế hoạch `Sales and Margin Plan` chỉ có độ chi tiết theo Tháng, Tiểu danh mục (Subcategory) và Vùng (Territory), tại sao tác giả lại tập trung các measure kiểm tra dùng `ISFILTERED()` và `ISCROSSFILTERED()` vào bảng `Measure Support`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để tự động điền giá trị ước tính cho từng sản phẩm SKU khi người dùng lọc sâu hơn mức kế hoạch"
+        },
+        {
+          "id": "b",
+          "text": "Để thay thế hoàn toàn nhu cầu sử dụng bridge tables trong mô hình"
+        },
+        {
+          "id": "c",
+          "text": "Vì biến `VAR` trong DAX có thể chia sẻ trực tiếp giữa các measure khác nhau"
+        },
+        {
+          "id": "d",
+          "text": "Để tái sử dụng logic kiểm tra ngữ cảnh lọc trên toàn mô hình và trả về `BLANK()` khi báo cáo lọc chi tiết hơn mức grain của kế hoạch"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng: biến `VAR` chỉ có phạm vi trong từng measure, nên các hidden intermediate measures trong `Measure Support` giúp tái sử dụng logic kiểm tra độ chi tiết bộ lọc (`Plan Grain Status`) và trả về `BLANK()` để tránh so sánh sai lệch khi lọc ở mức chi tiết hơn kế hoạch. A sai vì không tự nội suy SKU; C sai về phạm vi `VAR`; B sai vì vẫn cần bridge tables. (Tham chiếu: Chương 4 – Mục Measure support logic)",
+      "order_index": 14
+    },
+    {
+      "id": "6cdd9014-560b-42a7-9fe8-65a0e1be0fc0",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Một bảng Fact chứa mã khách hàng mới chưa kịp cập nhật vào bảng Dimension `Customer` (early-arriving facts). Power BI xử lý tình huống này như thế nào khi tính tổng doanh thu theo từng khách hàng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không báo lỗi; tính tổng doanh thu chính xác và tự động thêm một dòng trống (blank row) vào bảng `Customer`"
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ các giao dịch mồ côi khỏi tổng doanh thu để khớp với bảng `Customer`"
+        },
+        {
+          "id": "c",
+          "text": "Báo lỗi vi phạm toàn vẹn tham chiếu (referential integrity) và dừng quá trình làm mới dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "Tự động tạo dòng mới với mã `-1` và tên 'Unknown' trong bảng `Customer`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: Power BI và Analysis Services Tabular không cưỡng chế toàn vẹn tham chiếu nên không báo lỗi, vẫn cộng đủ doanh thu và tự thêm một dòng trống (blank row) vào bảng Dimension khi nhóm theo cột Dimension. Việc gán khóa `-1` (D) là giải pháp chủ động ở bước ETL chứ không phải hành vi mặc định của Power BI. (Tham chiếu: Chương 4 – Mục Uniqueness)",
+      "order_index": 15
+    },
+    {
+      "id": "4730b654-e6fa-4514-9b45-86fd115410ed",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi buộc phải tạo quan hệ trên một cột văn bản, tại sao thao tác `Table.Distinct()` trong Power Query (M) đôi khi vẫn gây ra lỗi trùng lặp khóa (duplicate values) khi nạp vào Data Model?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `Table.Distinct()` chỉ xóa các dòng trùng nằm liền kề nhau trong bảng"
+        },
+        {
+          "id": "b",
+          "text": "Vì M phân biệt chữ hoa/thường (`Apple` khác `APPLE`), còn Data Model/DAX không phân biệt chữ hoa/thường"
+        },
+        {
+          "id": "c",
+          "text": "Vì Power BI tự động chuyển đổi toàn bộ cột văn bản thành số nguyên khi tạo quan hệ"
+        },
+        {
+          "id": "d",
+          "text": "Vì DAX luôn cắt bỏ các ký tự viết hoa ở đầu chuỗi khi đánh chỉ mục"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: M language là case-sensitive nên giữ lại cả `Apple` và `APPLE` sau `Table.Distinct()`, nhưng Data Model/DAX là case-insensitive nên coi hai giá trị này là trùng nhau. Cần chuẩn hóa chữ hoa/thường bằng `Text.Proper()` hoặc `Text.Upper()` trước khi loại trùng. (Tham chiếu: Chương 4 – Mục Uniqueness)",
+      "order_index": 16
+    },
+    {
+      "id": "397e5498-a853-42ed-b175-7c5e8778730a",
+      "question_type": "multi_select",
+      "difficulty": "scenario",
+      "prompt": "Trong một mô hình có hai bảng Fact (`Internet Sales` và `Reseller Sales`) cùng dùng chung các bảng chiều (`Date`, `Product`, `Promotion`) và có các bảng chiều riêng (`Customer`, `Reseller`, `Employee`). Vì sao KHÔNG nên bật quan hệ hai chiều (Bidirectional) giữa các bảng chiều dùng chung và bảng Fact? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bộ lọc từ bảng chiều riêng (như `Reseller`) có thể lan sang `Internet Sales` thông qua bảng chiều dùng chung (như `Promotion`)"
+        },
+        {
+          "id": "b",
+          "text": "Có thể gây ra lỗi nhập nhằng đường dẫn lọc (ambiguous filter path) nếu mô hình còn kết nối với bảng kế hoạch qua bridge tables"
+        },
+        {
+          "id": "c",
+          "text": "Nếu áp dụng hai chiều cho bảng `Date`, các ngày trong bảng `Date` bị thu hẹp chỉ còn những ngày có giao dịch, làm hỏng tính toán Time Intelligence"
+        },
+        {
+          "id": "d",
+          "text": "Power BI cấm hoàn toàn việc sử dụng quan hệ hai chiều trên bất kỳ bảng cầu nối (bridge table) nào"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Quan hệ hai chiều trên shared dimensions khiến bộ lọc từ `Reseller` lan ngược qua `Promotion` sang `Internet Sales` (A), dễ gây lỗi nhập nhằng đường lọc với `Sales and Margin Plan` (B), và nếu đặt trên bảng `Date` sẽ làm mất các ngày không có giao dịch khiến hàm Time Intelligence sai lệch (C). D sai vì bidirectional vẫn được dùng hợp lệ cho bridge tables. (Tham chiếu: Chương 4 – Mục Shared dimensions & Date dimensions)",
+      "order_index": 17
+    },
+    {
+      "id": "82f13f59-146c-4fe8-95f0-3ff8a480e13c",
+      "question_type": "single_choice",
+      "difficulty": "scenario",
+      "prompt": "Trong mô hình có quan hệ một chiều từ `Employee` (1) đến `Reseller Sales` (*), bạn muốn viết một measure đếm số nhân viên có phát sinh doanh số theo bộ lọc quốc gia đang chọn trên báo cáo, mà không sửa đổi thiết lập quan hệ mặc định. Biểu thức nào đúng chuẩn và tránh đếm trùng nhân viên do Slowly Changing Dimension (SCD)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`CALCULATE(COUNT('Employee'[EmployeeKey]), USERELATIONSHIP('Reseller Sales'[EmployeeKey], 'Employee'[EmployeeKey]))`"
+        },
+        {
+          "id": "b",
+          "text": "`CALCULATE(DISTINCTCOUNT('Employee'[EmployeeKey]), CROSSFILTER('Reseller Sales'[EmployeeKey], 'Employee'[EmployeeKey], OneWay))`"
+        },
+        {
+          "id": "c",
+          "text": "`CALCULATE(DISTINCTCOUNT('Employee'[EmployeeAlternateKey]), CROSSFILTER('Reseller Sales'[EmployeeKey], 'Employee'[EmployeeKey], Both))`"
+        },
+        {
+          "id": "d",
+          "text": "`CALCULATE(DISTINCTCOUNT('Employee'[EmployeeAlternateKey]), CROSSFILTER('Reseller Sales'[EmployeeKey], 'Employee'[EmployeeKey], None))`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì dùng `CROSSFILTER(..., Both)` để tạm thời cho phép lọc hai chiều theo ngữ cảnh của measure, và dùng `DISTINCTCOUNT` trên khóa tự nhiên `EmployeeAlternateKey` để không đếm trùng một nhân viên có nhiều dòng lịch sử `EmployeeKey` do SCD. A sai hàm và khóa, B dùng `OneWay` không lọc ngược, D dùng `None` ngắt lọc. (Tham chiếu: Chương 4 – Mục The CROSSFILTER function)",
+      "order_index": 18
+    },
+    {
+      "id": "7d23e6cc-3d31-4b6d-bb42-80d00abc133c",
+      "question_type": "single_choice",
+      "difficulty": "conceptual",
+      "prompt": "Quy tắc 'Direct flights only' trong thiết kế quan hệ dữ liệu khuyên tránh mô hình nào đối với các bảng Fact lớn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nối trực tiếp nhiều bảng Dimension vào cùng một bảng Fact theo mô hình Star schema"
+        },
+        {
+          "id": "b",
+          "text": "Tách riêng các bảng Fact theo từng quy trình nghiệp vụ khác nhau"
+        },
+        {
+          "id": "c",
+          "text": "Sử dụng hàm `CROSSFILTER()` bên trong các DAX measure"
+        },
+        {
+          "id": "d",
+          "text": "Đặt một bảng trung gian không cần thiết (như `Reseller Keys`) nằm giữa bảng Dimension và bảng Fact lớn"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng: bảng trung gian ('chuyến bay nối chuyến') buộc DAX engine thực hiện thêm thao tác quét thừa, làm giảm hiệu năng đáng kể trên các bảng Fact lớn và Dimension có nhiều giá trị duy nhất (chỉ chấp nhận được với bảng kế hoạch nhỏ khoảng 3.000 dòng). A, C, B không phải anti-pattern này. (Tham chiếu: Chương 4 – Mục Direct flights only)",
+      "order_index": 19
+    },
+    {
+      "id": "9909c94d-265e-4716-a1af-5e1f50ca1923",
+      "question_type": "multi_select",
+      "difficulty": "conceptual",
+      "prompt": "Theo khuyến nghị chuẩn hóa Model metadata trong Chương 4, những thành phần nào sau đây NÊN được ẩn (Hide) khỏi Report view? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả các cột thuộc tính mô tả của bảng Dimension như `Product Category`"
+        },
+        {
+          "id": "b",
+          "text": "Tất cả các cột khóa dùng để tạo quan hệ giữa các bảng"
+        },
+        {
+          "id": "c",
+          "text": "Các bảng và measure hỗ trợ trung gian trong `Measure Support`"
+        },
+        {
+          "id": "d",
+          "text": "Các cột số trên bảng Fact đã được bao bọc bởi các DAX measures"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Mọi cột khóa quan hệ (B), bảng/measure trung gian `Measure Support` (C), và cột số trên Fact table đã có DAX measure thay thế (D) đều nên ẩn để Fields list gọn gàng, tránh người dùng kéo nhầm cột thô. Các thuộc tính Dimension (A) cần hiển thị để người dùng lọc và nhóm dữ liệu. (Tham chiếu: Chương 4 – Mục Visibility)",
+      "order_index": 20
+    },
+    {
+      "id": "20e83eaf-e793-4db2-9ab3-f2ddb1646b4a",
+      "question_type": "single_choice",
+      "difficulty": "conceptual",
+      "prompt": "Vì sao tác giả khuyến nghị chuyển thuộc tính `Default summarization` của mọi cột số từ `Sum` (mặc định của Power BI) sang `Do not summarize`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì nhiều cột số dùng để nhóm (grouping), tránh hiểu nhầm biểu tượng ∑ khi đặt mặc định khác Sum, và khuyến khích dùng DAX measures tường minh"
+        },
+        {
+          "id": "b",
+          "text": "Vì Power BI không cho phép viết DAX measure trên các cột đang bật `Default summarization`"
+        },
+        {
+          "id": "c",
+          "text": "Vì `Do not summarize` tự động nén dung lượng cột xuống 10 lần trong VertiPaq"
+        },
+        {
+          "id": "d",
+          "text": "Vì chế độ DirectQuery không hỗ trợ bất kỳ phép tổng hợp nào nếu bật `Default summarization`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: giữ `Sum` mặc định khiến cột số không thể dùng để nhóm tự nhiên, biểu tượng ∑ dễ gây hiểu nhầm nếu tác giả đổi sang Average/Min, và việc dùng DAX measures đặt tên rõ ràng minh bạch hơn nhiều. B, C, D đều sai. (Tham chiếu: Chương 4 – Mục Default summarization)",
+      "order_index": 21
+    },
+    {
+      "id": "f5ba3869-3325-438e-96d1-11b48591c2f3",
+      "question_type": "single_choice",
+      "difficulty": "scenario",
+      "prompt": "Trong một báo cáo bảng (table visual), bạn muốn cột chứa giá trị `mailto://John@adworks.com` hiển thị thành biểu tượng lá thư để người dùng bấm vào mở email thay vì hiện chuỗi văn bản dài. Cần cấu hình hai thiết lập nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt `Data category` là `Image URL` và chọn `Custom format` là `mailto://`"
+        },
+        {
+          "id": "b",
+          "text": "Đặt `Data category` là `Web URL` và bật thuộc tính `URL icon` thành `On` trong phần Values"
+        },
+        {
+          "id": "c",
+          "text": "Đặt `Data category` là `Place` và bật `Default summarization` là `First`"
+        },
+        {
+          "id": "d",
+          "text": "Đặt `Data category` là `Barcode` và thêm mô tả trong trường `Description`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: theo Chương 4, cả hai thiết lập `Data category = Web URL` và `URL icon = On` đều bắt buộc để hiển thị biểu tượng email có thể bấm được. `Image URL` (A) dùng cho ảnh (như Chiclet slicer), `Place` (C) là danh mục địa lý, `Barcode` (D) dùng cho quét mã trên di động. (Tham chiếu: Chương 4 – Mục Data category)",
+      "order_index": 22
+    },
+    {
+      "id": "3008a846-56bf-40a3-85ac-03ae2695d57c",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Điều nào sau đây ĐÚNG về thuộc tính `Data format` và `Description` đối với người dùng kết nối Live connection tới dataset đã xuất bản từ Power BI hoặc Excel?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Người dùng có thể tự đổi `Data format` của measure nhưng không xem được `Description`"
+        },
+        {
+          "id": "b",
+          "text": "`Description` của measure sẽ tự động hiển thị dưới dạng chú thích ngay trên bề mặt biểu đồ (report canvas)"
+        },
+        {
+          "id": "c",
+          "text": "Người dùng không thể thay đổi `Data format` của cột/measure, nhưng có thể xem `Description` ở dạng chỉ đọc (tooltip/Properties)"
+        },
+        {
+          "id": "d",
+          "text": "Chuỗi định dạng `Custom` (như `00:00:00`) chỉ cấu hình được tại tab `Column tools` trong Report view"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: người dùng kết nối Live tới published dataset không thể đổi `Data format` (nên người thiết kế phải chuẩn hóa từ đầu), và có thể xem `Name`/`Description` ở chế độ chỉ đọc khi rê chuột vào Fields list hoặc trong Properties pane. B sai vì `Description` không hiện trên report canvas; D sai vì `Custom format` chỉ cấu hình được ở Properties pane của Model view. (Tham chiếu: Chương 4 – Mục Data format & Description)",
+      "order_index": 23
+    },
+    {
+      "id": "0855cf6e-5838-4c1c-929d-f4cbc7d693b0",
+      "question_type": "multi_select",
+      "difficulty": "conceptual",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về cách thức lưu trữ và nén dữ liệu của xVelocity In-Memory Analytics Engine (VertiPaq) trên mô hình Import? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu bảng được chia thành các segment khoảng 1 triệu dòng (ví dụ bảng 2,8 triệu dòng có 3 segment)"
+        },
+        {
+          "id": "b",
+          "text": "Khi truy vấn bảng nhiều segment, mỗi segment được cấp một luồng CPU (giới hạn bởi số v-core backend của capacity)"
+        },
+        {
+          "id": "c",
+          "text": "Các DAX calculated columns trên bảng Fact được nén hiệu quả ngang bằng cột nhập từ nguồn"
+        },
+        {
+          "id": "d",
+          "text": "Có thể thêm `Table.Sort()` trong M query để gợi ý thứ tự sắp xếp giúp tăng tỷ lệ nén, rồi kiểm tra kích thước cột trước/sau khi nạp"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "VertiPaq chia bảng thành các segment ~1 triệu dòng (A), xử lý song song 1 luồng CPU/segment theo giới hạn v-core như P1 có 4 backend v-cores (B), và có thể gợi ý sắp xếp qua `Table.Sort()` rồi kiểm tra mức giảm dung lượng cột (D). C sai vì DAX calculated columns trên bảng Fact không được nén hiệu quả bằng cột nhập từ nguồn M/SQL. (Tham chiếu: Chương 4 – Mục Columnar compression)",
+      "order_index": 24
+    },
+    {
+      "id": "d2d1626e-411d-4e0f-be7f-2401537525a3",
+      "question_type": "single_choice",
+      "difficulty": "scenario",
+      "prompt": "Để kiểm tra cột nào đang có độ phân biệt (Cardinality) quá cao và kích thước từ điển (Dictionary size) lớn nhất nhằm loại bỏ khỏi mô hình Import, bạn nên dùng công cụ và DMV nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SQL Server Profiler và DMV `SYS.DM_EXEC_REQUESTS`"
+        },
+        {
+          "id": "b",
+          "text": "Power Query Diagnostics và hàm `Table.Group()`"
+        },
+        {
+          "id": "c",
+          "text": "Performance Analyzer trong Excel và hàm `USERELATIONSHIP()`"
+        },
+        {
+          "id": "d",
+          "text": "VertiPaq Analyzer trong DAX Studio truy vấn `DISCOVER_STORAGE_TABLE_COLUMNS` và `DISCOVER_STORAGE_TABLE_COLUMN_SEGMENTS`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng: hai DMV cốt lõi phục vụ phân tích bộ nhớ là `DISCOVER_STORAGE_TABLE_COLUMNS` và `DISCOVER_STORAGE_TABLE_COLUMN_SEGMENTS`, được VertiPaq Analyzer (trong DAX Studio) sử dụng để phát hiện cột có Cardinality và Dictionary size lớn. (Tham chiếu: Chương 4 – Mục Memory analysis via DMVs and the VertiPaq Analyzer)",
+      "order_index": 25
+    },
+    {
+      "id": "4ac8853f-deb8-4983-a181-b6482b7149b7",
+      "question_type": "single_choice",
+      "difficulty": "conceptual",
+      "prompt": "Trong một cơ sở dữ liệu SQL Server vừa chạy giao dịch (OLTP) vừa phục vụ truy vấn DirectQuery từ Power BI, giải pháp nào giúp tách biệt phân tích thời gian thực mà không làm ảnh hưởng hiệu năng giao dịch?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Triển khai kiến trúc HTAP kết hợp non-clustered columnstore index, memory-optimized tables và natively compiled stored procedures"
+        },
+        {
+          "id": "b",
+          "text": "Bật Query caching trên Power BI Service cho mô hình DirectQuery"
+        },
+        {
+          "id": "c",
+          "text": "Tắt thuộc tính `Assume referential integrity` để SQL Server luôn chạy `OUTER JOIN`"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển đổi kiểu dữ liệu toàn bộ cột ngày sang chuỗi văn bản trong M query"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: kiến trúc HTAP (Hybrid Transactional and Analytical Processing) kết hợp non-clustered columnstore index với bảng tối ưu bộ nhớ (memory-optimized tables) giúp Power BI DirectQuery truy vấn phân tích trực tiếp mà không ảnh hưởng OLTP. B sai vì Query caching chỉ dành cho Import mode; C làm kế hoạch thực thi SQL kém tối ưu hơn `INNER JOIN`; D làm chậm DirectQuery. (Tham chiếu: Chương 4 – Mục Columnstore and HTAP)",
+      "order_index": 26
+    },
+    {
+      "id": "16888e83-0847-4cbf-b8e1-628f0d2ec9b2",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi bật thuộc tính `Assume referential integrity` cho một quan hệ trong DirectQuery mode, điều gì xảy ra và điều kiện tiên quyết ở nguồn dữ liệu là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI sinh câu lệnh `OUTER JOIN` để giữ các dòng mồ côi; yêu cầu tắt toàn bộ khóa ngoại ở SQL Server"
+        },
+        {
+          "id": "b",
+          "text": "Power BI sinh câu lệnh `INNER JOIN` giúp tối ưu truy vấn; yêu cầu cột phía '1' không bao giờ null/blank và mọi giá trị phía 'nhiều' đều có bản ghi khớp"
+        },
+        {
+          "id": "c",
+          "text": "Power BI tự động sao chép bảng Dimension vào Import mode; chỉ áp dụng cho quan hệ `*:*`"
+        },
+        {
+          "id": "d",
+          "text": "Power BI bỏ qua kiểm tra trùng lặp khóa chính và tự động gộp các dòng có giá trị rỗng"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: `Assume referential integrity` chuyển truy vấn SQL từ `OUTER JOIN` sang `INNER JOIN` giúp bộ tối ưu hóa (SQL Server/Oracle) tạo execution plan hiệu quả hơn nhiều, nhưng đòi hỏi nguồn không được có vi phạm toàn vẹn tham chiếu (null hoặc khóa mồ côi) để tránh sai lệch kết quả. (Tham chiếu: Chương 4 – Mục Fact-to-dimension relationships & DirectQuery)",
+      "order_index": 27
+    },
+    {
+      "id": "b91e825d-a0e7-4aca-89eb-568460658c9e",
+      "question_type": "multi_select",
+      "difficulty": "scenario",
+      "prompt": "Khi cấu hình bảng tổng hợp `Reseller Sales Aggregation` trong Composite model thông qua hộp thoại `Manage aggregations`, những quy tắc bắt buộc nào phải tuân thủ? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các cột dùng để nhóm (grouping keys như `OrderDateKey`, `ResellerKey`) phải gán `SUMMARIZATION` là `Sum`"
+        },
+        {
+          "id": "b",
+          "text": "Kiểu dữ liệu của các cột trong bảng Aggregation phải khớp chính xác với kiểu dữ liệu cột gốc trên bảng Fact chi tiết"
+        },
+        {
+          "id": "c",
+          "text": "Bảng Aggregation phải ở trạng thái ẩn (hidden) và có chế độ lưu trữ Import (hoặc Dual)"
+        },
+        {
+          "id": "d",
+          "text": "Các bảng Dimension liên kết với cả bảng Aggregation và bảng Fact DirectQuery (như `Date`, `Reseller`, `Sales Territory`) nên đặt ở chế độ `Dual`"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "B, C, D đều là yêu cầu chuẩn: kiểu dữ liệu phải khớp cột chi tiết (B), bảng Aggregation phải ẩn và lưu ở Import/Dual (C), các Dimension dùng chung nên đặt Dual mode để tối ưu cả hai đường truy vấn (D). A sai vì các cột khóa nhóm phải đặt `SUMMARIZATION` là `GroupBy`, còn đếm dòng dùng `Count table rows`. (Tham chiếu: Chương 4 – Mục Aggregation tables)",
+      "order_index": 28
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "da5baed4-8301-422c-8b31-c1c35af00d09",
+      "front_text": "3 lớp (layers) của một Power BI dataset là gì?",
+      "back_text": "1) M Queries (truy cập & làm sạch dữ liệu), 2) Data Model (quan hệ, phân cấp, metadata), 3) DAX Measures (logic tính toán & bộ lọc bảo mật).",
+      "hint": "M, Model, DAX",
+      "order_index": 1
+    },
+    {
+      "id": "2e09eda5-95aa-4492-9f85-f7436efe2222",
+      "front_text": "Tại sao nên gọi là 'dataset' thay vì 'Data Model' trong Power BI?",
+      "back_text": "Power BI service dùng thuật ngữ 'dataset' để chỉ trọn vẹn 3 lớp (gồm cả source queries), trong khi ở một số ngữ cảnh khác 'Data Model' chỉ nhắc tới quan hệ, measure và metadata.",
+      "hint": "Thuật ngữ chuẩn Power BI",
+      "order_index": 2
+    },
+    {
+      "id": "e331e4d0-ec22-4f23-849c-24db0b7a76de",
+      "front_text": "3 tính năng mô hình hóa độc quyền trên Power BI Premium so với Azure Analysis Services?",
+      "back_text": "1) Composite models (trộn Import + DirectQuery), 2) Aggregation tables tăng tốc nguồn lớn, 3) Incremental refresh do Power BI service quản lý.",
+      "hint": "Power BI là superset AAS",
+      "order_index": 3
+    },
+    {
+      "id": "d76ab947-29e8-4fbe-952c-6013f5c5377d",
+      "front_text": "8 mục tiêu cốt lõi khi đánh giá một Power BI dataset (Table 4.1)?",
+      "back_text": "User interface, Version control, Data security (RLS + AAD), Performance, Scalability, Analytics, Availability, và Manageability.",
+      "hint": "8 tiêu chí thiết kế dataset",
+      "order_index": 4
+    },
+    {
+      "id": "34ad4313-bcbf-43cb-a4d2-b934b248cefb",
+      "front_text": "Cách giải quyết mục tiêu cạnh tranh giữa hiệu năng bộ nhớ và bảng Fact hàng tỷ dòng?",
+      "back_text": "Dùng Composite model: bảng Fact lớn giữ ở DirectQuery, kết hợp bảng Aggregation lưu ở Import mode để phục vụ các truy vấn tổng hợp phổ biến.",
+      "hint": "Composite + Aggregation",
+      "order_index": 5
+    },
+    {
+      "id": "c77ab29f-fa32-4d42-af19-37f7f9777b5d",
+      "front_text": "Những yếu tố bên ngoài (External factors) nào làm giảm hiệu năng dù dataset thiết kế tốt?",
+      "back_text": "Bảng trích xuất rộng (wide table visuals), đặt 12–15+ visuals trên một trang gây nghẽn đồng thời (throttling), hoặc thiếu tài nguyên phần cứng Premium (CPU/RAM).",
+      "hint": "Report design & capacity",
+      "order_index": 6
+    },
+    {
+      "id": "5dae635f-af57-4a7d-8c82-2be4e8856729",
+      "front_text": "Cách nhận biết bảng DirectQuery, bảng Dual mode và quan hệ yếu (weak relationship) trong Model view?",
+      "back_text": "DirectQuery: vạch liền nét trên tên bảng. Dual mode: đường nét đứt trên tên bảng. Quan hệ yếu: đường nối có khoảng ngắt và hình bán nguyệt ở hai đầu.",
+      "hint": "Ký hiệu trực quan Model view",
+      "order_index": 7
+    },
+    {
+      "id": "7fb9dfa7-cab0-4716-91dc-f4bfb381ae4a",
+      "front_text": "Bảng ở chế độ nào mới có thể chuyển sang Dual mode trong Properties pane?",
+      "back_text": "Chỉ các bảng đang ở chế độ DirectQuery mới có thể chuyển sang Dual mode (trong mục Advanced của Properties pane ở Model view).",
+      "hint": "Điều kiện chuyển Dual mode",
+      "order_index": 8
+    },
+    {
+      "id": "f427b85b-d92e-4dae-842e-ab6e12e8007e",
+      "front_text": "Sự khác biệt về Data view giữa Import/Composite và DirectQuery?",
+      "back_text": "Data view chỉ có ở Import và Composite (hiển thị số dòng và số giá trị duy nhất ở thanh đáy). DirectQuery không có Data view, phải dùng Column tools ở Report view và table visual để xem mẫu.",
+      "hint": "Giới hạn giao diện DirectQuery",
+      "order_index": 9
+    },
+    {
+      "id": "a6ba2ea0-cb24-44ad-8cfa-d37c668f9df1",
+      "front_text": "Xử lý các cột dẫn xuất (ExtendedAmount, TotalProductCost) khác nhau thế nào giữa Import và DirectQuery?",
+      "back_text": "Import: loại bỏ bằng SQL view hoặc `Table.RemoveColumns()` và tính qua `SUMX()` để tiết kiệm RAM. DirectQuery: giữ lại cột dẫn xuất để tận dụng SQL `SUM()` nhanh hơn.",
+      "hint": "Import vs DirectQuery fact columns",
+      "order_index": 10
+    },
+    {
+      "id": "4ece4cae-8564-4239-a254-2683c4fc07c8",
+      "front_text": "Ưu điểm và lưu ý của kiểu dữ liệu Fixed decimal number (`Currency.Type`)?",
+      "back_text": "Lưu trữ chính xác nội bộ (19,4), tránh sai số dấu phẩy động và tiết kiệm tài nguyên hơn Decimal number; cần lưu ý tránh lỗi tràn số (overflow) khi phép tổng hợp vượt (19,4).",
+      "hint": "Kiểu dữ liệu tài chính (19,4)",
+      "order_index": 11
+    },
+    {
+      "id": "c70d3fb0-cdcc-467b-8248-fc522015da3d",
+      "front_text": "Tại sao không nên ép kiểu dữ liệu (data types) trong SQL view hoặc M query trên mô hình DirectQuery?",
+      "back_text": "Chuyển đổi kiểu dữ liệu ngay lúc thực thi truy vấn báo cáo làm giảm đáng kể hiệu năng DirectQuery; nên thiết lập kiểu dữ liệu ngay tại bảng nguồn.",
+      "hint": "DirectQuery data type rule",
+      "order_index": 12
+    },
+    {
+      "id": "08337b4a-d7e1-489d-be4c-dc8f43036b51",
+      "front_text": "Cách xử lý nhiều cột ngày trên cùng bảng Fact (OrderDate, DueDate, ShipDate)?",
+      "back_text": "Dùng 1 bảng Date với 1 quan hệ active + các quan hệ inactive (gọi bằng `CALCULATE(..., USERELATIONSHIP(...))`), hoặc dùng nhiều bảng Date đóng vai trò (role-playing).",
+      "hint": "Inactive vs Role-playing Date",
+      "order_index": 13
+    },
+    {
+      "id": "177818ab-a111-42a7-92d1-cd07d140074f",
+      "front_text": "Lợi ích và điều kiện của thuộc tính `Assume referential integrity` (chỉ có ở DirectQuery)?",
+      "back_text": "Sinh SQL `INNER JOIN` thay vì `OUTER JOIN` giúp tối ưu kế hoạch truy vấn; yêu cầu cột phía '1' không null/blank và mọi khóa phía 'nhiều' đều tồn tại ở phía '1'.",
+      "hint": "INNER JOIN trong DirectQuery",
+      "order_index": 14
+    },
+    {
+      "id": "ec77f108-4213-4302-9868-84871f94db6e",
+      "front_text": "Sự khác biệt giữa Natural hierarchy và Unnatural hierarchy?",
+      "back_text": "Natural hierarchy: mỗi giá trị con chỉ có một cha duy nhất (vd `2017-Sep` thuộc `2017`). Unnatural hierarchy: giá trị con thuộc nhiều cha (vd `September`), dễ gây hiểu nhầm.",
+      "hint": "Tính duy nhất của cấp cha",
+      "order_index": 15
+    },
+    {
+      "id": "6942a0d3-aa17-4974-a80d-ee0bab3dab5c",
+      "front_text": "Khi nào nên dùng DAX calculated column cho phân cấp Dimension?",
+      "back_text": "Khi bảng Dimension có khóa cha (`Parent Key`) cần dựng phân cấp cha-con (sơ đồ tổ chức, hệ thống tài khoản) bằng hàm `PATH()` và `PATHITEM()`.",
+      "hint": "Parent-child hierarchy DAX",
+      "order_index": 16
+    },
+    {
+      "id": "5952ba70-60dd-4cad-8e4c-5906d9a5ced8",
+      "front_text": "Quy tắc thiết lập `Sort by column` cho cột văn bản (vd `Month Name`, `Customer History Segment`)?",
+      "back_text": "Tạo một cột số nguyên tương ứng ở cùng độ chi tiết (vd `Month Number`), ẩn cột số nguyên đó đi, rồi chọn `Sort by column` trên tab Column tools.",
+      "hint": "Sắp xếp logic thay vì A-Z",
+      "order_index": 17
+    },
+    {
+      "id": "00adff6d-04d6-409e-a5b1-bf9ff60b6f20",
+      "front_text": "Hai điều kiện để Parameter table biến thành Measure Group (biểu tượng máy tính)?",
+      "back_text": "1) Ẩn toàn bộ các cột của bảng (như cột `Dummy`) khỏi Report view; 2) Có ít nhất 1 DAX measure gán `Home table` vào bảng đó.",
+      "hint": "Biểu tượng máy tính Fields list",
+      "order_index": 18
+    },
+    {
+      "id": "ee3db941-1c59-4d5e-b41c-4c0aa6bbdf83",
+      "front_text": "Cách tạo bảng `Current Date` trong DirectQuery bằng M query?",
+      "back_text": "Dùng `Value.NativeQuery(Source, \"Select CAST(Current_Timestamp as date) as [CurrentDate]\")` để lấy ngày làm mới và hiển thị `Last Refresh Msg`.",
+      "hint": "Value.NativeQuery lấy ngày",
+      "order_index": 19
+    },
+    {
+      "id": "7c44494d-a10c-4565-abf0-e0e1a1f4f1c1",
+      "front_text": "Vai trò của bảng `Measure Support` và các hàm `ISFILTERED()` / `ISCROSSFILTERED()`?",
+      "back_text": "Tập trung các hidden intermediate measures dùng chung toàn mô hình (khắc phục giới hạn phạm vi của `VAR`), giúp kiểm tra grain bộ lọc và trả về `BLANK()` khi lọc quá chi tiết.",
+      "hint": "Tái sử dụng logic DAX ẩn",
+      "order_index": 20
+    },
+    {
+      "id": "28d160e7-b18f-4444-a1dc-ae531f07c97c",
+      "front_text": "Cách cấu trúc Display folders và khuyến nghị độ sâu thư mục?",
+      "back_text": "Gán `Home table` về một bảng chung (vd `Calculations`), dùng dấu gạch chéo ngược `\\` để tạo thư mục con trong Properties pane (Model view); giữ phân cấp phẳng 1–2 cấp.",
+      "hint": "Dấu \\ trong Display folder",
+      "order_index": 21
+    },
+    {
+      "id": "0b1d05f0-5bec-4ac1-a9a3-d52547481f9d",
+      "front_text": "Power BI xử lý 'early-arriving facts' (giao dịch có khóa chưa có ở bảng Dimension) ra sao?",
+      "back_text": "Không báo lỗi (do không cưỡng chế referential integrity), vẫn tính tổng Fact chính xác và thêm một dòng trống (blank row) vào bảng Dimension; hoặc ETL gán khóa `-1`.",
+      "hint": "Blank row khi thiếu dimension",
+      "order_index": 22
+    },
+    {
+      "id": "2e913054-35ff-42b7-bc08-dd6848dd05ab",
+      "front_text": "Bẫy phân biệt chữ hoa/thường khi nối bảng bằng cột văn bản giữa M và DAX?",
+      "back_text": "M (`Table.Distinct()`) phân biệt hoa/thường (`Apple` != `APPLE`), nhưng Data Model/DAX không phân biệt. Phải chuẩn hóa bằng `Text.Proper()` hoặc `Text.Upper()` trước khi lọc trùng.",
+      "hint": "M case-sensitive vs DAX case-insensitive",
+      "order_index": 23
+    },
+    {
+      "id": "e1f1525a-ae53-4792-bac0-bfd75d2941cd",
+      "front_text": "Tại sao luôn phải dùng quan hệ một chiều (Single-direction) giữa bảng Fact và bảng `Date`?",
+      "back_text": "Nếu dùng hai chiều, bộ lọc từ các Dimension khác sẽ thu hẹp bảng `Date` chỉ còn những ngày có giao dịch, làm hỏng các phép tính Time Intelligence.",
+      "hint": "Bảo vệ Time Intelligence",
+      "order_index": 24
+    },
+    {
+      "id": "3d5d5f3e-1d10-41e8-b59c-a3ee7c224b67",
+      "front_text": "Cú pháp và 3 tùy chọn hướng lọc của hàm `CROSSFILTER()`?",
+      "back_text": "`CROSSFILTER(col1, col2, Direction)` với Direction là `OneWay`, `Both`, hoặc `None`. Dùng khóa tự nhiên (vd `EmployeeAlternateKey`) với `DISTINCTCOUNT()` khi có SCD.",
+      "hint": "Ghi đè hướng lọc theo measure",
+      "order_index": 25
+    },
+    {
+      "id": "c044b856-1c63-4214-b739-1b63b9ab4f14",
+      "front_text": "13 Data categories trong Power BI gồm những nhóm nào?",
+      "back_text": "10 danh mục địa lý (`City`, `State or Province`, `Country`, `County`, `Continent`, `Latitude`, `Longitude`, `Postal code`, `Address`, `Place`) + 3 phi địa lý (`Web URL`, `Image URL`, `Barcode`).",
+      "hint": "10 địa lý + 3 phi địa lý",
+      "order_index": 26
+    },
+    {
+      "id": "97856140-72ad-4bad-b057-35e707eeb99f",
+      "front_text": "Đặc điểm của `Query caching` trên Power BI Service?",
+      "back_text": "Chỉ có ở Premium/Embedded và Import mode; lưu cache truy vấn lần mở báo cáo đầu tiên của từng user (tôn trọng RLS, bookmarks, persistent filters) và reset khi scheduled refresh.",
+      "hint": "Premium + Import caching",
+      "order_index": 27
+    },
+    {
+      "id": "02a97e07-e8f7-4f10-9a27-9831ad0b17ff",
+      "front_text": "Hai DMV quan trọng nhất để phân tích bộ nhớ VertiPaq (dùng trong VertiPaq Analyzer)?",
+      "back_text": "`DISCOVER_STORAGE_TABLE_COLUMNS` và `DISCOVER_STORAGE_TABLE_COLUMN_SEGMENTS`, giúp phát hiện cột có Cardinality và Dictionary size lớn.",
+      "hint": "DMV trong DAX Studio",
+      "order_index": 28
+    },
+    {
+      "id": "f4923317-ad7c-4306-af34-1bd04212de82",
+      "front_text": "Lợi ích của SQL Server Columnstore index và Automatic aggregations trong DirectQuery?",
+      "back_text": "Columnstore index tăng tốc truy vấn và nén tới 10 lần (thay B-tree); Automatic aggregations (preview) dùng ML học trên query log mỗi lần refresh (Day/Week) để cache tổng hợp vào RAM.",
+      "hint": "Tối ưu nguồn & ML caching",
+      "order_index": 29
+    },
+    {
+      "id": "7f9363bc-e0c2-4398-99e3-b532c713549e",
+      "front_text": "4 thiết lập cốt lõi khi cấu hình `Manage aggregations` trong Composite model?",
+      "back_text": "1) Kiểu dữ liệu khớp cột chi tiết; 2) Bảng Aggregation phải ẩn và ở Import/Dual; 3) Dimension chung đặt ở Dual mode; 4) Cột nhóm gán `GroupBy`, đếm dòng gán `Count table rows`.",
+      "hint": "Quy tắc Aggregation table",
+      "order_index": 30
+    }
+  ],
+  "reading": {
+    "id": "1899232a-25b5-4cbb-98cf-9c672cf4eaab",
+    "title": "Balancing Scale and Speed in Power BI Data Modeling",
+    "word_count": 561,
+    "estimated_minutes": 3,
+    "selected_types": [
+      "matching_headings",
+      "tfng",
+      "table_completion"
+    ],
+    "selection_rationale": "Ba dạng Matching Headings, True/False/Not Given, Table Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Enterprise analytical solutions in Power BI rely on a three-layered dataset architecture: M queries handle data retrieval and cleansing, the Data Model governs table relationships and metadata, and DAX measures encapsulate analytical logic and security filters. Historically, organizations reserved Azure Analysis Services (AAS) for large-scale models while using Power BI for smaller self-service workbooks. However, Power BI Premium has evolved into a superset of AAS, introducing exclusive capabilities such as composite models, aggregation tables, and service-managed incremental refresh. Balancing competing dataset objectives—particularly in-memory query speed versus multi-billion-row scalability—requires careful selection of storage modes rather than relying on a single uniform approach."
+      },
+      {
+        "label": "B",
+        "text": "In Import mode, the xVelocity In-Memory Analytics Engine (VertiPaq) compresses columnar data by roughly tenfold, dividing tables into segments of approximately one million rows and assigning one CPU thread per segment during query execution. Because high-cardinality columns inflate dictionary sizes and slow CPU scans, modelers should remove derived fact columns via SQL views or Table.RemoveColumns() and avoid DAX calculated columns on fact tables. Conversely, DirectQuery delegates storage and execution to the source database, where SQL Server columnstore indexes and Hybrid Transactional and Analytical Processing (HTAP) prevent analytical workloads from degrading OLTP transactions. Enabling Assume referential integrity further improves DirectQuery plans by generating INNER JOIN statements instead of OUTER JOINs, provided source keys contain no nulls."
+      },
+      {
+        "label": "C",
+        "text": "Composite models bridge these paradigms by combining Import tables, DirectQuery tables, and Dual-mode dimensions within one model. In the Model view, DirectQuery tables display a solid bar above their names, Dual tables show a dashed line, and relationships spanning incompatible storage modes appear as weak relationships with semi-circle breaks. Importantly, only DirectQuery tables can be converted to Dual mode. Across all storage modes, star-schema relationships should avoid unnecessary intermediate tables ('direct flights only') and maintain single, unambiguous filter paths. When relating text columns, designers must standardize casing with Text.Proper() or Text.Upper() before Table.Distinct(), because M is case-sensitive whereas DAX is case-insensitive. Furthermore, relationships to the Date dimension must remain single-directional so that Time Intelligence calculations are not restricted to dates with transactions; selective bidirectional filtering should instead use CROSSFILTER()."
+      },
+      {
+        "label": "D",
+        "text": "Beyond storage and joins, disciplined metadata governance dramatically improves self-service usability. Modelers should hide all relationship keys, wrapped numeric fact columns, and disconnected Measure Support tables—which centralize reusable ISFILTERED() and ISCROSSFILTERED() grain checks—while setting Default summarization to Do not summarize for every numeric column. Assigning one of the thirteen Data categories, including ten geographic types plus Web URL, Image URL, and Barcode, prevents mapping ambiguity and enables interactive icons. Finally, configuring Sort by column with hidden integer keys ensures logical chronological ordering, while custom format strings and read-only field descriptions guide consumers who connect live from Excel or Power BI."
+      },
+      {
+        "label": "E",
+        "text": "To accelerate massive DirectQuery fact tables without loading every detail row into memory, designers build hidden Import aggregation tables using SQL or Table.Group(). Within Manage aggregations, grouping keys are mapped with GroupBy, row counts with Count table rows, and shared dimensions are set to Dual mode so queries at or coarser than the aggregation grain resolve locally, while SKU-level queries hit the source. Meanwhile, Automatic aggregations train machine learning models on query logs during scheduled Day or Week refreshes to cache high-value summaries. For ongoing diagnostics, Premium Query caching accelerates initial report opens in Import mode, and VertiPaq Analyzer queries DMVs like DISCOVER_STORAGE_TABLE_COLUMNS to expose bloated columns."
+      }
+    ],
+    "sections": [
+      {
+        "id": "5ed2a66f-fd76-48b6-bb86-ea9d1c7c9238",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the most suitable heading for each paragraph.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "a",
+            "text": "i. Architectural layers and the shift to Power BI Premium"
+          },
+          {
+            "id": "b",
+            "text": "ii. Compression mechanics and source-side DirectQuery tuning"
+          },
+          {
+            "id": "c",
+            "text": "iii. Visual indicators and relationship integrity rules"
+          },
+          {
+            "id": "d",
+            "text": "iv. Standardizing model metadata for self-service clarity"
+          },
+          {
+            "id": "e",
+            "text": "v. Pre-aggregated caching and memory diagnostics"
+          },
+          {
+            "id": "f",
+            "text": "vi. Migrating legacy Excel workbooks to SQL Server"
+          }
+        ],
+        "items": [
+          {
+            "id": "8637b02b-d652-4236-a86b-cf527f1d43b0",
+            "order_index": 1,
+            "prompt": "Paragraph A",
+            "correct_option_id": "a",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Power BI Premium has evolved into a superset of AAS, introducing exclusive capabilities such as composite models, aggregation tables, and service-managed incremental refresh."
+            },
+            "explanation": "Đáp án là i. Architectural layers and the shift to Power BI Premium; đoạn A cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "7f9b7e8b-d0d4-42af-af24-509062eefe0e",
+            "order_index": 2,
+            "prompt": "Paragraph B",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "In Import mode, the xVelocity In-Memory Analytics Engine (VertiPaq) compresses columnar data by roughly tenfold, dividing tables into segments of approximately one million rows"
+            },
+            "explanation": "Đáp án là ii. Compression mechanics and source-side DirectQuery tuning; đoạn B cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "7d4750f7-9041-4806-a37d-94bec85db438",
+            "order_index": 3,
+            "prompt": "Paragraph C",
+            "correct_option_id": "c",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "In the Model view, DirectQuery tables display a solid bar above their names, Dual tables show a dashed line, and relationships spanning incompatible storage modes appear as weak relationships with semi-circle breaks."
+            },
+            "explanation": "Đáp án là iii. Visual indicators and relationship integrity rules; đoạn C cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "0d6c0f67-f032-4e01-964f-98536bf3c000",
+            "order_index": 4,
+            "prompt": "Paragraph D",
+            "correct_option_id": "d",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Beyond storage and joins, disciplined metadata governance dramatically improves self-service usability."
+            },
+            "explanation": "Đáp án là iv. Standardizing model metadata for self-service clarity; đoạn D cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "cdef1821-7ea9-4792-9e3e-3bb12585b9a8",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Choose TRUE if the statement agrees with the passage, FALSE if it contradicts the passage, or NOT GIVEN if the passage does not say.",
+        "items": [
+          {
+            "id": "2837c665-fd26-4811-85f4-901ea8b9849e",
+            "order_index": 5,
+            "prompt": "In a Composite model, an existing Import-mode table can be directly switched to Dual mode within the Model view.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Importantly, only DirectQuery tables can be converted to Dual mode."
+            },
+            "explanation": "FALSE — Đoạn C khẳng định chỉ các bảng DirectQuery mới có thể chuyển sang Dual mode, không phải bảng Import. (Tham chiếu: Đoạn C)"
+          },
+          {
+            "id": "f5d8c2c2-5973-49cf-9490-17d145d1196e",
+            "order_index": 6,
+            "prompt": "Enabling Assume referential integrity in DirectQuery mode allows the query engine to generate INNER JOINs safely even when source foreign keys contain null values.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Enabling Assume referential integrity further improves DirectQuery plans by generating INNER JOIN statements instead of OUTER JOINs, provided source keys contain no nulls."
+            },
+            "explanation": "FALSE — Việc bật Assume referential integrity chỉ an toàn với điều kiện các khóa nguồn không chứa giá trị null. (Tham chiếu: Đoạn B)"
+          },
+          {
+            "id": "64fab252-3e41-40b6-a836-35b5b23a03a4",
+            "order_index": 7,
+            "prompt": "Power Query's Table.Distinct() function treats 'Apple' and 'APPLE' as distinct values, whereas DAX treats them as identical.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "When relating text columns, designers must standardize casing with Text.Proper() or Text.Upper() before Table.Distinct(), because M is case-sensitive whereas DAX is case-insensitive."
+            },
+            "explanation": "TRUE — M phân biệt chữ hoa/thường (case-sensitive) còn DAX thì không (case-insensitive), nên phải chuẩn hóa kiểu chữ trước khi loại trùng bằng Table.Distinct(). (Tham chiếu: Đoạn C)"
+          },
+          {
+            "id": "a059fc09-15ad-4154-9935-4a4194c866bc",
+            "order_index": 8,
+            "prompt": "Microsoft plans to deprecate VertiPaq Analyzer in favor of Automatic aggregations in future Power BI Desktop releases.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "For ongoing diagnostics, Premium Query caching accelerates initial report opens in Import mode, and VertiPaq Analyzer queries DMVs like DISCOVER_STORAGE_TABLE_COLUMNS to expose bloated columns."
+            },
+            "explanation": "NOT GIVEN — Bài đọc chỉ nêu vai trò chẩn đoán của VertiPaq Analyzer và tính năng Automatic aggregations, hoàn toàn không đề cập việc loại bỏ VertiPaq Analyzer. (Tham chiếu: Đoạn E)"
+          },
+          {
+            "id": "eb34f316-79fe-4a2d-ad62-105c17daa7b5",
+            "order_index": 9,
+            "prompt": "Consumers connecting live to a published dataset from Excel can freely edit field descriptions to suit their local reports.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "while custom format strings and read-only field descriptions guide consumers who connect live from Excel or Power BI."
+            },
+            "explanation": "FALSE — Đoạn D nêu rõ mô tả trường dữ liệu (field descriptions) là ở dạng chỉ đọc (read-only) đối với người dùng kết nối live. (Tham chiếu: Đoạn D)"
+          }
+        ]
+      },
+      {
+        "id": "7bc264c6-7ba6-49b9-8594-53fe5841d219",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table using no more than the stated number of words from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "gaps": [
+          {
+            "id": "ed863439-bd1f-44e2-aa72-9f5f89f074d6",
+            "gap_key": "gap_1",
+            "order_index": 10,
+            "accepted_answers": [
+              "GroupBy",
+              "groupby"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "r Table.Group(). Within Manage aggregations, grouping keys are mapped with GroupBy, row counts with Count table rows, and shared dimensions are set to Dual mode so queries at or co"
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là GroupBy."
+          },
+          {
+            "id": "58533716-e345-4389-9670-c76d8099a181",
+            "gap_key": "gap_2",
+            "order_index": 11,
+            "accepted_answers": [
+              "Dual",
+              "dual"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Composite models bridge these paradigms by combining Import tables, DirectQuery tables, and Dual-mode dimensions within one model."
+            },
+            "explanation": "Đoạn C nêu thông tin tương ứng; đáp án hợp lệ là Dual."
+          },
+          {
+            "id": "79063477-f9b1-4625-a074-c57de7f73351",
+            "gap_key": "gap_3",
+            "order_index": 12,
+            "accepted_answers": [
+              "Day",
+              "day"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "To accelerate massive DirectQuery fact tables without loading every detail row into memory, designers build hidden Import aggregation tables using SQL or Table."
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là Day."
+          },
+          {
+            "id": "c10fee23-737f-41cf-b983-fa5bfc009839",
+            "gap_key": "gap_4",
+            "order_index": 13,
+            "accepted_answers": [
+              "bloated"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "For ongoing diagnostics, Premium Query caching accelerates initial report opens in Import mode, and VertiPaq Analyzer queries DMVs like DISCOVER_STORAGE_TABLE_COLUMNS to expose bloated columns."
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là bloated."
+          }
+        ],
+        "table": {
+          "headers": [
+            "Optimization Feature",
+            "Configuration / Mechanism",
+            "Query Resolution / Outcome"
+          ],
+          "rows": [
+            [
+              "Import Aggregation Tables",
+              "Grouping keys mapped with {{gap_1}}; shared dimensions set to {{gap_2}} mode",
+              "Coarse queries resolve locally; SKU-level queries hit the source"
+            ],
+            [
+              "Automatic Aggregations",
+              "Trains ML models on query logs during {{gap_3}} or Week refreshes",
+              "Caches high-value summaries in memory"
+            ],
+            [
+              "VertiPaq Analyzer",
+              "Queries DMVs such as DISCOVER_STORAGE_TABLE_COLUMNS",
+              "Exposes {{gap_4}} columns for optimization"
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

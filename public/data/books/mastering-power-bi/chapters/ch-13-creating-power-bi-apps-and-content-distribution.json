@@ -1,0 +1,1205 @@
+{
+  "chapter_id": "f7061c3c-82b3-4797-9067-7fc3de13c291",
+  "chapter_number": 13,
+  "slug": "ch-13-creating-power-bi-apps-and-content-distribution",
+  "title": "Chương 13: Creating Power BI Apps and Content Distribution (Tạo Power BI Apps và Phân phối nội dung)",
+  "summary": "Chương 13 trình bày toàn diện các phương thức phân phối nội dung và truy cập dữ liệu trong Power BI, trọng tâm là Power BI Apps như cơ chế phân phối chuẩn cho tổ chức, cùng ba lớp bảo mật (App permissions, Build/Copy/Share, RLS/OLS), chia sẻ trực tiếp (Direct sharing), bốn kịch bản nhúng (Publish to web, Secure URL, Microsoft Teams/SharePoint Online, Custom applications với P/EM/A SKUs và Service Principal), Data-driven alerts kết hợp Power Automate, Email subscriptions, Analyze in Excel và mô hình Self-service BI workspaces cùng các rủi ro quản trị.",
+  "questions": [
+    {
+      "id": "d9db8204-bafe-46ae-ba51-8dd7121b875e",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Trong chiến lược phân phối nội dung doanh nghiệp (corporate BI) quy mô lớn trên Power BI, hai phương thức nào được sử dụng phổ biến nhất để phục vụ đông đảo người dùng cuối?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI apps và nhúng nội dung vào ứng dụng tùy chỉnh (Embed in custom applications)"
+        },
+        {
+          "id": "b",
+          "text": "Chia sẻ trực tiếp từng báo cáo và Publish to web công khai"
+        },
+        {
+          "id": "c",
+          "text": "Live connections trong Power BI Desktop và Self-service workspaces"
+        },
+        {
+          "id": "d",
+          "text": "Email subscriptions hàng ngày và Analyze in Excel cho toàn công ty"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Power BI apps và Embed in custom applications là hai phương thức phổ biến nhất cho corporate BI quy mô lớn nhờ tính tập trung, kiểm soát bảo mật và khả năng mở rộng. Các phương án khác chỉ phù hợp cho nhóm nhỏ, cộng tác nội bộ hoặc dữ liệu công khai (Publish to web). (Tham chiếu: Chương 13 – Mục Content distribution methods)",
+      "order_index": 1
+    },
+    {
+      "id": "8f502599-f0d4-414c-ba9c-b34c8f4cfebe",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Theo kiến trúc tiêu chuẩn được mô tả trong chương, mối quan hệ giữa Workspace và Power BI App là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quan hệ nhiều-1: một App có thể gom báo cáo từ nhiều Workspace khác nhau"
+        },
+        {
+          "id": "b",
+          "text": "Quan hệ 1-1: mỗi Workspace chỉ xuất bản một App và App chỉ lấy nội dung từ Workspace đó"
+        },
+        {
+          "id": "c",
+          "text": "Quan hệ 1-nhiều: một Workspace mặc định xuất bản nhiều App độc lập cho từng phòng ban"
+        },
+        {
+          "id": "d",
+          "text": "Quan hệ nhiều-nhiều: mọi Workspace đều tự động đồng bộ nội dung sang mọi App"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Tại thời điểm xuất bản sách, Power BI áp dụng quan hệ 1-1 giữa Workspace và App (mỗi Workspace một App, và App chỉ chứa nội dung từ Workspace nguồn đó), khiến việc lập kế hoạch phạm vi Workspace trở nên rất quan trọng. (Tham chiếu: Chương 13 – Mục Power BI apps)",
+      "order_index": 2
+    },
+    {
+      "id": "22a928fc-a877-45ff-b68d-2889a0bc9e1a",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Một doanh nghiệp có 600 nhân sự chỉ cần xem báo cáo 2–3 lần/tuần qua Power BI App mà không cần tạo hay chỉnh sửa nội dung. Mô hình cấp phép (licensing) nào giúp tối ưu chi phí nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mua 600 license Power BI Premium Per User (PPU) để tiết kiệm hơn Premium capacity"
+        },
+        {
+          "id": "b",
+          "text": "Mua 600 license Power BI Pro vì người xem App luôn bắt buộc có Pro"
+        },
+        {
+          "id": "c",
+          "text": "Đưa Workspace nguồn lên Power BI Premium capacity để 600 người dùng dùng license Free"
+        },
+        {
+          "id": "d",
+          "text": "Cấp quyền Viewer trong Workspace cho 600 tài khoản Free mà không cần Premium capacity"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi vượt ngưỡng khoảng 500 Power BI Pro (hoặc ~250 PPU), Power BI Premium capacity thường tiết kiệm chi phí hơn vì cho phép người dùng Power BI Free (kể cả khách mời bên ngoài) xem App và kết nối dataset ở chế độ đọc. Phương án b và c tốn kém hơn ở quy mô 600 người dùng; d sai vì Viewer trong Workspace không gắn Premium vẫn cần Pro. (Tham chiếu: Chương 13 – Mục Licensing apps)",
+      "order_index": 3
+    },
+    {
+      "id": "de11a326-d4af-4fe9-a9a6-4b188db1f511",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Khi một thành viên tạo báo cáo hoặc dashboard mới trong Workspace đã có Power BI App, trạng thái mặc định của thuộc tính Include in app là gì và cần lưu ý điều gì trước khi cập nhật App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ bật mặc định cho dashboard, còn report mới luôn bị ẩn khỏi App"
+        },
+        {
+          "id": "b",
+          "text": "Mặc định đang tắt (disabled), nên phải bật thủ công cho mọi item cũ lẫn mới khi xuất bản"
+        },
+        {
+          "id": "c",
+          "text": "Tự động tắt nếu tiêu đề báo cáo chứa từ khóa Test hoặc Dev"
+        },
+        {
+          "id": "d",
+          "text": "Mặc định đang bật (enabled), nên cần tắt thủ công đối với nội dung đang phát triển hoặc kiểm thử"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Thuộc tính Include in app mặc định được bật (enabled) cho các dashboard, report, scorecard và Excel workbook mới tạo trong Workspace. Vì vậy, nhóm phát triển phải chủ động tắt tùy chọn này cho nội dung chưa kiểm thử trước khi bấm Update app. (Tham chiếu: Chương 13 – Mục Publishing apps)",
+      "order_index": 4
+    },
+    {
+      "id": "b98dd812-f494-45ff-8e91-4b9998531a94",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Một nhân viên thuộc nhóm Azure AD Sales đã được cấp quyền truy cập Global Sales App, nhưng khi mở báo cáo thì các visual đều báo lỗi không hiển thị dữ liệu. Nguyên nhân nào sau đây có khả năng cao nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dataset nguồn có cấu hình Row-Level Security (RLS) nhưng nhân viên này chưa được gán vào RLS role nào"
+        },
+        {
+          "id": "b",
+          "text": "App chưa được gắn tính năng Endorse hoặc Feature on Home trong Workspace"
+        },
+        {
+          "id": "c",
+          "text": "Báo cáo sử dụng Live connection tới dataset nằm ở một Workspace khác"
+        },
+        {
+          "id": "d",
+          "text": "Nhân viên chưa bấm Get it now trong mục Apps của Power BI service"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khi dataset nguồn có RLS, người dùng cuối vừa phải có quyền truy cập App (lớp 1) vừa phải được map vào ít nhất một RLS role trong Security settings của dataset (lớp 3); nếu thiếu bước map RLS role, visual sẽ không render. Các phương án b, c, d không gây lỗi render visual khi đã mở được App. (Tham chiếu: Chương 13 – Mục User permissions and security)",
+      "order_index": 5
+    },
+    {
+      "id": "2eee7b6e-2e1e-476f-b6e8-a8507127f332",
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về lớp kiểm soát quyền (Layer 2) và Object-Level Security (OLS) trong Power BI App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu đưa trực tiếp cột được bảo vệ bởi OLS vào visual, visual đó sẽ bị hỏng đối với người dùng không có quyền"
+        },
+        {
+          "id": "b",
+          "text": "OLS có thể cấu hình trực tiếp trong giao diện Manage roles của Power BI Desktop"
+        },
+        {
+          "id": "c",
+          "text": "Trong môi trường doanh nghiệp, nên tắt cả 3 tùy chọn cho phép người dùng App build dataset, copy report và share app"
+        },
+        {
+          "id": "d",
+          "text": "OLS ẩn hoàn toàn bảng và cột khỏi người dùng không có quyền, khác với RLS chỉ lọc theo dòng dữ liệu"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Doanh nghiệp nên tắt 3 quyền dưới mục 'Allow everyone who has app access to' để tránh phát sinh báo cáo không chính thức và rò rỉ chia sẻ (a đúng). OLS ẩn hoàn toàn cấu trúc bảng/cột (b đúng) và sẽ làm gãy visual nếu cột OLS được dùng trực tiếp trong visual (d đúng). Tuy nhiên, c sai vì OLS không cấu hình được trong Power BI Desktop mà phải dùng công cụ ngoài như Tabular Editor. (Tham chiếu: Chương 13 – Mục User permissions and security)",
+      "order_index": 6
+    },
+    {
+      "id": "ff77d1d9-51a3-4d1c-810a-56c0bdc2c045",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Để tùy chọn 'Install this app automatically' xuất hiện khi xuất bản Power BI App, điều kiện tiên quyết nào phải được thiết lập và khuyến nghị vận hành là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Workspace Admin bật 'Publish to web' trong Workspace settings và đẩy App ngay đầu giờ sáng"
+        },
+        {
+          "id": "b",
+          "text": "Power BI Admin bật 'Push apps to end users' trong Tenant settings và nên đẩy App ngoài giờ làm việc"
+        },
+        {
+          "id": "c",
+          "text": "Tất cả người dùng cuối phải có quyền Member trong Workspace trước khi xuất bản App"
+        },
+        {
+          "id": "d",
+          "text": "App phải chứa ít nhất một dashboard và được chứng nhận (Certified) trước khi đẩy"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Tùy chọn cài đặt tự động chỉ hiển thị khi Power BI Admin bật thiết lập tenant 'Push apps to end users' trong Admin portal; Microsoft khuyến nghị đẩy App vào ngoài giờ làm việc (off-hours) và kiểm tra xác nhận App đã sẵn sàng trước khi thông báo cho người dùng. (Tham chiếu: Chương 13 – Mục User permissions and security)",
+      "order_index": 7
+    },
+    {
+      "id": "be123076-e233-4cdc-a1d3-cdf8e7987954",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Trong bước cấu hình trang Navigation khi xuất bản Power BI App, trang mặc định (default landing page) mà người dùng nhìn thấy đầu tiên khi mở App được xác định như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Người dùng cuối tự chọn ở lần đăng nhập đầu tiên và không thể cấu hình sẵn"
+        },
+        {
+          "id": "b",
+          "text": "Là báo cáo có số lượng trang (report pages) nhiều nhất"
+        },
+        {
+          "id": "c",
+          "text": "Là mục đầu tiên nằm trên cùng trong danh sách Navigation"
+        },
+        {
+          "id": "d",
+          "text": "Luôn là dashboard đầu tiên được tạo theo thứ tự bảng chữ cái"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Mục đầu tiên trong danh sách Navigation của App sẽ tự động trở thành trang đích mặc định khi người dùng truy cập App; tác giả có thể dùng mũi tên lên/xuống để sắp xếp thứ tự hoặc dùng biểu tượng con mắt để ẩn mục khỏi thanh điều hướng. (Tham chiếu: Chương 13 – Mục Publishing apps)",
+      "order_index": 8
+    },
+    {
+      "id": "4149f428-3aaf-40de-905c-64571e17900d",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những nhận định nào sau đây ĐÚNG về quy trình cập nhật và quản lý vòng đời Power BI App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cơ chế cô lập 1 cấp của App có thể đóng vai trò phương án staging đơn giản thay cho nhiều Workspace Dev/Test/Prod ở một số dự án"
+        },
+        {
+          "id": "b",
+          "text": "Sự cô lập giữa Workspace và App giúp nhóm phát triển chỉnh sửa trong Workspace mà không ảnh hưởng người xem App cho tới khi bấm Update app"
+        },
+        {
+          "id": "c",
+          "text": "Mỗi lần thêm báo cáo mới vào Workspace, người dùng cuối phải gỡ cài đặt App cũ và cài lại thủ công"
+        },
+        {
+          "id": "d",
+          "text": "Menu dấu ba chấm cạnh nút Update app cung cấp các tùy chọn Endorse this app, Feature this app on Home và Unpublish App"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "App cô lập môi trường phát triển trong Workspace với bản đã xuất bản (a đúng), tạo thành cơ chế staging 1 cấp hữu ích cho nhiều nhóm nhỏ (d đúng). Nút dấu ba chấm cạnh Update app cho phép Endorse, Feature on Home và Unpublish App (b đúng). c sai vì người dùng tự động nhận cập nhật sau khi tác giả bấm Update app mà không cần cài lại. (Tham chiếu: Chương 13 – Mục App updates)",
+      "order_index": 9
+    },
+    {
+      "id": "2c7cacd0-e8fd-4a61-a7ac-c499857e3423",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Tính năng độc quyền nào có trên ứng dụng Power BI Mobile (iOS, Android, Windows) khi người dùng xem nội dung từ Power BI App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo mã nhúng Publish to web công khai ngay trên giao diện điện thoại"
+        },
+        {
+          "id": "b",
+          "text": "Chỉnh sửa công thức DAX và thêm cột tính toán mới vào dataset nguồn"
+        },
+        {
+          "id": "c",
+          "text": "Xuất bản lại toàn bộ Power BI App và thay đổi cấu trúc Navigation"
+        },
+        {
+          "id": "d",
+          "text": "Ghi chú trực tiếp lên ảnh chụp màn hình (annotate) và chia sẻ ghi chú đó cùng nội dung cho đồng nghiệp"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Ứng dụng Power BI Mobile cho phép người dùng ghi chú (annotate) trực tiếp và chia sẻ cả ghi chú lẫn nội dung với đồng nghiệp, đồng thời hiển thị các bố cục đã được tối ưu cho thiết bị di động. Các thao tác b, c, d không thực hiện trên mobile app. (Tham chiếu: Chương 13 – Mục Apps on Power BI mobile)",
+      "order_index": 10
+    },
+    {
+      "id": "dc7ebc11-4080-4c5f-89d5-0012a8f09859",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Một chuyên viên phân tích đã tải một file Excel workbook lên Workspace trong Power BI service và muốn chia sẻ trực tiếp workbook đó cho đồng nghiệp qua nút Share. Hành vi của hệ thống là gì và giải pháp thay thế đúng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không thể share trực tiếp Excel workbook; cần ghim một tile từ workbook lên dashboard rồi chia sẻ dashboard đó"
+        },
+        {
+          "id": "b",
+          "text": "Phải chuyển đổi file Excel sang định dạng Paginated report (.rdl) mới chia sẻ được"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ share trực tiếp được nếu file Excel nằm trong My Workspace cá nhân"
+        },
+        {
+          "id": "d",
+          "text": "Có thể share trực tiếp giống hệt Power BI report nếu người nhận có license Power BI Pro"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Excel workbook xuất bản lên Power BI service không thể chia sẻ trực tiếp. Cách chia sẻ gián tiếp hợp lệ là ghim một tile từ workbook đó lên một dashboard, sau đó chia sẻ dashboard cho người dùng (họ sẽ truy cập workbook thông qua tile). (Tham chiếu: Chương 13 – Mục Sharing content)",
+      "order_index": 11
+    },
+    {
+      "id": "afacafc9-0cf0-4040-842e-eabe1eb90691",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Tại sao doanh nghiệp không nên sử dụng My Workspace của cá nhân để chia sẻ các dashboard và report phục vụ vận hành chính thức?",
+      "options": [
+        {
+          "id": "a",
+          "text": "My Workspace hoàn toàn không hỗ trợ tính năng chia sẻ hay thiết lập RLS"
+        },
+        {
+          "id": "b",
+          "text": "Nếu nhân sự đó nghỉ việc và tài khoản bị xóa, My Workspace cùng toàn bộ nội dung chia sẻ sẽ bị xóa theo"
+        },
+        {
+          "id": "c",
+          "text": "Người nhận nội dung từ My Workspace bắt buộc phải có license Premium Per User"
+        },
+        {
+          "id": "d",
+          "text": "Nội dung chia sẻ từ My Workspace luôn tự động công khai ra Internet như Publish to web"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Chia sẻ từ Workspace dùng chung giúp loại bỏ phụ thuộc vào một cá nhân; ngược lại, nếu chia sẻ từ My Workspace cá nhân, khi người tạo rời tổ chức và bị xóa tài khoản thì My Workspace và dữ liệu phân tích quan trọng sẽ biến mất. (Tham chiếu: Chương 13 – Mục Sharing content)",
+      "order_index": 12
+    },
+    {
+      "id": "030988c4-9ba2-4048-adf3-f45e6a26cfd8",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Khi so sánh giữa chia sẻ trực tiếp (Direct sharing) và phân phối qua Power BI App, những nhận định nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chia sẻ một dashboard sẽ tự động cấp quyền xem các báo cáo nguồn có visual được ghim lên dashboard đó"
+        },
+        {
+          "id": "b",
+          "text": "Chia sẻ dashboard có khả năng mở rộng tốt hơn chia sẻ một report đơn lẻ nhờ cơ chế cache tile và có thể ghim thêm nhiều report mới"
+        },
+        {
+          "id": "c",
+          "text": "Người nhận nội dung chia sẻ trực tiếp không cần được map vào RLS role ngay cả khi dataset nguồn có bật RLS"
+        },
+        {
+          "id": "d",
+          "text": "Khi chỉnh sửa một báo cáo đã chia sẻ trực tiếp, thay đổi sẽ hiển thị ngay lập tức cho người nhận mà không có bước staging như App"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Chia sẻ dashboard kéo theo quyền xem các report liên quan (a đúng), tận dụng tile caching và dễ mở rộng bằng cách ghim thêm report mới (c đúng). Tuy nhiên, direct sharing không có bước staging nên mọi sửa đổi lộ ngay cho người xem (b đúng). d sai vì người nhận direct sharing vẫn phải được map vào RLS role nếu dataset có RLS. (Tham chiếu: Chương 13 – Mục Sharing scopes & Sharing versus Power BI apps)",
+      "order_index": 13
+    },
+    {
+      "id": "fd4f6fb3-b162-4da9-a36d-6d05d17db25b",
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về các nhóm SKU phục vụ nhúng Power BI (P, EM và A SKUs)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "EM SKUs vẫn cho phép nhúng nội dung Power BI cho khách hàng bên ngoài (external customers), tương tự P SKUs về chức năng nhúng"
+        },
+        {
+          "id": "b",
+          "text": "A SKUs dành cho nhà cung cấp phần mềm độc lập (ISV), tính phí theo giờ và có thể tạm dừng/tiếp tục (pause/resume)"
+        },
+        {
+          "id": "c",
+          "text": "A SKUs cho phép nhúng báo cáo vào SharePoint Online, Microsoft Teams và Secure URL embedding nội bộ"
+        },
+        {
+          "id": "d",
+          "text": "EM SKUs thanh toán hàng tháng nhưng bắt buộc cam kết theo năm (yearly commitment) và có tài nguyên thấp hơn P SKUs"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Quan niệm cho rằng EM SKUs không nhúng được cho khách hàng ngoài là hiểu lầm phổ biến; điểm khác biệt giữa P và EM SKUs chỉ nằm ở chi phí, thời hạn cam kết (EM bắt buộc cam kết năm) và tài nguyên bộ nhớ/CPU (a, b đúng). A SKUs dành cho ISV nhúng vào app thương mại, tính phí theo giờ và có thể pause/resume (c đúng), nhưng KHÔNG cấp quyền nhúng nội bộ trong Microsoft 365 hay Secure URL embedding (d sai). (Tham chiếu: Chương 13 – Mục Licensing embedding)",
+      "order_index": 14
+    },
+    {
+      "id": "81d70bd5-b8bc-494b-888e-0663d63f0ef3",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Tính năng 'Publish to web (public)' KHÔNG hỗ trợ thành phần hoặc kịch bản nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả các custom visuals từ AppSource và các bộ lọc slicer cơ bản"
+        },
+        {
+          "id": "b",
+          "text": "Nhúng bằng thẻ HTML iFrame vào website công khai của doanh nghiệp"
+        },
+        {
+          "id": "c",
+          "text": "R/Python visuals, Row-Level Security (RLS), Live connections, shared/certified datasets và Q&A"
+        },
+        {
+          "id": "d",
+          "text": "Cập nhật dữ liệu tự động sau khi dataset nguồn hoàn tất làm mới dữ liệu"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Publish to web hỗ trợ hầu hết standard và custom visuals (ngoại trừ R và Python visuals), cho phép nhúng iFrame công khai và phản ánh dữ liệu làm mới trong khoảng 1 giờ; nhưng tuyệt đối không hỗ trợ RLS, Live connections, shared/certified datasets và Q&A. (Tham chiếu: Chương 13 – Mục Publish to web)",
+      "order_index": 15
+    },
+    {
+      "id": "2a7c7742-e1e1-4652-a4c4-169f8bf51871",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Điểm khác biệt quan trọng về mặt quản trị mã nhúng giữa 'Publish to web' với 'Secure URL embedding' (Website or portal) và 'SharePoint Online embedding' là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Secure URL embedding cho phép người xem truy cập ẩn danh không cần đăng nhập Azure AD"
+        },
+        {
+          "id": "b",
+          "text": "SharePoint Online embedding bắt buộc phải bật Publish to web trên toàn tenant mới hoạt động"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ có Secure URL embedding mới tạo ra mã nhúng từ menu File -> Embed report"
+        },
+        {
+          "id": "d",
+          "text": "Mã nhúng của Secure URL và SharePoint Online không được lưu hay quản lý trong trang Manage embed codes hoặc Admin portal"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khác với Publish to web, các mã nhúng của Secure URL embedding và SharePoint Online không xuất hiện trong trang Manage embed codes (của workspace) hay trang Embed code (trong Admin portal). Secure URL luôn yêu cầu xác thực Azure AD và quyền truy cập hợp lệ. (Tham chiếu: Chương 13 – Mục Secure URL embedding & SharePoint Online)",
+      "order_index": 16
+    },
+    {
+      "id": "6596c21c-ad75-4778-8582-1d17f264d2ee",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Quy trình nhúng một báo cáo Power BI lên trang SharePoint Online gồm hai bước chính nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lấy embed link từ File -> Embed report -> SharePoint online trong Power BI service, sau đó thêm Power BI web part và dán link trên trang SharePoint"
+        },
+        {
+          "id": "b",
+          "text": "Tạo mã Publish to web rồi nhúng vào thẻ script của SharePoint classic web part"
+        },
+        {
+          "id": "c",
+          "text": "Tải file .pbix lên thư viện tài liệu SharePoint, rồi kích hoạt chế độ xem trước trực tiếp"
+        },
+        {
+          "id": "d",
+          "text": "Cài đặt ứng dụng Power BI Desktop trực tiếp lên máy chủ SharePoint Online"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Nhúng vào SharePoint Online gồm 2 bước: (1) lấy đường dẫn nhúng qua File -> Embed report -> SharePoint online trong Power BI service; (2) mở chế độ chỉnh sửa trang SharePoint Online, chèn Power BI web part, dán link và xuất bản lại trang. (Tham chiếu: Chương 13 – Mục SharePoint Online)",
+      "order_index": 17
+    },
+    {
+      "id": "784cb9d1-06ba-447e-964b-b5ebc45e2ed9",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Trong kịch bản nhúng Power BI vào ứng dụng tùy chỉnh (Custom applications), mô hình 'App owns data' khác với 'User owns data' ở điểm nào và phương thức xác thực nào được khuyến nghị?",
+      "options": [
+        {
+          "id": "a",
+          "text": "App owns data yêu cầu từng người dùng cuối đăng nhập Azure AD tương tác, và Master User an toàn hơn Service Principal"
+        },
+        {
+          "id": "b",
+          "text": "App owns data dùng xác thực phi tương tác (non-interactive) do ứng dụng đảm nhiệm, và Service Principal được khuyến nghị hơn Master User"
+        },
+        {
+          "id": "c",
+          "text": "User owns data dùng tài khoản 'fake user' không gắn với cá nhân nào để lấy token"
+        },
+        {
+          "id": "d",
+          "text": "App owns data chỉ dùng được với Publish to web miễn phí không cần P, EM hoặc A SKU"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Embedded analytics theo mô hình 'App owns data' sử dụng xác thực phi tương tác qua ứng dụng (thay vì xác thực tương tác Azure AD của 'User owns data'). Microsoft khuyến nghị dùng Service Principal (với application secret hoặc certificate) thay vì Master User ('fake user' dùng username/password). (Tham chiếu: Chương 13 – Mục Custom applications)",
+      "order_index": 18
+    },
+    {
+      "id": "7cd00a5c-920b-4ec6-95d9-f16dfb7857f7",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Khi triển khai nhúng Power BI vào ứng dụng tùy chỉnh bằng Service Principal, cần chuẩn bị những tham số và cấu hình nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bật thiết lập 'Allow service principals to use Power BI APIs' trong Tenant settings của Power BI Admin portal"
+        },
+        {
+          "id": "b",
+          "text": "Năm tham số: Client ID, Workspace ID, Report/Dashboard ID, Client secret và Tenant ID"
+        },
+        {
+          "id": "c",
+          "text": "Thêm Service Principal làm thành viên (member) của Workspace chứa nội dung cần nhúng"
+        },
+        {
+          "id": "d",
+          "text": "Mua thêm một license Power BI Pro riêng gắn trực tiếp vào Service Principal"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Service Principal cần 5 tham số (Client ID, Workspace ID, Report/Dashboard ID, Client secret, Tenant ID), được cho phép dùng Power BI APIs trong Admin portal và phải được thêm vào Workspace với tư cách member (a, b, c đúng). d sai vì Service Principal không cần gán license Pro cá nhân (hệ thống dùng capacity SKU P/EM/A). (Tham chiếu: Chương 13 – Mục Custom applications)",
+      "order_index": 19
+    },
+    {
+      "id": "e48a4df5-4190-4dbe-ab94-c1012a751b39",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Tính năng Data-driven alerts (cảnh báo dữ liệu) trong Power BI chỉ áp dụng cho đối tượng nào và loại visual nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Áp dụng cho mọi trang Report và mọi loại biểu đồ cột, đường hoặc bảng"
+        },
+        {
+          "id": "b",
+          "text": "Hoạt động trên cả Dashboard tile lẫn thẻ Excel workbook chưa ghim"
+        },
+        {
+          "id": "c",
+          "text": "Độc quyền cho Dashboard và chỉ cấu hình được trên các visual chuẩn Card, KPI và Gauge"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ hoạt động trên Paginated reports kết nối chế độ DirectQuery"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Data-driven alerts là tính năng độc quyền của Dashboard trong Power BI service/mobile và chỉ hỗ trợ 3 loại visual chuẩn được ghim là Card, KPI và Gauge; mỗi rule chỉ đặt được một điều kiện ngưỡng duy nhất. (Tham chiếu: Chương 13 – Mục Data alerts)",
+      "order_index": 20
+    },
+    {
+      "id": "ee454f13-b508-4ff5-9106-b43ac1a4e293",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Hạn chế của email thông báo từ Data-driven alerts mặc định trong Power BI là gì và giải pháp không cần viết code (no-code) nào khắc phục được hạn chế đó?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cảnh báo chỉ gửi qua chuông Power BI service chứ không gửi email; phải dùng Analyze in Excel để gửi"
+        },
+        {
+          "id": "b",
+          "text": "Email mặc định không kèm giá trị thực tế; phải nâng cấp lên A SKU mới gửi được cho nhóm email"
+        },
+        {
+          "id": "c",
+          "text": "Mỗi người dùng bị giới hạn tối đa 1 alert; phải dùng Publish to web để gửi thông báo hàng loạt"
+        },
+        {
+          "id": "d",
+          "text": "Email mặc định chỉ gửi cho người tạo alert; dùng Power Automate lấy alert làm trigger để gửi tùy biến cho nhiều người hoặc Teams/Slack"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Email cảnh báo chuẩn của Power BI chỉ gửi tới duy nhất người đã cấu hình alert. Tích hợp Power Automate cho phép dùng Power BI data alert làm trigger và tận dụng dynamic content (Alert title, Tile value...) để gửi email tùy chỉnh cho nhiều người nhận, nhóm email, Slack hoặc Microsoft Teams. (Tham chiếu: Chương 13 – Mục Power Automate integration)",
+      "order_index": 21
+    },
+    {
+      "id": "6d3f2adf-c312-4f42-8364-eb0a84cd1f5c",
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về tính năng Email subscriptions trong Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khác với data alerts, người dùng có thể thiết lập email subscription hộ cho những người dùng khác"
+        },
+        {
+          "id": "b",
+          "text": "Khi cần gửi dữ liệu hàng nghìn dòng dạng tệp đính kèm Excel hoặc CSV, nên dùng Power BI report thông thường thay vì Paginated report"
+        },
+        {
+          "id": "c",
+          "text": "Mỗi subscription của Power BI report chỉ gắn với một trang (single page) và gửi theo trạng thái bộ lọc/slicer mặc định"
+        },
+        {
+          "id": "d",
+          "text": "Hầu hết custom visuals không được hỗ trợ trong email subscription, ngoại trừ các certified custom visuals (như Power KPI)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Report subscription chỉ áp dụng cho từng trang riêng lẻ với bộ lọc mặc định (a đúng), cho phép đăng ký hộ người khác qua trường Subscribe (b đúng), và chỉ hỗ trợ custom visual đã được chứng nhận (c đúng). d sai vì với nhu cầu gửi tệp dữ liệu lớn dạng Excel/CSV (hỗ trợ 7 định dạng file đính kèm), Paginated report subscriptions mới là lựa chọn phù hợp. (Tham chiếu: Chương 13 – Mục Email subscriptions)",
+      "order_index": 22
+    },
+    {
+      "id": "9a16e321-386c-4dde-aed6-3807a6b496fd",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Khi sử dụng tính năng Analyze in Excel cho một báo cáo Power BI chỉ hiển thị vài cột và measure, người dùng thấy gì trong Excel và đồng nghiệp nhận file `.xlsx` đó cần điều kiện gì để làm mới (refresh) dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Excel hiển thị toàn bộ danh sách trường (fields list) của dataset nguồn và thực thi RLS; đồng nghiệp cần quyền vào App/Workspace, license Pro (nếu không có Premium) và RLS role"
+        },
+        {
+          "id": "b",
+          "text": "Excel chỉ hiển thị đúng các cột có trên trang báo cáo đó và bỏ qua RLS để tăng tốc PivotTable"
+        },
+        {
+          "id": "c",
+          "text": "Dữ liệu được xuất tĩnh vào Excel nên bất kỳ ai nhận file đều refresh được mà không cần quyền Workspace hay license"
+        },
+        {
+          "id": "d",
+          "text": "Các bảng chứa dữ liệu chi tiết luôn nằm trên đầu danh sách trường trước các bảng chỉ chứa measure"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Analyze in Excel mở toàn bộ fields list của dataset nguồn (đưa bảng chỉ chứa measure lên đầu) và vẫn thực thi nghiêm ngặt RLS. Khi chia sẻ file .xlsx đã lưu, người khác muốn query/refresh dữ liệu trực tiếp phải có quyền truy cập App/Workspace nguồn, có Power BI Pro (hoặc Workspace trên Premium) và được map vào RLS role nếu có. (Tham chiếu: Chương 13 – Mục Analyze in Excel)",
+      "order_index": 23
+    },
+    {
+      "id": "887183c2-cb63-4a2d-bc27-be125c065273",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Trong mô hình Self-Service BI Workspaces, đâu là những thực hành quản trị tốt và rủi ro chính cần kiểm soát?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhóm BI/IT nên yêu cầu ít nhất một thành viên của mình làm Workspace Administrator trong self-service workspace"
+        },
+        {
+          "id": "b",
+          "text": "Thành viên Self-Service BI không được phép xuất bản Power BI App từ workspace của mình để phục vụ họp và in ấn"
+        },
+        {
+          "id": "c",
+          "text": "Rủi ro lớn nhất là người dùng nghiệp vụ hiểu sai định nghĩa DAX hoặc tương tác bộ lọc, dẫn tới ra quyết định kinh doanh sai"
+        },
+        {
+          "id": "d",
+          "text": "Có nguy cơ mất kiểm soát phiên bản (version control), tạo gánh nặng hỗ trợ cho IT hoặc tạo thiết kế chống mẫu (anti-patterns) phải bỏ đi làm lại"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "BI/IT nên giữ ít nhất một vai trò Workspace Admin để giám sát và cấp quyền gateway khi cần (a đúng). Các rủi ro lớn của Self-Service BI gồm: sai lệch số liệu/hiểu nhầm DAX dẫn tới quyết định sai (b đúng), thiếu version control, tốn chi phí hỗ trợ IT và anti-patterns khó di trú (c đúng). d sai vì nhóm tự phục vụ vẫn được khuyến khích xuất bản App để dùng cho các tình huống production như họp hay in ấn. (Tham chiếu: Chương 13 – Mục Self-service BI workspaces)",
+      "order_index": 24
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "a543f824-3c2d-4a4e-9d1d-e9a3ab64e881",
+      "front_text": "Quan hệ giữa Workspace và Power BI App là gì?",
+      "back_text": "Quan hệ 1-1: mỗi Workspace chỉ xuất bản được một Power BI App, và App chỉ chứa nội dung (dashboard, report, scorecard, Excel workbook) từ chính Workspace đó.",
+      "hint": "Tỷ lệ 1-1 nguồn nội dung",
+      "order_index": 1
+    },
+    {
+      "id": "edcc2882-a636-41ba-aa04-5d87d001d55b",
+      "front_text": "Ngưỡng số lượng license Pro và PPU để cân nhắc chuyển sang Power BI Premium capacity?",
+      "back_text": "Khoảng > 500 Power BI Pro licenses hoặc > 250 Power BI PPU licenses; lúc này Premium capacity giúp người dùng Free (kể cả khách mời ngoài) xem App tiết kiệm chi phí hơn.",
+      "hint": "Mốc 500 Pro / 250 PPU",
+      "order_index": 2
+    },
+    {
+      "id": "c026015d-0e52-46b2-9e5a-500dd0b7d7c0",
+      "front_text": "Thuộc tính 'Include in app' trong Workspace có trạng thái mặc định là gì?",
+      "back_text": "Mặc định ĐƯỢC BẬT (enabled) cho mọi dashboard, report, scorecard và Excel workbook mới tạo. Phải tắt thủ công đối với nội dung đang phát triển/kiểm thử trước khi Update app.",
+      "hint": "Trạng thái mặc định khi tạo mới",
+      "order_index": 3
+    },
+    {
+      "id": "97689bcb-f28c-4313-9a37-fbfe12d8b004",
+      "front_text": "Ba lớp kiểm soát bảo mật của Power BI App gồm những gì?",
+      "back_text": "Lớp 1: Quyền truy cập App (Users, M365/Azure AD security groups). Lớp 2: Quyền phụ trên App (Build dataset, Copy report, Share app). Lớp 3: RLS và OLS trên dataset nguồn.",
+      "hint": "3 tầng bảo vệ App",
+      "order_index": 4
+    },
+    {
+      "id": "d0a57d3e-067e-4eb1-906e-03c6a4162056",
+      "front_text": "Sự khác biệt giữa RLS và OLS (Object-Level Security) trong Power BI?",
+      "back_text": "RLS chỉ lọc theo dòng dữ liệu (người dùng vẫn có thể thấy tên bảng/cột). OLS ẩn hoàn toàn bảng và cột; phải cấu hình bằng công cụ ngoài như Tabular Editor (không làm được trong Power BI Desktop) và sẽ làm hỏng visual nếu dùng trực tiếp cột bị ẩn.",
+      "hint": "Dòng vs Bảng/Cột, Tabular Editor",
+      "order_index": 5
+    },
+    {
+      "id": "3e0f0d94-b22d-465a-bcbf-a0a57e781253",
+      "front_text": "Điều kiện bật 'Install this app automatically' và khuyến nghị thời điểm đẩy App?",
+      "back_text": "Power BI Admin phải bật 'Push apps to end users' trong Tenant settings. Microsoft khuyến nghị đẩy App vào ngoài giờ làm việc (off-hours) và kiểm chứng App hiển thị trước khi thông báo.",
+      "hint": "Tenant setting và giờ đẩy",
+      "order_index": 6
+    },
+    {
+      "id": "a948354a-3256-4bf0-9d08-99dadc473ef4",
+      "front_text": "Ba trang cấu hình khi xuất bản hoặc cập nhật Power BI App?",
+      "back_text": "1. Setup (tên, mô tả, logo, theme color, contact). 2. Navigation (sections, custom links, ẩn/sắp xếp; mục đầu tiên là landing page mặc định). 3. Permissions (nhóm truy cập và App links).",
+      "hint": "Setup, Navigation, Permissions",
+      "order_index": 7
+    },
+    {
+      "id": "f47bf9a6-4880-4275-b192-6090772976ed",
+      "front_text": "Ba tùy chọn trong menu dấu ba chấm (...) cạnh nút Update app?",
+      "back_text": "Endorse this app (Promote/Certify để tăng độ tin cậy), Feature this app on Home (ghim nổi bật lên trang chủ Power BI service), và Unpublish App (gỡ xuất bản App).",
+      "hint": "Endorse, Feature, Unpublish",
+      "order_index": 8
+    },
+    {
+      "id": "03dfd6b2-c4b0-4617-8fa1-22d82cd9862e",
+      "front_text": "Tính năng độc quyền khi xem Power BI App trên Power BI Mobile?",
+      "back_text": "Cho phép ghi chú trực tiếp (annotate) lên nội dung và chia sẻ cả ghi chú lẫn báo cáo cho đồng nghiệp, đồng thời áp dụng các tối ưu hóa bố cục di động.",
+      "hint": "Annotate trên điện thoại",
+      "order_index": 9
+    },
+    {
+      "id": "966e7907-8fba-40da-b043-7f10230bf077",
+      "front_text": "Làm thế nào để chia sẻ một Excel workbook đã tải lên Power BI service?",
+      "back_text": "Không thể share trực tiếp Excel workbook. Phải ghim một tile từ Excel workbook lên một dashboard, sau đó chia sẻ dashboard đó để người nhận mở workbook gián tiếp qua tile.",
+      "hint": "Ghim tile lên dashboard",
+      "order_index": 10
+    },
+    {
+      "id": "2b73f4a7-6d7c-4bed-8323-a3f9306792f7",
+      "front_text": "Tại sao không nên chia sẻ báo cáo sản xuất từ My Workspace cá nhân?",
+      "back_text": "Vì nếu nhân sự tạo báo cáo rời tổ chức và tài khoản bị xóa, My Workspace cùng toàn bộ nội dung chia sẻ sẽ bị xóa mất vĩnh viễn.",
+      "hint": "Rủi ro khi nhân sự nghỉ việc",
+      "order_index": 11
+    },
+    {
+      "id": "ea60e666-6722-4a81-9ef5-f4ff48e7e99d",
+      "front_text": "Direct Sharing khác Power BI App ở điểm cốt lõi nào về vòng đời cập nhật?",
+      "back_text": "Direct sharing không có lớp cô lập staging: mọi chỉnh sửa trên report/dashboard được chia sẻ sẽ hiển thị ngay lập tức cho người nhận, khác với App chỉ cập nhật khi bấm Update app.",
+      "hint": "Staging isolation vs hiển thị ngay",
+      "order_index": 12
+    },
+    {
+      "id": "d1e216a5-3d91-46c2-9038-461238151119",
+      "front_text": "Lợi thế mở rộng (scalability) khi chia sẻ Dashboard so với chia sẻ một Report đơn lẻ?",
+      "back_text": "Chia sẻ Dashboard tự động chia sẻ các report liên quan, tận dụng tile caching và cho phép ghim thêm visual từ nhiều report mới sau này mà không cần chia sẻ lại từng report.",
+      "hint": "Tile caching và ghim thêm",
+      "order_index": 13
+    },
+    {
+      "id": "b71f3008-93ae-46a6-bb97-c52ea89f4db7",
+      "front_text": "Phân biệt 3 nhóm SKU nhúng Power BI: P, EM và A SKUs?",
+      "back_text": "P SKUs (P1–P5): doanh nghiệp lớn, cam kết tháng/năm, nhúng nội bộ & ngoài. EM SKUs (EM1–EM3): tổ chức nhỏ hơn, bắt buộc cam kết năm, ít tài nguyên hơn nhưng vẫn nhúng được cho khách hàng ngoài. A SKUs (A1–A8): dành cho ISV, tính phí theo giờ và pause/resume được, không nhúng vào M365 hay Secure URL.",
+      "hint": "P vs EM vs A SKUs",
+      "order_index": 14
+    },
+    {
+      "id": "4cb445d8-fc4f-4830-b618-bed7028b0a0e",
+      "front_text": "Các giới hạn chính của tính năng Publish to web (public)?",
+      "back_text": "Truy cập ẩn danh không bảo mật; không hỗ trợ R và Python visuals, Row-Level Security (RLS), Live connections, shared/certified datasets và Q&A. Dữ liệu làm mới phản ánh sau khoảng 1 giờ.",
+      "hint": "R/Python, RLS, Live, Q&A",
+      "order_index": 15
+    },
+    {
+      "id": "c23f452a-357d-44d8-aa3d-15097bc539af",
+      "front_text": "Secure URL embedding và SharePoint Online embed codes có được quản lý trong Manage embed codes không?",
+      "back_text": "Không. Chỉ các mã nhúng Publish to web mới hiển thị và quản lý được trong trang Manage embed codes (workspace) hoặc Admin portal -> Embed codes.",
+      "hint": "Manage embed codes chỉ cho public",
+      "order_index": 16
+    },
+    {
+      "id": "df6c69dd-db3e-4d90-ac54-6090b5bceef2",
+      "front_text": "Quy trình 2 bước để nhúng báo cáo Power BI vào SharePoint Online?",
+      "back_text": "Bước 1: Trong Power BI service chọn File -> Embed report -> SharePoint online để sao chép link. Bước 2: Sửa trang SharePoint Online, chèn Power BI web part, dán link và republish trang.",
+      "hint": "Copy link + Power BI web part",
+      "order_index": 17
+    },
+    {
+      "id": "e90a6ff2-3f90-432f-ae2a-4a2c8c023c23",
+      "front_text": "Phân biệt 'User owns data' và 'App owns data' trong Power BI Embedded?",
+      "back_text": "User owns data: nhúng nội bộ, xác thực tương tác qua Azure AD của từng người dùng. App owns data: nhúng vào ứng dụng tùy chỉnh, xác thực phi tương tác (Service Principal hoặc Master User) do ứng dụng quản lý.",
+      "hint": "Tương tác Azure AD vs Ứng dụng",
+      "order_index": 18
+    },
+    {
+      "id": "9d67c16a-646c-4cb7-8bb5-0166fe3960d8",
+      "front_text": "Service Principal vs Master User trong Custom Application Embedding?",
+      "back_text": "Service Principal (dùng Client ID, Client secret/certificate, Tenant ID, Workspace ID, Report/Dashboard ID) là phương thức được khuyến nghị. Master User ('fake user' dùng username/password) kém ưu tiên hơn.",
+      "hint": "5 tham số vs fake user",
+      "order_index": 19
+    },
+    {
+      "id": "9f30696e-0333-48ed-82c9-c70594f44bc2",
+      "front_text": "Hai điều kiện cấu hình để Service Principal truy cập được nội dung Power BI?",
+      "back_text": "1. Bật 'Allow service principals to use Power BI APIs' trong Tenant settings (Admin portal). 2. Thêm Service Principal làm thành viên (member) của Workspace chứa báo cáo/dashboard.",
+      "hint": "Tenant setting + Workspace member",
+      "order_index": 20
+    },
+    {
+      "id": "bf6798b4-59f7-4335-96d5-10f339a527c8",
+      "front_text": "Data-driven alerts hoạt động trên đối tượng nào và giới hạn mỗi rule ra sao?",
+      "back_text": "Độc quyền cho Dashboard trên Power BI service/mobile; chỉ hỗ trợ visual chuẩn Card, KPI và Gauge. Mỗi alert rule chỉ cấu hình được một điều kiện duy nhất (phải tạo nhiều rule nếu cần nhiều ngưỡng).",
+      "hint": "Card, KPI, Gauge; 1 điều kiện",
+      "order_index": 21
+    },
+    {
+      "id": "572ee0be-2367-44ff-abe5-4d94f4bab786",
+      "front_text": "Hạn chế người nhận của Data-driven alerts và cách giải quyết bằng Power Automate?",
+      "back_text": "Email alert mặc định chỉ gửi cho người tạo alert. Power Automate dùng Power BI alert làm trigger kết hợp dynamic content (Alert title, Tile value) để gửi email cho nhiều người, nhóm email, Slack hoặc Microsoft Teams.",
+      "hint": "Trigger + Dynamic content",
+      "order_index": 22
+    },
+    {
+      "id": "2eef7f40-b69b-4c5d-b160-149239904ec9",
+      "front_text": "Bốn đặc điểm cần nhớ của Email subscriptions trong Power BI?",
+      "back_text": "1. Report subscription chỉ gửi 1 trang/lần đăng ký. 2. Gửi theo trạng thái filter/slicer mặc định. 3. Chỉ hỗ trợ certified custom visuals. 4. Có thể đăng ký hộ người khác qua trường Subscribe.",
+      "hint": "1 trang, default filter, certified",
+      "order_index": 23
+    },
+    {
+      "id": "fd96cbe3-234d-41a9-868a-a03abf7260a1",
+      "front_text": "Khi nào nên dùng Paginated report subscriptions thay cho Power BI report subscriptions?",
+      "back_text": "Khi cần gửi dữ liệu lớn (hàng nghìn dòng, nhiều trang) dưới dạng tệp đính kèm email (Excel, CSV và 5 định dạng phổ biến khác) thay vì ảnh chụp snapshot.",
+      "hint": "7 định dạng file đính kèm",
+      "order_index": 24
+    },
+    {
+      "id": "0ce1df85-c760-459c-ae62-f4208bc2ffd6",
+      "front_text": "Điều kiện để đồng nghiệp làm mới (refresh) file Excel tạo từ Analyze in Excel?",
+      "back_text": "1. Có quyền truy cập vào App hoặc Workspace nguồn. 2. Có license Power BI Pro (nếu không nằm trên Premium capacity). 3. Được map vào RLS role nếu dataset nguồn có cấu hình RLS.",
+      "hint": "Quyền App/Workspace + Pro + RLS",
+      "order_index": 25
+    },
+    {
+      "id": "24d13887-c759-4a9e-b25a-aaf6b223ec80",
+      "front_text": "Bốn rủi ro chính của mô hình Self-Service BI Workspaces?",
+      "back_text": "1. Hiểu sai DAX/bộ lọc dẫn đến quyết định sai. 2. Mất kiểm soát phiên bản (version control). 3. Tăng gánh nặng hỗ trợ IT và truy vấn chậm/tốn tài nguyên. 4. Phát sinh anti-patterns khó di trú khiến giải pháp phải bỏ đi.",
+      "hint": "Quyết định sai, version, IT, anti-patterns",
+      "order_index": 26
+    }
+  ],
+  "reading": {
+    "id": "614e79d5-9e45-40e6-a349-9da9b760de87",
+    "title": "Enterprise Content Distribution and Governance Architectures in Power BI",
+    "word_count": 696,
+    "estimated_minutes": 4,
+    "selected_types": [
+      "matching_headings",
+      "tfng",
+      "summary_completion"
+    ],
+    "selection_rationale": "Ba dạng Matching Headings, True/False/Not Given, Summary Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Effective content distribution in Microsoft Power BI requires balancing ease of discovery with strict data governance. Among available delivery mechanisms, Power BI apps serve as the primary vehicle for corporate business intelligence, packaging related dashboards, scorecards, reports, and Excel workbooks from a single source workspace. Because the platform enforces a one-to-one relationship between a workspace and its published app, architects must plan workspace scope carefully so that consumers neither navigate fragmented apps nor struggle inside overly broad collections. Crucially, the workspace remains isolated from the published app, offering a built-in staging layer where authors can validate new reports—while disabling the default Include in app property for unfinished items—before updating the live consumer experience. From an economic standpoint, organizations exceeding roughly 500 Pro licenses or 250 Premium Per User licenses often transition workspaces to Power BI Premium capacity, enabling free-licensed internal readers and external guests to view apps without individual paid licenses."
+      },
+      {
+        "label": "B",
+        "text": "Securing a Power BI app relies on three distinct layers of administrative control. First, publishers restrict initial visibility to designated individuals, Microsoft 365 groups, or Azure Active Directory security groups, optionally pushing installation automatically during off-hours when tenant settings permit. Second, enterprise deployments typically revoke permissions for viewers to copy reports, reshare the app, or build new content against the underlying dataset. Third, dataset-level Row-Level Security and Object-Level Security enforce granular data boundaries; whereas row-level rules filter records, object-level security configured through external tools like Tabular Editor conceals entire tables and columns, causing visuals that reference restricted columns directly to break for unauthorized users. By contrast, direct sharing of individual dashboards or reports bypasses app staging, exposing subsequent edits immediately. Notably, published Excel workbooks cannot be shared directly and require pinning a visual tile to a shared dashboard, while sharing from a personal My Workspace risks permanent data loss if the owner's account is removed."
+      },
+      {
+        "label": "C",
+        "text": "When analytics must reach users outside the native Power BI portal, organizations choose among four embedding paradigms governed by P, EM, and A capacity SKUs. Contrary to a common misconception, EM SKUs permit external customer embedding just like P SKUs, differing only in resource allocation, cost, and a mandatory yearly commitment, whereas hourly A SKUs target independent software vendors and exclude Microsoft 365 integration. For non-confidential public data, Publish to web generates an anonymous iFrame URL without capacity licensing, yet it excludes R and Python visuals, row-level security, live connections, certified datasets, and Q&A. Conversely, Secure URL embedding and SharePoint Online web parts require Azure Active Directory authentication and do not register their links in the workspace Manage embed codes console. For custom applications following the app-owns-data model, non-interactive authentication via an Azure service principal—configured with five identifiers and authorized in tenant settings—is strongly preferred over a password-based master user account."
+      },
+      {
+        "label": "D",
+        "text": "Beyond interactive portals, Power BI supports proactive delivery through data-driven alerts and email subscriptions. Data-driven alerts are exclusive to dashboard tiles built from standard card, KPI, or gauge visuals, with each rule evaluating a single numeric threshold upon dataset refresh. Because native alert emails notify only the rule creator, teams integrate Power Automate workflows that use the alert as a trigger to broadcast dynamic tile values across group inboxes, Microsoft Teams, or Slack. Email subscriptions, meanwhile, dispatch scheduled snapshots of dashboards or individual report pages using default filter and slicer states. Unlike alerts, subscriptions can be configured on behalf of colleagues and support certified custom visuals, though high-volume tabular exports in formats such as Excel or CSV require paginated report subscriptions rather than standard Power BI reports."
+      },
+      {
+        "label": "E",
+        "text": "Finally, organizations accommodate ad-hoc exploration through Analyze in Excel and self-service BI workspaces. Analyze in Excel generates a live PivotTable connection that exposes the entire dataset field list—placing measure-only tables first—while strictly enforcing row-level security for any recipient who holds workspace or app access and an appropriate license. Similarly, self-service workspaces empower departmental analysts, such as finance teams, to author and publish their own apps under the oversight of at least one IT administrator. Nevertheless, unguided self-service carries substantial governance risks: misinterpreting DAX filter context can distort executive decisions, neglected version control undermines auditability, and workarounds accumulate technical debt and may require costly replacement."
+      }
+    ],
+    "sections": [
+      {
+        "id": "e8a59c25-531c-429e-896b-e12529e2ddf4",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the most suitable heading for each paragraph.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "i",
+            "text": "Proactive notifications and scheduled snapshot delivery"
+          },
+          {
+            "id": "ii",
+            "text": "Layered app permissions and direct sharing constraints"
+          },
+          {
+            "id": "iii",
+            "text": "App architecture, staging isolation, and capacity economics"
+          },
+          {
+            "id": "iv",
+            "text": "Embedding models, SKU boundaries, and application authentication"
+          },
+          {
+            "id": "v",
+            "text": "Ad-hoc spreadsheet analysis and departmental governance risks"
+          },
+          {
+            "id": "vi",
+            "text": "Migrating legacy SQL Server databases to Power BI Desktop"
+          }
+        ],
+        "items": [
+          {
+            "id": "3cd11138-bd6e-4fd6-acf4-74fed0fe10f5",
+            "order_index": 1,
+            "prompt": "Paragraph A",
+            "correct_option_id": "iii",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "the workspace remains isolated from the published app, offering a built-in staging layer where authors can validate new reports"
+            },
+            "explanation": "Đáp án là App architecture, staging isolation, and capacity economics; đoạn A cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "23b3aec9-40ec-4862-abb0-83a7a9482f4d",
+            "order_index": 2,
+            "prompt": "Paragraph B",
+            "correct_option_id": "ii",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Second, enterprise deployments typically revoke permissions for viewers to copy reports, reshare the app, or build new content against the underlying dataset."
+            },
+            "explanation": "Đáp án là Layered app permissions and direct sharing constraints; đoạn B cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "cc04ec90-f7b1-4679-b227-a72744246d86",
+            "order_index": 3,
+            "prompt": "Paragraph C",
+            "correct_option_id": "iv",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "When analytics must reach users outside the native Power BI portal, organizations choose among four embedding paradigms governed by P, EM, and A capacity SKUs."
+            },
+            "explanation": "Đáp án là Embedding models, SKU boundaries, and application authentication; đoạn C cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "6d5cb152-3a45-4a94-ba5e-b89692f5b165",
+            "order_index": 4,
+            "prompt": "Paragraph D",
+            "correct_option_id": "i",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Beyond interactive portals, Power BI supports proactive delivery through data-driven alerts and email subscriptions."
+            },
+            "explanation": "Đáp án là Proactive notifications and scheduled snapshot delivery; đoạn D cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "4cacade4-9633-467b-b123-8cbd67c8cfa9",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Choose TRUE if the statement agrees with the passage, FALSE if it contradicts the passage, or NOT GIVEN if the passage does not say.",
+        "items": [
+          {
+            "id": "1a4e79dc-34a0-4552-b1d9-8958d3edca9d",
+            "order_index": 5,
+            "prompt": "Object-Level Security (OLS) can be set up directly inside Power BI Desktop without using any external tools.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "object-level security configured through external tools like Tabular Editor conceals entire tables and columns"
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn B nêu rõ OLS được cấu hình thông qua các công cụ bên ngoài như Tabular Editor, không thể thiết lập trực tiếp trong Power BI Desktop. (Tham chiếu: Đoạn B)"
+          },
+          {
+            "id": "85e4b5a0-724f-43c6-895e-580fe8733de0",
+            "order_index": 6,
+            "prompt": "Unlike P SKUs, EM SKUs prohibit organizations from embedding Power BI content for external customers.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Contrary to a common misconception, EM SKUs permit external customer embedding just like P SKUs"
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn C bác bỏ quan niệm sai lầm này: EM SKUs vẫn cho phép nhúng cho khách hàng bên ngoài giống như P SKUs, chỉ khác về tài nguyên, chi phí và cam kết theo năm. (Tham chiếu: Đoạn C)"
+          },
+          {
+            "id": "eb98383d-e7bc-4767-b768-6896ccd9d0de",
+            "order_index": 7,
+            "prompt": "In the app-owns-data embedding model, Microsoft recommends using a Service Principal rather than a master user account.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "non-interactive authentication via an Azure service principal—configured with five identifiers and authorized in tenant settings—is strongly preferred over a password-based master user account."
+            },
+            "explanation": "Phát biểu là TRUE vì đoạn C khẳng định xác thực phi tương tác bằng Azure service principal được ưu tiên mạnh mẽ hơn so với tài khoản master user dùng mật khẩu. (Tham chiếu: Đoạn C)"
+          },
+          {
+            "id": "f09c779d-0a19-4c65-ab59-19bce16b6646",
+            "order_index": 8,
+            "prompt": "Power BI data-driven alerts can be configured to evaluate multiple numeric thresholds within a single alert rule.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Data-driven alerts are exclusive to dashboard tiles built from standard card, KPI, or gauge visuals, with each rule evaluating a single numeric threshold upon dataset refresh."
+            },
+            "explanation": "Phát biểu là FALSE vì mỗi alert rule chỉ đánh giá một ngưỡng số duy nhất (a single numeric threshold), không đánh giá nhiều ngưỡng trong cùng một rule. (Tham chiếu: Đoạn D)"
+          }
+        ]
+      },
+      {
+        "id": "d1d21770-667d-43cc-831a-73b231edc4af",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete each gap using words from the passage and follow the word limit shown for that task.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "gaps": [
+          {
+            "id": "116a312d-8e3f-4c90-8569-c5dc5432ed59",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "paginated report",
+              "paginated reports"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "though high-volume tabular exports in formats such as Excel or CSV require paginated report subscriptions rather than standard Power BI reports."
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là paginated report."
+          },
+          {
+            "id": "9b024440-5578-4b02-b8a1-aff8e56d5d84",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "field list",
+              "fields list"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "cel generates a live PivotTable connection that exposes the entire dataset field list—placing measure-only tables first—while strictly enforcing row-level security for any recipien"
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là field list."
+          },
+          {
+            "id": "72a971da-1408-4108-97b4-97d6afc6ed68",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "IT administrator",
+              "administrator"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Similarly, self-service workspaces empower departmental analysts, such as finance teams, to author and publish their own apps under the oversight of at least one IT administrator."
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là IT administrator."
+          },
+          {
+            "id": "25209cad-0503-4d2c-9651-91b81b5deed1",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "version control"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "interpreting DAX filter context can distort executive decisions, neglected version control undermines auditability, and workarounds accumulate technical debt and may require costly"
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là version control."
+          }
+        ],
+        "blocks": [
+          {
+            "heading": "Complete the summary below using NO MORE THAN TWO WORDS from Paragraphs D and E for each answer.",
+            "body": "While standard Power BI report subscriptions deliver scheduled images of individual pages using default filter states, organizations needing large tabular attachments in Excel or CSV formats must rely on {{gap_1}} subscriptions. For ad-hoc spreadsheet exploration, Analyze in Excel provides a live PivotTable connection that displays the full dataset {{gap_2}} while maintaining row-level security. Similarly, self-service workspaces let business analysts publish their own apps under the supervision of an {{gap_3}}, though misreading DAX filter context or neglecting {{gap_4}} can produce flawed decisions and unsustainable technical debt."
+          }
+        ]
+      }
+    ]
+  }
+}

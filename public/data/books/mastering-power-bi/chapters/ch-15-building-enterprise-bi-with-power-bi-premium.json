@@ -1,0 +1,1256 @@
+{
+  "chapter_id": "36cceb23-9aad-4695-8794-4d41b769b8ed",
+  "chapter_number": 15,
+  "slug": "ch-15-building-enterprise-bi-with-power-bi-premium",
+  "title": "Chương 15: Building Enterprise BI with Power BI Premium (Xây dựng Enterprise BI với Power BI Premium)",
+  "summary": "Chương 15 trình bày toàn diện cách xây dựng giải pháp Enterprise BI với Power BI Premium: mô hình bản quyền theo workload (P-SKUs, EM-SKUs, A-SKUs và PPU), kiến trúc node tài nguyên (Frontend vs Backend, bước nhảy từ Gen1 lên Gen2), phương pháp ước lượng dung lượng (quy tắc 2.5X RAM, kiểm thử tải với A-SKU), quản trị và phân bổ v-cores (tách biệt Corporate BI và Self-Service BI, Capacity Admin, Autoscale, Capacity Metrics app), tối ưu hóa tài nguyên (mô hình dữ liệu, báo cáo, Workloads settings), và quản trị vòng đời qua XMLA endpoint (ALM Toolkit, SSMS partition refresh, Backup/Restore tệp .abf trên ADLS Gen2).",
+  "questions": [
+    {
+      "id": "ac5cd268-3f46-4fad-85f5-379444f80da3",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Lợi ích cốt lõi nhất của Power BI Premium (P-SKUs) đối với một tổ chức có hàng nghìn người dùng chỉ cần xem báo cáo là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho phép người dùng Power BI Free xem và tương tác báo cáo qua App mà không cần mua Pro license"
+        },
+        {
+          "id": "b",
+          "text": "Miễn phí toàn bộ Power BI Pro license cho các nhà phát triển xuất bản nội dung lên Workspace"
+        },
+        {
+          "id": "c",
+          "text": "Tự động chuyển đổi mọi tệp báo cáo cục bộ sang cơ sở dữ liệu quan hệ không cần làm mới"
+        },
+        {
+          "id": "d",
+          "text": "Cho phép người dùng bên ngoài chỉnh sửa trực tiếp mô hình dữ liệu mà không cần quyền Workspace"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Lợi ích hàng đầu của Power BI Premium là mô hình định giá theo workload: tổ chức chỉ cần cấp Power BI Pro cho nhóm nhỏ tác giả tạo nội dung, còn hàng nghìn người xem chỉ đọc có thể dùng Power BI Free để xem và tương tác (lọc báo cáo, xem dashboard trên mobile) khi nội dung nằm trên Premium capacity. (Tham chiếu: Chương 15 – Mục Power BI Premium)",
+      "order_index": 1
+    },
+    {
+      "id": "163bb8a5-51e0-4814-82fd-0d8a46f713fc",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "So với dung lượng dùng chung (shared/free capacity), giới hạn tối đa của mỗi dataset và số lần làm mới theo lịch mỗi ngày trên shared capacity là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10 GB cho mỗi dataset và 24 lần làm mới theo lịch mỗi ngày"
+        },
+        {
+          "id": "b",
+          "text": "1 GB cho mỗi dataset và 8 lần làm mới theo lịch mỗi ngày"
+        },
+        {
+          "id": "c",
+          "text": "5 GB cho mỗi dataset và 12 lần làm mới theo lịch mỗi ngày"
+        },
+        {
+          "id": "d",
+          "text": "25 GB cho mỗi dataset và 48 lần làm mới theo lịch mỗi ngày"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trên shared (free) capacity, kích thước dataset tối đa là 1 GB và chỉ được làm mới theo lịch tối đa 8 lần/ngày. Power BI Premium mở khóa các giới hạn này lên tới 400 GB (tùy SKU) và 48 lần/ngày (mỗi 30 phút). (Tham chiếu: Chương 15 – Mục Power BI Premium & Power BI Premium capabilities)",
+      "order_index": 2
+    },
+    {
+      "id": "3dc8ee7b-f553-4a62-b3c6-552523c8f227",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những tính năng nào sau đây CHỈ có trên Power BI Premium capacity mà KHÔNG có trên gói Premium Per User (PPU)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho phép người dùng Power BI Free xem nội dung mà không cần trả phí license cá nhân"
+        },
+        {
+          "id": "b",
+          "text": "Triển khai đa vùng địa lý (Multi-geo deployment) và tự quản lý khóa mã hóa (BYOK)"
+        },
+        {
+          "id": "c",
+          "text": "Kết nối đọc/ghi qua XMLA endpoint và sao lưu/khôi phục dataset"
+        },
+        {
+          "id": "d",
+          "text": "Cấp quyền sử dụng Power BI Report Server (PBRS) và tính năng Autoscale add-on"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Theo Bảng 15.1, các tính năng độc quyền của Premium capacity (không có ở PPU) gồm: người dùng Free xem nội dung, cấp phép PBRS, Multi-geo deployment, Bring Your Own Key (BYOK) và Autoscale add-on. Ngược lại, XMLA endpoint và Backup/Restore được hỗ trợ trên cả Premium và PPU. (Tham chiếu: Chương 15 – Mục Power BI Premium capabilities, Table 15.1)",
+      "order_index": 3
+    },
+    {
+      "id": "ec8313c0-27d1-4d2b-90eb-d73a34555d07",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Một công ty chỉ muốn nhúng báo cáo Power BI vào cổng thông tin nội bộ SharePoint Online và Microsoft Teams để tiết kiệm chi phí, không cần người dùng Power BI Free truy cập Power BI Service hay ứng dụng di động. Họ nên cân nhắc dòng SKU nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI Premium P-SKUs vì chỉ dòng P mới hỗ trợ nhúng vào SharePoint Online"
+        },
+        {
+          "id": "b",
+          "text": "Power BI Premium Per User (PPU) vì đây là gói chuyên biệt cho nhúng ứng dụng"
+        },
+        {
+          "id": "c",
+          "text": "Power BI Premium EM-SKUs vì được thiết kế riêng cho việc nhúng vào ứng dụng ngoài"
+        },
+        {
+          "id": "d",
+          "text": "Shared capacity vì việc nhúng vào Microsoft Teams không đòi hỏi tài nguyên riêng"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "EM-SKUs (EM1–EM3) dành riêng cho việc nhúng nội dung Power BI vào ứng dụng bên ngoài như ứng dụng tùy chỉnh, Teams hoặc SharePoint Online với chi phí khởi điểm thấp hơn P-SKUs, nhưng không hỗ trợ người dùng Free xem nội dung trực tiếp trên Power BI Service hay mobile app. (Tham chiếu: Chương 15 – Mục Power BI Premium & Premium capacity nodes)",
+      "order_index": 4
+    },
+    {
+      "id": "226d460f-c42d-44ce-b2a4-ca7fb9819b21",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Trong bảng thông số các node Power BI Premium (Table 15.2), một node P1 có cấu hình tài nguyên nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4 tổng v-cores (2 backend, 2 frontend) và 10 GB RAM"
+        },
+        {
+          "id": "b",
+          "text": "16 tổng v-cores (8 backend, 8 frontend) và 50 GB RAM"
+        },
+        {
+          "id": "c",
+          "text": "32 tổng v-cores (16 backend, 16 frontend) và 100 GB RAM"
+        },
+        {
+          "id": "d",
+          "text": "8 tổng v-cores (4 backend, 4 frontend) và 25 GB RAM"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Theo Table 15.2, P1 (tương đương A4) có tổng cộng 8 v-cores (chia đều 4 backend v-cores và 4 frontend v-cores) cùng 25 GB RAM với mức giá khởi điểm $4,995/tháng. Các mức 4/10 GB là EM3/A3, 16/50 GB là P2/A5, và 32/100 GB là P3/A6. (Tham chiếu: Chương 15 – Mục Premium capacity nodes, Table 15.2)",
+      "order_index": 5
+    },
+    {
+      "id": "61d752f8-3a61-4edc-99a1-94eb79668b43",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Sự khác biệt chính về vai trò giữa Backend v-cores và Frontend v-cores trong một Premium capacity node là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Backend v-cores dành riêng cho tổ chức để xử lý truy vấn, làm mới dataset và render báo cáo; Frontend v-cores dùng chung cho dịch vụ web và điều hướng"
+        },
+        {
+          "id": "b",
+          "text": "Frontend v-cores dành riêng cho tổ chức để chạy truy vấn DAX, còn Backend v-cores dùng chung để tải trang web"
+        },
+        {
+          "id": "c",
+          "text": "Cả Frontend và Backend v-cores đều dùng chung hoàn toàn giữa mọi khách hàng trong cùng một vùng Azure"
+        },
+        {
+          "id": "d",
+          "text": "Backend v-cores chỉ hoạt động với chế độ DirectQuery, còn Frontend v-cores chỉ phục vụ chế độ Import"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Chỉ phần Backend (v-cores và RAM) của capacity node mới là tài nguyên dành riêng cho tổ chức để thực hiện các tác vụ nặng như xử lý truy vấn, làm mới dataset và server-side rendering. Phần Frontend v-cores nằm trong pool dùng chung với các tổ chức khác để phục vụ web service, quản lý upload/download và trải nghiệm điều hướng. (Tham chiếu: Chương 15 – Mục Frontend versus backend resources)",
+      "order_index": 6
+    },
+    {
+      "id": "c8477d04-83a7-4baf-8359-bc346c7a1fa6",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "So với Power BI Premium Generation 1 (Gen1), kiến trúc Generation 2 (Gen2) mang lại những thay đổi quan trọng nào về tài nguyên và giới hạn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gen2 gắn cứng mỗi capacity vào một máy chủ vật lý riêng lẻ để quản trị viên tự theo dõi mức trần phần cứng từng phút"
+        },
+        {
+          "id": "b",
+          "text": "Gen2 chuyển giới hạn kích thước dataset sang cấp độ từng dataset, loại bỏ giới hạn số lần làm mới đồng thời và giảm nhu cầu giám sát liên tục"
+        },
+        {
+          "id": "c",
+          "text": "Gen2 áp dụng công thức giới hạn số lần làm mới đồng thời bằng 1.5 lần số backend v-cores làm tròn lên"
+        },
+        {
+          "id": "d",
+          "text": "Gen2 buộc mọi tổ chức phải tự nâng cấp phần cứng Azure thủ công khi dung lượng vượt ngưỡng 50 GB"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong Gen2, tài nguyên backend nằm trên cụm máy chủ vật lý cấp vùng (regional clusters) và giới hạn SKU được thực thi bằng quy tắc dịch vụ thay vì ràng buộc vật lý cứng như Gen1. Nhờ đó, giới hạn kích thước áp dụng cho từng dataset (per-dataset) thay vì tổng cả capacity, không còn bị giới hạn số lần làm mới đồng thời (1.5X backend v-cores là của Gen1), và quản trị viên nhận thông báo khi chạm ngưỡng thay vì phải giám sát liên tục. (Tham chiếu: Chương 15 – Mục Premium capacity nodes & Frontend versus backend resources)",
+      "order_index": 7
+    },
+    {
+      "id": "a7d65a55-2b7a-4bbe-9445-8f6bb96bc470",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Áp dụng quy tắc ước lượng bộ nhớ 2.5X cho các dataset ở chế độ Import, một tổ chức có hai dataset dung lượng 10 GB đang được sử dụng thường xuyên sẽ cần tối thiểu cấu hình nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một node P1 (25 GB RAM) là đủ vì hai dataset không bao giờ cùng nằm trong bộ nhớ"
+        },
+        {
+          "id": "b",
+          "text": "Một node EM3 (10 GB RAM) vì quy tắc 2.5X chỉ áp dụng cho báo cáo DirectQuery"
+        },
+        {
+          "id": "c",
+          "text": "Một node P2 (50 GB RAM) hoặc hai node P1 (25 GB RAM mỗi node) để cô lập từng dataset"
+        },
+        {
+          "id": "d",
+          "text": "Một node P3 (100 GB RAM) vì phải nhân hệ số 5X cho hai dataset chạy song song"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Quy tắc 2.5X tính gồm: 1X để lưu dataset trong bộ nhớ + 1X cho bản sao khi làm mới toàn bộ + 0.5X cho cấu trúc bộ nhớ tạm khi giải quyết truy vấn người dùng. Do đó, một dataset 10 GB cần 25 GB RAM (P1). Hai dataset 10 GB dùng thường xuyên cần tổng 50 GB RAM (một node P2), hoặc tách thành hai node P1 riêng biệt để cô lập workload ưu tiên. (Tham chiếu: Chương 15 – Mục Frontend versus backend resources & Premium capacity estimations)",
+      "order_index": 8
+    },
+    {
+      "id": "b9bfcf16-c248-41cd-a63f-c5c453ac29df",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Một node P2 có 50 GB RAM. Điều nào sau đây ĐÚNG về khả năng lưu trữ các Import dataset trên node P2 này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có thể lưu trữ một dataset 55 GB nếu bật tính năng nén cột bổ sung"
+        },
+        {
+          "id": "b",
+          "text": "Không bị giới hạn bởi 50 GB RAM vì Gen2 tự động đẩy phần dư sang Frontend v-cores"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ có thể lưu duy nhất một dataset tối đa 20 GB và không thể chứa thêm dataset nào khác"
+        },
+        {
+          "id": "d",
+          "text": "Có thể lưu trữ nhiều dataset kích thước 45 GB nhưng không thể lưu một dataset 55 GB"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Giới hạn kích thước dataset phụ thuộc vào lượng RAM tối đa của node capacity (ở Gen2 là giới hạn theo từng dataset). Một node P2 (50 GB RAM) có thể chứa nhiều dataset 45 GB (vì không phải lúc nào tất cả đều tải/làm mới đồng thời), nhưng chắc chắn không thể chứa một dataset 55 GB vì vượt quá trần 50 GB của node. Ngoài ra, kích thước tối đa thực tế còn phải chừa bộ nhớ cho truy vấn và làm mới. (Tham chiếu: Chương 15 – Mục Premium capacity nodes)",
+      "order_index": 9
+    },
+    {
+      "id": "c401f2ea-3eee-4bc0-a96d-46ddde3f67d5",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Khi báo cáo Power BI kết nối DirectQuery hoặc Live connection tới Analysis Services, thông số nào của Premium capacity trở nên quan trọng nhất cần theo dõi thay vì dung lượng RAM?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giới hạn DirectQuery/Live connections per second và Max memory per query"
+        },
+        {
+          "id": "b",
+          "text": "Model refresh parallelism (số bảng được làm mới cùng lúc)"
+        },
+        {
+          "id": "c",
+          "text": "Dung lượng lưu trữ 100 TB trên mỗi node capacity"
+        },
+        {
+          "id": "d",
+          "text": "Số lượng Frontend v-cores dùng chung cho giao diện web"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Với DirectQuery hoặc Live connection, dữ liệu không nạp toàn bộ vào RAM của Power BI nên RAM ít quan trọng hơn hẳn; thay vào đó, giới hạn kết nối mỗi giây (DirectQuery/Live connections per second) và bộ nhớ tối đa mỗi truy vấn (Max memory per query), cùng hiệu năng hệ thống nguồn, gateway và mạng mới là yếu tố quyết định. Lưu ý rằng truy vấn RLS hoặc DAX phức tạp vẫn có thể tiêu tốn đáng kể v-cores và RAM. (Tham chiếu: Chương 15 – Mục Premium capacity nodes & Premium capacity estimations)",
+      "order_index": 10
+    },
+    {
+      "id": "522346e3-fbec-4abc-a1e6-ce9c6da7477b",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Vì công cụ ước lượng dung lượng trực tuyến cũ của Microsoft không còn tồn tại, phương pháp tiết kiệm chi phí nào được khuyến nghị để kiểm thử tải (load testing) trước khi cam kết mua gói P-SKU?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mua gói P5 trong một năm để chạy thử rồi xin hoàn tiền phần dư vào cuối kỳ"
+        },
+        {
+          "id": "b",
+          "text": "Phát triển trên shared capacity rồi mua các gói A-SKU tương đương theo giờ trên Azure portal để chạy load test"
+        },
+        {
+          "id": "c",
+          "text": "Cài đặt Power BI Desktop trên máy chủ vật lý và dùng chung tài khoản Pro để giả lập 1,000 người dùng"
+        },
+        {
+          "id": "d",
+          "text": "Mua gói EM1 trên Microsoft 365 Admin Center vì EM1 có hiệu năng tương đương P4"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Cách tiếp cận bảo toàn tài chính là phát triển tài nguyên ban đầu trên shared capacity, sau đó mua các gói A-SKU tương đương (A1–A8) trên Azure portal vì A-SKU tính phí theo giờ và không yêu cầu cam kết tối thiểu, kết hợp PowerShell, Visual Studio hoặc Power BI Dedicated Capacity Load Assessment Tool để chạy load test. (Tham chiếu: Chương 15 – Mục Premium capacity estimations)",
+      "order_index": 11
+    },
+    {
+      "id": "4d8a927c-a275-47d6-b53f-fdcb9aacce2b",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Một Power BI Pro user được chỉ định làm Capacity Administrator cho Capacity A. Người này có quyền gì trong Power BI Admin portal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ có thể xem báo cáo Capacity Metrics, không được phép thay đổi kích thước (scale up/down) của Capacity A"
+        },
+        {
+          "id": "b",
+          "text": "Có quyền xem toàn bộ Tenant settings và quản trị tất cả các Premium capacity trong tổ chức"
+        },
+        {
+          "id": "c",
+          "text": "Có toàn quyền quản trị Capacity A (đổi size, gán workspace, phân quyền) nhưng không thấy các capacity khác hay mục Tenant settings"
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc phải được nâng cấp lên vai trò Microsoft 365 Global Administrator thì mới mở được Admin portal"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Capacity Administrator không cần là Microsoft 365 Global Admin hay Power BI Service Admin (chỉ cần Power BI Pro). Họ có đầy đủ quyền quản trị đối với capacity được giao (thay đổi size, gán workspace, cấp quyền contributor), nhưng trên trang Capacity settings họ chỉ thấy các capacity mình quản trị và không truy cập được các mục khác như Tenant settings. (Tham chiếu: Chương 15 – Mục Create, size, and monitor capacities)",
+      "order_index": 12
+    },
+    {
+      "id": "b4278480-46b1-4238-8316-0a91e33f4698",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Một tổ chức đã mua tổng cộng 32 v-cores (ví dụ gói P3 hoặc 4 gói P1). Những cách phân bổ nào sau đây là hợp lệ trong Admin portal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một node P3 duy nhất sử dụng toàn bộ 32 v-cores"
+        },
+        {
+          "id": "b",
+          "text": "Tạo một node P2 (16 v-cores) cho Self-Service BI và hai node P1 (8 v-cores mỗi node) cho các workspace quan trọng"
+        },
+        {
+          "id": "c",
+          "text": "Tạo bốn node P1 (8 v-cores mỗi node) để cô lập hoàn toàn bốn phòng ban khác nhau"
+        },
+        {
+          "id": "d",
+          "text": "Tạo một node P4 (64 v-cores) và để Power BI tự động mượn thêm 32 v-cores miễn phí khi không dùng hết"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Tổ chức có thể linh hoạt chia tách hoặc gộp tổng số v-cores đã mua thành một hoặc nhiều capacity với kích thước phù hợp (32 v-cores = 1x P3, hoặc 1x P2 + 2x P1, hoặc 4x P1). Tuy nhiên, Admin portal không cho phép chọn kích thước capacity đòi hỏi nhiều v-cores hơn số v-cores hiện có (không thể tạo P4 64 v-cores khi chỉ có 32 v-cores). (Tham chiếu: Chương 15 – Mục Capacity allocation & Create, size, and monitor capacities)",
+      "order_index": 13
+    },
+    {
+      "id": "a7c1d958-be1c-47a8-b863-4cec45bf6e31",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Khi quản trị viên thực hiện gán workspace hàng loạt (bulk assign) trong Admin portal bằng tùy chọn áp dụng cho 'specific users' (người dùng cụ thể), hệ quả nào sau đây sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ các workspace đang nằm trong shared capacity của những người dùng đó mới được chuyển sang capacity mới"
+        },
+        {
+          "id": "b",
+          "text": "Người dùng đó tự động mất quyền Workspace Admin ở tất cả các workspace bị di chuyển"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ những workspace mới được tạo trong tương lai mới chịu ảnh hưởng, còn workspace cũ giữ nguyên"
+        },
+        {
+          "id": "d",
+          "text": "Mọi workspace hiện có của những người dùng đó, bao gồm cả các workspace đang gắn với một Premium capacity khác, sẽ bị chuyển sang capacity mới"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đây là điểm cần đặc biệt lưu ý khi bulk assign theo 'specific users' trong bảng Assign workspaces: mọi workspace hiện có của các user được chọn — kể cả những workspace đang được gán ở một Premium capacity khác — đều sẽ bị di chuyển sang capacity đích. (Tham chiếu: Chương 15 – Mục Workspace assignment)",
+      "order_index": 14
+    },
+    {
+      "id": "a449d846-34ed-4c07-938a-c0907c1cda93",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Để một người dùng thông thường tự gán workspace của họ vào Premium capacity thông qua thẻ Premium trong phần Settings của workspace, họ cần đáp ứng đồng thời hai điều kiện nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có quyền Contributor trên Premium capacity đó và có quyền Admin trên workspace tương ứng"
+        },
+        {
+          "id": "b",
+          "text": "Có quyền Viewer trên workspace và là Microsoft 365 Global Administrator"
+        },
+        {
+          "id": "c",
+          "text": "Có quyền Member trên workspace và sử dụng gói Power BI Free"
+        },
+        {
+          "id": "d",
+          "text": "Có quyền Build trên dataset và có tài khoản Azure Storage Explorer"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Ngoài việc Power BI Admin gán trực tiếp trong Admin portal, Capacity Admin có thể cấp Contributor permissions trên capacity cho user/nhóm. Tuy nhiên, người dùng được cấp quyền này cũng bắt buộc phải có quyền quản trị (Admin) trên workspace mà họ muốn gán vào Premium capacity. (Tham chiếu: Chương 15 – Mục Workspace assignment)",
+      "order_index": 15
+    },
+    {
+      "id": "55c2e05f-c857-466e-a14a-ba130c472ed5",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Công cụ chính thức nào trên AppSource giúp Capacity Admin theo dõi mức sử dụng bộ nhớ, thời gian xử lý v-core của datasets, dataflows và paginated reports trên Premium Gen2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ALM Toolkit (MAQ Software)"
+        },
+        {
+          "id": "b",
+          "text": "Power BI Premium Capacity Utilization and Metrics app"
+        },
+        {
+          "id": "c",
+          "text": "SQL Server Management Studio (SSMS)"
+        },
+        {
+          "id": "d",
+          "text": "Power BI Dedicated Capacity Load Assessment Tool"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Power BI Premium Capacity Utilization and Metrics app (cài từ AppSource, có liên kết trong mục Capacity usage report của capacity) cho phép theo dõi mức sử dụng của datasets, dataflows, paginated reports, memory utilization và v-core processing time trên Gen2. (Tham chiếu: Chương 15 – Mục Monitoring Premium capacities)",
+      "order_index": 16
+    },
+    {
+      "id": "dba7c1a0-141b-4c17-a3db-ed0675c6df87",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những kỹ thuật tối ưu mô hình dữ liệu (Data model optimizations) nào sau đây giúp giảm đáng kể dung lượng RAM và chi phí tài nguyên trên Premium capacity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển cột Decimal number sang Fixed decimal number (19, 4) nếu 4 chữ số thập phân là đủ"
+        },
+        {
+          "id": "b",
+          "text": "Tách cột datetime thành hai cột riêng biệt là date và time để giảm cardinality"
+        },
+        {
+          "id": "c",
+          "text": "Tạo nhiều cột tính toán (DAX calculated columns) trên bảng Fact thay vì xử lý ở hệ thống nguồn"
+        },
+        {
+          "id": "d",
+          "text": "Chia nhỏ bảng Dimension có trên 1.5 triệu dòng thành bảng ít chi tiết hơn và bảng chi tiết"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Để tối ưu mô hình dữ liệu: giảm độ chính xác sang Fixed decimal (19, 4), tách cột datetime thành date và time, và tách bảng Dimension quá lớn (> 1.5 triệu dòng) để giảm high-cardinality relationships đều là thực hành tốt. Ngược lại, nên TRÁNH tạo DAX calculated columns trên bảng Fact (hãy tạo ở nguồn hoặc Power Query để nén tốt hơn). (Tham chiếu: Chương 15 – Mục Data model optimizations)",
+      "order_index": 17
+    },
+    {
+      "id": "d84dabb1-7d4b-43b9-b408-905de5fb3f64",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Khi cần đo số lượng khách hàng duy nhất trên một bảng Dimension áp dụng Slowly Changing Dimension (SCD), cách viết hàm DAX nào được khuyến nghị để tối ưu hiệu năng trên Premium capacity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng DISTINCTCOUNT() trên cột khóa thay thế (surrogate key) nối giữa Fact và Dimension"
+        },
+        {
+          "id": "b",
+          "text": "Tạo một DAX calculated column mới trên bảng Fact để đếm trước số lần xuất hiện rồi tính tổng"
+        },
+        {
+          "id": "c",
+          "text": "Dùng DISTINCTCOUNT() trên cột natural key/business key định danh khách hàng, hoặc dùng APPROXIMATEDISTINCTCOUNT() nếu chấp nhận sai số nhỏ"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển toàn bộ cột khóa số nguyên sang kiểu văn bản (text) trước khi chạy DISTINCTCOUNT()"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Với mô hình SCD, cột khóa quan hệ (surrogate key) chứa nhiều giá trị duy nhất hơn cho cùng một thực thể, làm chậm DISTINCTCOUNT(). Do đó nên tính DISTINCTCOUNT() trên natural/business key (như mã khách hàng), hoặc cân nhắc APPROXIMATEDISTINCTCOUNT() để đạt hiệu năng cao hơn nếu chấp nhận độ lệch nhỏ. (Tham chiếu: Chương 15 – Mục Data model optimizations)",
+      "order_index": 18
+    },
+    {
+      "id": "c1aa4f92-44f7-4ff6-b838-93c4fd0cca3e",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những biện pháp nào sau đây giúp tối ưu tầng báo cáo và trực quan hóa (Report and visualization optimizations) nhằm giảm tải truy vấn lên Premium capacity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo Dashboard từ các báo cáo để tận dụng kết quả truy vấn đã được lưu đệm (cached) từ lần làm mới gần nhất"
+        },
+        {
+          "id": "b",
+          "text": "Thay thế biểu đồ scatter chart quá dày đặc ở mức sản phẩm chi tiết bằng mức độ chi tiết thấp hơn như danh mục con"
+        },
+        {
+          "id": "c",
+          "text": "Tắt bớt tương tác chéo (cross-highlighting) giữa các visual và giới hạn số lượng visual trên mỗi trang"
+        },
+        {
+          "id": "d",
+          "text": "Đưa các bảng chi tiết chứa hàng nghìn dòng dạng data extract lên trang đầu để người dùng tự cuộn tìm"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Khác với báo cáo chạy truy vấn trực tiếp (on the fly), Dashboard tận dụng kết quả cache từ lần làm mới gần nhất; giảm độ chi tiết visual, giới hạn số visual/trang và tắt bớt cross-highlighting đều giúp giảm lượng truy vấn. Ngược lại, các bảng dạng 'data extract' nhiều nghìn dòng gây tốn tài nguyên và cần được lọc hoặc tóm tắt. (Tham chiếu: Chương 15 – Mục Report and visualization optimizations)",
+      "order_index": 19
+    },
+    {
+      "id": "9cf1a0bd-b686-4b36-a1b2-9299ad5daf1d",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trong phần Workloads settings của một Premium capacity, thiết lập nào giúp ngăn chặn các báo cáo dạng 'data extract' hoặc truy vấn thiết kế kém chiếm dụng quá nhiều tài nguyên?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Model refresh parallelism và Power BI Template (.pbit)"
+        },
+        {
+          "id": "b",
+          "text": "Multi-geo deployment và BYOK"
+        },
+        {
+          "id": "c",
+          "text": "Frontend v-core allocation và Contributor permissions"
+        },
+        {
+          "id": "d",
+          "text": "Query Memory Limit % và Max Result Row Set Count"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong Workloads settings cho Datasets, quản trị viên có thể đặt ngưỡng Query Memory Limit % và Max Result Row Set Count để chặn các truy vấn kém hiệu quả hoặc báo cáo xuất dữ liệu khổng lồ, đồng thời dùng Minimum refresh interval để tránh làm mới DirectQuery quá dày. (Tham chiếu: Chương 15 – Mục Workloads)",
+      "order_index": 20
+    },
+    {
+      "id": "62c228cf-c3b8-44dd-80be-32165e59d1c1",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Tại sao công cụ ALM Toolkit lại đặc biệt quan trọng đối với các dataset đang cấu hình Incremental Refresh trên Power BI Premium?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì dataset dùng Incremental Refresh không thể tải về từ Service, và việc publish lại file .pbix sẽ xóa sạch các partition lịch sử"
+        },
+        {
+          "id": "b",
+          "text": "Vì Power BI Service không cho phép tạo mới measure DAX nếu không cài ALM Toolkit trước khi publish lần đầu"
+        },
+        {
+          "id": "c",
+          "text": "Vì ALM Toolkit tự động chuyển đổi mọi dataset DirectQuery sang Import mode mà không cần XMLA endpoint"
+        },
+        {
+          "id": "d",
+          "text": "Vì ALM Toolkit là công cụ duy nhất có thể sao lưu tệp .abf lên Azure Data Lake Gen2"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Incremental refresh tạo các partition cho từng chu kỳ làm mới nên dataset không thể download lại từ Power BI Service. Nếu sửa một measure nhỏ rồi publish đè file .pbix từ Desktop, toàn bộ partition incremental refresh sẽ bị xóa và phải nạp lại từ đầu. ALM Toolkit tận dụng quyền ghi của XMLA endpoint để so sánh và triển khai tăng dần (incremental deployment) chỉ những đối tượng thay đổi. (Tham chiếu: Chương 15 – Mục ALM Toolkit deployment)",
+      "order_index": 21
+    },
+    {
+      "id": "2a3b8767-2f3b-4c8b-997e-1eaab908e609",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Khi kết nối SQL Server Management Studio (SSMS) tới một Power BI Premium workspace qua XMLA endpoint, quản trị viên cần chọn Server type và Authentication nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Server type: Database Engine; Authentication: Windows Authentication"
+        },
+        {
+          "id": "b",
+          "text": "Server type: Analysis Services; Authentication: Azure Active Directory - Password"
+        },
+        {
+          "id": "c",
+          "text": "Server type: Azure SQL Database; Authentication: SQL Server Authentication"
+        },
+        {
+          "id": "d",
+          "text": "Server type: Reporting Services; Authentication: Anonymous Access"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Sau khi sao chép Workspace Connection từ thẻ Premium trong Workspace Settings, trong hộp thoại Connect to Server của SSMS cần chọn Server type là Analysis Services, dán chuỗi kết nối vào Server name và chọn Authentication là Azure Active Directory - Password. (Tham chiếu: Chương 15 – Mục Dataset management with SSMS)",
+      "order_index": 22
+    },
+    {
+      "id": "4e74dd62-6ac7-4353-9413-e09877366271",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Tệp sao lưu dataset Power BI Premium (.abf) được lưu trữ mặc định ở đâu khi thực hiện thao tác Back Up qua SSMS hoặc PowerShell?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong thư mục cục bộ trên máy tính chạy Power BI Desktop"
+        },
+        {
+          "id": "b",
+          "text": "Trong kho lưu trữ OneDrive for Business cá nhân của người thực hiện sao lưu"
+        },
+        {
+          "id": "c",
+          "text": "Trong container power-bi-backup của tài khoản Azure Data Lake Gen2 (ADLS Gen2) đã đăng ký"
+        },
+        {
+          "id": "d",
+          "text": "Trong phần Frontend v-cores pool của Microsoft 365 Admin Center"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Tính năng Back Up và Restore yêu cầu đăng ký một tài khoản Azure Data Lake Gen2 (ADLS Gen2) ở cấp tenant hoặc workspace. Các tệp .abf được lưu vào container `power-bi-backup` trong thư mục trùng tên với workspace (và tự động đổi tên theo workspace nếu workspace đổi tên). (Tham chiếu: Chương 15 – Mục Backing up Premium capacities)",
+      "order_index": 23
+    },
+    {
+      "id": "f71dd18c-afe9-4b4b-8770-cf8c634c0a30",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Xét về phân quyền sao lưu (Backup) và khôi phục (Restore) dataset trên Power BI Premium hoặc PPU, nhận định nào sau đây chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Người dùng có quyền Write trực tiếp trên dataset có thể thực hiện cả Backup lẫn Restore dataset đó"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ Workspace Admin mới có quyền Backup, còn Member và Contributor chỉ được phép Restore"
+        },
+        {
+          "id": "c",
+          "text": "Mọi người dùng Power BI Free có quyền Viewer trong workspace đều có thể tải bản sao lưu .abf về máy"
+        },
+        {
+          "id": "d",
+          "text": "Workspace Admin, Member, Contributor và người có quyền Write trực tiếp trên dataset đều Backup được; nhưng chỉ Admin, Member và Contributor mới Restore được"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đây là điểm phân biệt quyền quan trọng: Workspace Admin, Member, Contributor và cả người dùng có quyền Write trực tiếp lên dataset đều có thể Backup dataset đó; tuy nhiên, thao tác Restore dataset chỉ dành riêng cho Workspace Admin, Member và Contributor. (Tham chiếu: Chương 15 – Mục Backing up Premium capacities)",
+      "order_index": 24
+    },
+    {
+      "id": "4695cbe8-bc0e-4de9-b294-b3158e57ded8",
+      "question_type": "multi_select",
+      "difficulty": "easy",
+      "prompt": "Nhờ khả năng kết nối tương đương Analysis Services qua XMLA endpoint của Power BI Premium (và PPU), những công cụ bên thứ ba hoặc công cụ mô hình hóa quen thuộc nào sau đây có thể kết nối trực tiếp tới Power BI dataset?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SQL Server Management Studio (SSMS) và Visual Studio"
+        },
+        {
+          "id": "b",
+          "text": "Tabular Editor, ALM Toolkit và DAX Studio"
+        },
+        {
+          "id": "c",
+          "text": "Các công cụ BI bên thứ ba như Tableau sử dụng giao thức chuẩn XMLA"
+        },
+        {
+          "id": "d",
+          "text": "Azure Storage Explorer dùng để chỉnh sửa trực tiếp các measure DAX trong bộ nhớ"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "XMLA endpoint mang lại khả năng kết nối tương đương Analysis Services, cho phép nhà phát triển dùng SSMS, Tabular Editor, ALM Toolkit, DAX Studio, Visual Studio, cũng như cho phép công cụ BI khác như Tableau dùng Power BI dataset làm nguồn dữ liệu. Azure Storage Explorer chỉ dùng để tải tệp sao lưu .abf ngoại tuyến từ ADLS Gen2, không phải công cụ chỉnh sửa DAX qua XMLA. (Tham chiếu: Chương 15 – Mục Power BI Premium capabilities & Backing up Premium capacities)",
+      "order_index": 25
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "9dfe85ad-9bf3-4c6d-bcf1-38a1cdc30e4c",
+      "front_text": "Lợi ích kinh tế lớn nhất của Power BI Premium so với việc mua Pro cho toàn công ty là gì?",
+      "back_text": "Định giá theo workload (từ $4,995/tháng cho P1): chỉ cấp Power BI Pro cho nhóm nhỏ người tạo nội dung, còn hàng nghìn người xem chỉ đọc có thể dùng Power BI Free để xem và tương tác báo cáo qua App.",
+      "hint": "Pro tạo, Free xem",
+      "order_index": 1
+    },
+    {
+      "id": "f3c8402b-bd9a-4118-b671-d083ded77694",
+      "front_text": "Giới hạn của Shared (free) capacity về kích thước dataset và tần suất làm mới là bao nhiêu?",
+      "back_text": "Tối đa 1 GB cho mỗi dataset và 8 lần làm mới theo lịch mỗi ngày (so với tối đa 400 GB và 48 lần/ngày trên Premium capacity).",
+      "hint": "1 GB và 8 lần",
+      "order_index": 2
+    },
+    {
+      "id": "448ab2a2-cc1e-4173-b48f-8b2034377e07",
+      "front_text": "Những tính năng nào chỉ có ở Premium capacity mà không có ở Premium Per User (PPU)?",
+      "back_text": "1) Người dùng Power BI Free xem nội dung không cần license, 2) Cấp phép Power BI Report Server (PBRS), 3) Multi-geo deployment, 4) Bring Your Own Key (BYOK), 5) Autoscale add-on.",
+      "hint": "5 tính năng độc quyền Premium",
+      "order_index": 3
+    },
+    {
+      "id": "b3dabf83-0ba0-4407-82b0-de4c7176b335",
+      "front_text": "Sự khác biệt giữa P-SKUs, EM-SKUs và A-SKUs là gì?",
+      "back_text": "P-SKUs (P1–P5): dùng cho cả Power BI Service/mobile (cho Free user) và nhúng (M365 Admin Center). EM-SKUs (EM1–EM3): chỉ dùng để nhúng vào app ngoài/Teams/SharePoint. A-SKUs (A1–A8): mua trên Azure portal, tính phí theo giờ, lý tưởng để load test.",
+      "hint": "Service, Nhúng ngoài, Azure theo giờ",
+      "order_index": 4
+    },
+    {
+      "id": "5c6abf2a-a2a3-4d7f-9f7c-48db2e72f3dc",
+      "front_text": "Thông số cấu hình của node P1 (tương đương A4) và P2 (tương đương A5) là gì?",
+      "back_text": "P1/A4: 8 v-cores (4 backend, 4 frontend), 25 GB RAM, 30 DQ/Live conn/s, $4,995/tháng. P2/A5: 16 v-cores (8 backend, 8 frontend), 50 GB RAM, 60 DQ/Live conn/s, $9,995/tháng.",
+      "hint": "8/25 GB và 16/50 GB",
+      "order_index": 5
+    },
+    {
+      "id": "f7c48985-8dfa-47c2-8c06-36851a4a89e3",
+      "front_text": "Phân biệt vai trò của Backend v-cores và Frontend v-cores trên Premium capacity node?",
+      "back_text": "Backend (v-cores + RAM) dành riêng cho tổ chức, xử lý truy vấn, làm mới dataset và render báo cáo. Frontend v-cores nằm trong pool dùng chung với các tổ chức khác để phục vụ web service, upload/download và điều hướng.",
+      "hint": "Riêng tư vs Dùng chung",
+      "order_index": 6
+    },
+    {
+      "id": "35fcebc1-dd4e-4cfc-979c-ad3cf2dd8415",
+      "front_text": "Power BI Premium Gen2 cải tiến gì so với Gen1 về giới hạn dataset và làm mới?",
+      "back_text": "Gen2 dùng cụm tài nguyên vùng (regional clusters) và quy tắc dịch vụ: giới hạn kích thước áp dụng theo từng dataset (per-dataset) thay vì cả capacity; không còn giới hạn số lần làm mới đồng thời (Gen1 là 1.5X backend v-cores); giảm gánh nặng giám sát nhờ cảnh báo ngưỡng.",
+      "hint": "Per-dataset, bỏ giới hạn đồng thời",
+      "order_index": 7
+    },
+    {
+      "id": "35334c5a-ce7d-4916-b535-8ad159b46744",
+      "front_text": "Quy tắc 2.5X để ước lượng RAM cho Import mode dataset hoạt động như thế nào?",
+      "back_text": "RAM cần = 2.5 × kích thước .pbix (ví dụ 10 GB cần 25 GB RAM): 1X để lưu dataset trong bộ nhớ + 1X cho bản sao khi làm mới toàn bộ + 0.5X cho bộ nhớ tạm xử lý truy vấn người dùng.",
+      "hint": "1X + 1X + 0.5X",
+      "order_index": 8
+    },
+    {
+      "id": "20fff211-3b46-442a-b6e6-dc9a108f7342",
+      "front_text": "Với mô hình DirectQuery hoặc Live Connection, những thông số nào quan trọng hơn RAM?",
+      "back_text": "DirectQuery/Live connections per second, Max memory per query và số page renders lúc cao điểm; ngoài ra hiệu năng phụ thuộc lớn vào hệ thống nguồn, gateway, mạng, mô hình dữ liệu, DAX và RLS.",
+      "hint": "Kết nối/giây và bộ nhớ/truy vấn",
+      "order_index": 9
+    },
+    {
+      "id": "3b0b39ce-ec7f-47ae-9714-0bc3eec32eaa",
+      "front_text": "Cách tiếp cận tiết kiệm chi phí để kiểm thử tải (load testing) khi công cụ ước lượng cũ của Microsoft không còn là gì?",
+      "back_text": "Phát triển ban đầu trên shared capacity, sau đó mua A-SKU tương đương trên Azure portal (tính phí theo giờ, không cam kết tối thiểu) để load test bằng PowerShell, Visual Studio hoặc Power BI Dedicated Capacity Load Assessment Tool.",
+      "hint": "Shared trước, A-SKU theo giờ sau",
+      "order_index": 10
+    },
+    {
+      "id": "fdabef36-5ce3-4b41-80bc-cb455a287da7",
+      "front_text": "Phạm vi quyền hạn của Capacity Administrator so với Power BI Service Admin là gì?",
+      "back_text": "Capacity Admin (có thể chỉ là Pro user) có toàn quyền đổi size, gán workspace và cấp Contributor permissions cho capacity được giao, nhưng chỉ thấy các capacity của mình và không vào được Tenant settings.",
+      "hint": "Toàn quyền trên capacity được giao",
+      "order_index": 11
+    },
+    {
+      "id": "ac9685be-eeb8-4276-b3f3-ad2437956873",
+      "front_text": "Tổ chức có thể phân bổ lại tổng số v-cores đã mua giữa các SKU như thế nào?",
+      "back_text": "Rất linh hoạt trong giới hạn tổng v-cores đã mua: ví dụ 16 v-cores của một node P2 có thể hạ xuống một P1 (8 v-cores) để tách thêm một node P1 thứ hai, hoặc gộp bốn gói P1 (32 v-cores) thành một node P3.",
+      "hint": "Tách hoặc gộp tổng v-cores",
+      "order_index": 12
+    },
+    {
+      "id": "585a9b59-7fbd-4d6a-8b15-580c814e276d",
+      "front_text": "Chiến lược phân bổ Premium capacity cho Corporate BI và Self-Service BI là gì?",
+      "back_text": "Tách workspace Corporate BI (IT sở hữu, mission-critical, nhiều người dùng) lên capacity riêng (vd P3) và workspace Self-Service BI lên capacity khác (vd P2), còn workspace nhỏ của nhóm Pro giữ ở shared capacity.",
+      "hint": "Cô lập Corporate và Self-Service",
+      "order_index": 13
+    },
+    {
+      "id": "4c7bd745-8229-4e2b-9d6c-fcc2197086f5",
+      "front_text": "Cần lưu ý rủi ro gì khi bulk assign workspace theo 'specific users' trong Admin portal?",
+      "back_text": "Mọi workspace hiện có của những user được chọn — bao gồm cả những workspace đang nằm ở một Premium capacity khác — đều sẽ bị di chuyển sang capacity mới.",
+      "hint": "Di chuyển mọi workspace hiện có",
+      "order_index": 14
+    },
+    {
+      "id": "4775934b-db17-45bb-949f-cb7ebc8caf9d",
+      "front_text": "Hai điều kiện để một người dùng tự gán workspace vào Premium capacity từ Workspace Settings?",
+      "back_text": "1) Được cấp Contributor permissions trên Premium capacity đó, và 2) Có vai trò Admin trên workspace muốn gán.",
+      "hint": "Contributor capacity + Admin workspace",
+      "order_index": 15
+    },
+    {
+      "id": "3d2f08d6-c466-41d7-95f6-35f15da63d1b",
+      "front_text": "Autoscale add-on và Capacity Metrics app hỗ trợ vận hành Premium Gen2 như thế nào?",
+      "back_text": "Autoscale (tính phí thêm) tự động bổ sung v-cores khi vượt ngưỡng giờ cao điểm. Power BI Premium Capacity Utilization and Metrics app (AppSource) theo dõi RAM, v-core processing time, datasets, dataflows và paginated reports.",
+      "hint": "Mở rộng và giám sát",
+      "order_index": 16
+    },
+    {
+      "id": "8486682c-5c5b-458d-aeb8-6414a3ba28dc",
+      "front_text": "Làm sao giảm dung lượng cột số thực và cột ngày giờ (datetime) trong mô hình Import?",
+      "back_text": "Chuyển Decimal number sang Fixed decimal number (19, 4) nếu 4 số thập phân là đủ (hoặc làm tròn); tách cột datetime thành hai cột riêng là date và time để giảm mạnh cardinality.",
+      "hint": "Fixed decimal và tách date/time",
+      "order_index": 17
+    },
+    {
+      "id": "412976f6-c01c-47fc-9655-db0ca1558c91",
+      "front_text": "Xử lý thế nào với bảng Dimension quá lớn (> 1.5 triệu dòng) và cột tính toán DAX trên bảng Fact?",
+      "back_text": "Tách bảng Dimension > 1.5 triệu dòng thành bảng ít chi tiết hơn (vd Subcategory) và bảng chi tiết; tránh tạo DAX calculated columns trên bảng Fact (đẩy về nguồn hoặc Power Query để nén tốt hơn; DirectQuery tránh mọi calculated column).",
+      "hint": "Tách Dimension, tránh calculated column",
+      "order_index": 18
+    },
+    {
+      "id": "b6c3da61-d836-4e38-bdbb-888add85bf60",
+      "front_text": "Cách tối ưu hàm DISTINCTCOUNT() trên các bảng Dimension dạng Slowly Changing Dimension (SCD)?",
+      "back_text": "Tính DISTINCTCOUNT() trên cột natural/business key thay vì cột surrogate key của quan hệ (vì SCD tạo nhiều surrogate key trùng lặp cho một thực thể), hoặc dùng APPROXIMATEDISTINCTCOUNT() nếu chấp nhận sai số nhỏ.",
+      "hint": "Natural key hoặc APPROXIMATEDISTINCTCOUNT",
+      "order_index": 19
+    },
+    {
+      "id": "f64dcb9a-bc38-4ad3-91bf-9b9b268c0844",
+      "front_text": "Tại sao việc đặt Dashboard lên trên Report lại giúp tiết kiệm tài nguyên Premium capacity?",
+      "back_text": "Báo cáo thực thi truy vấn trực tiếp (on the fly) mỗi khi mở, còn Dashboard tận dụng kết quả truy vấn đã được lưu cache từ lần làm mới gần nhất (kết hợp scheduled cache refresh cho DirectQuery/Live).",
+      "hint": "Dashboard dùng kết quả cache",
+      "order_index": 20
+    },
+    {
+      "id": "40ab8ff4-dfc6-4ecb-9797-a1cbb2825f59",
+      "front_text": "Ba thiết lập quan trọng trong Workloads settings cho Datasets là gì?",
+      "back_text": "Query Memory Limit % và Max Result Row Set Count (chặn truy vấn kém hoặc báo cáo dạng data extract), cùng Minimum refresh interval (ngăn làm mới DirectQuery quá dày).",
+      "hint": "Ngưỡng RAM, dòng, tần suất",
+      "order_index": 21
+    },
+    {
+      "id": "285539a8-dda8-463b-9e65-21c5fdd6e100",
+      "front_text": "ALM Toolkit giải quyết vấn đề gì khi triển khai thay đổi cho dataset dùng Incremental Refresh?",
+      "back_text": "Dataset có Incremental Refresh tạo nhiều partition và không thể tải về từ Service; publish lại .pbix sẽ xóa sạch partition cũ. ALM Toolkit (External Tools) dùng XMLA endpoint để so sánh và triển khai tăng dần chỉ các đối tượng thay đổi.",
+      "hint": "Giữ nguyên partition khi deploy",
+      "order_index": 22
+    },
+    {
+      "id": "fb25018b-ae70-462b-9185-a3f3b83b0c59",
+      "front_text": "Các bước kết nối SSMS tới Power BI Premium dataset qua XMLA endpoint?",
+      "back_text": "Copy Workspace Connection ở Workspace Settings -> Premium -> Mở SSMS -> Server type: Analysis Services -> dán URL vào Server name -> Authentication: Azure Active Directory - Password.",
+      "hint": "Analysis Services + AAD Password",
+      "order_index": 23
+    },
+    {
+      "id": "df6f4c23-e305-4de9-805b-d010f1c5626a",
+      "front_text": "Ứng dụng thực tế của SSMS (và PowerShell SqlServer module) trên partition của dataset Premium là gì?",
+      "back_text": "Cho phép làm mới thủ công các partition lịch sử cũ (ví dụ nạp lại 5 năm dữ liệu bán hàng sau kiểm toán) mà không làm gián đoạn chính sách Incremental Refresh chỉ chạy 1–2 tháng gần nhất.",
+      "hint": "Làm mới partition lịch sử cũ",
+      "order_index": 24
+    },
+    {
+      "id": "11ce10bf-6844-40cf-9664-f451387bceb7",
+      "front_text": "Yêu cầu hạ tầng và cấu trúc lưu trữ của tính năng Backup & Restore dataset trên Premium/PPU?",
+      "back_text": "Phải đăng ký tài khoản Azure Data Lake Gen2 (ADLS Gen2) ở cấp tenant hoặc workspace. Tệp .abf được lưu trong container `power-bi-backup` theo thư mục trùng tên workspace (tự đổi tên theo workspace).",
+      "hint": "ADLS Gen2, power-bi-backup, .abf",
+      "order_index": 25
+    },
+    {
+      "id": "c08b636a-2ea2-4a74-bace-9e5f83c8ffa7",
+      "front_text": "Điểm khác biệt về phân quyền giữa thao tác Backup và thao tác Restore dataset?",
+      "back_text": "Backup: Workspace Admin, Member, Contributor VÀ người có quyền Write trực tiếp lên dataset. Restore: CHỈ Workspace Admin, Member và Contributor.",
+      "hint": "Direct Write không Restore",
+      "order_index": 26
+    }
+  ],
+  "reading": {
+    "id": "6ec16f16-ec1f-4635-a1a1-aab0dd2c55bb",
+    "title": "Enterprise Scalability and Governance in Power BI Premium Architecture",
+    "word_count": 692,
+    "estimated_minutes": 4,
+    "selected_types": [
+      "matching_headings",
+      "tfng",
+      "table_completion"
+    ],
+    "selection_rationale": "Ba dạng Matching Headings, True/False/Not Given, Table Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Organizations scaling business intelligence across thousands of employees often outgrow shared capacity, which caps datasets at 1 GB and limits scheduled refreshes to eight per day. Power BI Premium addresses this inflection point through a workload-based licensing model built on dedicated cloud capacity rather than per-user fees. Hosting workspaces on a P-SKU (starting with P1 at $4,995 monthly) restricts paid Power BI Pro licenses to creators while granting read-only access to Power BI Free users via Power BI apps. Although Premium Per User (PPU) unlocks XMLA endpoints, paginated reports, 100 GB models, 48 daily refreshes, and dataset backup/restore, features such as Free-user viewing, Power BI Report Server licensing, Multi-geo deployment, Bring Your Own Key (BYOK), and Autoscale remain exclusive to Premium capacities. Meanwhile, EM-SKUs lower entry costs for organizations embedding visuals exclusively into SharePoint Online, Teams, or custom applications without granting Free-user access to the Power BI Service."
+      },
+      {
+        "label": "B",
+        "text": "Each Premium capacity node functions as a Microsoft-managed server split into frontend and backend resources. Shared frontend v-cores handle web navigation and service management, whereas dedicated backend v-cores and RAM execute queries, dataset refreshes, and server-side rendering. Under Premium Generation 2 (Gen2), backend nodes run within regional clusters and SKU boundaries operate as service rules rather than rigid physical partitions. Consequently, dataset size limits (up to 400 GB on a P5) apply per dataset rather than across the entire capacity, concurrent refreshes are no longer capped at 1.5 times backend v-cores, and threshold notifications replace continuous manual monitoring. Storage mode dictates resource priorities: Import models require memory sized at roughly 2.5 times the .pbix file size (covering the active model, a full-refresh copy, and temporary query structures), whereas DirectQuery and Live connections rely primarily on connection-per-second throughput and maximum memory per query."
+      },
+      {
+        "label": "C",
+        "text": "Because Microsoft retired its legacy capacity calculator, teams estimate sizing by pairing usage complexity with storage-mode demands and running load tests on hourly billed Azure A-SKUs (carrying no minimum commitment) via PowerShell, Visual Studio, or the Dedicated Capacity Load Assessment Tool. Purchased v-cores can be split or combined flexibly—such as dividing a 16-v-core P2 into two 8-v-core P1 nodes to isolate Corporate BI from Self-Service BI. Delegated Capacity Administrators need only a Pro license and gain full control over sizing, workspace assignments, and contributor permissions for their assigned capacities, though Tenant settings remain hidden from them. When bulk assigning workspaces by specific user, administrators must note that all existing workspaces owned by that user move, even from other capacities. During peak demand, Autoscale adds temporary v-cores, while the Premium Capacity Utilization and Metrics app tracks memory and v-core processing."
+      },
+      {
+        "label": "D",
+        "text": "Controlling capacity costs requires optimization across models, reports, and workload settings. At the semantic layer, engineers consolidate duplicate models, remove unused high-cardinality columns, convert decimals to Fixed decimal (19, 4), split datetime columns into date and time, and partition dimension tables exceeding 1.5 million rows. Fact tables should avoid DAX calculated columns (DirectQuery avoids them altogether), while DISTINCTCOUNT() should target natural business keys rather than SCD surrogate keys, or use APPROXIMATEDISTINCTCOUNT() where minor variance is tolerable. At the report layer, pinning visuals to dashboards leverages cached refresh results instead of on-the-fly queries, and limiting visuals or disabling cross-highlighting reduces query bursts. Finally, administrators configure Workloads settings—Query Memory Limit %, Max Result Row Set Count, and Minimum refresh interval—to prevent inefficient data-extract visuals from starving priority workloads."
+      },
+      {
+        "label": "E",
+        "text": "Beyond runtime performance, the read/write XMLA endpoint transforms enterprise lifecycle management. Datasets using incremental refresh generate time-based partitions and cannot be downloaded from the Power BI Service; republishing a local .pbix file would destroy those partitions and force a full reload. Using ALM Toolkit from External Tools, developers compare local models against published targets, exclude query parameters, and deploy only incremental schema or DAX changes. For operational maintenance, connecting SQL Server Management Studio (SSMS) via Analysis Services and Azure Active Directory - Password lets engineers manually refresh older historical partitions without altering active incremental policies. Additionally, both Premium and PPU support dataset backup and restore to .abf files stored in a registered Azure Data Lake Gen2 account's power-bi-backup container. Only Workspace Admins, Members, or Contributors can execute a restore."
+      }
+    ],
+    "sections": [
+      {
+        "id": "e4934df6-fd30-4e4e-b761-d5c6229d5a76",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the most suitable heading for each paragraph.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "a",
+            "text": "i. Internal node architecture, Gen2 advancements, and storage-mode sizing"
+          },
+          {
+            "id": "b",
+            "text": "ii. Modeling, visual caching, and workload guardrails for cost efficiency"
+          },
+          {
+            "id": "c",
+            "text": "iii. Partition-safe deployment and ADLS Gen2 disaster recovery"
+          },
+          {
+            "id": "d",
+            "text": "iv. Workload-based licensing economics and SKU capability boundaries"
+          },
+          {
+            "id": "e",
+            "text": "v. Load testing, v-core partitioning, and delegated capacity governance"
+          },
+          {
+            "id": "f",
+            "text": "vi. Migrating on-premises gateways to shared capacity clusters"
+          }
+        ],
+        "items": [
+          {
+            "id": "b3d8cd83-fc88-41a3-8b36-ee75b6a97b16",
+            "order_index": 1,
+            "prompt": "Paragraph A",
+            "correct_option_id": "d",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Power BI Premium addresses this inflection point through a workload-based licensing model built on dedicated cloud capacity rather than per-user fees."
+            },
+            "explanation": "Đáp án là iv. Workload-based licensing economics and SKU capability boundaries; đoạn A cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "15cb4653-09b5-40e5-86bb-e158f916f5ce",
+            "order_index": 2,
+            "prompt": "Paragraph B",
+            "correct_option_id": "a",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Each Premium capacity node functions as a Microsoft-managed server split into frontend and backend resources."
+            },
+            "explanation": "Đáp án là i. Internal node architecture, Gen2 advancements, and storage-mode sizing; đoạn B cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "a267b283-ee55-4bc8-9a57-f19d01ee7e1c",
+            "order_index": 3,
+            "prompt": "Paragraph C",
+            "correct_option_id": "e",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "e sizing by pairing usage complexity with storage-mode demands and running load tests on hourly billed Azure A-SKUs (carrying no minimum commitment) via PowerShell, Visual Studio,"
+            },
+            "explanation": "Đáp án là v. Load testing, v-core partitioning, and delegated capacity governance; đoạn C cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "609a3617-e478-478b-9e68-ed084a5df252",
+            "order_index": 4,
+            "prompt": "Paragraph D",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "At the report layer, pinning visuals to dashboards leverages cached refresh results instead of on-the-fly queries, and limiting visuals or disabling cross-highlighting reduces query bursts."
+            },
+            "explanation": "Đáp án là ii. Modeling, visual caching, and workload guardrails for cost efficiency; đoạn D cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "264f637b-a9e2-429c-b37f-72bf8535d26e",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Choose TRUE if the statement agrees with the passage, FALSE if it contradicts the passage, or NOT GIVEN if the passage does not say.",
+        "items": [
+          {
+            "id": "9fe00052-3ab7-4f0f-a4e1-f6e853bcca30",
+            "order_index": 5,
+            "prompt": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.\n\n1. Organizations using EM-SKUs can allow Power BI Free users to view reports directly inside the Power BI Service.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "EM-SKUs lower entry costs for organizations embedding visuals exclusively into SharePoint Online, Teams, or custom applications without granting Free-user access to the Power BI Service."
+            },
+            "explanation": "FALSE. Đoạn A nêu rõ EM-SKUs dùng để nhúng vào SharePoint Online, Teams hoặc ứng dụng tùy chỉnh mà KHÔNG cấp quyền truy cập Power BI Service cho người dùng Power BI Free. (Tham chiếu: Chương 15 – Mục Power BI Premium & Premium capacity nodes)"
+          },
+          {
+            "id": "3814b4ba-ac56-4a41-ab01-fd3e181e9759",
+            "order_index": 6,
+            "prompt": "2. Under Premium Generation 2, dataset size limits are enforced per individual dataset rather than across the entire capacity.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Consequently, dataset size limits (up to 400 GB on a P5) apply per dataset rather than across the entire capacity"
+            },
+            "explanation": "TRUE. Đoạn B khẳng định trong Premium Gen2, giới hạn kích thước dataset (lên tới 400 GB trên P5) được áp dụng theo từng dataset thay vì cộng dồn trên toàn bộ capacity như trước. (Tham chiếu: Chương 15 – Mục Premium capacity nodes)"
+          },
+          {
+            "id": "9d0b9225-674c-4739-88eb-dd2228126a4f",
+            "order_index": 7,
+            "prompt": "3. A delegated Capacity Administrator automatically gains access to Tenant settings inside the Power BI Admin portal.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "2 into two 8-v-core P1 nodes to isolate Corporate BI from Self-Service BI. Delegated Capacity Administrators need only a Pro license and gain full control over sizing, workspace as"
+            },
+            "explanation": "FALSE. Đoạn C nêu rõ mục Tenant settings vẫn bị ẩn đối với Capacity Administrator được ủy quyền. (Tham chiếu: Chương 15 – Mục Create, size, and monitor capacities)"
+          },
+          {
+            "id": "4d048c19-5ca4-47f9-bfed-13376f184d06",
+            "order_index": 8,
+            "prompt": "4. Any user who holds direct write permissions on a dataset can restore that dataset from an .abf backup file.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "SQL Server Management Studio (SSMS) via Analysis Services and Azure Active Directory - Password lets engineers manually refresh older historical partitions without altering active"
+            },
+            "explanation": "FALSE. Đoạn E chỉ rõ người có quyền Write trực tiếp lên dataset chỉ có thể khởi tạo sao lưu (backup), còn thao tác khôi phục (restore) chỉ dành cho Workspace Admin, Member hoặc Contributor. (Tham chiếu: Chương 15 – Mục Backing up Premium capacities)"
+          }
+        ]
+      },
+      {
+        "id": "855a138e-29fb-492f-a289-4b94cd40eccc",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table using no more than the stated number of words from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "gaps": [
+          {
+            "id": "5b62b93a-d5fd-4e77-9360-557b40e94cac",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "2.5 times",
+              "2.5x",
+              "2.5X"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "5 times backend v-cores, and threshold notifications replace continuous manual monitoring."
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là 2.5 times."
+          },
+          {
+            "id": "e9be6fc9-4b39-40c9-b3ee-a4f8cc898e58",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "A-SKUs",
+              "Azure A-SKUs",
+              "A-SKU"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "with storage-mode demands and running load tests on hourly billed Azure A-SKUs (carrying no minimum commitment) via PowerShell, Visual Studio, or the Dedicated Capacity Load Asses"
+            },
+            "explanation": "Đoạn C nêu thông tin tương ứng; đáp án hợp lệ là A-SKUs."
+          },
+          {
+            "id": "2fe087b6-7d1f-499b-b7d1-4296ac0fa4e8",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "natural business",
+              "natural",
+              "business"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "(DirectQuery avoids them altogether), while DISTINCTCOUNT() should target natural business keys rather than SCD surrogate keys, or use APPROXIMATEDISTINCTCOUNT() where minor varia"
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là natural business."
+          },
+          {
+            "id": "366e39ed-ff55-43aa-b7a1-46ea428d4711",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "power-bi-backup"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Datasets using incremental refresh generate time-based partitions and cannot be downloaded from the Power BI Service; republishing a local ."
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là power-bi-backup."
+          }
+        ],
+        "table": {
+          "headers": [
+            "Focus Area",
+            "Mechanism / Tool",
+            "Key Technical Rule"
+          ],
+          "rows": [
+            [
+              "Import Memory Sizing",
+              "{{gap_1}} rule",
+              "Accounts for active model, full-refresh copy, and temporary query structures"
+            ],
+            [
+              "Load Testing",
+              "Hourly {{gap_2}}",
+              "Carries no minimum commitment for validating capacity requirements"
+            ],
+            [
+              "SCD Distinct Counts",
+              "{{gap_3}} keys",
+              "Preferred over surrogate relationship keys for DISTINCTCOUNT()"
+            ],
+            [
+              "Backup Storage",
+              "{{gap_4}} container",
+              "Stores .abf backup files inside a registered ADLS Gen2 account"
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

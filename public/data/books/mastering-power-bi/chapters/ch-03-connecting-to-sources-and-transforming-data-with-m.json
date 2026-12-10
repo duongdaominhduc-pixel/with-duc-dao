@@ -1,0 +1,1309 @@
+{
+  "chapter_id": "4447801f-06c2-4553-a358-29902d9684cd",
+  "chapter_number": 3,
+  "slug": "ch-03-connecting-to-sources-and-transforming-data-with-m",
+  "title": "Chương 3: Connecting to Sources and Transforming Data with M (Kết nối nguồn và biến đổi dữ liệu với M)",
+  "summary": "Chương 3 trình bày toàn diện quy trình kết nối nguồn dữ liệu và biến đổi dữ liệu bằng ngôn ngữ Power Query (M) trong hệ sinh thái Power BI. Nội dung bao gồm cách tổ chức thư mục truy vấn (Enable load, Include in report refresh), 6 nhóm truy vấn M cốt lõi (Data source parameters, Staging queries kể cả mẹo DirectQuery staging, Fact/Dimension queries với SQL views và Excel phi cấu trúc, Parameter tables bù múi giờ UTC, Security tables cho Dynamic RLS, và Custom functions); cú pháp M (case-sensitive, zero-based indexing, 3 kiểu dữ liệu số); kỹ thuật Query Folding qua các mẫu lọc 3 năm, Table.Combine(), Incremental Refresh (RangeStart/RangeEnd, ConvertDateKey, quy tắc một dấu bằng), Table.Join() vs Table.NestedJoin(), xử lý chất lượng dữ liệu và giới hạn Public của R/Python; cùng kiến trúc Dataflows (ADLS Gen2, tính năng Premium) và so sánh 3 công cụ chỉnh sửa M (Advanced Editor, VS Code, Visual Studio Power Query SDK).",
+  "questions": [
+    {
+      "id": "923214bd-262c-4cd9-96b2-758fad266343",
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Trong Power Query Editor, một truy vấn hoặc tham số hiển thị tên bằng chữ in nghiêng (italics) cho biết điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thuộc tính Enable load đang bị tắt nên truy vấn không nạp bảng trực tiếp vào Data Model"
+        },
+        {
+          "id": "b",
+          "text": "Thuộc tính Include in report refresh đang bị tắt nên dữ liệu không được làm mới"
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn đang gặp lỗi cú pháp M và cần được chỉnh sửa lại trong Advanced Editor"
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn đang sử dụng chế độ DirectQuery thay vì chế độ Import mặc định"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án a đúng vì Power Query Editor hiển thị chữ in nghiêng cho các tham số và staging queries có Enable load bị tắt (chỉ dùng làm nguồn trung gian, không nạp vào Data Model). Phương án b sai vì tắt Include in report refresh không làm tên in nghiêng. Phương án c sai vì lỗi cú pháp hiển thị biểu tượng cảnh báo vàng. Phương án d sai vì chế độ lưu trữ không quyết định kiểu chữ hiển thị trong Queries pane. (Tham chiếu: Chương 3 – Mục Organizing queries)",
+      "order_index": 1
+    },
+    {
+      "id": "1ec4a3bb-8922-4cca-bc6a-d56aa6a7e0b9",
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Khi nào nhà thiết kế dataset nên bỏ chọn tùy chọn Include in report refresh cho một truy vấn trong Power Query Editor?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi truy vấn kết nối tới SQL view có chứa hàng triệu dòng dữ liệu giao dịch mới mỗi ngày"
+        },
+        {
+          "id": "b",
+          "text": "Khi dữ liệu nguồn mang tính tĩnh không thay đổi hoặc là bảng tham số rỗng dùng chứa DAX measures"
+        },
+        {
+          "id": "c",
+          "text": "Khi truy vấn tham chiếu đến một Data Source Parameter để chuyển đổi giữa Dev và Prod"
+        },
+        {
+          "id": "d",
+          "text": "Khi truy vấn sử dụng hàm Table.SelectRows() để lọc dữ liệu theo ngày hiện tại"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án b đúng vì bỏ chọn Include in report refresh cho nguồn dữ liệu tĩnh (static) hoặc các bảng tham số rỗng (như Date Intelligence Metrics, Measure Support) giúp tiết kiệm tài nguyên hệ thống và rút ngắn thời gian làm mới. Phương án a và d sai vì dữ liệu giao dịch hoặc lọc theo ngày hiện tại cần cập nhật mỗi lần refresh. Phương án c sai vì tham số không tốn tài nguyên quét nguồn ngoài khi refresh. (Tham chiếu: Chương 3 – Mục Organizing queries & Parameter tables queries)",
+      "order_index": 2
+    },
+    {
+      "id": "2f35aa43-ea80-4661-a9a2-0350f55a25b8",
+      "question_type": "multi_select",
+      "difficulty": "recall",
+      "prompt": "Những nền tảng nào trong hệ sinh thái dữ liệu của Microsoft hỗ trợ sử dụng biểu thức Power Query (M)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI Desktop và Power BI Dataflows"
+        },
+        {
+          "id": "b",
+          "text": "Azure Data Factory (ADF)"
+        },
+        {
+          "id": "c",
+          "text": "Dataverse (kho dữ liệu vận hành của Microsoft)"
+        },
+        {
+          "id": "d",
+          "text": "SQL Server Management Studio (SSMS) để thay thế hoàn toàn T-SQL"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b, c đúng vì Chương 3 nêu rõ ngôn ngữ M trở nên phổ biến trên toàn nền tảng dữ liệu Microsoft gồm Power BI Desktop, Power BI Dataflows, Azure Data Factory (ADF) và dataflows trong Dataverse. Phương án d sai vì SSMS dùng T-SQL chứ không dùng M để thay thế T-SQL. (Tham chiếu: Chương 3 – Mục Giới thiệu chương)",
+      "order_index": 3
+    },
+    {
+      "id": "d7a1fccf-38bc-4e86-a3ed-824e0c34087b",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Một lập trình viên cần dùng staging query (ví dụ AdWorksSQLServer gọi hàm Sql.Database()) cho một dataset ở chế độ DirectQuery. Cần điều chỉnh mã M như thế nào để tránh lỗi?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bật thuộc tính Enable load của staging query lên để tạo bảng trung gian trong mô hình"
+        },
+        {
+          "id": "b",
+          "text": "Chuyển hàm Sql.Database() sang hàm Excel.Workbook() trước khi xuất bản lên Service"
+        },
+        {
+          "id": "c",
+          "text": "Thêm một biến phụ bị bỏ qua vào khối let, chẳng hạn như DummyVariable = null"
+        },
+        {
+          "id": "d",
+          "text": "Đặt câu lệnh in trả về một danh sách rỗng thay vì trả về biến Source"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án c đúng vì trong chế độ DirectQuery, staging query dùng Sql.Database() cần thêm một biến phụ bị bỏ qua trong biểu thức let (như DummyVariable = null) để hoạt động hợp lệ. Phương án a sai vì bật Enable load sẽ nạp toàn bộ metadata bảng vào model không cần thiết. Phương án b sai về loại nguồn. Phương án d sai vì in phải trả về biến Source chứa các đối tượng database. (Tham chiếu: Chương 3 – Mục DirectQuery staging)",
+      "order_index": 4
+    },
+    {
+      "id": "e77be712-94d7-451f-9b29-ef8efb85ca4c",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Hạn chế kiến trúc nào sẽ lập tức gây lỗi nếu bạn thiết kế một dataset thuần DirectQuery kết nối tới cùng một máy chủ SQL Server?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truy vấn trực tiếp các SQL views thay vì truy cập vào các bảng vật lý"
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng tham số ProdServer và ProdDB để truyền tên máy chủ và cơ sở dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "Kết nối nhiều bảng Fact và Dimension nằm trong cùng một schema của cơ sở dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "Truy xuất dữ liệu từ hai cơ sở dữ liệu (databases) khác nhau trên cùng máy chủ đó"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án d đúng vì một dataset DirectQuery chỉ giới hạn trong duy nhất một database thuộc một nguồn dữ liệu; cố gắng kết nối hai database trên cùng SQL Server sẽ báo lỗi (trừ khi chuyển sang Composite model nhưng làm tăng độ phức tạp). Phương án a, b, c đều được hỗ trợ bình thường trong DirectQuery. (Tham chiếu: Chương 3 – Mục Excel workbook – Annual Sales Plan)",
+      "order_index": 5
+    },
+    {
+      "id": "d99fbbef-73e8-4ef2-bec1-dcfa288fe8d5",
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Trong Manage Parameters của Power Query Editor, mục Suggested Values cung cấp ba tùy chọn nào để kiểm soát giá trị đầu vào của tham số?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Any value, List of values và Query (truy vấn trả về một M list)"
+        },
+        {
+          "id": "b",
+          "text": "Scalar value, Table of values và SQL stored procedure"
+        },
+        {
+          "id": "c",
+          "text": "Static text, Dynamic range và DAX measure expression"
+        },
+        {
+          "id": "d",
+          "text": "Manual input, Environment variable và Azure Key Vault secret"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án a đúng vì Suggested Values cho phép nhập giá trị bất kỳ (Any value), chọn từ danh sách cố định (List of values) hoặc lấy động từ một truy vấn trả về M list (Query). Các phương án b, c, d nêu những khái niệm không tồn tại trong hộp thoại Suggested Values. (Tham chiếu: Chương 3 – Mục Data source parameters)",
+      "order_index": 6
+    },
+    {
+      "id": "5e7d5b0e-6012-450b-b4a9-a911ac7a0dbc",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Nhóm BI thiết kế bảng tham số Current Date để hiển thị ngày làm mới dữ liệu lên báo cáo Power BI Service (chạy theo múi giờ UTC). Làm thế nào để hiển thị đúng giờ địa phương (ví dụ EST chậm hơn UTC 5 tiếng)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cấu hình múi giờ trực tiếp trong tham số RangeStart của Power BI Service"
+        },
+        {
+          "id": "b",
+          "text": "Lấy DateTime.LocalNow() rồi cộng thêm #duration(0, -5, 0, 0) trước khi chuyển sang Date"
+        },
+        {
+          "id": "c",
+          "text": "Dùng hàm Date.AddYears(DateTime.LocalNow(), -5) rồi định dạng lại bằng Int64.Type"
+        },
+        {
+          "id": "d",
+          "text": "Tắt Include in report refresh của bảng Current Date để giữ nguyên giờ máy cá nhân"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án b đúng vì Azure/Power BI Service chạy trên múi giờ UTC nên cần cộng #duration(0, TimeZoneOffset, 0, 0) (với TimeZoneOffset = -5) vào DateTime.LocalNow(), sau đó chuyển sang ngày bằng DateTime.Date() và tạo bảng một dòng bằng Table.FromRecords(). Phương án a sai vì RangeStart dùng cho Incremental Refresh. Phương án c sai vì trừ 5 năm chứ không phải 5 giờ. Phương án d sai vì bảng Current Date là bảng tham số duy nhất phải bật refresh mỗi chu kỳ. (Tham chiếu: Chương 3 – Mục Parameter tables queries)",
+      "order_index": 7
+    },
+    {
+      "id": "6f2d88fd-4b01-4dc8-b91d-ad2d8401086d",
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Trong trường hợp phân quyền dữ liệu chi tiết theo từng người dùng (ví dụ theo từng mã bưu chính riêng biệt), Security table queries thường kết hợp với hàm DAX nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "USERNAME_LOOKUP() để dò tìm tên miền nội bộ từ bảng Dimension"
+        },
+        {
+          "id": "b",
+          "text": "CALCULATETABLE() để tạo bản sao dữ liệu tĩnh cho từng nhóm người dùng"
+        },
+        {
+          "id": "c",
+          "text": "USERPRINCIPALNAME() để đối chiếu UPN/email người dùng với bảng Users và Permissions"
+        },
+        {
+          "id": "d",
+          "text": "RELATEDTABLE() để tự động gán vai trò bảo mật mà không cần bảng Permissions"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án c đúng vì khi phân quyền quá chi tiết để tạo vai trò tĩnh, cần nạp bảng Security (như Users, Permissions) chứa UPN và dùng hàm DAX USERPRINCIPALNAME() lọc động theo người đang xem báo cáo. Các phương án a, b, d không phải cơ chế đối chiếu danh tính người dùng của Dynamic RLS. (Tham chiếu: Chương 3 – Mục Security table queries)",
+      "order_index": 8
+    },
+    {
+      "id": "70e2974a-da55-4f8a-95b2-860b7c9b4662",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Khi cần viết một hàm M tùy chỉnh (Custom function query) tên GetAge nhận tham số ngày sinh kiểu date, cú pháp khai báo đầu hàm nào sau đây là chuẩn xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "function CalculateAge(BirthDate : Date) => ..."
+        },
+        {
+          "id": "b",
+          "text": "def CalculateAge(BirthDate as datetime): ..."
+        },
+        {
+          "id": "c",
+          "text": "let CalculateAge = [BirthDate as date] -> ..."
+        },
+        {
+          "id": "d",
+          "text": "let CalculateAge = (BirthDate as date) => ..."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án d đúng theo cú pháp chuẩn của ngôn ngữ hàm M: (TênThamSố as kiểu_dữ_liệu) => biểu_thức trong khối let ... in. Các phương án a, b, c dùng sai từ khóa (function, def), dấu ngoặc hoặc toán tử mũi tên (-> thay vì =>). (Tham chiếu: Chương 3 – Mục Custom function queries)",
+      "order_index": 9
+    },
+    {
+      "id": "e7e4e44f-87ed-40ca-8ea9-17a70f51a2b2",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Một cột doanh thu trong bảng Fact chỉ cần độ chính xác tối đa 4 chữ số thập phân. Trong Table.TransformColumnTypes(), bạn nên chọn kiểu dữ liệu M nào để tối ưu hiệu năng và tránh sai số làm tròn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Currency.Type (Fixed Decimal Number, tương đương SQL numeric/decimal(19,4))"
+        },
+        {
+          "id": "b",
+          "text": "type number (Decimal Number, dấu phẩy động 15 chữ số có nghĩa)"
+        },
+        {
+          "id": "c",
+          "text": "Int64.Type (Whole Number, loại bỏ hoàn toàn phần thập phân để nén tốt nhất)"
+        },
+        {
+          "id": "d",
+          "text": "Any.Type (để engine tự động suy luận độ chính xác khi nạp vào mô hình)"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án a đúng vì Currency.Type ánh xạ tới Fixed Decimal Number (chính xác 4 chữ số thập phân như (19,4) trong SQL Server), tránh lỗi làm tròn của dấu phẩy động và cho hiệu năng tốt hơn Decimal Number. Phương án b dễ gây sai số làm tròn. Phương án c làm mất phần thập phân. Phương án d sai vì kiểu Any nạp vào model thành text và cần tránh tuyệt đối. (Tham chiếu: Chương 3 – Mục Numeric data types)",
+      "order_index": 10
+    },
+    {
+      "id": "9b8786c7-0a82-43fa-b529-dd74b31b9ad4",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Xét đoạn mã M sau: let Source = {\"Apple\", \"Banana\", \"Cherry\", \"Dates\"}, Item = Source{4} in Item. Kết quả thực thi sẽ là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về giá trị \"Dates\" vì là phần tử thứ tư của danh sách"
+        },
+        {
+          "id": "b",
+          "text": "Phát sinh lỗi vì M đánh chỉ số từ 0 nên danh sách 4 phần tử chỉ có chỉ số từ 0 đến 3"
+        },
+        {
+          "id": "c",
+          "text": "Trả về giá trị null vì chỉ số vượt quá độ dài của danh sách"
+        },
+        {
+          "id": "d",
+          "text": "Tự động quay vòng về phần tử đầu tiên và trả về \"Apple\""
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án b đúng vì M là ngôn ngữ đánh chỉ số bắt đầu từ 0 (zero-based indexing), nên Source{0} là \"Apple\", Source{3} là \"Dates\", còn Source{4} vượt giới hạn sẽ báo lỗi. Phương án a, c, d hiểu sai cơ chế đánh chỉ số và xử lý lỗi biên của M list. (Tham chiếu: Chương 3 – Mục Item access in M)",
+      "order_index": 11
+    },
+    {
+      "id": "21ed51e1-dfed-48e0-840e-26736cab9c2e",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Hàm Text.Range(\"Brett\", 2, 2) trong Power Query M trả về chuỗi kết quả nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"re\" vì vị trí thứ 2 tính từ 1 là chữ r và lấy 2 ký tự"
+        },
+        {
+          "id": "b",
+          "text": "\"tt\" vì lấy 2 ký tự cuối cùng tính từ vị trí thứ 2"
+        },
+        {
+          "id": "c",
+          "text": "\"et\" vì M đánh chỉ số ký tự bắt đầu từ 0 (B=0, r=1, e=2) và lấy 2 ký tự"
+        },
+        {
+          "id": "d",
+          "text": "\"Br\" vì tham số thứ hai đại diện cho độ dài bước nhảy"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án c đúng vì phép trích xuất chuỗi trong M cũng dùng chỉ số bắt đầu từ 0: vị trí 0 là 'B', 1 là 'r', 2 là 'e'; lấy 2 ký tự từ vị trí 2 thu được \"et\". Phương án a nhầm sang chỉ số 1-based. Phương án b và d sai về vị trí bắt đầu và ý nghĩa tham số. (Tham chiếu: Chương 3 – Mục Item access in M)",
+      "order_index": 12
+    },
+    {
+      "id": "e6808069-37b5-4db5-9456-50d0733192f3",
+      "question_type": "multi_select",
+      "difficulty": "edge_case",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về quy tắc cú pháp và thứ tự thực thi của ngôn ngữ Power Query M?",
+      "options": [
+        {
+          "id": "a",
+          "text": "M phân biệt chữ hoa và chữ thường (case-sensitive), nên viết Startdate thay cho StartDate sẽ gây lỗi"
+        },
+        {
+          "id": "b",
+          "text": "Thứ tự khai báo các biến bên trong khối let không làm thay đổi câu lệnh SQL cuối cùng do query folding tạo ra"
+        },
+        {
+          "id": "c",
+          "text": "Chú thích một dòng dùng // và chú thích nhiều dòng dùng cặp /* ... */ tương tự T-SQL"
+        },
+        {
+          "id": "d",
+          "text": "Mọi biến trong khối let bắt buộc phải được viết theo đúng thứ tự từ trên xuống dưới mới có thể tham chiếu lẫn nhau"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b, c đúng theo đặc tả ngôn ngữ M trong Chương 3: M là case-sensitive (kể cả tên biến và kiểu như type number), hỗ trợ comment // và /* */, và thứ tự các biến trong khối let không ảnh hưởng đến truy vấn đầu ra hay khả năng query folding. Phương án d sai vì biến trong let không bắt buộc khai báo trước theo thứ tự tuyến tính. (Tham chiếu: Chương 3 – Mục Numeric data types & Trailing three years filter)",
+      "order_index": 13
+    },
+    {
+      "id": "1dbaf24b-3a21-45d9-a46c-e762eb0eede2",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Để kiểm tra xem một chuỗi các bước biến đổi M (như lọc ngày hoặc thêm cột có điều kiện) có được dịch thành câu lệnh SQL đẩy về SQL Server thực thi hay không, bạn kiểm tra ở đâu trong Power Query Editor?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhấn vào mục Manage Parameters trên thanh Home để xem mã SQL biên dịch"
+        },
+        {
+          "id": "b",
+          "text": "Mở thẻ Transform và chạy công cụ Query Diagnostics Profiler cho từng cột"
+        },
+        {
+          "id": "c",
+          "text": "Kiểm tra biểu tượng chữ in nghiêng của tên bảng trong Queries pane"
+        },
+        {
+          "id": "d",
+          "text": "Nhấp chuột phải vào bước trong Applied Steps và chọn View Native Query"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án d đúng vì tùy chọn View Native Query trong khung Applied Steps cho phép xem câu lệnh SQL gốc (T-SQL) được sinh ra nhờ cơ chế Query Folding. Phương án a sai vì Manage Parameters chỉ quản lý tham số. Phương án b sai vì không phải nơi xem Native Query trực tiếp từng bước. Phương án c chỉ phản ánh trạng thái Enable load. (Tham chiếu: Chương 3 – Mục Trailing three years filter & Product dimension integration)",
+      "order_index": 14
+    },
+    {
+      "id": "dbc227ef-5dd8-4925-a225-af7bc9d7c4d5",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Khi phát triển cục bộ trên Power BI Desktop với tham số Mode = \"Dev\", bạn muốn chỉ nạp dữ liệu 3 năm gần nhất (Trailing3Years), còn khi Mode khác \"Dev\" (Test/Prod) sẽ gộp thêm dữ liệu lịch sử cũ hơn. Hàm M nào dùng để nối hai tập dữ liệu này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Table.Combine() kết hợp trong biểu thức điều kiện if Mode = \"Dev\" then ... else ..."
+        },
+        {
+          "id": "b",
+          "text": "Table.NestedJoin() với JoinKind.FullOuter để ghép ngang các cột lịch sử"
+        },
+        {
+          "id": "c",
+          "text": "Table.ExpandTableColumn() để mở rộng dữ liệu từ bảng Trailing3Years"
+        },
+        {
+          "id": "d",
+          "text": "Table.Distinct() để tự động hợp nhất hai truy vấn cùng tên cột"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án a đúng vì Table.Combine() thực hiện nối dọc (append) nhiều bảng cùng cấu trúc, kết hợp cùng câu lệnh if ... then ... else giúp chỉ nạp dữ liệu nhỏ khi Dev và nạp toàn bộ khi Test/Prod. Phương án b dùng để ghép ngang (join) theo khóa. Phương án c dùng mở rộng cột bảng lồng nhau. Phương án d dùng loại bỏ dòng trùng. (Tham chiếu: Chương 3 – Mục Combining queries)",
+      "order_index": 15
+    },
+    {
+      "id": "fea1ddfe-b8bf-4e2f-8528-25ae25920654",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi thiết lập Incremental Refresh với hai tham số RangeStart và RangeEnd, điều gì xảy ra nếu bạn viết điều kiện lọc là [OrderDate] >= RangeStart and [OrderDate] <= RangeEnd?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI Service sẽ từ chối lưu thiết lập Incremental Refresh vì thiếu kiểu Int64.Type"
+        },
+        {
+          "id": "b",
+          "text": "Dữ liệu ở ranh giới giữa hai chu kỳ làm mới có thể bị trùng lặp (duplicate rows)"
+        },
+        {
+          "id": "c",
+          "text": "Query folding bị vô hiệu hóa hoàn toàn nên toàn bộ bảng Fact phải tải về máy chủ gateway"
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống tự động bỏ qua dấu bằng ở RangeEnd và chỉ giữ lại điều kiện lớn hơn"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án b đúng vì quy tắc bắt buộc của Incremental Refresh là chỉ ĐÚNG MỘT trong hai phép so sánh được phép có dấu bằng (> và <=, hoặc >= và <). Nếu cả hai cùng có dấu bằng, bản ghi nằm đúng tại mốc ranh giới sẽ thỏa mãn cả chu kỳ trước lẫn chu kỳ sau, gây trùng dữ liệu. Phương án a, c, d không chính xác. (Tham chiếu: Chương 3 – Mục Incremental refresh for fact tables)",
+      "order_index": 16
+    },
+    {
+      "id": "c3377725-2766-46d9-b053-9db1536597bd",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Bảng Fact Internet Sales lưu khóa ngày dưới dạng số nguyên YYYYMMDD (OrderDateKey) thay vì kiểu datetime. Để áp dụng Incremental Refresh với RangeStart và RangeEnd, bạn cần xử lý thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đổi kiểu dữ liệu của RangeStart và RangeEnd từ date/time sang Whole Number"
+        },
+        {
+          "id": "b",
+          "text": "Ép kiểu cột OrderDateKey sang kiểu text rồi so sánh chuỗi với RangeStart"
+        },
+        {
+          "id": "c",
+          "text": "Viết custom function (ví dụ ConvertDateKey) đổi datetime sang số nguyên YYYYMMDD để lọc OrderDateKey"
+        },
+        {
+          "id": "d",
+          "text": "Xóa cột OrderDateKey và tạo bảng Parameter Table mới chứa danh sách ngày"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án c đúng vì RangeStart và RangeEnd bắt buộc phải có kiểu date/time; khi lọc trên cột surrogate key số nguyên YYYYMMDD, ta dùng hàm tùy chỉnh như ConvertDateKey (Date.Year*10000 + Date.Month*100 + Date.Day) để chuyển đổi tham số tương ứng và giữ khả năng query folding. Phương án a sai vì RangeStart/RangeEnd không được đổi khỏi kiểu date/time. Phương án b và d phá vỡ cấu trúc và hiệu năng lọc. (Tham chiếu: Chương 3 – Mục Incremental refresh for fact tables)",
+      "order_index": 17
+    },
+    {
+      "id": "115fc55f-4ed1-4d7d-bf66-cdbe10554930",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi thêm cột mới bằng Table.AddColumn(Customer, \"Segment\", each ...), nếu bạn bỏ qua tham số kiểu dữ liệu cuối cùng (như type text) và không dùng Table.TransformColumnTypes() sau đó, cột mới sẽ có đặc điểm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động nhận kiểu Whole Number nếu giá trị đầu tiên có thể đọc thành số"
+        },
+        {
+          "id": "b",
+          "text": "Gây lỗi biên dịch ngay tại bước đó vì tham số kiểu dữ liệu là bắt buộc"
+        },
+        {
+          "id": "c",
+          "text": "Không hiển thị trong Power BI Desktop cho đến khi bật chế độ DirectQuery"
+        },
+        {
+          "id": "d",
+          "text": "Mang kiểu Any (unknown) và được nạp vào Data Model dưới dạng kiểu text"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án d đúng vì tham số kiểu dữ liệu của Table.AddColumn() là tùy chọn; nếu bỏ qua, cột mang kiểu Any (unknown) và bị nạp vào Data Model thành text—một thói quen xấu cần tránh tuyệt đối (best practice là không bao giờ để kiểu Any). Phương án a, b, c đều sai. (Tham chiếu: Chương 3 – Mục Derived column data types)",
+      "order_index": 18
+    },
+    {
+      "id": "1600b0bf-2d80-410b-b872-94da66834ce3",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "So sánh giữa Table.Join() và Table.NestedJoin(), nhận định nào sau đây phản ánh đúng sự đánh đổi về hiệu năng và giới hạn kỹ thuật?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Table.Join() có thể fold về nguồn nên hiệu năng cao hơn, nhưng sẽ báo lỗi nếu thực hiện Left Outer Join giữa hai bảng có cột trùng tên"
+        },
+        {
+          "id": "b",
+          "text": "Table.NestedJoin() luôn fold về SQL Server nhanh hơn, còn Table.Join() chỉ chạy bằng tài nguyên cục bộ"
+        },
+        {
+          "id": "c",
+          "text": "Thao tác Merge trong giao diện GUI của Power Query Editor mặc định sinh ra Table.Join() để tối ưu bộ nhớ"
+        },
+        {
+          "id": "d",
+          "text": "Table.NestedJoin() không hỗ trợ tham số JoinKind.LeftOuter nên bắt buộc phải dùng JoinKind.Inner"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án a đúng vì Table.Join() có thể query fold về nguồn nên hiệu năng cao hơn Table.NestedJoin() (vốn dùng tài nguyên cục bộ và là hàm mặc định của nút Merge trên GUI), nhưng Table.Join() lại lỗi khi Left Outer Join nếu hai bảng có cột trùng tên (như ProductSubcategoryKey). Phương án b, c, d đều đảo ngược sự thật. (Tham chiếu: Chương 3 – Mục Product dimension integration)",
+      "order_index": 19
+    },
+    {
+      "id": "05714dbe-4c6e-4571-b896-8c941735223f",
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "Khi kết nối nguồn dữ liệu phi cấu trúc do người dùng tự quản lý (như file Excel Sales and Margin Plan), những biện pháp phòng ngừa chất lượng dữ liệu nào nên được áp dụng trong truy vấn M?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng Table.Distinct() để loại bỏ các dòng dữ liệu bị trùng lặp"
+        },
+        {
+          "id": "b",
+          "text": "Truyền MissingField.UseNull làm tham số thứ ba cho Table.SelectColumns() phòng trường hợp cột bị đổi tên hoặc xóa"
+        },
+        {
+          "id": "c",
+          "text": "Khai báo kiểu dữ liệu tường minh bằng Table.TransformColumnTypes() khi đã tắt nhận diện kiểu tự động"
+        },
+        {
+          "id": "d",
+          "text": "Giữ nguyên kiểu Any cho toàn bộ các cột số để Power BI tự điều chỉnh khi file Excel thay đổi"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b, c đúng: với nguồn Excel phi cấu trúc, Chương 3 khuyến nghị dùng Table.Distinct() khử trùng lặp, dùng MissingField.UseNull trong Table.SelectColumns() để tránh gãy query khi thiếu cột, và dùng Table.TransformColumnTypes() gán kiểu tường minh. Phương án d sai vì kiểu Any là anti-pattern. (Tham chiếu: Chương 3 – Mục Excel workbook & Product dimension integration)",
+      "order_index": 20
+    },
+    {
+      "id": "7be41ef9-a3d9-49b0-a9a5-ffe7653a9106",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Rào cản lớn nhất khiến hầu hết doanh nghiệp loại bỏ việc nhúng R hoặc Python script vào Power Query để biến đổi dữ liệu trước khi xuất bản lên Power BI Service là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ngôn ngữ M không hỗ trợ gọi bất kỳ thư viện phân tích nào từ thẻ Transform"
+        },
+        {
+          "id": "b",
+          "text": "Mức độ bảo mật (privacy levels) của các nguồn dữ liệu phải đặt thành Public thì script mới chạy được trên Service"
+        },
+        {
+          "id": "c",
+          "text": "R và Python chỉ hoạt động trên macOS và Linux chứ không cài đặt được trên Windows"
+        },
+        {
+          "id": "d",
+          "text": "Mọi dataset chứa R hoặc Python script đều bị giới hạn dung lượng tối đa 10 MB"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án b đúng vì để R/Python script chạy được sau khi xuất bản lên Power BI Service, privacy level của nguồn dữ liệu bắt buộc phải đặt là Public—điều không chấp nhận được ở đa số doanh nghiệp (bên cạnh việc phải cài R/Python trên máy cục bộ và gateway server, cũng như thêm tầng ngôn ngữ phức tạp). Các phương án a, c, d sai thực tế. (Tham chiếu: Chương 3 – Mục R and Python script transformation)",
+      "order_index": 21
+    },
+    {
+      "id": "6f0cb4e0-c96d-466e-ab3d-14780c2f690b",
+      "question_type": "multi_select",
+      "difficulty": "recall",
+      "prompt": "Việc sử dụng Power BI Dataflows ở chế độ Import mang lại những lợi ích doanh nghiệp cốt lõi nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tái sử dụng (Reusability) một logic biến đổi chuẩn hóa cho nhiều Power BI datasets khác nhau"
+        },
+        {
+          "id": "b",
+          "text": "Cô lập nguồn (Source isolation): các dataset làm mới từ Azure Data Lake Storage Gen2 mà không đụng trực tiếp vào nguồn gốc hay cần Data Gateway"
+        },
+        {
+          "id": "c",
+          "text": "Bảo mật (Security): chỉ cần cấp quyền truy cập dataflow cho người thiết kế dataset thay vì chia sẻ thông tin đăng nhập nguồn gốc"
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ hoàn toàn nhu cầu sử dụng Data Gateway ngay cả khi bản thân dataflow làm mới từ nguồn on-premises"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b, c đúng là 3 lợi ích trọng tâm của Dataflows (Import mode lưu trên ADLS Gen2 theo chuẩn Dataverse): tái sử dụng, cô lập nguồn (dataset không cần gateway khi refresh), và bảo mật credentials nguồn. Phương án d sai vì bản thân Dataflow vẫn cần Data Gateway khi tự nó làm mới từ nguồn on-premises. (Tham chiếu: Chương 3 – Mục Dataflows)",
+      "order_index": 22
+    },
+    {
+      "id": "87b38954-c01f-4980-a8ee-c2380c59ca6a",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Lưu ý giới hạn nào cần nhớ khi làm việc với DirectQuery Dataflows trong Power BI Premium?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DirectQuery Dataflows có thể tạo miễn phí trong My Workspace của tài khoản Power BI Pro"
+        },
+        {
+          "id": "b",
+          "text": "Enhanced compute engine không hỗ trợ tăng tốc các phép joins hay group by trên dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "Các Composite models (kết hợp cả Import và DirectQuery) hiện không hỗ trợ đưa Dataflows vào làm nguồn dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "Linked entities không thể tham chiếu tới một Dataflow khác để làm nguồn chân lý duy nhất"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án c đúng vì Chương 3 nhấn mạnh DirectQuery Dataflows chỉ có trên Power BI Premium, và các Composite models có cả nguồn Import lẫn DirectQuery hiện không hỗ trợ thêm Dataflows làm nguồn. Phương án a sai vì Dataflows cần non-My Workspace và DirectQuery Dataflows đòi hỏi Premium. Phương án b và d trái ngược với mô tả tính năng Premium. (Tham chiếu: Chương 3 – Mục Power BI Premium dataflow features)",
+      "order_index": 23
+    },
+    {
+      "id": "40d7139f-68e1-41f9-abc9-608a8a96bb0f",
+      "question_type": "multi_select",
+      "difficulty": "recall",
+      "prompt": "Những tính năng nâng cao nào của Dataflows chỉ được mở khóa khi sử dụng trong không gian làm việc Power BI Premium?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enhanced compute engine giúp tăng tốc phép joins, group by, filter và distinct"
+        },
+        {
+          "id": "b",
+          "text": "Computed entities và Linked entities để tính toán in-storage và tham chiếu chéo giữa các dataflows"
+        },
+        {
+          "id": "c",
+          "text": "AutoML giúp tự động hóa xây dựng mô hình học máy và Incremental refresh cho dataflow"
+        },
+        {
+          "id": "d",
+          "text": "Khả năng dùng giao diện Power Query trên web để tạo truy vấn M cơ bản ở chế độ Import"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b, c đúng là các tính năng Power BI Premium cho Dataflows được liệt kê trong Chương 3 (cùng với DirectQuery dataflows). Phương án d sai vì việc tạo Import dataflows cơ bản trong non-My Workspace thuộc tính năng tiêu chuẩn không đòi hỏi Premium. (Tham chiếu: Chương 3 – Mục Power BI Premium dataflow features)",
+      "order_index": 24
+    },
+    {
+      "id": "0db2d3a1-ba43-4f10-933e-c5ff8a74e47f",
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Nhược điểm chính của Advanced Editor tích hợp sẵn trong Power BI Desktop khi làm việc nhóm doanh nghiệp là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không cho phép chỉnh sửa tên biến hoặc các tham số tùy chọn của hàm M"
+        },
+        {
+          "id": "b",
+          "text": "Không hiển thị được mã M do các nút bấm giao diện Power Query Editor tự động sinh ra"
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc phải cài đặt thêm tiện ích mở rộng từ Visual Studio Marketplace mới mở được"
+        },
+        {
+          "id": "d",
+          "text": "Thiếu tích hợp quản lý mã nguồn (source control) chuẩn mực cho việc theo dõi thay đổi"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án d đúng vì Advanced Editor rất tiện để xem và sửa nhanh mã M do GUI tạo ra, nhưng nhược điểm cốt lõi của nó là thiếu tích hợp source control (như Git/Azure DevOps). Các phương án a, b, c đều sai sự thật về Advanced Editor. (Tham chiếu: Chương 3 – Mục Advanced Editor)",
+      "order_index": 25
+    },
+    {
+      "id": "236648c2-7463-441b-bbeb-71596d3b440b",
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "So với Visual Studio Code (cài extension Power Query / M Language), việc sử dụng Visual Studio (2015+) kết hợp Power Query SDK mang lại những lợi thế vượt trội nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hỗ trợ IntelliSense đầy đủ cho ngôn ngữ M (tự động hoàn thành mã, gợi ý tham số)"
+        },
+        {
+          "id": "b",
+          "text": "Có thể thực thi trực tiếp truy vấn M ngay trong IDE bằng nút Start hoặc phím F5"
+        },
+        {
+          "id": "c",
+          "text": "Tích hợp chuẩn với hệ thống quản lý mã nguồn và dự án như Azure DevOps Services"
+        },
+        {
+          "id": "d",
+          "text": "Hỗ trợ lưu đồng thời cả bốn phần mở rộng tệp .m, .M, .pq và .PQ trong cùng một Power Query project"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b, c đúng: Visual Studio + Power Query SDK vượt trội hơn VS Code ở full M IntelliSense, chạy trực tiếp query bằng Start/F5 (cùng cấu hình max output rows, native queries) và tích hợp Azure DevOps/source control. Phương án d sai vì VS Code hỗ trợ cả 4 đuôi (.m, .M, .pq, .PQ), còn Power Query project trong Visual Studio dùng độc quyền đuôi .pq. (Tham chiếu: Chương 3 – Mục Visual Studio Code & Visual Studio)",
+      "order_index": 26
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "34bf2323-796f-4b61-87c9-901f4ba3363d",
+      "front_text": "Power Query Formula Language (M) là gì và xuất hiện ở đâu?",
+      "back_text": "Là ngôn ngữ lập trình hàm (functional coding language) với hơn 700 hàm để kết nối và biến đổi dữ liệu. Dùng trong Power BI Desktop, Power BI Dataflows, Azure Data Factory (ADF) và Dataverse.",
+      "hint": "Ngôn ngữ hàm, bốn nền tảng",
+      "order_index": 1
+    },
+    {
+      "id": "dc4899b7-e620-496c-b3fe-8b524e07b1c3",
+      "front_text": "Tên truy vấn hiển thị chữ in nghiêng (italics) trong Power Query Editor có ý nghĩa gì?",
+      "back_text": "Thuộc tính Enable load đang tắt: truy vấn vẫn tham gia quá trình refresh (nếu bật Include in report refresh) nhưng không được nạp thành bảng vào Data Model.",
+      "hint": "Enable load bị tắt",
+      "order_index": 2
+    },
+    {
+      "id": "475ac264-e714-4665-b8f0-99a3f96503cc",
+      "front_text": "Khi nào nên tắt thuộc tính Include in report refresh?",
+      "back_text": "Với các nguồn dữ liệu tĩnh không thay đổi (static) hoặc các bảng tham số rỗng (như Measure Support) chỉ dùng để gom nhóm DAX measures, giúp tiết kiệm tài nguyên và giảm thời gian refresh.",
+      "hint": "Dữ liệu tĩnh hoặc bảng rỗng",
+      "order_index": 3
+    },
+    {
+      "id": "1f7b538c-c1bf-41c9-a230-31df70545b16",
+      "front_text": "Data source parameters là gì và 3 tùy chọn Suggested Values gồm những gì?",
+      "back_text": "Là các truy vấn M đặc biệt không gọi nguồn ngoài, chỉ trả về 1 giá trị vô hướng (scalar). Suggested Values gồm: Any value, List of values (cố định), và Query (trả về M list động).",
+      "hint": "Giá trị vô hướng",
+      "order_index": 4
+    },
+    {
+      "id": "f94b2d3e-1a5e-47e2-8298-8d8449366398",
+      "front_text": "Vai trò chính của Data source parameters trong vòng đời dự án Power BI?",
+      "back_text": "Chuyển đổi môi trường Dev/Test/Prod (ProdServer, ProdDB), lọc lấy mẫu nhỏ ở Desktop rồi nạp full ở Service (thủ công hoặc qua REST API), và dùng cho Power BI Templates (.pbit).",
+      "hint": "Môi trường, lấy mẫu, template",
+      "order_index": 5
+    },
+    {
+      "id": "ab8fe089-d7f6-461d-8e17-a2ad79ab2742",
+      "front_text": "Staging queries dùng để làm gì? Nêu ví dụ điển hình.",
+      "back_text": "Dùng để phơi bày (expose) nguồn dữ liệu cho các bảng Fact/Dimension. Ví dụ: AdWorksSQLServer gọi Sql.Database(ProdServer, ProdDB), SalesPlanFilePath, và CurrentDateQry.",
+      "hint": "Phơi bày nguồn cho Fact/Dim",
+      "order_index": 6
+    },
+    {
+      "id": "0354683a-8142-41d6-aeb3-e6aa93504228",
+      "front_text": "Cần thêm gì vào biểu thức let khi dùng staging query cho DirectQuery?",
+      "back_text": "Phải thêm một biến phụ bị bỏ qua trong khối let, ví dụ: DummyVariable = null, trước khi trả về Source của Sql.Database(ProdServer, ProdDB).",
+      "hint": "Biến phụ DummyVariable",
+      "order_index": 7
+    },
+    {
+      "id": "91d62bf1-b97d-44d0-b81e-611ac4718f71",
+      "front_text": "Source reference-only queries có ưu điểm gì khi kết nối SQL views?",
+      "back_text": "Áp dụng ít hoặc không có phép biến đổi M, tạo quan hệ 1-1 với SQL view; mọi thay đổi ở SQL view (như xóa cột) tự động phản ánh vào dataset ở lần refresh kế tiếp.",
+      "hint": "Quan hệ 1-1 với SQL view",
+      "order_index": 8
+    },
+    {
+      "id": "00d7ac66-e1e5-4603-8919-a29c954a3396",
+      "front_text": "Hạn chế lớn nhất về nguồn dữ liệu của dataset thuần DirectQuery là gì?",
+      "back_text": "Chỉ hỗ trợ một cơ sở dữ liệu (single database) trong một nguồn dữ liệu duy nhất; kết nối 2 database trên cùng SQL Server sẽ báo lỗi (trừ khi dùng Composite models phức tạp hơn).",
+      "hint": "Giới hạn một database duy nhất",
+      "order_index": 9
+    },
+    {
+      "id": "3fc46cf1-e7d8-4eca-9236-fa9d9df633f4",
+      "front_text": "Cách xử lý bảng Excel phi cấu trúc khi đã tắt automatic data type detection?",
+      "back_text": "Đọc bằng Excel.Workbook(File.Contents(...), true, true) và khai báo tường minh kiểu dữ liệu cho từng cột qua Table.TransformColumnTypes().",
+      "hint": "Khai báo kiểu tường minh",
+      "order_index": 10
+    },
+    {
+      "id": "4ccdd996-7b4f-40d6-b72b-ee6b4d5971d7",
+      "front_text": "Khái niệm mở rộng của Parameter tables queries và bảng duy nhất phải refresh là gì?",
+      "back_text": "Là mọi bảng nạp vào Data Model nhưng không có relationship với bảng nào khác (gom measures, chứa DAX trung gian). Riêng Current Date phải bật refresh để ghi nhận ngày làm mới.",
+      "hint": "Không có relationship, Current Date",
+      "order_index": 11
+    },
+    {
+      "id": "cd2bb7ba-bb1f-4a3a-bc0c-44dcdde7bfff",
+      "front_text": "Cách bù chênh lệch múi giờ UTC trên Azure trong truy vấn M Current Date?",
+      "back_text": "Lấy DateTime.LocalNow() cộng #duration(0, TimeZoneOffset, 0, 0) (ví dụ -5 cho EST), chuyển sang Date bằng DateTime.Date() rồi tạo bảng bằng Table.FromRecords().",
+      "hint": "Hàm duration bù múi giờ",
+      "order_index": 12
+    },
+    {
+      "id": "85f15d9c-c549-4a52-9fa2-9ed76862468c",
+      "front_text": "Khi nào cần Security table queries và hàm DAX đi kèm là gì?",
+      "back_text": "Khi phân quyền RLS tĩnh không đủ chi tiết (như lọc theo từng mã bưu chính). Cần nạp bảng Users/Permissions chứa UPN và đối chiếu bằng hàm DAX USERPRINCIPALNAME().",
+      "hint": "Dynamic RLS, đối chiếu UPN",
+      "order_index": 13
+    },
+    {
+      "id": "89488976-0803-4c1d-bd9b-4203881cc266",
+      "front_text": "Cú pháp định nghĩa Custom function query trong M?",
+      "back_text": "let TenHam = (ThamSo as kieu_du_lieu) => bieu_thuc in TenHam. Ví dụ: (BirthDate as date) => Date.Year(CurrentDayQuery) - Date.Year(BirthDate).",
+      "hint": "Tham số, dấu suy ra =>",
+      "order_index": 14
+    },
+    {
+      "id": "df5ce898-8463-461d-836e-7d6b4fe70861",
+      "front_text": "So sánh 3 kiểu dữ liệu số trong M: Int64.Type, Currency.Type, type number.",
+      "back_text": "Int64.Type: Whole Number (số nguyên). Currency.Type: Fixed Decimal Number (tương đương SQL (19,4), 4 số thập phân, tránh lỗi làm tròn). type number: Decimal Number (dấu phẩy động 15 chữ số có nghĩa, dễ sai số làm tròn).",
+      "hint": "Nguyên, cố định, dấu phẩy động",
+      "order_index": 15
+    },
+    {
+      "id": "79572adf-4ca4-4b22-a021-6649aa1ba253",
+      "front_text": "Tính chất case-sensitive và đánh chỉ số trong M hoạt động ra sao?",
+      "back_text": "M phân biệt chữ hoa/thường (type number khác Type Number; StartDate khác Startdate) và đánh chỉ số từ 0 (zero-based): Source{0} là phần tử đầu, Text.Range(\"Brett\", 2, 2) trả về \"et\".",
+      "hint": "Hoa thường và chỉ số 0",
+      "order_index": 16
+    },
+    {
+      "id": "f0c1d07a-7012-4100-a8e2-bde49235da51",
+      "front_text": "Cách truy cập một SQL view từ staging query AdWorksSQLServer trong M?",
+      "back_text": "Dùng khóa kép Source{[Schema = \"BI\", Item = \"vDim_Customer\"]}[Data] hoặc khóa đơn Source{[Name = \"BI.vDim_Account\"]}[Data].",
+      "hint": "Record lookup lấy trường Data",
+      "order_index": 17
+    },
+    {
+      "id": "e0e86f76-3dab-4bbe-b27f-62a8a1f64892",
+      "front_text": "Thứ tự biến trong khối let ... in và cú pháp comment trong M?",
+      "back_text": "Thứ tự các biến trong let không ảnh hưởng đến truy vấn cuối cùng hay khả năng query folding. Comment 1 dòng dùng //, comment nhiều dòng dùng /* ... */.",
+      "hint": "Thứ tự let, ký hiệu comment",
+      "order_index": 18
+    },
+    {
+      "id": "d39481b0-6cf8-4209-b91f-5c4e41aeabd9",
+      "front_text": "Phân biệt cách tính mốc 3 năm trước bằng #date() và Date.AddYears().",
+      "back_text": "#date(Date.Year(CurrentDate)-3, 1, 1) lấy từ ngày 1/1 của 3 năm trước (đủ 3 năm + năm hiện tại). Date.AddYears(CurrentDate, -3) lùi đúng 3 năm tính theo ngày hiện tại.",
+      "hint": "Đầu năm hay lùi đúng ngày",
+      "order_index": 19
+    },
+    {
+      "id": "daf5f04d-84c9-4e4f-bbbb-81a65da2570c",
+      "front_text": "Hàm Table.Combine() và cú pháp if trong M dùng để làm gì?",
+      "back_text": "Table.Combine() nối dọc (append) nhiều bảng cùng cấu trúc (như Folder queries). Kết hợp if <điều kiện> then <biểu thức 1> else <biểu thức 2> giúp chuyển đổi lượng dữ liệu Dev/Prod.",
+      "hint": "Nối dọc bảng và rẽ nhánh",
+      "order_index": 20
+    },
+    {
+      "id": "70c21435-5d05-4d73-ab75-b569338a0758",
+      "front_text": "Hai tham số bắt buộc của Incremental Refresh và quy tắc dấu bằng (=)?",
+      "back_text": "Bắt buộc dùng RangeStart và RangeEnd (kiểu date/time). Chỉ ĐÚNG MỘT phép so sánh được chứa dấu bằng (> và <=, hoặc >= và <) để tránh trùng dòng tại ranh giới refresh.",
+      "hint": "RangeStart, RangeEnd, một dấu bằng",
+      "order_index": 21
+    },
+    {
+      "id": "8a67e7ea-a04f-4a17-9237-f39e3dfe717e",
+      "front_text": "Xử lý Incremental Refresh khi bảng Fact dùng surrogate key số nguyên YYYYMMDD?",
+      "back_text": "Viết custom function ConvertDateKey đổi tham số RangeStart/RangeEnd (datetime) thành số nguyên qua Date.Year*10000 + Date.Month*100 + Date.Day rồi so sánh với OrderDateKey.",
+      "hint": "Đổi datetime sang YYYYMMDD",
+      "order_index": 22
+    },
+    {
+      "id": "cedd3221-d0d3-45c3-b1a5-45b4052ded57",
+      "front_text": "Rủi ro khi bỏ qua tham số kiểu dữ liệu cuối cùng trong Table.AddColumn()?",
+      "back_text": "Cột mới sẽ mang kiểu Any (unknown) và bị nạp vào Data Model dưới dạng text. Best practice: luôn chỉ định kiểu (như type text, Int64.Type), không để kiểu Any.",
+      "hint": "Kiểu Any nạp thành text",
+      "order_index": 23
+    },
+    {
+      "id": "f6255a80-2d24-4e7d-91b3-44f59ed98463",
+      "front_text": "So sánh Table.Join() và Table.NestedJoin() trong Power Query M.",
+      "back_text": "Table.Join() fold về nguồn và nhanh hơn, nhưng lỗi khi Left Outer Join nếu 2 bảng trùng tên cột. Table.NestedJoin() là mặc định của GUI Merge, dùng tài nguyên cục bộ. Luôn khai báo rõ JoinKind.",
+      "hint": "Folding, trùng tên cột, GUI Merge",
+      "order_index": 24
+    },
+    {
+      "id": "502f5333-428a-4133-916b-153e1af7f908",
+      "front_text": "Hai hàm M bảo vệ chất lượng dữ liệu cho nguồn Excel/phi cấu trúc?",
+      "back_text": "Table.Distinct() để xóa dòng trùng lặp, và truyền MissingField.UseNull làm tham số thứ 3 cho Table.SelectColumns() để không lỗi nếu cột nguồn bị xóa hoặc đổi tên.",
+      "hint": "Khử trùng lặp và thiếu cột",
+      "order_index": 25
+    },
+    {
+      "id": "d4dcf1d6-3151-497b-a9fe-f98a79711308",
+      "front_text": "Điều kiện để R và Python scripts chạy được sau khi publish lên Power BI Service?",
+      "back_text": "Phải cài R/Python + packages trên máy cục bộ và gateway server; quan trọng nhất là privacy level của nguồn dữ liệu phải đặt thành Public (khiến đa số doanh nghiệp không thể dùng).",
+      "hint": "Privacy level phải là Public",
+      "order_index": 26
+    },
+    {
+      "id": "7ec679b0-5920-413b-b33c-576ba886405e",
+      "front_text": "3 lợi ích của Import Dataflows (ADLS Gen2) và các tính năng Power BI Premium?",
+      "back_text": "Lợi ích: Reusability, Source isolation (dataset refresh từ ADLS Gen2 không cần gateway), Security. Premium thêm: Enhanced compute engine, DirectQuery dataflows (không hỗ trợ Composite models), Computed/Linked entities, Incremental refresh, AutoML.",
+      "hint": "ADLS Gen2 và tính năng Premium",
+      "order_index": 27
+    },
+    {
+      "id": "4f082d35-0f4b-4c3f-8e6a-3de002d164cf",
+      "front_text": "So sánh Advanced Editor, Visual Studio Code và Visual Studio (Power Query SDK).",
+      "back_text": "Advanced Editor: có sẵn nhưng thiếu source control. VS Code: đa nền tảng, hỗ trợ .m/.M/.pq/.PQ nhưng không chạy được M. Visual Studio + SDK: chỉ dùng .pq, có full IntelliSense, chạy M bằng F5 và tích hợp Azure DevOps.",
+      "hint": "Source control, đuôi .pq, phím F5",
+      "order_index": 28
+    }
+  ],
+  "reading": {
+    "id": "0a2629a7-d9e0-4021-b17c-785f225b99a5",
+    "title": "Architecting Scalable Data Retrieval and Transformation Pipelines with Power Query M",
+    "word_count": 669,
+    "estimated_minutes": 4,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "table_completion"
+    ],
+    "selection_rationale": "Ba dạng True/False/Not Given, Matching Features, Table Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Power Query, underpinned by the functional Power Query Formula Language known as M, serves as the unified data ingestion and transformation layer across Power BI Desktop, Power BI Dataflows, Azure Data Factory, and Microsoft Dataverse. Comprising more than 700 built-in functions, M operates as a case-sensitive, zero-based language where expressions are structured within let and in blocks. Notably, the order in which variables are declared inside a let block does not alter the resulting query or its execution plan. To keep enterprise models maintainable, dataset designers organize queries into logical group folders—such as Data Source Parameters, Staging Queries, Fact Table Queries, and Parameter Tables—and disable Enable load for intermediate helper queries, which appear in italics. Disabling Include in report refresh for static sources or empty measure-container tables further conserves system resources during scheduled refreshes."
+      },
+      {
+        "label": "B",
+        "text": "At the foundation of an enterprise retrieval architecture sit data source parameters and staging queries. Parameters return scalar values without querying external systems, enabling seamless switching between development and production environments, dynamic filtering in Power BI Templates, and local data sampling prior to full-scale service refreshes. Staging queries expose database objects through functions such as Sql.Database(), though DirectQuery staging requires an ignored placeholder variable like DummyVariable = null inside the let expression. Furthermore, pure DirectQuery models remain restricted to a single database on a single source server. While structured SQL views allow clean source reference-only queries, unstructured Excel workbooks require explicit typing via Table.TransformColumnTypes() once automatic type detection is disabled. Selecting Currency.Type rather than floating-point type number prevents rounding inaccuracies in financial metrics, whereas leaving a derived column untyped as Any causes it to load as text."
+      },
+      {
+        "label": "C",
+        "text": "For large analytical workloads, ensuring that M transformations fold back into native SQL statements executed by the source database—verified via View Native Query—is critical to protecting gateway and capacity hardware. Common folding-compatible patterns include dynamic date filtering, conditional branching combined with Table.Combine() for staging deployments, and incremental refresh using the reserved date/time parameters RangeStart and RangeEnd. When implementing incremental refresh, only one boundary comparison may include an equality operator to prevent duplicate rows across refresh cycles, and integer YYYYMMDD surrogate keys require a custom conversion function such as ConvertDateKey. Similarly, Table.Join() is generally preferred over the GUI's default Table.NestedJoin() because it folds to the source, although Table.Join() errors during a left outer join if both tables share common column names. By contrast, embedding R or Python scripts forces data source privacy levels to be set to Public on the Power BI Service, rendering them impractical for most enterprises."
+      },
+      {
+        "label": "D",
+        "text": "Rather than duplicating M transformation logic across individual desktop files, organizations can centralize queries in Power BI Dataflows created inside non-personal workspaces on the Power BI Service. Standard import dataflows store ingested tables in Dataverse-compliant folders on Azure Data Lake Storage Gen2, delivering three primary advantages: cross-dataset reusability, source system isolation—since downstream datasets refresh from the data lake without an on-premises gateway—and credential security. Upgrading to Power BI Premium unlocks advanced dataflow capabilities, including an enhanced compute engine for accelerating joins and aggregations, computed and linked entities for in-storage transformations, incremental refresh, AutoML integration, and DirectQuery dataflows. However, composite models that combine import and DirectQuery tables do not currently support dataflows as a data source."
+      },
+      {
+        "label": "E",
+        "text": "Effective lifecycle governance also depends on choosing the appropriate M authoring environment. While the built-in Advanced Editor in Power BI Desktop is convenient for inspecting and refining UI-generated code, it lacks native source control integration. Visual Studio Code, paired with the Power Query / M Language extension, provides lightweight cross-platform syntax highlighting across .m, .M, .pq, and .PQ files, yet it cannot execute M queries directly and still requires manual copy-pasting back into Power BI. For full enterprise development, Visual Studio 2015 or later equipped with the Power Query SDK uses .pq files exclusively, offers complete M IntelliSense, integrates seamlessly with Azure DevOps repositories, and allows developers to execute queries directly via the F5 key while configuring native query and row-limit properties."
+      }
+    ],
+    "sections": [
+      {
+        "id": "b063da32-c446-4593-9e67-7d2a2c12f126",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Choose TRUE if the statement agrees with the passage, FALSE if it contradicts the passage, or NOT GIVEN if the passage does not say.",
+        "items": [
+          {
+            "id": "a3ca1a18-c028-41f1-8980-bf52a9740031",
+            "order_index": 1,
+            "prompt": "Rearranging the sequence of variable declarations inside a Power Query M let block changes the final SQL execution plan.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Notably, the order in which variables are declared inside a let block does not alter the resulting query or its execution plan."
+            },
+            "explanation": "Đáp án FALSE vì đoạn A khẳng định thứ tự khai báo biến bên trong khối let không làm thay đổi câu truy vấn kết quả hay kế hoạch thực thi. (Tham chiếu: Đoạn A)"
+          },
+          {
+            "id": "9c816506-ccd3-4946-b79f-f54ecc47fae4",
+            "order_index": 2,
+            "prompt": "Including an equality operator in both the RangeStart and RangeEnd boundary filters can cause duplicate records across incremental refresh cycles.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "When implementing incremental refresh, only one boundary comparison may include an equality operator to prevent duplicate rows across refresh cycles"
+            },
+            "explanation": "Đáp án TRUE vì đoạn C nêu rõ chỉ một phép so sánh ranh giới được phép chứa toán tử bằng để tránh trùng lặp dòng dữ liệu giữa các chu kỳ làm mới. (Tham chiếu: Đoạn C)"
+          },
+          {
+            "id": "6a110c42-3e6d-4022-8515-b633a2d6bd90",
+            "order_index": 3,
+            "prompt": "Downstream Power BI datasets that refresh from an import dataflow still require an on-premises data gateway whenever the original source is on-premises.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "since downstream datasets refresh from the data lake without an on-premises gateway"
+            },
+            "explanation": "Đáp án FALSE vì đoạn D chỉ ra rằng các dataset phía sau làm mới dữ liệu trực tiếp từ Azure Data Lake Storage Gen2 mà không cần on-premises gateway. (Tham chiếu: Đoạn D)"
+          },
+          {
+            "id": "02b666a4-4f19-4c64-8d83-f386589a7e34",
+            "order_index": 4,
+            "prompt": "Composite models that mix import and DirectQuery storage modes can incorporate Power BI Dataflows as a supported data source.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "However, composite models that combine import and DirectQuery tables do not currently support dataflows as a data source."
+            },
+            "explanation": "Đáp án FALSE vì đoạn D khẳng định rõ các mô hình composite kết hợp import và DirectQuery hiện không hỗ trợ dataflows làm nguồn dữ liệu. (Tham chiếu: Đoạn D)"
+          },
+          {
+            "id": "7e2590d6-ed8d-4764-bb3f-faed28911dcc",
+            "order_index": 5,
+            "prompt": "Microsoft plans to deprecate the Advanced Editor in Power BI Desktop in favor of Visual Studio Code in upcoming releases.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "While the built-in Advanced Editor in Power BI Desktop is convenient for inspecting and refining UI-generated code, it lacks native source control integration."
+            },
+            "explanation": "Đáp án NOT GIVEN vì đoạn E chỉ nêu ưu và nhược điểm của Advanced Editor chứ không hề đề cập đến kế hoạch khai tử công cụ này trong tương lai. (Tham chiếu: Đoạn E)"
+          }
+        ]
+      },
+      {
+        "id": "dd2336dc-572d-4c99-a8f2-575a26c8d970",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each description with the correct feature or tool.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "a",
+            "text": "Advanced Editor"
+          },
+          {
+            "id": "b",
+            "text": "Visual Studio Code (Power Query / M Language extension)"
+          },
+          {
+            "id": "c",
+            "text": "Visual Studio (Power Query SDK)"
+          }
+        ],
+        "items": [
+          {
+            "id": "4a90a1c5-c0ac-4dc0-a7a2-aae0cd6164f0",
+            "order_index": 6,
+            "prompt": "Allows direct inspection of UI-generated code inside Power BI Desktop but lacks native source control",
+            "correct_option_id": "a",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Visual Studio Code, paired with the Power Query / M Language extension, provides lightweight cross-platform syntax highlighting across ."
+            },
+            "explanation": "Đáp án là Advanced Editor; đoạn E cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "239b5a95-7163-48e9-9e17-29630e69ae4f",
+            "order_index": 7,
+            "prompt": "Supports four file extensions (.m, .M, .pq, .PQ) cross-platform yet cannot execute M queries",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Visual Studio Code, paired with the Power Query / M Language extension, provides lightweight cross-platform syntax highlighting across ."
+            },
+            "explanation": "Đáp án là Visual Studio Code (Power Query / M Language extension); đoạn E cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "a6e39970-0d39-4c36-abcb-4451ade9bc87",
+            "order_index": 8,
+            "prompt": "Provides full M IntelliSense and executes queries directly using the F5 key",
+            "correct_option_id": "c",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Visual Studio Code, paired with the Power Query / M Language extension, provides lightweight cross-platform syntax highlighting across ."
+            },
+            "explanation": "Đáp án là Visual Studio (Power Query SDK); đoạn E cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "1b533c57-8b91-492b-8ce8-0d762eb19525",
+            "order_index": 9,
+            "prompt": "Requires manual copy-pasting of authored code back into Power BI despite syntax highlighting",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Visual Studio Code, paired with the Power Query / M Language extension, provides lightweight cross-platform syntax highlighting across ."
+            },
+            "explanation": "Đáp án là Visual Studio Code (Power Query / M Language extension); đoạn E cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "98d1164f-dafc-45b9-828c-f75e7b4eae8d",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table using no more than the stated number of words from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "gaps": [
+          {
+            "id": "34405580-ae94-42eb-a5d6-1747de81dc04",
+            "gap_key": "gap_1",
+            "order_index": 10,
+            "accepted_answers": [
+              "DummyVariable",
+              "dummyvariable"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Database(), though DirectQuery staging requires an ignored placeholder variable like DummyVariable = null inside the let expression."
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là DummyVariable."
+          },
+          {
+            "id": "3a0ac794-7422-4564-a2d0-ff508eecff99",
+            "gap_key": "gap_2",
+            "order_index": 11,
+            "accepted_answers": [
+              "single database",
+              "Single database"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Furthermore, pure DirectQuery models remain restricted to a single database on a single source server."
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là single database."
+          },
+          {
+            "id": "399eaec7-fea9-44c4-8e00-f7afdeaff6e9",
+            "gap_key": "gap_3",
+            "order_index": 12,
+            "accepted_answers": [
+              "Currency.Type",
+              "currency.type"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Selecting Currency."
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là Currency.Type."
+          },
+          {
+            "id": "fe1bece3-aa63-4f97-b8b4-56973e81b20d",
+            "gap_key": "gap_4",
+            "order_index": 13,
+            "accepted_answers": [
+              "Any",
+              "any"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "At the foundation of an enterprise retrieval architecture sit data source parameters and staging queries."
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là Any."
+          }
+        ],
+        "table": {
+          "headers": [
+            "Technical Scenario",
+            "Required M Construct or Constraint"
+          ],
+          "rows": [
+            [
+              "DirectQuery staging query",
+              "Include an ignored variable such as {{gap_1}} = null"
+            ],
+            [
+              "Pure DirectQuery server scope",
+              "Restricted to a {{gap_2}} on a single source server"
+            ],
+            [
+              "Avoiding floating-point rounding errors",
+              "Apply {{gap_3}} instead of type number"
+            ],
+            [
+              "Untyped derived column default",
+              "Treated as {{gap_4}} and loaded into the model as text"
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

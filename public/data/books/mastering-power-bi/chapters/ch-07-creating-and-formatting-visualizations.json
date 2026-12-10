@@ -1,0 +1,1484 @@
+{
+  "chapter_id": "60050490-daad-42ee-94c0-8ac90bb75f4c",
+  "chapter_number": 7,
+  "slug": "ch-07-creating-and-formatting-visualizations",
+  "title": "Chương 7: Creating and Formatting Visualizations (Tạo và định dạng trực quan hóa)",
+  "summary": "Chương 7 hướng dẫn chi tiết quy trình tạo và định dạng các trực quan hóa (visualizations) và thành phần hỗ trợ (elements) trong Power BI Desktop: từ cấu trúc Visualizations pane, Slicers (đồng bộ trang, Custom slicer parameters, What-if parameters, so sánh với Filters pane), Single-value visuals (Card, KPI, Gauge), Map visuals (Bubble, Filled, Shape, Azure, ArcGIS), Waterfall chart, Power Platform visuals (Power Apps, Power Automate), Premium visuals (Scorecard, Paginated reports), Elements (Text box, Buttons, Shapes, Images) cho đến các kỹ thuật định dạng nâng cao như Tooltips & DAX fusion, Report page tooltips, Ribbon charts, Conditional formatting, Custom format strings, Sparklines, Values as rows và Scatter charts.",
+  "questions": [
+    {
+      "id": "1cd1261c-4c06-44f3-9f37-02dc4b7f3372",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Trong chế độ Report view của Power BI Desktop, Visualizations pane được chia thành ba sub-pane nào theo thứ tự từ trái sang phải?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fields, Filters và Bookmarks"
+        },
+        {
+          "id": "b",
+          "text": "Data, Model và Report"
+        },
+        {
+          "id": "c",
+          "text": "Visual, General và Properties"
+        },
+        {
+          "id": "d",
+          "text": "Build visual, Format và Analytics"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Visualizations pane gồm ba sub-pane từ trái sang phải là Build visual (tạo visual và kéo thả trường vào field wells), Format (chứa hai tab Visual và General) và Analytics. Các phương án khác là tên pane khác, tên view hoặc tên tab bên trong Format. (Tham chiếu: Chương 7 – Mục The Visualizations pane)"
+    },
+    {
+      "id": "6dcd271f-b463-4e02-a0c7-d85b77f0dcef",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Theo mặc định trên thẻ Selection của Slicer settings, người dùng cuối cần thao tác như thế nào để chọn nhiều giá trị cùng lúc trong một Slicer thông thường?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bật nút Search trên thẻ Options trước khi chọn"
+        },
+        {
+          "id": "b",
+          "text": "Giữ phím Ctrl trong khi nhấp chọn các giá trị"
+        },
+        {
+          "id": "c",
+          "text": "Chuyển Orientation từ Vertical sang Horizontal"
+        },
+        {
+          "id": "d",
+          "text": "Nhấp đúp vào từng giá trị cần chọn"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Mặc định tùy chọn Multi-select with CTRL được bật trên thẻ Selection của Slicer settings, yêu cầu giữ phím Ctrl để chọn nhiều mục. Search chỉ hỗ trợ tìm kiếm giá trị văn bản, còn Orientation chỉ đổi hướng hiển thị danh sách. (Tham chiếu: Chương 7 – Mục Slicers)"
+    },
+    {
+      "id": "3dadbe10-bd92-42ab-8ea5-ae9c346c20c2",
+      "order_index": 3,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Khi thiết kế Slicer cho một cột văn bản (text) có rất nhiều giá trị duy nhất và diện tích canvas hạn chế, những thiết lập nào sau đây giúp tối ưu trải nghiệm người dùng? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển kiểu hiển thị Slicer sang dạng Dropdown để tiết kiệm không gian"
+        },
+        {
+          "id": "b",
+          "text": "Kích hoạt ô Search trong thẻ Options hoặc dùng menu ellipsis (...)"
+        },
+        {
+          "id": "c",
+          "text": "Bật tùy chọn Show \"Select all\" khi người dùng thường chỉ cần loại trừ vài mục"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển cột đó thành What-if parameter trên tab Modeling"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Dropdown giúp tiết kiệm không gian canvas; Show \"Select all\" hữu ích khi cần chọn hầu hết và chỉ loại trừ một vài giá trị; Search hỗ trợ tìm nhanh trên cột kiểu text. What-if parameter chỉ hỗ trợ giá trị số (numeric), không dùng được cho cột text. (Tham chiếu: Chương 7 – Mục Slicers & What-if parameters)"
+    },
+    {
+      "id": "c0a8b3db-67b5-49d8-a4f7-9d9fb7fbec52",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trong cửa sổ Sync slicers, sau khi nhấn \"Add and sync with all pages\", bạn muốn một Slicer ở trang 1 lọc dữ liệu cho cả 4 trang nhưng KHÔNG hiển thị hộp Slicer đó trên các trang 2, 3, 4. Bạn cần làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt lại Orientation của Slicer sang Horizontal"
+        },
+        {
+          "id": "b",
+          "text": "Khóa Slicer bằng biểu tượng ổ khóa trong Sync slicers pane"
+        },
+        {
+          "id": "c",
+          "text": "Bỏ chọn cột Visible (biểu tượng con mắt) ở các trang 2, 3, 4"
+        },
+        {
+          "id": "d",
+          "text": "Bỏ chọn cột Sync (hai mũi tên) ở các trang 2, 3, 4"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong Sync slicers pane, cột Sync (hai mũi tên) điều khiển việc áp dụng bộ lọc sang trang khác, còn cột Visible (con mắt) quyết định Slicer có hiển thị trên trang đó hay không. Bỏ chọn Visible ở trang 2–4 sẽ ẩn Slicer nhưng vẫn giữ đồng bộ bộ lọc. (Tham chiếu: Chương 7 – Mục Slicer synchronization)"
+    },
+    {
+      "id": "abb7c07e-9489-4ddc-bb7d-98d713d36636",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Khi xây dựng Custom slicer parameter để người dùng chọn kỳ phân tích (WTD, MTD, YTD) điều khiển một DAX measure, thiết lập nào sau đây là chuẩn xác nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Viết lại toàn bộ logic tính toán WTD/MTD/YTD bên trong câu lệnh FORMAT()"
+        },
+        {
+          "id": "b",
+          "text": "Tạo bảng tham số có quan hệ 1-nhiều với bảng Fact"
+        },
+        {
+          "id": "c",
+          "text": "Dùng What-if parameter vì nó hỗ trợ danh sách giá trị văn bản"
+        },
+        {
+          "id": "d",
+          "text": "Dùng bảng ngắt kết nối (không có relationship), bật Single select và kết hợp SELECTEDVALUE() với SWITCH(TRUE(), ...)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Bảng tham số không được tạo relationship với các bảng khác; bật Single select (radio buttons) để tránh chọn nhiều giá trị cùng lúc và dùng SELECTEDVALUE() (có tham số mặc định thứ 2) kết hợp SWITCH(TRUE(), ...) gọi các measure có sẵn. (Tham chiếu: Chương 7 – Mục Custom slicer parameters)"
+    },
+    {
+      "id": "b53b98da-3bce-4cf0-a066-edc6897b39ee",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Trong công thức `SELECTEDVALUE('Date Parameter'[Date Period Selection], \"Year to Date\")`, tham số thứ hai `\"Year to Date\"` phát huy tác dụng trong tình huống nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi Slicer được chuyển sang chế độ Dropdown thay vì List"
+        },
+        {
+          "id": "b",
+          "text": "Khi người dùng không chọn giá trị nào hoặc chọn nhiều hơn một giá trị trong Slicer"
+        },
+        {
+          "id": "c",
+          "text": "Khi bảng 'Date Parameter' có quan hệ Active với bảng Date"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ khi người dùng chọn đúng một giá trị là \"Year to Date\""
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Tham số thứ hai của SELECTEDVALUE() là giá trị dự phòng (alternate result) trả về khi không có giá trị nào được chọn hoặc có từ 2 giá trị trở lên được chọn trong ngữ cảnh lọc. (Tham chiếu: Chương 7 – Mục Custom slicer parameters)"
+    },
+    {
+      "id": "706dda27-a834-496f-bda6-4ece6b6cf590",
+      "order_index": 7,
+      "question_type": "multi_select",
+      "difficulty": "easy",
+      "prompt": "Khi tạo một What-if parameter từ tab Modeling -> New parameter trong Power BI Desktop, hệ thống tự động tạo ra những thành phần nào? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một relationship một-một tự động nối với bảng Fact chính"
+        },
+        {
+          "id": "b",
+          "text": "Một thanh trượt (slider bar slicer) độc quyền cho phép kéo chọn giá trị"
+        },
+        {
+          "id": "c",
+          "text": "Một DAX measure dùng hàm SELECTEDVALUE() để lấy giá trị người dùng chọn"
+        },
+        {
+          "id": "d",
+          "text": "Một bảng tính toán (calculated table) một cột dùng hàm GENERATESERIES()"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "What-if parameter tự động tạo ra 3 thứ: bảng 1 cột dùng GENERATESERIES(), measure dùng SELECTEDVALUE(..., 0) và một slider bar slicer. Bảng tham số luôn đứng độc lập, không tự tạo relationship với bảng Fact. (Tham chiếu: Chương 7 – Mục What-if parameters)"
+    },
+    {
+      "id": "2045b2c8-b618-439a-bbd8-cbc04e476410",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trong tình huống nào tác giả báo cáo NÊN tạo các trang báo cáo riêng biệt (dedicated report pages) cho từng khu vực kinh doanh thay vì gộp chung một trang dùng Slicer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi mọi khu vực đều phân tích cùng bộ measure và không cần tính năng đặc thù theo trang"
+        },
+        {
+          "id": "b",
+          "text": "Khi muốn tiết kiệm tối đa thời gian bảo trì giao diện báo cáo"
+        },
+        {
+          "id": "c",
+          "text": "Khi cần thiết lập email subscriptions, data alerts hoặc ghim visual lên dashboard riêng cho từng khu vực"
+        },
+        {
+          "id": "d",
+          "text": "Khi người dùng thường xuyên phải chọn nhiều khu vực cùng lúc để so sánh"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trang báo cáo riêng đã lọc sẵn rất cần thiết để hỗ trợ email subscriptions theo từng trang, data alerts và dashboard pinning cho từng khu vực cụ thể. Nếu mọi khu vực dùng chung logic và cần so sánh nhiều vùng, Slicer sẽ giúp gộp trang và dễ bảo trì hơn. (Tham chiếu: Chương 7 – Mục Page filter or slicer?)"
+    },
+    {
+      "id": "aa707289-3744-4a79-a115-8e31ff9b1e14",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "So với việc đặt Slicer trực tiếp trên canvas, ưu điểm chính của việc đưa các bộ lọc ít dùng (less frequently used) vào Filters pane là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hỗ trợ đồng bộ tự động qua Sync slicers pane"
+        },
+        {
+          "id": "b",
+          "text": "Tiết kiệm không gian report canvas và tránh phát sinh các truy vấn (queries) không cần thiết"
+        },
+        {
+          "id": "c",
+          "text": "Cho phép tạo thanh trượt What-if parameter trực tiếp trong Filters pane"
+        },
+        {
+          "id": "d",
+          "text": "Filters pane trực quan hơn và không cần hướng dẫn người dùng mới"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Filters pane giúp giữ lại diện tích canvas cho các visual quan trọng và tránh tạo thêm truy vấn thừa như Slicer. Tuy nhiên Filters pane kém trực quan hơn với người dùng cuối so với Slicer trên canvas. (Tham chiếu: Chương 7 – Mục Page filter or slicer?)"
+    },
+    {
+      "id": "08ef58e8-949f-40c2-b490-3fbe582bbf48",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Mặc dù có thiết kế đơn giản hơn KPI và Gauge, Card visual vẫn được ưa chuộng hàng đầu trong báo cáo Power BI nhờ hai khả năng đặc thù nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hỗ trợ đa chuỗi giá trị (multiple series) và kích hoạt data alerts trên Power BI service"
+        },
+        {
+          "id": "b",
+          "text": "Hiển thị đường xu hướng lịch sử và tự động vẽ vùng tô bóng phía sau"
+        },
+        {
+          "id": "c",
+          "text": "Có 5 field wells linh hoạt để đặt Minimum, Maximum và Target value"
+        },
+        {
+          "id": "d",
+          "text": "Sự đơn giản (hỗ trợ cả văn bản qua DAX) và khả năng kích hoạt data alerts trên Power BI service"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Card visual nổi bật nhờ tính đơn giản (hiển thị được cả số lẫn văn bản động từ DAX measure, có thể conditional formatting màu) và khả năng thiết lập data alerts trên Power BI service. (Tham chiếu: Chương 7 – Mục The Card visual)"
+    },
+    {
+      "id": "e9ab431f-7522-4f2b-80d8-9c3f598c0dc7",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Một nhà phân tích muốn so sánh doanh thu hiện tại với mục tiêu (Target), nhưng dữ liệu hiện tại KHÔNG có cột thời gian hoặc cột số phù hợp để làm Trend axis. Visual nào phù hợp hơn trong trường hợp này và nhược điểm của nó là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Waterfall chart; nhược điểm là không hiển thị được giá trị mục tiêu"
+        },
+        {
+          "id": "b",
+          "text": "KPI visual; nhược điểm là chỉ chấp nhận tối đa 2 field wells"
+        },
+        {
+          "id": "c",
+          "text": "Gauge visual; nhược điểm là chiếm diện tích canvas lớn so với lượng thông tin hiển thị"
+        },
+        {
+          "id": "d",
+          "text": "Card visual; nhược điểm là không hỗ trợ conditional formatting màu sắc"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "KPI visual bắt buộc phải có cả Indicator và Trend axis mới hiển thị được. Khi thiếu Trend axis, Gauge visual (chỉ bắt buộc Value) là lựa chọn thay thế để so sánh với Target value, nhưng nhược điểm là tốn nhiều không gian canvas cho ít thông tin. (Tham chiếu: Chương 7 – Mục The KPI visual & Gauge visual)"
+    },
+    {
+      "id": "caec29e8-90ef-44d1-9c92-994a5d3b4cd3",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Khi cấu hình Gauge visual, nếu bạn muốn cung đồng hồ (gauge arc) đầy 100% đúng thời điểm chỉ số đạt ngưỡng mục tiêu thay vì chỉ vẽ một vạch mục tiêu ở giữa, bạn nên đặt measure mục tiêu vào field well nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Maximum value"
+        },
+        {
+          "id": "b",
+          "text": "Minimum value"
+        },
+        {
+          "id": "c",
+          "text": "Target value"
+        },
+        {
+          "id": "d",
+          "text": "Tooltips"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đặt measure mục tiêu vào Maximum value thay vì Target value sẽ khiến cung Gauge đầy hoàn toàn khi Value chạm mức mục tiêu. Nếu bỏ trống Minimum/Maximum, Power BI tự chọn thang đo. (Tham chiếu: Chương 7 – Mục Gauge visual)"
+    },
+    {
+      "id": "e217ef27-8459-4025-866f-b2645bb80f74",
+      "order_index": 13,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về các Map visuals trong Power BI Desktop? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Với mô hình DirectQuery, Data category địa lý chỉ có thể gán từ Report view (không gán được trong Data view)"
+        },
+        {
+          "id": "b",
+          "text": "Shape map và Azure map đang ở trạng thái preview nên chỉ nên dùng cho mục đích thử nghiệm"
+        },
+        {
+          "id": "c",
+          "text": "Việc gán Data category và dùng hệ phân cấp (Country, State, City) giúp giảm lỗi định vị địa điểm trùng tên"
+        },
+        {
+          "id": "d",
+          "text": "Shape map hỗ trợ đầy đủ hai field wells Latitude và Longitude để định vị chính xác"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Shape map và Azure map ở dạng preview nên chỉ dùng để thử nghiệm; với DirectQuery không có Data view nên Data category chỉ gán ở Report view; gán Data category và hierarchy giúp Bing Maps định vị chính xác. Shape map là ngoại lệ duy nhất KHÔNG có Latitude/Longitude wells. (Tham chiếu: Chương 7 – Mục Map visuals)"
+    },
+    {
+      "id": "3a7bc2a4-06b2-454e-acb4-8134cee0175e",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Trên Bubble map visual, điều gì xảy ra khi bạn kéo một cột phân loại vào field well Legend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI bắt buộc phải điền thêm tọa độ Latitude và Longitude"
+        },
+        {
+          "id": "b",
+          "text": "Các bong bóng chuyển thành biểu đồ tròn (pie charts) và field well Color saturation không còn sử dụng được"
+        },
+        {
+          "id": "c",
+          "text": "Bản đồ tự động chuyển sang dạng Filled map theo màu sắc từng khu vực"
+        },
+        {
+          "id": "d",
+          "text": "Tính năng Color saturation được kích hoạt bổ sung để tô đậm từng lát cắt"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi đưa cột vào Legend của Bubble map, các bong bóng sẽ biến thành biểu đồ tròn (pie charts) chia tỷ lệ theo các giá trị trong Legend; đồng thời Color saturation chỉ dùng được khi Legend đang trống. (Tham chiếu: Chương 7 – Mục Bubble map)"
+    },
+    {
+      "id": "223f00e2-d391-4931-9fd2-fa49561a387b",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Trên Filled map có hệ phân cấp Country -> State -> City trong Location well, sự khác biệt giữa \"Expand all down one level\" và \"Go to the next level\" là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"Expand all down one level\" giữ ngữ cảnh giá trị cha (Country) khi vẽ cấp con (State), còn \"Go to the next level\" chỉ vẽ cấp con mà không có ngữ cảnh cha"
+        },
+        {
+          "id": "b",
+          "text": "Cả hai đều yêu cầu bật nút Drill-down ở góc trên bên phải mới hoạt động"
+        },
+        {
+          "id": "c",
+          "text": "\"Go to the next level\" tự động tắt Auto-zoom và đổi nền bản đồ sang Grayscale"
+        },
+        {
+          "id": "d",
+          "text": "\"Go to the next level\" giữ nguyên ngữ cảnh quốc gia cha, còn \"Expand all down one level\" bỏ qua ngữ cảnh cha"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khi tắt chế độ drill-down, \"Expand all down one level\" kết hợp cả cha và con (ví dụ chỉ vẽ các bang nằm trong từng quốc gia tương ứng), trong khi \"Go to the next level\" chỉ truyền tên cấp con cho Bing Maps mà mất ngữ cảnh cha, dễ gây định vị nhầm. (Tham chiếu: Chương 7 – Mục Filled map)"
+    },
+    {
+      "id": "b9b34815-0f1d-41f3-97c5-67b6102a722a",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Waterfall chart trong Power BI mặc định tự động tính toán và tô màu biến động (variance) giữa hai kỳ theo quy ước màu sắc nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ tô một màu duy nhất cho toàn bộ các cột Breakdown"
+        },
+        {
+          "id": "b",
+          "text": "Tăng: xanh lá (green); Không đổi: vàng (yellow); Giảm: đỏ (red)"
+        },
+        {
+          "id": "c",
+          "text": "Tăng: xanh dương; Không đổi: xám; Giảm: cam"
+        },
+        {
+          "id": "d",
+          "text": "Tăng: đỏ; Không đổi: xanh lá; Giảm: vàng"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Waterfall chart mặc định sắp xếp các phần tử biến động lớn nhất từ kỳ đầu (trái) sang kỳ cuối (phải) với màu xanh lá cho tăng (increase), vàng cho không đổi (no change) và đỏ cho giảm (decrease), cùng 4 giá trị mặc định trong tooltip. (Tham chiếu: Chương 7 – Mục Waterfall chart)"
+    },
+    {
+      "id": "5b8235cb-8202-40af-bccb-ffc8bbd9a595",
+      "order_index": 17,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Về hai Power Platform visuals tích hợp sẵn trong Power BI Desktop (Power Apps và Power Automate), những nhận định nào sau đây là chính xác? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu truyền cho flow trong Power Automate được kéo vào field well Power Automate data"
+        },
+        {
+          "id": "b",
+          "text": "Cả Power Apps và Power Automate visuals đều yêu cầu giấy phép Power BI Premium mới hiển thị được"
+        },
+        {
+          "id": "c",
+          "text": "Power Automate visual có thể bị lọc chéo (cross-filtered) bởi các visual khác trên trang trước khi người dùng bấm nút kích hoạt flow"
+        },
+        {
+          "id": "d",
+          "text": "Khi chọn Create new trong Power Apps visual, Power BI mở make.powerapps.com kèm một màn hình mặc định chứa gallery control"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Power Automate visual hỗ trợ cross-filtering từ các visual khác để gửi dữ liệu đã lọc (ví dụ danh sách email) vào flow; Power Apps visual mở make.powerapps.com với gallery control mặc định. Yêu cầu giấy phép Premium/PPU áp dụng cho Scorecard và Paginated report, không phải nhóm Power Platform visuals. (Tham chiếu: Chương 7 – Mục Power Platform visuals & Premium visuals)"
+    },
+    {
+      "id": "3f18d45d-c0e3-41c4-b483-6f29f7dda396",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Hai visual chuẩn nào trong Power BI Desktop chỉ dành riêng cho các giấy phép theo dung lượng (Power BI Premium hoặc Premium Per User - PPU)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "KPI visual và Gauge visual"
+        },
+        {
+          "id": "b",
+          "text": "Ribbon chart và Waterfall chart"
+        },
+        {
+          "id": "c",
+          "text": "Scorecard visual và Paginated report visual"
+        },
+        {
+          "id": "d",
+          "text": "Power Apps visual và Power Automate visual"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Scorecard (theo dõi Goals) và Paginated report (định dạng pixel-perfect bằng RDL, xuất lượng lớn dữ liệu/PDF) là hai Premium visuals yêu cầu Power BI Premium hoặc PPU. (Tham chiếu: Chương 7 – Mục Premium visuals)"
+    },
+    {
+      "id": "82885090-a9c1-4aac-89d6-2fb1225f0779",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trong tab Insert -> Buttons của Power BI Desktop có 9 loại nút bấm khác nhau (như Back, Reset, Information, Help...). Sự khác biệt thực chất giữa 9 loại nút này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi nút có giới hạn số lượng bookmark kích hoạt khác nhau"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ khác nhau ở biểu tượng (icon) và hành động (Action) mặc định ban đầu, cả hai đều có thể thay đổi sau khi tạo"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ nút Back mới kích hoạt được thẻ Action, các nút khác chỉ dùng để trang trí"
+        },
+        {
+          "id": "d",
+          "text": "Mỗi loại nút chỉ hoạt động ở một chế độ xem riêng (Desktop hoặc Service)"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Điểm khác biệt duy nhất giữa 9 loại nút là icon và Action mặc định khi mới chèn; tác giả hoàn toàn có thể đổi lại icon lẫn Action (Back, Bookmark, Drill through, Page navigation, Q&A, Web URL) sau khi tạo. (Tham chiếu: Chương 7 – Mục Elements)"
+    },
+    {
+      "id": "851d6ea0-a124-4898-acbb-43382327d5c4",
+      "order_index": 20,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Vì sao việc thêm nhiều measure vào field well Tooltips của một biểu đồ thường KHÔNG làm giảm hiệu năng đáng kể nếu các measure đó dựa trên cùng một bảng Fact?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Power BI bỏ qua ngữ cảnh lọc (filter context) của điểm dữ liệu khi tính tooltip"
+        },
+        {
+          "id": "b",
+          "text": "Vì field well Tooltips chỉ tính toán lại dữ liệu khi làm mới toàn bộ dataset"
+        },
+        {
+          "id": "c",
+          "text": "Vì cơ chế DAX fusion tự động tối ưu kế hoạch truy vấn thành một storage engine query duy nhất cho các measure cùng fact table"
+        },
+        {
+          "id": "d",
+          "text": "Vì Power BI lưu cache toàn bộ tooltip dưới dạng ảnh tĩnh"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Nhờ DAX fusion, các measure có cùng bảng Fact được gộp thành một storage engine query duy nhất, giúp hiển thị thêm ngữ cảnh trong Tooltips mà không gây suy giảm hiệu năng đáng kể. (Tham chiếu: Chương 7 – Mục Tooltips)"
+    },
+    {
+      "id": "94b52ef9-ba33-4c57-b5b4-2ebacf180d81",
+      "order_index": 21,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Khi thiết lập một Report page tooltip tùy chỉnh, những bước hoặc lưu ý nào sau đây là ĐÚNG? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc phải đặt Canvas settings -> Type là Tooltip thì trang mới hoạt động được như một tooltip"
+        },
+        {
+          "id": "b",
+          "text": "Kéo measure hoặc cột mục tiêu vào field well Tooltip Fields của trang tooltip để tự động liên kết"
+        },
+        {
+          "id": "c",
+          "text": "Bật thuộc tính Allow use as tooltip trong thẻ Page information của trang tooltip"
+        },
+        {
+          "id": "d",
+          "text": "Nên dùng các visual nhỏ gọn như Card hoặc KPI trên trang tooltip và xem ở chế độ Actual size khi thiết kế"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Allow use as tooltip và kéo trường vào Tooltip Fields là cơ chế liên kết chính; nên dùng Card/KPI và xem Actual size để căn chỉnh chuẩn. Lưu ý: đặt Canvas settings -> Type = Tooltip được khuyến nghị để rõ mục đích trang, nhưng về mặt kỹ thuật KHÔNG bắt buộc để trang hoạt động. (Tham chiếu: Chương 7 – Mục Report page tooltips)"
+    },
+    {
+      "id": "f717c652-1a28-4e4e-9f0b-7d75b8bcb37f",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Điểm khác biệt cốt lõi giữa Ribbon chart và Stacked column chart thông thường trong Power BI là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ribbon chart không hỗ trợ Tooltip khi rê chuột vào dải nối giữa các kỳ"
+        },
+        {
+          "id": "b",
+          "text": "Ribbon chart hiển thị cả trục Y bên trái và trục Y phụ bên phải để đọc tổng giá trị cột"
+        },
+        {
+          "id": "c",
+          "text": "Ribbon chart sắp xếp lại thứ tự các phân loại (categories) theo giá trị trong từng cột, nối chúng bằng dải ruy-băng để nổi bật sự thay đổi thứ hạng và hiện không có trục Y"
+        },
+        {
+          "id": "d",
+          "text": "Ribbon chart đặt các giá trị Legend thành nhiều cột đứng cạnh nhau thay vì xếp chồng"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Ribbon chart là biến thể của Stacked column chart nhưng tự động xếp hạng các category theo giá trị trong mỗi cột và nối bằng dải ribbon (tooltip hiển thị giá trị 2 kỳ, chênh lệch và thay đổi thứ hạng), đồng thời hiện chưa có Y-axis để đọc tổng. (Tham chiếu: Chương 7 – Mục Column and line charts)"
+    },
+    {
+      "id": "faf9c57c-2639-4e20-9639-f8ed5b478400",
+      "order_index": 23,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Vì Line chart không có nút `fx` để tô màu có điều kiện trực tiếp cho đoạn đường gấp khúc như Column chart, kỹ thuật thay thế chuẩn trong Power BI là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo thêm một DAX measure điều kiện chỉ trả về giá trị khi thỏa ngưỡng (và trả về BLANK() khi ngoài ngưỡng), đặt chung lên trục Y với màu sắc/kiểu đường tương phản"
+        },
+        {
+          "id": "b",
+          "text": "Chuyển Line chart sang Ribbon chart để tự động tô màu theo thứ hạng"
+        },
+        {
+          "id": "c",
+          "text": "Dùng hàm FORMAT() trả về mã màu Hex trong chính measure doanh số"
+        },
+        {
+          "id": "d",
+          "text": "Dùng tính năng Data bars trong Conditional formatting của bảng"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Để làm nổi bật đoạn đường vượt/dưới ngưỡng trên Line chart, tác giả tạo measure phụ dùng IF(..., ..., BLANK()), đưa vào chung Line chart với measure gốc và chỉnh màu tương phản, nét đứt (Dashed) hoặc độ dày nét (Stroke width) lớn hơn. (Tham chiếu: Chương 7 – Mục Line chart conditional formatting)"
+    },
+    {
+      "id": "92ff43ff-1e6e-4f49-aaf5-5d85766fc1da",
+      "order_index": 24,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Nhược điểm lớn nhất của việc dùng hàm DAX `FORMAT([Sales], \"$0,,.0M\")` thay cho thuộc tính Display units hoặc Custom format strings là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm FORMAT() chỉ chạy được trên Card visual, không chạy được trong Table hoặc Matrix"
+        },
+        {
+          "id": "b",
+          "text": "Hàm FORMAT() không hỗ trợ chia cho 1.000 hoặc 1.000.000 bằng dấu phẩy"
+        },
+        {
+          "id": "c",
+          "text": "Hàm FORMAT() làm vô hiệu hóa hoàn toàn cơ chế DAX fusion"
+        },
+        {
+          "id": "d",
+          "text": "Hàm FORMAT() chuyển đổi giá trị số thành kiểu văn bản (text), làm mất khả năng tính toán hoặc vẽ trên trục số"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Hàm FORMAT() biến kết quả số thành chuỗi văn bản (text), gây bất tiện khi sắp xếp số học hoặc đưa vào biểu đồ/trục Y. Ngược lại, Custom format strings (do Chelsie Eiden phát triển) vẫn giữ nguyên kiểu dữ liệu số gốc. (Tham chiếu: Chương 7 – Mục Table and matrix visuals & Custom format strings)"
+    },
+    {
+      "id": "04690f57-fa6e-4b9d-9bdc-69a8c5c669cd",
+      "order_index": 25,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Những ứng dụng thực tế nào sau đây có thể thực hiện được nhờ Custom format strings trong Power BI mà vẫn giữ nguyên kiểu dữ liệu số (numeric)? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hiển thị thời lượng (duration) dạng `hh:mm:ss` bằng chuỗi định dạng `00:00:00` kết hợp phép tính tách giờ/phút/giây"
+        },
+        {
+          "id": "b",
+          "text": "Định dạng hàng nghìn hoặc hàng triệu (`$0,.0K`, `$0,,.0M`) cho measure dùng trong mọi loại visual"
+        },
+        {
+          "id": "c",
+          "text": "Tự động tạo thanh trượt What-if parameter mà không cần hàm GENERATESERIES()"
+        },
+        {
+          "id": "d",
+          "text": "Hiển thị giá trị ngày tháng (DatesInY) trên trục Y của biểu đồ bằng chuỗi `00\\/00\\/0000`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Custom format strings giữ nguyên kiểu số nên giúp hiển thị thời lượng `00:00:00`, đưa ngày tháng lên trục Y (vốn chỉ nhận kiểu số) qua `00\\/00\\/0000`, và rút gọn đơn vị tiền tệ trên mọi visual. Nó không liên quan đến việc tạo What-if parameter. (Tham chiếu: Chương 7 – Mục Custom format strings)"
+    },
+    {
+      "id": "36ad3a75-e462-4b4e-b829-36ce514a96c3",
+      "order_index": 26,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Khi định nghĩa nhiều quy tắc (Rules) trong Conditional formatting cho Table hoặc Matrix visual, nếu một ô dữ liệu đồng thời thỏa mãn điều kiện của cả quy tắc trên cùng và quy tắc dưới cùng, Power BI sẽ áp dụng quy tắc nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI tự động trộn hai màu của hai quy tắc lại với nhau"
+        },
+        {
+          "id": "b",
+          "text": "Quy tắc nằm ở trên cùng được ưu tiên áp dụng"
+        },
+        {
+          "id": "c",
+          "text": "Power BI báo lỗi xung đột và không tô màu ô đó"
+        },
+        {
+          "id": "d",
+          "text": "Quy tắc nằm ở dưới hơn được áp dụng vì các quy tắc được đánh giá từ dưới lên trên (bottom to top)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Power BI đánh giá các quy tắc Conditional formatting theo thứ tự từ dưới lên trên (bottom to top), do đó nếu một ô thỏa mãn nhiều quy tắc, quy tắc ở vị trí thấp hơn sẽ được áp dụng. Người dùng có thể đổi thứ tự bằng mũi tên lên/xuống. (Tham chiếu: Chương 7 – Mục Table and matrix conditional formatting)"
+    },
+    {
+      "id": "466672fd-5d56-4b24-8c5f-94b87a0f0e11",
+      "order_index": 27,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Về Conditional formatting trong Table và Matrix, những khả năng nào sau đây được Power BI hỗ trợ? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data bars hỗ trợ phân biệt hướng âm/dương và tùy chọn chỉ hiển thị thanh bar (ẩn con số)"
+        },
+        {
+          "id": "b",
+          "text": "Cho phép gán quy tắc conditional formatting trực tiếp lên Sparklines bằng nút fx"
+        },
+        {
+          "id": "c",
+          "text": "Hỗ trợ 5 dạng: Background color, Font color, Data bars, Icons và Web URL"
+        },
+        {
+          "id": "d",
+          "text": "Dùng chế độ Field value tham chiếu tới một DAX measure trả về tên màu (như \"Green\") hoặc mã Hex (như \"#00ff00\")"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Power BI hỗ trợ 5 dạng conditional formatting cho Table/Matrix, Data bars có tùy chọn hướng âm/dương và show bar only, và Field value cho phép dùng DAX measure trả về tên màu chuẩn hoặc mã Hex. Sparklines là đường xu hướng nhỏ thêm từ tab Insert, không dùng nút fx của conditional formatting ô bảng. (Tham chiếu: Chương 7 – Mục Table and matrix conditional formatting & Sparklines)"
+    },
+    {
+      "id": "fe764709-04c4-41af-8a34-df1e2e60f459",
+      "order_index": 28,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Làm thế nào để thêm một Sparkline vào Table hoặc Matrix visual trong Power BI Desktop?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chọn Table/Matrix visual, sau đó nhấn Add a sparkline trên tab Insert của thanh ribbon"
+        },
+        {
+          "id": "b",
+          "text": "Dùng hàm DAX SPARKLINE() bên trong một Custom format string"
+        },
+        {
+          "id": "c",
+          "text": "Tạo một Line chart riêng rồi kéo thả đè lên cột của Table"
+        },
+        {
+          "id": "d",
+          "text": "Vào Format pane -> Specific column và bật công tắc Sparkline"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Nút Add a sparkline trên tab Insert chỉ kích hoạt khi một Table hoặc Matrix visual đang được chọn. Sau khi cấu hình Y-axis, Summarization và X-axis, Sparkline được thêm thẳng vào field well Values của bảng. (Tham chiếu: Chương 7 – Mục Sparklines)"
+    },
+    {
+      "id": "c0d51365-9f4b-47b3-ab60-e474136945dc",
+      "order_index": 29,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Để hiển thị nhiều DAX measures nằm theo từng dòng (rows) thay vì nằm theo từng cột (columns) trong Matrix visual giống bố cục PivotTable của Excel, bạn cần bật tùy chọn nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Values -> Options -> Switch values to rows"
+        },
+        {
+          "id": "b",
+          "text": "General -> Properties -> Orientation = Horizontal"
+        },
+        {
+          "id": "c",
+          "text": "Insert -> Add a sparkline -> Values on rows"
+        },
+        {
+          "id": "d",
+          "text": "View -> Sync slicers -> Switch rows"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Tính năng độc quyền của Matrix visual giúp đưa các measures xuống làm hàng là bật Switch values to rows trong thẻ Options thuộc mục Values của Format sub-pane. (Tham chiếu: Chương 7 – Mục Values as rows)"
+    },
+    {
+      "id": "f013cb6d-121a-4583-980a-025122be85ba",
+      "order_index": 30,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Ngoài việc dùng màu sắc để phân biệt các nhóm Legend trên Scatter chart, tác giả báo cáo nên kết hợp tùy chỉnh nào để hỗ trợ người dùng gặp khiếm khuyết về thị giác (nhận diện màu sắc)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển Scatter chart sang Filled map với chế độ Grayscale"
+        },
+        {
+          "id": "b",
+          "text": "Ẩn cả hai trục X Axis và Y Axis để giảm rối mắt"
+        },
+        {
+          "id": "c",
+          "text": "Tắt hoàn toàn Legend và chỉ giữ lại một kích thước chấm tròn cố định"
+        },
+        {
+          "id": "d",
+          "text": "Tùy chỉnh hình dạng điểm đánh dấu (marker shapes như tam giác, thoi, vuông) và tăng kích thước shape (ví dụ 40%)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Tùy chỉnh marker shapes khác nhau cho từng nhóm Legend kết hợp tăng kích thước điểm đánh dấu giúp người dùng khó phân biệt màu sắc vẫn đọc chính xác dữ liệu trên Scatter chart. (Tham chiếu: Chương 7 – Mục Scatter charts)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "9c3eb8ac-3cf6-4f47-8673-c946eb886305",
+      "front_text": "Ba sub-pane trong Visualizations pane gồm những gì?",
+      "back_text": "Build visual (trái), Format (giữa), Analytics (phải).",
+      "hint": "3 vùng điều khiển chính",
+      "order_index": 1
+    },
+    {
+      "id": "953b5abf-dcd9-4d4f-806b-106039241ded",
+      "front_text": "Hai tab bên trong Format sub-pane là gì?",
+      "back_text": "Visual (thuộc tính riêng của visual) và General (Properties, Size, Position, Title, Tooltips chung).",
+      "hint": "2 tab định dạng",
+      "order_index": 2
+    },
+    {
+      "id": "c1e5946c-56d7-4d7d-9849-68c98523f972",
+      "front_text": "Khi nào nên dùng Slicer thay cho Filters pane và ngược lại?",
+      "back_text": "Dùng Slicer (hoặc Dropdown) cho bộ lọc tần suất cao; đưa bộ lọc ít dùng vào Filters pane để tiết kiệm canvas và tránh query thừa.",
+      "hint": "Canvas vs tần suất lọc",
+      "order_index": 3
+    },
+    {
+      "id": "4f05fb75-9c5c-4ee5-b231-87920a03a8d6",
+      "front_text": "Hai biểu tượng cột trong Sync slicers pane có ý nghĩa gì?",
+      "back_text": "Sync (hai mũi tên): đồng bộ lọc sang trang; Visible (con mắt): hiện hoặc ẩn Slicer trên trang đó.",
+      "hint": "Đồng bộ và hiển thị",
+      "order_index": 4
+    },
+    {
+      "id": "c218b1d3-c3be-4f05-bd81-ed2fa57fd964",
+      "front_text": "Thiết kế mẫu \"Dedicated slicer page\" hoạt động như thế nào?",
+      "back_text": "Tạo 1 trang riêng chỉ chứa các Slicer đồng bộ sang mọi trang khác, kèm nút Back trên các trang báo cáo để quay lại trang lọc.",
+      "hint": "Trang lọc tập trung",
+      "order_index": 5
+    },
+    {
+      "id": "cd18eb63-f7f1-4f53-99fc-bf37cfda844c",
+      "front_text": "Cách cấu hình Custom slicer parameter dùng DAX?",
+      "back_text": "Dùng bảng ngắt kết nối (không relationship), bật Single select = On, viết measure kết hợp SELECTEDVALUE() và SWITCH(TRUE(), ...).",
+      "hint": "Bảng rời và SWITCH",
+      "order_index": 6
+    },
+    {
+      "id": "c6ae59d2-7d1b-4afb-812a-9c787df77ba0",
+      "front_text": "Tham số thứ 2 trong SELECTEDVALUE(col, fallback) dùng để làm gì?",
+      "back_text": "Trả về giá trị mặc định (fallback) khi người dùng không chọn mục nào hoặc chọn nhiều hơn 1 mục.",
+      "hint": "Xử lý chọn 0 hoặc nhiều",
+      "order_index": 7
+    },
+    {
+      "id": "3da055c2-7e31-42df-94a1-d28625133fda",
+      "front_text": "What-if parameter tự động tạo ra 3 thành phần nào?",
+      "back_text": "1) Calculated table dùng GENERATESERIES(), 2) Measure dùng SELECTEDVALUE(), 3) Slider bar slicer độc quyền.",
+      "hint": "3 thành phần tự động",
+      "order_index": 8
+    },
+    {
+      "id": "05ee94eb-3473-410b-ad76-18ef5bde44e1",
+      "front_text": "Hạn chế về kiểu dữ liệu của What-if parameter là gì?",
+      "back_text": "Chỉ hỗ trợ giá trị số (numeric); muốn dùng danh sách chữ (text) phải tạo Custom slicer parameter thủ công.",
+      "hint": "Giới hạn kiểu dữ liệu",
+      "order_index": 9
+    },
+    {
+      "id": "c5cf66f6-d0f8-41e8-9caa-317cb20bca0b",
+      "front_text": "Khi nào bắt buộc phải giữ các trang báo cáo riêng (dedicated pages) thay vì gộp bằng Slicer?",
+      "back_text": "Khi cần email subscriptions theo trang, data alerts hoặc ghim visual riêng biệt lên dashboard theo từng phân khúc.",
+      "hint": "Subscriptions và alerts",
+      "order_index": 10
+    },
+    {
+      "id": "7414b311-e798-44bd-99a5-8c1d8d0849a8",
+      "front_text": "Điểm mạnh đặc thù của Card visual so với KPI và Gauge là gì?",
+      "back_text": "Đơn giản, hiển thị được cả text động từ DAX, hỗ trợ conditional color và kích hoạt được data alerts trên Power BI service.",
+      "hint": "Đơn giản và data alerts",
+      "order_index": 11
+    },
+    {
+      "id": "84d39ed8-0a6b-4089-841a-2263845d0a68",
+      "front_text": "Ba field wells của KPI visual và yêu cầu bắt buộc của chúng?",
+      "back_text": "Indicator (bắt buộc), Trend axis (bắt buộc - cột số hoặc ngày), Target goals (tùy chọn - tạo màu xanh/đỏ và % chênh lệch).",
+      "hint": "3 ô trường của KPI",
+      "order_index": 12
+    },
+    {
+      "id": "f2351521-411f-46bc-993e-114e0153d537",
+      "front_text": "Khi nào chọn Gauge visual thay cho KPI visual, và nhược điểm là gì?",
+      "back_text": "Chọn Gauge khi không có Trend axis phù hợp; nhược điểm là tốn nhiều diện tích canvas cho lượng thông tin ít hơn.",
+      "hint": "Thay thế khi thiếu Trend",
+      "order_index": 13
+    },
+    {
+      "id": "ded520dc-6698-4c17-86ba-841a14a6bb7f",
+      "front_text": "Mẹo biến Target thành ngưỡng đầy 100% trên Gauge visual?",
+      "back_text": "Đặt measure mục tiêu vào field well Maximum value thay vì Target value.",
+      "hint": "Đầy cung đồng hồ",
+      "order_index": 14
+    },
+    {
+      "id": "3f287a24-6f8c-4751-89b6-a16f4c3afb07",
+      "front_text": "Năm loại Map visual mặc định trong Power BI Desktop là gì?",
+      "back_text": "Map (bubble), Filled map, Shape map (preview), Azure map (preview) và ArcGIS Maps for Power BI.",
+      "hint": "5 bản đồ tích hợp",
+      "order_index": 15
+    },
+    {
+      "id": "8bd1d8f5-f736-473a-ac62-5e375ab3d434",
+      "front_text": "Quy tắc sử dụng Shape map và Azure map hiện tại là gì?",
+      "back_text": "Cả hai đang ở trạng thái preview, chỉ nên dùng cho mục đích thử nghiệm (testing purposes).",
+      "hint": "Trạng thái preview",
+      "order_index": 16
+    },
+    {
+      "id": "3a35d4e6-9b4a-4433-8f97-6c433a811eb8",
+      "front_text": "Khác biệt khi gán Geographic Data category cho mô hình DirectQuery?",
+      "back_text": "Với DirectQuery, Data category chỉ có thể gán từ Report view (không có Data view).",
+      "hint": "Giới hạn DirectQuery",
+      "order_index": 17
+    },
+    {
+      "id": "fac03d26-10cc-4bfb-a32f-a9e55a35571f",
+      "front_text": "Ngoại lệ của Shape map về field wells tọa độ là gì?",
+      "back_text": "Shape map là map visual duy nhất không có field wells Latitude và Longitude.",
+      "hint": "Ngoại lệ tọa độ",
+      "order_index": 18
+    },
+    {
+      "id": "f8591da1-7999-48bc-82f2-afd948bed71c",
+      "front_text": "Điều gì xảy ra khi đưa một cột vào Legend của Bubble map?",
+      "back_text": "Các bong bóng chuyển thành biểu đồ tròn (pie charts) và field well Color saturation bị vô hiệu hóa.",
+      "hint": "Bong bóng thành Pie",
+      "order_index": 19
+    },
+    {
+      "id": "b2d25c7c-562a-4cf9-8b82-7fb1bf3965d7",
+      "front_text": "Sự khác nhau giữa \"Expand all down one level\" và \"Go to the next level\" trên Filled map?",
+      "back_text": "Expand all giữ ngữ cảnh cha (Country -> State của từng nước); Go to next level chỉ truyền cấp con cho Bing Maps, dễ gây nhầm địa điểm.",
+      "hint": "Giữ hay mất ngữ cảnh cha",
+      "order_index": 20
+    },
+    {
+      "id": "a6c1a413-88ab-410f-9c56-f0de491cd217",
+      "front_text": "Quy ước màu mặc định và 4 giá trị tooltip của Waterfall chart?",
+      "back_text": "Màu: Tăng (xanh lá), Không đổi (vàng), Giảm (đỏ). Tooltip mặc định: giá trị 2 kỳ, variance và variance %.",
+      "hint": "Biến động và 4 tooltip",
+      "order_index": 21
+    },
+    {
+      "id": "dc049336-24c6-4442-b649-a5190661bc3b",
+      "front_text": "Cơ chế hoạt động của Power Apps for Power BI visual?",
+      "back_text": "Kéo trường vào PowerApps Data well, chọn môi trường Dataverse rồi Choose app hoặc Create new (mở make.powerapps.com với gallery mặc định).",
+      "hint": "Nhúng ứng dụng Dataverse",
+      "order_index": 22
+    },
+    {
+      "id": "c12645cc-8699-4dd3-9e66-3c7d9a7379cc",
+      "front_text": "Điểm mạnh tương tác của Power Automate for Power BI visual?",
+      "back_text": "Nút kích hoạt flow chịu tác động cross-filtering từ các visual khác, giúp chạy flow chỉ trên những dòng dữ liệu đang được chọn.",
+      "hint": "Flow theo dữ liệu lọc",
+      "order_index": 23
+    },
+    {
+      "id": "96a07ee4-992f-4711-a576-554163d12286",
+      "front_text": "Hai Premium visuals (yêu cầu Power BI Premium hoặc PPU) là gì?",
+      "back_text": "Scorecard visual (theo dõi Goals) và Paginated report visual (báo cáo RDL pixel-perfect).",
+      "hint": "2 visual bản quyền Premium",
+      "order_index": 24
+    },
+    {
+      "id": "0cde0654-450b-4d2b-baab-65a5520f9eea",
+      "front_text": "Lợi ích chính của việc nhúng Paginated report (RDL) vào báo cáo Power BI?",
+      "back_text": "Tối ưu in ấn, xuất PDF nhiều trang chuẩn từng pixel (pixel-perfect) và xuất lượng dữ liệu lớn.",
+      "hint": "Pixel-perfect và xuất lớn",
+      "order_index": 25
+    },
+    {
+      "id": "1878d1fb-c738-4f1f-aaa8-87f66c94849e",
+      "front_text": "9 loại Buttons trong tab Insert khác nhau ở điểm nào?",
+      "back_text": "Chỉ khác nhau ở icon và Action mặc định ban đầu; cả hai đều tùy chỉnh lại được sau khi tạo.",
+      "hint": "Icon và Action mặc định",
+      "order_index": 26
+    },
+    {
+      "id": "39d9616d-e3c0-438d-b158-7148c6f96feb",
+      "front_text": "Sáu loại Action có thể gán cho Buttons, Shapes và Images?",
+      "back_text": "Back, Bookmark, Drill through, Page navigation, Q&A và Web URL (kèm tính năng Navigator tự tạo nút trang/bookmark).",
+      "hint": "6 hành động điều hướng",
+      "order_index": 27
+    },
+    {
+      "id": "3dddf48a-9414-43c1-95b4-d6c0cf744af8",
+      "front_text": "Vì sao thêm nhiều measure vào Tooltips well thường không làm chậm báo cáo?",
+      "back_text": "Nhờ DAX fusion tự động gộp các measure cùng bảng Fact thành một storage engine query duy nhất.",
+      "hint": "Tối ưu query cùng Fact",
+      "order_index": 28
+    },
+    {
+      "id": "e5a60208-5a5f-4bb2-836c-f80c937a224d",
+      "front_text": "Các bước thiết lập Report page tooltip chuẩn?",
+      "back_text": "Tạo trang trống -> bật Allow use as tooltip (Page information) -> chọn Type = Tooltip (Canvas settings) -> xem Actual size -> kéo trường vào Tooltip Fields.",
+      "hint": "5 bước tạo trang tooltip",
+      "order_index": 29
+    },
+    {
+      "id": "97fac16a-affd-44c8-9bbe-97c9ddcd832c",
+      "front_text": "Sự khác biệt khi đặt Legend vào Clustered chart so với Stacked chart?",
+      "back_text": "Clustered: thêm cột/thanh đứng cạnh nhau; Stacked: chia nhóm xếp chồng bên trong cùng một cột/thanh.",
+      "hint": "Cạnh nhau vs xếp chồng",
+      "order_index": 30
+    },
+    {
+      "id": "bfec09fb-61e0-4a0c-a8dc-31b71dc6e794",
+      "front_text": "Ribbon chart khác Stacked column chart ở hai điểm chính nào?",
+      "back_text": "Tự động sắp xếp thứ tự category theo giá trị trong mỗi cột (nối bằng ribbon để thấy đổi hạng) và hiện không có trục Y.",
+      "hint": "Xếp hạng và thiếu trục Y",
+      "order_index": 31
+    },
+    {
+      "id": "64b7320a-7fed-4d4f-96b7-86ebaa910fc4",
+      "front_text": "Cách làm Conditional formatting cho Column chart vs Line chart?",
+      "back_text": "Column chart: dùng nút fx (Gradient hoặc Rules) ở Colors. Line chart: tạo measure phụ trả về BLANK() ngoài ngưỡng và định dạng màu/nét đứt riêng.",
+      "hint": "fx trực tiếp vs measure phụ",
+      "order_index": 32
+    },
+    {
+      "id": "2b42d738-ab3b-428f-b8e1-984ece971c1f",
+      "front_text": "Hạn chế lớn nhất của hàm DAX FORMAT() so với Custom format strings?",
+      "back_text": "FORMAT() biến số thành text (khó sắp xếp/vẽ trục), còn Custom format strings giữ nguyên kiểu dữ liệu số gốc.",
+      "hint": "Giữ kiểu số vs thành text",
+      "order_index": 33
+    },
+    {
+      "id": "14c2858a-5041-45b3-abf3-a7602ecb5c2b",
+      "front_text": "Cách dùng Custom format strings để đưa Duration hoặc Date lên trục Y?",
+      "back_text": "Dùng phép tính số học kết hợp chuỗi `00:00:00` cho duration (hh:mm:ss) hoặc `00\\/00\\/0000` cho DatesInY (vì trục Y chỉ nhận số).",
+      "hint": "Mẹo trục Y dạng số",
+      "order_index": 34
+    },
+    {
+      "id": "bc22a099-6541-4808-a00c-2dbb64f5e019",
+      "front_text": "Năm loại Conditional formatting hỗ trợ trên Table và Matrix?",
+      "back_text": "Background color, Font color, Data bars, Icons và Web URL.",
+      "hint": "5 kiểu định dạng bảng",
+      "order_index": 35
+    },
+    {
+      "id": "0f32974b-4312-4358-84ec-b0d1af86b638",
+      "front_text": "Thứ tự đánh giá các quy tắc (Rules) Conditional formatting trong Table/Matrix?",
+      "back_text": "Đánh giá từ dưới lên trên (bottom to top); nếu thỏa nhiều rule, rule nằm dưới hơn sẽ được áp dụng.",
+      "hint": "Ưu tiên dưới lên trên",
+      "order_index": 36
+    },
+    {
+      "id": "45323793-7449-4dc3-bb8e-fc8eed7230ae",
+      "front_text": "Cách dùng DAX measure để tô màu động trong Conditional formatting?",
+      "back_text": "Chọn Format style = Field value và trỏ vào measure trả về tên màu chuẩn (\"Green\") hoặc mã Hex (\"#00ff00\").",
+      "hint": "Field value với tên/mã màu",
+      "order_index": 37
+    },
+    {
+      "id": "9208e7b5-7730-4b01-8a3b-8d8dfb24b372",
+      "front_text": "Cách chèn Sparklines vào Table hoặc Matrix visual?",
+      "back_text": "Chọn Table/Matrix trước, sau đó bấm Insert -> Add a sparkline để cấu hình Y-axis, Summarization và X-axis.",
+      "hint": "Biểu đồ xu hướng mini",
+      "order_index": 38
+    },
+    {
+      "id": "a054d33e-0ad6-44b0-ad44-5b5d49304568",
+      "front_text": "Cách hiển thị nhiều measures nằm thành các dòng trong Matrix visual?",
+      "back_text": "Vào Format sub-pane -> Values -> Options -> bật Switch values to rows.",
+      "hint": "PivotTable measures theo dòng",
+      "order_index": 39
+    },
+    {
+      "id": "648a6659-42cf-4c14-b527-0873bd2b4289",
+      "front_text": "Cách cải thiện khả năng tiếp cận (accessibility) cho Scatter chart?",
+      "back_text": "Gán hình dạng marker khác nhau (tam giác, thoi, vuông) cho từng nhóm Legend và tăng kích thước shape (ví dụ 40%).",
+      "hint": "Marker shapes cho thị giác",
+      "order_index": 40
+    }
+  ],
+  "reading": {
+    "id": "2fb5544a-2db9-4e76-9644-de8694bcc670",
+    "title": "Engineering Analytical Clarity: Architecture, Interactivity, and Visual Encoding in Power BI",
+    "word_count": 674,
+    "estimated_minutes": 4,
+    "selected_types": [
+      "tfng",
+      "matching_headings",
+      "note_completion"
+    ],
+    "selection_rationale": "Ba dạng True/False/Not Given, Matching Headings, Note Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Effective report authoring in Power BI begins within the Visualizations pane, which partitions design controls into three distinct sub-panes: Build visual, Format, and Analytics. While the Build visual sub-pane exposes forty default visualization icons alongside contextual field wells, report architects must balance visual richness against query performance and canvas economy. Slicers exemplify this trade-off. Although slicers offer intuitive, on-canvas filtering across text, numeric, and date columns, every slicer generates additional DAX queries and occupies valuable screen real estate. Consequently, designers are advised to reserve slicers—often formatted as space-saving dropdowns—for high-frequency dimensions, while delegating secondary criteria to the Filters pane, where individual filters can be hidden or locked. When identical visuals must serve multiple pages, the Sync slicers pane enables a single slicer to filter across pages without duplicating controls; conversely, dedicated pre-filtered report pages remain indispensable when supporting region-specific email subscriptions, data alerts, or dashboard pinning."
+      },
+      {
+        "label": "B",
+        "text": "Beyond conventional filtering, slicers can dynamically govern calculation logic through parameter tables. A custom slicer parameter relies on a disconnected table—populated either from a data source or via an Enter data query—paired with a DAX measure combining SELECTEDVALUE() and SWITCH(TRUE(), ...). Enabling Single select on the slicer prevents ambiguous multi-value states, while the second argument of SELECTEDVALUE() supplies a deterministic fallback if no item is chosen. For purely numeric sensitivity modeling, Power BI provides What-if parameters on the Modeling tab. Unlike manual parameter tables, a What-if parameter automatically generates a calculated table using GENERATESERIES(), a companion SELECTEDVALUE() measure, and an exclusive slider bar slicer that lets business users test hypothetical scenarios such as price or cost adjustments in real time."
+      },
+      {
+        "label": "C",
+        "text": "Selecting the appropriate visual depends on analytical intent and data granularity. Single-value visuals anchor executive attention at the top-left of a canvas: Card visuals support conditional color formatting, DAX-driven text, and Power BI service data alerts, whereas KPI visuals combine an Indicator, a mandatory Trend axis, and optional Target goals to display variance percentages. When no suitable trend axis exists, a Gauge visual offers an alternative comparison against a target, albeit at a higher cost in canvas area. For geospatial analysis, Power BI includes Bubble maps, Filled maps, ArcGIS Maps, and preview-only Shape and Azure maps. Assigning geographic data categories and nesting hierarchies—such as Country, State, and City—into the Location well prevents Bing Maps geocoding ambiguities, provided users navigate hierarchies in drill mode or expand down one level rather than jumping directly to child levels without parent context."
+      },
+      {
+        "label": "D",
+        "text": "Once core visuals are placed, formatting features deepen analytical context without cluttering the report canvas. Adding supplementary measures to the Tooltips field well typically incurs minimal overhead because DAX fusion consolidates measures from the same fact table into a single storage engine query. For richer hover experiences, authors can configure a dedicated report page tooltip by enabling Allow use as tooltip and setting Canvas settings to Tooltip. Chart-level encoding also varies by visual type. Ribbon charts, unlike standard stacked column charts, rank categories within each period and omit a Y-axis, highlighting rank shifts through connecting ribbons. Similarly, while column charts support gradient and rule-based conditional formatting directly via the fx button, line charts require separate conditional DAX measures returning BLANK() outside target thresholds, styled with contrasting colors, dashed lines, or distinct stroke widths."
+      },
+      {
+        "label": "E",
+        "text": "For tabular reporting, table and matrix visuals deliver exact figures alongside compact visual cues. Rather than relying on the DAX FORMAT() function—which converts numbers into text strings and breaks numeric sorting or axis plotting—authors can apply custom format strings on columns or measures to preserve underlying numeric data types, enabling specialized displays such as duration or dates on a chart Y-axis. Table and matrix cells further support five conditional formatting mechanisms—Background color, Font color, Data bars, Icons, and Web URL—with multiple rules evaluated from bottom to top. Finally, Sparklines embed miniature trend lines directly into table or matrix rows, matrices can pivot measures onto rows via Switch values to rows, and scatter charts can pair distinct marker shapes with enlarged sizes to aid users with visual disabilities."
+      }
+    ],
+    "sections": [
+      {
+        "id": "ec7efb57-bbc1-4ee4-a313-117f9451435f",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Choose TRUE if the statement agrees with the passage, FALSE if it contradicts the passage, or NOT GIVEN if the passage does not say.",
+        "items": [
+          {
+            "id": "bd11be3e-71c0-45ca-9fc5-8545b99c2ceb",
+            "order_index": 1,
+            "prompt": "Adding multiple measures from the same fact table to a visual's Tooltips field well always doubles the number of storage engine queries executed by Power BI.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "DAX fusion consolidates measures from the same fact table into a single storage engine query."
+            },
+            "explanation": "Sai (FALSE). Đoạn D nêu rõ cơ chế DAX fusion tự động gộp các measure trên cùng một fact table thành một storage engine query duy nhất, nên không làm tăng gấp đôi số truy vấn."
+          },
+          {
+            "id": "56f38898-e00c-4634-9240-3efdad77d7c0",
+            "order_index": 2,
+            "prompt": "Dedicated, pre-filtered report pages can be replaced completely by synchronized slicers when configuring region-specific email subscriptions and data alerts.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "dedicated pre-filtered report pages remain indispensable when supporting region-specific email subscriptions, data alerts, or dashboard pinning."
+            },
+            "explanation": "Sai (FALSE). Đoạn A khẳng định các trang báo cáo riêng đã lọc sẵn vẫn không thể thay thế khi cần thiết lập email subscriptions, data alerts theo vùng hoặc ghim lên dashboard."
+          },
+          {
+            "id": "c658be92-88ba-4805-8bba-2b0ce5bf8b75",
+            "order_index": 3,
+            "prompt": "A What-if parameter in Power BI Desktop can be configured to accept both text categories and numeric ranges within the same slider control.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "For purely numeric sensitivity modeling, Power BI provides What-if parameters on the Modeling tab."
+            },
+            "explanation": "Sai (FALSE). Đoạn B chỉ rõ What-if parameters chỉ phục vụ mô hình hóa độ nhạy thuần túy bằng số (purely numeric sensitivity modeling) thông qua GENERATESERIES()."
+          },
+          {
+            "id": "f0a6d178-0b2e-45f9-90cd-f220079db1ac",
+            "order_index": 4,
+            "prompt": "Azure maps allow report authors to overlay real-time weather radar layers onto bubble distributions by default.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "For geospatial analysis, Power BI includes Bubble maps, Filled maps, ArcGIS Maps, and preview-only Shape and Azure maps."
+            },
+            "explanation": "Không được đề cập (NOT GIVEN). Đoạn C chỉ nhắc tới Azure maps ở trạng thái preview-only cùng các loại bản đồ khác, không hề đề cập đến lớp radar thời tiết theo thời gian thực."
+          }
+        ]
+      },
+      {
+        "id": "8c448d92-cb8b-403a-9823-4b57607aa728",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the most suitable heading for each paragraph.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "a",
+            "text": "i. Dynamic calculation control via disconnected and numeric parameters"
+          },
+          {
+            "id": "b",
+            "text": "ii. Single-value KPIs and ambiguity-free geospatial mapping"
+          },
+          {
+            "id": "c",
+            "text": "iii. Contextual hover layers and chart-specific conditional encoding"
+          },
+          {
+            "id": "d",
+            "text": "iv. Type-preserving formats, rule precedence, and accessible tabular cues"
+          },
+          {
+            "id": "e",
+            "text": "v. Licensing requirements for Premium Paginated reports and Scorecards"
+          },
+          {
+            "id": "f",
+            "text": "vi. Integrating Power Apps and Power Automate workflows into reports"
+          }
+        ],
+        "items": [
+          {
+            "id": "8178f51b-a665-4198-9042-e023ebdaace9",
+            "order_index": 5,
+            "prompt": "Paragraph B",
+            "correct_option_id": "a",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Beyond conventional filtering, slicers can dynamically govern calculation logic through parameter tables."
+            },
+            "explanation": "Đáp án là i. Dynamic calculation control via disconnected and numeric parameters; đoạn B cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "8e6ed74e-6b84-4c2f-88ab-73be019c5103",
+            "order_index": 6,
+            "prompt": "Paragraph C",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "the appropriate visual depends on analytical intent and data granularity. Single-value visuals anchor executive attention at the top-left of a canvas: Card visuals support conditi"
+            },
+            "explanation": "Đáp án là ii. Single-value KPIs and ambiguity-free geospatial mapping; đoạn C cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "ae1fbc23-95ce-4715-894b-2c60bc9d482a",
+            "order_index": 7,
+            "prompt": "Paragraph D",
+            "correct_option_id": "c",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "For richer hover experiences, authors can configure a dedicated report page tooltip by enabling Allow use as tooltip and setting Canvas settings to Tooltip."
+            },
+            "explanation": "Đáp án là iii. Contextual hover layers and chart-specific conditional encoding; đoạn D cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "2a59a810-128a-4ce1-bc87-88729e7f6eac",
+            "order_index": 8,
+            "prompt": "Paragraph E",
+            "correct_option_id": "d",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "format strings on columns or measures to preserve underlying numeric data types, enabling specialized displays such as duration or dates on a chart Y-axis. Table and matrix cells"
+            },
+            "explanation": "Đáp án là iv. Type-preserving formats, rule precedence, and accessible tabular cues; đoạn E cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "1103964d-a21c-4738-95f0-19de2dc14194",
+        "engine": "text_gap",
+        "question_type": "note_completion",
+        "instruction": "Complete each gap using words from the passage and follow the word limit shown for that task.",
+        "max_words": 3,
+        "allow_numbers": false,
+        "gaps": [
+          {
+            "id": "09901b10-fe00-4a18-beb4-ca3cf8822333",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "Trend axis",
+              "trend axis",
+              "mandatory Trend axis"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "service data alerts, whereas KPI visuals combine an Indicator, a mandatory Trend axis, and optional Target goals to display variance percentages. When no suitable trend axis exists"
+            },
+            "explanation": "Đoạn C nêu thông tin tương ứng; đáp án hợp lệ là Trend axis."
+          },
+          {
+            "id": "0d877b8e-307a-4f72-9a40-f08e38841df8",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "Y-axis",
+              "y-axis"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Ribbon charts, unlike standard stacked column charts, rank categories within each period and omit a Y-axis, highlighting rank shifts through connecting ribbons."
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là Y-axis."
+          },
+          {
+            "id": "ff12cd2b-f07f-4a78-a013-30eb539c55c7",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "numeric data types",
+              "data types"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "DAX FORMAT() function—which converts numbers into text strings and breaks numeric sorting or axis plotting—authors can apply custom format strings on columns or measures to preser"
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là numeric data types."
+          },
+          {
+            "id": "9ef9d76d-8a69-494d-ae0e-b2dc3a6ca91f",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "bottom to top",
+              "bottom-to-top"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Table and matrix cells further support five conditional formatting mechanisms—Background color, Font color, Data bars, Icons, and Web URL—with multiple rules evaluated from bottom to top."
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là bottom to top."
+          }
+        ],
+        "blocks": [
+          {
+            "heading": "Power BI Formatting & Visual Rules",
+            "bullets": [
+              "KPI visuals require an Indicator and a {{gap_1}} to render.",
+              "Ribbon charts rank categories per period and omit a {{gap_2}}.",
+              "Custom format strings keep underlying {{gap_3}} intact, unlike FORMAT().",
+              "Table and matrix conditional formatting rules are evaluated from {{gap_4}}."
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

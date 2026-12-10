@@ -1,0 +1,1194 @@
+{
+  "chapter_id": "94b4f0cb-1405-456e-8b16-c4ff339c2ea9",
+  "chapter_number": 9,
+  "slug": "ch-09-designing-dashboards",
+  "title": "Chương 9: Designing Dashboards (Thiết kế Dashboard)",
+  "summary": "Chương 9 trình bày toàn diện về thiết kế và kiến trúc Dashboard trong Power BI, từ việc phân biệt rạch ròi giữa Dashboards và Reports qua 19 năng lực cốt lõi, nguyên tắc trực quan hóa cho cấp điều hành, cách tận dụng không gian hiển thị (Focus mode, Fullscreen mode, Fit to Screen/TV mode, URL parameters), đến các mô hình kiến trúc (Single-dashboard, Multiple-dashboard, Organizational dashboard architecture, và đa dataset). Chương cũng đi sâu vào cấu hình Dashboard tiles (snapshot pinning, Tile details, Custom links, Custom Streaming Data qua API/Azure Stream/PubNub, JSON Dashboard themes), tích hợp nội dung ngoài workspace từ Paginated reports (SSRS/PBRS) và Excel workbooks, cũng như sử dụng Live report pages và thiết kế Mobile-optimized dashboards ngay trên Power BI service.",
+  "questions": [
+    {
+      "id": "e7546b4a-6a9f-4c31-8653-a2e7307c5801",
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Trong hệ sinh thái Power BI, Dashboard có thể được tạo (authoring) ở môi trường nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ tạo được trực tiếp trên Power BI online service."
+        },
+        {
+          "id": "b",
+          "text": "Tạo được trên cả Power BI Desktop và Power BI online service."
+        },
+        {
+          "id": "c",
+          "text": "Tạo trên Power BI Desktop rồi xuất bản lên Power BI Report Server."
+        },
+        {
+          "id": "d",
+          "text": "Tạo bằng Power BI Report Builder thông qua tệp định dạng RDL."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Power BI dashboards là tính năng độc quyền của Power BI online service; người dùng chỉ có thể tạo và chỉnh sửa dashboard trên Power BI service. Phương án b nhầm với Reports (tạo được trên cả Desktop và service). Phương án c và d sai vì Power BI Report Server (PBRS) và Report Builder không hỗ trợ tạo hay lưu trữ Power BI dashboards. (Tham chiếu: Chương 9 – Mục Dashboards versus reports)",
+      "order_index": 1
+    },
+    {
+      "id": "5a481ed9-c559-4240-9cc4-9f23db7c5673",
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Loại visual chuẩn nào trên Power BI Dashboard hỗ trợ thiết lập tính năng cảnh báo dữ liệu tự động (Data-driven alerts)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi visual dạng bảng như Table, Matrix và Scatter chart."
+        },
+        {
+          "id": "b",
+          "text": "Các visual chuẩn thuộc nhóm Card, KPI và Gauge."
+        },
+        {
+          "id": "c",
+          "text": "Các trang báo cáo trực tiếp được ghim dưới dạng Live report page."
+        },
+        {
+          "id": "d",
+          "text": "Các custom visual phân tích xu hướng như Power KPI."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Data-driven alerts chỉ hoạt động trên Power BI dashboards và chỉ hỗ trợ ba loại visual chuẩn là Card, KPI và Gauge. Phương án b sai vì custom visual như Power KPI tuy giàu ngữ cảnh hơn nhưng không hỗ trợ data alerts. Phương án c và d sai vì bảng/ma trận và live report page không có khả năng đặt ngưỡng cảnh báo. (Tham chiếu: Chương 9 – Mục Dashboards versus reports & Dashboard design)",
+      "order_index": 2
+    },
+    {
+      "id": "ef5bb441-a877-4852-b9d9-2f596991b965",
+      "question_type": "multi_select",
+      "difficulty": "recall",
+      "prompt": "Những tính năng nào sau đây ĐƯỢC HỖ TRỢ trên Power BI Reports nhưng KHÔNG ĐƯỢC HỖ TRỢ trên Power BI Dashboards?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thiết lập Email subscriptions định kỳ cho người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Publish to web để chia sẻ công khai qua liên kết."
+        },
+        {
+          "id": "c",
+          "text": "Đặt ở trạng thái Featured và Favorites cùng lúc."
+        },
+        {
+          "id": "d",
+          "text": "Embed in SharePoint Online thông qua Power BI web part."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "d"
+      ],
+      "explanation": "Theo Bảng 9.1, Publish to web và Embed in SharePoint Online chỉ hỗ trợ cho Power BI Reports, không hỗ trợ cho Dashboards. Phương án c sai vì ngược lại: Dashboards mới có thể đặt làm Featured và Favorites (Reports chỉ đặt được Favorites). Phương án d sai vì Email subscriptions được hỗ trợ trên cả hai. (Tham chiếu: Chương 9 – Mục Dashboards versus reports)",
+      "order_index": 3
+    },
+    {
+      "id": "ac57c2d5-ae19-49fc-8cf0-311e15368e28",
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Khi người dùng mở một tile trên Dashboard bằng Focus mode (`... -> Open in focus mode`), điều gì xảy ra với hệ thống truy vấn dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hệ thống tự động chuyển hướng sang trang báo cáo gốc trong Power BI Desktop."
+        },
+        {
+          "id": "b",
+          "text": "Hệ thống kích hoạt làm mới toàn bộ dataset ngay lập tức trước khi phóng to tile."
+        },
+        {
+          "id": "c",
+          "text": "Hệ thống hiển thị nhãn dữ liệu và tooltip từ bộ nhớ đệm mà không tạo truy vấn mới."
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống gửi truy vấn DirectQuery trực tiếp về nguồn dữ liệu để tải lại chi tiết."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Ngoại trừ streaming tiles, các dashboard tile đều dùng kết quả truy vấn đã lưu trong cache; do đó mở Focus mode trên dashboard giúp xem chi tiết data labels và tooltips mà không phát sinh truy vấn mới về dataset (khác với Focus mode trên report). Các phương án b, c, d đều mô tả sai cơ chế cache của dashboard. (Tham chiếu: Chương 9 – Mục Dashboard design)",
+      "order_index": 4
+    },
+    {
+      "id": "86723f41-92d1-4d0b-9786-bb04dde20043",
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Ba nguồn dữ liệu đầu vào nào được Power BI hỗ trợ khi tạo mới một tile dữ liệu thời gian thực (`Custom Streaming Data`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SQL Server Reporting Services, Azure Synapse và Excel Online."
+        },
+        {
+          "id": "b",
+          "text": "API (Push Datasets), Azure Stream và PubNub."
+        },
+        {
+          "id": "c",
+          "text": "Power BI REST API, SharePoint Lists và Power Query M."
+        },
+        {
+          "id": "d",
+          "text": "DirectQuery, Import Model và Live Connection Analysis Services."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi chọn Add a tile -> Custom Streaming Data, Power BI cung cấp đúng 3 nguồn tạo streaming dataset: API (Push Datasets qua Power BI REST API), Azure Stream (Azure Stream Analytics) và PubNub. Các phương án b, c, d liệt kê các nguồn dữ liệu báo cáo hoặc chế độ lưu trữ thông thường. (Tham chiếu: Chương 9 – Mục Dashboard tiles – Real-time data tiles)",
+      "order_index": 5
+    },
+    {
+      "id": "187c3ce0-81c7-4f8c-a374-1c3021f0e861",
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Power BI cung cấp những theme mặc định nào trong tùy chọn `Edit -> Dashboard theme` (ngoài tùy chọn `Custom` tải tệp JSON)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Light, Corporate Blue và Accessibility."
+        },
+        {
+          "id": "b",
+          "text": "Classic, Modern và High-contrast."
+        },
+        {
+          "id": "c",
+          "text": "Light, Dark và Color-blind friendly."
+        },
+        {
+          "id": "d",
+          "text": "Default, Executive Dark và Monochrome."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Power BI service tích hợp sẵn 3 dashboard theme mặc định là Light, Dark và Color-blind friendly, bên cạnh tùy chọn Custom cho phép tải xuống hoặc tải lên tệp JSON tùy chỉnh. Các phương án b, c, d đều sử dụng tên theme không tồn tại trong Power BI. (Tham chiếu: Chương 9 – Mục Dashboard tiles)",
+      "order_index": 6
+    },
+    {
+      "id": "7e2a09e3-3fe1-4109-b1f6-6f887f727ca9",
+      "question_type": "multi_select",
+      "difficulty": "recall",
+      "prompt": "Những loại nội dung nào sau đây có thể được thêm trực tiếp vào Dashboard thông qua tính năng `Edit -> Add a tile` trên Power BI service?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Interactive Slicer và Matrix visual."
+        },
+        {
+          "id": "b",
+          "text": "Video và Text box."
+        },
+        {
+          "id": "c",
+          "text": "Custom Streaming Data."
+        },
+        {
+          "id": "d",
+          "text": "Web content và Image."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Tính năng Add a tile trên dashboard cho phép thêm 5 loại tile bổ trợ gồm: Web content, Image, Text box, Video và Custom Streaming Data. Phương án d sai vì Slicer và Matrix phải được tạo trong Report rồi mới pin (hoặc pin live page) lên Dashboard. (Tham chiếu: Chương 9 – Mục Dashboard design)",
+      "order_index": 7
+    },
+    {
+      "id": "d0192978-79eb-4fee-91f9-8fc6f536a781",
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Trong kiến trúc Dashboard phân cấp theo tổ chức (Organizational dashboard architecture), cách bố trí KPI giữa các cấp (Global -> Territory Group -> Country) nên tuân theo nguyên tắc nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gộp toàn bộ biểu đồ chi tiết của mọi quốc gia vào cùng một dashboard tổng duy nhất."
+        },
+        {
+          "id": "b",
+          "text": "Thay đổi hoàn toàn bộ KPI ở mỗi cấp để ban lãnh đạo vùng tự chọn chỉ số riêng."
+        },
+        {
+          "id": "c",
+          "text": "Giữ cùng một bộ KPI chiến lược ở hàng đầu tiên cho mọi cấp, nhưng lọc theo phạm vi từng cấp."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ hiển thị KPI ở cấp Global và dùng bảng dữ liệu thô ở các dashboard cấp vùng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong kiến trúc dashboard theo tổ chức, các dashboard ở cấp vùng/quốc gia nên giữ nguyên bố cục và nhóm KPI chiến lược giống nhau ở hàng đầu tiên (được lọc theo phạm vi vùng tương ứng) để đảm bảo tính nhất quán khi điều hướng, còn các visual hàng thứ hai có thể tùy biến theo đặc thù đơn vị. (Tham chiếu: Chương 9 – Mục Dashboard architectures)",
+      "order_index": 8
+    },
+    {
+      "id": "2030964a-fbd7-409c-af3e-49977a56e622",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Một công ty muốn trình chiếu Dashboard tổng hợp doanh thu lên màn hình TV lớn tại sảnh hành lang văn phòng sao cho ẩn toàn bộ thanh trình duyệt, thanh điều hướng Power BI và tự động co giãn vừa khít khung hình. Họ nên chọn chế độ nào và có thể dùng tham số URL nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng chế độ Mobile layout trên Power BI service và bật tùy chọn Fit to width."
+        },
+        {
+          "id": "b",
+          "text": "Chọn Fullscreen mode kết hợp Fit to Screen (TV mode), hoặc dùng tham số URL `?chromeless=true`."
+        },
+        {
+          "id": "c",
+          "text": "Dùng tính năng Publish to web trên Dashboard để lấy mã nhúng toàn màn hình."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ ẩn Navigation pane bằng biểu tượng 3 gạch hoặc dùng tham số `?collapseNavigation=true`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Fullscreen mode (biểu tượng mũi tên chéo hoặc URL `?chromeless=true`) loại bỏ toàn bộ giao diện trình duyệt và menu Power BI; kết hợp với Fit to Screen (còn gọi là TV mode) sẽ giúp toàn bộ dashboard hiển thị vừa khít trên màn hình hành lang. Phương án b chỉ ẩn thanh điều hướng bên trái, không ẩn thanh trình duyệt. Phương án c dành cho điện thoại, còn d không hỗ trợ cho Dashboard. (Tham chiếu: Chương 9 – Mục Dashboard design)",
+      "order_index": 9
+    },
+    {
+      "id": "003bad47-b8f3-4611-9a07-797cf2e99ee6",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Một nhóm BI xây dựng Dashboard `Executive Sales` và muốn khi giám đốc vùng bấm vào ô KPI doanh thu châu Âu trên Dashboard tổng, hệ thống sẽ mở thẳng sang Dashboard chi tiết `Europe Sales` thay vì nhảy về trang Report nguồn. Họ cần cấu hình tính năng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ghim toàn bộ trang báo cáo dưới dạng Live report page và bật `Set custom link`."
+        },
+        {
+          "id": "b",
+          "text": "Cấu hình Row-Level Security (RLS) trên dataset để tự động chuyển hướng dashboard."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển visual KPI trên Report thành nút Bookmark rồi ghim lại lên Dashboard."
+        },
+        {
+          "id": "d",
+          "text": "Mở `Tile details` của tile đó và thiết lập `Set custom link` trỏ đến Dashboard `Europe Sales`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mặc định khi bấm vào một tile sẽ mở trang report nguồn; để điều hướng sang một dashboard khác (hoặc liên kết ngoài như SharePoint Online), cần mở `... -> Edit details` (Tile details) và cấu hình `Set custom link`. Phương án c sai vì Live report page không cho phép thiết lập custom link. Phương án b và d không dùng để điều hướng giữa các dashboard. (Tham chiếu: Chương 9 – Mục Dashboard tiles)",
+      "order_index": 10
+    },
+    {
+      "id": "1c6dbecd-ca6f-4331-b6d0-e99e7fbecb60",
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "Một kiến trúc sư dữ liệu đang cân nhắc đưa các tile từ HAI dataset khác nhau lên cùng một Power BI Dashboard. Những trường hợp nào sau đây là lý do chính đáng về mặt kiến trúc để chấp nhận đánh đổi đa dataset trên một dashboard?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một nguồn dữ liệu (như Oracle) chưa được tích hợp kịp vào kho dữ liệu chính (như Teradata)."
+        },
+        {
+          "id": "b",
+          "text": "Muốn hai dataset tự động thực hiện cross-filtering qua lại giữa các tile trên dashboard."
+        },
+        {
+          "id": "c",
+          "text": "Hai tập dữ liệu phục vụ các quy trình nghiệp vụ độc lập và tách biệt hoàn toàn về người dùng."
+        },
+        {
+          "id": "d",
+          "text": "Mô hình dữ liệu đơn lẻ có nguy cơ vượt giới hạn dung lượng 1 GB khi chưa có Premium capacity."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Dù đa dataset trên một dashboard gây rủi ro về lệch lịch làm mới, phụ thuộc bảo mật và sai khác định nghĩa, chương 9 chỉ ra 3 lý do chính đáng: nguồn chưa tích hợp xong vào DW, các quy trình nghiệp vụ không liên quan mật thiết, hoặc tránh giới hạn file 1 GB ở môi trường không có Premium. Phương án d sai vì các tile tĩnh từ các dataset khác nhau không cross-filter lẫn nhau trên dashboard. (Tham chiếu: Chương 9 – Mục Dashboard architectures)",
+      "order_index": 11
+    },
+    {
+      "id": "0b63393d-beaf-490b-8ba4-dc898fcaf503",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Doanh nghiệp có nhiều báo cáo phân trang (paginated RDL reports) đang vận hành trên Power BI Report Server (PBRS) nội bộ và muốn đưa biểu đồ bản đồ khách hàng lên Dashboard của Power BI service. Quản trị viên cần thiết lập điều kiện tiên quyết nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo sẵn Power BI Dashboard ngay bên trong cổng web của Power BI Report Server."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển đổi toàn bộ tệp RDL sang định dạng PBIX trong Power BI Desktop trước khi ghim."
+        },
+        {
+          "id": "c",
+          "text": "Cài đặt tính năng Data-driven alerts trực tiếp trên Power BI Report Server."
+        },
+        {
+          "id": "d",
+          "text": "Cấu hình Power BI Integration trong Report Server Configuration Manager để kết nối với Power BI tenant."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Để ghim item từ báo cáo SSRS 2016+ hoặc PBRS lên Power BI service, quản trị viên phải cấu hình Power BI Integration thông qua Report Server Configuration Manager. Sau khi kết nối, nút Pin to Power BI Dashboard sẽ khả dụng trên cổng web và tự tạo một Reporting Services subscription. Phương án b không bắt buộc, còn c và d không được PBRS hỗ trợ. (Tham chiếu: Chương 9 – Mục Dashboard tiles – Paginated reports)",
+      "order_index": 12
+    },
+    {
+      "id": "48aab1e9-3000-4a4d-8fa0-58afeff672de",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Một công ty muốn đưa bảng tổng hợp PivotTable từ tệp Excel lên Dashboard Power BI. Khi nào đội ngũ BI nên giữ lại kết nối trực tiếp tệp Excel thay vì chuyển đổi (migrate) sang tệp PBIX của Power BI Desktop?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi muốn dùng tính năng Publish to web trên Dashboard chứa PivotTable đó."
+        },
+        {
+          "id": "b",
+          "text": "Khi muốn tránh việc phải cấu hình lịch làm mới dữ liệu (scheduled refresh) trên Power BI service."
+        },
+        {
+          "id": "c",
+          "text": "Khi tệp Excel chỉ chứa mô hình Power Pivot và truy vấn Power Query tiêu chuẩn."
+        },
+        {
+          "id": "d",
+          "text": "Khi bảng tính phụ thuộc nặng vào các công thức Excel đặc thù hoặc định dạng có điều kiện (conditional formatting) khó tái tạo."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Chương 9 khuyến nghị ưu tiên chuyển đổi các mô hình Power Query/Power Pivot trong Excel sang PBIX, trừ trường hợp tệp Excel phụ thuộc sâu vào công thức ô bảng tính hoặc conditional formatting đặc thù. Khi đó có thể dùng Get data trên Power BI service để kết nối và pin PivotTable/chart. (Tham chiếu: Chương 9 – Mục Dashboard tiles – Excel workbooks)",
+      "order_index": 13
+    },
+    {
+      "id": "bb4a8245-43eb-47fd-95ac-9ddf1d6647cd",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Nhà thiết kế muốn cung cấp trải nghiệm tự phục vụ (slicer, cross-highlighting) ngay trên một Dashboard cấp quốc gia (như United States) bên cạnh các ô KPI chuẩn của tập đoàn. Giải pháp phù hợp nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ghim toàn bộ trang báo cáo chi tiết vào Dashboard bằng tùy chọn `Pin live` (Live report page)."
+        },
+        {
+          "id": "b",
+          "text": "Dùng tính năng `Add a tile -> Web content` để nhúng lại đường dẫn trang báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Cấu hình tệp JSON Dashboard theme với thuộc tính `visualStyles` cho phép lọc chéo."
+        },
+        {
+          "id": "d",
+          "text": "Ghim rời từng biểu đồ và từng slicer riêng lẻ từ trang báo cáo lên Dashboard."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Tùy chọn `Pin live` ghim cả một trang báo cáo thành một tile duy nhất (Live report page), cho phép người dùng sử dụng slicer, cross-filter và cross-highlight ngay trên dashboard bên cạnh các KPI chuẩn cố định. Ghim rời từng visual (phương án b) sẽ biến chúng thành các ảnh chụp tĩnh không tương tác chéo. (Tham chiếu: Chương 9 – Mục Live report pages)",
+      "order_index": 14
+    },
+    {
+      "id": "26cf93e6-c89b-49ee-925e-2198d0f442a9",
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "Khi tối ưu hóa giao diện điện thoại cho một Dashboard (`Mobile layout`) trên Power BI service, những hành động và lưu ý nào sau đây là đúng theo thực hành tốt?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải mở tệp trên Power BI Desktop để chuyển sang chế độ Mobile layout rồi mới xuất bản lại."
+        },
+        {
+          "id": "b",
+          "text": "Bố cục di động được tự động lưu và trở thành giao diện mặc định khi mở bằng điện thoại ở chế độ dọc."
+        },
+        {
+          "id": "c",
+          "text": "Có thể bỏ ghim (unpin) các tile tiêu đề dạng text box để tiết kiệm diện tích màn hình dọc."
+        },
+        {
+          "id": "d",
+          "text": "Cần điền rõ ràng thuộc tính `Subtitle` cho từng tile để người xem không mất ngữ cảnh khi thiếu tiêu đề nhóm."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Mobile layout cho Dashboard được cấu hình ngay trên Power BI service (`Edit -> Mobile layout`), tự động lưu và thành giao diện mặc định trên ứng dụng di động (xoay ngang điện thoại vẫn xem được web view). Khi unpin các text box tiêu đề nhóm, thuộc tính Subtitle của tile trở nên rất quan trọng để giữ ngữ cảnh. Phương án d sai vì Power BI Desktop chỉ có Mobile layout cho Report, không phải Dashboard. (Tham chiếu: Chương 9 – Mục Mobile-optimized dashboards)",
+      "order_index": 15
+    },
+    {
+      "id": "14b6379c-0402-4546-b6cc-1c8d51f116d7",
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Trong ví dụ thiết kế Power KPI cho Dashboard `Global Sales`, nhóm tác giả sử dụng hàm `AdWorks Net Sales vs Plan Index = IF([AdWorks Sales Var to Plan %] > 0, 1, 2)` và kết hợp 3 kiểu đường nét khác nhau. Mục đích của cách làm này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động đồng bộ hóa các thay đổi bộ lọc từ trang báo cáo lên các tile tĩnh."
+        },
+        {
+          "id": "b",
+          "text": "Hiển thị mũi tên trạng thái đạt/chưa đạt mục tiêu và làm nổi bật đường doanh thu thực tế (nét liền) so với kế hoạch (nét chấm) và năm trước (nét đứt)."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép người dùng kích hoạt Data-driven alerts trực tiếp trên custom visual Power KPI."
+        },
+        {
+          "id": "d",
+          "text": "Ép buộc Power BI bỏ qua bộ nhớ đệm của Dashboard để truy vấn dữ liệu theo từng giây."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Giá trị 1 và 2 của measure giúp Power KPI hiển thị biểu tượng mũi tên xanh/đỏ biểu thị đạt hay không đạt kế hoạch, đồng thời đường nét liền (solid) cho net sales nổi bật hơn đường nét chấm (dotted - plan) và nét đứt (dashed - PY), đặc biệt hữu ích khi mở Focus mode. Phương án b sai vì Power KPI không hỗ trợ Data-driven alerts. (Tham chiếu: Chương 9 – Mục Dashboard design)",
+      "order_index": 16
+    },
+    {
+      "id": "3a3fdf60-85a3-49c1-996d-cdbffbe46063",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Một chuyên viên phân tích đã ghim một biểu đồ cột từ Report lên Dashboard với bộ lọc `Year = 2022`. Sau đó, họ quay lại Report, đổi bộ lọc sang `Year = 2023` và đổi biểu đồ cột thành biểu đồ đường rồi lưu Report. Điều gì sẽ hiển thị trên Dashboard tile?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tile tự động chuyển thành biểu đồ đường với bộ lọc `Year = 2023` ngay khi Report được lưu."
+        },
+        {
+          "id": "b",
+          "text": "Tile vẫn giữ nguyên dạng biểu đồ cột và bộ lọc `Year = 2022`, nhưng giá trị số liệu vẫn cập nhật khi dataset làm mới."
+        },
+        {
+          "id": "c",
+          "text": "Tile bị ngắt kết nối hoàn toàn khỏi dataset và không còn cập nhật số liệu khi refresh định kỳ."
+        },
+        {
+          "id": "d",
+          "text": "Tile giữ dạng biểu đồ cột nhưng tự động đổi ngữ cảnh lọc sang `Year = 2023`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Pin một visual thông thường tạo ra ảnh chụp (snapshot) lưu lại loại visual, định dạng và ngữ cảnh lọc tại thời điểm pin. Các chỉnh sửa sau đó trên Report về bộ lọc hay loại visual KHÔNG tự động cập nhật lên tile (cần ghim lại và xóa tile cũ), dù các lần làm mới dữ liệu (data refresh) vẫn cập nhật giá trị cho tile. Chỉ Live report page mới tự đồng bộ thay đổi của report. (Tham chiếu: Chương 9 – Mục Dashboard tiles)",
+      "order_index": 17
+    },
+    {
+      "id": "aa3cc24a-0617-41cf-959d-feed78e500a0",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Trong một báo cáo Power BI Desktop có chứa các hình khối trang trí (Shapes) và hộp văn bản (Text boxes). Khi xuất bản lên Power BI service để ghim các thành phần lên Dashboard, giới hạn nào sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Text boxes và hình ảnh có thể ghim được, nhưng Shapes không thể ghim từ Report lên Dashboard."
+        },
+        {
+          "id": "b",
+          "text": "Cả Shapes và Text boxes đều không thể ghim từ Report lên Dashboard."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ có thể ghim Shapes nếu chúng được nhóm chung với một Live report page."
+        },
+        {
+          "id": "d",
+          "text": "Shapes có thể ghim lên Dashboard nhưng chỉ hiển thị được trong chế độ Mobile layout."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Một ngoại lệ (edge case) quan trọng trong Power BI là các hình khối (Shapes) tạo trong Report KHÔNG thể được ghim trực tiếp lên Dashboard, trong khi Text boxes và Images thì ghim được (hoặc có thể tạo trực tiếp trên Dashboard bằng Add a tile). (Tham chiếu: Chương 9 – Mục Dashboard design)",
+      "order_index": 18
+    },
+    {
+      "id": "19fdaebb-ddf2-45c9-b89c-33a8454f7528",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "So sánh phạm vi workspace khi ghim nội dung lên Power BI Dashboard: Điểm khác biệt cốt lõi giữa việc ghim visual từ Power BI Report với việc ghim item từ Paginated Report (PBRS/SSRS) hoặc Excel workbook là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PBRS/SSRS và Excel không hỗ trợ cấu hình Tile details hay hiển thị trong Mobile layout."
+        },
+        {
+          "id": "b",
+          "text": "Cả ba nguồn đều bắt buộc phải nằm chung một workspace với Dashboard đích thì mới ghim được."
+        },
+        {
+          "id": "c",
+          "text": "Visual từ Power BI Report ghim được sang mọi workspace, còn PBRS/SSRS và Excel bị khóa trong My Workspace."
+        },
+        {
+          "id": "d",
+          "text": "Visual từ Power BI Report chỉ ghim được vào Dashboard trong cùng workspace, còn PBRS/SSRS và Excel có thể ghim tới bất kỳ Dashboard ở bất kỳ workspace nào."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Theo Chương 9, các visual từ Power BI Report (và các tile dashboard hiện có) chỉ có thể ghim tới dashboard trong cùng workspace hiện tại. Ngược lại, các thành phần từ báo cáo phân trang (SSRS/PBRS) và Excel workbooks có thể ghim đến bất kỳ dashboard nào thuộc bất kỳ workspace nào, đồng thời vẫn hỗ trợ Tile details và Mobile layout. (Tham chiếu: Chương 9 – Mục Dashboard tiles – Paginated reports & Excel workbooks)",
+      "order_index": 19
+    },
+    {
+      "id": "ff67b42b-5163-4f96-a034-6fa202387de7",
+      "question_type": "multi_select",
+      "difficulty": "edge_case",
+      "prompt": "Một quản trị viên đang xử lý một Live report page đã được ghim trên Dashboard. Những hành vi và giới hạn thực tế nào sau đây đúng với Live report page tile?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Live report page tự động thu gọn kích thước tối ưu nhất cho màn hình điện thoại nhỏ."
+        },
+        {
+          "id": "b",
+          "text": "Tương tác lọc/highlight bên trong Live report page không làm thay đổi các tile khác bên ngoài nó trên cùng Dashboard."
+        },
+        {
+          "id": "c",
+          "text": "Không thể cấu hình `Set custom link` cho một Live report page tile."
+        },
+        {
+          "id": "d",
+          "text": "Các thay đổi được lưu trên trang báo cáo gốc sẽ tự động đồng bộ lên Live report page tile."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Live report page cho phép tương tác độc lập trong phạm vi khung của nó (không ảnh hưởng tile khác) và tự đồng bộ thay đổi từ report gốc, nhưng KHÔNG hỗ trợ cấu hình custom link. Phương án d sai vì Live report page chứa nhiều visual nên phù hợp hơn với màn hình lớn hoặc chế độ Fullscreen thay vì màn hình di động nhỏ. (Tham chiếu: Chương 9 – Mục Live report pages)",
+      "order_index": 20
+    },
+    {
+      "id": "c240a701-b7e4-4299-8e4b-285708d1df05",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi một item từ báo cáo phân trang trên Power BI Report Server (PBRS) được ghim lên Power BI Dashboard, cơ chế cập nhật dữ liệu của tile đó diễn ra như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI service trực tiếp mở kết nối DirectQuery mỗi 15 phút về máy chủ PBRS để kéo dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "Tile sử dụng Power BI REST API của Custom Streaming Data để cập nhật liên tục theo mili-giây."
+        },
+        {
+          "id": "c",
+          "text": "Hệ thống tự tạo một Reporting Services subscription (Daily/Hourly/Weekly) và phía Report Server chủ động đẩy cập nhật lên tile."
+        },
+        {
+          "id": "d",
+          "text": "Tile chỉ cập nhật khi người dùng mở báo cáo RDL trên cổng web PBRS và bấm ghim lại thủ công."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi pin item từ SSRS 2016+ hoặc PBRS, một Reporting Services subscription tự động được tạo (quản lý tại `Settings | My Subscriptions` trên cổng web với tần suất Daily, Hourly hoặc Weekly), và chính reporting server instance phải là bên khởi tạo việc cập nhật tile. (Tham chiếu: Chương 9 – Mục Dashboard tiles – Paginated reports)",
+      "order_index": 21
+    },
+    {
+      "id": "08775a81-f5d8-401e-9179-68181aa5c4f7",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Tại sao một Dashboard kết hợp giữa custom visual `Power KPI` (hiển thị xu hướng) và các ô `KPI/Card` chuẩn thường hiệu quả hơn việc chỉ dùng `Card` đơn thuần hoặc chỉ dùng `Power KPI`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power KPI cung cấp ngữ cảnh xu hướng phong phú trong Focus mode, còn Card/KPI chuẩn mới hỗ trợ Data-driven alerts."
+        },
+        {
+          "id": "b",
+          "text": "Card chuẩn chỉ hoạt động trên Power BI Desktop, trong khi Power KPI chỉ chạy được trên Power BI service."
+        },
+        {
+          "id": "c",
+          "text": "Card chuẩn tự động bỏ qua cache khi xem Focus mode, còn Power KPI thì không."
+        },
+        {
+          "id": "d",
+          "text": "Power KPI cho phép gộp nhiều dataset trong một visual, còn Card chuẩn không hỗ trợ."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Custom visual Power KPI mang lại giá trị phân tích sâu (đường xu hướng, so sánh năm trước, focus mode chi tiết), nhưng không hỗ trợ Data-driven alerts. Ngược lại, Card, KPI và Gauge chuẩn tuy ít ngữ cảnh hơn nhưng là các visual duy nhất thiết lập được cảnh báo dữ liệu tự động. Các phương án b, c, d đều sai kỹ thuật. (Tham chiếu: Chương 9 – Mục Dashboard design)",
+      "order_index": 22
+    },
+    {
+      "id": "c303b9c1-7aed-4b70-9532-edf6aa6084f9",
+      "question_type": "multi_select",
+      "difficulty": "edge_case",
+      "prompt": "Xét khả năng truy vấn ngôn ngữ tự nhiên (Q&A) và xuất dữ liệu chi tiết (Visibility to data detail), nhận định nào sau đây phản ánh đúng sự khác biệt giữa Dashboard và Report?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Report hỗ trợ xuất cả dữ liệu tóm tắt (summarized) lẫn dữ liệu chi tiết nền (underlying data)."
+        },
+        {
+          "id": "b",
+          "text": "Dashboard chỉ cho phép xuất dữ liệu ở cấp độ tile (export data for a tile), không có tùy chọn Show Data như Report."
+        },
+        {
+          "id": "c",
+          "text": "Q&A trên Dashboard khả dụng cho cả ba loại dataset: Import, Live và DirectQuery."
+        },
+        {
+          "id": "d",
+          "text": "Q&A trên Dashboard chỉ hoạt động với Import dataset và không hỗ trợ DirectQuery hay Live connection."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Theo Bảng 9.1, Q&A trên Dashboard hỗ trợ toàn bộ các loại dataset (Import, Live và DirectQuery), do đó d sai. Về khả năng xem dữ liệu chi tiết, Dashboard chỉ cho export data của từng tile, trong khi Report hỗ trợ xuất cả summarized data, underlying data và tính năng Show Data. (Tham chiếu: Chương 9 – Mục Dashboards versus reports)",
+      "order_index": 23
+    },
+    {
+      "id": "be5017e6-a9c3-4326-a9e3-c465f23ac8ab",
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi tùy chỉnh tệp JSON Dashboard theme để tải lên Power BI service, những thuộc tính cấp cao nào được hỗ trợ để kiểm soát giao diện của cả trang dashboard lẫn từng ô tile?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`pageMargins`, `slicerSync`, `rlsRoles` và `queryTimeout`."
+        },
+        {
+          "id": "b",
+          "text": "`tileLinks`, `alertThresholds`, `refreshSchedule` và `mobileBreakPoints`."
+        },
+        {
+          "id": "c",
+          "text": "`foreground`, `background`, `dataColors`, `tiles` (background, color, opacity), `visualStyles` và `backgroundImage`."
+        },
+        {
+          "id": "d",
+          "text": "`canvasWidth`, `livePageAutoSync`, `subscriptionFrequency` và `pbrsEndpoint`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Cấu trúc tệp JSON Dashboard theme trong Chương 9 bao gồm các khóa: `name`, `foreground`, `background`, `dataColors`, `tiles` (gồm `background`, `color`, `opacity`), `visualStyles` và `backgroundImage`. Các phương án b, c, d chứa tên thuộc tính không thuộc đặc tả JSON Dashboard theme. (Tham chiếu: Chương 9 – Mục Dashboard tiles)",
+      "order_index": 24
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "43c2123f-9bc8-4010-bcef-47bed74fe01c",
+      "front_text": "Power BI Dashboard là gì và tồn tại ở môi trường nào?",
+      "back_text": "Là một trang duy nhất ('single pane of glass') tổng hợp các tile từ một hoặc nhiều report/dataset; độc quyền trên Power BI online service (không có trên Desktop hay PBRS).",
+      "hint": "Môi trường độc quyền của Dashboard",
+      "order_index": 1
+    },
+    {
+      "id": "9812e6ea-fd09-48ff-a7b2-8f22f2bbf99e",
+      "front_text": "Sự khác biệt cốt lõi về mục đích sử dụng giữa Dashboard và Report?",
+      "back_text": "Dashboard dùng để theo dõi tổng quan KPI cấp điều hành (ít tương tác, trừ live page); Report dùng để khám phá dữ liệu chi tiết (lọc, cross-filter, drill-down).",
+      "hint": "Single pane vs Data exploration",
+      "order_index": 2
+    },
+    {
+      "id": "086b6f9c-12c8-48e8-8bf9-3bad5fd7ae6a",
+      "front_text": "Những loại visual nào hỗ trợ Data-driven alerts trên Dashboard?",
+      "back_text": "Chỉ 3 visual chuẩn: Card, KPI và Gauge. Không hỗ trợ trên Reports (kể cả PBRS) và không hỗ trợ custom visual như Power KPI.",
+      "hint": "Ba loại visual chuẩn",
+      "order_index": 3
+    },
+    {
+      "id": "a0eb40d3-2dd7-4f43-a257-c3add5927508",
+      "front_text": "So sánh khả năng Publish to web và Embed in SharePoint Online giữa Dashboard và Report?",
+      "back_text": "Cả hai tính năng đều CHỈ hỗ trợ cho Reports, KHÔNG hỗ trợ cho Dashboards.",
+      "hint": "Tính năng chỉ Report có",
+      "order_index": 4
+    },
+    {
+      "id": "291a5881-2312-4217-9ac0-1dedee6446c6",
+      "front_text": "So sánh Featured và Favorites giữa Dashboard và Report?",
+      "back_text": "Dashboard có thể đặt làm cả Featured lẫn Favorite; Report chỉ có thể đặt làm Favorite.",
+      "hint": "Đánh dấu ưu tiên nội dung",
+      "order_index": 5
+    },
+    {
+      "id": "dab81404-5034-496e-967c-2978f14322a0",
+      "front_text": "Khả năng truy vấn dữ liệu (Data caching) khác nhau thế nào khi mở Dashboard vs Report?",
+      "back_text": "Dashboard tiles hiển thị kết quả từ cache cập nhật theo lịch (trừ streaming tiles); Report tạo truy vấn trực tiếp tới dataset khi mở và khi người dùng tương tác.",
+      "hint": "Cơ chế cache của tile",
+      "order_index": 6
+    },
+    {
+      "id": "fbed3c5e-bc13-4d38-88cd-e17908c6e00a",
+      "front_text": "Focus mode trên Dashboard tile có tạo truy vấn mới về dataset không?",
+      "back_text": "Không. Vì tile dùng kết quả đã cache, Focus mode giúp xem thêm data labels và tooltips mà không phát sinh truy vấn mới tới dataset.",
+      "hint": "Phóng to tile trên Dashboard",
+      "order_index": 7
+    },
+    {
+      "id": "fb401faa-c737-4302-a72b-fdfd105e3d71",
+      "front_text": "Đánh đổi khi chọn Power KPI custom visual so với KPI/Card chuẩn?",
+      "back_text": "Power KPI giàu ngữ cảnh hơn (nhiều đường xu hướng, kiểu nét solid/dotted/dashed, focus mode chi tiết), nhưng KHÔNG thiết lập được Data-driven alerts như KPI/Card chuẩn.",
+      "hint": "Ngữ cảnh sâu vs Cảnh báo",
+      "order_index": 8
+    },
+    {
+      "id": "9c5a0a7e-b4e9-4a10-ba8c-9946ad09e6fb",
+      "front_text": "Quy tắc bố cục vị trí và kích thước tile quan trọng nhất trên Dashboard?",
+      "back_text": "Đặt ở góc trên bên trái (top-left) với kích thước lớn hơn (vd gấp đôi chiều rộng) và giữ toàn bộ dashboard vừa 1 canvas không cần cuộn ngang/dọc.",
+      "hint": "Vị trí ưu tiên trên canvas",
+      "order_index": 9
+    },
+    {
+      "id": "8e5627ac-46ad-4b03-b9e0-576f786ebbb2",
+      "front_text": "Hai tham số URL giúp mở rộng không gian hiển thị Dashboard?",
+      "back_text": "`?collapseNavigation=true` (ẩn Navigation pane bên trái) và `?chromeless=true` (chế độ Fullscreen loại bỏ thanh trình duyệt và menu Power BI).",
+      "hint": "Tham số URL mở rộng",
+      "order_index": 10
+    },
+    {
+      "id": "22ae56ae-4c6f-4ca8-ad84-7eea4b9b8fe4",
+      "front_text": "TV mode trên Power BI Dashboard là gì?",
+      "back_text": "Là tùy chọn `Fit to Screen` bên trong Fullscreen mode (góc dưới bên phải), giúp co giãn toàn bộ dashboard vừa khít màn hình hành lang văn phòng.",
+      "hint": "Hiển thị trên màn hình sảnh",
+      "order_index": 11
+    },
+    {
+      "id": "24ed60ba-4761-4d1d-9920-140baf33872a",
+      "front_text": "Ngoại lệ (edge case) khi ghim các thành phần trang trí từ Report lên Dashboard?",
+      "back_text": "Text boxes và Images có thể ghim từ Report lên Dashboard, nhưng Shapes (hình khối) KHÔNG thể ghim lên Dashboard.",
+      "hint": "Thành phần không ghim được",
+      "order_index": 12
+    },
+    {
+      "id": "6d23c9b6-39f8-4f2d-b12e-a6a7b1f7d1e3",
+      "front_text": "5 loại tile có thể thêm trực tiếp qua `Edit -> Add a tile` trên Dashboard?",
+      "back_text": "Web content, Image, Text box, Video và Custom Streaming Data.",
+      "hint": "Tạo tile trực tiếp trên service",
+      "order_index": 13
+    },
+    {
+      "id": "1f94f445-8b9e-4966-9ae4-8437fb20e8bf",
+      "front_text": "Nguyên tắc thiết kế Organizational dashboard architecture?",
+      "back_text": "Phân cấp theo tổ chức (Global -> Territory -> Country); giữ nguyên bộ KPI chiến lược ở hàng 1 trên mọi cấp (lọc theo phạm vi), kết hợp custom links và RLS.",
+      "hint": "Kiến trúc đa cấp tổ chức",
+      "order_index": 14
+    },
+    {
+      "id": "a018be8f-78f3-46b1-a26f-0586e6df5c6f",
+      "front_text": "3 trường hợp hợp lý để dùng nhiều dataset trên một Dashboard?",
+      "back_text": "(1) Một nguồn chưa tích hợp kịp vào DW; (2) Các quy trình nghiệp vụ độc lập nhau; (3) Tránh vượt giới hạn 1 GB khi chưa có Premium capacity.",
+      "hint": "Lý do chấp nhận đa dataset",
+      "order_index": 15
+    },
+    {
+      "id": "e2d415cf-26ad-411d-a7ac-4d73cec827ac",
+      "front_text": "Hành vi snapshot khi pin một visual thông thường từ Report lên Dashboard?",
+      "back_text": "Lưu lại visual, định dạng và filter tại thời điểm pin. Đổi filter hay loại visual ở Report sau đó không tự cập nhật lên tile (dù data refresh vẫn cập nhật giá trị).",
+      "hint": "Ảnh chụp tĩnh tại lúc pin",
+      "order_index": 16
+    },
+    {
+      "id": "c158eeb1-99ec-4ba0-8c4c-8c29dda671bf",
+      "front_text": "Các tùy chọn điều hướng trong `Tile details -> Set custom link`?",
+      "back_text": "Có thể trỏ tới `External link` (vd SharePoint Online) hoặc `Link to a dashboard or report in the current workspace`.",
+      "hint": "Tùy chỉnh liên kết tile",
+      "order_index": 17
+    },
+    {
+      "id": "232fa09a-09b5-4be0-8903-eecc31c87968",
+      "front_text": "3 nguồn dữ liệu của `Custom Streaming Data` cho Real-time data tiles?",
+      "back_text": "API (Push Datasets qua Power BI REST API), Azure Stream (Azure Stream Analytics + Azure ML) và PubNub.",
+      "hint": "Ba nguồn streaming real-time",
+      "order_index": 18
+    },
+    {
+      "id": "b70b8c4f-4944-4bce-a868-611cdc4367d1",
+      "front_text": "Các theme mặc định và các khóa JSON chính trong Dashboard theme?",
+      "back_text": "3 theme mặc định: Light, Dark, Color-blind friendly + Custom JSON (`foreground`, `background`, `dataColors`, `tiles`, `visualStyles`, `backgroundImage`).",
+      "hint": "Chuẩn hóa giao diện Dashboard",
+      "order_index": 19
+    },
+    {
+      "id": "b742956d-01ae-49c1-922f-800709572a51",
+      "front_text": "Cơ chế cập nhật và phạm vi workspace khi ghim Paginated report (SSRS/PBRS)?",
+      "back_text": "Cấu hình qua Report Server Configuration Manager; tự tạo Reporting Services subscription (Daily/Hourly/Weekly) do server đẩy lên; ghim được tới MỌI dashboard ở MỌI workspace.",
+      "hint": "Ghim từ PBRS/SSRS",
+      "order_index": 20
+    },
+    {
+      "id": "2f4ef6fc-0b5e-42fe-ab02-e180f99fc0a4",
+      "front_text": "Khi nào nên giữ Excel workbook thay vì migrate sang PBIX, và phạm vi ghim của nó?",
+      "back_text": "Giữ lại khi phụ thuộc nặng vào công thức bảng tính hoặc conditional formatting đặc thù; kết nối qua Get data và ghim được Ranges/PivotTables/Charts tới bất kỳ workspace nào.",
+      "hint": "Ghim nội dung từ Excel",
+      "order_index": 21
+    },
+    {
+      "id": "857794c0-2939-49c7-983f-2784804c5754",
+      "front_text": "Live report page hoạt động thế nào khi ghim lên Dashboard?",
+      "back_text": "Ghim toàn bộ trang report (`Pin live`), cho phép slice/cross-filter/cross-highlight bên trong tile (không ảnh hưởng tile khác) và tự đồng bộ thay đổi từ report gốc.",
+      "hint": "Ghim trang báo cáo sống",
+      "order_index": 22
+    },
+    {
+      "id": "674d2cec-d652-4d2c-88f9-35ef224d5ebc",
+      "front_text": "Hai hạn chế chính của Live report page tile?",
+      "back_text": "Không thể cấu hình `Set custom link` và không phù hợp với màn hình di động nhỏ (nên dùng cho màn hình lớn hoặc chế độ Fullscreen).",
+      "hint": "Giới hạn của Live page",
+      "order_index": 23
+    },
+    {
+      "id": "1a3e0953-7633-4edd-8d3c-7bfc39be331f",
+      "front_text": "Cách cấu hình Mobile-optimized dashboard và vai trò của Subtitle?",
+      "back_text": "Cấu hình trực tiếp trên Power BI service (`Edit -> Mobile layout`), tự động lưu làm giao diện mặc định trên điện thoại; Subtitle giúp giữ ngữ cảnh khi unpin các text box tiêu đề.",
+      "hint": "Tối ưu Dashboard cho di động",
+      "order_index": 24
+    }
+  ],
+  "reading": {
+    "id": "257ade5d-ce6d-4c69-8a93-2351c80e9815",
+    "title": "Architectural Principles and Operational Mechanics of Power BI Dashboards",
+    "word_count": 602,
+    "estimated_minutes": 3,
+    "selected_types": [
+      "tfng",
+      "matching_headings",
+      "note_completion"
+    ],
+    "selection_rationale": "Ba dạng True/False/Not Given, Matching Headings, Note Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Within the Power BI ecosystem, dashboards serve as an executive 'single pane of glass' designed exclusively for the Power BI online service, distinguishing them sharply from reports authored in Power BI Desktop. While reports support multi-page interactive exploration through slicing, cross-highlighting, and exporting both summarized and underlying data, dashboards consolidate key metrics onto a single canvas driven by scheduled query caches. Certain platform capabilities remain strictly partitioned between the two artifacts: data-driven alerts are exclusive to dashboards and operate solely on standard Card, KPI, and Gauge visuals, whereas Publish to web and SharePoint Online embedding are supported only for reports. Furthermore, dashboards can be designated as both featured and favorite items, and their natural-language Q&A engine operates across import, Live, and DirectQuery datasets."
+      },
+      {
+        "label": "B",
+        "text": "Effective dashboard design prioritizes immediate comprehension for senior stakeholders without requiring clicks or horizontal scrolling. Designers typically position the highest-priority tile in the top-left corner with expanded dimensions and avoid dense visuals such as matrices or scatter charts. Custom visuals like Power KPI enrich analytical context with distinct line styles and Focus mode details—where cached data displays tooltips without generating new dataset queries—yet must be balanced against standard KPIs that support alerts. To maximize canvas real estate, teams can collapse the navigation pane using ?collapseNavigation=true or enter fullscreen mode via ?chromeless=true, selecting Fit to Screen (TV mode) for hallway monitors. Supporting tiles such as text boxes and images can be added directly or pinned from reports, although report shapes cannot be pinned."
+      },
+      {
+        "label": "C",
+        "text": "As deployments mature, BI teams progress from a single-dashboard topology backed by one shared dataset to multi-dashboard and organizational architectures. In an organizational hierarchy spanning global, regional, and country tiers, each dashboard retains an identical top row of strategic KPIs filtered to its corresponding scope, while lower rows accommodate unit-specific visuals alongside Row-Level Security (RLS) and custom navigation links. Although a single dashboard can aggregate tiles from multiple datasets, doing so introduces risks around divergent refresh schedules, security governance, and metric definitions. Consequently, multi-dataset dashboards are generally justified only when external sources await data warehouse integration, business processes are unrelated, or single models approach the 1 GB file limit without Premium capacity."
+      },
+      {
+        "label": "D",
+        "text": "Standard pinned tiles behave as static visual snapshots: they capture formatting and active filter contexts at the moment of pinning, meaning later filter or visual-type edits in the source report do not propagate to the tile even though scheduled data refreshes continue updating underlying values. To preserve full interactivity and automatic synchronization with saved report changes, teams can pin an entire live report page; however, live pages cannot use custom links, isolate their interactions from external tiles, and suit larger displays better than phones. Dashboards also accommodate real-time telemetry through Custom Streaming Data tiles fed by Push Datasets via the Power BI REST API, Azure Stream Analytics, or PubNub, while visual branding is standardized through Light, Dark, Color-blind friendly, or downloadable JSON themes."
+      },
+      {
+        "label": "E",
+        "text": "Unlike native Power BI report visuals, which can only be pinned to dashboards within the same workspace, items from paginated reports (SSRS 2016+ and Power BI Report Server) and Excel workbooks can be pinned to any dashboard across any workspace. Paginated report integration is configured in Report Server Configuration Manager and relies on server-initiated Reporting Services subscriptions (Daily, Hourly, or Weekly) to refresh pinned charts or maps. Similarly, Excel ranges, PivotTables, and charts remain useful when workbooks rely heavily on complex worksheet formulas or conditional formatting. Finally, designers configure mobile-optimized dashboards directly in the Power BI service via Mobile layout—unpinning decorative header text boxes and relying on tile subtitles to preserve context on vertical phone screens."
+      }
+    ],
+    "sections": [
+      {
+        "id": "36cde1d1-3386-42a7-b3b9-88098ed88563",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Choose TRUE if the statement agrees with the passage, FALSE if it contradicts the passage, or NOT GIVEN if the passage does not say.",
+        "items": [
+          {
+            "id": "74b8a09b-fac1-4b6c-978e-cf1f5d9bc323",
+            "order_index": 1,
+            "prompt": "Data-driven alerts in Power BI can be configured on custom Power KPI visuals as long as they are pinned to a dashboard.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "data-driven alerts are exclusive to dashboards and operate solely on standard Card, KPI, and Gauge visuals"
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn A nêu rõ cảnh báo dữ liệu (data-driven alerts) chỉ hoạt động trên các visual chuẩn gồm Card, KPI và Gauge (đoạn B cũng nhấn mạnh cần cân bằng Power KPI với KPI chuẩn hỗ trợ alerts). (Tham chiếu: Đoạn A & B)"
+          },
+          {
+            "id": "d83b5b74-ccd0-4aba-b957-4b7116f670af",
+            "order_index": 2,
+            "prompt": "Opening a cached dashboard tile in Focus mode triggers a fresh query against the underlying dataset.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Focus mode details—where cached data displays tooltips without generating new dataset queries"
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn B khẳng định Focus mode trên dashboard sử dụng dữ liệu đã lưu trong cache để hiển thị tooltip mà không tạo ra truy vấn mới tới dataset. (Tham chiếu: Đoạn B)"
+          },
+          {
+            "id": "cd66697e-e1a6-4fae-bb7b-e9794e3c12b6",
+            "order_index": 3,
+            "prompt": "Combining tiles from multiple datasets on a single dashboard requires a Power BI Premium per-user license for every viewer.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "single models approach the 1 GB file limit without Premium capacity."
+            },
+            "explanation": "Phát biểu là NOT GIVEN vì đoạn C chỉ đề cập đến giới hạn dung lượng tệp 1 GB khi không có Premium capacity như một lý do dùng đa dataset, hoàn toàn không nhắc tới yêu cầu giấy phép Premium per-user cho người xem. (Tham chiếu: Đoạn C)"
+          },
+          {
+            "id": "ab79f612-751e-4a0e-8327-b400ffe6f395",
+            "order_index": 4,
+            "prompt": "Items pinned from Power BI Report Server paginated reports can be placed on dashboards outside their originating workspace.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "items from paginated reports (SSRS 2016+ and Power BI Report Server) and Excel workbooks can be pinned to any dashboard across any workspace."
+            },
+            "explanation": "Phát biểu là TRUE vì đoạn E nêu rõ các thành phần từ paginated reports (SSRS 2016+, PBRS) và Excel workbooks có thể được ghim tới bất kỳ dashboard nào ở bất kỳ workspace nào. (Tham chiếu: Đoạn E)"
+          }
+        ]
+      },
+      {
+        "id": "372e7819-ef3d-49d7-84a5-56dbbc972cc7",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the most suitable heading for each paragraph.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "i",
+            "text": "Functional boundaries between dashboards and reports"
+          },
+          {
+            "id": "ii",
+            "text": "Visual hierarchy and screen-space optimization"
+          },
+          {
+            "id": "iii",
+            "text": "Scaling topologies and multi-dataset trade-offs"
+          },
+          {
+            "id": "iv",
+            "text": "Snapshot mechanics, live pages, and real-time tiles"
+          },
+          {
+            "id": "v",
+            "text": "Cross-workspace sources and mobile adaptation"
+          },
+          {
+            "id": "vi",
+            "text": "Automating DAX measure migration in Power BI Desktop"
+          }
+        ],
+        "items": [
+          {
+            "id": "727e3020-6d48-4413-83de-3f23bef4b821",
+            "order_index": 5,
+            "prompt": "Paragraph A",
+            "correct_option_id": "i",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Certain platform capabilities remain strictly partitioned between the two artifacts"
+            },
+            "explanation": "Đáp án là Functional boundaries between dashboards and reports; đoạn A cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "14f2bf9c-324b-4b0e-aadc-a924c0eb623c",
+            "order_index": 6,
+            "prompt": "Paragraph B",
+            "correct_option_id": "ii",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Designers typically position the highest-priority tile in the top-left corner with expanded dimensions"
+            },
+            "explanation": "Đáp án là Visual hierarchy and screen-space optimization; đoạn B cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "6f3c4b89-d3e9-43a4-bc71-948a154c2660",
+            "order_index": 7,
+            "prompt": "Paragraph C",
+            "correct_option_id": "iii",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "BI teams progress from a single-dashboard topology backed by one shared dataset to multi-dashboard and organizational architectures."
+            },
+            "explanation": "Đáp án là Scaling topologies and multi-dataset trade-offs; đoạn C cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "500e1cbd-3335-4fef-a23c-b37dc2ec2eb7",
+            "order_index": 8,
+            "prompt": "Paragraph E",
+            "correct_option_id": "v",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "designers configure mobile-optimized dashboards directly in the Power BI service via Mobile layout"
+            },
+            "explanation": "Đáp án là Cross-workspace sources and mobile adaptation; đoạn E cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "2cc29826-57ad-46df-8569-b21123ce16ed",
+        "engine": "text_gap",
+        "question_type": "note_completion",
+        "instruction": "Complete each gap using words from the passage and follow the word limit shown for that task.",
+        "max_words": 3,
+        "allow_numbers": false,
+        "gaps": [
+          {
+            "id": "0648e241-1f3d-498f-8440-5034957a742e",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "visual snapshots",
+              "snapshots"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Standard pinned tiles behave as static visual snapshots: they capture formatting and active filter contexts at the moment of pinning, meaning later filter or visual-type edits in t"
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là visual snapshots."
+          },
+          {
+            "id": "991403e3-d782-48ae-8854-665581381eef",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "custom links",
+              "custom link"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": ", teams can pin an entire live report page; however, live pages cannot use custom links, isolate their interactions from external tiles, and suit larger displays better than phones"
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là custom links."
+          },
+          {
+            "id": "0c628d5e-0234-41d5-9fa0-f16dbc1f334d",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "PubNub",
+              "pubnub"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "fed by Push Datasets via the Power BI REST API, Azure Stream Analytics, or PubNub, while visual branding is standardized through Light, Dark, Color-blind friendly, or downloadable"
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là PubNub."
+          },
+          {
+            "id": "123ae936-ec81-493e-baba-f406c7580a97",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "subtitles",
+              "subtitle"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "a Mobile layout—unpinning decorative header text boxes and relying on tile subtitles to preserve context on vertical phone screens."
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là subtitles."
+          }
+        ],
+        "blocks": [
+          {
+            "heading": "Dashboard Tile Mechanics & External Integrations",
+            "bullets": [
+              "Standard pinned tiles act as static {{gap_1}} of formatting and filters.",
+              "Live report pages sync report edits automatically, but cannot use {{gap_2}}.",
+              "Real-time streaming tiles accept data from Push Datasets (REST API), Azure Stream Analytics, or {{gap_3}}.",
+              "In Mobile layout, unpinning header text boxes makes tile {{gap_4}} essential for preserving context."
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

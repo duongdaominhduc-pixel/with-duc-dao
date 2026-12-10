@@ -1,0 +1,1221 @@
+{
+  "chapter_id": "e029f5ff-fbe7-4780-afdf-93f4a9da48ac",
+  "chapter_number": 12,
+  "slug": "ch-12-deploying-paginated-reports",
+  "title": "Chương 12: Deploying Paginated Reports (Triển khai Paginated Reports & PBRS)",
+  "summary": "Hướng dẫn toàn diện về thiết kế, xuất bản và tương tác với Paginated Reports (.RDL) trên Power BI Service, quy trình 5 giai đoạn di chuyển báo cáo SSRS lên cloud, cũng như lập kế hoạch, cấp phép, kiến trúc mở rộng, chu kỳ nâng cấp và ứng dụng khách cho Power BI Report Server (PBRS) nội bộ.",
+  "questions": [
+    {
+      "id": "62190d6b-7f17-41b0-bd61-6ddf13ab9d4f",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Định dạng tệp nguồn của Paginated Reports trong hệ sinh thái Microsoft được xây dựng dựa trên ngôn ngữ nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ngôn ngữ đánh dấu XML có tên Report Definition Language (RDL)"
+        },
+        {
+          "id": "b",
+          "text": "Ngôn ngữ truy vấn phân tích DAX đóng gói trong tệp nhị phân PBIX"
+        },
+        {
+          "id": "c",
+          "text": "Ngôn ngữ chuyển đổi dữ liệu Power Query M kết hợp định dạng JSON"
+        },
+        {
+          "id": "d",
+          "text": "Ngôn ngữ định dạng trang HTML5 tích hợp trực tiếp mã JavaScript"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Paginated reports là các định nghĩa báo cáo dựa trên XML được gọi là Report Definition Language (RDL), xuất hiện lần đầu trong SQL Server Reporting Services (SSRS) từ năm 2004. Các phương án b, c, d nhầm lẫn với định dạng của Power BI Desktop (.PBIX), ngôn ngữ M hoặc chuẩn web HTML5. (Tham chiếu: Chương 12 – Mục Paginated reports in the Power BI service)",
+      "order_index": 1
+    },
+    {
+      "id": "8d9398c0-8b30-407f-82ae-5ab5a5461676",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Để xuất bản và sử dụng Paginated Reports trên Power BI Service, workspace đích bắt buộc phải đáp ứng điều kiện bản quyền nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ cần tất cả người xem và tác giả đều có giấy phép Power BI Pro"
+        },
+        {
+          "id": "b",
+          "text": "Workspace phải chạy trên Premium capacity, Embedded capacity hoặc Premium Per User (PPU)"
+        },
+        {
+          "id": "c",
+          "text": "Người dùng có thể xuất bản tự do lên My Workspace bằng tài khoản Power BI Free"
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc phải cài đặt thêm giấy phép SQL Server Standard Edition đi kèm"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Paginated reports là tính năng thuộc nhóm Premium trên Power BI Service, chỉ hỗ trợ trong các workspace chạy trên Embedded capacity, Premium capacity hoặc được tạo bằng giấy phép Premium Per User (PPU). Môi trường chỉ có giấy phép Pro (a) hoặc tài khoản Free (c) không dùng được tính năng này, và cũng không cần SQL Server Standard Edition (d). (Tham chiếu: Chương 12 – Mục Paginated reports in the Power BI service)",
+      "order_index": 2
+    },
+    {
+      "id": "e7cb5d29-11e7-44a5-bb12-29da57d25cd8",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Khi xuất bản từ Power BI Report Builder lên Power BI Service, dấu hiệu trực quan nào giúp nhận biết các workspace có hỗ trợ Paginated Reports?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Biểu tượng đám mây có mũi tên đồng bộ với On-premises Data Gateway"
+        },
+        {
+          "id": "b",
+          "text": "Biểu tượng ổ khóa màu xanh dương biểu thị workspace có bảo mật RLS"
+        },
+        {
+          "id": "c",
+          "text": "Biểu tượng hình kim cương (diamond icon) nằm cạnh tên workspace"
+        },
+        {
+          "id": "d",
+          "text": "Biểu tượng chiếc khiên vàng chỉ định workspace thuộc Deployment Pipeline"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong hộp thoại Publish của Power BI Report Builder, chỉ những workspace sử dụng dedicated capacity (Premium hoặc PPU) mới xuất hiện trong danh sách khả dụng và được đánh dấu bằng biểu tượng hình kim cương (diamond icon). Các biểu tượng mô tả ở b, a, d không phải ký hiệu nhận diện dedicated capacity của Power BI. (Tham chiếu: Chương 12 – Mục Building and publishing paginated reports)",
+      "order_index": 3
+    },
+    {
+      "id": "47a3409c-6483-4841-b6c6-0f3456c46eb0",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Định dạng xuất tệp (Export) nào sau đây chỉ khả dụng ở Paginated Reports trên Power BI Service mà không có ở báo cáo Power BI Desktop thông thường?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xuất dữ liệu tóm tắt ra tệp PDF và PowerPoint (.pptx)"
+        },
+        {
+          "id": "b",
+          "text": "Xuất ảnh tĩnh định dạng PNG và SVG cho từng biểu đồ riêng lẻ"
+        },
+        {
+          "id": "c",
+          "text": "Xuất bảng tính Excel (.xlsx) với giới hạn tối đa 150.000 dòng"
+        },
+        {
+          "id": "d",
+          "text": "Xuất trực tiếp ra các định dạng XML (.xml), Microsoft Word (.docx) và Web Archive (.mhtml)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong menu Export trên Power BI Service, Paginated Reports bổ sung các định dạng đặc thù gồm XML (.xml), Microsoft Word (.docx) và Web Archive (.mhtml), đồng thời vượt qua giới hạn xuất 150.000 dòng của báo cáo Power BI Desktop thông thường (khiến c sai). PDF/PowerPoint (a) có trên Power BI thường, còn PNG/SVG (b) không phải định dạng xuất chuẩn của menu Export này. (Tham chiếu: Chương 12 – Mục Printing, exporting, subscribing, and sharing)",
+      "order_index": 4
+    },
+    {
+      "id": "3aac7f5e-e4b7-4024-99b0-49555bdb34e1",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Công cụ nào của Microsoft được khuyến nghị dùng ở giai đoạn Inventory nhằm phát hiện các máy chủ SQL Server, phiên bản và tính năng SSRS/PBRS đang cài đặt trong hệ thống?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Microsoft Assessment and Planning (MAP) Toolkit"
+        },
+        {
+          "id": "b",
+          "text": "Power BI Report Builder phiên bản tối ưu cho Desktop"
+        },
+        {
+          "id": "c",
+          "text": "SQL Server Profiler kết hợp Extended Events"
+        },
+        {
+          "id": "d",
+          "text": "RDL Migration Tool biên dịch trực tiếp từ GitHub"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong giai đoạn Inventory, Microsoft Assessment and Planning (MAP) Toolkit giúp quét và phát hiện các SQL Server instances trong môi trường cùng phiên bản và tính năng đã cài đặt. Power BI Report Builder (b) dùng để thiết kế báo cáo, SQL Server Profiler (c) theo dõi truy vấn, còn RDL Migration Tool (d) dùng ở bước Assess/Migrate sau khi đã có danh sách báo cáo. (Tham chiếu: Chương 12 – Mục Inventory)",
+      "order_index": 5
+    },
+    {
+      "id": "207ab7b9-2dae-4606-a807-8686347d7aa1",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Chu kỳ phát hành phiên bản mới và thời hạn hỗ trợ cập nhật bảo mật của Power BI Report Server (PBRS) diễn ra như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phát hành mỗi tháng một lần và hỗ trợ bảo mật kéo dài trong 6 tháng"
+        },
+        {
+          "id": "b",
+          "text": "Phát hành khoảng 4 tháng một lần (tháng 1, 5, 9) và hỗ trợ bảo mật trong 1 năm"
+        },
+        {
+          "id": "c",
+          "text": "Phát hành gắn liền với chu kỳ SQL Server (2–3 năm) và hỗ trợ trong 5 năm"
+        },
+        {
+          "id": "d",
+          "text": "Phát hành mỗi quý một lần và tự động nâng cấp qua Microsoft Store"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "PBRS phát hành phiên bản mới khoảng 4 tháng một lần (thường vào tháng 1, tháng 5 và tháng 9), và mỗi bản phát hành chỉ được cung cấp bản vá bảo mật trong vòng 1 năm kể từ ngày ra mắt; do đó tổ chức cần nâng cấp ít nhất mỗi năm một lần. Chu kỳ hàng tháng (a) thuộc về Power BI Service/Desktop chuẩn, chu kỳ gắn với SQL Server (c) là của SSRS, và PBRS không tự nâng cấp qua Microsoft Store (d). (Tham chiếu: Chương 12 – Mục Upgrade cycles)",
+      "order_index": 6
+    },
+    {
+      "id": "40a6ca79-0025-478e-bcc2-1db3378eff23",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Trong kiến trúc tham chiếu (Reference Topology) của PBRS, bốn thành phần chính cấu thành hệ thống bao gồm những yếu tố nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Report Server Database, Office Online Server, SSAS và Power BI Apps"
+        },
+        {
+          "id": "b",
+          "text": "PBRS instance, On-premises Data Gateway, Power BI Service và Azure AD"
+        },
+        {
+          "id": "c",
+          "text": "PBRS instance, Report Server Database, Active Directory và các Data Sources"
+        },
+        {
+          "id": "d",
+          "text": "PBRS instance, Deployment Pipelines, SQL Server Profiler và Power BI Desktop"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Bốn thành phần chính trong kiến trúc tham chiếu PBRS gồm: Report Server instance, Report Server Database, Active Directory (xác thực yêu cầu từ cả report server và data sources) và các nguồn dữ liệu (Data Sources). PBRS không cần On-premises Data Gateway (b), cũng không bao gồm Power BI Apps hay Deployment Pipelines (a, d). (Tham chiếu: Chương 12 – Mục PBRS reference topology)",
+      "order_index": 7
+    },
+    {
+      "id": "4261ad16-4d17-48ce-8b4d-b3c3ed1a2d85",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Một công ty bán lẻ cần tạo bảng kê hóa đơn chi tiết gồm 250.000 dòng cho từng chi nhánh, yêu cầu định dạng chính xác theo mẫu in nhiều trang có logo lặp lại ở đầu trang và tự động gửi tệp Excel qua email hàng tuần. Công cụ nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xây dựng Power BI Report bằng Power BI Desktop và xuất CSV trực tiếp từ bảng"
+        },
+        {
+          "id": "b",
+          "text": "Dùng Analyze in Excel kết nối Live vào tập dữ liệu Power BI rồi gửi thủ công"
+        },
+        {
+          "id": "c",
+          "text": "Tạo Dashboard trên Power BI Service gắn thẻ dữ liệu và bật tính năng Data Alerts"
+        },
+        {
+          "id": "d",
+          "text": "Xây dựng Paginated Report bằng Power BI Report Builder và xuất bản lên Premium workspace"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Nhu cầu in ấn nhiều trang theo mẫu biểu chính xác (hóa đơn), lặp lại header/footer trên mọi trang, xuất dữ liệu vượt giới hạn 150.000 dòng của Power BI report và gửi tự động tệp Excel qua email subscription là các trường hợp điển hình của Paginated Reports trên Premium workspace. Phương án a bị chặn ở ngưỡng 150.000 dòng và thiếu kiểm soát bố cục in; c và b không đáp ứng định dạng hóa đơn nhiều trang tự động. (Tham chiếu: Chương 12 – Mục Planning paginated reports)",
+      "order_index": 8
+    },
+    {
+      "id": "5708f4c1-6ac8-43b7-88e3-0ffdeed0af61",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Khi thiết kế Paginated Report có bảng dữ liệu rất rộng (nhiều cột chi tiết) lấy từ hệ thống đã có sẵn cả Azure SQL Database và một Import-mode Power BI Dataset, yếu tố nào cần cân nhắc kỹ nhất để chọn nguồn kết nối?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truy vấn nhiều cột thường kém hiệu quả trên Power BI Dataset dạng cột (columnar), nên cân nhắc truy vấn trực tiếp Azure SQL nếu không cần tận dụng RLS sẵn có"
+        },
+        {
+          "id": "b",
+          "text": "Paginated Report bắt buộc phải kết nối vào Power BI Dataset vì Power BI Report Builder không hỗ trợ kết nối trực tiếp Azure SQL"
+        },
+        {
+          "id": "c",
+          "text": "Import-mode Power BI Dataset luôn trả kết quả nhanh hơn Azure SQL trong mọi truy vấn chi tiết mức giao dịch"
+        },
+        {
+          "id": "d",
+          "text": "Kết nối Azure SQL sẽ tự động kế thừa toàn bộ các vai trò Row-Level Security (RLS) đã định nghĩa trong Power BI Desktop"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Lựa chọn giữa Power BI Dataset và nguồn SQL gốc phụ thuộc vào bảo mật (tận dụng RLS ở Power BI Dataset hay áp dụng bảo mật tại SQL) và hiệu năng: truy vấn kéo nhiều cột thường chạy chậm trên hệ thống lưu trữ dạng cột (columnar) như Import-mode Power BI Dataset. Phương án b sai vì Report Builder hỗ trợ 11 nguồn dữ liệu gồm cả Azure SQL; c và d phát biểu ngược với thực tế kỹ thuật. (Tham chiếu: Chương 12 – Mục Building and publishing paginated reports)",
+      "order_index": 9
+    },
+    {
+      "id": "2791ed1e-167f-462f-a89d-e38571b20046",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Để áp dụng bộ lọc động theo tham số `Color` cho một Dataset trong Power BI Report Builder, cú pháp biểu thức (Expression) nào được nhập vào phần Value của bộ lọc?",
+      "options": [
+        {
+          "id": "a",
+          "text": "=@Parameters.Color.SelectedValue"
+        },
+        {
+          "id": "b",
+          "text": "=Parameters!Color.Value"
+        },
+        {
+          "id": "c",
+          "text": "FILTER(Dataset1, [Color] = SELECTEDVALUE(Color))"
+        },
+        {
+          "id": "d",
+          "text": "=Fields!Color.ParameterValue"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong Power BI Report Builder, khi cấu hình Dataset filter qua nút `fx`, giá trị hiện tại của tham số báo cáo `Color` được tham chiếu bằng biểu thức RDL chuẩn `=Parameters!Color.Value`. Các cú pháp ở a, c, d là cú pháp sai hoặc nhầm lẫn sang DAX/Fields. (Tham chiếu: Chương 12 – Mục Building and publishing paginated reports)",
+      "order_index": 10
+    },
+    {
+      "id": "f34cd6a6-0df4-4499-81ef-7beb5e0f5035",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Trong giai đoạn Assess khi di chuyển báo cáo từ SSRS lên Power BI Service, những thành phần hoặc loại báo cáo RDL nào KHÔNG được Power BI Service hỗ trợ và cần xử lý hoặc thiết kế lại?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shared data sources và shared datasets dùng chung giữa nhiều báo cáo"
+        },
+        {
+          "id": "b",
+          "text": "Map visuals sử dụng kiểu dữ liệu không gian địa lý qua Data Gateway"
+        },
+        {
+          "id": "c",
+          "text": "Báo cáo dạng Matrix có tham số lọc và tiêu đề lặp lại trên mỗi trang"
+        },
+        {
+          "id": "d",
+          "text": "KPIs và Mobile reports của phiên bản SSRS 2016+ Enterprise Edition"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Power BI Service không hỗ trợ 5 nhóm tính năng RDL sau: (1) Shared data sources/shared datasets (cần chuyển thành local hoặc Power BI dataset), (2) Resources như tệp ảnh rời, (3) KPIs và mobile reports, (4) Report models/report parts (deprecated), và (5) Map visuals (do Data Gateway không hỗ trợ kiểu dữ liệu không gian phức tạp). Do đó a, b, d đúng; riêng c (Matrix + tham số + header lặp lại) được hỗ trợ hoàn toàn. (Tham chiếu: Chương 12 – Mục Assess)",
+      "order_index": 11
+    },
+    {
+      "id": "b9a0af7d-b8f0-4ac7-b0de-161ee2cd4f66",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Một doanh nghiệp có 800 báo cáo SSRS cũ đang chạy trên SQL Server 2016. Sau khi chạy RDL Migration Tool, có khoảng 250 báo cáo gặp lỗi không thể chuyển đổi tự động. Cách tiếp cận thực tế nhất theo khuyến nghị của chương là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tải toàn bộ 250 tệp RDL về và mở sửa thủ công từng tệp một trong Power BI Report Builder"
+        },
+        {
+          "id": "b",
+          "text": "Hủy bỏ hoàn toàn RDL Migration Tool và cài đặt lại toàn bộ từ đầu trên Excel"
+        },
+        {
+          "id": "c",
+          "text": "Xây dựng script di chuyển tùy chỉnh kết hợp Power BI REST APIs và SSRS REST APIs cho nhóm báo cáo còn lại"
+        },
+        {
+          "id": "d",
+          "text": "Đẩy nguyên 250 tệp RDL lỗi vào Deployment Pipeline ở bước Production để hệ thống tự sửa"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi số lượng báo cáo RDL Migration Tool không xử lý được lên tới hàng trăm tệp, việc viết script tự động hóa tùy chỉnh dựa trên Power BI REST APIs và SSRS REST APIs hiệu quả hơn nhiều so với sửa thủ công từng tệp (a). Phương án b lãng phí công sức đã đầu tư, còn d không thể hoạt động vì tệp lỗi sẽ không chạy được trên Service. (Tham chiếu: Chương 12 – Mục Migrate)",
+      "order_index": 12
+    },
+    {
+      "id": "4597c901-9d0e-4f01-b4e0-51fd44448b0c",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Một tập đoàn tài chính muốn giữ toàn bộ dữ liệu nhân sự nhạy cảm và báo cáo nội bộ sau tường lửa công ty (on-premises) bằng Power BI Report Server (PBRS). Những nhận định nào sau đây ĐÚNG về quyền truy cập và bản quyền cho kịch bản này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có thể cấp quyền triển khai PBRS thông qua Power BI Premium capacity hoặc SQL Server Enterprise Edition kèm Software Assurance"
+        },
+        {
+          "id": "b",
+          "text": "Những nhân viên chỉ vào cổng web PBRS để xem và tương tác báo cáo bắt buộc phải có giấy phép Power BI Pro"
+        },
+        {
+          "id": "c",
+          "text": "Các nhà phát triển xuất bản tệp .PBIX lên cổng web PBRS bắt buộc phải có giấy phép Power BI Pro"
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống PBRS bắt buộc phải cài đặt thêm On-premises Data Gateway để kết nối vào SQL Server nội bộ"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "PBRS được cấp phép qua Power BI Premium capacity (khuyến nghị vì dùng được cả cloud) hoặc SQL Server Enterprise Edition + Software Assurance (a đúng). Người tạo/xuất bản tệp .PBIX lên PBRS cần Power BI Pro (c đúng), trong khi người chỉ xem báo cáo trên PBRS không cần Pro lẫn Free (b sai). Vì PBRS nằm ngay trong mạng nội bộ, nó kết nối trực tiếp qua service account mà không cần On-premises Data Gateway (d sai). (Tham chiếu: Chương 12 – Mục Hardware and user licensing & Data sources and connectivity options)",
+      "order_index": 13
+    },
+    {
+      "id": "444e4b47-32a6-418f-9bc9-c948c50c66c0",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Một doanh nghiệp đã mua Power BI Premium gói P2 (16 v-cores trên cloud) và muốn dùng quyền lợi đi kèm để triển khai PBRS nội bộ. Cách phân bổ nhân CPU nào sau đây hợp lệ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ dùng được 8 cores cho PBRS vì 8 cores còn lại bắt buộc giữ dự phòng cho Data Gateway"
+        },
+        {
+          "id": "b",
+          "text": "Cài đặt tối đa 32 cores cho PBRS vì số cores on-premises luôn được nhân đôi so với cloud"
+        },
+        {
+          "id": "c",
+          "text": "Cài đặt đồng thời 2 instance PBRS độc lập trên cùng một máy chủ vật lý 16 cores"
+        },
+        {
+          "id": "d",
+          "text": "Phân bổ 16 cores cho 1 máy chủ PBRS hoặc chia thành 2 máy chủ PBRS với 8 cores mỗi máy"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Gói Premium P2 cung cấp 16 v-cores trên cloud đồng thời cấp quyền triển khai PBRS trên 16 processor cores on-premises, có thể phân bổ linh hoạt thành 1 máy chủ 16 cores hoặc 2 máy chủ 8 cores (d đúng, b và a sai). Phương án c sai vì PBRS chỉ cho phép cài đặt duy nhất 1 instance trên mỗi máy chủ (khác với SSRS). (Tham chiếu: Chương 12 – Mục Hardware and user licensing & Parity with SSRS)",
+      "order_index": 14
+    },
+    {
+      "id": "5a1afcbe-c8c2-4f41-bbdc-75faa23b128c",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trong quá trình vận hành mô hình kết hợp (hybrid) dùng cả Power BI Service và PBRS, nhóm BI muốn nhân viên có thể sử dụng các tính năng Power BI mới nhất trên cloud nhưng vẫn chỉnh sửa báo cáo PBRS ổn định mà không gặp lỗi hiển thị. Giải pháp máy trạm nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cài đặt song song (side by side) cả Power BI Desktop bản chuẩn và Power BI Desktop optimized for PBRS trên cùng máy tính"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ cài đặt Power BI Desktop bản chuẩn tải từ Microsoft Store để xuất bản cho cả Power BI Service lẫn PBRS"
+        },
+        {
+          "id": "c",
+          "text": "Dùng Power BI Report Builder để mở và chỉnh sửa trực tiếp các tệp .PBIX dành cho PBRS"
+        },
+        {
+          "id": "d",
+          "text": "Nâng cấp Power BI Desktop optimized for PBRS hàng tháng ngay khi có bản cập nhật cloud"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Có thể cài đặt và chạy song song cả hai phiên bản Desktop trên cùng máy tính: bản chuẩn dùng cho Power BI Service với tính năng mới nhất, còn bản optimized for PBRS (đồng bộ phiên bản với máy chủ PBRS) dùng cho báo cáo nội bộ (a đúng). Bản chuẩn (b) có thể chứa tính năng không tương thích với PBRS; Report Builder (c) chỉ sửa .RDL chứ không sửa .PBIX; và bản Desktop RS phát hành theo chu kỳ 4 tháng của PBRS chứ không phải hàng tháng (d). (Tham chiếu: Chương 12 – Mục Running desktop versions side by side)",
+      "order_index": 15
+    },
+    {
+      "id": "ed05a1a8-2279-4d74-82a0-ec08e2baefe1",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những tính năng nào sau đây CHỈ có trên Power BI Service (cloud) và KHÔNG được hỗ trợ khi triển khai hoàn toàn trên Power BI Report Server (PBRS)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dashboards, Data alerts và tính năng đặt câu hỏi ngôn ngữ tự nhiên Q&A"
+        },
+        {
+          "id": "b",
+          "text": "Analyze in Excel, Composite datasets và Shared Power BI datasets"
+        },
+        {
+          "id": "c",
+          "text": "Xem báo cáo tương tác .PBIX và báo cáo phân trang .RDL trên cổng web"
+        },
+        {
+          "id": "d",
+          "text": "Workspaces, Power BI Apps và biểu đồ tùy chỉnh bằng R/Python"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "PBRS hỗ trợ hiển thị báo cáo .PBIX và .RDL trên cổng web (nên c không phải tính năng độc quyền của cloud). Ngược lại, PBRS không hỗ trợ Dashboards, Data alerts, Q&A (a), Analyze in Excel, Composite datasets, Shared Power BI datasets (b), cũng như Workspaces, Apps và R/Python custom visuals (d). (Tham chiếu: Chương 12 – Mục Feature differences with the Power BI service)",
+      "order_index": 16
+    },
+    {
+      "id": "65ee8434-1473-42bc-a184-7fde452d1123",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Một kiến trúc sư dữ liệu cần thiết kế hệ thống PBRS chịu tải cao và không bị gián đoạn khi một máy chủ gặp sự cố (high availability). Mô hình Scale-out nào đáp ứng đúng chuẩn kiến trúc khuyến nghị?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cài đặt nhiều PBRS instance trên cùng một máy chủ vật lý và đồng bộ dữ liệu bằng On-premises Data Gateway"
+        },
+        {
+          "id": "b",
+          "text": "Triển khai nhiều PBRS instance trên các máy riêng biệt dùng chung một Report Server Database, đặt sau Network Load Balancer và bật Always On cho Database"
+        },
+        {
+          "id": "c",
+          "text": "Tạo mỗi máy chủ PBRS một Report Server Database riêng biệt và dùng SQL Replication để sao chép tệp .PBIX"
+        },
+        {
+          "id": "d",
+          "text": "Đặt Report Server Database cài chung trên cùng máy chủ với PBRS chính để giảm độ trễ mạng"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Mô hình Scale-out chuẩn gồm nhiều PBRS instance cài trên các máy tách biệt, dùng chung một Report Server Database như một đơn vị logic duy nhất phía sau Network Load Balancer, kết hợp SQL Server Always On Availability Groups (hoặc failover cluster) cho Database để tránh điểm lỗi đơn (b đúng). Không thể cài nhiều PBRS trên một máy (a), không tách nhiều DB riêng (c), và khuyến nghị đặt Database ở máy chủ riêng để tránh tranh chấp CPU/RAM/mạng (d). (Tham chiếu: Chương 12 – Mục Scale PBRS)",
+      "order_index": 17
+    },
+    {
+      "id": "561c03fd-4c18-461e-8cb5-5bcc60e7c1b4",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Khi di chuyển một báo cáo SSRS cũ có sử dụng trường hệ thống `UserID` để lọc bảo mật dữ liệu dòng và `ExecutionTime` để hiển thị giờ chạy báo cáo lên Power BI Service, lỗi hoặc sự sai khác nào dễ xảy ra nhất nếu không điều chỉnh trước?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả UserID và ExecutionTime đều trả về giá trị NULL trên Power BI Service vì không được RDL hỗ trợ"
+        },
+        {
+          "id": "b",
+          "text": "UserID tự động trả về tên hiển thị đầy đủ (Display Name), còn ExecutionTime bị khóa cứng ở múi giờ máy khách"
+        },
+        {
+          "id": "c",
+          "text": "UserID chuyển từ định dạng `domain\\user` sang UPN (`user@domain.com`), còn ExecutionTime trả về múi giờ UTC thay vì giờ địa phương"
+        },
+        {
+          "id": "d",
+          "text": "UserID giữ nguyên định dạng Active Directory `domain\\user`, nhưng ExecutionTime chuyển sang định dạng Unix timestamp"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đây là hai bẫy phổ biến khi di chuyển RDL lên Power BI Service: `UserID` trả về User Principal Name (`user@domain.com`) thay vì tài khoản Active Directory (`domain\\user`), đòi hỏi sửa lại định nghĩa dataset hoặc bảng ánh xạ nguồn; trong khi `ExecutionTime` trả về giờ UTC thay vì múi giờ địa phương của máy chủ báo cáo trước đây, dễ gây hiểu nhầm cho người xem. (Tham chiếu: Chương 12 – Mục Plan)",
+      "order_index": 18
+    },
+    {
+      "id": "d0115169-8e62-45af-936c-7ce1e2ea2db7",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Khi mở một Paginated Report đã xuất bản trên Power BI Service, người dùng chỉ thấy một trang trắng hoàn toàn dù báo cáo không bị lỗi kết nối dữ liệu. Nguyên nhân phổ biến nhất và cách xử lý là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dung lượng tệp RDL vượt quá ngưỡng 2 GB của Power BI Service nên hệ thống ẩn toàn bộ trang"
+        },
+        {
+          "id": "b",
+          "text": "Báo cáo đang ở chế độ Import chưa được làm mới lần đầu; cần cấu hình Scheduled Refresh ngay"
+        },
+        {
+          "id": "c",
+          "text": "Người dùng đang mở bằng trình duyệt không hỗ trợ XML; cần tải Power BI Report Builder về xem"
+        },
+        {
+          "id": "d",
+          "text": "Báo cáo có tham số (Parameters) bắt buộc nhưng chưa có giá trị mặc định; cần bấm nút Parameters trên thanh công cụ, chọn giá trị rồi nhấn View report"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Paginated reports có thể hiển thị trắng khi mới mở trên Power BI Service nếu có các tham số bắt buộc phải thiết lập trước khi chạy báo cáo. Người dùng cần bấm nút `Parameters` trên ribbon, nhập/chọn giá trị và nhấn `View report` để kết xuất (d đúng). Paginated reports không import dữ liệu (b sai), xem trực tiếp trên trình duyệt bình thường (c sai), và giới hạn 2 GB là của tệp .PBIX import trên PBRS (a sai). (Tham chiếu: Chương 12 – Mục Identifying and interacting with paginated reports)",
+      "order_index": 19
+    },
+    {
+      "id": "f327bd28-7766-4ec5-826f-0505d09971ee",
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Khi lên kế hoạch lưu trữ báo cáo Power BI (.PBIX) trên PBRS, những giới hạn kỹ thuật nào sau đây khiến đội ngũ BI phải ưu tiên DirectQuery hoặc Live connection thay vì Import mode?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kích thước tệp .PBIX chế độ Import tải lên PBRS để làm mới theo lịch (Scheduled refresh) bị giới hạn tối đa 2 GB"
+        },
+        {
+          "id": "b",
+          "text": "Một tập dữ liệu Power BI (.PBIX) đã đăng trên PBRS không thể làm nguồn dùng chung (shared dataset) cho các báo cáo khác"
+        },
+        {
+          "id": "c",
+          "text": "PBRS hoàn toàn không hỗ trợ kết nối Import mode đối với mọi nguồn dữ liệu ngoại trừ tệp Excel"
+        },
+        {
+          "id": "d",
+          "text": "PBRS không hỗ trợ Composite datasets kết hợp nhiều nguồn dữ liệu trong cùng một mô hình"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Trên PBRS, tệp .PBIX chế độ Import bị giới hạn ở mức 2 GB (so với 10 GB+ trên Premium cloud), không hỗ trợ dùng một .PBIX dataset làm nguồn cho các báo cáo khác (a, b đúng) và không hỗ trợ Composite datasets (d đúng). Phương án c sai vì PBRS vẫn hỗ trợ cả ba chế độ Import, DirectQuery và Live connection cho nhiều nguồn dữ liệu chứ không chỉ Excel. (Tham chiếu: Chương 12 – Mục Planning PBRS & Data sources and connectivity options)",
+      "order_index": 20
+    },
+    {
+      "id": "cad6b926-6819-4f9d-a1f1-ee5a4ab72add",
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Những điểm khác biệt cốt lõi nào phân biệt Power BI Report Server (PBRS) với SQL Server Reporting Services (SSRS) truyền thống?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ PBRS mới xem được tệp Power BI (.PBIX) và xem tệp Excel (.XLSX) khi tích hợp cùng Office Online Server (OOS)"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ có thể cài đặt duy nhất một PBRS instance trên mỗi máy chủ, trong khi SSRS hỗ trợ nhiều instance trên cùng máy chủ"
+        },
+        {
+          "id": "c",
+          "text": "PBRS không hỗ trợ các báo cáo phân trang .RDL cũ của SSRS nên bắt buộc phải viết lại toàn bộ sang .PBIX"
+        },
+        {
+          "id": "d",
+          "text": "PBRS có vòng đời hỗ trợ ngắn hơn nhiều (1 năm cho mỗi bản phát hành 4 tháng/lần) so với hỗ trợ nhiều năm của SSRS"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "PBRS là tập cha (superset) tương thích 100% với SSRS nên chạy được nguyên vẹn các báo cáo .RDL cũ (c sai). Ba điểm khác biệt chính gồm: xem được .PBIX và .XLSX (qua OOS) trên cổng web (a đúng), chỉ cài được 1 instance mỗi máy chủ nên cần VM nếu muốn tách nhiều instance (b đúng), và chu kỳ phát hành ~4 tháng với thời hạn hỗ trợ 1 năm (d đúng). (Tham chiếu: Chương 12 – Mục Parity with SQL Server Reporting Services)",
+      "order_index": 21
+    },
+    {
+      "id": "739f2360-cdc5-4c22-9a7c-ce8fdba68951",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Một công ty đã mua bản quyền SQL Server Enterprise Edition kèm Software Assurance (24 cores) và dùng 8 cores trong số đó để triển khai PBRS. Điều gì KHÔNG xảy ra với giấy phép này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Công ty được quyền truy cập các tính năng độc quyền của Power BI Service trên cloud như Dashboards hay Apps mà không cần mua thêm gì"
+        },
+        {
+          "id": "b",
+          "text": "Công ty có thể cài đặt các sản phẩm SQL Server khác như SSIS trên cùng máy chủ 8 cores đó theo quy tắc cấp phép SQL Server"
+        },
+        {
+          "id": "c",
+          "text": "Người dùng cuối xem báo cáo trên cổng web PBRS vẫn không cần giấy phép Power BI Pro hay Free"
+        },
+        {
+          "id": "d",
+          "text": "Tác giả xuất bản báo cáo .PBIX lên máy chủ PBRS này vẫn bắt buộc phải có giấy phép Power BI Pro"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khác với việc cấp phép PBRS thông qua Power BI Premium capacity, phương án dùng SQL Server Enterprise Edition kèm Software Assurance KHÔNG mang lại quyền sử dụng các tính năng độc quyền của Power BI Service trên cloud (a là điều không xảy ra). Các điểm b, c, d đều đúng với cơ chế cấp phép PBRS qua SQL Server Enterprise + SA. (Tham chiếu: Chương 12 – Mục Hardware and user licensing)",
+      "order_index": 22
+    },
+    {
+      "id": "941eac2a-b9d4-417a-b1e7-ce596e21b7f7",
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Khi cấu hình ứng dụng di động Power BI Mobile (iOS/Android/Windows) kết nối tới máy chủ PBRS nội bộ từ bên ngoài mạng công ty, những quy tắc kỹ thuật nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Địa chỉ máy chủ nhập vào phải theo định dạng `http://<servername>/reports` hoặc `https://<servername>/reports`"
+        },
+        {
+          "id": "b",
+          "text": "Có thể kết nối từ bên ngoài thông qua VPN, mở cổng tường lửa hoặc qua Web Application Proxy hỗ trợ xác thực OAuth"
+        },
+        {
+          "id": "c",
+          "text": "Ứng dụng di động cho phép lưu tối đa 5 kết nối đồng thời tới các máy chủ PBRS khác nhau"
+        },
+        {
+          "id": "d",
+          "text": "Mục Favorites trên ứng dụng di động chỉ hiển thị báo cáo từ Power BI Service chứ không gộp báo cáo từ PBRS"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Power BI Mobile app kết nối PBRS qua URL dạng `http(s)://<servername>/reports` (a đúng), hỗ trợ kết nối ngoài mạng qua mở cổng firewall, VPN hoặc Web Application Proxy với OAuth (b đúng), và cho phép tối đa 5 kết nối đồng thời tới các report server khác nhau (c đúng). Riêng mục Favorites trên app gộp chung cả nội dung yêu thích từ PBRS lẫn Power BI Service (d sai). (Tham chiếu: Chương 12 – Mục Power BI mobile applications)",
+      "order_index": 23
+    },
+    {
+      "id": "76985762-13e8-4718-96d9-96a418341396",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Trong giai đoạn Assess của dự án di chuyển SSRS lên Power BI Service, vì sao các báo cáo có sử dụng Map visuals kết nối nguồn dữ liệu nội bộ (on-premises) thường được khuyến nghị thiết kế lại trong Power BI Desktop thay vì giữ nguyên dạng Paginated Report?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Power BI Report Builder không hỗ trợ bất kỳ biểu đồ hoặc hình ảnh nào ngoài bảng và ma trận"
+        },
+        {
+          "id": "b",
+          "text": "Vì On-premises Data Gateway không hỗ trợ các kiểu dữ liệu phức tạp như dữ liệu không gian địa lý (geographic spatial data types)"
+        },
+        {
+          "id": "c",
+          "text": "Vì Power BI Service chặn hoàn toàn mọi kết nối tới cơ sở dữ liệu nội bộ đối với định dạng RDL"
+        },
+        {
+          "id": "d",
+          "text": "Vì bản đồ trong SSRS chỉ hoạt động khi máy chủ chạy hệ điều hành Linux"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Map visuals trong RDL không được hỗ trợ khi chạy qua On-premises Data Gateway của Power BI Service vì gateway không hỗ trợ các kiểu dữ liệu phức tạp như dữ liệu không gian địa lý (geographic spatial data types). Do đó các báo cáo dạng này (cùng KPI và mobile reports) là ứng viên sáng giá để tái phát triển trên Power BI Desktop. Các phương án a, c, d đều sai về mặt kỹ thuật. (Tham chiếu: Chương 12 – Mục Assess)",
+      "order_index": 24
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "2fe5a582-308b-4b6e-9827-a3c7203b33de",
+      "front_text": "Paginated Reports là gì và sử dụng ngôn ngữ định nghĩa nào?",
+      "back_text": "Là báo cáo nhiều trang tối ưu cho in ấn, xuất tệp và gửi tự động; được định nghĩa bằng ngôn ngữ XML tên là Report Definition Language (RDL), ra đời từ SSRS năm 2004.",
+      "hint": "XML báo cáo nhiều trang",
+      "order_index": 1
+    },
+    {
+      "id": "6d4c2132-b4c8-43bf-85f1-152e7ec3b0ba",
+      "front_text": "So sánh tương tác và số trang giữa Paginated Report và Power BI Report (.PBIX).",
+      "back_text": "Power BI Report tương tác cao (cross-filter, drillthrough) nhưng hiển thị 1 trang mỗi lần; Paginated Report hiển thị nhiều trang liên tiếp nhưng chỉ tương tác qua Parameters (visual tĩnh sau khi kết xuất).",
+      "hint": "Tĩnh nhiều trang vs động",
+      "order_index": 2
+    },
+    {
+      "id": "1aadc5c6-f9ca-4891-916f-afe2a6e75aa3",
+      "front_text": "Yêu cầu bản quyền tối thiểu để chạy Paginated Reports trên Power BI Service là gì?",
+      "back_text": "Workspace phải gắn với Premium capacity, Embedded capacity hoặc giấy phép Premium Per User (PPU). Tài khoản chỉ có Power BI Pro hoặc Free không tạo/xem được.",
+      "hint": "Không gian làm việc cao cấp",
+      "order_index": 3
+    },
+    {
+      "id": "c7715e01-e70e-4ccb-a7e3-769a6794b260",
+      "front_text": "Cách nhận biết workspace hỗ trợ Paginated Reports khi nhấn Publish trong Report Builder?",
+      "back_text": "Workspace đó xuất hiện trong danh sách với biểu tượng hình kim cương (diamond icon) biểu thị dedicated capacity.",
+      "hint": "Biểu tượng khi xuất bản",
+      "order_index": 4
+    },
+    {
+      "id": "21b88725-6cae-46ee-963b-4fb5d89c5cd8",
+      "front_text": "Paginated Reports có import dữ liệu không và cần loại Gateway nào cho nguồn on-premises?",
+      "back_text": "Không import dữ liệu; báo cáo truy vấn nguồn trực tiếp lúc kết xuất (giống DirectQuery/Live). Nguồn on-premises bắt buộc dùng On-premises Data Gateway ở chế độ Standard mode.",
+      "hint": "Truy vấn trực tiếp, chuẩn gateway",
+      "order_index": 5
+    },
+    {
+      "id": "b0d6d55f-dda1-4a9d-990a-e30b74cbbdd9",
+      "front_text": "Ngưỡng xuất dữ liệu nào là lý do phổ biến chuyển từ Power BI Report sang Paginated Report?",
+      "back_text": "Khi cần xuất dữ liệu lớn vượt quá giới hạn 150.000 dòng của Power BI Report (ví dụ xuất toàn bộ bảng chi tiết sang Excel hoặc CSV qua email subscription).",
+      "hint": "Vượt ngưỡng dòng xuất",
+      "order_index": 6
+    },
+    {
+      "id": "f76492e2-c83a-4ee7-8ecb-4e2b233a0a8a",
+      "front_text": "Ba định dạng xuất (Export) đặc trưng chỉ có ở Paginated Reports trên Power BI Service?",
+      "back_text": "XML (.xml), Microsoft Word (.docx) và Web Archive (.mhtml), bên cạnh PDF, Excel, CSV, PowerPoint.",
+      "hint": "Ba đuôi tệp đặc thù",
+      "order_index": 7
+    },
+    {
+      "id": "1d96a8a7-9911-4917-9c78-3572ea07f1d7",
+      "front_text": "Yêu cầu hệ thống tối thiểu để cài đặt Power BI Report Builder?",
+      "back_text": "Windows 7 trở lên, Microsoft .NET Framework 4.7.2, 80 MB ổ cứng và 512 MB RAM (tải miễn phí).",
+      "hint": "Cấu hình công cụ thiết kế",
+      "order_index": 8
+    },
+    {
+      "id": "99a9dee7-a3b9-4f59-bc72-0cbd3cfd533b",
+      "front_text": "Cân nhắc giữa việc kết nối Paginated Report tới Power BI Dataset hay trực tiếp tới Azure SQL?",
+      "back_text": "Bảo mật: Power BI Dataset tận dụng được RLS có sẵn, còn SQL cần phân quyền tại DB. Hiệu năng: truy vấn quá nhiều cột thường chậm trên Import-mode Power BI Dataset dạng cột.",
+      "hint": "Bảo mật RLS và hiệu năng cột",
+      "order_index": 9
+    },
+    {
+      "id": "cb962526-e0f0-46db-87fe-22e11b428bc2",
+      "front_text": "Best practice với câu lệnh truy vấn Dataset của Paginated Report trong môi trường Production?",
+      "back_text": "Đóng gói truy vấn thành Stored Procedure hoặc View trong database nguồn để tăng minh bạch giữa team BI và Data Engineering, tránh lỗi khi cấu trúc bảng nguồn thay đổi.",
+      "hint": "Đóng gói đối tượng cơ sở dữ liệu",
+      "order_index": 10
+    },
+    {
+      "id": "d51ed09f-ea0b-4c13-a324-0354b26413ae",
+      "front_text": "Cú pháp biểu thức (Expression) để lấy giá trị của tham số `Color` trong Dataset filter?",
+      "back_text": "`=Parameters!Color.Value` (nhập thông qua nút `fx` khi thiết lập bộ lọc hoặc thuộc tính).",
+      "hint": "Tham chiếu giá trị tham số",
+      "order_index": 11
+    },
+    {
+      "id": "dd5ccae4-ae35-4452-86d6-ec54fd8a997e",
+      "front_text": "Ba trường hệ thống (built-in fields) thường đặt trong Header/Footer của Paginated Report?",
+      "back_text": "`PageNumber` (số trang hiện tại), `TotalPages` (tổng số trang) và `ExecutionTime` (ngày giờ kết xuất báo cáo). Mọi phần tử trong Header/Footer sẽ lặp lại ở mọi trang.",
+      "hint": "Trường đầu trang chân trang",
+      "order_index": 12
+    },
+    {
+      "id": "496091f7-43bb-4418-bdf0-6e3e1c8e86dc",
+      "front_text": "Xử lý thế nào khi mở Paginated Report trên Power BI Service nhưng màn hình trắng trơn?",
+      "back_text": "Kiểm tra thanh công cụ phía trên: nhấn nút `Parameters`, chọn/nhập các tham số bắt buộc rồi bấm `View report` để báo cáo kết xuất.",
+      "hint": "Màn hình trắng do thiếu lọc",
+      "order_index": 13
+    },
+    {
+      "id": "9a744344-0694-4e25-af18-b2afca73e547",
+      "front_text": "5 giai đoạn trong quy trình di chuyển báo cáo SSRS lên Power BI Service?",
+      "back_text": "1. Inventory -> 2. Assess -> 3. Plan -> 4. Migrate -> 5. User Acceptance Testing (UAT) & triển khai Production.",
+      "hint": "Năm bước chuyển đổi RDL",
+      "order_index": 14
+    },
+    {
+      "id": "02d82ddd-6759-46ff-a515-8ed72e96d109",
+      "front_text": "Công cụ và câu lệnh SQL dùng trong bước Inventory và Assess báo cáo SSRS?",
+      "back_text": "Inventory: dùng MAP Toolkit tìm server (SQL Server 2012–2019, PBRS) và truy vấn `dbo.Catalog`. Assess: JOIN `dbo.Catalog` với `dbo.ExecutionLog` lọc báo cáo được xem trong `@Days` ngày gần nhất (vd 365 ngày).",
+      "hint": "Kiểm kê và lọc báo cáo cũ",
+      "order_index": 15
+    },
+    {
+      "id": "9d463b2f-8aa6-4a2d-b852-1c2bfd6ee94e",
+      "front_text": "5 tính năng RDL KHÔNG được Power BI Service hỗ trợ?",
+      "back_text": "1. Shared data sources/datasets; 2. Resources (tệp ảnh rời); 3. KPIs và Mobile reports (SSRS 2016+ Enterprise); 4. Report models/parts (deprecated); 5. Map visuals (qua Data Gateway).",
+      "hint": "Năm giới hạn RDL trên mây",
+      "order_index": 16
+    },
+    {
+      "id": "648e942e-7ebb-4b6c-b7e0-171e5f2c4735",
+      "front_text": "Lưu ý đặc biệt với công cụ RDL Migration Tool trên GitHub (`microsoft/RdlMigration`)?",
+      "back_text": "Phải tải mã nguồn về biên dịch cục bộ (bằng VS Code hoặc IDE tương tự) rồi chạy qua dòng lệnh; giúp kiểm tra tương thích và chuyển shared data sources/datasets thành local.",
+      "hint": "Công cụ dòng lệnh cần biên dịch",
+      "order_index": 17
+    },
+    {
+      "id": "eec32189-92ed-47c3-9fae-5bc20589b17a",
+      "front_text": "Hai bẫy (edge cases) của trường `UserID` và `ExecutionTime` khi lên Power BI Service?",
+      "back_text": "`UserID` trả về UPN (`user@domain.com`) thay vì `domain\\user` của AD; `ExecutionTime` trả về giờ UTC thay vì giờ địa phương của máy chủ cũ.",
+      "hint": "Khác biệt định dạng và múi giờ",
+      "order_index": 18
+    },
+    {
+      "id": "acc1fb2d-fa1a-46f0-95d0-302a07d9b40a",
+      "front_text": "Ba phương thức thực hiện bước Migrate báo cáo RDL lên Power BI Service?",
+      "back_text": "Thủ công (tải RDL, mở bằng Report Builder để sửa và Publish), tự động (RDL Migration Tool), hoặc viết script tùy chỉnh kết hợp Power BI REST APIs & SSRS REST APIs.",
+      "hint": "Ba cách thức di chuyển",
+      "order_index": 19
+    },
+    {
+      "id": "1b1a9806-c7ab-46b5-98c9-3805769bc24b",
+      "front_text": "Power BI Report Server (PBRS) là gì và tích hợp Office Online Server (OOS) để làm gì?",
+      "back_text": "PBRS là nền tảng báo cáo on-premises xây dựng trên SSRS, chạy cả `.PBIX` và `.RDL` sau tường lửa. Tích hợp OOS cho phép xem và tương tác thêm tệp Excel (`.XLSX`) ngay trên cổng web PBRS.",
+      "hint": "Máy chủ nội bộ và Excel",
+      "order_index": 20
+    },
+    {
+      "id": "745ede5d-5cf9-4e5d-a23c-b0c3bba63ab6",
+      "front_text": "Các tính năng nổi bật CHỈ có ở Power BI Service mà PBRS không có?",
+      "back_text": "Dashboards, Data alerts, Workspaces & Apps, Q&A, Quick insights, Analyze in Excel, Streaming datasets, R/Python visuals, Composite datasets và Shared Power BI datasets.",
+      "hint": "Tính năng độc quyền đám mây",
+      "order_index": 21
+    },
+    {
+      "id": "c60c0e4b-7bc1-4ebc-8257-38b9baea416d",
+      "front_text": "Giới hạn kết nối và dung lượng tệp `.PBIX` trên PBRS?",
+      "back_text": "Hỗ trợ Import, DirectQuery, Live connection (KHÔNG hỗ trợ Composite datasets hay dùng chung `.PBIX` dataset). Tệp Import cho Scheduled refresh giới hạn tối đa 2 GB (so với 10 GB+ trên Premium cloud).",
+      "hint": "Giới hạn 2 GB và mô hình",
+      "order_index": 22
+    },
+    {
+      "id": "0744b518-274d-42a6-950e-c474529dd89c",
+      "front_text": "Hai cách cấp phép bản quyền PBRS và yêu cầu license cho tác giả vs người xem?",
+      "back_text": "Cấp phép qua Power BI Premium capacity (khuyên dùng, tặng kèm số core tương ứng) hoặc SQL Server Enterprise + Software Assurance (không có tính năng cloud). Tác giả đăng `.PBIX` cần Power BI Pro; người xem không cần Pro lẫn Free.",
+      "hint": "Bản quyền máy chủ và người dùng",
+      "order_index": 23
+    },
+    {
+      "id": "c7d5aa6b-730d-4232-b0d7-48100fda5a48",
+      "front_text": "4 thành phần của PBRS Reference Topology và nguyên tắc cài đặt Report Server Database?",
+      "back_text": "Gồm: Report Server instance, Report Server Database, Active Directory và Data Sources. Khuyến nghị đặt Report Server Database trên máy chủ riêng để tránh tranh chấp CPU, RAM, mạng.",
+      "hint": "Bốn thành phần kiến trúc chuẩn",
+      "order_index": 24
+    },
+    {
+      "id": "be6f6bcb-7ba9-420d-9fd4-a2594b5a4bd1",
+      "front_text": "Quy tắc Scale-out PBRS và số instance tối đa trên một máy chủ?",
+      "back_text": "Mỗi máy chủ chỉ cài được tối đa 1 PBRS instance (cần VM nếu muốn nhiều instance). Scale-out dùng nhiều máy chủ PBRS nối chung 1 Report Server Database qua Network Load Balancer, kết hợp SQL Always On cho Database.",
+      "hint": "Mở rộng ngang và chịu lỗi",
+      "order_index": 25
+    },
+    {
+      "id": "49c19b27-a493-409a-9e47-dd5353aaee0d",
+      "front_text": "Chu kỳ nâng cấp PBRS, đồng bộ Desktop RS và kết nối Power BI Mobile?",
+      "back_text": "PBRS ra bản mới mỗi ~4 tháng (tháng 1, 5, 9), hết hỗ trợ sau 1 năm; phải cài đúng bản Power BI Desktop optimized for PBRS tương ứng (có thể chạy song song bản chuẩn). Mobile app hỗ trợ tối đa 5 kết nối PBRS qua `http(s)://<servername>/reports` (hoặc Web Application Proxy).",
+      "hint": "Vòng đời, máy trạm và di động",
+      "order_index": 26
+    }
+  ],
+  "reading": {
+    "id": "a86ba529-c4f2-4d39-9c94-544d1bc54e97",
+    "title": "Enterprise Paginated Reporting: Cloud Migration and On-Premises PBRS Governance",
+    "word_count": 694,
+    "estimated_minutes": 4,
+    "selected_types": [
+      "matching_headings",
+      "tfng",
+      "summary_completion"
+    ],
+    "selection_rationale": "Ba dạng Matching Headings, True/False/Not Given, Summary Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Within Microsoft Power BI architectures, paginated reports serve a fundamentally different operational purpose from interactive Power BI reports (.PBIX). Built on the XML-based Report Definition Language (RDL) introduced in SQL Server Reporting Services (SSRS) in 2004, they generate multi-page documents—such as invoices and board packets—requiring exact layout control. Unlike Power BI reports, which display one interactive canvas with cross-filtering and drillthrough, paginated reports render static visuals across multiple pages and restrict interactivity to parameters. They also exceed the 150,000-row export ceiling and add XML (.xml), Word (.docx), and MHTML (.mhtml) exports. In the cloud Power BI service, however, paginated reports require dedicated capacity—such as Premium capacity, Embedded capacity, or Premium Per User (PPU)—meaning Pro-only environments cannot host them. Because they query sources at render time rather than importing data, on-premises connections require a Standard mode data gateway."
+      },
+      {
+        "label": "B",
+        "text": "Enterprises with legacy SSRS estates migrate RDL assets to the Power BI service through five phases: Inventory, Assess, Plan, Migrate, and User Acceptance Testing (UAT). During Inventory, teams run the MAP Toolkit to locate SQL Server 2012–2019 instances and query the ReportServer Catalog table. In Assess, analysts join Catalog with ExecutionLog to exclude inactive reports (e.g., older than 365 days) and compile the GitHub RDL Migration Tool to flag five unsupported features: shared data sources/datasets, image resources, Enterprise KPIs and mobile reports, deprecated report models/parts, and map visuals blocked by gateway spatial limits. Planning maps SSRS folder permissions to Power BI workspaces and addresses two expression shifts: UserID resolves to a User Principal Name (user@domain.com) instead of domain\\user, and ExecutionTime returns Coordinated Universal Time (UTC) rather than local server time. Migration then proceeds via Report Builder, the RDL Migration Tool, or REST APIs across Development, Test, and Production workspaces."
+      },
+      {
+        "label": "C",
+        "text": "For organizations bound by strict firewall or data residency rules, Power BI Report Server (PBRS) provides an on-premises platform built as a 100 percent compatible superset of SSRS. Capable of rendering both .RDL and .PBIX reports in a unified web portal—plus Excel workbooks (.XLSX) via Office Online Server (OOS)—PBRS eliminates the need for a separate SSRS server or an on-premises data gateway. However, PBRS omits cloud-exclusive features including dashboards, data alerts, Power BI apps, Q&A, Analyze in Excel, R/Python visuals, and composite datasets. Additionally, Import-mode .PBIX files for scheduled refresh are capped at 2 GB on PBRS versus 10 GB or more in cloud Premium capacities, and a published .PBIX dataset cannot serve as a shared source for other reports. Consequently, architects favor DirectQuery and Live connections and must install only one PBRS instance per server."
+      },
+      {
+        "label": "D",
+        "text": "Production PBRS licensing relies on either Power BI Premium capacity—recommended because it grants matching on-premises cores alongside cloud capacity—or SQL Server Enterprise Edition with Software Assurance, which excludes cloud features. Report authors publishing .PBIX files to PBRS require Power BI Pro licenses, whereas report consumers viewing content on the PBRS portal require neither Pro nor Free licenses. A resilient PBRS reference topology comprises four components: the report server instance, the Report Server Database, Active Directory for authentication, and underlying data sources. Hosting the Report Server Database on a dedicated machine prevents CPU, memory, and network contention. When demand grows, teams scale up cores and RAM or scale out across multiple PBRS instances sharing one Report Server Database behind a network load balancer, backed by SQL Server Always On availability groups."
+      },
+      {
+        "label": "E",
+        "text": "Ongoing PBRS administration requires disciplined lifecycle synchronization. Microsoft releases PBRS updates roughly every four months—in January, May, and September—and provides security updates for only one year per release, requiring annual upgrades to remain supported. Each server release ships with a matching Power BI Desktop optimized for PBRS (e.g., PBIDesktopRS_x64.msi) that must match the server version to prevent rendering errors. Hybrid teams can run standard and PBRS-optimized Desktop clients side by side on one workstation, or standardize on the PBRS edition while forgoing newer cloud features. Finally, Power BI mobile apps (iOS, Android, Windows) support up to five concurrent PBRS connections via http://<servername>/reports or https://<servername>/reports, accessible externally via VPN, firewall ports, or an OAuth-enabled Web Application Proxy."
+      }
+    ],
+    "sections": [
+      {
+        "id": "a31fc07a-a7da-4533-bb14-7d3ad8968788",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the most suitable heading for each paragraph.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "a",
+            "text": "i. Five-stage cloud migration workflow and expression pitfalls"
+          },
+          {
+            "id": "b",
+            "text": "ii. Release cadence, client synchronization, and mobile connectivity"
+          },
+          {
+            "id": "c",
+            "text": "iii. Core characteristics, licensing, and gateway rules for RDL reports"
+          },
+          {
+            "id": "d",
+            "text": "iv. Licensing pathways, reference architecture, and high availability"
+          },
+          {
+            "id": "e",
+            "text": "v. On-premises capabilities, cloud omissions, and capacity limits of PBRS"
+          },
+          {
+            "id": "f",
+            "text": "vi. Writing custom DAX measures for paginated matrix layouts"
+          },
+          {
+            "id": "g",
+            "text": "vii. Replacing Active Directory with Power BI Free accounts"
+          }
+        ],
+        "items": [
+          {
+            "id": "6cdbb91f-0f99-430a-b5ca-378401dfe6cd",
+            "order_index": 1,
+            "prompt": "Paragraph A",
+            "correct_option_id": "c",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "paginated reports serve a fundamentally different operational purpose from interactive Power BI reports (.PBIX)."
+            },
+            "explanation": "Đáp án là iii. Core characteristics, licensing, and gateway rules for RDL reports; đoạn A cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "a0ba177a-b1a2-41c7-948c-1266523eb783",
+            "order_index": 2,
+            "prompt": "Paragraph B",
+            "correct_option_id": "a",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Enterprises with legacy SSRS estates migrate RDL assets to the Power BI service through five phases: Inventory, Assess, Plan, Migrate, and User Acceptance Testing (UAT)."
+            },
+            "explanation": "Đáp án là i. Five-stage cloud migration workflow and expression pitfalls; đoạn B cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "ec4ce75f-6e49-49b5-a538-051e60ef8146",
+            "order_index": 3,
+            "prompt": "Paragraph C",
+            "correct_option_id": "e",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "For organizations bound by strict firewall or data residency rules, Power BI Report Server (PBRS) provides an on-premises platform built as a 100 percent compatible superset of SSRS."
+            },
+            "explanation": "Đáp án là v. On-premises capabilities, cloud omissions, and capacity limits of PBRS; đoạn C cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "5f9df3f8-a196-48ad-b9c3-6dc12ed47c77",
+            "order_index": 4,
+            "prompt": "Paragraph D",
+            "correct_option_id": "d",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Production PBRS licensing relies on either Power BI Premium capacity—recommended because it grants matching on-premises cores alongside cloud capacity—or SQL Server Enterprise Edit"
+            },
+            "explanation": "Đáp án là iv. Licensing pathways, reference architecture, and high availability; đoạn D cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "09a08da1-b989-444a-abdc-58b54d68ceb1",
+            "order_index": 5,
+            "prompt": "Paragraph E",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Microsoft releases PBRS updates roughly every four months—in January, May, and September—and provides security updates for only one year per release, requiring annual upgrades to remain supported."
+            },
+            "explanation": "Đáp án là ii. Release cadence, client synchronization, and mobile connectivity; đoạn E cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "b9ea8fb3-a531-4f47-a413-7da0eac62351",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Choose TRUE if the statement agrees with the passage, FALSE if it contradicts the passage, or NOT GIVEN if the passage does not say.",
+        "items": [
+          {
+            "id": "d594c2a6-bbb6-4a89-8014-7f7dc6ef4b89",
+            "order_index": 6,
+            "prompt": "Organizations using only Power BI Pro licenses can publish and view paginated reports in standard cloud workspaces without upgrading capacity.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "In the cloud Power BI service, however, paginated reports require dedicated capacity—such as Premium capacity, Embedded capacity, or Premium Per User (PPU)—meaning Pro-only environments cannot host them."
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn A khẳng định Paginated Reports trên Power BI Service bắt buộc chạy trên Premium, Embedded hoặc PPU, nên môi trường chỉ dùng Pro không thể lưu trữ chúng. (Tham chiếu: Chương 12 – Mục Paginated reports in the Power BI service)"
+          },
+          {
+            "id": "ce5c0ec0-cdb9-4e4e-9e3f-91c1aad48c07",
+            "order_index": 7,
+            "prompt": "After migrating an RDL report to the Power BI service, the built-in ExecutionTime field automatically converts timestamps to each viewer's local browser time zone.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "ExecutionTime returns Coordinated Universal Time (UTC) rather than local server time."
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn B nêu rõ `ExecutionTime` trên Power BI Service trả về giờ UTC chứ không tự động chuyển theo giờ địa phương của máy chủ hay người xem. (Tham chiếu: Chương 12 – Mục Plan)"
+          },
+          {
+            "id": "c90d23ed-abc0-4663-9aa4-298ca89383d5",
+            "order_index": 8,
+            "prompt": "Employees who only open and view reports on the Power BI Report Server web portal are exempt from needing either a Power BI Pro or a Power BI Free license.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "whereas report consumers viewing content on the PBRS portal require neither Pro nor Free licenses."
+            },
+            "explanation": "Phát biểu là TRUE vì đoạn D xác nhận chỉ tác giả xuất bản `.PBIX` cần Power BI Pro, còn người xem trên cổng PBRS không cần Pro lẫn Free. (Tham chiếu: Chương 12 – Mục Pro licenses for report authors)"
+          },
+          {
+            "id": "fa7ae4f1-2b99-42df-8f18-9c406c2f6a77",
+            "order_index": 9,
+            "prompt": "Microsoft plans to deprecate SQL Server Reporting Services (SSRS) entirely within the next two years in favor of Power BI Report Server.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Power BI Report Server (PBRS) provides an on-premises platform built as a 100 percent compatible superset of SSRS."
+            },
+            "explanation": "Phát biểu là NOT GIVEN vì bài đọc chỉ nêu PBRS là tập cha tương thích 100% với SSRS và giúp không cần chạy song song hai máy chủ, hoàn toàn không đề cập lộ trình khai tử SSRS trong hai năm tới. (Tham chiếu: Chương 12 – Mục Parity with SSRS)"
+          }
+        ]
+      },
+      {
+        "id": "e2c5a097-eeef-41a6-a89c-8b00ee765a81",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete each gap using words from the passage and follow the word limit shown for that task.",
+        "max_words": 3,
+        "allow_numbers": true,
+        "gaps": [
+          {
+            "id": "70990aaf-951f-493d-8c95-d590edecae62",
+            "gap_key": "gap_1",
+            "order_index": 10,
+            "accepted_answers": [
+              "RDL Migration Tool",
+              "rdl migration tool"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "de inactive reports (e.g., older than 365 days) and compile the GitHub RDL Migration Tool to flag five unsupported features: shared data sources/datasets, image resources, Enterpri"
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là RDL Migration Tool."
+          },
+          {
+            "id": "313422cc-3286-4aaa-bffb-bcac9f77b28f",
+            "gap_key": "gap_2",
+            "order_index": 11,
+            "accepted_answers": [
+              "Office Online Server",
+              "OOS",
+              "office online server",
+              "oos"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "XLSX) via Office Online Server (OOS)—PBRS eliminates the need for a separate SSRS server or an on-premises data gateway."
+            },
+            "explanation": "Đoạn C nêu thông tin tương ứng; đáp án hợp lệ là Office Online Server."
+          },
+          {
+            "id": "bbdaa528-2c3c-48f7-99c7-28d81ee4d531",
+            "gap_key": "gap_3",
+            "order_index": 12,
+            "accepted_answers": [
+              "2 GB",
+              "2GB",
+              "2 gb"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "For organizations bound by strict firewall or data residency rules, Power BI Report Server (PBRS) provides an on-premises platform built as a 100 percent compatible superset of SSRS."
+            },
+            "explanation": "Đoạn C nêu thông tin tương ứng; đáp án hợp lệ là 2 GB."
+          },
+          {
+            "id": "8e5d7dbb-0630-470a-8150-ccd84d4c0fed",
+            "gap_key": "gap_4",
+            "order_index": 13,
+            "accepted_answers": [
+              "five",
+              "5"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Enterprises with legacy SSRS estates migrate RDL assets to the Power BI service through five phases: Inventory, Assess, Plan, Migrate, and User Acceptance Testing (UAT)."
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là five."
+          }
+        ],
+        "blocks": [
+          {
+            "heading": "Complete the summary below using NO MORE THAN THREE WORDS AND/OR A NUMBER from the passage for each answer.",
+            "body": "During the Assess stage of SSRS migration, teams query the ExecutionLog to remove inactive reports and run the compiled {{gap_1}} from GitHub to detect incompatible elements such as map visuals. When deploying PBRS on-premises, teams can view Excel files by configuring {{gap_2}}, though Import-mode .PBIX files are restricted to {{gap_3}} for scheduled refresh. To maintain support, administrators must upgrade PBRS at least annually because security updates expire after one year, while mobile users can register up to {{gap_4}} concurrent report server connections."
+          }
+        ]
+      }
+    ]
+  }
+}

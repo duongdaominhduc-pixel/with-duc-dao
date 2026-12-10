@@ -1,0 +1,1460 @@
+{
+  "chapter_id": "e9ff58ab-a4e4-447b-9490-bc3216c8bc38",
+  "chapter_number": 6,
+  "slug": "ch-06-planning-power-bi-reports",
+  "title": "Chương 6: Planning Power BI Reports (Lập kế hoạch báo cáo Power BI)",
+  "summary": "Chương 6 trình bày nền tảng lập kế hoạch và thiết kế báo cáo Power BI bền vững: quy trình 6 bước từ xác định đối tượng (Analysts vs Senior Managers), lựa chọn loại báo cáo (Desktop, Paginated, Excel) và sơ đồ kiến trúc báo cáo; 15 nguyên tắc trực quan hóa tốt nhất và 7 phản mẫu cần tránh; cách chọn visual phù hợp (Table/Matrix vs Charts và Bảng 6.1); cơ chế tương tác chéo (Highlight vs Filter/None), trang Drillthrough (đơn/đa cột, SELECTEDVALUE, Back button, Keep all filters); 4 phạm vi lọc cùng ma trận 5 điều kiện lọc (Bảng 6.2) và các ngoại lệ của Relative Date, Filter by Measure, Top N; Bookmarks, Selection pane, Spotlight/Focus mode, điều hướng tùy chỉnh và View mode; cuối cùng là kiến trúc Live connections tới 'golden' dataset và quy trình tách file Import POC sang Live.",
+  "questions": [
+    {
+      "id": "5abba161-9bef-4369-9bea-2cdc7a5055c8",
+      "question_type": "single_choice",
+      "prompt": "Trong quy trình 6 bước lập kế hoạch báo cáo Power BI (Report planning process), bước nào cần được thực hiện ngay sau khi xác định các câu hỏi nghiệp vụ cần trả lời (Define the business questions to answer)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phác thảo bố cục báo cáo (Sketch the report layout) trên PowerPoint"
+        },
+        {
+          "id": "b",
+          "text": "Xác nhận dataset có hỗ trợ các câu hỏi nghiệp vụ đó hay không"
+        },
+        {
+          "id": "c",
+          "text": "Xác định phương thức truy cập và phân phối báo cáo cho người dùng"
+        },
+        {
+          "id": "d",
+          "text": "Xác định mức độ tương tác và loại báo cáo phù hợp nhất"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Quy trình lập kế hoạch báo cáo gồm 6 bước theo thứ tự: (1) Identify the audience -> (2) Define the business questions to answer -> (3) Confirm that the dataset supports the business questions -> (4) Determine interactivity -> (5) Define access and distribution -> (6) Sketch the report layout. Do đó ngay sau bước 2 là kiểm tra xem dataset đã có đủ measures và dimension columns cần thiết chưa. Các phương án a, c, d lần lượt là bước 6, bước 5 và bước 4. (Tham chiếu: Chương 6 – Mục Report planning process)",
+      "order_index": 1
+    },
+    {
+      "id": "559b3edf-5eba-4c73-9911-6e2e6b037db6",
+      "question_type": "single_choice",
+      "prompt": "Khi thiết kế báo cáo cho nhóm Senior Managers (quản lý cấp cao) so với nhóm Analysts (chuyên viên phân tích), định hướng thiết kế nào sau đây là phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tập trung vào ít tương tác tự phục vụ hơn, ưu tiên KPI trực quan theo mô hình 'single pane of glass'"
+        },
+        {
+          "id": "b",
+          "text": "Bổ sung thật nhiều slicer và bảng chi tiết để quản lý tự kể chuyện dữ liệu (storytelling)"
+        },
+        {
+          "id": "c",
+          "text": "Gộp chung toàn bộ quy trình nghiệp vụ khác nhau của công ty vào một trang báo cáo duy nhất"
+        },
+        {
+          "id": "d",
+          "text": "Yêu cầu quản lý cấp cao sử dụng Live connection để tự tạo local measures riêng khi cần"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Senior managers thường thích ít tương tác self-service phức tạp, ưu tiên các visual đơn giản, trực quan như KPI để quản trị tổng thể theo góc nhìn 'single pane of glass'. Ngược lại, Analysts mới cần nhiều slicer, table/matrix và tính linh hoạt cao để thực hiện storytelling (giải thích nguyên nhân KPI tăng/giảm, ngoại lệ). Phương án c sai vì một báo cáo chỉ nên bám sát một hoặc các quy trình tương đồng, còn tổng hợp đa quy trình là vai trò của Power BI dashboard. Phương án d sai vì việc tạo local measures là tác vụ của report author, không phải người xem cấp cao. (Tham chiếu: Chương 6 – Mục Identify the audience)",
+      "order_index": 2
+    },
+    {
+      "id": "e4934b1c-2c15-4817-bb4c-31eff541b592",
+      "question_type": "multi_select",
+      "prompt": "Trong bước xác định mức độ tương tác (Determine interactivity), những phát biểu nào sau đây phản ánh ĐÚNG tiêu chí lựa chọn giữa Power BI Desktop report, Paginated report và Excel-based report?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chọn Paginated report (Power BI Report Builder) khi ưu tiên hàng đầu là in ấn hoặc xuất nhiều trang dữ liệu chi tiết"
+        },
+        {
+          "id": "b",
+          "text": "Chọn Excel-based report kết nối tới Power BI dataset khi cần giữ nguyên định dạng và công thức cấp ô (như báo cáo tài chính)"
+        },
+        {
+          "id": "c",
+          "text": "Chọn Power BI Desktop report khi mục tiêu chính là tương tác trực quan cao và cho phép người dùng tự khám phá insight"
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc chỉ được chọn duy nhất một loại báo cáo cho mỗi Power BI app để tránh xung đột với paginated report visual"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Cả a, b, c đều mô tả chính xác thế mạnh của từng loại báo cáo: Paginated report tối ưu cho in ấn/xuất đa trang; Excel-based report giữ được định dạng và logic cấp ô (cell-level formatting) khi chuyển nguồn về Power BI dataset; Power BI Desktop report mạnh về tương tác trực quan. Phương án d sai vì hoàn toàn có thể kết hợp nhiều loại báo cáo trong cùng một Power BI app hoặc nhúng trực tiếp bằng paginated report visual. (Tham chiếu: Chương 6 – Mục Determine interactivity)",
+      "order_index": 3
+    },
+    {
+      "id": "f993893b-e395-45bf-8d4b-bad4bc4ae3c0",
+      "question_type": "single_choice",
+      "prompt": "Một nhóm BI phác thảo bố cục báo cáo trên PowerPoint, xuất thành file PNG để làm ảnh nền Canvas background trong Power BI Desktop, và thực hiện nhiều vòng lặp (iterations) nhanh theo góp ý người dùng. Giới hạn nào sau đây KHÔNG nên bị phá vỡ ở vòng lặp thứ 2 và thứ 3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không nên thay đổi vị trí tương đối hoặc kích thước của các visual trên trang chính"
+        },
+        {
+          "id": "b",
+          "text": "Không nên đòi hỏi các measures hoàn toàn mới về bản chất hoặc thêm trang cho nhóm người dùng khác"
+        },
+        {
+          "id": "c",
+          "text": "Không nên cập nhật màu nền hoặc đường viền của ảnh nền PNG đã chèn"
+        },
+        {
+          "id": "d",
+          "text": "Không nên sử dụng tính năng tự phục vụ của Power BI Pro để mở rộng phạm vi phân tích"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Báo cáo có thể phát triển nhanh theo phương pháp agile và tác giả nên sẵn sàng chỉnh sửa hoặc làm mới bố cục/visual theo phản hồi người dùng (vì vậy a và c sai). Tuy nhiên, cần phân biệt sự linh hoạt về giao diện với phạm vi đối tượng và câu hỏi nghiệp vụ cốt lõi: các vòng lặp sau không nên yêu cầu những measures khác biệt căn bản hay bổ sung trang mới cho nhóm người dùng khác. Phương án d sai vì Power BI Pro self-service được khuyến khích để mở rộng giá trị mà không phải tạo thêm báo cáo mới. (Tham chiếu: Chương 6 – Mục Sketch the report layout)",
+      "order_index": 4
+    },
+    {
+      "id": "d702e147-d27a-43ad-be21-33091fb3b8d6",
+      "question_type": "single_choice",
+      "prompt": "Theo khuyến nghị về kiến trúc báo cáo (Report architecture diagram), một báo cáo tiêu chuẩn ngoài trang tổng quan (summary page) và các trang drillthrough thì nên có tối đa bao nhiêu trang chi tiết bổ trợ (supporting detail pages)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 đến 2 trang cho mọi loại báo cáo bất kể số lượng dashboard tiles liên quan"
+        },
+        {
+          "id": "b",
+          "text": "5 đến 7 trang để bao quát đầy đủ các bảng fact trong mô hình dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "3 đến 4 trang để duy trì sự tập trung và tránh dàn trải cho người dùng"
+        },
+        {
+          "id": "d",
+          "text": "10 trang trở lên nhằm thay thế hoàn toàn nhu cầu sử dụng bookmarks"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Kiến trúc báo cáo chuẩn gồm 1 trang summary (đặt KPI/card ở góc trên bên trái) và thường tối đa 3–4 trang chi tiết bổ trợ (cộng thêm các trang drillthrough cho từng mục cụ thể). Phương án a sai vì 1–2 trang chỉ phù hợp khi chỉ có duy nhất một dashboard tile liên quan đến thực thể đó. Phương án b và d sai vì việc có quá nhiều trang (đặc biệt từ 10 trang trở lên) là một visualization anti-pattern khiến báo cáo mất trọng tâm. (Tham chiếu: Chương 6 – Mục Report architecture diagram)",
+      "order_index": 5
+    },
+    {
+      "id": "834e7ad9-cd1f-4865-813b-4bb1c470e111",
+      "question_type": "single_choice",
+      "prompt": "Doanh nghiệp muốn tổng hợp các chỉ số KPI quan trọng nhất từ bốn quy trình nghiệp vụ khác nhau (Internet Sales, Reseller Sales, Customer Service và Inventory) lên một màn hình 'single pane of glass' duy nhất. Giải pháp nào đúng với kiến trúc Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một Power BI dashboard trên Power BI service và ghim (pin) các visuals từ nhiều báo cáo riêng biệt vào cùng một canvas"
+        },
+        {
+          "id": "b",
+          "text": "Xây dựng một Power BI Desktop report duy nhất có bốn trang chứa toàn bộ visual của cả bốn quy trình"
+        },
+        {
+          "id": "c",
+          "text": "Dùng một trang drillthrough đa cột để kết nối trực tiếp dữ liệu từ bốn bảng fact vào cùng một matrix"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển toàn bộ báo cáo sang định dạng Paginated report để hiển thị tất cả KPI trên trang in đầu tiên"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Một báo cáo (report) nên bám sát một hoặc các quy trình nghiệp vụ tương đồng. Nhu cầu tổng hợp và tích hợp visuals từ nhiều quy trình khác nhau lên một màn hình 'single pane of glass' được giải quyết tốt nhất bằng Power BI dashboard (tính năng của Power BI service cho phép pin visuals từ nhiều báo cáo vào một canvas). Phương án b vi phạm nguyên tắc giữ trọng tâm cho báo cáo; c và d không giải quyết đúng bài toán tổng hợp đa quy trình ở tầng dashboard. (Tham chiếu: Chương 6 – Mục Define the business questions to answer & Report architecture diagram)",
+      "order_index": 6
+    },
+    {
+      "id": "3b328d1d-de50-4d81-8010-6bddd79c126a",
+      "question_type": "single_choice",
+      "prompt": "Trong 15 nguyên tắc thực hành trực quan hóa tốt nhất (Visualization best practices), bài kiểm tra '12 to 15 feet' (nhìn màn hình laptop từ khoảng cách 12–15 feet) nhằm đánh giá yếu tố nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tốc độ tải truy vấn DAX khi nhiều người dùng cùng mở báo cáo trong phòng họp"
+        },
+        {
+          "id": "b",
+          "text": "Khả năng nhận diện ý nghĩa tổng thể qua hình khối, đường cong và màu sắc mà không cần đọc chữ nhỏ"
+        },
+        {
+          "id": "c",
+          "text": "Độ tương phản của phông chữ tối thiểu 14pt trên các bảng dữ liệu chi tiết có thanh cuộn"
+        },
+        {
+          "id": "d",
+          "text": "Sự đồng bộ tọa độ pixel X và Y giữa các biểu đồ trên giao diện di động"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Bài kiểm tra nhìn màn hình laptop từ khoảng cách 12–15 feet (từ đầu kia phòng họp) giúp kiểm chứng xem báo cáo có đủ gọn gàng và trực quan ở mức nhìn lướt hay không: ở khoảng cách đó không thể đọc chữ nhỏ, chỉ còn hình dạng, đường cong và màu sắc truyền tải ý nghĩa. Nếu vẫn hiểu được thông điệp chính thì thiết kế đã đạt hiệu quả. Các phương án a, c, d không phải mục đích của bài kiểm tra này. (Tham chiếu: Chương 6 – Mục Visualization best practices)",
+      "order_index": 7
+    },
+    {
+      "id": "203212e0-7c7a-4230-809f-b84691348858",
+      "question_type": "multi_select",
+      "prompt": "Để đảm bảo báo cáo vừa căn chỉnh chuẩn xác vừa đáp ứng tiêu chuẩn tiếp cận (accessibility) cho người khiếm thị hoặc mù màu, tác giả báo cáo nên áp dụng những thực hành nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sử dụng bảng màu thân thiện với người mù màu (colorblind-friendly) và kết hợp cả ký hiệu (symbol) lẫn màu sắc"
+        },
+        {
+          "id": "b",
+          "text": "Dùng Selection pane để thiết lập thứ tự tab (tab order) và thứ tự lớp (layer order) cho các đối tượng"
+        },
+        {
+          "id": "c",
+          "text": "Căn chỉnh tọa độ Horizontal/Vertical position và bật Gridlines, Snap to grid dưới thẻ View"
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng hơn năm màu sắc bão hòa cao trên mỗi biểu đồ để tăng độ tương phản giữa các danh mục"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b, c đều là khuyến nghị chuẩn trong mục Visualization best practices: dùng bảng màu colorblind-friendly và kết hợp cả symbol + color cho người khiếm thị; dùng Selection pane để chỉnh tab order (hỗ trợ điều hướng bàn phím/trình đọc màn hình) và layer order; dùng Horizontal/Vertical position, Gridlines và Snap to grid để căn chỉnh đồng bộ. Phương án d là anti-pattern (lạm dụng >5 màu bão hòa cao gây rối mắt). (Tham chiếu: Chương 6 – Mục Visualization best practices & Anti-patterns)",
+      "order_index": 8
+    },
+    {
+      "id": "55ba8dd2-c18c-44a4-8525-01a82334852c",
+      "question_type": "single_choice",
+      "prompt": "Một biểu đồ cột (clustered column chart) so sánh biên lợi nhuận của Product A (32%) và Product B (34%) bị thiết lập trục định lượng bắt đầu từ 31% đến 35%. Vấn đề gì xảy ra và quy tắc nào bị vi phạm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không cho phép sắp xếp giảm dần theo measure; vi phạm quy tắc sắp xếp cho dữ liệu danh nghĩa"
+        },
+        {
+          "id": "b",
+          "text": "Gây lỗi làm tròn nhãn dữ liệu trên Power BI service; vi phạm quy tắc bật concatenate labels trên trục Y"
+        },
+        {
+          "id": "c",
+          "text": "Biến biểu đồ cột thành phân phối tần suất; vi phạm quy tắc chỉ dùng thang đo bắt đầu từ 0 cho line chart"
+        },
+        {
+          "id": "d",
+          "text": "Làm sai lệch nhận thức khiến Product B trông cao hơn hẳn Product A; vi phạm quy tắc trục định lượng của column/bar chart phải bắt đầu từ 0"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Nguyên tắc 14 nêu rõ: thang đo định lượng (quantitative scale) của column chart và bar chart PHẢI bắt đầu từ 0. Nếu đặt gốc ở 31% và đỉnh ở 35%, chênh lệch thực tế nhỏ giữa 32% và 34% sẽ bị phóng đại trực quan khiến Product B trông cao gấp nhiều lần Product A. Lưu ý: thang đo tùy chỉnh khác 0 có thể dùng trên line, scatter, hoặc bubble chart (dù thường không khuyến khích), nhưng tuyệt đối tránh trên column/bar chart. (Tham chiếu: Chương 6 – Mục Visualization best practices)",
+      "order_index": 9
+    },
+    {
+      "id": "c0ea5f01-515c-432d-a0db-b671be406b1d",
+      "question_type": "single_choice",
+      "prompt": "Tình huống nào sau đây sử dụng biểu đồ đường (line chart) ĐÚNG với nguyên tắc trực quan hóa trong Chương 6?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nối doanh số giữa bốn danh mục sản phẩm rời rạc: Bikes, Components, Clothing và Accessories"
+        },
+        {
+          "id": "b",
+          "text": "Nối doanh số bán hàng theo các khoảng giá đơn vị có thứ tự (unit price bins) như $0–$10, $10–$20, $20–$30"
+        },
+        {
+          "id": "c",
+          "text": "Nối doanh số theo tên bốn quốc gia bán hàng hàng đầu để nhấn mạnh thứ hạng giữa các thị trường"
+        },
+        {
+          "id": "d",
+          "text": "Nối doanh số theo các loại khuyến mãi khác nhau để thể hiện tỷ trọng đóng góp vào tổng doanh thu"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Nguyên tắc 15 quy định: đường (lines) chỉ nên nối các điểm dữ liệu thuộc thang đo khoảng có thứ tự (interval scale), chẳng hạn chuỗi thời gian (time series) hoặc các nhóm giá trị số có thứ tự như unit price bins ($0–$10, $10–$20). Dùng line chart cho danh mục danh nghĩa (nominal categories) như tên sản phẩm, quốc gia hay loại khuyến mãi (a, c, d) sẽ tạo cảm giác liên tục giả tạo. (Tham chiếu: Chương 6 – Mục Visualization best practices)",
+      "order_index": 10
+    },
+    {
+      "id": "5f6a2d50-f566-4394-8812-c6a8fb1011ea",
+      "question_type": "single_choice",
+      "prompt": "Khi muốn cung cấp thêm ngữ cảnh cho người xem biểu đồ (như đường xu hướng, dự báo, giá trị mục tiêu hoặc các measure liên quan khi rê chuột) mà vẫn đồng bộ nhận diện thương hiệu toàn tổ chức, tính năng nào đáp ứng đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng Tooltips cho các measure bổ trợ (không gây suy giảm hiệu năng), Analytics pane cho đường tham chiếu, và file JSON Theme"
+        },
+        {
+          "id": "b",
+          "text": "Thêm trực tiếp 5 text box chứa công thức DAX lên mặt biểu đồ và đổi màu từng visual thủ công"
+        },
+        {
+          "id": "c",
+          "text": "Nhúng các đường trung bình vào một bảng matrix ẩn bên dưới biểu đồ và bật chế độ Focus mode mặc định"
+        },
+        {
+          "id": "d",
+          "text": "Xuất biểu đồ sang Excel để vẽ đường dự báo rồi nhập lại dưới dạng ảnh tĩnh qua Canvas background"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Chương 6 khuyến nghị hiển thị thêm các measure liên quan qua Tooltips (không chịu tổn hao hiệu năng), thêm đường xu hướng/dự báo/min/max/average/target qua Analytics pane, và chuẩn hóa bảng màu, font chữ toàn tổ chức bằng file JSON Report Theme qua View -> Themes. Các phương án b, c, d đều thủ công, gây rối giao diện hoặc mất tính tương tác. (Tham chiếu: Chương 6 – Mục Visualization best practices)",
+      "order_index": 11
+    },
+    {
+      "id": "2318e84f-4742-47fc-a10e-e99fb696aaa4",
+      "question_type": "single_choice",
+      "prompt": "Khi đặt một hệ thống phân cấp ngày (date hierarchy) lên trục X của biểu đồ đường (line chart), cấu hình định dạng nào giúp hiển thị nhãn nhóm theo tháng/năm gọn gàng và tách biệt các chu kỳ cha?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bật tính năng concatenate labels trên trục X và tắt toàn bộ đường lưới dọc (vertical gridlines)"
+        },
+        {
+          "id": "b",
+          "text": "Tắt tính năng concatenate labels trên trục X và bật đường lưới dọc (vertical gridlines)"
+        },
+        {
+          "id": "c",
+          "text": "Chuyển biểu đồ đường sang table visual và bật chế độ expand all down cho các cột"
+        },
+        {
+          "id": "d",
+          "text": "Đặt đơn vị hiển thị của trục X thành Millions (M) trong thẻ Field formatting"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi dùng date hierarchy trên trục X của line chart, tác giả nên TẮT thuộc tính `concatenate labels` trong thẻ định dạng X axis để có bố cục phân nhóm (ví dụ tách năm-tháng và tuần), đồng thời BẬT `vertical gridlines` để phân tách rõ các giá trị cha (như `2013-Feb`). Phương án a làm ngược lại; c và d không giải quyết định dạng trục X của line chart. (Tham chiếu: Chương 6 – Mục Tables and matrices versus charts)",
+      "order_index": 12
+    },
+    {
+      "id": "c8ef9425-8189-4adf-9370-21410d9615f0",
+      "question_type": "single_choice",
+      "prompt": "Một quản lý muốn theo dõi đồng thời doanh số bán hàng (tính bằng triệu USD) theo từng quốc gia qua các quý và tỷ suất lợi nhuận gộp (Margin %, tính bằng phần trăm) trên cùng một biểu đồ để so sánh hai đại lượng khác thang đo. Biểu đồ nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stacked column chart"
+        },
+        {
+          "id": "b",
+          "text": "Scatter and bubble chart"
+        },
+        {
+          "id": "c",
+          "text": "Combination chart"
+        },
+        {
+          "id": "d",
+          "text": "Waterfall chart"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Theo Bảng 6.1 (Chart visuals by category), Combination chart thuộc nhóm Comparison dùng để so sánh các mục theo hai giá trị có thang đo khác nhau (ví dụ: cột thể hiện doanh số và đường thể hiện Margin % trên trục thứ cấp - secondary axis). Stacked column chart dùng chung một trục; Scatter/bubble dùng cho mối tương quan (Relationship); Waterfall dùng để phân rã biến động theo danh mục qua thời gian (Composition). (Tham chiếu: Chương 6 – Mục Chart selection)",
+      "order_index": 13
+    },
+    {
+      "id": "994e56da-ab3a-4c76-a559-28c0d805a182",
+      "question_type": "single_choice",
+      "prompt": "Nhóm visual đơn trị (single-number visuals) nào trong Power BI Desktop cho phép thiết lập cảnh báo dữ liệu (data alerts - gửi thông báo và email khi vượt ngưỡng) sau khi được ghim (pin) lên Power BI dashboard?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Line, Bar và Treemap"
+        },
+        {
+          "id": "b",
+          "text": "Table, Matrix và Funnel"
+        },
+        {
+          "id": "c",
+          "text": "Scatter, Bubble và Waterfall"
+        },
+        {
+          "id": "d",
+          "text": "Card, Gauge và KPI"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Ba visual đơn trị chuẩn là Card, Gauge và KPI (không nằm trong Bảng 6.1 các loại biểu đồ phân tích) cho phép tạo data alerts khi được pin lên Power BI dashboard (quản lý trên Power BI service hoặc Power BI mobile app). Khi giá trị vượt ngưỡng thiết lập, hệ thống phát thông báo và tùy chọn gửi email. Các nhóm visual còn lại không hỗ trợ tạo data alert trực tiếp như ba visual đơn trị này. (Tham chiếu: Chương 6 – Mục Chart selection)",
+      "order_index": 14
+    },
+    {
+      "id": "633155a6-ac42-4507-afe9-c6f810744b6a",
+      "question_type": "multi_select",
+      "prompt": "Trong danh sách 7 phản mẫu trực quan hóa (Visualization anti-patterns), những dấu hiệu nào sau đây cho thấy báo cáo đang mắc lỗi thiết kế cần khắc phục?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng dữ liệu có thanh cuộn dọc/ngang lớn và khi chọn Export data xuất hiện cảnh báo 'Data exceeds the limit'"
+        },
+        {
+          "id": "b",
+          "text": "Báo cáo phình to lên 10 trang trở lên, khiến người dùng khó duyệt và giảm tính tập trung"
+        },
+        {
+          "id": "c",
+          "text": "Sử dụng treemap, pie chart hoặc gauge thay cho column/bar chart và KPI khiến việc so sánh kém trực quan"
+        },
+        {
+          "id": "d",
+          "text": "Đặt bảng matrix để người dùng tra cứu chính xác giá trị từng sản phẩm mà không bị làm tròn số"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b, c lần lượt tương ứng với anti-pattern số 3 (high-density / data extract anti-pattern gây cảnh báo 'Data exceeds the limit'), số 7 (quá nhiều trang báo cáo >= 10), số 4 & 5 (lạm dụng visual phức tạp hoặc chọn visual kém tối ưu như pie/donut/gauge/treemap). Phương án d KHÔNG phải anti-pattern mà là thế mạnh đúng đắn của table/matrix khi cần tra cứu giá trị chính xác không làm tròn. (Tham chiếu: Chương 6 – Mục Visualization anti-patterns & Tables and matrices versus charts)",
+      "order_index": 15
+    },
+    {
+      "id": "c1981d0e-2004-4e4e-875e-bccdfc443853",
+      "question_type": "single_choice",
+      "prompt": "Khi nhấp vào Edit interactions trên thẻ Format của Power BI Desktop, những loại visual đích (target visuals) nào sau đây KHÔNG hỗ trợ tùy chọn Highlight mà chỉ có hai tùy chọn Filter và None?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Column chart, Bar chart và Treemap"
+        },
+        {
+          "id": "b",
+          "text": "Pie chart, Donut chart và Stacked column chart"
+        },
+        {
+          "id": "c",
+          "text": "Card, KPI, Line chart và Scatter chart"
+        },
+        {
+          "id": "d",
+          "text": "Clustered bar chart, Pie chart và Column chart"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Tùy chọn Highlight (làm nổi bật phần tương ứng) chỉ khả dụng và mặc định trên column, bar, treemap, pie và donut charts. Đối với Card, KPI, Line chart và Scatter chart, Power BI chỉ hỗ trợ hai chế độ tương tác là Filter và None (vòng tròn gạch chéo). (Tham chiếu: Chương 6 – Mục Visual interactions)",
+      "order_index": 16
+    },
+    {
+      "id": "2a4aa6cf-1129-4872-8e50-076f5d8fb7f3",
+      "question_type": "single_choice",
+      "prompt": "Trong một trang báo cáo bán hàng, tác giả muốn các thẻ Card và KPI tổng hợp ở góc trên bên trái chỉ thay đổi theo bộ lọc cấp báo cáo/trang (report/page-level filters), không bị biến đổi khi người dùng nhấp chọn một cột trên biểu đồ thanh. Cách cấu hình chuẩn là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chọn biểu đồ thanh -> thẻ Format -> Edit interactions -> chọn biểu tượng None (vòng tròn gạch chéo) trên các Card/KPI"
+        },
+        {
+          "id": "b",
+          "text": "Chọn từng Card/KPI -> thẻ Format -> Edit interactions -> chọn biểu tượng Filter trên biểu đồ thanh"
+        },
+        {
+          "id": "c",
+          "text": "Xóa toàn bộ quan hệ (relationships) giữa bảng Dimension và bảng Fact của các Card/KPI"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển các Card/KPI sang chế độ Spotlight rồi lưu lại thành một Bookmark mới"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Để chỉnh tương tác, ta phải chọn visual NGUỒN (nơi người dùng nhấp vào, tức biểu đồ thanh), bật Edit interactions trên thẻ Format, sau đó nhấp biểu tượng None trên các visual ĐÍCH (Card/KPI), rồi tắt Edit interactions. Phương án b chọn ngược hướng nguồn-đích; c phá hỏng mô hình dữ liệu; d không ngăn việc cross-filter. (Tham chiếu: Chương 6 – Mục Editing interactions)",
+      "order_index": 17
+    },
+    {
+      "id": "ee4908a2-9ce4-4fc5-a672-e7c3959f9825",
+      "question_type": "single_choice",
+      "prompt": "Trong mô hình dữ liệu có ba bảng fact (Internet Sales, Reseller Sales, Sales and Margin Plan) cùng liên kết với các bảng dimension dùng chung (Sales Territory, Product, Date). Điều gì xảy ra theo mặc định khi người dùng nhấp chọn 'United States' trên một biểu đồ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ các visual dùng measure từ Internet Sales bị lọc; hai bảng fact còn lại giữ nguyên"
+        },
+        {
+          "id": "b",
+          "text": "Tính năng cross-filtering tự động tắt để tránh xung đột ngữ cảnh giữa các bảng fact"
+        },
+        {
+          "id": "c",
+          "text": "Power BI hiển thị hộp thoại hỏi người dùng muốn lọc theo bảng fact nào trước"
+        },
+        {
+          "id": "d",
+          "text": "Lựa chọn đồng thời lọc/highlight các visual trên trang dùng measure từ cả ba bảng fact"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Vì các dimension dùng chung (Sales Territory, Product, Date) đều có quan hệ tới cả ba bảng fact, việc chọn một giá trị như 'United States' sẽ đồng thời tác động tới measures của cả ba bảng fact trên cùng trang báo cáo. Đây là điểm mạnh của mô hình tích hợp nhưng cần giải thích cho người dùng mới để họ không bất ngờ. (Tham chiếu: Chương 6 – Mục Visual interactions)",
+      "order_index": 18
+    },
+    {
+      "id": "1d863b0e-f7a6-4aba-9be8-9aa3a7bcc735",
+      "question_type": "single_choice",
+      "prompt": "Trang drillthrough đã được cấu hình cột `Product Name` trong mục Drill through của Visualizations pane. Trên trang nguồn, một bảng đang hiển thị cột `ProductAlternateKey` (có quan hệ 1-1 với `Product Name`). Khi người dùng nhấp chuột phải vào `ProductAlternateKey`, điều gì xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ có thể drillthrough nếu bật thêm tùy chọn Keep all filters trên trang đích"
+        },
+        {
+          "id": "b",
+          "text": "Power BI tự động suy luận quan hệ 1-1 và mở trang drillthrough theo đúng `Product Name`"
+        },
+        {
+          "id": "c",
+          "text": "Trang drillthrough vẫn mở nhưng hiển thị toàn bộ sản phẩm vì thiếu bộ lọc trực tiếp"
+        },
+        {
+          "id": "d",
+          "text": "Tùy chọn Drill through KHÔNG xuất hiện trừ khi `ProductAlternateKey` cũng được thêm vào vùng Drill through"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đây là một edge case quan trọng: ngay cả khi `ProductAlternateKey` có quan hệ 1-1 với `Product Name`, tùy chọn chuột phải Drill through KHÔNG khả dụng cho các visual dùng `ProductAlternateKey` trừ phi chính cột `ProductAlternateKey` cũng được thêm vào vùng Drill through của trang đích. (Tham chiếu: Chương 6 – Mục Drillthrough report pages)",
+      "order_index": 19
+    },
+    {
+      "id": "24b430d5-523a-4ef4-8072-832656778cec",
+      "question_type": "multi_select",
+      "prompt": "Khi hoàn thiện trải nghiệm người dùng cho một trang Drillthrough chi tiết sản phẩm (có bảng Product dạng Slowly Changing Dimension - SCD), những kỹ thuật nào sau đây được Chương 6 khuyến nghị?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng hàm `SELECTEDVALUE()` trong DAX measure (hiển thị qua Card hoặc Text box) để tạo nhãn/tiêu đề động"
+        },
+        {
+          "id": "b",
+          "text": "Chèn ảnh nút Back tùy chỉnh với `Action = On`, `Type = Back` (dùng Ctrl+click trên Desktop, single click trên Service)"
+        },
+        {
+          "id": "c",
+          "text": "Áp dụng bộ lọc cấp visual như `Product Status = Current` hoặc `Product End Date is Blank` để chỉ hiện 1 dòng hiện hành"
+        },
+        {
+          "id": "d",
+          "text": "Để trang drillthrough luôn hiển thị công khai ở thanh tab dưới cùng để người dùng nhấp trực tiếp không cần chuột phải"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Cả a, b, c đều đúng chuẩn Chương 6: `SELECTEDVALUE()` tạo tiêu đề động (Text box hỗ trợ DAX measure và cho phép định dạng linh hoạt hơn Card); ảnh nút Back tùy chỉnh dễ hiểu hơn mũi tên mặc định (Ctrl+click ở Desktop, 1 click ở Service); lọc SCD bằng `Product Status = Current` hoặc `Product End Date is Blank` để tránh trùng nhiều dòng lịch sử. Phương án d sai vì trang drillthrough thường được ẩn (hidden) mặc định. (Tham chiếu: Chương 6 – Mục Custom labels and the back button)",
+      "order_index": 20
+    },
+    {
+      "id": "ab79d521-3a6a-46ab-ac94-c43e28b8cb7b",
+      "question_type": "single_choice",
+      "prompt": "Một trang drillthrough cấu hình đồng thời 2 cột là `Year` và `Product Subcategory`, với tùy chọn `Keep all filters` đang bật. Điều gì có thể xảy ra nếu nguồn drill là một visual chỉ chứa cột `Year` và đang bị lọc bởi một slicer `Country = Germany`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Visual nguồn không thể drillthrough vì thiếu cột `Product Subcategory`"
+        },
+        {
+          "id": "b",
+          "text": "Trang drillthrough báo lỗi xung đột ngữ cảnh vì nhận số cột ít hơn cấu hình"
+        },
+        {
+          "id": "c",
+          "text": "`Keep all filters` tự động xóa bộ lọc `Germany` để giữ đúng 2 cột drillthrough đã khai báo"
+        },
+        {
+          "id": "d",
+          "text": "Visual vẫn drillthrough được theo `Year`, không lọc `Product Subcategory`, nhưng lại mang theo cả bộ lọc `Germany` dễ gây hiểu nhầm"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong multi-column drillthrough, visual chỉ chứa 1 trong 2 cột vẫn có thể drillthrough bình thường (cột còn lại không bị lọc). Tuy nhiên, khi bật `Keep all filters`, toàn bộ các bộ lọc đang có ở visual nguồn (như slicer `Germany` nằm ngoài 2 cột drillthrough) cũng được truyền sang trang đích, có thể khiến người dùng bối rối nếu không nhận ra. (Tham chiếu: Chương 6 – Mục Multi-column drillthrough)",
+      "order_index": 21
+    },
+    {
+      "id": "d86cf58b-04b8-44f2-bf80-82ab7fa2f582",
+      "question_type": "single_choice",
+      "prompt": "Nếu xảy ra xung đột giữa một bộ lọc báo cáo (report-level hoặc page-level filter) với logic lọc bên trong một DAX measure sử dụng hàm `CALCULATE()`, kết quả hiển thị trên visual sẽ tuân theo thành phần nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Visual sẽ hiển thị thông báo lỗi xung đột ngữ cảnh cho đến khi xóa một trong hai bộ lọc"
+        },
+        {
+          "id": "b",
+          "text": "Report-level filter luôn có độ ưu tiên cao nhất và khóa mọi thay đổi từ DAX"
+        },
+        {
+          "id": "c",
+          "text": "Page-level filter và DAX measure tự động giao nhau (intersect) để lấy tập con chung"
+        },
+        {
+          "id": "d",
+          "text": "Biểu thức DAX sử dụng `CALCULATE()` sẽ ghi đè (supersede/override) bộ lọc báo cáo"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Cả 4 phạm vi lọc (Report, Page, Visual, Drill-through) đều góp phần tạo nên initial filter context. Tuy nhiên, nếu một DAX measure sử dụng `CALCULATE()` để bổ sung, gỡ bỏ hoặc thay thế điều kiện lọc thì biểu thức DAX đó sẽ ghi đè (override) bộ lọc báo cáo khi xảy ra xung đột. (Tham chiếu: Chương 6 – Mục Report filter scopes)",
+      "order_index": 22
+    },
+    {
+      "id": "5d7bce57-231b-499a-83a9-7ce6dced487e",
+      "question_type": "single_choice",
+      "prompt": "Theo ma trận điều kiện lọc (Bảng 6.2), hai loại điều kiện lọc nào CHỈ khả dụng ở phạm vi Visual Level (`Filters on this visual`), không hỗ trợ ở Report Level hay Page Level?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Basic và Advanced"
+        },
+        {
+          "id": "b",
+          "text": "Relative Date và Basic"
+        },
+        {
+          "id": "c",
+          "text": "Top N và Filter by Measure"
+        },
+        {
+          "id": "d",
+          "text": "Advanced và Relative Date"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Bảng 6.2 chỉ rõ: Basic, Advanced và Relative Date đều khả dụng ở cả 3 cấp (Report Level, Page Level, Visual Level). Riêng `Top N` và `Filter by Measure` (lọc theo kết quả của DAX measure) CHỈ hỗ trợ ở cấp Visual Level (`Filters on this visual`). (Tham chiếu: Chương 6 – Mục Report filter conditions)",
+      "order_index": 23
+    },
+    {
+      "id": "14ba4b72-a1ab-4ab6-b974-abd3142b90d2",
+      "question_type": "single_choice",
+      "prompt": "Một trang báo cáo được thiết kế đa năng (dual-purpose): vừa là trang xem chung cho 3 nước (UK, France, Germany) được chọn sẵn trong ô Drill through, vừa là trang đích khi người dùng drillthrough từ một trang khác với giá trị `Germany`. Điều gì xảy ra khi thực hiện thao tác drillthrough?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Drillthrough bị vô hiệu hóa vì ô Drill through chỉ cho phép chọn tối đa 1 giá trị"
+        },
+        {
+          "id": "b",
+          "text": "Trang vẫn giữ cả UK và France vì chúng đã được chọn cứng ở cấp trang"
+        },
+        {
+          "id": "c",
+          "text": "Giá trị nguồn `Germany` thay thế danh sách 3 nước đã chọn trước đó trong bộ lọc của trang"
+        },
+        {
+          "id": "d",
+          "text": "Báo cáo tự động nhân bản thành một trang ẩn mới chỉ chứa dữ liệu của Germany"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Drillthrough filter là phạm vi duy nhất có thể chọn sẵn nhiều giá trị (basic filtering) để trang đóng vai trò trang báo cáo thông thường; nhưng khi người dùng thực hiện hành động drillthrough từ ngữ cảnh một giá trị đơn (ví dụ `Germany`), giá trị đó sẽ thay thế danh sách 3 nước trước đó trên trang đích. (Tham chiếu: Chương 6 – Mục Report filter conditions)",
+      "order_index": 24
+    },
+    {
+      "id": "b8a2c749-9505-4492-bf7e-b25c9b60358e",
+      "question_type": "single_choice",
+      "prompt": "Giả sử ngày hiện tại là 23/01/2022. Nếu tác giả cấu hình Relative Date filter là `is in the last 1 calendar month`, khoảng ngày nào sẽ được lọc?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Từ 24/12/2021 đến 23/01/2022 (30 ngày gần nhất tính cả hôm nay)"
+        },
+        {
+          "id": "b",
+          "text": "Toàn bộ tháng 12/2021 (từ 01/12/2021 đến 31/12/2021)"
+        },
+        {
+          "id": "c",
+          "text": "Từ 01/01/2022 đến 23/01/2022 (tháng hiện tại tính đến hôm nay)"
+        },
+        {
+          "id": "d",
+          "text": "Từ 01/01/2022 đến 31/01/2022 (trọn vẹn tháng hiện tại)"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Các khoảng `calendar weeks`, `calendar months` và `calendar years` (khả dụng với `is in the last` và `is in the next`) đại diện cho các kỳ lịch ĐẦY ĐỦ / ĐÃ HOÀN TẤT (completed calendar periods only). Vì ngày xem là 23/01/2022, `last 1 calendar month` là trọn vẹn tháng 12/2021. Phương án c/d ứng với `in this month`, còn a ứng với khoảng trượt `last 1 month`/`last 30 days`. (Tham chiếu: Chương 6 – Mục Relative date filtering)",
+      "order_index": 25
+    },
+    {
+      "id": "0afbb92b-cf9a-486c-b614-121a64c80678",
+      "question_type": "multi_select",
+      "prompt": "So sánh sự khác biệt giữa điều kiện lọc theo Measure (`Filter by Measure`) và điều kiện lọc `Top N` ở cấp Visual (`Filters on this visual`), những nhận định nào sau đây là CHÍNH XÁC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bộ lọc theo Measure chỉ có tác dụng khi cột dimension chi tiết (ví dụ Customer) đang được hiển thị trong visual"
+        },
+        {
+          "id": "b",
+          "text": "Với Top N, cột được lọc chỉ cần có mặt lúc thiết lập ban đầu, sau đó có thể gỡ bỏ hoặc thay bằng cột khác (như Occupation) hoặc rút gọn thành Card"
+        },
+        {
+          "id": "c",
+          "text": "Measure dùng để xếp hạng trong Top N (ví dụ Net Sales PYTD) không nhất thiết phải được hiển thị trên visual"
+        },
+        {
+          "id": "d",
+          "text": "Cả Filter by Measure và Top N đều giữ nguyên kết quả lọc khi xóa sạch mọi cột dimension khỏi bảng để chỉ còn tổng cộng"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đây là bẫy kỹ thuật quan trọng: Bộ lọc dựa trên Measure (như `Internet Net Sales > 12000`) chỉ áp dụng lên các dòng chi tiết đang hiển thị trên visual; nếu xóa cột khách hàng khỏi bảng, tổng measure sẽ KHÔNG còn bị lọc nữa (nên d sai). Ngược lại, với `Top N`, measure xếp hạng không cần hiển thị, và cột bị lọc chỉ cần có mặt khi định nghĩa ban đầu—sau đó có thể bỏ hoặc thay bằng cột khác (hoặc chuyển sang Card, tương đương dùng `TOPN()` trong `CALCULATE()`). (Tham chiếu: Chương 6 – Mục Visual-level filtering & Top N visual-level filters)",
+      "order_index": 26
+    },
+    {
+      "id": "84c5b1cf-bae8-464f-af1e-7180e8f5ed65",
+      "question_type": "single_choice",
+      "prompt": "Tác giả muốn tạo một Bookmark chỉ để bật/tắt nhóm slicer ẩn trên trang mà KHÔNG làm mất các lựa chọn lọc hiện tại mà người dùng vừa bấm trên báo cáo. Tác giả cần bỏ chọn (uncheck) tùy chọn nào của Bookmark?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Display"
+        },
+        {
+          "id": "b",
+          "text": "Selected visuals"
+        },
+        {
+          "id": "c",
+          "text": "Current page"
+        },
+        {
+          "id": "d",
+          "text": "Data"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Nhóm tùy chọn `Data` của Bookmark lưu trữ các bộ lọc (report/page/visual), lựa chọn slicer, vị trí drill, cross-highlighting và thứ tự sắp xếp. Khi bỏ chọn `Data`, người dùng truy cập Bookmark sẽ không bị ghi đè các lựa chọn slicer đang có. Trong khi đó `Display` lưu trạng thái ẩn/hiện (cần giữ bật để ẩn/hiện slicer), `Current page` điều hướng trang, và `Selected visuals` giới hạn phạm vi đối tượng. (Tham chiếu: Chương 6 – Mục Bookmarks)",
+      "order_index": 27
+    },
+    {
+      "id": "c831818a-e6a9-43f9-96b1-2383ad467f61",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây mô tả ĐÚNG các tính năng hỗ trợ trình bày và điều hướng đi kèm Bookmarks trong Power BI Desktop?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Spotlight làm mờ các visual khác trên trang nhưng vẫn giữ chúng hiển thị, còn Focus mode phóng to một visual chiếm toàn bộ canvas"
+        },
+        {
+          "id": "b",
+          "text": "Tùy chọn Summarize trong Selection pane tự động tạo một Smart narrative visual cho visual đang chọn"
+        },
+        {
+          "id": "c",
+          "text": "Thẻ Action của Shape hoặc Image hỗ trợ các loại hành động: Back, Bookmark, Page navigation, Q&A và Web URL"
+        },
+        {
+          "id": "d",
+          "text": "Thứ tự trình chiếu trong View mode luôn sắp xếp theo bảng chữ cái của tên Bookmark và không thể thay đổi"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Cả a, b, c đều đúng theo nội dung Chương 6: Spotlight làm mờ nền xung quanh, Focus mode mở rộng 1 visual toàn canvas; Selection pane có Summarize tạo Smart narrative; Action của shape/image hỗ trợ Back, Bookmark, Page navigation, Q&A, Web URL. Phương án d sai vì thứ tự View mode đi theo thứ tự từ trên xuống dưới trong Bookmarks pane và có thể kéo thả hoặc dùng mũi tên lên/xuống để sắp xếp lại. (Tham chiếu: Chương 6 – Mục Selection pane, Custom report navigation & View mode)",
+      "order_index": 28
+    },
+    {
+      "id": "8a57bf4a-68a4-4e25-9a06-53c23b6f7547",
+      "question_type": "single_choice",
+      "prompt": "Khi kết nối Live connection từ Power BI Desktop tới một 'golden' Power BI dataset đã xuất bản trên một workspace khác, phát biểu nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tác giả cần giấy phép Power BI Pro, tenant phải bật `Allow live connections` và `Use datasets across workspaces`; Data view sẽ không khả dụng"
+        },
+        {
+          "id": "b",
+          "text": "Tác giả có thể dùng Power BI Free, chỉnh sửa bảng trong Data view và thêm cột tính toán (calculated column) cục bộ trong file báo cáo"
+        },
+        {
+          "id": "c",
+          "text": "Nếu tạo báo cáo trực tiếp trên Power BI online service, tác giả vẫn tải được file `.pbix` về máy kèm đầy đủ lịch sử phiên bản"
+        },
+        {
+          "id": "d",
+          "text": "Tác giả không thể đổi tên hiển thị của measure trên visual hoặc tạo bất kỳ local report measure nào"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Để tạo Live connection tới dataset ở workspace khác, tác giả cần Power BI Pro license, tenant bật `Allow live connections` và `Use datasets across workspaces`. Ở chế độ Live thuần túy, Report view và Relationship view vẫn hiện nhưng Data view KHÔNG khả dụng (cũng không tạo được bảng/cột mới). Phương án c sai vì báo cáo tạo trên service không tải được `.pbix`, thiếu version history, căn chỉnh và local measures. Phương án d sai vì vẫn tạo được local report measures (`New measure`) và đổi tên alias trong field well. (Tham chiếu: Chương 6 – Mục Live connections to Power BI datasets & Customizing Live connection reports)",
+      "order_index": 29
+    },
+    {
+      "id": "c05d098e-f251-4102-9454-9332ca5d93b8",
+      "question_type": "single_choice",
+      "prompt": "Một nhóm đã xây dựng bản thử nghiệm (POC) trong một file `.pbix` chế độ Import chứa cả dataset lẫn report visuals. Nay họ muốn tách riêng thành báo cáo Live connection kết nối tới dataset vừa publish (mà không mất các trang visual đã thiết kế). Bước nào nằm trong quy trình 5 bước chuẩn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo bản sao file `.pbix`, mở Power Query Editor xóa toàn bộ source queries/tables (visual tạm thời báo lỗi), rồi kết nối lại qua Home -> Power BI Datasets"
+        },
+        {
+          "id": "b",
+          "text": "Vào Home -> Transform data -> Data source settings trên file Import gốc và chọn trực tiếp dataset đang chạy ở môi trường Production"
+        },
+        {
+          "id": "c",
+          "text": "Xóa toàn bộ các trang visual ở file gốc, xuất file JSON theme rồi nhập vào một báo cáo trống trên Power BI online service"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển từng bảng trong Data view sang chế độ DirectQuery rồi xóa bỏ các mối quan hệ trong Relationship view"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Quy trình 5 bước chuyển Import POC sang Live connection gồm: (1) Publish `.pbix` lên workspace, (2) Tạo bản sao `.pbix`, (3) Mở Power Query Editor trong bản sao và xóa toàn bộ source queries/tables, (4) Đóng Power Query (visual tạm thời báo lỗi), (5) Vào `Home -> Power BI Datasets` để kết nối Live tới dataset đã publish ở bước 1. Phương án b (`Data source settings`) chỉ dùng để chuyển đổi giữa các Live source dataset (ví dụ Dev -> Prod). (Tham chiếu: Chương 6 – Mục Switching Live source datasets & Switching between import mode and Live mode datasets)",
+      "order_index": 30
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "27c3342a-7087-452a-9840-26aa08529ea8",
+      "front_text": "6 bước của quy trình lập kế hoạch báo cáo Power BI (Report planning process) gồm những gì?",
+      "back_text": "1. Identify the audience\n2. Define the business questions\n3. Confirm dataset support\n4. Determine interactivity\n5. Define access & distribution\n6. Sketch the report layout.",
+      "hint": "6 bước từ đối tượng đến phác thảo",
+      "order_index": 1
+    },
+    {
+      "id": "42abdcaa-171a-4714-a68b-466b083be554",
+      "front_text": "Khác biệt nhu cầu thiết kế giữa Analysts và Senior Managers là gì?",
+      "back_text": "Analysts cần storytelling, nhiều slicers, tables/matrices và tương tác sâu để giải thích nguyên nhân. Senior Managers ưu tiên ít tương tác phức tạp, KPI trực quan theo góc nhìn 'single pane of glass'.",
+      "hint": "Storytelling vs Single pane of glass",
+      "order_index": 2
+    },
+    {
+      "id": "98f1c24d-7886-46e2-a5b3-dafeeb4a0667",
+      "front_text": "Khi nào chọn Power BI Desktop report, Paginated report, hoặc Excel-based report?",
+      "back_text": "Desktop: tương tác trực quan, tự khám phá. Paginated (Report Builder): in ấn/xuất nhiều trang chi tiết. Excel: giữ định dạng và logic cấp ô (như báo cáo tài chính) kết nối Power BI dataset.",
+      "hint": "Tương tác, in đa trang, định dạng ô",
+      "order_index": 3
+    },
+    {
+      "id": "72f4cd85-9231-4b4f-b032-e5e7f983b37f",
+      "front_text": "Khi nào nên tạo measure trong Dataset dùng chung so với Local report measure?",
+      "back_text": "Thêm vào Dataset nếu measure dùng chung cho nhiều báo cáo và không phá vỡ định nghĩa chuẩn doanh nghiệp. Tạo local measure nếu yêu cầu hiếm gặp hoặc chỉ duyệt riêng cho báo cáo đó (Live connection chỉ tạo được local measure, không tạo được cột/bảng).",
+      "hint": "Dùng chung vs Đặc thù báo cáo",
+      "order_index": 4
+    },
+    {
+      "id": "26d47146-2532-4332-9baf-c5ad811b4083",
+      "front_text": "Report architecture diagram giúp ích gì và cấu trúc số trang khuyến nghị ra sao?",
+      "back_text": "Giữ đúng phạm vi, tránh trùng lặp visual giữa các báo cáo (giống Data Warehouse Bus Matrix). Cấu trúc chuẩn: 1 trang summary (KPI góc trên-trái) + tối đa 3–4 trang chi tiết + các trang drillthrough.",
+      "hint": "Phạm vi báo cáo và số trang",
+      "order_index": 5
+    },
+    {
+      "id": "1c4f8cf5-dd3f-45f6-9f79-f55e2a92c9ff",
+      "front_text": "Phân biệt Power BI Report và Power BI Dashboard?",
+      "back_text": "Report nên tập trung vào một hoặc các quy trình nghiệp vụ tương đồng. Dashboard là tính năng của Power BI service cho phép pin visuals từ nhiều báo cáo khác nhau lên một canvas 'single pane of glass'.",
+      "hint": "Một quy trình vs Đa quy trình",
+      "order_index": 6
+    },
+    {
+      "id": "15220c38-8a30-4dcd-9931-d90224f28cf2",
+      "front_text": "Bài kiểm tra '12 to 15 feet' (laptop test) kiểm tra điều gì?",
+      "back_text": "Nhìn báo cáo từ khoảng cách 12–15 feet (đầu kia phòng họp): khi không đọc được chữ nhỏ, báo cáo vẫn phải truyền tải được ý nghĩa qua hình khối, đường cong và màu sắc — chứng tỏ không bị rối (clutter).",
+      "hint": "Nhìn từ xa qua phòng họp",
+      "order_index": 7
+    },
+    {
+      "id": "2cbe9112-8b84-4470-b1ba-fb4f0c797a5c",
+      "front_text": "Hai thuộc tính thị giác mạnh nhất cho biểu đồ và lưu ý về Accessibility là gì?",
+      "back_text": "Line length (line/bar/column) và 2-D position (scatter) giúp nhận thức chính xác nhất. Về Accessibility: dùng bảng màu colorblind-friendly, kết hợp cả symbol + color, và chỉnh Tab order trong Selection pane.",
+      "hint": "Nhận thức thị giác và tiếp cận",
+      "order_index": 8
+    },
+    {
+      "id": "d1199851-2fb1-4082-a774-500a0fc7dfbf",
+      "front_text": "Quy tắc bắt buộc về trục định lượng của Column/Bar chart và trục dữ liệu của Line chart?",
+      "back_text": "Column/Bar chart PHẢI bắt đầu trục định lượng từ 0 để tránh phóng đại sai lệch. Line chart CHỈ nên nối các điểm thuộc interval scale (thời gian, khoảng giá $0–$10), không dùng cho danh mục danh nghĩa.",
+      "hint": "Gốc 0 và thang đo khoảng",
+      "order_index": 9
+    },
+    {
+      "id": "4d20d0a8-bfd1-48a4-b3dd-e37650304620",
+      "front_text": "Các công cụ căn chỉnh layout chính xác và đồng bộ giao diện trong Power BI Desktop?",
+      "back_text": "Tab Format (Align, Distribute, Bring forward/Send backward Z-order, Group bằng Ctrl+select), Visualizations -> General (X, Y, Width, Height), View -> Gridlines & Snap to grid, và View -> Themes (JSON).",
+      "hint": "Format, General, Gridlines, Themes",
+      "order_index": 10
+    },
+    {
+      "id": "42fc5b52-81eb-42e2-997c-f985ebb11931",
+      "front_text": "Khi nào dùng Table/Matrix và khi nào dùng Chart?",
+      "back_text": "Table/Matrix vượt trội khi cần tra cứu giá trị chính xác không làm tròn và xem subtotals (Field formatting chỉnh đơn vị K/M, số thập phân). Chart vượt trội cho xu hướng, so sánh, tương quan, ngoại lệ và lượng điểm dữ liệu lớn.",
+      "hint": "Tra cứu chính xác vs Xu hướng",
+      "order_index": 11
+    },
+    {
+      "id": "f50823d3-c292-4785-9f98-9bb7821bee60",
+      "front_text": "Cách cấu hình trục X của Line chart khi dùng Date hierarchy?",
+      "back_text": "Tắt `concatenate labels` trên thẻ X axis để nhóm nhãn theo cấp bậc gọn gàng và bật `vertical gridlines` để phân tách rõ các chu kỳ cha (ví dụ 2013-Feb).",
+      "hint": "Concatenate labels và lưới dọc",
+      "order_index": 12
+    },
+    {
+      "id": "29319dd0-8031-492c-b585-d6fa55e844f0",
+      "front_text": "4 nhóm mối quan hệ biểu đồ trong Bảng 6.1 và đại diện tiêu biểu?",
+      "back_text": "1. Comparison: Line, Column/Bar (bar khi tên dài/nhiều mục), Combination (2 thang đo).\n2. Relationship: Scatter & Bubble.\n3. Distribution: Histograms.\n4. Composition: Pie/Doughnut (nên thay bằng column/bar), Waterfall, Funnel.",
+      "hint": "4 nhóm quan hệ biểu đồ",
+      "order_index": 13
+    },
+    {
+      "id": "0d2d0e12-0d38-421d-8a5d-2898796f361d",
+      "front_text": "3 visual đơn trị (single-number) nào hỗ trợ Data Alerts trên Dashboard?",
+      "back_text": "Card, Gauge và KPI. Khi pin lên Power BI dashboard, có thể đặt ngưỡng cảnh báo (data alerts) để gửi thông báo và email trên Power BI service hoặc mobile app.",
+      "hint": "Visual đơn trị và cảnh báo",
+      "order_index": 14
+    },
+    {
+      "id": "5326cb58-11a2-4a75-be70-9af42d73c0ad",
+      "front_text": "7 Visualization anti-patterns cần tránh là gì?",
+      "back_text": "1. Giao diện rối nhiều visual; 2. Thiếu cấu trúc/căn chỉnh; 3. Visual mật độ quá cao (bảng có thanh cuộn / 'Data exceeds the limit'); 4. Visual màu mè (treemap); 5. Chọn visual kém (pie/donut/gauge); 6. Dùng >5 màu bão hòa cao; 7. Quá nhiều trang (>=10 trang).",
+      "hint": "7 lỗi thiết kế trực quan",
+      "order_index": 15
+    },
+    {
+      "id": "1130863f-93fe-43ef-97e9-1e8e0796268c",
+      "front_text": "Visual nào hỗ trợ Highlight và visual nào chỉ hỗ trợ Filter/None?",
+      "back_text": "Hỗ trợ Highlight (mặc định): Column, Bar, Treemap, Pie, Donut. CHỈ hỗ trợ Filter và None (không có Highlight): Card, KPI, Line chart và Scatter chart.",
+      "hint": "Highlight vs Chỉ Filter/None",
+      "order_index": 16
+    },
+    {
+      "id": "16c7d298-9658-47ef-8192-5fc438a9b9a1",
+      "front_text": "Quy trình chỉnh sửa tương tác (Edit interactions) và mẫu thiết kế phổ biến với Card/KPI?",
+      "back_text": "Chọn visual nguồn -> tab Format -> Edit interactions -> chọn Filter, Highlight hoặc None trên các visual đích -> tắt Edit interactions. Thường đặt `None` cho Card/KPI để chỉ chịu ảnh hưởng bởi report/page filters.",
+      "hint": "Nguồn -> Format -> Edit interactions",
+      "order_index": 17
+    },
+    {
+      "id": "c43fb01d-e16e-4cf2-a1cf-a1c910c5296b",
+      "front_text": "Edge case khi cấu hình cột cho Drillthrough report page (quan hệ 1-1)?",
+      "back_text": "Ngay cả khi cột A (ví dụ `ProductAlternateKey`) có quan hệ 1-1 với cột B (`Product Name`), visual dùng cột A KHÔNG thể drillthrough nếu chỉ có cột B trong vùng Drill through. Phải thêm cả hai cột vào vùng Drill through.",
+      "hint": "Bẫy quan hệ 1-1 khi drill",
+      "order_index": 18
+    },
+    {
+      "id": "79bdab03-775e-41ca-bf00-29a671c16473",
+      "front_text": "3 thành phần tối ưu trang Drillthrough: tiêu đề động, nút Back và lọc SCD?",
+      "back_text": "1. Dùng `SELECTEDVALUE()` trong measure đặt vào Text box (định dạng tốt hơn Card).\n2. Ảnh nút Back với `Action = On`, `Type = Back` (Ctrl+click ở Desktop, 1 click ở Service).\n3. Lọc SCD `Product Status = Current` hoặc `Product End Date is Blank`.",
+      "hint": "SELECTEDVALUE, Back, lọc SCD",
+      "order_index": 19
+    },
+    {
+      "id": "3bec7153-a95f-4938-a3ad-2c149dff059a",
+      "front_text": "Lưu ý về Multi-column drillthrough và tùy chọn `Keep all filters`?",
+      "back_text": "Visual chỉ chứa 1 trong các cột drillthrough vẫn drill được (cột thiếu không bị lọc). Bật `Keep all filters` sẽ truyền toàn bộ bộ lọc từ visual nguồn (kể cả slicer ngoài cột drill), dễ gây nhầm lẫn nếu người dùng không biết.",
+      "hint": "Đa cột và Keep all filters",
+      "order_index": 20
+    },
+    {
+      "id": "1ecc316e-b33d-4ca4-80d6-73f3183b3e3b",
+      "front_text": "4 phạm vi lọc (Report filter scopes) và thứ tự ưu tiên với DAX `CALCULATE()`?",
+      "back_text": "4 phạm vi: Report (`Filters on all pages`), Page (`Filters on this page`), Visual (`Filters on this visual`), và `Drill-through`. Cả 4 tạo nên initial filter context, nhưng `CALCULATE()` trong DAX measure sẽ ghi đè (override) bộ lọc báo cáo nếu xung đột.",
+      "hint": "4 phạm vi và quyền ưu tiên DAX",
+      "order_index": 21
+    },
+    {
+      "id": "6d453f54-9d58-461d-a108-c43f3a3d8cb9",
+      "front_text": "Phạm vi áp dụng của 5 loại điều kiện lọc trong Bảng 6.2?",
+      "back_text": "Basic, Advanced và Relative Date dùng được ở cả Report, Page và Visual Level. Riêng `Top N` và `Filter by Measure` CHỈ dùng được ở Visual Level (`Filters on this visual`).",
+      "hint": "Ma trận 5 điều kiện lọc",
+      "order_index": 22
+    },
+    {
+      "id": "58707c21-4012-4830-af89-ff39f268c8cf",
+      "front_text": "Trang báo cáo đa năng (Dual-purpose) với Drillthrough filter hoạt động thế nào?",
+      "back_text": "Có thể chọn sẵn nhiều giá trị (ví dụ 3 quốc gia) trong ô Drill through để trang hoạt động như trang thường; nhưng khi người dùng drillthrough từ một giá trị đơn (ví dụ Germany), giá trị đó sẽ thay thế danh sách cũ.",
+      "hint": "Trang thường kiêm trang drill",
+      "order_index": 23
+    },
+    {
+      "id": "e184807a-17cb-4843-ab76-0674c9e50408",
+      "front_text": "Khác biệt giữa `month` và `calendar month` trong Relative date filtering?",
+      "back_text": "Có 3 quy tắc (`is in the last`, `in this`, `is in the next`). Riêng `calendar weeks/months/years` (dùng với `last`/`next`) chỉ lấy các kỳ lịch ĐÃ HOÀN TẤT trọn vẹn (ví dụ ngày 23/01/2022 -> last 1 calendar month là trọn tháng 12/2021).",
+      "hint": "Kỳ trượt vs Kỳ lịch trọn vẹn",
+      "order_index": 24
+    },
+    {
+      "id": "4d32f41d-d989-4872-aa9b-4d06119bdace",
+      "front_text": "Edge case khác biệt giữa `Filter by Measure` và `Top N` ở cấp Visual?",
+      "back_text": "`Filter by Measure` chỉ lọc khi cột dimension chi tiết đang hiển thị trên visual (xóa cột -> mất hiệu lực lọc). `Top N` chỉ cần cột khi thiết lập ban đầu, sau đó có thể bỏ hoặc thay bằng cột khác hoặc rút về Card (tương đương `TOPN()`).",
+      "hint": "Giữ cột dimension khi lọc visual",
+      "order_index": 25
+    },
+    {
+      "id": "283ddcba-f9ab-42e4-910b-61d953f16bef",
+      "front_text": "3 nhóm tùy chọn lưu trữ của Bookmark (`Data`, `Display`, `Current page`) và phạm vi?",
+      "back_text": "`Data`: lưu filters, slicers, drill, cross-highlight, sort (bỏ chọn nếu không muốn ghi đè slicer của người dùng). `Display`: ẩn/hiện, Spotlight, Focus mode, Show Data. `Current page`: có chuyển trang hay không. Phạm vi: All visuals hoặc Selected visuals.",
+      "hint": "Tùy chọn Data vs Display",
+      "order_index": 26
+    },
+    {
+      "id": "e5d9e87c-f20b-4a89-90cf-1ea0333b5b57",
+      "front_text": "Phân biệt `Spotlight` và `Focus mode`, cùng tính năng `Summarize` trong Selection pane?",
+      "back_text": "Spotlight (dấu `...`) làm mờ các visual khác nhưng vẫn thấy bố cục trang; Focus mode (mũi tên chéo) phóng to 1 visual chiếm toàn canvas. Cả hai đều lưu được vào Bookmark. `Summarize` trong Selection pane tạo Smart narrative visual.",
+      "hint": "Làm mờ nền vs Toàn màn hình",
+      "order_index": 27
+    },
+    {
+      "id": "abd5d4eb-fcf7-4f5e-b4bf-6e4762d52166",
+      "front_text": "5 loại hành động trong `Action` của Shape/Image và cách hoạt động của `View mode`?",
+      "back_text": "`Action` hỗ trợ: Back, Bookmark, Page navigation, Q&A, Web URL. `View mode` (trong Bookmarks pane) trình chiếu các bookmark như slideshow theo thứ tự từ trên xuống dưới trong Bookmarks pane.",
+      "hint": "Điều hướng tùy chỉnh và View mode",
+      "order_index": 28
+    },
+    {
+      "id": "950ae328-b631-4843-805f-c98f0d401da1",
+      "front_text": "Điều kiện bật Live connection tới Power BI dataset và giao diện trong Desktop?",
+      "back_text": "Cần giấy phép Power BI Pro; tenant bật `Allow live connections` và `Use datasets across workspaces` (nếu khác workspace). Trong Desktop chỉ có Report view và Relationship view — `Data view` KHÔNG khả dụng.",
+      "hint": "Yêu cầu Pro, Tenant, Data view",
+      "order_index": 29
+    },
+    {
+      "id": "9862bbb0-1559-4bb1-b973-99746401b443",
+      "front_text": "Tùy biến báo cáo Live connection và hạn chế của báo cáo tạo trên Power BI service?",
+      "back_text": "Live connection vẫn tạo được local report measures (`New measure`) và đổi tên alias trong field well (tooltip vẫn hiện tên gốc). Báo cáo tạo trên Power BI service KHÔNG tải được `.pbix`, thiếu version history, căn chỉnh và local measures.",
+      "hint": "Local measure và hạn chế Web",
+      "order_index": 30
+    },
+    {
+      "id": "e0b5b443-e382-4953-bbdf-5c88e9dff38b",
+      "front_text": "Cách chuyển đổi giữa các Live source dataset (ví dụ Dev -> Production)?",
+      "back_text": "Vào `Home -> Transform data -> Data source settings` -> chọn dataset đích mới -> nhấn `Create`. Giúp kiểm thử trên Dev/Test rồi trỏ sang Production trước khi phát hành.",
+      "hint": "Đổi nguồn Live Dev sang Prod",
+      "order_index": 31
+    },
+    {
+      "id": "f56dd169-0bdf-43c9-b5e4-eb3dd7d16e09",
+      "front_text": "5 bước chuyển đổi file Import POC (chứa cả dataset + report) sang Live connection report?",
+      "back_text": "1. Publish `.pbix` lên workspace.\n2. Tạo bản sao `.pbix`.\n3. Mở Power Query Editor ở bản sao và xóa hết queries/tables.\n4. Thoát Power Query (visual tạm báo lỗi).\n5. Vào `Home -> Power BI Datasets` kết nối Live tới dataset bước 1.",
+      "hint": "Tách Import POC thành Live",
+      "order_index": 32
+    }
+  ],
+  "reading": {
+    "id": "d9b5a5f7-b675-435b-9463-1f32915168d9",
+    "title": "Strategic Architecture and Visual Governance in Enterprise Business Intelligence Reporting",
+    "word_count": 665,
+    "estimated_minutes": 4,
+    "selected_types": [
+      "multiple_choice",
+      "matching_headings",
+      "summary_completion"
+    ],
+    "selection_rationale": "Ba dạng Multiple Choice, Matching Headings, Summary Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Effective business intelligence reporting begins long before a single chart is placed onto a canvas. During initial planning, report authors must align every visual with a clearly defined audience and specific business questions. Analysts typically require granular slicers and detailed matrices to support storytelling, whereas senior executives favor a concise 'single pane of glass' anchored by high-level key performance indicators in the top-left corner. Equally critical is matching the delivery medium to the operational use case: interactive exploration suits Power BI Desktop, multi-page printing demands paginated reports built in Report Builder, and legacy financial statements with complex cell-level formulas are best preserved in Excel connected to a Power BI dataset. To prevent sprawling, unfocused workbooks, teams often sketch a report architecture diagram limiting each report to a summary page plus three or four supporting detail pages, reserving cross-process aggregation for Power BI dashboards."
+      },
+      {
+        "label": "B",
+        "text": "Once scope and layout are established, visual design governance ensures that insights can be grasped effortlessly. Empirical principles of visual perception favor line length in bar or column charts and two-dimensional coordinates in scatter plots over circular pie or donut displays, whose angles are harder to compare accurately. A practical benchmark is the twelve-to-fifteen-foot laptop test: if shapes, curves, and selective color accents still convey the core message from across a conference room without reading fine print, the layout is sufficiently uncluttered. Conversely, quantitative scales on column and bar charts must always start at zero to prevent minor variances from appearing exaggerated, while line charts should connect only interval-scale values such as time periods or ordered price bins. Organization-wide JSON themes, colorblind-safe palettes paired with distinct symbols, and explicit tab orders configured in the Selection pane further guarantee consistency and accessibility, whereas sprawling tables with scrollbars that trigger data-export warnings represent common anti-patterns."
+      },
+      {
+        "label": "C",
+        "text": "Interactivity transforms static pages into analytical workspaces, yet default cross-highlighting can confuse inexperienced users if left unexamined. While column, bar, treemap, pie, and donut visuals support highlighting by default, cards, KPIs, line charts, and scatter plots permit only full filtering or complete isolation via the Edit interactions menu. For deeper investigation of individual entities, hidden drillthrough pages replace bulky extract tables, though subtle configuration traps exist: a visual displaying ProductAlternateKey cannot drill through to a page filtered solely on Product Name, even under a one-to-one relationship, unless both columns are explicitly registered in the drillthrough well. Authors enhance usability by adding dynamic titles powered by the SELECTEDVALUE function, custom back-button images, and visual-level filters isolating current records in slowly changing dimensions."
+      },
+      {
+        "label": "D",
+        "text": "Controlling analytical context across a report relies on four hierarchical filter scopes: report-level, page-level, visual-level, and drillthrough filters. Together these scopes establish the initial filter context, though any DAX measure invoking CALCULATE will supersede conflicting report filters. Importantly, basic, advanced, and relative date conditions operate across all three primary scopes, whereas Top N and measure-based conditions are restricted exclusively to the visual level. Relative calendar intervals, such as the last one calendar month, evaluate only completed calendar periods rather than rolling day counts. Authors must also distinguish between measure filters and Top N filters: a measure filter applies only while the target dimension column remains visible in the visual, whereas a Top N filter requires that column solely during initial setup and retains its ranked subset even if the column is later removed or swapped."
+      },
+      {
+        "label": "E",
+        "text": "At the enterprise scale, sustainable report lifecycle management depends on decoupling visualization files from underlying data models through Live connections to a single 'golden' dataset. Isolating the dataset in a dedicated IT workspace prevents duplicate scheduled refreshes, storage bloat, and conflicting business logic. Although a pure Live connection disables the Data view in Power BI Desktop, authors with a Pro license and enabled tenant settings can still craft local report measures, rename field-well aliases, and switch seamlessly from development to production sources via Data source settings. Similarly, bookmarks—configured selectively with Data or Display toggles—alongside Spotlight and Focus mode allow a single page to serve multiple analytical viewpoints without multiplying report tabs."
+      }
+    ],
+    "sections": [
+      {
+        "id": "75473a89-58e6-439d-ad30-90bbf3fe4920",
+        "engine": "choice",
+        "question_type": "multiple_choice",
+        "instruction": "Select the best answer for each question.",
+        "items": [
+          {
+            "id": "027f99b1-583a-48fa-8221-5f39e056a8d6",
+            "order_index": 1,
+            "prompt": "Classify the following statement according to the passage: TRUE, FALSE, or NOT GIVEN: Senior executives generally prefer reports packed with granular slicers so they can conduct detailed storytelling on their own.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "re granular slicers and detailed matrices to support storytelling, whereas senior executives favor a concise 'single pane of glass' anchored by high-level key performance indicator"
+            },
+            "explanation": "FALSE. Đoạn A nêu rõ chuyên viên phân tích (analysts) mới cần nhiều slicer chi tiết cho storytelling, còn lãnh đạo cấp cao (senior executives) ưu tiên góc nhìn cô đọng 'single pane of glass' với các KPI đặt ở góc trên bên trái."
+          },
+          {
+            "id": "6f2092c5-ba53-4ab3-b17b-0045dfcfb65b",
+            "order_index": 2,
+            "prompt": "Classify the following statement according to the passage: TRUE, FALSE, or NOT GIVEN: Column and bar charts should always begin their quantitative axis at zero so that small differences are not visually exaggerated.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Empirical principles of visual perception favor line length in bar or column charts and two-dimensional coordinates in scatter plots over circular pie or donut displays, whose angles are harder to compare accurately."
+            },
+            "explanation": "TRUE. Đoạn B khẳng định trục định lượng trên biểu đồ cột và thanh (column and bar charts) phải luôn bắt đầu từ 0 để tránh phóng đại các chênh lệch nhỏ."
+          },
+          {
+            "id": "0c3c8870-1b53-4b6b-8438-e947f74e03f5",
+            "order_index": 3,
+            "prompt": "Classify the following statement according to the passage: TRUE, FALSE, or NOT GIVEN: If two columns share a one-to-one relationship, registering only one of them in the drillthrough well is sufficient for visuals using either column to drill through.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "a visual displaying ProductAlternateKey cannot drill through to a page filtered solely on Product Name, even under a one-to-one relationship, unless both columns are explicitly registered in the drillthrough well."
+            },
+            "explanation": "FALSE. Đoạn C nêu rõ ngay cả khi có quan hệ 1-1, visual hiển thị ProductAlternateKey vẫn không thể drillthrough sang trang chỉ lọc theo Product Name trừ phi cả hai cột đều được đưa vào vùng drillthrough."
+          },
+          {
+            "id": "ffbad7ff-569a-4578-968a-b81a88fba179",
+            "order_index": 4,
+            "prompt": "Classify the following statement according to the passage: TRUE, FALSE, or NOT GIVEN: Switching a Live connection report from a development dataset to a production dataset via Data source settings requires a Power BI Premium capacity.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "At the enterprise scale, sustainable report lifecycle management depends on decoupling visualization files from underlying data models through Live connections to a single 'golden' dataset."
+            },
+            "explanation": "NOT GIVEN. Đoạn E đề cập tới giấy phép Pro và các thiết lập tenant để tạo local measures và chuyển nguồn qua Data source settings, nhưng không hề nhắc đến yêu cầu Power BI Premium capacity."
+          },
+          {
+            "id": "eea8e31f-b60e-489f-bd86-ef794aa1cedc",
+            "order_index": 5,
+            "prompt": "Which of the following is mentioned as a purpose of the twelve-to-fifteen-foot laptop test in Paragraph B?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Verifying that colorblind-safe palettes render correctly on conference room projectors"
+              },
+              {
+                "id": "b",
+                "text": "Checking whether core meaning comes through via shapes, curves, and selective color accents without reading small text"
+              },
+              {
+                "id": "c",
+                "text": "Ensuring that large tables with scrollbars do not trigger data-export warnings"
+              },
+              {
+                "id": "d",
+                "text": "Confirming that line charts connect only ordered price bins rather than time periods"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "hose angles are harder to compare accurately. A practical benchmark is the twelve-to-fifteen-foot laptop test: if shapes, curves, and selective color accents still convey the core"
+            },
+            "explanation": "Đáp án b. Đoạn B giải thích bài kiểm tra 12–15 feet dùng để xem hình khối, đường cong và điểm nhấn màu sắc có truyền tải được thông điệp chính mà không cần đọc chữ nhỏ hay không."
+          },
+          {
+            "id": "f7e39788-2214-426f-9a7a-356e75e4a810",
+            "order_index": 6,
+            "prompt": "According to Paragraph D, what happens when a DAX measure using CALCULATE conflicts with a report-level or page-level filter?",
+            "options": [
+              {
+                "id": "a",
+                "text": "The report-level filter overrides the DAX expression"
+              },
+              {
+                "id": "b",
+                "text": "The visual automatically restricts itself to completed calendar periods"
+              },
+              {
+                "id": "c",
+                "text": "The CALCULATE expression takes precedence over the conflicting report filter"
+              },
+              {
+                "id": "d",
+                "text": "The measure filter stops functioning until the dimension column is removed"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Together these scopes establish the initial filter context, though any DAX measure invoking CALCULATE will supersede conflicting report filters."
+            },
+            "explanation": "Đáp án c. Đoạn D khẳng định mọi DAX measure gọi hàm CALCULATE sẽ ghi đè (supersede) các bộ lọc báo cáo nếu có xung đột."
+          },
+          {
+            "id": "979f9f53-d318-4da8-88c4-61ee0213ae87",
+            "order_index": 7,
+            "prompt": "Why does Paragraph E recommend isolating a 'golden' dataset in a dedicated IT workspace?",
+            "options": [
+              {
+                "id": "a",
+                "text": "To keep the Data view active for all Live connection report authors"
+              },
+              {
+                "id": "b",
+                "text": "To avoid redundant scheduled refreshes, wasted storage, and inconsistent business logic"
+              },
+              {
+                "id": "c",
+                "text": "To allow paginated reports to run without Power BI Report Builder"
+              },
+              {
+                "id": "d",
+                "text": "To disable bookmarks and Focus mode across enterprise dashboards"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Isolating the dataset in a dedicated IT workspace prevents duplicate scheduled refreshes, storage bloat, and conflicting business logic."
+            },
+            "explanation": "Đáp án b. Đoạn E chỉ ra việc tách biệt 'golden' dataset giúp ngăn chặn lịch làm mới trùng lặp, phình to lưu trữ và xung đột logic nghiệp vụ."
+          }
+        ]
+      },
+      {
+        "id": "5738eccb-f9ae-4ac4-b0e8-436eaf873397",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the most suitable heading for each paragraph.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "a",
+            "text": "Aligning report format, audience needs, and page architecture"
+          },
+          {
+            "id": "b",
+            "text": "Managing cross-filtering limits and drillthrough configuration details"
+          },
+          {
+            "id": "c",
+            "text": "Decoupling datasets from reports and leveraging bookmarks at scale"
+          },
+          {
+            "id": "d",
+            "text": "Replacing DAX measures with relative calendar date intervals"
+          },
+          {
+            "id": "e",
+            "text": "Configuring JSON themes for paginated printing layouts"
+          }
+        ],
+        "items": [
+          {
+            "id": "2cfb549f-ee7e-4c9e-97e2-16d6564beafb",
+            "order_index": 8,
+            "prompt": "Paragraph A",
+            "correct_option_id": "a",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "During initial planning, report authors must align every visual with a clearly defined audience and specific business questions."
+            },
+            "explanation": "Đáp án là Aligning report format, audience needs, and page architecture; đoạn A cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "55d37faf-a25f-42e7-bf4a-0a6549aee7ab",
+            "order_index": 9,
+            "prompt": "Paragraph C",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Interactivity transforms static pages into analytical workspaces, yet default cross-highlighting can confuse inexperienced users if left unexamined."
+            },
+            "explanation": "Đáp án là Managing cross-filtering limits and drillthrough configuration details; đoạn C cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "853de34c-e7fb-4bbd-a451-a6a1827ead8c",
+            "order_index": 10,
+            "prompt": "Paragraph E",
+            "correct_option_id": "c",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "At the enterprise scale, sustainable report lifecycle management depends on decoupling visualization files from underlying data models through Live connections to a single 'golden' dataset."
+            },
+            "explanation": "Đáp án là Decoupling datasets from reports and leveraging bookmarks at scale; đoạn E cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "d17f60db-d2e6-4874-8883-9883ce836702",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete each gap using words from the passage and follow the word limit shown for that task.",
+        "max_words": 3,
+        "allow_numbers": false,
+        "gaps": [
+          {
+            "id": "f0207d59-6c11-4599-8a43-14c4598f6814",
+            "gap_key": "gap_1",
+            "order_index": 11,
+            "accepted_answers": [
+              "tab orders",
+              "tab order",
+              "explicit tab orders"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "s, colorblind-safe palettes paired with distinct symbols, and explicit tab orders configured in the Selection pane further guarantee consistency and accessibility, whereas sprawlin"
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là tab orders."
+          },
+          {
+            "id": "98453440-d641-4dd2-b85a-f985da420948",
+            "gap_key": "gap_2",
+            "order_index": 12,
+            "accepted_answers": [
+              "Top N",
+              "Top N conditions",
+              "Top N filters"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Controlling analytical context across a report relies on four hierarchical filter scopes: report-level, page-level, visual-level, and drillthrough filters."
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là Top N."
+          },
+          {
+            "id": "afd9d33a-63ea-4216-9e7f-9c0720e13d04",
+            "gap_key": "gap_3",
+            "order_index": 13,
+            "accepted_answers": [
+              "completed calendar periods",
+              "completed periods"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Relative calendar intervals, such as the last one calendar month, evaluate only completed calendar periods rather than rolling day counts."
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là completed calendar periods."
+          }
+        ],
+        "blocks": [
+          {
+            "heading": "Complete the sentence below using NO MORE THAN TWO WORDS from Paragraph B.",
+            "body": "To make reports accessible to visually impaired viewers, colorblind-safe palettes should be combined with distinct symbols, and authors can configure {{gap_1}} inside the Selection pane."
+          },
+          {
+            "heading": "Complete the summary of Paragraph D using NO MORE THAN THREE WORDS from the passage for each gap.",
+            "body": "While basic, advanced, and relative date conditions apply across all three main filter scopes, measure-based conditions and {{gap_2}} are available solely at the visual level. Furthermore, relative calendar intervals only evaluate {{gap_3}} rather than rolling day spans."
+          }
+        ]
+      }
+    ]
+  }
+}

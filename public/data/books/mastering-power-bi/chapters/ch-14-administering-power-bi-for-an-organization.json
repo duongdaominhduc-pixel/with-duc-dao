@@ -1,0 +1,1299 @@
+{
+  "chapter_id": "427780bd-c3b2-48d2-864a-191bae16ca75",
+  "chapter_number": 14,
+  "slug": "ch-14-administering-power-bi-for-an-organization",
+  "title": "Chương 14: Administering Power BI for an Organization (Quản trị Power BI cho doanh nghiệp)",
+  "summary": "Chương 14 trình bày toàn diện quy trình và công cụ quản trị Power BI ở cấp độ doanh nghiệp trên Power BI service: từ vai trò Power BI Administrator và chiến lược Data Governance (Managed Self-Service BI), kiểm soát danh tính/truy cập với Azure Active Directory (AAD B2B collaboration và Conditional Access), cấu hình tập trung trong Power BI Admin Portal (23 nhóm Tenant settings, PPU XMLA endpoint, Embed codes, Organizational visuals, ADLS Gen2, Workspaces recovery, Custom branding), đến giám sát sử dụng và tuân thủ qua Workspace Usage Metrics, Microsoft 365 Audit Logs, Power BI Activity Log (PowerShell) và Power BI Admin REST API (`GetGroupsAsAdmin`).",
+  "questions": [
+    {
+      "id": "65f6f69d-698d-4283-95b1-aab3cbe0e43a",
+      "difficulty": "conceptual",
+      "prompt": "Trong hệ sinh thái Microsoft/Azure, vai trò tích hợp sẵn (built-in role) `Power BI administrator` được gán cho người dùng tại đâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong mục Workspace Access của từng workspace trên Power BI service"
+        },
+        {
+          "id": "b",
+          "text": "Trong Power BI Desktop ở phần Options and settings"
+        },
+        {
+          "id": "c",
+          "text": "Trong trang Tenant settings của Power BI admin portal"
+        },
+        {
+          "id": "d",
+          "text": "Trong Azure portal tại Azure Active Directory (AAD) > Users > Assigned roles"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án D đúng vì `Power BI administrator` là một built-in role của Azure Active Directory (AAD), được gán trong Azure portal (`portal.azure.com`) tại `Azure Active Directory > Users > Assigned roles > Add assignments`. Phương án A chỉ quản lý quyền ở cấp workspace (Admin/Member/Contributor/Viewer). Phương án C dùng để bật/tắt tính năng cho toàn tenant hoặc security group chứ không dùng để gán vai trò quản trị AAD. Phương án B là công cụ thiết kế báo cáo cục bộ, không có chức năng phân quyền tenant. (Tham chiếu: Chương 14 – Mục Power BI administrator role)",
+      "question_type": "single_choice",
+      "order_index": 1
+    },
+    {
+      "id": "24660357-a760-4200-95cc-a78c0f5c4b08",
+      "difficulty": "conceptual",
+      "prompt": "Cách tiếp cận quản trị dữ liệu \"Managed Self-Service BI\" (Managed SSBI) do Microsoft khuyến nghị có đặc điểm cốt lõi nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giao toàn bộ quy trình từ tích hợp dữ liệu đến vẽ biểu đồ cho người dùng nghiệp vụ tự thực hiện"
+        },
+        {
+          "id": "b",
+          "text": "Cấm hoàn toàn người dùng nghiệp vụ sử dụng Power BI Desktop để tránh sai lệch số liệu"
+        },
+        {
+          "id": "c",
+          "text": "Kết hợp lai giữa Corporate BI (CNTT quản lý dữ liệu chuẩn/mô hình lớn) và SSBI (người dùng tự trực quan hóa)"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ triển khai báo cáo trên Power BI Report Server tại chỗ (on-premises) để đảm bảo bảo mật"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án C đúng vì Managed SSBI là mô hình lai giữa Corporate BI (IT sở hữu hạ tầng dữ liệu, tích hợp đa nguồn, mô hình Analysis Services chuẩn hóa) và Self-Service BI (người dùng nghiệp vụ linh hoạt khám phá và tạo báo cáo trên Power BI Desktop/Excel). Phương án A là SSBI thuần túy dễ gây thiếu nhất quán và khó mở rộng. Phương án B đi ngược lại mục tiêu trao quyền cho người dùng. Phương án D chỉ là một mô hình lưu trữ/triển khai, không phải định nghĩa của Managed SSBI. (Tham chiếu: Chương 14 – Mục Data governance for Power BI)",
+      "question_type": "single_choice",
+      "order_index": 2
+    },
+    {
+      "id": "583342a0-77a2-42a2-aa4b-916845c07616",
+      "difficulty": "conceptual",
+      "prompt": "Theo lộ trình triển khai Data Governance cho Power BI, những công việc cụ thể nào sau đây cần được thực hiện? (Chọn 3 đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xác định toàn bộ nguồn dữ liệu và gắn thẻ (sensitivity labels) cho dữ liệu nhạy cảm"
+        },
+        {
+          "id": "b",
+          "text": "Xác định nơi lưu trữ nguồn dữ liệu trọng yếu (on-premises, cloud hay hybrid) và công cụ OLAP"
+        },
+        {
+          "id": "c",
+          "text": "Chuyển đổi toàn bộ file Excel của nhân viên thành báo cáo Paginated Reports bắt buộc"
+        },
+        {
+          "id": "d",
+          "text": "Xây dựng hoặc trang bị giải pháp giám sát liên tục thông qua Microsoft 365 audit log"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các phương án A, B, D đúng vì đây là 3 trong 5 bước triển khai Data Governance chuẩn: (1) xác định và gắn thẻ dữ liệu nhạy cảm, (2) quyết định vị trí lưu trữ nguồn dữ liệu & công cụ OLAP, (3) phân quyền truy cập qua security groups/RLS, (4) giám sát liên tục qua M365 audit log, và (5) đào tạo người dùng nghiệp vụ. Phương án C sai vì sách không hề yêu cầu chuyển toàn bộ Excel thành Paginated Reports; ngược lại Managed SSBI khuyến khích kết nối Excel tới mô hình chuẩn. (Tham chiếu: Chương 14 – Mục Implementing data governance)",
+      "question_type": "multi_select",
+      "order_index": 3
+    },
+    {
+      "id": "9e0bc3ad-2c12-44ba-a07d-38eaedc18900",
+      "difficulty": "conceptual",
+      "prompt": "Trong AAD B2B Collaboration, sự khác biệt chính giữa phương thức \"Planned invite\" và \"Ad hoc invite\" là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Planned invite tạo tài khoản khách trước trong AAD; Ad hoc invite gửi lời mời trực tiếp khi chia sẻ app hoặc nội dung từ Power BI service"
+        },
+        {
+          "id": "b",
+          "text": "Planned invite không cần người nhận chấp nhận email; Ad hoc invite bắt buộc xác thực qua số điện thoại"
+        },
+        {
+          "id": "c",
+          "text": "Planned invite chỉ áp dụng cho người dùng cùng tenant; Ad hoc invite dành cho đối tác ngoài tổ chức"
+        },
+        {
+          "id": "d",
+          "text": "Planned invite miễn phí bản quyền Pro cho khách; Ad hoc invite yêu cầu khách phải có Premium capacity"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án A đúng vì `Planned invite` là việc quản trị viên thêm trước guest user ngay trong Azure portal (AAD > Users > New guest user) rồi gán vào security groups; còn `Ad hoc invite` phát sinh khi nhập email đối tác lúc phát hành Power BI app hoặc chia sẻ trực tiếp trên Power BI service (khi chấp nhận, người đó cũng trở thành Guest trong AAD). Phương án B sai vì cả hai đều gửi email mời và yêu cầu chấp nhận. Phương án C sai vì cả hai đều dành cho external users. Phương án D sai vì yêu cầu bản quyền Pro/PPU/Premium capacity không phụ thuộc vào cách mời. (Tham chiếu: Chương 14 – Mục AAD B2B collaboration)",
+      "question_type": "single_choice",
+      "order_index": 4
+    },
+    {
+      "id": "4e6b3f60-a83b-423d-b68d-23567a9ae920",
+      "difficulty": "conceptual",
+      "prompt": "Trong Power BI admin portal, cấu trúc điều khiển phổ biến nhất cho mỗi thiết lập ở trang `Tenant settings` gồm những lựa chọn nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ có hai trạng thái On hoặc Off cho toàn bộ người dùng mà không phân theo nhóm"
+        },
+        {
+          "id": "b",
+          "text": "Disabled hoặc Enabled (áp dụng cho The entire organization hoặc Specific security groups, kèm tùy chọn Except specific security groups)"
+        },
+        {
+          "id": "c",
+          "text": "Phân quyền theo từng cá nhân (User ID) và theo từng múi giờ đăng nhập cụ thể"
+        },
+        {
+          "id": "d",
+          "text": "Bật/tắt theo từng workspace riêng lẻ thay vì cấp độ tenant"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án B đúng vì mọi tenant setting đều có nút gạt Disabled/Enabled; khi Enabled, quản trị viên có thể áp dụng cho `The entire organization` hoặc `Specific security groups`, đồng thời có hộp kiểm `Except specific security groups` để loại trừ nhóm cụ thể (ví dụ loại trừ nhóm External users). Các phương án A, C, D đều mô tả sai cơ chế phân nhóm bảo mật của Tenant settings. (Tham chiếu: Chương 14 – Mục Tenant settings)",
+      "question_type": "single_choice",
+      "order_index": 5
+    },
+    {
+      "id": "f609c1cb-c720-47b6-9285-3fec3aff9375",
+      "difficulty": "conceptual",
+      "prompt": "Trang `Custom branding` trong Power BI admin portal cho phép doanh nghiệp tùy biến tối đa bao nhiêu thành phần giao diện và đó là những thành phần nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4 thành phần: Logo, Theme color, Cover image và Font chữ tùy chỉnh cho toàn bộ báo cáo"
+        },
+        {
+          "id": "b",
+          "text": "2 thành phần: Logo công ty và màu nền cho mọi biểu đồ mặc định"
+        },
+        {
+          "id": "c",
+          "text": "3 thành phần: Logo (góc trên bên trái), Theme color (màu nền thanh tiêu đề trên cùng) và Cover image (ảnh bìa trang Home)"
+        },
+        {
+          "id": "d",
+          "text": "5 thành phần: Logo, Theme color, Cover image, Footer bản quyền và CSS tùy biến"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án C đúng vì Chương 14 nêu rõ trang `Custom branding` chỉ hỗ trợ đúng 3 tùy chỉnh: `Logo` (hiển thị ở góc trên bên trái), `Theme color` (màu nền toàn bộ thanh header trên cùng) và `Cover image` (banner trên trang Home của Power BI service). Không có tùy chỉnh font chữ báo cáo, footer hay CSS ở trang này, nên A, B, D sai. (Tham chiếu: Chương 14 – Mục Custom branding)",
+      "question_type": "single_choice",
+      "order_index": 6
+    },
+    {
+      "id": "f715536c-c532-4b10-ab36-88605f521bf8",
+      "difficulty": "conceptual",
+      "prompt": "Vì sao Microsoft khuyến nghị sử dụng `Power BI Activity Log` thay vì `Unified Audit Log` khi xây dựng giải pháp giám sát Power BI nội bộ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Power BI Activity Log lưu trữ lịch sử vĩnh viễn không giới hạn 90 ngày như Unified Audit Log"
+        },
+        {
+          "id": "b",
+          "text": "Power BI Activity Log cập nhật theo thời gian thực ngay lập tức không có độ trễ"
+        },
+        {
+          "id": "c",
+          "text": "Unified Audit Log không ghi nhận các thao tác xem hoặc xuất dữ liệu báo cáo Power BI"
+        },
+        {
+          "id": "d",
+          "text": "Power BI Activity Log chỉ chứa hoạt động của Power BI và không yêu cầu vai trò Global Administrator để truy xuất"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án D đúng vì tuy cả hai nguồn đều chứa đầy đủ sự kiện Power BI, `Power BI Activity Log` chỉ lọc riêng hoạt động của Power BI và không đòi hỏi quyền `Global Administrator` (Power BI admin có thể tự truy xuất qua PowerShell/REST API). Phương án A và D sai về giới hạn lưu trữ/độ trễ. Phương án C sai vì Unified Audit Log vẫn chứa đầy đủ hoạt động Power BI. (Tham chiếu: Chương 14 – Mục Audit log monitoring solution)",
+      "question_type": "single_choice",
+      "order_index": 7
+    },
+    {
+      "id": "44a3911e-edd2-4cf2-b585-efb4139986eb",
+      "difficulty": "conceptual",
+      "prompt": "Trong 23 nhóm của `Tenant settings`, những nhóm nào sau đây chỉ chứa duy nhất một thiết lập (single setting) để bật hoặc tắt tính năng? (Chọn 3 đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "R and Python visuals settings"
+        },
+        {
+          "id": "b",
+          "text": "Export and sharing settings"
+        },
+        {
+          "id": "c",
+          "text": "Dataflow settings"
+        },
+        {
+          "id": "d",
+          "text": "Goals settings"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Các phương án A, C, D đúng vì trong 23 nhóm Tenant settings, có đúng 7 nhóm chỉ chứa 1 thiết lập bật/tắt đơn lẻ: `R and Python visuals settings`, `Dashboard settings`, `Dataflow settings`, `Dataset Security`, `Goals settings`, `User experience experiments`, và `Share data with your Microsoft 365 services`. Phương án B (`Export and sharing settings`) sai vì đây là nhóm chứa rất nhiều thiết lập chi tiết về xuất file, chia sẻ ngoài, Publish to web, in ấn và Teams. (Tham chiếu: Chương 14 – Mục Tenant settings)",
+      "question_type": "multi_select",
+      "order_index": 8
+    },
+    {
+      "id": "553939e8-a64f-4a79-8069-a83e8495d50b",
+      "difficulty": "application",
+      "prompt": "Khi rà soát nhật ký kiểm toán (Audit logs), đội ngũ BI phát hiện một báo cáo nằm trong `My Workspace` của một nhân viên kinh doanh đang được chia sẻ rộng rãi và được ban lãnh đạo truy cập hàng ngày. Hành động quản trị phù hợp nhất theo mô hình Managed SSBI là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa ngay lập tức báo cáo trong My Workspace đó mà không cần thông báo"
+        },
+        {
+          "id": "b",
+          "text": "Cấp quyền Power BI Administrator cho nhân viên kinh doanh đó để họ tự quản trị"
+        },
+        {
+          "id": "c",
+          "text": "Tắt hoàn toàn tính năng Audit logs để tránh lộ thông tin hành vi người dùng"
+        },
+        {
+          "id": "d",
+          "text": "Liên hệ người dùng để đánh giá tính chuẩn xác và cân nhắc chuyển báo cáo/dataset đó sang workspace do đội BI quản lý hoặc Premium capacity"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án D đúng vì giám sát liên tục giúp phát hiện các giải pháp tự phát (SSBI) có mức độ sử dụng cao; khi đó đội BI nên phối hợp với tác giả để kiểm tra độ tin cậy dữ liệu và đưa giải pháp lên workspace được quản lý tập trung (hoặc chuyển mô hình sang Analysis Services / Premium capacity). Phương án A gây gián đoạn nghiệp vụ. Phương án C làm mất khả năng giám sát. Phương án B vi phạm nguyên tắc tối thiểu quyền hạn. (Tham chiếu: Chương 14 – Mục Data governance for Power BI & Users and Audit logs)",
+      "question_type": "single_choice",
+      "order_index": 9
+    },
+    {
+      "id": "e0767416-592b-4edd-9ed6-ae15d68b9d77",
+      "difficulty": "application",
+      "prompt": "Một công ty muốn bắt buộc xác thực đa yếu tố (MFA) đối với nhóm `Sales Team` mỗi khi họ đăng nhập Power BI từ bên ngoài mạng văn phòng. Khi cấu hình `Conditional Access policy` trong Azure AD, điều kiện `Locations` nên được thiết lập như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Include: All trusted locations; Exclude: Any location"
+        },
+        {
+          "id": "b",
+          "text": "Include: Any location; Exclude: All trusted locations"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ chọn Include: Specific IP ranges là dải IP nội bộ văn phòng"
+        },
+        {
+          "id": "d",
+          "text": "Bỏ trống mục Locations và tắt mục Access controls"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án B đúng vì cấu hình `Include: Any location` kết hợp `Exclude: All trusted locations` sẽ áp dụng chính sách yêu cầu MFA cho mọi địa chỉ IP nằm ngoài các vị trí tin cậy (mạng công ty) đã định nghĩa trong AAD. Phương án A và C sẽ làm ngược lại (bắt MFA ngay trong văn phòng và bỏ qua bên ngoài). Phương án D sai vì thiếu `Access control` sẽ không tạo được Conditional Access policy hợp lệ. (Tham chiếu: Chương 14 – Mục Conditional access policies)",
+      "question_type": "single_choice",
+      "order_index": 10
+    },
+    {
+      "id": "0461beff-1d03-435a-89c8-ac5297113f2c",
+      "difficulty": "application",
+      "prompt": "Doanh nghiệp muốn bật tính năng xuất dữ liệu cho toàn bộ nhân viên nội bộ, NHƯNG phải chặn tuyệt đối nhóm đối tác bên ngoài thuộc security group `External_Partners`. Cách cấu hình tối ưu trên trang `Tenant settings` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chọn Disabled cho toàn bộ tenant để đảm bảo an toàn tuyệt đối cho dữ liệu"
+        },
+        {
+          "id": "b",
+          "text": "Vào trang Custom branding để ẩn nút Export trên thanh tiêu đề của đối tác"
+        },
+        {
+          "id": "c",
+          "text": "Chọn Enabled > Specific security groups và liệt kê thủ công từng tài khoản nhân viên nội bộ"
+        },
+        {
+          "id": "d",
+          "text": "Chọn Enabled > The entire organization, sau đó tick `Except specific security groups` và chọn `External_Partners`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án D đúng vì tùy chọn `The entire organization` kết hợp `Except specific security groups` được thiết kế đúng cho kịch bản cho phép toàn bộ nội bộ nhưng loại trừ một hoặc vài nhóm ngoại lệ (như nhóm External users). Phương án A làm mất quyền của nhân viên nội bộ. Phương án C thiếu tính mở rộng và tốn công bảo trì. Phương án B sai vì Custom branding chỉ đổi logo/màu/ảnh bìa, không kiểm soát quyền xuất dữ liệu. (Tham chiếu: Chương 14 – Mục Tenant settings)",
+      "question_type": "single_choice",
+      "order_index": 11
+    },
+    {
+      "id": "c42fba2d-e7fa-4a0d-b9ad-b3e5f554a721",
+      "difficulty": "application",
+      "prompt": "Trong một cuộc kiểm tra bảo mật định kỳ, quản trị viên phát hiện một nhân viên đã dùng tính năng `Publish to web` để nhúng báo cáo chứa số liệu tài chính nội bộ lên một trang web công khai. Quản trị viên có thể xem trước và xóa ngay mã nhúng đó ở trang nào trong Power BI admin portal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trang Protection metrics"
+        },
+        {
+          "id": "b",
+          "text": "Trang Azure connections"
+        },
+        {
+          "id": "c",
+          "text": "Trang Featured content"
+        },
+        {
+          "id": "d",
+          "text": "Trang Embed codes"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án D đúng vì trang `Embed codes` trong Power BI admin portal hiển thị tập trung toàn bộ mã nhúng `Publish to web` trên mọi workspace, cho phép quản trị viên dùng lệnh `View on web` để kiểm tra và `Delete` để gỡ bỏ ngay lập tức báo cáo bị rò rỉ. Phương án A chỉ hiển thị biểu đồ áp dụng sensitivity labels. Phương án C quản lý nội dung ghim trên Home. Phương án B dùng cấu hình ADLS Gen2. (Tham chiếu: Chương 14 – Mục Embed codes)",
+      "question_type": "single_choice",
+      "order_index": 12
+    },
+    {
+      "id": "52ff68a4-5806-4b54-8a18-ea24e34f20c0",
+      "difficulty": "application",
+      "prompt": "Để chuẩn hóa biểu đồ tùy chỉnh (custom visuals) trong doanh nghiệp, chỉ cho phép dùng các visual được Microsoft chứng nhận hoặc được phê duyệt nội bộ và chặn các visual chưa kiểm duyệt, quản trị viên nên phối hợp những bước nào? (Chọn 2 đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tải lên các file `.pbiviz` hoặc visual từ AppSource đã duyệt vào trang `Organizational visuals` (có thể bật `Enable for Visualization Pane`)"
+        },
+        {
+          "id": "b",
+          "text": "Trong nhóm `Power BI visuals` của Tenant settings, tắt `Allow visuals created using the Power BI SDK` và bật `Add and use certified visuals only (block uncertified)`"
+        },
+        {
+          "id": "c",
+          "text": "Xóa toàn bộ các visual mặc định có sẵn trong Power BI Desktop của người dùng"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển chế độ XMLA Endpoint trong trang Premium Per User sang `Read Write`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Phương án A và B đúng vì quy trình chuẩn hóa custom visuals gồm việc quản lý danh sách visual nội bộ/đã duyệt tại `Organizational visuals` (nơi không bị chặn bởi thiết lập hạn chế chung) đồng thời tắt `Allow visuals created using the Power BI SDK` và bật `Add and use certified visuals only` trong Tenant settings. Phương án C không thực hiện được và không liên quan. Phương án D là cấu hình kết nối mô hình dữ liệu PPU, không liên quan đến custom visuals. (Tham chiếu: Chương 14 – Mục Organizational visuals & Tenant settings)",
+      "question_type": "multi_select",
+      "order_index": 13
+    },
+    {
+      "id": "f2703dae-8c48-4cc2-914b-93ee7c91e9c2",
+      "difficulty": "application",
+      "prompt": "Một doanh nghiệp muốn lưu trữ dữ liệu từ các Power BI Dataflows vào tài khoản lưu trữ Azure riêng của mình thay vì bộ nhớ nội bộ mặc định của Power BI để đội ngũ Data Scientist có thể tái sử dụng trực tiếp. Khi cấu hình tại trang `Azure connections`, dịch vụ lưu trữ và định dạng dữ liệu nào được sử dụng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Blob Storage với định dạng file CSV thuần túy"
+        },
+        {
+          "id": "b",
+          "text": "Azure Data Lake Storage Gen2 (ADLS Gen2) với định dạng Common Data Model (CDM)"
+        },
+        {
+          "id": "c",
+          "text": "Azure SQL Database với định dạng bảng quan hệ T-SQL"
+        },
+        {
+          "id": "d",
+          "text": "SharePoint Online Document Library với định dạng `.pbix`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án B đúng vì trang `Azure connections` cho phép gắn kết tài khoản **Azure Data Lake Storage Gen2 (ADLS Gen2)** của tổ chức để lưu trữ dataflows ở định dạng **Common Data Model (CDM)** (lưu kèm metadata phục vụ tự động hóa, giám sát, sao lưu và tái sử dụng đa vai trò). Các phương án A, C, D không phải cơ chế lưu trữ dataflow của `Azure connections`. (Tham chiếu: Chương 14 – Mục Azure connections)",
+      "question_type": "single_choice",
+      "order_index": 14
+    },
+    {
+      "id": "707f0cd6-426e-4f90-8fcb-c645ef798dd6",
+      "difficulty": "application",
+      "prompt": "Trưởng nhóm Marketing nghỉ việc và tài khoản AAD của người đó đã bị xóa, khiến một workspace quan trọng không còn bất kỳ thành viên hay quản trị viên AAD nào đang hoạt động (orphaned workspace). Quản trị viên Power BI cần xử lý như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vào trang Workspaces trong Power BI admin portal, sử dụng chức năng Recover/Access để tự gán quyền Admin, kiểm tra nội dung rồi chỉ định chủ sở hữu mới hoặc di chuyển/xóa workspace"
+        },
+        {
+          "id": "b",
+          "text": "Tạo lại tài khoản AAD cũ của nhân viên đã nghỉ việc để đăng nhập vào workspace"
+        },
+        {
+          "id": "c",
+          "text": "Chờ 90 ngày để Power BI tự động chuyển giao toàn bộ nội dung sang My Workspace của Global Admin"
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng trang Capacity settings để xóa toàn bộ dữ liệu trong tenant và khôi phục từ bản sao lưu"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án A đúng vì trang `Workspaces` trong Power BI admin portal cho phép quản trị viên thực hiện `Recover an orphaned workspace` (gán một quản trị viên vào workspace bị mồ côi để kiểm tra nội dung, chỉ định chủ sở hữu mới, di chuyển nội dung hoặc xóa bỏ). Phương án B vi phạm bảo mật danh tính. Phương án C và D hoàn toàn sai về cơ chế vận hành của Power BI. (Tham chiếu: Chương 14 – Mục Workspaces)",
+      "question_type": "single_choice",
+      "order_index": 15
+    },
+    {
+      "id": "cdd3d6b8-4237-4ed4-a434-c0397080b75b",
+      "difficulty": "application",
+      "prompt": "Trong trang `Premium Per User` của admin portal, nếu tổ chức muốn người dùng sử dụng tính năng `Analyze in Excel` đối với các dataset PPU nhưng KHÔNG cho phép các công cụ bên ngoài như `ALM Toolkit` ghi thay đổi trực tiếp lên dataset, quản trị viên phải đặt `XMLA endpoint` ở mức nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Off"
+        },
+        {
+          "id": "b",
+          "text": "Custom Endpoint"
+        },
+        {
+          "id": "c",
+          "text": "Read Write"
+        },
+        {
+          "id": "d",
+          "text": "Read Only"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án D đúng vì Chương 14 chỉ rõ: mức tối thiểu để `Analyze in Excel` hoạt động là `Read Only`, trong khi `ALM Toolkit` ghi cập nhật lên dataset nên đòi hỏi mức `Read Write`. Đặt `Off` sẽ vô hiệu hóa cả Analyze in Excel, còn `Custom Endpoint` không tồn tại. (Tham chiếu: Chương 14 – Mục Premium Per User)",
+      "question_type": "single_choice",
+      "order_index": 16
+    },
+    {
+      "id": "ce9a7229-0fa1-4c2e-aeff-0fc897c56ad5",
+      "difficulty": "application",
+      "prompt": "Khi lập lịch chạy script PowerShell dùng cmdlet `Get-PowerBIActivityEvent` mỗi 12 giờ để xuất nhật ký ra file CSV (gồm 24 cột) phục vụ nạp vào Azure SQL Database, quản trị viên cần dùng cột nào để loại bỏ các dòng dữ liệu trùng lặp phát sinh giữa các lần truy xuất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cột `CreationDate`"
+        },
+        {
+          "id": "b",
+          "text": "Cột `UserIds`"
+        },
+        {
+          "id": "c",
+          "text": "Cột `Id`"
+        },
+        {
+          "id": "d",
+          "text": "Cột `Workload`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án C đúng vì kết quả tìm kiếm/truy xuất audit log có thể chứa các dòng trùng lặp, và cột `Id` (định danh duy nhất của từng bản ghi sự kiện) được dùng để khử trùng lặp (deduplicate). `CreationDate` có thể trùng khi nhiều sự kiện xảy ra cùng giây; `UserIds` và `Workload` lặp lại cho mọi sự kiện của cùng người dùng/dịch vụ. (Tham chiếu: Chương 14 – Mục Audit log monitoring solution)",
+      "question_type": "single_choice",
+      "order_index": 17
+    },
+    {
+      "id": "596b5e38-d613-4cde-b538-98c4bf0529b5",
+      "difficulty": "application",
+      "prompt": "Quản trị viên muốn viết script PowerShell gọi Power BI REST API để lấy danh sách tối đa 5.000 workspace đang hoạt động kèm theo thông tin dashboards, reports, datasets và users chỉ trong một lần gọi. Tổ hợp cmdlet và endpoint nào dưới đây đáp ứng đúng yêu cầu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `Invoke-PowerBIRestMethod` gọi endpoint `/admin/groups` (`GetGroupsAsAdmin`) với `$top=5000` và `$expand=dashboards,reports,datasets,users`"
+        },
+        {
+          "id": "b",
+          "text": "Dùng `Get-PowerBIActivityEvent` với tham số `-WorkspaceLimit 5000`"
+        },
+        {
+          "id": "c",
+          "text": "Dùng `Export-Csv` kết hợp với trang `Usage metrics` trong Admin portal"
+        },
+        {
+          "id": "d",
+          "text": "Dùng `Install-Module MicrosoftPowerBIMgmt` với tham số `-ExpandWorkspaces`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án A đúng vì `GetGroupsAsAdmin` (`/admin/groups`) hỗ trợ truy xuất tới 5.000 workspaces trong một lời gọi duy nhất, hỗ trợ `$filter` và `$expand=dashboards,reports,datasets,users` thông qua cmdlet `Invoke-PowerBIRestMethod -Method Get`. Các phương án B, C, D sử dụng sai cmdlet/tham số không tồn tại cho mục đích này. (Tham chiếu: Chương 14 – Mục The Power BI REST API for admins)",
+      "question_type": "single_choice",
+      "order_index": 18
+    },
+    {
+      "id": "c3195571-8c4d-4dbd-8ba2-6d973c838005",
+      "difficulty": "application",
+      "prompt": "Một nhà máy sản xuất muốn hiển thị dashboard giám sát trạng thái máy móc trên màn hình lớn tại xưởng và tự động làm mới trang trình duyệt theo chu kỳ. Tính năng nào trong trang `Premium Per User` hỗ trợ trực tiếp kịch bản này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "XMLA endpoint ở chế độ Read Only"
+        },
+        {
+          "id": "b",
+          "text": "Automatic page refresh"
+        },
+        {
+          "id": "c",
+          "text": "Featured content"
+        },
+        {
+          "id": "d",
+          "text": "Publish to web"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án B đúng vì `Automatic page refresh` là tính năng thuộc nhóm Premium/PPU cho phép trình duyệt tự động làm mới trang báo cáo/dashboard theo khoảng thời gian định sẵn, rất phù hợp cho màn hình giám sát kho vận hoặc dây chuyền sản xuất. Phương án A phục vụ kết nối công cụ ngoài; C để ghim lên trang Home; D để công khai lên internet (rủi ro bảo mật). (Tham chiếu: Chương 14 – Mục Premium Per User)",
+      "question_type": "single_choice",
+      "order_index": 19
+    },
+    {
+      "id": "05cbe4c4-ec0b-4f79-9d56-3fceccdafc05",
+      "difficulty": "trap",
+      "prompt": "Một người dùng chỉ có giấy phép `Power BI Free` và KHÔNG có vai trò quản trị viên nào (không phải Power BI Admin hay Global Admin) bấm vào biểu tượng bánh răng Settings > Admin portal. Điều gì sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mục Admin portal hoàn toàn bị ẩn khỏi menu Settings"
+        },
+        {
+          "id": "b",
+          "text": "Hệ thống báo lỗi truy cập bị từ chối (403 Forbidden) ngay khi bấm"
+        },
+        {
+          "id": "c",
+          "text": "Người dùng vẫn mở được Admin portal nhưng chỉ xem được duy nhất trang `Capacity settings`"
+        },
+        {
+          "id": "d",
+          "text": "Người dùng xem được toàn bộ 23 nhóm Tenant settings ở chế độ chỉ đọc (read-only)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án C đúng vì đây là một ngoại lệ quan trọng: **mọi người dùng Power BI** (kể cả Power BI Free) đều có thể mở Admin portal, nhưng những người không phải admin chỉ nhìn thấy trang `Capacity settings`; chỉ Power BI admin và M365 Global admin mới có quyền xem/chỉnh sửa toàn bộ các trang còn lại. Phương án A, B, D đều sai với hành vi thực tế của Power BI service. (Tham chiếu: Chương 14 – Mục Power BI admin portal)",
+      "question_type": "single_choice",
+      "order_index": 20
+    },
+    {
+      "id": "c644de4b-60f0-40e1-b07f-eb7f26407b07",
+      "difficulty": "trap",
+      "prompt": "Khi tổ chức chia sẻ nội dung Power BI cho người dùng khách bên ngoài thông qua `AAD B2B collaboration`, những hạn chế nào sau đây áp dụng cho guest user đó? (Chọn 3 đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không thể truy cập trực tiếp vào các Power BI workspaces"
+        },
+        {
+          "id": "b",
+          "text": "Không thể tự tạo và xuất bản (publish) nội dung mới trong tenant của tổ chức chia sẻ"
+        },
+        {
+          "id": "c",
+          "text": "Không thể tạo email subscriptions cho báo cáo được chia sẻ"
+        },
+        {
+          "id": "d",
+          "text": "Không thể truy cập nội dung được chia sẻ thông qua ứng dụng Power BI mobile apps"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các phương án A, B, D đúng vì Chương 14 nêu rõ external B2B users chỉ giới hạn ở việc tiêu thụ nội dung đã chia sẻ: họ **không thể** vào workspaces, **không thể** tạo/xuất bản nội dung riêng, và **không thể** xem nội dung chia sẻ qua Power BI mobile apps. Phương án C là bẫy vì guest user *vẫn có thể* tạo email subscriptions (cũng như xem apps và xuất dữ liệu nếu tổ chức cho phép). (Tham chiếu: Chương 14 – Mục AAD B2B collaboration)",
+      "question_type": "multi_select",
+      "order_index": 21
+    },
+    {
+      "id": "2ee392b0-2ab8-4432-9921-43d133e06004",
+      "difficulty": "trap",
+      "prompt": "Công ty Alpha chia sẻ một Power BI App (nằm trong workspace dùng Pro, không phải Premium capacity) cho đối tác Beta (chưa có bất kỳ license Power BI nào) bằng cách chính Công ty Alpha mua và gán 1 giấy phép `Power BI Pro` cho tài khoản guest của Beta. Phát biểu nào sau đây đúng về quyền hạn của giấy phép này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đối tác Beta có thể dùng giấy phép Pro đó để tạo workspace và xuất bản báo cáo trong cả tổ chức Beta lẫn Alpha"
+        },
+        {
+          "id": "b",
+          "text": "Tổ chức chia sẻ không bao giờ được phép gán license Power BI Pro cho guest user"
+        },
+        {
+          "id": "c",
+          "text": "Đối tác Beta tự động trở thành Power BI Administrator của Công ty Alpha"
+        },
+        {
+          "id": "d",
+          "text": "Giấy phép Power BI Pro do tổ chức chia sẻ (Alpha) cấp chỉ cho phép người dùng khách truy cập nội dung bên trong tổ chức chia sẻ (Alpha)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án D đúng vì trong 3 kịch bản cấp phép cho guest user, nếu tổ chức chia sẻ tự gán Power BI Pro cho guest user thì giấy phép này **chỉ có hiệu lực để truy cập nội dung trong phạm vi tổ chức chia sẻ đó**. Phương án A sai vì guest không được tạo workspace/publish và license không dùng ngược cho tenant của Beta. Phương án C vô lý. Phương án B sai vì đây là 1 trong 3 kịch bản được hỗ trợ. (Tham chiếu: Chương 14 – Mục Licensing external users)",
+      "question_type": "single_choice",
+      "order_index": 22
+    },
+    {
+      "id": "5bf3f4e2-12c8-4767-b043-d3cc8eebc78c",
+      "difficulty": "trap",
+      "prompt": "Những điều kiện bản quyền (licensing) và nguyên tắc xếp lớp bảo mật nào sau đây là ĐÚNG đối với `AAD Conditional Access policies` áp dụng cho Power BI? (Chọn 2 đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yêu cầu tổ chức phải có bản quyền Enterprise Mobility and Security (EMS) E5 hoặc Azure AD Premium P2"
+        },
+        {
+          "id": "b",
+          "text": "Conditional Access đã được tích hợp sẵn miễn phí trong mọi gói Power BI Pro mà không cần license Azure AD bổ sung"
+        },
+        {
+          "id": "c",
+          "text": "Chính sách Conditional Access hoạt động bổ sung (in addition to) cho quyền trong Power BI service và Row-Level Security (RLS)"
+        },
+        {
+          "id": "d",
+          "text": "Khi bật Conditional Access, toàn bộ thiết lập Row-Level Security (RLS) trên dataset sẽ tự động bị thay thế"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Phương án A và C đúng: AAD Conditional Access đòi hỏi bản quyền **EMS E5** hoặc **Azure AD Premium P2**, và chính sách này là lớp bảo vệ bổ sung bên cạnh quyền người dùng trên Power BI service và RLS trong mô hình dữ liệu. Phương án B sai vì Power BI Pro không bao gồm AAD Premium P2/EMS E5. Phương án D sai vì Conditional Access kiểm soát truy cập cấp phiên đăng nhập, không thay thế RLS. (Tham chiếu: Chương 14 – Mục Conditional access policies)",
+      "question_type": "multi_select",
+      "order_index": 23
+    },
+    {
+      "id": "4dd6a783-c4a2-4317-87c8-29347aace774",
+      "difficulty": "trap",
+      "prompt": "Về những hạn chế của báo cáo `Usage metrics` trong Power BI service (cả ở Admin portal lẫn ở cấp Workspace), những nhận định nào sau đây là chính xác? (Chọn 2 đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng điều khiển Usage metrics trong Admin portal không thể chỉnh sửa và các tile không liên kết tới báo cáo chi tiết bên dưới"
+        },
+        {
+          "id": "b",
+          "text": "Usage metrics reports ở cấp Workspace hỗ trợ đầy đủ cho cả báo cáo phân trang (Paginated reports)"
+        },
+        {
+          "id": "c",
+          "text": "Paginated reports không được hỗ trợ bởi Usage metrics reports, và bộ lọc trong Usage metrics nhận diện đối tượng bằng GUID thay vì tên hiển thị"
+        },
+        {
+          "id": "d",
+          "text": "Dataset của Usage metrics reports lưu trữ lịch sử hoạt động tối đa lên tới 365 ngày"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Phương án A và C đúng: (1) Dashboard `Usage metrics` trong Admin portal là chỉ đọc, không sửa được và các tile không drill-through xuống báo cáo; (2) Workspace Usage metrics reports **không hỗ trợ Paginated reports**, và trên Filters pane các report/dashboard/scorecard được định danh bằng **GUID** chứ không phải tên. Phương án B sai ngược lại với thực tế. Phương án D sai vì dữ liệu chỉ cập nhật cho **90 ngày** gần nhất. (Tham chiếu: Chương 14 – Mục Usage metrics & Usage metrics reports)",
+      "question_type": "multi_select",
+      "order_index": 24
+    },
+    {
+      "id": "4ee7f984-b4da-4d68-9d71-fe8cb23f9118",
+      "difficulty": "trap",
+      "prompt": "Khi làm việc với Microsoft 365 Audit Logs cho Power BI thông qua Compliance Center, những giới hạn kỹ thuật và yêu cầu phân quyền nào sau đây quản trị viên cần nắm rõ? (Chọn 3 đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu được ghi nhận với độ trễ tối đa 12 giờ kể từ lúc phát sinh và được lưu trữ trong 90 ngày"
+        },
+        {
+          "id": "b",
+          "text": "Mỗi lần tìm kiếm trong Audit log search chỉ hiển thị tối đa 50.000 sự kiện theo múi giờ UTC"
+        },
+        {
+          "id": "c",
+          "text": "Ngoại trừ Global Admin, các quản trị viên khác cần có giấy phép Exchange Online và được gán vai trò phù hợp trong Compliance Center"
+        },
+        {
+          "id": "d",
+          "text": "Ngay sau khi bật ghi nhật ký trong Compliance Center, toàn bộ lịch sử của 90 ngày trước đó sẽ lập tức xuất hiện"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án A, B, C đúng: Audit logs có độ trễ ≤ 12 giờ, lưu 90 ngày, giới hạn hiển thị 50.000 sự kiện/lần tìm kiếm (múi giờ UTC), và non-global admin cần Exchange Online license + vai trò trong Permissions & roles của Compliance Center. Phương án D là bẫy vì sau khi bấm `Start recording user and admin activity`, hệ thống mất khoảng 1 giờ để bắt đầu ghi nhận hoạt động mới, không hồi tố 90 ngày trước khi bật. (Tham chiếu: Chương 14 – Mục Audit logs)",
+      "question_type": "multi_select",
+      "order_index": 25
+    },
+    {
+      "id": "ff4602fd-a604-483c-bb8f-9a91cf0eb93e",
+      "difficulty": "trap",
+      "prompt": "Phát biểu nào sau đây mô tả ĐÚNG về mối quan hệ giữa `Organizational visuals` và nhóm thiết lập `Power BI visuals` trong Tenant settings, cũng như hành vi của `Featured content`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu tắt mọi custom visuals trong Tenant settings thì các visual đã tải lên trang Organizational visuals cũng tự động bị khóa theo"
+        },
+        {
+          "id": "b",
+          "text": "Các visual được thêm vào `Organizational visuals` nhìn chung không bị ảnh hưởng bởi các thiết lập hạn chế ở nhóm `Power BI visuals`; còn mục Featured trên trang Home sẽ ẩn hoàn toàn nếu không có nội dung nào được đánh dấu Featured"
+        },
+        {
+          "id": "c",
+          "text": "Mọi visual thêm vào `Organizational visuals` đều bắt buộc phải nằm trong danh sách visual mặc định của Visualization pane"
+        },
+        {
+          "id": "d",
+          "text": "Mục `Featured` luôn hiển thị một khung trống trên trang Home kể cả khi chưa có báo cáo nào được ghim"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án B đúng vì Chương 14 lưu ý hai ngoại lệ tinh tế: (1) visual đã đưa vào `Organizational visuals` thường không chịu tác động của các thiết lập chặn ở `Power BI visuals` trong Tenant settings; (2) nếu không có nội dung nào được đặt `Feature on Home`, toàn bộ phần `Featured` trên trang Home sẽ không xuất hiện. Phương án A và D sai ngược lại. Phương án C sai vì visual chỉ nằm trong Visualization pane mặc định nếu admin bật `Enable for Visualization Pane` (nếu không bật, nó nằm dưới đường chấm mờ ở tab Organizational visuals). (Tham chiếu: Chương 14 – Mục Tenant settings, Organizational visuals & Featured content)",
+      "question_type": "single_choice",
+      "order_index": 26
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "3586a2de-c406-4c2a-89f1-6b5ed69b2a95",
+      "front_text": "Power BI Administrator role là gì và được gán ở đâu?",
+      "back_text": "Là built-in role trong Azure Active Directory (AAD) cho phép quản trị toàn bộ Power BI tenant (Premium capacity, workspaces, audit logs, feature access). Được gán tại Azure portal > Azure Active Directory > Users > Assigned roles.",
+      "hint": "Built-in role trong Azure portal",
+      "order_index": 1
+    },
+    {
+      "id": "453f94bb-01fa-45a4-8dca-c0b93cf7eb87",
+      "front_text": "5 nhóm nhiệm vụ phổ biến nhất của Power BI Administrator là gì?",
+      "back_text": "(1) Giám sát tài nguyên (Premium capacity, nguồn dữ liệu, gateway, license); (2) Giám sát usage & adoption; (3) Tạo/quản lý workspaces & gán capacity; (4) Cấp/thu hồi quyền dùng tính năng theo security group; (5) Khắc phục sự cố refresh, quyền truy cập và hiệu năng.",
+      "hint": "Tài nguyên, usage, workspace, sự cố",
+      "order_index": 2
+    },
+    {
+      "id": "482bd690-ef66-4ce3-93ea-86f0768bb91b",
+      "front_text": "Managed Self-Service BI (Managed SSBI) giải quyết mâu thuẫn gì?",
+      "back_text": "Cân bằng giữa bảo mật/độ chính xác dữ liệu và sự linh hoạt cho người dùng nghiệp vụ: IT quản lý nguồn dữ liệu chuẩn (như Analysis Services model), còn người dùng tự khai thác và trực quan hóa qua Power BI Desktop/Excel.",
+      "hint": "Lai Corporate BI và SSBI",
+      "order_index": 3
+    },
+    {
+      "id": "6f87bb55-ad78-4b64-8544-d42d14573d98",
+      "front_text": "5 bước cụ thể để triển khai Data Governance trong Power BI?",
+      "back_text": "(1) Định danh nguồn & gắn sensitivity label dữ liệu nhạy cảm; (2) Chọn nơi lưu trữ (on-prem/cloud/hybrid) & công cụ OLAP; (3) Phân quyền qua M365/AAD security groups & RLS; (4) Thiết lập giám sát liên tục qua M365 audit log; (5) Đào tạo người dùng nghiệp vụ.",
+      "hint": "Nhãn, lưu trữ, quyền, giám sát",
+      "order_index": 4
+    },
+    {
+      "id": "efc79101-a6e6-49a0-abc4-c32e8be3aef4",
+      "front_text": "So sánh Planned invite và Ad hoc invite trong AAD B2B Collaboration?",
+      "back_text": "Planned invite: Admin tạo trước Guest user trong Azure portal (AAD > Users > New guest user) rồi đưa vào security group. Ad hoc invite: Gửi lời mời trực tiếp qua email khi publish/update Power BI app hoặc chia sẻ nội dung; chấp nhận xong sẽ thành Guest trong AAD.",
+      "hint": "Mời từ AAD vs Power BI",
+      "order_index": 5
+    },
+    {
+      "id": "4cdbf526-d078-438f-9c80-0e85ecaf985d",
+      "front_text": "Những giới hạn áp dụng đối với External B2B Guest Users trong Power BI?",
+      "back_text": "Guest có thể xem apps, xuất dữ liệu (nếu được phép) và tạo email subscriptions, NHƯNG KHÔNG thể truy cập workspaces, KHÔNG thể tự tạo/xuất bản nội dung, và KHÔNG thể xem nội dung chia sẻ qua Power BI mobile apps.",
+      "hint": "Hạn chế workspace và mobile",
+      "order_index": 6
+    },
+    {
+      "id": "7712e926-da64-4322-96a8-549923f21520",
+      "front_text": "3 kịch bản cấp phép (licensing) hợp lệ để AAD B2B Guest User xem nội dung Power BI?",
+      "back_text": "(1) Workspace của app được gán vào Power BI Premium capacity; (2) Guest user được chính tổ chức của họ cấp Power BI Pro/PPU; (3) Tổ chức chia sẻ cấp Power BI Pro cho guest (lưu ý: license này chỉ dùng được trong tổ chức chia sẻ đó).",
+      "hint": "Premium capacity hoặc Pro/PPU",
+      "order_index": 7
+    },
+    {
+      "id": "eaa837c8-ffb4-4787-9099-3d934cf36f68",
+      "front_text": "Cấu trúc của một AAD Conditional Access policy và 3 yêu cầu tối thiểu để tạo?",
+      "back_text": "Gồm Conditions (người dùng/nhóm, IP/location, thiết bị) và Controls (chặn hoặc yêu cầu MFA). Tối thiểu phải khai báo: (1) Users or workload identities, (2) Cloud apps or actions (Power BI Service), (3) Ít nhất một Access control.",
+      "hint": "Conditions, Controls, 3 trường tối thiểu",
+      "order_index": 8
+    },
+    {
+      "id": "1c34ef31-e4fb-478e-a314-841a51153191",
+      "front_text": "Yêu cầu bản quyền (licensing) để sử dụng AAD Conditional Access policies là gì?",
+      "back_text": "Cần bản quyền Enterprise Mobility and Security (EMS) E5 hoặc Azure AD Premium P2. Lưu ý: chính sách này hoạt động bổ sung (in addition to) cho quyền Power BI service và RLS.",
+      "hint": "EMS E5 hoặc AAD Premium P2",
+      "order_index": 9
+    },
+    {
+      "id": "f61d7fbb-3d59-4c39-93b9-47e0a22ffeea",
+      "front_text": "Ai có thể mở Power BI Admin portal và quyền xem khác nhau thế nào?",
+      "back_text": "Tất cả người dùng Power BI (kể cả Power BI Free) đều mở được Admin portal từ Settings, NHƯNG non-admin chỉ xem được trang Capacity settings. Chỉ Power BI Admin và M365 Global Admin mới xem/sửa được toàn bộ trang.",
+      "hint": "Free user chỉ thấy Capacity settings",
+      "order_index": 10
+    },
+    {
+      "id": "76250f03-2f26-4b2f-b37c-a513a1e9e465",
+      "front_text": "Cơ chế 3 lớp điều khiển phổ biến của mỗi Tenant setting trong Admin portal?",
+      "back_text": "Disabled hoặc Enabled; khi Enabled có thể chọn `The entire organization` hoặc `Specific security groups`, kèm hộp kiểm `Except specific security groups` để loại trừ nhóm cụ thể (ví dụ nhóm External users).",
+      "hint": "3 phạm vi áp dụng nhóm",
+      "order_index": 11
+    },
+    {
+      "id": "e016313e-8555-4db4-92d8-5f0f582bb22b",
+      "front_text": "7 nhóm Tenant settings nào chỉ có duy nhất một thiết lập bật/tắt?",
+      "back_text": "R and Python visuals settings, Dashboard settings, Dataflow settings, Dataset Security, Goals settings, User experience experiments, và Share data with your Microsoft 365 services.",
+      "hint": "7 nhóm single-setting trong 23 nhóm",
+      "order_index": 12
+    },
+    {
+      "id": "8cbe61f5-d055-4286-b87b-36cce57a180d",
+      "front_text": "Hai thiết lập quan trọng trong `Workspace settings` của Tenant settings?",
+      "back_text": "(1) `Create workspaces`: nên giới hạn cho đội BI doanh nghiệp và người dùng tin cậy; (2) `Use datasets across workspaces`: nên bật để tách bạch vai trò giữa người tạo mô hình dữ liệu và người vẽ báo cáo.",
+      "hint": "Tạo workspace và dùng chung dataset",
+      "order_index": 13
+    },
+    {
+      "id": "6bca22b6-f52c-47d2-bf4e-00725cc18a4d",
+      "front_text": "Tại sao `Export and sharing settings` được xem là nhóm quan trọng nhất về bảo mật dữ liệu?",
+      "back_text": "Kiểm soát chi tiết xuất file (.pbix, Excel, CSV), quyền của AAD guest users, `Publish to web` (thường tắt toàn tổ chức), Printing, Email subscriptions, tích hợp Microsoft Teams và quyền `Featured content`.",
+      "hint": "Xuất file, guest, Publish to web",
+      "order_index": 14
+    },
+    {
+      "id": "3f7b9518-907c-446d-bdb1-6014879bd064",
+      "front_text": "Ý nghĩa của `Discovery settings` và `Advanced networking` trong Tenant settings?",
+      "back_text": "Discovery settings: cho phép tìm thấy nội dung dù chưa có quyền (để xin quyền, thúc đẩy data culture). Advanced networking: chặn truy cập internet công cộng và cấu hình Azure Private Link (truy cập qua private endpoint trên VNet).",
+      "hint": "Tìm kiếm nội dung, Private Link",
+      "order_index": 15
+    },
+    {
+      "id": "56537136-c6d5-4bad-9106-69b128ace5f1",
+      "front_text": "Hai thiết lập trong `Q&A settings` giúp tối ưu hỏi đáp ngôn ngữ tự nhiên?",
+      "back_text": "`Review questions` (cho phép chủ sở hữu dataset xem lại câu hỏi người dùng đã hỏi để tinh chỉnh từ đồng nghĩa/mô hình) và `Synonym sharing` (chia sẻ bộ từ đồng nghĩa Q&A trong tổ chức).",
+      "hint": "Câu hỏi và từ đồng nghĩa",
+      "order_index": 16
+    },
+    {
+      "id": "e1588772-3972-4235-a7a5-9c8ad704d34f",
+      "front_text": "Hạn chế của trang `Usage metrics` trong Power BI admin portal là gì?",
+      "back_text": "Là một dashboard chỉ đọc, KHÔNG thể chỉnh sửa và các tile KHÔNG liên kết tới báo cáo chi tiết bên dưới. Do đó nên dùng Microsoft 365 audit logs hoặc usage metrics dataset ở cấp workspace.",
+      "hint": "Dashboard chỉ đọc, không drill-down",
+      "order_index": 17
+    },
+    {
+      "id": "ba1d8883-5f02-4c56-84bb-ee4be4b590ba",
+      "front_text": "3 chế độ của `XMLA endpoint` trong trang `Premium Per User` khác nhau ra sao?",
+      "back_text": "`Off`: chặn kết nối công cụ ngoài (tắt cả Analyze in Excel). `Read Only`: mức tối thiểu để chạy Analyze in Excel. `Read Write`: cần thiết khi dùng công cụ như ALM Toolkit để ghi thay đổi lên dataset.",
+      "hint": "Off, Read Only, Read Write",
+      "order_index": 18
+    },
+    {
+      "id": "a76784dc-6e58-4e9f-a87d-16721f484a5b",
+      "front_text": "Trang `Embed codes` trong Admin portal dùng để làm gì?",
+      "back_text": "Quản lý tập trung mọi mã nhúng `Publish to web` trên toàn bộ workspaces. Admin có thể dùng `View on web` để kiểm tra hoặc `Delete` để gỡ bỏ ngay báo cáo vô tình công khai dữ liệu nhạy cảm.",
+      "hint": "Quản lý mã Publish to web",
+      "order_index": 19
+    },
+    {
+      "id": "d13cd814-e916-49f8-978c-f7895de91b5b",
+      "front_text": "Cơ chế hoạt động của `Organizational visuals` và tùy chọn `Enable for Visualization Pane`?",
+      "back_text": "Admin tải lên file `.pbiviz` hoặc visual AppSource đã duyệt; các visual này thường không bị chặn bởi Tenant settings `Power BI visuals`. Nếu bật `Enable for Visualization Pane`, visual hiện ngay trong bảng chọn mặc định của Power BI Desktop (nếu không bật sẽ nằm dưới đường chấm mờ ở tab Organizational visuals).",
+      "hint": "Visual nội bộ và Visualization Pane",
+      "order_index": 20
+    },
+    {
+      "id": "0464de86-7e86-4776-9c1c-f0434aa141b9",
+      "front_text": "Lợi ích khi dùng `Azure connections` để lưu Dataflows trên ADLS Gen2?",
+      "back_text": "Dữ liệu dataflow được lưu trong tài khoản Azure Data Lake Storage Gen2 của tổ chức dưới định dạng Common Data Model (CDM) kèm metadata, hỗ trợ tự động hóa, giám sát, sao lưu và giúp nhiều vai trò (analyst, data scientist) tái sử dụng.",
+      "hint": "ADLS Gen2 và định dạng CDM",
+      "order_index": 21
+    },
+    {
+      "id": "5e1ad62a-ec5b-44c8-a7b3-2691de5c9917",
+      "front_text": "Orphaned workspace là gì và cách khôi phục từ Admin portal?",
+      "back_text": "Là workspace không còn người dùng AAD hoạt động nào làm member/admin (thường do người tạo đã nghỉ việc). Vào trang `Workspaces` trong Admin portal để dùng `Recover an orphaned workspace`, gán admin kiểm tra rồi chuyển chủ sở hữu, di chuyển hoặc xóa.",
+      "hint": "Khôi phục workspace mất chủ",
+      "order_index": 22
+    },
+    {
+      "id": "17152dfd-fc23-4f9a-a3fb-6d46a454f5a4",
+      "front_text": "Trang `Protection metrics` và `Featured content` trong Admin portal hiển thị gì?",
+      "back_text": "Protection metrics: biểu đồ mức độ áp dụng sensitivity labels và liên kết tới Microsoft Defender for Cloud Apps. Featured content: danh sách tập trung các mục được đánh dấu `Feature on Home` (nếu trống, mục Featured trên Home sẽ ẩn).",
+      "hint": "Nhãn nhạy cảm, ghim trang Home",
+      "order_index": 23
+    },
+    {
+      "id": "e1ffc380-03cc-4042-b3a7-64309c474b7a",
+      "front_text": "Yêu cầu quyền, giới hạn dữ liệu và ngoại lệ của Workspace `Usage metrics reports`?",
+      "back_text": "Cần Power BI Pro + quyền edit workspace. Có thể `Save a copy` để tạo dataset cập nhật 90 ngày gần nhất. Ngoại lệ: KHÔNG hỗ trợ Paginated reports; Filters pane nhận diện mục bằng GUID; chỉ giới hạn trong 1 workspace và thiếu sự kiện admin (như đổi lịch refresh).",
+      "hint": "Pro, 90 ngày, trừ Paginated",
+      "order_index": 24
+    },
+    {
+      "id": "94a2bfbc-97bb-4181-ac8a-4e07b584a814",
+      "front_text": "2 bước kích hoạt và thông số độ trễ/lưu trữ của Microsoft 365 Audit Logs cho Power BI?",
+      "back_text": "Bước 1: Bật `Start recording user and admin activity` trong M365 Compliance Center (mất ~1 giờ để bắt đầu ghi). Bước 2: Bật `Create audit logs for internal activity auditing and compliance` trong Power BI Admin portal. Độ trễ ≤ 12 giờ, lưu trữ 90 ngày.",
+      "hint": "Compliance Center và Admin portal",
+      "order_index": 25
+    },
+    {
+      "id": "a34cb19a-193b-4d40-839a-55af89d223e4",
+      "front_text": "Giới hạn tìm kiếm và điều kiện truy cập Audit Log Search cho non-Global Admin?",
+      "back_text": "Tìm kiếm tối đa 90 ngày và hiển thị tối đa 50.000 sự kiện (giờ UTC); file CSV xuất từ Compliance Center gồm 4 cột (`CreationDate`, `UserIds`, `Operations`, `AuditData` JSON). Non-Global Admin cần có giấy phép Exchange Online và vai trò trong Permissions & roles.",
+      "hint": "50.000 sự kiện, Exchange Online",
+      "order_index": 26
+    },
+    {
+      "id": "537cdb22-5c33-430f-a19d-ee160a34c59a",
+      "front_text": "Quy trình PowerShell xuất `Power BI Activity Log` và cách khử trùng lặp?",
+      "back_text": "Cài module `MicrosoftPowerBIMgmt -Scope CurrentUser`, chạy `Login-PowerBI` và `Get-PowerBIActivityEvent -StartDateTime ... -EndDateTime ... | ConvertFrom-Json | Export-Csv` (lặp mỗi 12 giờ). File CSV có 24 cột; dùng cột `Id` để loại bỏ dòng trùng lặp.",
+      "hint": "Get-PowerBIActivityEvent, 24 cột, cột Id",
+      "order_index": 27
+    },
+    {
+      "id": "58cfe4a5-e2fe-46c9-a200-7fb8a885c9d4",
+      "front_text": "Công dụng của REST API `GetGroupsAsAdmin` và cmdlet `Invoke-PowerBIRestMethod`?",
+      "back_text": "`GetGroupsAsAdmin` (`/admin/groups`) lấy tới 5.000 workspaces trong một lần gọi kèm `$expand=dashboards,reports,datasets,users`. Gọi trực tiếp từ PowerShell qua `Invoke-PowerBIRestMethod -Url ... -Method Get` để phục vụ giải pháp giám sát tập trung.",
+      "hint": "5.000 workspaces, $expand, Invoke-PowerBIRestMethod",
+      "order_index": 28
+    }
+  ],
+  "reading": {
+    "id": "6d1cd420-70ee-44d5-b07a-9d8eafb666f8",
+    "title": "Governing Power BI at Enterprise Scale: Identity, Portal Controls, and Automated Telemetry",
+    "word_count": 641,
+    "estimated_minutes": 3,
+    "selected_types": [
+      "matching_information",
+      "multiple_choice",
+      "note_completion"
+    ],
+    "selection_rationale": "Ba dạng Matching Information, Multiple Choice, Note Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Enterprise deployments of Power BI inevitably confront a structural tension between centralized IT governance and the agility of business-led self-service analytics. While unconstrained self-service accelerates initial insight discovery, it frequently introduces fragmented data definitions, version conflicts, and unscalable models. To reconcile these competing demands, Microsoft advocates a hybrid paradigm known as managed self-service business intelligence. Under this model, IT teams retain stewardship over curated enterprise data warehouses and semantic models—such as Analysis Services—while business analysts remain empowered to author visualizations and perform ad hoc exploration in Power BI Desktop. Anchoring this architecture is the Power BI administrator, an Azure Active Directory role assigned via the Azure portal. Acting much like a database administrator, this specialist translates corporate security policies into tenant-wide configurations, monitors resource utilization across capacities and gateways, and identifies high-adoption user-built reports that warrant promotion into IT-managed workspaces."
+      },
+      {
+        "label": "B",
+        "text": "Because Power BI relies entirely on Azure Active Directory for authentication and authorization, identity governance forms the first perimeter of organizational security. Through Azure AD business-to-business collaboration, enterprises can share dashboards and apps with external partners either via planned invitations created beforehand in the Azure portal or via ad hoc invitations triggered directly during content sharing. Nevertheless, guest accounts face strict functional boundaries: external users may view shared apps, export permitted data, and configure email subscriptions, yet they cannot enter workspaces, publish new artifacts, or access shared content through Power BI mobile apps. Licensing for guests follows three pathways—hosting the app workspace in Premium capacity, relying on a Pro or Premium Per User license from the guest's home organization, or assigning a Pro license from the sharing organization, which restricts access exclusively to that host tenant. Beyond identity, administrators holding Enterprise Mobility and Security E5 or Azure AD Premium P2 licenses can layer Conditional Access policies on top of existing Power BI permissions and row-level security, enforcing multi-factor authentication whenever users connect from untrusted external IP addresses."
+      },
+      {
+        "label": "C",
+        "text": "Operational control over tenant behavior converges in the Power BI admin portal. Although every Power BI user—including those on free licenses—can open the portal, non-administrators are restricted exclusively to viewing the Capacity settings page, whereas administrators govern over eighty tenant settings organized across twenty-three functional groups. Most settings support granular scoping, enabling features for the entire organization or specific security groups while optionally excluding designated groups such as external users. Beyond feature toggles, specialized portal pages address distinct governance risks. The Embed codes page exposes all public Publish to web links across the tenant so leaked reports can be deleted immediately, while the Organizational visuals page lets administrators curate approved custom visuals that remain unaffected by restrictive tenant-level visual settings. Furthermore, administrators can connect external Azure Data Lake Storage Gen2 accounts to persist dataflow outputs in Common Data Model format, customize header logos and themes under Custom branding, and reclaim orphaned workspaces whose original creators have left the company."
+      },
+      {
+        "label": "D",
+        "text": "Sustained governance requires continuous telemetry across both content adoption and security compliance. Workspace-level usage metrics reports offer a lightweight view of views, unique viewers, and load performance over a rolling ninety-day window, provided the viewer holds a Pro license and workspace edit rights; however, they exclude paginated reports, identify artifacts only by globally unique identifiers, and omit administrative events. Consequently, mature organizations rely on centralized audit logs, which record tenant-wide activities within twelve hours for ninety days, though Compliance Center searches are capped at fifty thousand events and require an Exchange Online license for non-global administrators. To automate long-term monitoring without requiring global administrator privileges, administrators routinely schedule PowerShell scripts using the MicrosoftPowerBIMgmt module to invoke Get-PowerBIActivityEvent every twelve hours, exporting twenty-four-column CSV files and deduplicating rows via the Id field. Complementing event logs, the GetGroupsAsAdmin REST API—callable through Invoke-PowerBIRestMethod—retrieves up to five thousand workspaces alongside their expanded reports, datasets, and users in a single automated request."
+      }
+    ],
+    "sections": [
+      {
+        "id": "c6f83d74-9bab-4b79-a07a-21c456dccec8",
+        "engine": "matching",
+        "question_type": "matching_information",
+        "instruction": "Match each statement with the paragraph where the information appears.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "a",
+            "text": "Paragraph A"
+          },
+          {
+            "id": "b",
+            "text": "Paragraph B"
+          },
+          {
+            "id": "c",
+            "text": "Paragraph C"
+          },
+          {
+            "id": "d",
+            "text": "Paragraph D"
+          }
+        ],
+        "items": [
+          {
+            "id": "b166785f-48a7-479a-806a-6109bb68cbde",
+            "order_index": 1,
+            "prompt": "The circumstances under which a user-created report should be transitioned into a centrally managed environment.",
+            "correct_option_id": "a",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "identifies high-adoption user-built reports that warrant promotion into IT-managed workspaces."
+            },
+            "explanation": "Đáp án là Paragraph A; đoạn A cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "fec3d550-ed38-4192-97e5-9f6c9c70706e",
+            "order_index": 2,
+            "prompt": "A security mechanism that adds an extra layer of verification based on network origin on top of existing dataset security.",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "can layer Conditional Access policies on top of existing Power BI permissions and row-level security, enforcing multi-factor authentication whenever users connect from untrusted external IP addresses."
+            },
+            "explanation": "Đáp án là Paragraph B; đoạn B cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "5d62f061-047c-486b-933c-ee634f9fdce3",
+            "order_index": 3,
+            "prompt": "How administrators resolve a workspace left without any active owner after an employee departs.",
+            "correct_option_id": "c",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "reclaim orphaned workspaces whose original creators have left the company."
+            },
+            "explanation": "Đáp án là Paragraph C; đoạn C cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "01c5212c-997b-4154-8371-7a381a59f08a",
+            "order_index": 4,
+            "prompt": "Why organizations prefer a PowerShell-based event extraction workflow over manual Compliance Center searches.",
+            "correct_option_id": "d",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "y unique identifiers, and omit administrative events. Consequently, mature organizations rely on centralized audit logs, which record tenant-wide activities within twelve hours for"
+            },
+            "explanation": "Đáp án là Paragraph D; đoạn D cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "ad9199c4-0bac-40aa-8968-fb1893ca41c5",
+        "engine": "choice",
+        "question_type": "multiple_choice",
+        "instruction": "Select the best answer for each question.",
+        "items": [
+          {
+            "id": "918d9869-4a48-4ad7-a5b9-4e40dd140a04",
+            "order_index": 5,
+            "prompt": "Classify the following statement according to the passage: Do the following statements agree with the information given in the passage? Statement: External B2B guest users can view shared Power BI apps using the official Power BI mobile applications.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "yet they cannot enter workspaces, publish new artifacts, or access shared content through Power BI mobile apps."
+            },
+            "explanation": "Đáp án là FALSE vì đoạn B khẳng định rõ ràng rằng external guest users không thể truy cập nội dung được chia sẻ thông qua Power BI mobile apps. (Tham chiếu: Chương 14 – Mục AAD B2B collaboration)"
+          },
+          {
+            "id": "edb21795-e4d1-490b-a93c-8a6a7415b97b",
+            "order_index": 6,
+            "prompt": "Classify the following statement according to the passage: Do the following statements agree with the information given in the passage? Statement: Power BI Free users are completely blocked from opening the Power BI admin portal.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Although every Power BI user—including those on free licenses—can open the portal, non-administrators are restricted exclusively to viewing the Capacity settings page"
+            },
+            "explanation": "Đáp án là FALSE vì đoạn C nêu rõ mọi người dùng Power BI (bao gồm cả người dùng free license) đều có thể mở được admin portal, chỉ là non-administrators bị giới hạn chỉ xem được trang Capacity settings. (Tham chiếu: Chương 14 – Mục Power BI admin portal)"
+          },
+          {
+            "id": "c57a9071-68ad-44b2-8d2a-ff8188e7f316",
+            "order_index": 7,
+            "prompt": "According to Paragraph B, what happens when a sharing organization assigns its own Power BI Pro license to an external guest user?",
+            "options": [
+              {
+                "id": "a",
+                "text": "The guest gains full permission to publish reports inside the sharing organization's workspaces"
+              },
+              {
+                "id": "b",
+                "text": "The guest can use that license to access content inside both the guest's and the host's tenants"
+              },
+              {
+                "id": "c",
+                "text": "The license permits the guest to access content solely within the sharing organization"
+              },
+              {
+                "id": "d",
+                "text": "The guest is automatically exempted from Conditional Access multi-factor authentication"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "assigning a Pro license from the sharing organization, which restricts access exclusively to that host tenant."
+            },
+            "explanation": "Phương án C đúng vì đoạn B nêu rõ khi tổ chức chia sẻ cấp Pro license cho guest, giấy phép đó giới hạn quyền truy cập duy nhất trong phạm vi host tenant (tổ chức chia sẻ). Các phương án A, B, D trái với nội dung đoạn B. (Tham chiếu: Chương 14 – Mục Licensing external users)"
+          },
+          {
+            "id": "41c4b996-1030-4f2a-9fbe-31244b9307a0",
+            "order_index": 8,
+            "prompt": "Which limitation of workspace-level usage metrics reports is explicitly identified in Paragraph D?",
+            "options": [
+              {
+                "id": "a",
+                "text": "They require an Enterprise Mobility and Security E5 license to generate"
+              },
+              {
+                "id": "b",
+                "text": "They do not cover paginated reports and reference items only by GUIDs"
+              },
+              {
+                "id": "c",
+                "text": "They retain activity history for only twelve hours before deletion"
+              },
+              {
+                "id": "d",
+                "text": "They cannot be viewed by users who hold workspace edit rights"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "however, they exclude paginated reports, identify artifacts only by globally unique identifiers, and omit administrative events."
+            },
+            "explanation": "Phương án B đúng vì đoạn D liệt kê ba hạn chế của usage metrics reports cấp workspace: loại trừ paginated reports, định danh đối tượng bằng globally unique identifiers (GUIDs) và bỏ sót các sự kiện quản trị. (Tham chiếu: Chương 14 – Mục Usage metrics reports)"
+          }
+        ]
+      },
+      {
+        "id": "de72adc7-8a1a-4466-a8a3-975508db539d",
+        "engine": "text_gap",
+        "question_type": "note_completion",
+        "instruction": "Complete each gap using words from the passage and follow the word limit shown for that task.",
+        "max_words": 3,
+        "allow_numbers": true,
+        "gaps": [
+          {
+            "id": "be489b4d-3b9d-4104-ae73-a2ef561c65c6",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "Common Data Model",
+              "common data model",
+              "CDM"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "ernal Azure Data Lake Storage Gen2 accounts to persist dataflow outputs in Common Data Model format, customize header logos and themes under Custom branding, and reclaim orphaned w"
+            },
+            "explanation": "Đoạn C nêu thông tin tương ứng; đáp án hợp lệ là Common Data Model."
+          },
+          {
+            "id": "59684eb9-ff50-4975-8a84-e628a53b2e72",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "fifty thousand",
+              "50,000",
+              "50000"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "lve hours for ninety days, though Compliance Center searches are capped at fifty thousand events and require an Exchange Online license for non-global administrators. To automate l"
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là fifty thousand."
+          },
+          {
+            "id": "5893ca8b-489d-4c0a-9ca6-1a1de595615e",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "Id",
+              "id",
+              "ID"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Enterprise deployments of Power BI inevitably confront a structural tension between centralized IT governance and the agility of business-led self-service analytics."
+            },
+            "explanation": "Đoạn A nêu thông tin tương ứng; đáp án hợp lệ là Id."
+          },
+          {
+            "id": "9c11819d-f41d-4586-a988-2b8ccc58dbd3",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "five thousand",
+              "5,000",
+              "5000"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "AsAdmin REST API—callable through Invoke-PowerBIRestMethod—retrieves up to five thousand workspaces alongside their expanded reports, datasets, and users in a single automated requ"
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là five thousand."
+          }
+        ],
+        "blocks": [
+          {
+            "heading": "Admin Portal — Dataflow Storage & Visuals",
+            "bullets": [
+              "Custom visuals approved in Organizational visuals stay unaffected by restrictive tenant-level visual settings.",
+              "External dataflow storage uses Azure Data Lake Storage Gen2 in {{gap_1}} format."
+            ]
+          },
+          {
+            "heading": "Audit Log Search Constraints",
+            "bullets": [
+              "Maximum activity retention window: 90 days (recorded within 12 hours).",
+              "Maximum events returned per Compliance Center search: {{gap_2}} events."
+            ]
+          },
+          {
+            "heading": "Automated PowerShell Monitoring",
+            "bullets": [
+              "Scheduled every 12 hours via `Get-PowerBIActivityEvent`.",
+              "Output: 24-column CSV; duplicate rows are removed using the {{gap_3}} field."
+            ]
+          },
+          {
+            "heading": "Admin REST API Automation",
+            "bullets": [
+              "Endpoint `GetGroupsAsAdmin` (called via `Invoke-PowerBIRestMethod`).",
+              "Maximum workspaces retrieved per single request: {{gap_4}} workspaces."
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

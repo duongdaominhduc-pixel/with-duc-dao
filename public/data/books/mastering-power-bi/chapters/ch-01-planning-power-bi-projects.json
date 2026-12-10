@@ -1,0 +1,1370 @@
+{
+  "chapter_id": "053c4ce7-7fe9-4b34-aa12-1c8930bdaf0a",
+  "chapter_number": 1,
+  "slug": "ch-01-planning-power-bi-projects",
+  "title": "Chương 1: Planning Power BI Projects (Lập kế hoạch dự án Power BI)",
+  "summary": "Chương 1 trình bày toàn diện quy trình lập kế hoạch dự án Power BI trước khi bước vào phát triển kỹ thuật: từ việc lựa chọn mô hình triển khai (Corporate BI, Self-Service Visualization, Self-Service BI), thu thập yêu cầu qua biểu mẫu dự án, phân công ba vai trò cốt lõi (Dataset Designer, Report Author, Power BI Administrator), hoạch định chiến lược cấp phép (Free, Pro, Premium, PPU, Embedded) cho đến thiết kế dataset theo quy trình 4 bước của Ralph Kimball (Bus Matrix, xác định grain, dimensions, facts), phân tích chất lượng dữ liệu (SSIS Data Profiling & Power Query) và lựa chọn tầng biến đổi dữ liệu cùng chế độ lưu trữ (Import, DirectQuery/Live, Composite).",
+  "questions": [
+    {
+      "id": "c4a32b01-a016-40bb-8dea-6fd8b182556c",
+      "difficulty": "conceptual",
+      "prompt": "Trong 3 mô hình triển khai Power BI, đặc điểm nào phân biệt rõ nhất giữa Self-Service Visualization và Self-Service BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong Self-Service Visualization, đội BI thuộc IT vẫn sở hữu và quản trị dataset nền tảng."
+        },
+        {
+          "id": "b",
+          "text": "Trong Self-Service Visualization, người dùng nghiệp vụ tự xây dựng cả ETL và mô hình dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Trong Self-Service BI, người dùng nghiệp vụ bị giới hạn ở vai trò chỉ xem báo cáo trên dịch vụ đám mây."
+        },
+        {
+          "id": "d",
+          "text": "Trong Self-Service BI, đội IT chịu trách nhiệm thiết kế toàn bộ giao diện báo cáo và dashboard."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Ở mô hình Self-Service Visualization, IT vẫn tạo và duy trì Power BI dataset chuẩn hóa, còn người dùng nghiệp vụ có license Pro sẽ tự thiết kế báo cáo/dashboard. Phương án b mô tả Self-Service BI; phương án c mô tả người dùng cuối trong Corporate BI; phương án d trái ngược hoàn toàn với Self-Service BI. (Tham chiếu: Chương 1 – Mục Power BI deployment modes)",
+      "question_type": "single_choice",
+      "order_index": 1
+    },
+    {
+      "id": "83d93837-55c4-4a77-b4fd-85c45a184deb",
+      "difficulty": "conceptual",
+      "prompt": "Vì sao tác giả nhận định các Power BI dataset lưu trữ trên Power BI Premium là một 'superset' của mô hình Analysis Services tabular?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Power BI dataset chỉ chạy được trên máy chủ tại chỗ thay vì nền tảng đám mây Azure."
+        },
+        {
+          "id": "b",
+          "text": "Vì chúng hỗ trợ đầy đủ tính năng doanh nghiệp của Analysis Services kèm tính năng độc quyền như composite models."
+        },
+        {
+          "id": "c",
+          "text": "Vì chúng thay thế hoàn toàn ngôn ngữ DAX và M bằng các câu lệnh SQL thuần túy trong Power BI Desktop."
+        },
+        {
+          "id": "d",
+          "text": "Vì mỗi Power BI dataset bắt buộc phải kết nối trực tiếp đến ít nhất hai khối đa chiều khác nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Power BI Premium-hosted datasets kế thừa toàn bộ nền tảng Analysis Services tabular và bổ sung các tính năng mạnh mẽ chỉ có ở Power BI như composite models và incremental refresh policies. Các phương án a, c, d đều sai về kiến trúc và nền tảng vận hành của Power BI. (Tham chiếu: Chương 1 – Mục Power BI deployment modes)",
+      "question_type": "single_choice",
+      "order_index": 2
+    },
+    {
+      "id": "1e2ce117-ccee-4834-9eaf-d8e5c1c7d255",
+      "difficulty": "application",
+      "prompt": "Một công ty tài chính muốn chuyển từ các file Excel 'shadow IT' rời rạc sang mô hình Corporate BI có kiểm soát chặt chẽ. Những lợi ích nào sau đây là thế mạnh trực tiếp của mô hình Corporate BI? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm soát phiên bản (version control) và khả năng mở rộng (scalability) ở mức tối đa."
+        },
+        {
+          "id": "b",
+          "text": "Triển khai theo quy trình phân tầng Dev, Test và Production trước khi phát hành chính thức."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép mọi nhân viên kinh doanh tự ý sửa đổi công thức DAX và cấu trúc quan hệ bảng."
+        },
+        {
+          "id": "d",
+          "text": "Đảm bảo một nguồn dữ liệu chuẩn duy nhất (single source of truth) từ data warehouse được tinh lọc."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Corporate BI mang lại quyền kiểm soát tối đa về version control, scalability, hiệu năng, quy trình Dev/Test/Prod và thiết lập single source of truth. Phương án c là đặc trưng rủi ro của Self-Service BI, không phải Corporate BI. (Tham chiếu: Chương 1 – Mục Corporate BI & Choosing a deployment mode)",
+      "question_type": "multi_select",
+      "order_index": 3
+    },
+    {
+      "id": "7b38ef6c-e7d8-45ed-85a8-0bbfa26a6353",
+      "difficulty": "trap",
+      "prompt": "Một nhóm phân tích kinh doanh tự xây dựng một Proof of Concept (POC) bằng Power BI Desktop và muốn đưa vào vận hành chính thức toàn công ty. Hướng xử lý nào phù hợp nhất theo khuyến nghị của Chương 1?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ nguyên quyền sở hữu dataset cho nhóm kinh doanh để tránh mọi sự can thiệp từ bộ phận IT."
+        },
+        {
+          "id": "b",
+          "text": "Chia sẻ báo cáo POC bằng tính năng Publish to Web để toàn bộ nhân viên công ty truy cập miễn phí."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển giao hoặc tích hợp dataset từ POC sang đội Corporate BI quản lý để đảm bảo bảo mật và chuẩn hóa."
+        },
+        {
+          "id": "d",
+          "text": "Tách mỗi biểu đồ trong POC thành một dataset độc lập nhằm giảm tải cho bộ nhớ Power BI Service."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "POC thường do nghiệp vụ khởi tạo nhanh rồi bàn giao (transition) cho đội Corporate BI tiếp quản nhằm chuẩn hóa bảo mật, kiểm soát phiên bản và hợp nhất vào mô hình lớn hơn. Phương án a dễ gây xung đột phiên bản; c làm lộ dữ liệu công khai; d rơi vào phản mẫu 'report factory'. (Tham chiếu: Chương 1 – Mục Choosing a deployment mode)",
+      "question_type": "single_choice",
+      "order_index": 4
+    },
+    {
+      "id": "e22e6ed0-9514-4751-bb3c-b3e58f35a730",
+      "difficulty": "conceptual",
+      "prompt": "Trong giai đoạn Project Discovery, vai trò đặc biệt của một Project Sponsor duy nhất (so với các stakeholders khác) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trực tiếp viết các truy vấn M và kiểm thử công thức DAX trước khi phát hành ứng dụng."
+        },
+        {
+          "id": "b",
+          "text": "Thay thế toàn bộ Subject Matter Experts (SMEs) để tự xác định chi tiết kỹ thuật nguồn dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Quản trị cổng Power BI Admin Portal và cấu hình nhóm bảo mật trong Azure Active Directory."
+        },
+        {
+          "id": "d",
+          "text": "Bảo đảm nguồn ngân sách (funding) và hỗ trợ ưu tiên phân bổ nguồn lực cho dự án BI."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Project Sponsor là một stakeholder đặc biệt có trách nhiệm bảo đảm tài chính (secures funding) và ưu tiên nguồn lực cho dự án. Phương án a thuộc về Dataset Designer; c thuộc về Power BI Admin; d không đúng vì vẫn cần tham vấn SMEs. (Tham chiếu: Chương 1 – Mục Sample Power BI project template)",
+      "question_type": "single_choice",
+      "order_index": 5
+    },
+    {
+      "id": "f2924920-3963-480f-8988-c73649673d97",
+      "difficulty": "application",
+      "prompt": "Khi thiết kế biểu mẫu thu thập yêu cầu (project ingestion template) gửi cho phía nghiệp vụ trước buổi kickoff, Business Analyst nên tuân thủ những nguyên tắc nào? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sử dụng ngôn ngữ thân thiện với nghiệp vụ, tránh làm người dùng choáng ngợp bởi chi tiết quá sâu."
+        },
+        {
+          "id": "b",
+          "text": "Tập trung làm rõ các yếu tố ảnh hưởng lớn đến chi phí và nguồn lực như số lượng người xem, tần suất refresh và bảo mật."
+        },
+        {
+          "id": "c",
+          "text": "Yêu cầu người dùng nghiệp vụ tự viết sẵn sơ đồ khóa ngoại SQL và kịch bản kiểm thử tải."
+        },
+        {
+          "id": "d",
+          "text": "Kiểm tra xem đã tồn tại Power BI dataset nào nhắm vào cùng quy trình nghiệp vụ hay chưa để tránh trùng lặp."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Biểu mẫu tiếp nhận dự án cần dùng ngôn ngữ dễ hiểu với nghiệp vụ, không quá ôm đồm nhưng phải nắm bắt được các yếu tố chi phối chi phí/kiến trúc (quy mô dữ liệu, lịch sử mấy năm, số lượng user Pro/Free, bảo mật, version control/dataset sẵn có). Phương án c là việc kỹ thuật, không giao cho nghiệp vụ. (Tham chiếu: Chương 1 – Mục Project discovery and ingestion)",
+      "question_type": "multi_select",
+      "order_index": 6
+    },
+    {
+      "id": "e6207fa8-dc6e-415f-a2f9-f3f01c22ba7d",
+      "difficulty": "application",
+      "prompt": "Trong hồ sơ mẫu Adventure Works BI (Table 1.2), yêu cầu nào sau đây buộc nhóm kỹ thuật phải cân nhắc cơ chế Slowly Changing Dimensions (SCD) ở tầng data warehouse?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cần theo dõi lịch sử thay đổi thuộc tính của chiều sản phẩm (product history) theo thời gian."
+        },
+        {
+          "id": "b",
+          "text": "Khoảng 200 nhân viên kinh doanh cần xem báo cáo trên thiết bị di động."
+        },
+        {
+          "id": "c",
+          "text": "Dữ liệu bán hàng thực tế cần được đối chiếu với file Excel kế hoạch hằng ngày."
+        },
+        {
+          "id": "d",
+          "text": "Các quản lý vùng chỉ được phép xem dữ liệu thuộc khu vực kinh doanh của mình."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Câu hỏi số 7 trong Table 1.2 hỏi về việc lưu vết lịch sử thay đổi của chiều (dimension) như khách hàng hoặc sản phẩm, đây chính là bài toán Slowly Changing Dimensions (SCD). Phương án a liên quan phân phối mobile; c liên quan nguồn dữ liệu/tích hợp; d liên quan Row-Level Security. (Tham chiếu: Chương 1 – Mục Sample template – Adventure Works BI & Data profiling)",
+      "question_type": "single_choice",
+      "order_index": 7
+    },
+    {
+      "id": "117b3b47-1733-42b7-a1f0-e76b34dc8c91",
+      "difficulty": "trap",
+      "prompt": "Vì sao hiện tượng 'report factory' (mỗi báo cáo mới lại tạo một Power BI dataset riêng biệt) bị coi là một anti-pattern nghiêm trọng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Power BI Service chỉ cho phép lưu tối đa 5 dataset trong cùng một workspace trả phí."
+        },
+        {
+          "id": "b",
+          "text": "Vì nó gây lãng phí CPU/bộ nhớ, trùng lặp làm mới dữ liệu và phát sinh sai lệch logic giữa các báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Vì các dataset riêng lẻ không thể xuất dữ liệu sang Power BI Report Builder hoặc Microsoft Excel."
+        },
+        {
+          "id": "d",
+          "text": "Vì Report Author không được phép kết nối Power BI Desktop vào một dataset đã xuất bản sẵn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Tạo một dataset riêng cho từng báo cáo làm lãng phí tài nguyên CPU/RAM, phải refresh trùng lặp và gây rối loạn quản trị phiên bản khi các dataset có logic hơi khác nhau. Các phương án a, c, d đều đưa ra giới hạn kỹ thuật không có thật. (Tham chiếu: Chương 1 – Mục Dataset designer)",
+      "question_type": "single_choice",
+      "order_index": 8
+    },
+    {
+      "id": "078d2559-e012-49b0-844d-aa7cbfc67dbc",
+      "difficulty": "application",
+      "prompt": "Một phòng ban yêu cầu xuất và in danh sách hóa đơn chi tiết dài hàng trăm trang với định dạng chuẩn từng dòng (pixel-perfect). Report Author nên sử dụng công cụ nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo báo cáo tương tác tiêu chuẩn trong Power BI Desktop và bật tính năng cross-highlighting."
+        },
+        {
+          "id": "b",
+          "text": "Xuất toàn bộ bảng fact thô ra file CSV thông qua tính năng Publish to Web."
+        },
+        {
+          "id": "c",
+          "text": "Xây dựng Paginated report bằng công cụ chuyên dụng Power BI Report Builder."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển đổi mô hình dữ liệu sang chế độ DirectQuery rồi chụp ảnh màn hình từng trang."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Paginated reports được tạo bằng Power BI Report Builder là lựa chọn chuẩn khi có nhu cầu xuất hoặc in dữ liệu chi tiết theo định dạng trang chuẩn xác (pixel-perfect). Báo cáo tương tác thông thường không tối ưu cho in ấn hàng loạt trang chi tiết. (Tham chiếu: Chương 1 – Mục Report authors)",
+      "question_type": "single_choice",
+      "order_index": 9
+    },
+    {
+      "id": "a6bc69b8-0ba4-4064-b43d-2bef13a3ac6c",
+      "difficulty": "trap",
+      "prompt": "Một Business Analyst cần xây dựng báo cáo mới dựa trên một dataset có sẵn trong workspace của Corporate BI, nhưng Power BI Admin không muốn cấp quyền chỉnh sửa hoặc xóa các tài sản khác trong workspace đó. Giải pháp phân quyền nào là phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gán vai trò Office 365 Global Administrator cho Business Analyst trong Microsoft 365 admin center."
+        },
+        {
+          "id": "b",
+          "text": "Tạo một bản sao vật lý của toàn bộ file .pbix và gửi qua email để analyst tự phát hành lại."
+        },
+        {
+          "id": "c",
+          "text": "Cấu hình tính năng Publish to Web cho dataset đó rồi gửi đường dẫn ẩn danh cho analyst."
+        },
+        {
+          "id": "d",
+          "text": "Cấp quyền Build permission trực tiếp trên dataset nguồn thay vì thêm làm thành viên workspace."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Power BI Admin có thể cấp quyền Build permission trên dataset như một giải pháp ít đặc quyền hơn so với việc thêm người dùng vào workspace của dataset nguồn. Phương án a quá dư thừa quyền; c gây mất an toàn; d tạo bản sao rời rạc gây mất kiểm soát phiên bản. (Tham chiếu: Chương 1 – Mục Power BI administrator)",
+      "question_type": "single_choice",
+      "order_index": 10
+    },
+    {
+      "id": "7232999a-630f-446c-ae8f-8a1a55e681a8",
+      "difficulty": "conceptual",
+      "prompt": "Những phát biểu nào sau đây đúng về việc thiết lập và vận hành vai trò Power BI Administrator trong tổ chức? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ Office 365 Global Administrators mới có quyền gán vai trò Power BI Administrator trong Azure Active Directory."
+        },
+        {
+          "id": "b",
+          "text": "Nên chỉ định từ 2 người trở lên đảm nhận vai trò Power BI Administrator để đảm bảo dự phòng và vận hành."
+        },
+        {
+          "id": "c",
+          "text": "Power BI Administrator có thể bật hoặc tắt tính năng tenant settings theo từng security group cụ thể."
+        },
+        {
+          "id": "d",
+          "text": "Power BI Administrator bắt buộc phải trực tiếp thiết kế mọi công thức DAX cho tất cả dự án mới."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Vai trò Power BI Admin được gán trong AAD (qua Microsoft 365 admin center) bởi Office 365 Global Admin, nên có ít nhất 2 người nắm giữ, và có quyền cấu hình tenant settings theo security group (include/exclude). Việc viết DAX là trách nhiệm của Dataset Designer, không phải Admin. (Tham chiếu: Chương 1 – Mục Power BI administrator)",
+      "question_type": "multi_select",
+      "order_index": 11
+    },
+    {
+      "id": "c39a53e9-8867-4461-a782-e269f3ed53f3",
+      "difficulty": "trap",
+      "prompt": "Một nhân viên chỉ dùng Power BI Free license muốn chia sẻ báo cáo nội bộ cho đồng nghiệp xem trên Power BI Service (không có Premium capacity). Nếu dùng tính năng Publish to Web, rủi ro lớn nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không có bất kỳ lớp bảo mật hay xác thực nào; ai có đường link đều truy cập ẩn danh được."
+        },
+        {
+          "id": "b",
+          "text": "Báo cáo sẽ tự động bị xóa sau 24 giờ nếu không được nâng cấp lên Power BI Pro."
+        },
+        {
+          "id": "c",
+          "text": "Dữ liệu trong báo cáo sẽ bị khóa không cho phép hiển thị trên trình duyệt web máy tính."
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống sẽ tự động gửi email thông báo kèm mật khẩu đăng nhập đến toàn bộ tên miền công ty."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Publish to Web không có cơ chế xác thực hay bảo mật: bất kỳ ai có URL đều có thể xem báo cáo ẩn danh trên internet. Do đó tuyệt đối không dùng cho dữ liệu nội bộ nhạy cảm. (Tham chiếu: Chương 1 – Mục Free)",
+      "question_type": "single_choice",
+      "order_index": 12
+    },
+    {
+      "id": "bb941cb7-f442-46a9-b6f3-fb355f5def60",
+      "difficulty": "application",
+      "prompt": "Một doanh nghiệp có 700 nhân sự: 100 chuyên viên tự phân tích và tạo báo cáo (self-service creators), 600 nhân sự còn lại chỉ có nhu cầu xem và tương tác báo cáo. Phương án cấp phép nào tối ưu chi phí nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mua 700 license Power BI Pro cho toàn bộ nhân sự và không cần dùng Premium capacity."
+        },
+        {
+          "id": "b",
+          "text": "Cấp 100 license Power BI Pro cho nhóm tạo nội dung và trang bị Power BI Premium capacity cho 600 người xem dùng Free license."
+        },
+        {
+          "id": "c",
+          "text": "Mua 700 license Power BI Premium Per User (PPU) để mọi nhân viên đều có quyền tạo báo cáo."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ dùng Power BI Free license cho cả 700 người và chia sẻ báo cáo qua tính năng Analyze in Excel."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đây là kịch bản kinh điển trong Chương 1: với 100 creators và 600 read-only users, việc mua 100 Pro + Power BI Premium capacity rẻ hơn và hiệu quả hơn so với mua 700 Pro hoặc 700 PPU. Phương án d không khả thi vì Free không hỗ trợ Analyze in Excel hay chia sẻ bảo mật. (Tham chiếu: Chương 1 – Mục Power BI license scenarios)",
+      "question_type": "single_choice",
+      "order_index": 13
+    },
+    {
+      "id": "105ca8ca-bf8c-4cfe-9fd0-88254d1c9668",
+      "difficulty": "conceptual",
+      "prompt": "Điểm khác biệt cốt lõi về cơ chế tính phí giữa Power BI Premium (node P1–P5) và Power BI Embedded (node A1–A6) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Embedded đi kèm sẵn giấy phép Power BI Report Server tại chỗ, còn Premium thì không."
+        },
+        {
+          "id": "b",
+          "text": "Premium chỉ dành cho ứng dụng bên ngoài, còn Embedded chỉ dùng cho báo cáo nội bộ."
+        },
+        {
+          "id": "c",
+          "text": "Premium tính phí cố định theo tháng, còn Embedded tính phí theo từng phút sử dụng thực tế."
+        },
+        {
+          "id": "d",
+          "text": "Embedded yêu cầu mọi khách hàng bên ngoài phải mua thêm license Power BI Pro cá nhân."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Power BI Premium (P1–P5) là dedicated capacity trả phí cố định theo tháng (và bao gồm bản quyền Power BI Report Server on-premises), trong khi Power BI Embedded (A1–A6) tính phí theo phút sử dụng và có thể tạm tắt (deprovision) khi không phát triển, phù hợp cho ISV nhúng vào app cho khách hàng ngoài. (Tham chiếu: Chương 1 – Mục Premium & Embedded)",
+      "question_type": "single_choice",
+      "order_index": 14
+    },
+    {
+      "id": "5de05e99-dd40-4fbb-a4dd-94acaf708f37",
+      "difficulty": "trap",
+      "prompt": "Trong một nhóm 15 người dùng cùng cộng tác trong một workspace cấu hình ở chế độ Power BI Premium Per User (PPU), điều kiện cấp phép nào bắt buộc phải đáp ứng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ người tạo dataset cần có PPU, 14 người xem còn lại chỉ cần Power BI Free license."
+        },
+        {
+          "id": "b",
+          "text": "Tổ chức bắt buộc phải mua kèm ít nhất một node Power BI Premium P1 để kích hoạt PPU."
+        },
+        {
+          "id": "c",
+          "text": "Người dùng có license Power BI Pro có thể xem miễn phí báo cáo trong PPU workspace."
+        },
+        {
+          "id": "d",
+          "text": "Tất cả 15 người dùng truy cập PPU workspace đó đều phải có license Power BI PPU."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "PPU hoạt động tương tự Pro ở điểm mọi người dùng truy cập nội dung trong PPU workspace đều bắt buộc phải có license PPU (không chia sẻ cho Free hay Pro thông thường), nhưng giúp tiếp cận tính năng Premium mà không cần chi phí khởi điểm \\$5,000/tháng của P1. (Tham chiếu: Chương 1 – Mục Premium Per User)",
+      "question_type": "single_choice",
+      "order_index": 15
+    },
+    {
+      "id": "7e3e6c78-0324-4b76-9f84-55a08b6406ae",
+      "difficulty": "conceptual",
+      "prompt": "Những tính năng nào sau đây được mở khóa khi người dùng nâng cấp từ Power BI Free lên Power BI Pro trong môi trường shared capacity? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo subscriptions theo dõi báo cáo và bình luận (comments) trực tiếp trên Power BI Service."
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng tính năng Analyze in Excel để phân tích dữ liệu của dataset đã xuất bản."
+        },
+        {
+          "id": "c",
+          "text": "Đóng gói và phân phối nội dung qua Power BI Apps cho các người dùng có Pro license khác."
+        },
+        {
+          "id": "d",
+          "text": "Lưu trữ mô hình dữ liệu Import có dung lượng lên tới 400 GB trong bộ nhớ chuyên dụng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Power BI Pro mở khóa subscriptions, comments, Power BI Apps, Analyze in Excel và chia sẻ bảo mật với người dùng Pro khác. Giới hạn mô hình lên tới 400 GB thuộc về Power BI Premium (dedicated capacity), còn Pro giới hạn ở 10 GB. (Tham chiếu: Chương 1 – Mục Pro & Import, DirectQuery, Live, and Composite datasets)",
+      "question_type": "multi_select",
+      "order_index": 16
+    },
+    {
+      "id": "14180cf6-1186-4761-83dd-49850de232a6",
+      "difficulty": "conceptual",
+      "prompt": "Trong kiến trúc Ralph Kimball, công cụ Data Warehouse Bus Matrix đóng vai trò gì khi thiết kế Power BI dataset?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lập bản đồ các quy trình nghiệp vụ (fact tables) theo hàng và các chiều dùng chung (dimensions) theo cột."
+        },
+        {
+          "id": "b",
+          "text": "Tự động chuyển đổi mã nguồn truy vấn M thành câu lệnh T-SQL trong SQL Server Profiler."
+        },
+        {
+          "id": "c",
+          "text": "Đo lường tốc độ đường truyền mạng giữa On-premises Data Gateway và dịch vụ đám mây."
+        },
+        {
+          "id": "d",
+          "text": "Quản lý danh sách tài khoản Power BI Administrator và lịch trình nâng cấp node Premium."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Data Warehouse Bus Matrix thể hiện các quy trình nghiệp vụ (bảng fact) ở các hàng và các thực thể dùng chung (bảng dimension như Date, Product, Customer) ở các cột, giúp mở rộng một dataset hỗ trợ nhiều star schema và nhiều báo cáo. (Tham chiếu: Chương 1 – Mục Data warehouse bus matrix)",
+      "question_type": "single_choice",
+      "order_index": 17
+    },
+    {
+      "id": "5428f9f4-a361-4d85-b4b0-d51a1eeb2070",
+      "difficulty": "conceptual",
+      "prompt": "Thứ tự đúng của quy trình 4 bước thiết kế dataset (Dataset design process) trong Chương 1 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Declare the grain -> Select the business process -> Define the facts -> Identify the dimensions."
+        },
+        {
+          "id": "b",
+          "text": "Select the business process -> Declare the grain -> Identify the dimensions -> Define the facts."
+        },
+        {
+          "id": "c",
+          "text": "Identify the dimensions -> Select the business process -> Declare the grain -> Define the facts."
+        },
+        {
+          "id": "d",
+          "text": "Define the facts -> Identify the dimensions -> Select the business process -> Declare the grain."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Quy trình 4 bước chuẩn của Kimball áp dụng cho Power BI dataset là: (1) Select the business process -> (2) Declare the grain -> (3) Identify the dimensions -> (4) Define the facts. (Tham chiếu: Chương 1 – Mục Dataset design process)",
+      "question_type": "single_choice",
+      "order_index": 18
+    },
+    {
+      "id": "9d463f7c-fcff-46c8-8f54-b56d9f3e4a9e",
+      "difficulty": "application",
+      "prompt": "Trong một bảng fact hiện có, nhóm phát triển nhận thấy phải viết điều kiện lọc phức tạp trong DAX để xử lý riêng hai nhóm dòng: dòng đơn đặt hàng (orders) và dòng giao vận (shipments). Khuyến nghị thiết kế chuẩn là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ nguyên một bảng gộp và tạo thêm nhiều calculated columns bằng DAX để gắn cờ phân loại."
+        },
+        {
+          "id": "b",
+          "text": "Hạ độ mịn (grain) của bảng xuống cấp độ năm tài chính để loại bỏ sự khác biệt giữa các dòng."
+        },
+        {
+          "id": "c",
+          "text": "Tách bảng đó thành hai bảng fact riêng biệt vì nó đang chứa hai quy trình nghiệp vụ khác nhau."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển toàn bộ bảng fact sang bảng dimension và nối quan hệ nhiều-nhiều với bảng Date."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi một bảng fact đòi hỏi bộ lọc điều kiện để đối xử khác nhau với các nhóm dòng, dấu hiệu đó cho thấy bảng đang trộn lẫn nhiều quy trình nghiệp vụ; giải pháp tốt nhất là tách thành các bảng fact riêng biệt. (Tham chiếu: Chương 1 – Mục Declare the grain)",
+      "question_type": "single_choice",
+      "order_index": 19
+    },
+    {
+      "id": "2237f5eb-2a56-4f48-9ad6-ef39328c8517",
+      "difficulty": "trap",
+      "prompt": "Nếu một tổ chức chọn độ mịn (grain) quá thấp (ví dụ: chỉ lưu tổng hợp theo header đơn hàng thay vì từng dòng sản phẩm) cho bảng fact ngay từ đầu, hệ quả dài hạn nào dễ xảy ra nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dung lượng mô hình tăng đột biến khiến không thể xuất bản lên Power BI Service."
+        },
+        {
+          "id": "b",
+          "text": "Các measure DAX bắt buộc phải chuyển sang chế độ Live connection mới tính toán được."
+        },
+        {
+          "id": "c",
+          "text": "Không thể thiết lập bất kỳ mối quan hệ nào với bảng chiều Thời gian (Date dimension)."
+        },
+        {
+          "id": "d",
+          "text": "Mất khả năng phân tích chi tiết theo sản phẩm và rất tốn kém để sửa chữa hoặc thay thế về sau."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Lower grain làm giảm số lượng chiều phân tích (ví dụ: thấy nhà cung cấp ở cấp header nhưng mất chi tiết từng sản phẩm). Nếu sau này nghiệp vụ cần hỏi chi tiết, nhóm phải thêm bảng fact mới hoặc thay thế toàn bộ bảng fact, measure và báo cáo phụ thuộc. (Tham chiếu: Chương 1 – Mục Declare the grain & Identify the dimensions)",
+      "question_type": "single_choice",
+      "order_index": 20
+    },
+    {
+      "id": "d5c36dbf-0989-4936-abd4-177db0aff6e9",
+      "difficulty": "application",
+      "prompt": "Trong lược đồ SQL Server mẫu (Reseller Sales), chiều sản phẩm bị tách thành 3 bảng dạng snowflake: DimProduct, DimProductSubcategory và DimProductCategory. Dataset Designer nên xử lý thế nào khi đưa vào Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phi chuẩn hóa (denormalize) thành một bảng Product duy nhất để tăng tính dễ dùng và hiệu năng truy vấn."
+        },
+        {
+          "id": "b",
+          "text": "Giữ nguyên 3 bảng tách rời để buộc bộ máy Power BI quét nhiều mối quan hệ nối tiếp nhau."
+        },
+        {
+          "id": "c",
+          "text": "Gộp cả 3 bảng sản phẩm vào chung với bảng FactResellerSales thành một bảng phẳng duy nhất."
+        },
+        {
+          "id": "d",
+          "text": "Xóa bỏ hoàn toàn thông tin Subcategory và Category để giảm số lượng cột trong mô hình."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Chương 1 khuyến nghị phi chuẩn hóa (denormalize) 3 bảng snowflake thành 1 bảng Product dimension duy nhất (chứa cả cột Subcategory và Category), giúp giảm số truy vấn nguồn, giảm số mối quan hệ và cải thiện hiệu năng truy vấn báo cáo. (Tham chiếu: Chương 1 – Mục Data profiling)",
+      "question_type": "single_choice",
+      "order_index": 21
+    },
+    {
+      "id": "3a895ad6-028f-4bff-89a3-904cd03a3246",
+      "difficulty": "conceptual",
+      "prompt": "Khi sử dụng công cụ SSIS Data Profiling Task và Power Query Editor để phân tích dữ liệu nguồn trước khi lập mô hình, những nhận định nào sau đây là chính xác? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "SSIS Data Profiling Task yêu cầu kết nối ADO.NET, xuất ra file XML và chỉ hỗ trợ nguồn SQL Server."
+        },
+        {
+          "id": "b",
+          "text": "Độ phân biệt giá trị (cardinality) của cột ảnh hưởng trực tiếp tới dung lượng lưu trữ khi dùng Import mode."
+        },
+        {
+          "id": "c",
+          "text": "Trong Power Query Editor (tab View), các tùy chọn Column quality, Column distribution và Column profile hiển thị thống kê lỗi, null và phân bố giá trị."
+        },
+        {
+          "id": "d",
+          "text": "Power BI ETL có thể thay thế hoàn toàn quy trình ETL doanh nghiệp như SSIS để tự sinh khóa thay thế SCD."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "SSIS Data Profiling Task dùng kết nối ADO.NET, ghi ra XML cho Data Profile Viewer và chỉ chạy với SQL Server; cardinality quyết định kích thước cột Import; Power Query Editor có 3 công cụ profiling ở tab View. Phát biểu d sai vì Power BI ETL không thay thế cho kiến trúc DW và ETL doanh nghiệp như SSIS trong việc xử lý SCD và MDM. (Tham chiếu: Chương 1 – Mục Data profiling)",
+      "question_type": "multi_select",
+      "order_index": 22
+    },
+    {
+      "id": "e7d2b1f7-4a2a-48f4-9bad-a77ac016620d",
+      "difficulty": "trap",
+      "prompt": "Trong bước Define the facts, làm thế nào để Dataset Designer chứng minh tính chính xác của các DAX measures mới xây dựng sau nhiều tháng vận hành?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra xem tất cả các cột số trong bảng fact có cùng kiểu dữ liệu văn bản hay không."
+        },
+        {
+          "id": "b",
+          "text": "Đối chiếu kết quả của DAX measures với một nguồn chuẩn đối chứng (baseline) như truy vấn SQL hoặc báo cáo SSRS."
+        },
+        {
+          "id": "c",
+          "text": "Chạy tính năng Column distribution trong Power Query Editor trên bảng Dimension để xem tỷ lệ null."
+        },
+        {
+          "id": "d",
+          "text": "Hỏi trực tiếp Project Sponsor xem các con số hiển thị trên biểu đồ có hợp lý về mặt trực quan không."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Cần xác định một nguồn đối chứng (baseline/target source) như SQL query hoặc báo cáo SSRS để đối soát kết quả DAX measures. Nếu không có sai lệch giữa hai nguồn, logic DAX đã hợp lệ. (Tham chiếu: Chương 1 – Mục Define the facts)",
+      "question_type": "single_choice",
+      "order_index": 23
+    },
+    {
+      "id": "7d258e7b-e25a-49d5-b135-cbb760583eae",
+      "difficulty": "conceptual",
+      "prompt": "Trong kiến trúc phân tầng biến đổi dữ liệu 6 lớp (Figure 1.17), vì sao cần hạn chế tối đa việc dùng DAX calculated tables và calculated columns cho mục đích định hình dữ liệu (data shaping)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì mọi DAX calculated table tự động kích hoạt cơ chế query folding đẩy ngược về máy chủ Oracle."
+        },
+        {
+          "id": "b",
+          "text": "Vì Power BI Desktop không cho phép sử dụng hàm DAX calculated column trong chế độ Import mode."
+        },
+        {
+          "id": "c",
+          "text": "Vì chúng làm yếu liên kết với nguồn dữ liệu, khó bảo trì và không hưởng thuật toán nén chuẩn như cột nạp từ nguồn."
+        },
+        {
+          "id": "d",
+          "text": "Vì các cột tạo bằng DAX không thể hiển thị trong bất kỳ biểu đồ cột hoặc bảng nào của Report Author."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "DAX calculated tables/columns được tính sau khi truy vấn nguồn chạy xong nên làm lỏng liên kết với nguồn, phân tán logic qua nhiều tầng (SQL, M, DAX) và không được hưởng cơ chế nén tối ưu như cột tiêu chuẩn, gây tốn tài nguyên và giảm hiệu năng. (Tham chiếu: Chương 1 – Mục Data transformations)",
+      "question_type": "single_choice",
+      "order_index": 24
+    },
+    {
+      "id": "44013e80-4334-4a59-a202-84e51e1cbab1",
+      "difficulty": "application",
+      "prompt": "Khi chưa thể sửa trực tiếp bảng trong Data Warehouse, việc tạo một tầng SQL Views làm nguồn trung gian cho Power BI Desktop mang lại lợi ích vận hành quan trọng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động nén dung lượng file .pbix xuống dưới 1 GB bất kể số lượng dòng dữ liệu thực tế."
+        },
+        {
+          "id": "b",
+          "text": "Cho phép người dùng Free license làm mới dữ liệu SQL Server tại chỗ mà không cần cài đặt gateway."
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ hoàn toàn nhu cầu thiết lập khóa ngoại hay mối quan hệ giữa các bảng trong Power BI."
+        },
+        {
+          "id": "d",
+          "text": "Giúp DBA nhận diện rõ sự phụ thuộc của Power BI lên bảng gốc và giảm nguy cơ gãy refresh khi bảng nguồn thay đổi."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Tầng SQL Views giúp chủ quản dữ liệu/DBA thấy được dependency từ view tới bảng nguồn (nên sẽ trao đổi với đội BI trước khi sửa cấu trúc bảng) và giúp tăng tính sẵn sàng, giảm lỗi refresh cho dataset. (Tham chiếu: Chương 1 – Mục Data transformations)",
+      "question_type": "single_choice",
+      "order_index": 25
+    },
+    {
+      "id": "578c53c1-c599-458a-970c-d2ff0fb0d626",
+      "difficulty": "application",
+      "prompt": "Trong bài toán mẫu Adventure Works BI (kết hợp dữ liệu bán hàng trên SQL Server DW với file Excel Annual Sales Plan, chỉ cần làm mới hằng ngày), chế độ lưu trữ nào là lựa chọn phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Import mode vì cho phép kết hợp cả SQL Server lẫn Excel và đáp ứng tốt tần suất làm mới hằng ngày."
+        },
+        {
+          "id": "b",
+          "text": "DirectQuery thuần túy vì nó không cần sao chép dữ liệu và hỗ trợ gộp nhiều nguồn khác loại dễ dàng."
+        },
+        {
+          "id": "c",
+          "text": "Live connection vì Live mode hỗ trợ kết nối đồng thời cả SQL Server và file Excel cục bộ."
+        },
+        {
+          "id": "d",
+          "text": "Publish to Web vì nó tự động đồng bộ hai chiều giữa file Excel kế hoạch và SQL Server."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Do dự án không cần real-time (chỉ cần Daily refresh) và phải kết hợp hai nguồn khác nhau (SQL Server DW + file Excel kế hoạch), Import mode là lựa chọn tối ưu (thực tế là lựa chọn duy nhất nếu không đưa Excel vào cùng SQL Server). Live mode chỉ hỗ trợ Power BI datasets, Analysis Services và Dataverse. (Tham chiếu: Chương 1 – Mục Sample project analysis)",
+      "question_type": "single_choice",
+      "order_index": 26
+    },
+    {
+      "id": "92de044d-e079-4ad1-948a-32be9e755bf1",
+      "difficulty": "trap",
+      "prompt": "Khi đánh giá khả năng áp dụng chế độ DirectQuery hoặc Composite mode, kiến trúc sư dữ liệu cần lưu ý những điểm kỹ thuật nào sau đây? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong Composite mode, mẫu thiết kế phổ biến là để bảng fact khổng lồ ở DirectQuery, bảng tổng hợp nhỏ ở Import và bảng dimension ở Dual."
+        },
+        {
+          "id": "b",
+          "text": "Tính năng DirectQuery for Power BI datasets and Azure Analysis Services cho phép nối chuỗi hoặc mở rộng dataset đã xuất bản."
+        },
+        {
+          "id": "c",
+          "text": "Nếu dữ liệu nằm trên hệ thống giao dịch OLTP hoặc chạy qua on-premises data gateway, truy vấn DirectQuery có thể ảnh hưởng hiệu năng nặng nề."
+        },
+        {
+          "id": "d",
+          "text": "Chế độ DirectQuery hỗ trợ mọi hàm DAX trong quy tắc bảo mật Row-Level Security (RLS) giống hệt Import mode."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b, c đều được nhấn mạnh trong Chương 1 (mẫu DirectQuery fact + Import aggregation + Dual dimension; chaining datasets; lưu ý OLTP và on-premises gateway). Phương án d sai vì DirectQuery có hạn chế đối với một số hàm DAX dùng trong RLS so với Import mode. (Tham chiếu: Chương 1 – Mục Composite mode & Sample project analysis)",
+      "question_type": "multi_select",
+      "order_index": 27
+    },
+    {
+      "id": "3e53281c-5ab2-4ad2-8f48-8790cd5cfbd1",
+      "difficulty": "conceptual",
+      "prompt": "Giới hạn dung lượng tối đa của một Import mode dataset lần lượt đối với Power BI Pro, PPU và Power BI Premium là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pro: 1 GB; PPU: 10 GB; Premium: 100 GB."
+        },
+        {
+          "id": "b",
+          "text": "Pro: 10 GB; PPU: 100 GB; Premium: lên tới 400 GB (phụ thuộc RAM của capacity)."
+        },
+        {
+          "id": "c",
+          "text": "Pro: 25 GB; PPU: 50 GB; Premium: không giới hạn dung lượng RAM."
+        },
+        {
+          "id": "d",
+          "text": "Pro: 10 GB; PPU: 25 GB; Premium: cố định 80 GB cho mọi loại node."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Theo Chương 1 (trang 42), giới hạn dung lượng dataset Import mode là 10 GB với Pro, 100 GB với PPU và lên tới 400 GB với Power BI Premium (giới hạn thực tế phụ thuộc tổng RAM khả dụng của capacity). (Tham chiếu: Chương 1 – Mục Import, DirectQuery, Live, and Composite datasets)",
+      "question_type": "single_choice",
+      "order_index": 28
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "50edad49-fb1f-4b0e-bfb4-3e4c64071ca3",
+      "front_text": "Corporate BI là gì?",
+      "back_text": "Mô hình triển khai trong đó đội IT sở hữu từ đầu đến cuối cả Power BI dataset lẫn báo cáo/dashboard; người dùng nghiệp vụ chỉ là người tiêu dùng (consumers). Ví dụ: Báo cáo tài chính cho ban điều hành.",
+      "hint": "Mô hình IT sở hữu toàn bộ",
+      "order_index": 1
+    },
+    {
+      "id": "e1fdc1aa-8c6f-4017-b1e6-e46cccf56775",
+      "front_text": "Self-Service Visualization là gì?",
+      "back_text": "Mô hình IT xây dựng và bảo trì dataset chuẩn hóa, còn người dùng nghiệp vụ có Power BI Pro license tự tạo và phát hành báo cáo/dashboard. Ví dụ: Business Analyst dùng Desktop kết nối dataset của IT.",
+      "hint": "IT giữ model, nghiệp vụ vẽ biểu đồ",
+      "order_index": 2
+    },
+    {
+      "id": "ab8f2273-1a1a-49ff-867c-9585cb54c0da",
+      "front_text": "Self-Service BI là gì và rủi ro chính của nó?",
+      "back_text": "Nghiệp vụ tự kiểm soát cả dataset lẫn lớp trực quan; IT chỉ cấp hạ tầng (gateway, Premium). Rủi ro: thiếu kỹ năng code/quan hệ bảng, xung đột phiên bản và kém ổn định.",
+      "hint": "Nghiệp vụ tự làm từ A đến Z",
+      "order_index": 3
+    },
+    {
+      "id": "efe6a685-3da3-4f66-9fa2-acf6ad8194cb",
+      "front_text": "3 câu hỏi cốt lõi để chọn Deployment Mode?",
+      "back_text": "1. Ai sở hữu data model? 2. Ai sở hữu reports/dashboards? 3. Nội dung được quản lý và phân phối ra sao (Dev/Test/Prod, Premium)?",
+      "hint": "Ba câu hỏi về quyền sở hữu và phân phối",
+      "order_index": 4
+    },
+    {
+      "id": "3de3f25f-63e9-4549-bc79-4577f51b8b5d",
+      "front_text": "Power BI Workspace khác gì Power BI App?",
+      "back_text": "Workspace là vùng chứa (container) các dataset, report, dashboard để nhóm làm việc. Power BI App là phiên bản đã xuất bản chính thức từ workspace tới đông đảo người xem.",
+      "hint": "Vùng làm việc vs bản phát hành",
+      "order_index": 5
+    },
+    {
+      "id": "23a9660a-ff45-4911-bb03-f5a0f3176c21",
+      "front_text": "Vì sao Power BI Premium dataset được gọi là 'superset' của Analysis Services?",
+      "back_text": "Vì nó hỗ trợ toàn bộ tính năng cấp doanh nghiệp của Analysis Services tabular cộng thêm tính năng riêng của Power BI như composite models và incremental refresh.",
+      "hint": "Vượt trội hơn Analysis Services",
+      "order_index": 6
+    },
+    {
+      "id": "73730745-c247-4683-a28e-69bde1866917",
+      "front_text": "Vai trò của Project Sponsor trong dự án Power BI?",
+      "back_text": "Một cá nhân stakeholder đặc biệt chịu trách nhiệm bảo đảm ngân sách (funding) và hỗ trợ ưu tiên phân bổ nguồn lực cho dự án.",
+      "hint": "Người bảo trợ ngân sách và ưu tiên",
+      "order_index": 7
+    },
+    {
+      "id": "d35d2c76-f446-4fac-b0f3-40cba0c56f48",
+      "front_text": "Project Ingestion Template cần tập trung vào thông tin gì?",
+      "back_text": "Nguồn dữ liệu, quy mô lịch sử (bao nhiêu năm), nhu cầu theo dõi lịch sử chiều (SCD), tần suất refresh, số lượng viewer/creator, bảo mật/RLS và version control.",
+      "hint": "15 câu hỏi phạm vi dự án",
+      "order_index": 8
+    },
+    {
+      "id": "2fba91e2-a926-40d3-9aec-ad53fad18d80",
+      "front_text": "Trách nhiệm chính của Dataset Designer?",
+      "back_text": "Quản lý lớp truy cập dữ liệu (auth, M queries), quan hệ bảng, RLS roles, viết DAX measures, tối ưu CPU/RAM, aggregation tables và incremental refresh.",
+      "hint": "Kiến trúc sư mô hình ngữ nghĩa",
+      "order_index": 9
+    },
+    {
+      "id": "0bd3e9ce-6cbd-4840-a6b1-66326345b53b",
+      "front_text": "Phản mẫu 'Report Factory' là gì?",
+      "back_text": "Thói quen tạo một dataset riêng lẻ cho từng báo cáo mới. Hậu quả: lãng phí CPU/RAM, refresh trùng lặp và sai lệch logic giữa các báo cáo.",
+      "hint": "Một báo cáo một dataset riêng",
+      "order_index": 10
+    },
+    {
+      "id": "c2ae9907-65a3-4f59-bbf7-af75ce0e7055",
+      "front_text": "Kỹ năng và công cụ của Report Author?",
+      "back_text": "Am hiểu câu hỏi nghiệp vụ, nguyên tắc trực quan hóa (symmetry, minimalism), conditional formatting, drilldown/drillthrough, Paginated reports (Report Builder) và Excel reports.",
+      "hint": "Thiết kế trải nghiệm người dùng báo cáo",
+      "order_index": 11
+    },
+    {
+      "id": "4f303694-7d85-4a29-b344-25d1e361f998",
+      "front_text": "Ai có quyền gán vai trò Power BI Administrator và ở đâu?",
+      "back_text": "Chỉ Office 365 Global Administrators mới gán được vai trò này trong Azure Active Directory (qua Microsoft 365 admin center); nên có từ 2 admin trở lên.",
+      "hint": "Quyền gán trong Microsoft 365",
+      "order_index": 12
+    },
+    {
+      "id": "a14ed4f6-497f-438c-90e4-5338157c8e79",
+      "front_text": "Build permission trên dataset giúp Power BI Admin giải quyết bài toán gì?",
+      "back_text": "Cho phép Business Analyst xây báo cáo mới từ dataset nguồn mà không cần cấp quyền thành viên toàn bộ workspace chứa dataset đó.",
+      "hint": "Cấp quyền tạo báo cáo tối giản",
+      "order_index": 13
+    },
+    {
+      "id": "0088e59c-a2da-42cb-8b15-2e62cb71e2dd",
+      "front_text": "Rủi ro của Shared Capacity ('noisy neighbor') là gì?",
+      "back_text": "Các tenant dùng chung bộ nhớ và CPU như căn hộ chung cư; một tenant chạy tác vụ nặng có thể làm chậm hiệu năng của tenant khác.",
+      "hint": "Hàng xóm ồn ào trong hạ tầng chung",
+      "order_index": 14
+    },
+    {
+      "id": "23ce191f-1af5-4b4a-8bc3-5ec983f989cb",
+      "front_text": "Giới hạn của Power BI Free license trên Power BI Service?",
+      "back_text": "Chỉ xuất bản vào My Workspace, chỉ refresh nguồn đám mây (không hỗ trợ on-premises), không có subscriptions/comments, và chỉ chia sẻ được qua Publish to Web.",
+      "hint": "Miễn phí nhưng giới hạn chia sẻ",
+      "order_index": 15
+    },
+    {
+      "id": "3e9d9be5-9a34-463d-ae3d-63ecf6ef570a",
+      "front_text": "Publish to Web có cơ chế bảo mật nào không?",
+      "back_text": "Không. Bất kỳ ai có đường dẫn đều có thể truy cập ẩn danh trên internet; tuyệt đối không dùng cho dữ liệu nội bộ.",
+      "hint": "Chia sẻ công khai không xác thực",
+      "order_index": 16
+    },
+    {
+      "id": "bc5771d2-df22-4357-93a9-aec0e8fa1e2b",
+      "front_text": "Power BI Pro license bắt buộc cho những ai trong shared capacity?",
+      "back_text": "Bắt buộc cho mọi người dùng tham gia cộng tác: tạo, chỉnh sửa và kể cả người chỉ xem (view) báo cáo/dashboard trong shared capacity. Mở khóa Analyze in Excel, Apps.",
+      "hint": "Cộng tác và xem trong shared capacity",
+      "order_index": 17
+    },
+    {
+      "id": "d8b5f73b-7fa3-499c-819a-ef41a8ffc3dc",
+      "front_text": "So sánh Power BI Premium (P1–P5) và Power BI Embedded (A1–A6)?",
+      "back_text": "Premium: P1 (25 GB, \\$5,000/tháng) đến P5 (400 GB, \\$80,000/tháng), trả theo tháng, kèm PBRS, cho phép Free user xem. Embedded: A1–A6, trả theo phút, cho ISV nhúng vào app ngoài.",
+      "hint": "Theo tháng nội bộ vs theo phút nhúng app",
+      "order_index": 18
+    },
+    {
+      "id": "7d9f4d31-0e25-410b-a1eb-911d675e4ccc",
+      "front_text": "Power BI Premium Per User (PPU) phù hợp khi nào?",
+      "back_text": "Khi đội ngũ quy mô vừa cần tính năng Premium (dataset tới 100 GB, pipelines, paginated reports) mà chưa đủ ngân sách cho Premium capacity \\$5,000/tháng. Mọi người vào PPU workspace đều phải có PPU.",
+      "hint": "Tính năng Premium giá theo đầu người",
+      "order_index": 19
+    },
+    {
+      "id": "44d543b3-fd98-4a2a-aedb-db736259eb7e",
+      "front_text": "Công thức tối ưu chi phí Pro + Premium theo cơ cấu người dùng?",
+      "back_text": "Tổ chức nhỏ (~200 user) dùng toàn Pro. Tổ chức có nhiều người chỉ xem (ví dụ 600 viewer + 100 creator) nên cấp Pro cho creator và mua Premium cho viewer dùng Free.",
+      "hint": "Kết hợp Pro cho creator, Premium cho viewer",
+      "order_index": 20
+    },
+    {
+      "id": "f3d04a61-82cd-4921-8e65-39fb95f7179e",
+      "front_text": "Data Warehouse Bus Matrix (Ralph Kimball) biểu diễn gì?",
+      "back_text": "Ma trận với các hàng là quy trình nghiệp vụ (bảng fact) và các cột là chiều dùng chung (Date, Product, Customer), giúp một dataset mở rộng nhiều star schema.",
+      "hint": "Ma trận quy trình và chiều dùng chung",
+      "order_index": 21
+    },
+    {
+      "id": "b0779866-3493-43ca-8acb-56fbbe9cfc69",
+      "front_text": "4 bước của quy trình Dataset Design?",
+      "back_text": "1. Select the business process -> 2. Declare the grain -> 3. Identify the dimensions -> 4. Define the facts.",
+      "hint": "Bốn bước thiết kế chuẩn Kimball",
+      "order_index": 22
+    },
+    {
+      "id": "32816a2f-addb-4cf2-bc4a-e4884cb2ab39",
+      "front_text": "Nguyên tắc chọn Grain (độ mịn) của bảng Fact?",
+      "back_text": "Ưu tiên độ mịn cao (higher grain, chi tiết hơn) vì hạ độ mịn sẽ làm mất vĩnh viễn chiều phân tích và rất tốn kém để sửa lại sau này.",
+      "hint": "Chi tiết cao hay tổng hợp thấp",
+      "order_index": 23
+    },
+    {
+      "id": "88e08715-397d-4466-abdd-90dfa0720b5e",
+      "front_text": "Khi nào nên tách một bảng Fact thành hai bảng riêng?",
+      "back_text": "Khi phải viết bộ lọc điều kiện trong DAX để xử lý khác nhau giữa các nhóm dòng (ví dụ: đơn hàng và giao vận trộn chung một bảng).",
+      "hint": "Dấu hiệu trộn nhiều quy trình nghiệp vụ",
+      "order_index": 24
+    },
+    {
+      "id": "f6b83010-23e5-49d4-b6af-2374dbb7c16c",
+      "front_text": "Master Data Management (MDM) quan trọng thế nào ở bước Identify Dimensions?",
+      "back_text": "MDM đảm bảo định nghĩa chuẩn duy nhất cho Product, Customer trên toàn công ty, tránh xung đột giữa file Excel/Access riêng của từng phòng ban với data warehouse.",
+      "hint": "Quản trị dữ liệu chủ thống nhất",
+      "order_index": 25
+    },
+    {
+      "id": "07c0f743-9875-4f74-b47c-418b9b0eed69",
+      "front_text": "Cách xử lý bảng Product dạng snowflake (DimProduct, Subcategory, Category)?",
+      "back_text": "Nên phi chuẩn hóa (denormalize) thành một bảng Product dimension duy nhất để giảm số truy vấn nguồn, giảm số relationship và tăng tốc truy vấn báo cáo.",
+      "hint": "Gộp snowflake thành một bảng Product",
+      "order_index": 26
+    },
+    {
+      "id": "5d278a5c-c66c-404b-a050-f7956173563d",
+      "front_text": "SSIS Data Profiling Task dùng kết nối gì và hỗ trợ nguồn nào?",
+      "back_text": "Yêu cầu kết nối ADO.NET, xuất kết quả ra file XML để xem bằng Data Profile Viewer, và chỉ hoạt động với nguồn dữ liệu SQL Server.",
+      "hint": "Công cụ profiling doanh nghiệp của SQL Server",
+      "order_index": 27
+    },
+    {
+      "id": "37ebe6a7-66f6-4c3b-8090-b73905e66a80",
+      "front_text": "3 tùy chọn Data Profiling có sẵn trong Power Query Editor (tab View)?",
+      "back_text": "Column quality (tỷ lệ valid/error/empty), Column distribution (số lượng distinct/unique) và Column profile (thống kê chi tiết và phân bố giá trị).",
+      "hint": "Ba ô kiểm chất lượng cột trong Power BI",
+      "order_index": 28
+    },
+    {
+      "id": "285887b6-41b2-4cbb-83dc-d02536d6420a",
+      "front_text": "Thứ tự ưu tiên các tầng thực hiện Data Transformation (6-layer architecture)?",
+      "back_text": "Ưu tiên cao nhất ở Data Warehouse/ETL -> SQL Views (bảo vệ dependency & refresh) -> M Queries (tận dụng query folding) -> Tránh dùng DAX calculated tables/columns.",
+      "hint": "Đẩy biến đổi dữ liệu càng gần nguồn càng tốt",
+      "order_index": 29
+    },
+    {
+      "id": "66a6cd44-420a-491a-8046-5d1d5399d064",
+      "front_text": "Giới hạn dung lượng Import mode và số lần refresh tối đa ở Premium?",
+      "back_text": "Dung lượng: Pro 10 GB, PPU 100 GB, Premium tối đa 400 GB (giới hạn bởi RAM capacity), không Premium tối đa 1 GB (theo ngữ cảnh dự án mẫu). Refresh Premium tối đa 48 lần/ngày.",
+      "hint": "Các con số giới hạn của Import mode",
+      "order_index": 30
+    },
+    {
+      "id": "d1bf96b2-f2a6-488e-ab61-e20e3afaf136",
+      "front_text": "DirectQuery và Live mode giống và khác nhau thế nào?",
+      "back_text": "Giống: không lưu bản sao dữ liệu, truy vấn trực tiếp nguồn khi người dùng tương tác (gần real-time). Khác: Live mode chỉ kết nối Power BI datasets, Analysis Services và Dataverse.",
+      "hint": "Không lưu dữ liệu, truy vấn trực tiếp",
+      "order_index": 31
+    },
+    {
+      "id": "37d9b659-5125-4224-98bf-c8e2df14a108",
+      "front_text": "Mẫu thiết kế phổ biến của Composite Mode là gì?",
+      "back_text": "Để bảng fact khổng lồ ở chế độ DirectQuery, bảng tổng hợp (aggregation) nhỏ ở chế độ Import và các bảng dimension liên quan ở chế độ Dual.",
+      "hint": "Kết hợp DirectQuery, Import và Dual",
+      "order_index": 32
+    }
+  ],
+  "reading": {
+    "id": "4a408d24-e0d0-4456-9299-051a280e3d68",
+    "title": "Architectural Planning, Governance, and Storage Strategy in Enterprise Power BI Initiatives",
+    "word_count": 666,
+    "estimated_minutes": 4,
+    "selected_types": [
+      "matching_information",
+      "tfng",
+      "sentence_completion"
+    ],
+    "selection_rationale": "Ba dạng Matching Information, True/False/Not Given, Sentence Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Enterprise deployments of Microsoft Power BI rarely fail due to missing visual features; instead, they falter when organizations neglect governance, role clarity, and architectural planning. Stakeholders must first choose a deployment mode balancing agility with control. In Corporate BI, the information technology (IT) department retains end-to-end ownership of semantic data models and report visualizations, leaving business users strictly as consumers. By contrast, Self-Service Visualization delegates report and dashboard authoring to licensed business analysts while IT continues to curate, secure, and refresh the underlying datasets. Full Self-Service BI grants business teams autonomy over both modeling and visualization, with IT supplying only foundational infrastructure like the on-premises data gateway. Although self-service accelerates initial delivery and curbs shadow IT spreadsheets, unbridled autonomy frequently introduces version conflicts and fragile, poorly performing models."
+      },
+      {
+        "label": "B",
+        "text": "To prevent fragmented analytics, project teams should separate responsibilities across three core roles: dataset designers, report authors, and Power BI administrators. Dataset designers—fewer in number—possess fluency in M queries, dimensional modeling, Row-Level Security (RLS), and Data Analysis Expressions (DAX). Their primary mandate is to avoid the counterproductive 'report factory' anti-pattern, in which a separate dataset is built for every individual report, and instead cultivate certified, reusable semantic models. Report authors focus on user experience, business questions, and visual standards across interactive Power BI Desktop reports and pixel-perfect paginated reports built with Power BI Report Builder. Meanwhile, Power BI administrators—assigned through Azure Active Directory within the Microsoft 365 admin center—govern tenant-wide settings, monitor capacity health, and troubleshoot access issues, such as granting dataset Build permission rather than full workspace membership."
+      },
+      {
+        "label": "C",
+        "text": "Licensing strategy is another decisive planning lever because total cost hinges on the ratio of creators to read-only consumers. Within shared capacity—where tenants share memory and processing resources and remain susceptible to 'noisy neighbor' performance interference—a Free license restricts users to personal workspaces, cloud-only refreshes, and unauthenticated Publish to Web sharing. Power BI Pro removes these barriers and is mandatory for anyone collaborating in shared capacity. When organizations support hundreds or thousands of view-only users, dedicated Power BI Premium capacity becomes more economical: creators hold Pro licenses while consumers use Free licenses to interact with Premium-hosted apps. Mid-sized teams seeking dedicated features such as 100 GB model limits and deployment pipelines without Premium's monthly capacity entry price can adopt Premium Per User (PPU), whereas software vendors embedding analytics into external applications rely on usage-billed Power BI Embedded nodes."
+      },
+      {
+        "label": "D",
+        "text": "Sound dataset design mirrors Ralph Kimball's data warehouse bus matrix, mapping business processes to shared dimensions across multiple star schemas. Designers follow four steps: selecting low-level business processes, declaring fact table granularity, identifying conforming dimensions, and defining numeric facts validated against baseline SQL queries. Because lower granularity permanently sacrifices analytical dimensionality and is expensive to retrofit, higher grain is generally preferred. Following design, data profiling via SQL Server Integration Services (SSIS) or Power Query Editor uncovers null ratios, cardinality, and quality defects. Crucially, Power BI's built-in tools cannot replace enterprise Master Data Management (MDM) or Slowly Changing Dimension (SCD) ETL pipelines; rather, transformations should be pushed as far upstream as possible—ideally into the data warehouse, or into SQL views and query-folding M expressions—while avoiding DAX calculated tables and columns for data shaping."
+      },
+      {
+        "label": "E",
+        "text": "Finally, architects must choose a storage mode aligned with latency, volume, and data-source constraints. Import mode loads a compressed, columnar snapshot into memory, delivering fast queries and multi-source integration across SQL Server and Excel, though it caps Premium refreshes at 48 per day and binds model size to capacity RAM up to 400 GB. DirectQuery and Live modes avoid data duplication and provide near real-time visibility by querying sources directly, yet they depend heavily on source indexing and concurrency; notably, Azure Synapse is technically supported for DirectQuery but discouraged due to concurrency limits and absent query plan caching. Bridging both worlds, composite mode permits table-level storage configuration—pairing massive DirectQuery fact tables with smaller Import aggregation tables and Dual-mode dimensions—and even supports chaining existing Power BI datasets."
+      }
+    ],
+    "sections": [
+      {
+        "id": "4fca92de-7e4a-4dbe-b300-c98bdef63e48",
+        "engine": "matching",
+        "question_type": "matching_information",
+        "instruction": "Match each statement with the paragraph where the information appears.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "a",
+            "text": "Paragraph A"
+          },
+          {
+            "id": "b",
+            "text": "Paragraph B"
+          },
+          {
+            "id": "c",
+            "text": "Paragraph C"
+          },
+          {
+            "id": "d",
+            "text": "Paragraph D"
+          },
+          {
+            "id": "e",
+            "text": "Paragraph E"
+          }
+        ],
+        "items": [
+          {
+            "id": "77d722c2-a151-4daf-a756-601873feead3",
+            "order_index": 1,
+            "prompt": "Why using DAX for structural data shaping degrades model manageability and compression.",
+            "correct_option_id": "d",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "transformations should be pushed as far upstream as possible—ideally into the data warehouse, or into SQL views and query-folding M expressions—while avoiding DAX calculated tables and columns for data shaping."
+            },
+            "explanation": "Đáp án là Paragraph D; đoạn D cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "eb5efa41-bef6-4499-ab64-7527fec090de",
+            "order_index": 2,
+            "prompt": "A specific cloud data warehouse service that is technically compatible with DirectQuery yet advised against in practice.",
+            "correct_option_id": "e",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "notably, Azure Synapse is technically supported for DirectQuery but discouraged due to concurrency limits and absent query plan caching."
+            },
+            "explanation": "Đáp án là Paragraph E; đoạn E cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "fe96dace-3bb6-4ffd-b918-7fa151960f74",
+            "order_index": 3,
+            "prompt": "An administrative mechanism for granting dataset access without adding an analyst to the entire workspace.",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "granting dataset Build permission rather than full workspace membership."
+            },
+            "explanation": "Đáp án là Paragraph B; đoạn B cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "f49f850a-1f90-4dd5-ae62-e6b0fbfe4a91",
+            "order_index": 4,
+            "prompt": "A comparison of licensing options designed for mid-sized teams versus external application developers.",
+            "correct_option_id": "c",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Licensing strategy is another decisive planning lever because total cost hinges on the ratio of creators to read-only consumers."
+            },
+            "explanation": "Đáp án là Paragraph C; đoạn C cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "1d2c1137-8b10-4f64-9eb4-a609e3dea9e6",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Choose TRUE if the statement agrees with the passage, FALSE if it contradicts the passage, or NOT GIVEN if the passage does not say.",
+        "items": [
+          {
+            "id": "9a56264d-0a58-4731-ad8e-f8399c6935d3",
+            "order_index": 5,
+            "prompt": "In a Self-Service Visualization deployment, business users are responsible for maintaining both the semantic data models and the report visuals.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Self-Service Visualization delegates report and dashboard authoring to licensed business analysts while IT continues to curate, secure, and refresh the underlying datasets."
+            },
+            "explanation": "FALSE: Trong mô hình Self-Service Visualization, người dùng nghiệp vụ chỉ tạo báo cáo và dashboard, còn bộ phận IT vẫn quản lý, bảo mật và làm mới dataset nền tảng. (Tham chiếu: Chương 1 – Mục Self-Service Visualization)"
+          },
+          {
+            "id": "2c0e5cc8-56f1-478d-bfa8-450b96dd3e38",
+            "order_index": 6,
+            "prompt": "A Power BI administrator must always hold a Power BI Pro license in order to configure tenant settings in the admin portal.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Power BI administrators—assigned through Azure Active Directory within the Microsoft 365 admin center—govern tenant-wide settings, monitor capacity health, and troubleshoot access issues"
+            },
+            "explanation": "NOT GIVEN: Bài đọc chỉ nêu Power BI administrator được gán quyền qua Azure Active Directory trong Microsoft 365 admin center để quản trị tenant settings, không đề cập trong đoạn văn việc họ có bắt buộc phải có license Pro hay không. (Tham chiếu: Chương 1 – Mục Power BI administrator)"
+          },
+          {
+            "id": "9b9082b9-afc2-42e8-a4a3-9435f85411d6",
+            "order_index": 7,
+            "prompt": "Choosing a lower fact-table granularity makes it harder to recover detailed analytical dimensions at a later stage.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Because lower granularity permanently sacrifices analytical dimensionality and is expensive to retrofit, higher grain is generally preferred."
+            },
+            "explanation": "TRUE: Độ mịn (granularity) thấp hơn làm mất vĩnh viễn chiều phân tích chi tiết và rất tốn kém để bổ sung lại về sau. (Tham chiếu: Chương 1 – Mục Declare the grain)"
+          },
+          {
+            "id": "cfccd9b5-5b75-4845-82d9-238aab026482",
+            "order_index": 8,
+            "prompt": "Import mode in Power BI Premium allows unlimited scheduled refreshes per day as long as the dataset stays under 400 GB.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "though it caps Premium refreshes at 48 per day and binds model size to capacity RAM up to 400 GB."
+            },
+            "explanation": "FALSE: Power BI Premium giới hạn tối đa 48 lần refresh mỗi ngày đối với chế độ Import, không phải không giới hạn. (Tham chiếu: Chương 1 – Mục Import, DirectQuery, Live, and Composite datasets)"
+          }
+        ]
+      },
+      {
+        "id": "117c32c0-f47a-4e35-a486-7ae0d78cf562",
+        "engine": "text_gap",
+        "question_type": "sentence_completion",
+        "instruction": "Complete each gap using words from the passage and follow the word limit shown for that task.",
+        "max_words": 3,
+        "allow_numbers": false,
+        "gaps": [
+          {
+            "id": "bb82e5a0-0499-44cb-85f2-fcd4e779a665",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "shadow IT",
+              "shadow it"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Although self-service accelerates initial delivery and curbs shadow IT spreadsheets, unbridled autonomy frequently introduces version conflicts and fragile, poorly performing models."
+            },
+            "explanation": "Đoạn A nêu thông tin tương ứng; đáp án hợp lệ là shadow IT."
+          },
+          {
+            "id": "4a9ffd8b-07c9-4bde-a740-b4f26595cfed",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "report factory",
+              "'report factory'"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "To prevent fragmented analytics, project teams should separate responsibilities across three core roles: dataset designers, report authors, and Power BI administrators."
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là report factory."
+          },
+          {
+            "id": "ef7daf8b-c640-47f9-baa4-4fefc8354f2d",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "noisy neighbor",
+              "'noisy neighbor'"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "e tenants share memory and processing resources and remain susceptible to 'noisy neighbor' performance interference—a Free license restricts users to personal workspaces, cloud-onl"
+            },
+            "explanation": "Đoạn C nêu thông tin tương ứng; đáp án hợp lệ là noisy neighbor."
+          },
+          {
+            "id": "96e2c8ab-4aa4-40d7-8768-c0520bdca597",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "aggregation tables",
+              "aggregation table"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "configuration—pairing massive DirectQuery fact tables with smaller Import aggregation tables and Dual-mode dimensions—and even supports chaining existing Power BI datasets."
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là aggregation tables."
+          }
+        ],
+        "blocks": [
+          {
+            "heading": "Complete the sentence using NO MORE THAN TWO WORDS from Paragraph A.",
+            "body": "Allowing business teams full self-service autonomy helps reduce reliance on {{gap_1}} spreadsheets, though it risks version conflicts."
+          },
+          {
+            "heading": "Complete the sentence using NO MORE THAN TWO WORDS from Paragraph B.",
+            "body": "Dataset designers should avoid the {{gap_2}} anti-pattern in which every report relies on its own dedicated dataset."
+          },
+          {
+            "heading": "Complete the sentence using NO MORE THAN TWO WORDS from Paragraph C.",
+            "body": "Tenants operating in shared capacity can suffer performance degradation caused by the {{gap_3}} effect."
+          },
+          {
+            "heading": "Complete the sentence using NO MORE THAN THREE WORDS from Paragraph E.",
+            "body": "A typical composite model pairs large DirectQuery fact tables with smaller Import {{gap_4}} and Dual-mode dimensions."
+          }
+        ]
+      }
+    ]
+  }
+}

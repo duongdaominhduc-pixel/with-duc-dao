@@ -554,7 +554,7 @@ onUnmounted(() => {
                       </p>
 
                       <p class="text-[11px] font-mono text-[#5A6570] mb-3.5">
-                        {{ String(ch.questionCount).padStart(2, '0') }} CÂU QUIZ · {{ String(ch.flashcardCount).padStart(2, '0') }} FLASHCARDS
+                        {{ String(ch.questionCount).padStart(2, '0') }} CÂU QUIZ · {{ String(ch.flashcardCount).padStart(2, '0') }} FLASHCARDS<span v-if="ch.readingCount"> · {{ String(ch.readingCount).padStart(2, '0') }} CÂU READING</span>
                       </p>
 
                       <div class="flex flex-wrap items-center gap-2">
@@ -589,6 +589,14 @@ onUnmounted(() => {
                         >
                           Chưa có Quiz
                         </button>
+
+                        <RouterLink
+                          v-if="ch.readingCount && ch.readingCount > 0"
+                          :to="`/reading/${ch.id}`"
+                          class="h-9 px-4 rounded-full border border-[#4B745D]/35 bg-[#ECFDF5] text-[#356047] hover:border-[#4B745D] text-xs sm:text-sm font-medium inline-flex items-center no-underline transition-colors"
+                        >
+                          Reading Lab
+                        </RouterLink>
                       </div>
                     </article>
                   </div>

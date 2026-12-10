@@ -1,0 +1,1155 @@
+{
+  "chapter_id": "b7b58ec4-3c05-4ec5-bed7-1bd576132fff",
+  "chapter_number": 10,
+  "slug": "ch-10-managing-workspaces-and-content",
+  "title": "Chương 10: Managing Workspaces and Content (Quản lý Workspace và Nội dung)",
+  "summary": "Chương 10 trình bày toàn diện cách quản trị nội dung Power BI qua vòng đời dự án: kiến trúc Workspace và App, 4 vai trò bảo mật và quy tắc ghi đè RLS, mô hình tách dataset xuyên Workspace (Build permission), giới hạn của My workspace, triển khai theo giai đoạn (Staged Deployments) bằng REST API/PowerShell/Deployment Pipelines, bảo vệ dữ liệu với Sensitivity labels và DLP, kiểm soát phiên bản (.pbit trên OneDrive, .pq/.msdax trên Azure DevOps, MSHGQM), và quản lý/báo cáo metadata qua Field descriptions, Metadata Mechanic cùng Analysis Services DMVs.",
+  "questions": [
+    {
+      "id": "dae0cd37-8c81-4757-a1c4-4687d45fab88",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Trong kiến trúc vòng đời nội dung của Power BI, phát biểu nào mô tả đúng nhất sự khác biệt về yêu cầu bản quyền (license) giữa Workspace và Power BI App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi người dùng trong Workspace cần Power BI Pro, còn người xem App cần Pro trừ khi Workspace gắn với Premium capacity"
+        },
+        {
+          "id": "b",
+          "text": "Người dùng trong Workspace cần Power BI Pro, còn người xem App luôn dùng được bản Free"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ Workspace Admin cần Power BI Pro, còn Member và người xem App có thể dùng bản Free"
+        },
+        {
+          "id": "d",
+          "text": "Người dùng trong Workspace có thể dùng bản Free nếu chỉ xem báo cáo, còn người tạo App cần Premium capacity"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Tất cả người dùng tham gia trực tiếp vào một Workspace (kể cả vai trò Viewer) đều cần bản quyền Power BI Pro. Người dùng cuối tiêu thụ nội dung qua Power BI App cũng cần Power BI Pro, trừ khi Workspace chứa App đó được gán vào Power BI Premium capacity — khi đó người dùng Power BI Free và khách mời bên ngoài (external guest users) dùng bản Free đều có thể xem App. Các phương án còn lại (b, c, d) hiểu sai điều kiện miễn phí cho người xem App hoặc vai trò trong Workspace. (Tham chiếu: Chương 10 – Mục Workspaces)",
+      "order_index": 1
+    },
+    {
+      "id": "d81c7d0e-1a22-4aa8-8e13-c6e106c7d96a",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Một nhóm phân tích nội bộ gồm 10 thành viên đều có bản quyền Power BI Pro và cần cộng tác nhanh, thấy ngay phiên bản mới nhất của báo cáo cũng như tự tạo báo cáo Excel từ dataset đã xuất bản. Cách tiếp cận nào phù hợp theo hướng dẫn của Chương 10?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yêu cầu mỗi thành viên lưu báo cáo trong My workspace cá nhân rồi chia sẻ chéo liên kết cho 9 người còn lại"
+        },
+        {
+          "id": "b",
+          "text": "Cho cả 10 người làm việc trực tiếp trong cùng một Workspace, chấp nhận đánh đổi tính cô lập giữa tạo lập và tiêu thụ"
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc tách thành 3 Workspace Dev, Test, Prod và xuất bản App riêng cho từng thành viên trong nhóm"
+        },
+        {
+          "id": "d",
+          "text": "Gán toàn bộ 10 người vào vai trò Viewer của Workspace để họ vừa tự tạo báo cáo mới vừa không làm hỏng dữ liệu"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Với các nhóm nhỏ (5–15 người) cần sự linh hoạt tự phục vụ (self-service) tối đa và tất cả đều có Pro/PPU, mọi thành viên có thể cộng tác trực tiếp trong cùng Workspace; cách này đánh đổi lợi ích cô lập của App nhưng giúp thấy ngay phiên bản mới nhất và kết nối tạo báo cáo Power BI/Excel từ dataset đã xuất bản. Phương án a phụ thuộc vào tài khoản cá nhân trong My workspace; c gây cồng kềnh không cần thiết cho nhóm nhỏ tự phục vụ; d sai vì Viewer chỉ có quyền đọc, không tạo được nội dung mới trong Workspace. (Tham chiếu: Chương 10 – Mục Workspaces)",
+      "order_index": 2
+    },
+    {
+      "id": "3d62c1c4-f0f4-4694-997d-dfedd5915355",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Một nhân viên kinh doanh vùng miền Bắc được gán vai trò Contributor trong Workspace chứa báo cáo doanh số có cấu hình Row-Level Security (RLS). Điều gì sẽ xảy ra khi nhân viên này mở báo cáo?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhân viên chỉ xem được dữ liệu miền Bắc vì Contributor không phải là Admin của Workspace"
+        },
+        {
+          "id": "b",
+          "text": "Nhân viên bị chặn không xem được báo cáo cho đến khi được thêm vào danh sách RLS Role"
+        },
+        {
+          "id": "c",
+          "text": "Nhân viên xem được toàn bộ dữ liệu các vùng vì mọi vai trò ngoại trừ Viewer đều ghi đè RLS"
+        },
+        {
+          "id": "d",
+          "text": "Nhân viên chỉ xem được dữ liệu nếu Admin bật tùy chọn cho phép Contributor bỏ qua RLS"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong Power BI Workspace, chỉ duy nhất vai trò Viewer tuân thủ (không ghi đè) Row-Level Security (RLS). Cả ba vai trò còn lại là Contributor, Member và Admin đều đóng vai trò quản trị trên dataset của Workspace nên mặc định ghi đè (override) toàn bộ quy tắc RLS. Do đó, người dùng cần bị giới hạn dữ liệu bởi RLS tuyệt đối không được gán bất kỳ vai trò nào ngoài Viewer (hoặc tốt hơn là phân phối qua App). Các phương án a, b, d đều sai về cơ chế thực thi RLS của Workspace roles. (Tham chiếu: Chương 10 – Mục Workspace roles and rights – Viewer role)",
+      "order_index": 3
+    },
+    {
+      "id": "29cf8881-e137-4f2d-a3a0-93c0b709ac23",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những nhận định nào sau đây ĐÚNG về vai trò Viewer trong Power BI Workspace?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Viewer có thể đọc dữ liệu lưu trữ trong các dataflows thuộc Workspace đó"
+        },
+        {
+          "id": "b",
+          "text": "Nên dùng vai trò Viewer để chia sẻ báo cáo cho toàn thể người dùng cuối thay vì xuất bản App"
+        },
+        {
+          "id": "c",
+          "text": "Viewer có thể được cấp thêm quyền chia sẻ lại (Add reshare) cho nội dung cụ thể qua tab Direct access"
+        },
+        {
+          "id": "d",
+          "text": "Viewer trong Workspace gắn Premium capacity có thể là người dùng Power BI Free tham gia kiểm thử QA/Test"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Vai trò Viewer cho phép xem/tương tác toàn bộ nội dung và đọc dữ liệu trong workspace dataflows (a đúng), phù hợp cho QA/Test hoặc xem trước với tài khoản Free nếu Workspace nằm trên Premium capacity (d đúng), và có thể được Member/Admin cấp thêm quyền Add reshare tại mục Manage permissions -> Direct access (c đúng). Tuy nhiên, b sai vì không nên dùng Viewer để phân phối đại trà cho người dùng cuối do họ sẽ nhìn thấy cả báo cáo đang phát triển (work in progress) chưa sẵn sàng cho production. (Tham chiếu: Chương 10 – Mục Workspace roles and rights – Viewer role)",
+      "order_index": 4
+    },
+    {
+      "id": "12832cee-8106-445b-958c-12ad4f983add",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Trong một Workspace, người dùng giữ vai trò Member muốn cho phép các Contributor tự cập nhật Power BI App của Workspace đó mà không cần nhờ Admin. Người dùng Member có thực hiện được việc thiết lập này không?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có, vì Member có đầy đủ quyền quản lý ứng dụng và phân quyền cho các vai trò thấp hơn"
+        },
+        {
+          "id": "b",
+          "text": "Không, vì Contributor trong Power BI không bao giờ được phép cập nhật App dưới bất kỳ hình thức nào"
+        },
+        {
+          "id": "c",
+          "text": "Có, nếu Member vào mục Manage permissions và bật tùy chọn Add reshare cho từng Contributor"
+        },
+        {
+          "id": "d",
+          "text": "Không, tùy chọn Allow contributors to update the app for this workspace chỉ dành riêng cho Admin"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mặc dù Member có hầu hết quyền của Workspace (thêm Member/Contributor/Viewer, xuất bản/cập nhật/gỡ App, chia sẻ nội dung), quyền bật thiết lập 'Allow contributors to update the app for this workspace' trong Settings -> Advanced lại thuộc độc quyền của vai trò Admin. Phương án a sai vì nhầm quyền Member; c sai vì Add reshare chỉ cấp quyền chia sẻ lại item, không cấp quyền cập nhật App; b sai vì Contributor vẫn có thể cập nhật App nếu được Admin bật thiết lập trên. (Tham chiếu: Chương 10 – Mục Contributor role & Member role)",
+      "order_index": 5
+    },
+    {
+      "id": "f8ec0c17-363a-4c0f-a3c4-f2218a530be5",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trước khi một Workspace Admin thực hiện xóa (delete) một Workspace đã từng xuất bản Power BI App, thao tác bắt buộc cần làm trước là gì để tránh gây lỗi cho người dùng cuối?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gỡ xuất bản (unpublish) App thông qua biểu tượng dấu ba chấm cạnh mục Access"
+        },
+        {
+          "id": "b",
+          "text": "Chuyển quyền sở hữu các dataset sang My workspace của một Admin khác"
+        },
+        {
+          "id": "c",
+          "text": "Hạ cấp toàn bộ thành viên từ Member xuống Viewer trước khi xóa Workspace"
+        },
+        {
+          "id": "d",
+          "text": "Tắt toàn bộ lịch làm mới dữ liệu (scheduled refresh) trong phần Settings"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Nếu Workspace bị xóa trong khi App xuất bản từ Workspace đó chưa được gỡ xuất bản (unpublish), người dùng cuối truy cập hoặc làm mới nội dung trên App sẽ gặp lỗi. Do đó, Admin phải unpublish App trước thông qua menu dấu ba chấm bên cạnh nút Access trên thanh tiêu đề Workspace. Các phương án b, c, d không ngăn được lỗi App khi Workspace nguồn bị xóa. (Tham chiếu: Chương 10 – Mục Admin role)",
+      "order_index": 6
+    },
+    {
+      "id": "25f8414d-13a3-4773-96e7-9da82675ea75",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những hành động nào sau đây thuộc độc quyền của vai trò Workspace Admin (mà Member không thể thực hiện)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thêm người dùng khác làm Admin cho Workspace"
+        },
+        {
+          "id": "b",
+          "text": "Xuất bản hoặc gỡ xuất bản Power BI App của Workspace"
+        },
+        {
+          "id": "c",
+          "text": "Cập nhật thiết lập (Settings) và xóa Workspace"
+        },
+        {
+          "id": "d",
+          "text": "Gán Workspace vào Power BI Premium capacity (khi có quyền gán capacity)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Vai trò Admin là cấp bảo mật cao nhất, bao gồm các quyền độc quyền: thêm Admin khác (a), thay đổi Settings hoặc xóa Workspace (c), gán Workspace vào Premium capacity (d), và cho phép Contributor cập nhật App. Trong khi đó, xuất bản hoặc gỡ xuất bản App (b) là quyền mà cả Member và Admin đều thực hiện được. (Tham chiếu: Chương 10 – Mục Admin role & Member role)",
+      "order_index": 7
+    },
+    {
+      "id": "dd63e760-a2a7-4ddf-8c32-0e009d5922f4",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Để áp dụng mô hình bảo mật đặc quyền tối thiểu (least-privileges) nhằm ngăn tác giả báo cáo (report authors) chỉnh sửa dataset dùng chung của doanh nghiệp, kiến trúc tách Workspace nên được cấu hình như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt dataset và báo cáo chung một Workspace nhưng yêu cầu tác giả báo cáo chỉ dùng My workspace"
+        },
+        {
+          "id": "b",
+          "text": "Đặt dataset vào Workspace riêng cho data modeler/Admin, bật thiết lập tenant và cấp quyền Build cho tác giả báo cáo ở Workspace nội dung"
+        },
+        {
+          "id": "c",
+          "text": "Gán tác giả báo cáo làm Contributor trong Workspace chứa dataset để họ chỉ chỉnh sửa được phần giao diện báo cáo"
+        },
+        {
+          "id": "d",
+          "text": "Xuất bản dataset thành file .pbit rồi gửi cho từng tác giả báo cáo tự nạp lại dữ liệu vào Workspace riêng"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Mô hình tách biệt dataset-only workspace (chỉ dataset authors và admins truy cập) với content-only workspace (nơi tạo reports/dashboards) giúp bảo vệ dataset không bị chỉnh sửa ngoài ý muốn. Khi bật thiết lập tenant cho phép dùng dataset xuyên Workspace và tích chọn quyền Build ('Allow recipients to build content with the data associated with this dataset'), tác giả báo cáo có thể kết nối live và xây dựng báo cáo mà không cần quyền sửa dataset gốc. Phương án c sai vì Contributor sửa được dataset; a và d phá vỡ nguyên tắc dùng chung một dataset chuẩn hóa. (Tham chiếu: Chương 10 – Mục Datasets across workspaces)",
+      "order_index": 8
+    },
+    {
+      "id": "0e18b99b-7d87-4124-b9af-28c4ea08df7f",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Điểm khác biệt quan trọng về tính năng và quyền truy cập của 'My workspace' so với các Workspace thông thường là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "My workspace cho phép tạo Power BI App dùng chung nội bộ mà không cần phụ thuộc vào tài khoản cá nhân"
+        },
+        {
+          "id": "b",
+          "text": "My workspace chỉ dành cho tài khoản Power BI Pro và tự động đồng bộ toàn bộ báo cáo lên OneDrive for Business"
+        },
+        {
+          "id": "c",
+          "text": "My workspace không thể chứa dataflows và mặc định ngay cả Global Admin hay Power BI Admin cũng không xem được nội dung bên trong"
+        },
+        {
+          "id": "d",
+          "text": "Power BI Administrator có toàn quyền mặc định để truy cập, chỉnh sửa và xuất bản nội dung từ My workspace của nhân viên"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Mọi người dùng Power BI (kể cả Free) đều có My workspace đóng vai trò không gian nháp cá nhân. Mặc định, chỉ duy nhất chủ sở hữu có quyền truy cập (ngay cả Global Admin và Power BI Admin cũng không có quyền mặc định). My workspace chứa được mọi loại nội dung như Workspace thường ngoại trừ dataflows, và nội dung chia sẻ từ đây phụ thuộc hoàn toàn vào tài khoản cá nhân đó. (Tham chiếu: Chương 10 – Mục My workspace)",
+      "order_index": 9
+    },
+    {
+      "id": "7c9ec7de-9b0a-4895-8e74-3b4d5fdab56b",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trong kiến trúc triển khai theo giai đoạn (Staged deployments: Development -> Test -> Production), dữ liệu trong dataset ở từng môi trường nên được tổ chức như thế nào để tối ưu tài nguyên và bảo mật?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả 3 môi trường Dev, Test, Prod đều dùng chung một dataset có toàn bộ dữ liệu nhạy cảm để đảm bảo tính nhất quán"
+        },
+        {
+          "id": "b",
+          "text": "Dev chứa toàn bộ dữ liệu lịch sử để lập trình viên kiểm thử hiệu năng, còn Test và Prod chỉ giữ dữ liệu 30 ngày gần nhất"
+        },
+        {
+          "id": "c",
+          "text": "Dev và Test chỉ chứa schema rỗng không có dữ liệu mẫu, còn toàn bộ quá trình kiểm thử UAT thực hiện trực tiếp trên Prod"
+        },
+        {
+          "id": "d",
+          "text": "Dev dùng dữ liệu tối thiểu và loại bỏ dữ liệu nhạy cảm; Test giới hạn cho nhóm UAT tin cậy và có thể chứa dữ liệu nhạy cảm; Prod chứa toàn bộ dữ liệu"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Theo mô hình Staged deployments, dataset ở Development nên chứa lượng dữ liệu tối thiểu và loại bỏ toàn bộ dữ liệu nhạy cảm (cho phép cả lập trình viên bên ngoài tổ chức tham gia phát triển). Test workspace giới hạn cho một nhóm nhỏ người dùng UAT đáng tin cậy nên có thể chứa dữ liệu nhạy cảm để kiểm thử sát thực tế. Production giữ nguyên schema nhưng chứa toàn bộ khối lượng dữ liệu và dữ liệu nhạy cảm cho người dùng kinh doanh. (Tham chiếu: Chương 10 – Mục Staged deployments – Workspace datasets)",
+      "order_index": 10
+    },
+    {
+      "id": "5fea45a6-3f0d-4d77-b2fd-455ae3be9de9",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "So với việc gọi trực tiếp Power BI REST API từ chương trình .NET tùy chỉnh, việc sử dụng module PowerShell 'MicrosoftPowerBIMgmt' có ưu điểm và hạn chế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dễ viết script hơn và không cần đăng ký ứng dụng trên Azure Active Directory, nhưng không bao gồm đầy đủ mọi thao tác như REST API"
+        },
+        {
+          "id": "b",
+          "text": "Hỗ trợ 100% thao tác của REST API nhưng bắt buộc phải đăng ký Client ID trong Azure Active Directory với quyền Delegated permissions"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ hoạt động trên Power BI Premium capacity và không cần biết GUID của workspace hay dataset khi di chuyển nội dung"
+        },
+        {
+          "id": "d",
+          "text": "Cho phép ghép trực tiếp các bảng DMV bằng câu lệnh SQL JOIN nhưng không thể kích hoạt làm mới dataset"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Module MicrosoftPowerBIMgmt giúp đơn giản hóa việc viết script tự động hóa Power BI mà không cần đăng ký ứng dụng (App registration) trong Azure Active Directory như khi viết code .NET gọi REST API. Tuy nhiên, nó không nhất thiết chứa tất cả mọi thao tác mà REST API hỗ trợ. Cả REST API và PowerShell module đều dùng được cho mọi gói trả phí (không riêng Premium) và đều cần biết GUID (chuẩn RFC 4122) của workspace/report/dataset. (Tham chiếu: Chương 10 – Mục Power BI REST API and PowerShell module)",
+      "order_index": 11
+    },
+    {
+      "id": "a53b6477-be0c-4396-b23c-d0a68a1c3fc1",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Khi thiết lập và viết script tự động hóa với Power BI PowerShell module, những bước hoặc thông tin nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cài đặt module bằng lệnh Install-Module MicrosoftPowerBIMgmt -Force sau khi đặt ExecutionPolicy là RemoteSigned"
+        },
+        {
+          "id": "b",
+          "text": "Đăng nhập vào dịch vụ bằng lệnh Connect-PowerBIServiceAccount hoặc bí danh (alias) Login-PowerBI"
+        },
+        {
+          "id": "c",
+          "text": "Có thể lấy Workspace GUID và Dataset GUID trực tiếp từ URL trang Settings của dataset trên trình duyệt"
+        },
+        {
+          "id": "d",
+          "text": "Power BI PowerShell module tự động bỏ qua GUID và chỉ sử dụng tên hiển thị tiếng Việt của Workspace"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Để dùng Power BI PowerShell module, quản trị viên chạy PowerShell với quyền Admin, đặt Set-ExecutionPolicy RemoteSigned, cài đặt bằng Install-Module MicrosoftPowerBIMgmt -Force (a đúng) và đăng nhập qua Connect-PowerBIServiceAccount hoặc Login-PowerBI (b đúng). Các thao tác như nhân bản hoặc gắn lại báo cáo đều cần GUID theo chuẩn RFC 4122, có thể lấy qua REST API (như Get Reports) hoặc từ URL dạng /groups/<workspace-guid>/settings/datasets/<dataset-guid> (c đúng). Phương án d sai vì GUID là bắt buộc. (Tham chiếu: Chương 10 – Mục Power BI PowerShell module & Workspace and content identifiers)",
+      "order_index": 12
+    },
+    {
+      "id": "77fa45a5-fac5-4a27-9cd6-348d294ae0bf",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Khi dùng Power BI Deployment Pipelines để đẩy nội dung từ giai đoạn Development sang Test, làm thế nào để tự động trỏ kết nối sang cơ sở dữ liệu Test (ví dụ AdventureWorksDW2019Test) mà không cần sửa thủ công file .pbix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy script CopyWorkspaceSampleScript.ps1 sau mỗi lần bấm nút Deploy to Test"
+        },
+        {
+          "id": "b",
+          "text": "Nhấn biểu tượng tia sét (Deployment settings) ở tiêu đề giai đoạn Test để cấu hình Parameter rules hoặc Data source rules cho dataset"
+        },
+        {
+          "id": "c",
+          "text": "Dùng tùy chọn Show more trong pipeline để đổi tên bảng trực tiếp trước khi triển khai"
+        },
+        {
+          "id": "d",
+          "text": "Xóa dataset ở giai đoạn Test trước khi deploy để pipeline tự động tạo chuỗi kết nối mới"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Deployment Pipelines (tính năng của Premium/PPU) hỗ trợ tự động hóa qua quy tắc bằng cách nhấn vào biểu tượng tia sét (lightning bolt) để mở Deployment settings, sau đó chọn dataset và thiết lập Data source rules hoặc Parameter rules (ví dụ đổi tham số AdWorks Database từ AdventureWorksDW2019Dev sang AdventureWorksDW2019Test). Phương án a không cần thiết vì Pipeline thay thế cho scripting; c chỉ dùng để chọn lọc chi tiết các item sẽ deploy; d là thao tác sai. (Tham chiếu: Chương 10 – Mục Power BI deployment pipelines)",
+      "order_index": 13
+    },
+    {
+      "id": "057b4e9c-5036-4487-bb26-ccbb82e5cd8a",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những điều kiện và hành vi nào sau đây ĐÚNG khi triển khai nhãn độ nhạy (Sensitivity labels) của Microsoft Information Protection cho Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tổ chức cần có bản quyền Azure Information Protection (hoặc gói M365 Enterprise/Business/EMS tương ứng)"
+        },
+        {
+          "id": "b",
+          "text": "Nhãn độ nhạy được tạo trong Microsoft 365 compliance portal và cần được bật trong Tenant settings của Power BI Admin portal"
+        },
+        {
+          "id": "c",
+          "text": "Khi gắn nhãn độ nhạy ngay trong Power BI Desktop rồi xuất bản lên service, cả dataset lẫn report đều tự động được gắn nhãn đó"
+        },
+        {
+          "id": "d",
+          "text": "Nhãn độ nhạy chỉ có tác dụng hiển thị chữ cảnh báo, hoàn toàn không hỗ trợ mã hóa nội dung bảo vệ dữ liệu"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Để dùng Microsoft Information Protection trong Power BI cần có license Azure Information Protection (a đúng), tạo nhãn trong Microsoft 365 compliance portal (mục Information protection) và bật tenant settings trong Power BI Admin portal (b đúng). Khi gắn nhãn từ tab Home -> Sensitivity trong Power BI Desktop và publish, cả dataset và report trên service sẽ tự động mang nhãn này (c đúng). Phương án d sai vì sensitivity labels có thể kèm thiết lập bảo vệ để mã hóa nội dung (encrypt). (Tham chiếu: Chương 10 – Mục Content sensitivity and protection – Information protection)",
+      "order_index": 14
+    },
+    {
+      "id": "9a0d27e2-dac9-4a56-8871-e96ea289eaa4",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Chính sách ngăn ngừa mất dữ liệu (Data Loss Prevention - DLP) tích hợp với Power BI được đánh giá (evaluate) vào thời điểm nào và mang lại cơ chế cảnh báo gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đánh giá mỗi khi người dùng mở báo cáo trên trình duyệt và tự động xóa toàn bộ bảng dữ liệu vi phạm"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ đánh giá một lần duy nhất khi tạo Workspace mới và gửi thông báo qua Microsoft Teams"
+        },
+        {
+          "id": "c",
+          "text": "Đánh giá khi nội dung được xuất bản (publish) hoặc làm mới (refresh), hiển thị policy tip và gửi cảnh báo qua email/compliance center"
+        },
+        {
+          "id": "d",
+          "text": "Đánh giá khi người dùng xuất báo cáo sang PowerPoint và chỉ phát hiện được số An sinh Xã hội Hoa Kỳ (SSN)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Chính sách DLP cho Power BI được đánh giá mỗi khi nội dung được publish hoặc refresh. Nếu phát hiện nguy cơ vi phạm (trong hơn 250 loại PII chuẩn như SSN, hộ chiếu Mỹ/Anh, TFN Úc, địa chỉ IP... hoặc quy tắc tùy chỉnh nhằm tuân thủ GDPR, HIPAA, COPPA, HRIP Act...), hệ thống thông báo cho người dùng qua policy tip và gửi cảnh báo đến quản trị viên/người dùng qua email cũng như Microsoft 365 compliance center. (Tham chiếu: Chương 10 – Mục Data loss prevention)",
+      "order_index": 15
+    },
+    {
+      "id": "7f96ae95-2e83-4ec2-a6ae-c5207e356cec",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Khi sử dụng OneDrive for Business để quản lý lịch sử phiên bản (Version History) cho dự án Power BI, phát biểu nào sau đây phản ánh đúng ưu điểm của file .pbit và giới hạn của hệ thống?",
+      "options": [
+        {
+          "id": "a",
+          "text": "File .pbix và .pbit có thể tự động trộn (merge) từng dòng thay đổi giống hệt file mã nguồn văn bản thuần trong Git"
+        },
+        {
+          "id": "b",
+          "text": "File .pbit chứa toàn bộ dữ liệu nén nên dễ khôi phục hơn .pbix, và hỗ trợ version history cho cả dashboard tạo trực tiếp trên Power BI service"
+        },
+        {
+          "id": "c",
+          "text": "Khi bấm Restore phiên bản 1.0 trong OneDrive for Business, hệ thống sẽ xóa vĩnh viễn các phiên bản 2.0 và 3.0 trước đó"
+        },
+        {
+          "id": "d",
+          "text": "File .pbit giữ nguyên queries, DAX measures và visuals nhưng không chứa dữ liệu nên dung lượng nhỏ gọn; tuy nhiên dashboard tạo trên service không có version history"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Lưu file Power BI template (.pbit) trên OneDrive for Business rất tối ưu cho kiểm soát phiên bản vì .pbit lưu toàn bộ truy vấn, DAX measures và biểu đồ nhưng không chứa dữ liệu nên dung lượng rất nhỏ. Báo cáo nên tạo từ Power BI Desktop để có version history, còn dashboard (chỉ tạo được trên Power BI service) và báo cáo tạo trực tiếp trên service hiện không thể lưu version history (d đúng). Phương án c sai vì Restore tạo ra một phiên bản mới (ví dụ Version 4.0) là bản sao của bản cũ mà không xóa lịch sử; a sai vì file nhị phân .pbix/.pbit không merge code như text file. (Tham chiếu: Chương 10 – Mục Version control – OneDrive for Business)",
+      "order_index": 16
+    },
+    {
+      "id": "59ecf234-0ed6-43f6-8375-9fda4d6b81d0",
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Nhóm BI doanh nghiệp muốn chuẩn hóa và kiểm soát mã nguồn cho các truy vấn M và công thức DAX cốt lõi. Những công cụ và thực hành nào dưới đây được Chương 10 đề cập chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu các truy vấn M quan trọng thành file .pq trong dự án Power Query của Visual Studio để đồng bộ với Azure DevOps/Git"
+        },
+        {
+          "id": "b",
+          "text": "Lưu các base DAX measures chứa logic nghiệp vụ cốt lõi thành file .msdax thay vì cố gắng đưa mọi measure phụ vào source control"
+        },
+        {
+          "id": "c",
+          "text": "Dùng công cụ ngoài miễn phí MSHGQM để tạo công thức DAX với tham số thay thế và chia sẻ định nghĩa tùy chỉnh qua file JSON"
+        },
+        {
+          "id": "d",
+          "text": "Dùng tính năng tự động đồng bộ hai chiều của MSHGQM để biên dịch file .pbix trực tiếp thành mã nguồn C# trên Azure DevOps"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Với các dự án dài hạn quy mô lớn, nhóm BI có thể tách mã M (.pq) vào Power Query project trong Visual Studio kết nối Azure DevOps/Git (a đúng) và chỉ đưa các base DAX measures cốt lõi (.msdax) vào source control để giảm chi phí bảo trì (b đúng). Ngoài ra, công cụ miễn phí MSHGQM cung cấp hơn 200 định nghĩa DAX với tham số thay thế được và cho phép lưu định nghĩa tùy chỉnh (kèm nhãn, tooltip, giá trị mặc định, custom format string) vào file JSON để cả nhóm dùng chung nhất quán (c đúng). Phương án d sai vì MSHGQM không biên dịch .pbix thành C#. (Tham chiếu: Chương 10 – Mục Source control for M and DAX code & MSHGQM)",
+      "order_index": 17
+    },
+    {
+      "id": "4382a7ce-e710-4126-8abb-97bf8671be76",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Sau khi data modeler nhập mô tả (Description) cho các measure trong Properties pane ở Model view của Power BI Desktop, nhận định nào sau đây là SAI về khả năng hiển thị của các mô tả này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Người dùng cuối có thể xem mô tả trực tiếp bằng cách rê chuột lên tên cột hoặc giá trị ngay trên biểu đồ thuộc Report canvas"
+        },
+        {
+          "id": "b",
+          "text": "Tác giả báo cáo có thể rê chuột vào tên measure trong Fields pane hoặc trong các ô nhập liệu (input field wells) của biểu đồ để xem mô tả"
+        },
+        {
+          "id": "c",
+          "text": "Các mô tả trường được thiết lập trên mô hình Analysis Services vẫn truyền qua và hiển thị được trong báo cáo Power BI"
+        },
+        {
+          "id": "d",
+          "text": "Các mô tả trường thiết lập trên Power BI dataset không hiển thị khi kết nối dữ liệu bằng Microsoft Excel"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Field descriptions hiển thị cho tác giả báo cáo khi rê chuột trong Fields pane, các input field wells của visual và trong Properties pane (với mô hình Import/Composite). Mô tả từ Analysis Services cũng truyền qua được (c đúng), nhưng không hiển thị khi kết nối từ Microsoft Excel (d đúng). Điểm a là phát biểu SAI: người dùng cuối không thể xem trực tiếp field description bằng cách rê chuột vào tên/giá trị ngay trên visual của report canvas (nếu muốn, phải tạo một DAX measure trả về chuỗi văn bản đặt vào ô Tooltips, nhưng measure này tách biệt với field description gốc). (Tham chiếu: Chương 10 – Mục Metadata management – View field descriptions)",
+      "order_index": 18
+    },
+    {
+      "id": "99cc869c-71a8-46ed-a698-1ad24b73f257",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Để hàng loạt cột toàn bộ một bảng được ẩn đi, di chuyển tất cả measures sang một bảng khác và bật dấu phân cách hàng nghìn cho toàn bộ cột số nguyên nhanh chóng mà không phải bấm tay từng mục, công cụ ngoài miễn phí nào được Chương 10 giới thiệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MSHGQM"
+        },
+        {
+          "id": "b",
+          "text": "Metadata Mechanic"
+        },
+        {
+          "id": "c",
+          "text": "SQL Server Profiler"
+        },
+        {
+          "id": "d",
+          "text": "Azure DevOps Services"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Metadata Mechanic là công cụ ngoài miễn phí cho Power BI Desktop giúp truy xuất, cập nhật và cấu hình hàng loạt metadata (ẩn toàn bộ cột trong bảng, di chuyển toàn bộ measures sang bảng khác, đặt dấu phân cách hàng nghìn cho các cột/measure số nguyên). MSHGQM dùng để tạo và tái sử dụng định nghĩa DAX; SQL Server Profiler dùng để theo dõi truy vấn DAX; Azure DevOps Services dùng để quản lý mã nguồn/ALM. (Tham chiếu: Chương 10 – Mục Metadata Mechanic)",
+      "order_index": 19
+    },
+    {
+      "id": "55a5251e-c06f-445b-8721-1eed5969f8cd",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Khi viết truy vấn vào Dynamic Management Views (DMVs) của Analysis Services (như $SYSTEM.TMSCHEMA_COLUMNS và $SYSTEM.TMSCHEMA_TABLES) trong DAX Studio, tại sao bạn KHÔNG thể dùng mệnh đề JOIN hoặc GROUP BY trong câu lệnh SELECT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Power BI Desktop khóa quyền đọc đồng thời hai bảng DMV trong cùng một phiên làm việc"
+        },
+        {
+          "id": "b",
+          "text": "Vì các bảng TMSCHEMA không có cột khóa chính (ID) nên không thể liên kết với nhau ở bất kỳ tầng nào"
+        },
+        {
+          "id": "c",
+          "text": "Vì trình phân tích truy vấn cho DMV là Data Mining parser sử dụng cú pháp SELECT (DMX) không hỗ trợ đầy đủ SQL chuẩn"
+        },
+        {
+          "id": "d",
+          "text": "Vì DAX Studio chỉ cho phép chạy câu lệnh DAX thuần túy và tự động chặn mọi từ khóa SQL"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Mặc dù câu truy vấn DMV trông giống SQL chuẩn, bộ máy thực thi thực tế là Data Mining parser dựa trên cú pháp SELECT (DMX). Do đó, các mệnh đề SQL đầy đủ như JOIN hay GROUP BY không được hỗ trợ. Để kết hợp dữ liệu từ nhiều DMV (như TMSCHEMA_RELATIONSHIPS với TMSCHEMA_TABLES và TMSCHEMA_COLUMNS), ta cần truy vấn riêng từng DMV (SELECT *) rồi thực hiện phép nối bằng Power Query (M) qua hàm Table.NestedJoin. (Tham chiếu: Chương 10 – Mục Metadata reporting)",
+      "order_index": 20
+    },
+    {
+      "id": "d3db5050-85fa-45c6-b43e-4bd351014959",
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Khi xây dựng Standard metadata report bằng Power BI Desktop kết nối tới DMV của một file Power BI Desktop khác qua hàm AnalysisServices.Database(), những điểm kỹ thuật nào sau đây cần lưu ý?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giá trị server có dạng localhost:<port> xem ở thanh trạng thái DAX Studio, còn database GUID lấy từ DMV $SYSTEM.DBSCHEMA_CATALOGS"
+        },
+        {
+          "id": "b",
+          "text": "Các truy vấn staging DMV gốc nên tắt chế độ nạp vào data model (hiển thị chữ xám trong Power Query Editor)"
+        },
+        {
+          "id": "c",
+          "text": "Mỗi lần mở lại file Power BI Desktop nguồn ở phiên làm việc mới, phải cập nhật lại tham số cổng server và database ID"
+        },
+        {
+          "id": "d",
+          "text": "Cần cấu hình tương tự như vậy mỗi phiên làm việc đối với mô hình SSAS hoặc Azure Analysis Services trên máy chủ cố định"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Để kết nối DMV của file Power BI Desktop đang mở, ta lấy localhost:<port> từ góc dưới phải DAX Studio (hoặc PID + netstat -anop tcp) và lấy GUID database từ cột CATALOG_NAME / DATABASE_ID của $SYSTEM.DBSCHEMA_CATALOGS (a đúng). Trong Power Query Editor, các tham số và truy vấn DMV thô được cấu hình không load vào data model (b đúng). Vì cổng local và DB ID của Power BI Desktop thay đổi mỗi phiên mở file, cần cập nhật lại hai tham số khi làm mới ở phiên sau (c đúng). Tuy nhiên d sai vì hạn chế đổi port/ID này không xảy ra với mô hình Analysis Services (SSAS/AAS). (Tham chiếu: Chương 10 – Mục Standard metadata reports – Server and database parameters & Querying the DMVs from Power BI)",
+      "order_index": 21
+    },
+    {
+      "id": "134f6058-b264-4907-b03f-8f2aaaaf1539",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trong đoạn mã M dùng để làm giàu dữ liệu bảng Relationships từ $SYSTEM.TMSCHEMA_RELATIONSHIPS, cột [CrossFilteringBehavior] có giá trị số 1 và 2 được chuyển đổi lần lượt thành ý nghĩa gì để trực quan hơn trên báo cáo metadata?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 là Inactive Relationship và 2 là Active Relationship"
+        },
+        {
+          "id": "b",
+          "text": "1 là Import Mode và 2 là DirectQuery Mode"
+        },
+        {
+          "id": "c",
+          "text": "1 là Many-to-One và 2 là Many-to-Many"
+        },
+        {
+          "id": "d",
+          "text": "1 là Single Direction và 2 là Bidirectional"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong truy vấn M tăng cường dữ liệu cho bảng Relationships (sau các bước Table.NestedJoin với TablesDMV và ColumnsDMV), hàm Table.AddColumn tạo cột 'Cross-Filtering Behavior' dựa trên biểu thức điều kiện: nếu [CrossFilteringBehavior] = 1 thì trả về 'Single Direction', nếu = 2 thì trả về 'Bidirectional', còn lại là 'Other'. Trạng thái hoạt động của quan hệ nằm ở cột [IsActive] (được đổi tên thành 'Active Flag'). (Tham chiếu: Chương 10 – Mục Integrating and enhancing DMV data)",
+      "order_index": 22
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "ec842611-b22c-4aae-b1e3-7101688b98db",
+      "front_text": "Mục đích cốt lõi của việc tách biệt Workspace và Power BI App là gì?",
+      "back_text": "Cô lập môi trường tạo lập/kiểm thử (Workspace) khỏi môi trường tiêu thụ của người dùng cuối (App). Nhờ đó tác giả có thể chỉnh sửa, thử nghiệm báo cáo mới mà không làm gián đoạn người xem bên ngoài.",
+      "hint": "Cô lập tạo và xem",
+      "order_index": 1
+    },
+    {
+      "id": "e978bcdf-8b97-4c96-aad1-55efbfefeb67",
+      "front_text": "Khi nào người dùng Power BI Free và khách mời bên ngoài có thể xem Power BI App?",
+      "back_text": "Khi Workspace hỗ trợ App đó được gán vào Power BI Premium capacity. Nếu Workspace chạy trên dung lượng chia sẻ (shared capacity), mọi người xem App đều bắt buộc có bản quyền Pro.",
+      "hint": "Điều kiện bản quyền xem App",
+      "order_index": 2
+    },
+    {
+      "id": "0ac64b08-42bc-45d0-881a-99b8136e5d8f",
+      "front_text": "Ngoại lệ cộng tác trực tiếp trong Workspace áp dụng cho quy mô nhóm nào?",
+      "back_text": "Nhóm nhỏ khoảng 5–15 người dùng có bản quyền Pro/PPU cần tính tự phục vụ (self-service) cao: mọi người làm việc chung trong Workspace để thấy ngay bản mới nhất và tự tạo báo cáo Excel/Power BI từ dataset.",
+      "hint": "Nhóm nhỏ 5-15 người",
+      "order_index": 3
+    },
+    {
+      "id": "28928a8a-cde7-4a9f-8799-f402b1168d54",
+      "front_text": "Khuyến nghị thực hành tốt nhất khi gán quyền vào Workspace roles là gì?",
+      "back_text": "Gán các nhóm (AAD security groups, Microsoft 365 groups hoặc distribution lists) thay vì từng tài khoản cá nhân để dễ bảo trì và tránh rủi ro cấp thừa quyền.",
+      "hint": "Dùng nhóm thay vì cá nhân",
+      "order_index": 4
+    },
+    {
+      "id": "76449811-930d-44d1-809c-07704fb631e1",
+      "front_text": "Quy tắc vàng về Row-Level Security (RLS) giữa 4 vai trò trong Workspace là gì?",
+      "back_text": "Chỉ duy nhất vai trò Viewer tuân thủ (không ghi đè) RLS. Cả Contributor, Member và Admin đều ghi đè (override) RLS vì có quyền quản trị trên dataset của Workspace.",
+      "hint": "Ai ghi đè bảo mật dòng",
+      "order_index": 5
+    },
+    {
+      "id": "f5678445-44d6-43a0-9f13-9ac94f8b2a79",
+      "front_text": "Tại sao không nên dùng vai trò Viewer để phân phối báo cáo cho người dùng cuối đại trà?",
+      "back_text": "Vì Viewer xem được toàn bộ nội dung trong Workspace, bao gồm cả báo cáo đang làm dở (WIP) hoặc còn lỗi, dễ gây hiểu nhầm và ra quyết định sai; nên dùng App để phân phối.",
+      "hint": "Rủi ro lộ báo cáo WIP",
+      "order_index": 6
+    },
+    {
+      "id": "33bbb0d3-8654-4ebd-9438-58076c0cafd8",
+      "front_text": "Làm sao cấp quyền chia sẻ lại (reshare) cho người dùng giữ vai trò Viewer hoặc Contributor?",
+      "back_text": "Member hoặc Admin mở menu More options (...) của item -> Manage permissions -> tab Direct access -> chọn dấu ba chấm cạnh tên người dùng -> Add reshare.",
+      "hint": "Direct access và Add reshare",
+      "order_index": 7
+    },
+    {
+      "id": "a4ba4b2c-3fd3-4878-b073-d5f378947ca4",
+      "front_text": "Contributor có những quyền gì và thiếu quyền gì so với Member?",
+      "back_text": "Contributor tạo/sửa nội dung, lên lịch refresh và sửa kết nối gateway; nhưng mặc định không được xuất bản/cập nhật App, không chia sẻ hay quản lý quyền, và không thêm được thành viên.",
+      "hint": "Tạo sửa nhưng không xuất bản",
+      "order_index": 8
+    },
+    {
+      "id": "ba3d2e6e-0335-438d-8359-bccc48d84ce0",
+      "front_text": "Ai có quyền bật thiết lập 'Allow contributors to update the app for this workspace'?",
+      "back_text": "Chỉ duy nhất Workspace Admin mới bật được thiết lập này trong Workspace Settings -> Advanced. Ngay cả vai trò Member cũng không có quyền cấu hình mục này.",
+      "hint": "Quyền độc quyền trong Settings",
+      "order_index": 9
+    },
+    {
+      "id": "004ca3fa-8e7d-449d-b2e7-a233b26867a6",
+      "front_text": "Những quyền nào thuộc độc quyền của Workspace Admin mà Member không có?",
+      "back_text": "Thêm Admin khác, chỉnh sửa Workspace Settings, xóa Workspace, gán Workspace vào Premium capacity (nếu có quyền capacity), và cho phép Contributor cập nhật App.",
+      "hint": "Bốn quyền cao nhất của Admin",
+      "order_index": 10
+    },
+    {
+      "id": "498fb7d9-7249-4374-bfc7-a988bb81d10c",
+      "front_text": "Cần làm gì trước khi xóa một Workspace đang có Power BI App đã xuất bản?",
+      "back_text": "Phải gỡ xuất bản (unpublish) App trước thông qua menu ba chấm cạnh nút Access; nếu không người dùng App sẽ gặp lỗi khi truy cập hoặc làm mới nội dung.",
+      "hint": "Tránh lỗi cho người dùng App",
+      "order_index": 11
+    },
+    {
+      "id": "8694012d-96c9-44ec-9e81-7cb85c650ed7",
+      "front_text": "Mô hình 'Datasets across workspaces' đòi hỏi quyền cốt lõi nào để tác giả báo cáo tạo nội dung?",
+      "back_text": "Cần bật thiết lập tenant tương ứng và cấp quyền Build ('Allow recipients to build content with the data associated with this dataset') cho tác giả báo cáo, giúp bảo vệ dataset ở Workspace riêng theo nguyên tắc least-privileges.",
+      "hint": "Tách dataset khỏi report workspace",
+      "order_index": 12
+    },
+    {
+      "id": "8bde1cae-0631-4bc6-9a62-31ef3f50ede9",
+      "front_text": "Hai đặc điểm giới hạn quan trọng của 'My workspace' là gì?",
+      "back_text": "1) Mặc định chỉ cá nhân đó truy cập được (kể cả Global Admin hay Power BI Admin cũng không thấy); 2) Chứa được mọi loại nội dung NGOẠI TRỪ dataflows.",
+      "hint": "Riêng tư và không có dataflows",
+      "order_index": 13
+    },
+    {
+      "id": "f5dd9a5b-30b3-4acd-a997-10af8f024b90",
+      "front_text": "Dữ liệu trong dataset của 3 giai đoạn Dev, Test, Prod khác nhau thế nào trong Staged Deployments?",
+      "back_text": "Dev: lượng dữ liệu tối thiểu, không chứa dữ liệu nhạy cảm. Test: giới hạn nhóm UAT tin cậy, có thể chứa dữ liệu nhạy cảm. Prod: cùng schema, toàn bộ khối lượng và dữ liệu nhạy cảm.",
+      "hint": "Dữ liệu theo 3 môi trường",
+      "order_index": 14
+    },
+    {
+      "id": "16c32066-7068-4530-99c8-f20a9a099b26",
+      "front_text": "Sự khác biệt chính giữa dùng Power BI REST API (.NET) và module PowerShell MicrosoftPowerBIMgmt?",
+      "back_text": "REST API (.NET) yêu cầu đăng ký App trên Azure AD (Delegated permissions) để lấy Client ID nhưng hỗ trợ đầy đủ mọi API. PowerShell module dễ viết lệnh hơn, không cần đăng ký App nhưng có thể thiếu một số thao tác API.",
+      "hint": "So sánh REST API và PowerShell",
+      "order_index": 15
+    },
+    {
+      "id": "b7213557-078f-4163-8567-c4d5ecfdaa17",
+      "front_text": "Các lệnh PowerShell cơ bản để cài đặt và đăng nhập Power BI service là gì?",
+      "back_text": "Set-ExecutionPolicy RemoteSigned -> Install-Module MicrosoftPowerBIMgmt -Force -> Connect-PowerBIServiceAccount (hoặc alias Login-PowerBI).",
+      "hint": "Chuỗi 3 lệnh PowerShell chuẩn",
+      "order_index": 16
+    },
+    {
+      "id": "b4aae6fb-aaca-4356-87a5-240366864844",
+      "front_text": "GUID (RFC 4122) của Workspace và Dataset có thể lấy nhanh bằng cách nào trên trình duyệt?",
+      "back_text": "Mở Settings của dataset trong Power BI service và đọc 2 chuỗi GUID trên thanh URL: /groups/<workspace-guid>/settings/datasets/<dataset-guid> (hoặc dùng REST API như Get Reports).",
+      "hint": "Đọc mã định danh từ URL",
+      "order_index": 17
+    },
+    {
+      "id": "c9a66498-1d67-4f27-9a36-a66e4310ab0a",
+      "front_text": "Power BI Deployment Pipelines yêu cầu bản quyền gì và tự động hóa chuyển đổi nguồn dữ liệu bằng cách nào?",
+      "back_text": "Yêu cầu Power BI Premium hoặc PPU. Dùng biểu tượng tia sét (Deployment settings) để cấu hình Data source rules và Parameter rules (không cần viết script hay tìm GUID).",
+      "hint": "Triển khai không cần code",
+      "order_index": 18
+    },
+    {
+      "id": "4c0a0705-0a70-469b-9077-bc02d1bff24e",
+      "front_text": "Khi gắn Sensitivity label trong Power BI Desktop rồi xuất bản lên service, điều gì xảy ra?",
+      "back_text": "Cả dataset và report xuất bản lên Power BI service đều tự động được gắn nhãn độ nhạy đó (yêu cầu có bản quyền Azure Information Protection và đã bật Tenant settings).",
+      "hint": "Nhãn lan từ Desktop lên",
+      "order_index": 19
+    },
+    {
+      "id": "2bcc6210-10b9-4833-bdea-55aadeb17876",
+      "front_text": "Chính sách Data Loss Prevention (DLP) trong Power BI kích hoạt khi nào và phát hiện được gì?",
+      "back_text": "Đánh giá khi nội dung được publish hoặc refresh; phát hiện hơn 250 loại PII chuẩn (SSN, hộ chiếu, TFN Úc...) và quy tắc tùy chỉnh để tuân thủ GDPR, HIPAA, COPPA..., gửi policy tip và email/cảnh báo.",
+      "hint": "Kích hoạt khi publish và refresh",
+      "order_index": 20
+    },
+    {
+      "id": "1ea01174-b1ad-4b0f-8fa5-189bfcffd203",
+      "front_text": "Tại sao file .pbit trên OneDrive for Business tối ưu cho quản lý phiên bản, và nội dung nào không có Version History?",
+      "back_text": ".pbit chỉ lưu queries, DAX, visuals (không chứa dữ liệu) nên rất nhẹ; bấm Restore sẽ tạo bản mới (ví dụ Version 4.0) từ bản cũ. Dashboards và báo cáo tạo trực tiếp trên service không có version history.",
+      "hint": "Template nhẹ và giới hạn dashboard",
+      "order_index": 21
+    },
+    {
+      "id": "44fcec5e-bccf-40e9-884d-118cd72950c5",
+      "front_text": "Quản lý mã nguồn chuyên sâu dùng đuôi file nào cho M và DAX, và công cụ MSHGQM giúp ích gì?",
+      "back_text": "M lưu thành .pq (Visual Studio + Azure DevOps/Git), base DAX measures lưu thành .msdax. Công cụ miễn phí MSHGQM chứa hơn 200 định nghĩa DAX tham số hóa và chia sẻ công thức tùy chỉnh qua file JSON.",
+      "hint": "Đuôi file .pq, .msdax và JSON",
+      "order_index": 22
+    },
+    {
+      "id": "414579d6-a813-43f8-a7d7-9081c5ca22dc",
+      "front_text": "Field descriptions hiển thị ở đâu, và tại sao không nên phụ thuộc hoàn toàn vào chúng trên report canvas?",
+      "back_text": "Hiển thị khi rê chuột ở Fields pane, input field wells và Properties pane (không hiện trực tiếp trên visual của report canvas và không hiện trong Excel). Cần DAX text measure ở Tooltips nếu muốn hiện cho người xem cuối.",
+      "hint": "Phạm vi hiển thị mô tả",
+      "order_index": 23
+    },
+    {
+      "id": "05b43fcf-d79a-4c73-8978-ac79b20e3f47",
+      "front_text": "Hạn chế cú pháp của Analysis Services DMVs ($SYSTEM.TMSCHEMA_*) và cách khắc phục trong Power BI là gì?",
+      "back_text": "DMVs dùng Data Mining parser (SELECT DMX) nên KHÔNG hỗ trợ JOIN hay GROUP BY. Khắc phục bằng cách dùng SELECT * qua AnalysisServices.Database() rồi nối bảng trong Power Query bằng Table.NestedJoin.",
+      "hint": "DMX không JOIN, nối bằng M",
+      "order_index": 24
+    }
+  ],
+  "reading": {
+    "id": "51dbeb85-9ef0-48b0-9ebf-94154746da83",
+    "title": "Governing Enterprise Power BI Workspaces, Lifecycles, and Metadata",
+    "word_count": 700,
+    "estimated_minutes": 4,
+    "selected_types": [
+      "matching_headings",
+      "tfng",
+      "table_completion"
+    ],
+    "selection_rationale": "Ba dạng Matching Headings, True/False/Not Given, Table Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "In enterprise Microsoft Power BI deployments, governance begins with a clear separation between content creation and content consumption. Workspaces act as collaborative containers for datasets, reports, dashboards, and scorecards, whereas Power BI apps package approved assets for broad business distribution. All contributors collaborating inside a workspace require a Power BI Pro license, and app consumers similarly need Pro licenses unless the underlying workspace is assigned to Power BI Premium capacity, which unlocks read access for Free users and external guests. While small, self-service teams of five to fifteen Pro users sometimes collaborate directly inside a single workspace to gain immediate visibility, larger organizations restrict workspace creation via tenant settings. By contrast, every user's personal My workspace functions strictly as a private scratchpad: even Global and Power BI administrators lack default access to it, and it cannot host dataflows."
+      },
+      {
+        "label": "B",
+        "text": "Access control within a workspace relies on four hierarchical security roles—Viewer, Contributor, Member, and Admin—preferably assigned to Azure Active Directory or Microsoft 365 groups rather than individual accounts. A critical security distinction governs row-level security (RLS): Viewer is the sole role that respects RLS boundaries, because Contributor, Member, and Admin effectively act as dataset administrators and override RLS rules. Consequently, Viewer suits QA testers or early-look stakeholders, though broad consumer sharing via Viewer is discouraged because it exposes work-in-progress content. Contributors can author content and schedule refreshes, yet only an Admin can enable the setting that allows Contributors to update the workspace app, add other Admins, modify workspace settings, or delete the workspace after unpublishing its app. To enforce a least-privileges architecture, enterprises often isolate datasets in a dedicated workspace and grant report authors Build permission to connect across workspaces without altering the underlying model."
+      },
+      {
+        "label": "C",
+        "text": "To prevent untested changes from reaching decision-makers, BI teams implement staged deployments across Development, Test, and Production workspaces. Data exposure mirrors each stage: Development datasets hold minimal records and exclude sensitive fields, Test datasets are restricted to trusted user acceptance testing (UAT) groups, and Production datasets carry full data volumes. Automating content migration across these stages historically required custom PowerShell scripts calling the Power BI REST API—which demands Azure Active Directory app registration with Delegated permissions—or using the MicrosoftPowerBIMgmt PowerShell module, both of which depend on RFC 4122 globally unique identifiers (GUIDs). For Premium and Premium Per User (PPU) environments, Microsoft instead recommends Deployment Pipelines, a no-code interface featuring three stages and automated Deployment settings such as Data source rules and Parameter rules."
+      },
+      {
+        "label": "D",
+        "text": "Protecting sensitive information and preserving version history form the next pillar of content management. Through Microsoft Information Protection, administrators define sensitivity labels in the Microsoft 365 compliance portal and enable tenant settings so authors can classify assets; applying a label inside Power BI Desktop automatically tags both the published dataset and report. Complementing labels, Data Loss Prevention (DLP) policies evaluate content upon publishing or refreshing against over 250 standard personally identifiable information (PII) types and custom rules, issuing policy tips and compliance alerts. For application lifecycle management, Microsoft recommends storing lightweight Power BI template (.pbit) files—which retain queries, DAX, and visuals without data—in OneDrive for Business to leverage Version History, noting that dashboards created in the service lack version history. Mature teams also extract core M queries (.pq) and base DAX measures (.msdax) into Azure DevOps Git repositories, or share standardized JSON calculation definitions via the free MSHGQM tool."
+      },
+      {
+        "label": "E",
+        "text": "As semantic models expand to hundreds of measures, structured metadata management ensures report authors interpret business logic accurately. Dataset designers enter field descriptions in Power BI Desktop's Model view, surfacing tooltips in the Fields pane and visual field wells, though these descriptions remain invisible on report canvas visuals and in Microsoft Excel connections. External utilities such as Metadata Mechanic streamline bulk updates like hiding columns or formatting whole numbers. For automated auditing, engineers query Analysis Services Dynamic Management Views (DMVs) such as $SYSTEM.TMSCHEMA_MEASURES and $SYSTEM.TMSCHEMA_RELATIONSHIPS via DAX Studio or Power BI's AnalysisServices.Database connector. DMVs use the Data Mining parser with SELECT (DMX), so SQL JOIN and GROUP BY clauses are unsupported; analysts join raw DMV tables in Power Query using Table.NestedJoin and update the server port and database GUID when Desktop reopens."
+      }
+    ],
+    "sections": [
+      {
+        "id": "9969ec56-005d-47f4-a096-61527fed80bd",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the most suitable heading for each paragraph.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "a",
+            "text": "i. Automating staged releases across isolated environments"
+          },
+          {
+            "id": "b",
+            "text": "ii. Role hierarchy, RLS overrides, and cross-workspace models"
+          },
+          {
+            "id": "c",
+            "text": "iii. Bulk metadata editing and DMV query constraints"
+          },
+          {
+            "id": "d",
+            "text": "iv. Separating creation from consumption and personal sandboxes"
+          },
+          {
+            "id": "e",
+            "text": "v. Data classification, compliance scanning, and file versioning"
+          },
+          {
+            "id": "f",
+            "text": "vi. Migrating legacy on-premises gateways to cloud capacities"
+          }
+        ],
+        "items": [
+          {
+            "id": "6977d2e7-86b0-44d5-8729-23d01a7d5bef",
+            "order_index": 1,
+            "prompt": "Paragraph A",
+            "correct_option_id": "d",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "governance begins with a clear separation between content creation and content consumption."
+            },
+            "explanation": "Đáp án là iv. Separating creation from consumption and personal sandboxes; đoạn A cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "b48f8f94-4cec-4e3a-b9f0-82cce42133d0",
+            "order_index": 2,
+            "prompt": "Paragraph B",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Access control within a workspace relies on four hierarchical security roles—Viewer, Contributor, Member, and Admin—preferably assigned to Azure Active Directory or Microsoft 365 groups rather than individual accounts."
+            },
+            "explanation": "Đáp án là ii. Role hierarchy, RLS overrides, and cross-workspace models; đoạn B cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "428e73e4-8b24-4831-9926-502c2b2dacb8",
+            "order_index": 3,
+            "prompt": "Paragraph C",
+            "correct_option_id": "a",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "nce testing (UAT) groups, and Production datasets carry full data volumes. Automating content migration across these stages historically required custom PowerShell scripts calling"
+            },
+            "explanation": "Đáp án là i. Automating staged releases across isolated environments; đoạn C cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "7467f521-e16c-4fb5-82b4-e78d2142863d",
+            "order_index": 4,
+            "prompt": "Paragraph D",
+            "correct_option_id": "e",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "ying a label inside Power BI Desktop automatically tags both the published dataset and report. Complementing labels, Data Loss Prevention (DLP) policies evaluate content upon publi"
+            },
+            "explanation": "Đáp án là v. Data classification, compliance scanning, and file versioning; đoạn D cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "6a2ff2a7-42c8-4e92-9717-935f91394638",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Choose TRUE if the statement agrees with the passage, FALSE if it contradicts the passage, or NOT GIVEN if the passage does not say.",
+        "items": [
+          {
+            "id": "ccc7b21c-2f13-483f-96ba-d98964a0d2a2",
+            "order_index": 5,
+            "prompt": "Global Power BI administrators are automatically granted read-only access to the contents of every user's My workspace.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "even Global and Power BI administrators lack default access to it, and it cannot host dataflows."
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn A nêu rõ ngay cả Global và Power BI administrators cũng không có quyền truy cập mặc định vào My workspace của người dùng cá nhân. (Tham chiếu: Chương 10 – Mục My workspace)"
+          },
+          {
+            "id": "2d9b40bb-f884-4cea-bed4-fbf385b7f812",
+            "order_index": 6,
+            "prompt": "Assigning an employee to the Contributor role ensures that row-level security (RLS) filters continue to restrict what data they see in the workspace.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Viewer is the sole role that respects RLS boundaries, because Contributor, Member, and Admin effectively act as dataset administrators and override RLS rules."
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn B khẳng định chỉ có Viewer tuân thủ RLS, còn Contributor (cùng Member và Admin) đều ghi đè quy tắc RLS. (Tham chiếu: Chương 10 – Mục Workspace roles and rights)"
+          },
+          {
+            "id": "cffba15a-b6db-4caa-b5c9-68ea88cdb2c6",
+            "order_index": 7,
+            "prompt": "Using Power BI Deployment Pipelines eliminates the need to write custom scripts or manually track GUIDs when migrating content across stages.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "omating content migration across these stages historically required custom PowerShell scripts calling the Power BI REST API—which demands Azure Active Directory app registration wi"
+            },
+            "explanation": "Phát biểu là TRUE vì đoạn C đối chiếu việc tự động hóa trước đây cần custom script và GUIDs với Deployment Pipelines là giao diện không cần code (no-code interface) dành cho Premium/PPU. (Tham chiếu: Chương 10 – Mục Power BI deployment pipelines)"
+          },
+          {
+            "id": "caddc8b6-171a-4b8c-8eda-92ee6f0f8fda",
+            "order_index": 8,
+            "prompt": "Field descriptions entered in Power BI Desktop's Model view are automatically exported as cell comments when users connect via Microsoft Excel.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "these descriptions remain invisible on report canvas visuals and in Microsoft Excel connections."
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn E nêu rõ field descriptions không hiển thị khi kết nối từ Microsoft Excel (cũng như không hiện trực tiếp trên report canvas visuals). (Tham chiếu: Chương 10 – Mục View field descriptions)"
+          }
+        ]
+      },
+      {
+        "id": "6a4ce486-b74f-4e31-92af-e89089b4cb40",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table using no more than the stated number of words from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "gaps": [
+          {
+            "id": "ad31ea59-3d6e-4a56-a30c-663866249bc0",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "Build",
+              "build"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "To enforce a least-privileges architecture, enterprises often isolate datasets in a dedicated workspace and grant report authors Build permission to connect across workspaces without altering the underlying model."
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là Build."
+          },
+          {
+            "id": "64aacfef-104f-4d3a-b6b8-dd6e473a2370",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "250"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Protecting sensitive information and preserving version history form the next pillar of content management."
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là 250."
+          },
+          {
+            "id": "fa8b9e08-10e8-481f-a112-aeccd2bdfd32",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "template",
+              "Power BI template",
+              "Template"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "For application lifecycle management, Microsoft recommends storing lightweight Power BI template (."
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là template."
+          },
+          {
+            "id": "44147241-d0c5-4328-bb7e-3afa80d26193",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "Table.NestedJoin",
+              "table.nestedjoin"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "DMVs use the Data Mining parser with SELECT (DMX), so SQL JOIN and GROUP BY clauses are unsupported; analysts join raw DMV tables in Power Query using Table."
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là Table.NestedJoin."
+          }
+        ],
+        "table": {
+          "headers": [
+            "Governance Area",
+            "Mechanism / File / Tool",
+            "Key Rule or Limitation"
+          ],
+          "rows": [
+            [
+              "Cross-workspace modeling",
+              "{{gap_1}} permission",
+              "Allows report authors to build content without editing the source dataset"
+            ],
+            [
+              "Data Loss Prevention",
+              "DLP policies",
+              "Evaluates over {{gap_2}} standard PII types upon publish or refresh"
+            ],
+            [
+              "Version control",
+              "{{gap_3}} files (.pbit)",
+              "Preserves queries, DAX, and visuals without data; service dashboards lack history"
+            ],
+            [
+              "Metadata auditing",
+              "Power Query {{gap_4}}",
+              "Joins raw DMV tables because SELECT (DMX) lacks SQL JOIN and GROUP BY"
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -861,5 +861,257 @@
       "hint": "Kết hợp `IN (10, 20)`, hai biểu thức `LIKE` và đừng quên dấu ngoặc đơn cho `OR`.",
       "order_index": 24
     }
-  ]
+  ],
+  "reading": {
+    "id": "69f866c0-cd6c-4362-8463-c2f831c8e091",
+    "title": "Querying Relational Tables: Filtering, Formatting, and Null Semantics",
+    "word_count": 420,
+    "estimated_minutes": 7,
+    "selected_types": [
+      "matching_headings",
+      "tfng",
+      "summary_completion"
+    ],
+    "selection_rationale": "Chương 1 SQL Cookbook kết hợp cấu trúc phân nhóm mệnh đề truy vấn (hợp Matching Headings), các bẫy logic về NULL và alias (hợp TFNG), và quy tắc viết truy vấn cơ bản (hợp Summary Completion).",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Retrieving data from a relational table appears straightforward at first glance, yet subtle differences in clause evaluation frequently trip up analysts. While the SELECT list dictates which columns appear in the final output, the WHERE clause filters rows before any projection or sorting occurs. Relying on SELECT * during exploratory work is convenient, but production queries benefit from explicit column lists that insulate downstream pipelines from unexpected schema changes."
+      },
+      {
+        "label": "B",
+        "text": "A common point of confusion arises when developers reference a column alias created in the SELECT clause inside a WHERE predicate. Because most SQL engines logically evaluate FROM and WHERE prior to SELECT, an alias defined in the projection phase does not yet exist when row filtering executes. Wrapping the initial query as an inline view—or Common Table Expression—resolves this scope boundary cleanly."
+      },
+      {
+        "label": "C",
+        "text": "Handling missing values requires equal discipline. In three-valued SQL logic, NULL represents an unknown state rather than zero or an empty string; consequently, comparing any value to NULL with standard equality operators evaluates to UNKNOWN instead of TRUE. Analysts must use IS NULL or IS NOT NULL predicates, and lean on COALESCE to substitute sensible defaults before arithmetic or string concatenation."
+      },
+      {
+        "label": "D",
+        "text": "Finally, readable output often demands conditional labeling and deterministic sampling. CASE expressions allow queries to bucket numeric metrics into human-readable tiers directly inside the result set, while engine-specific clauses such as LIMIT or FETCH FIRST restrict row volume. When random rows are required, ordering by a non-deterministic function before limiting ensures unbiased inspection without scanning full downstream reports."
+      }
+    ],
+    "sections": [
+      {
+        "id": "a45dd1b8-37b3-4452-b2fd-0b77c1695ac6",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the correct heading for paragraphs A–D from the list below.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "i",
+            "text": "Why three-valued logic breaks standard equality checks"
+          },
+          {
+            "id": "ii",
+            "text": "Resolving evaluation order limits with inline views"
+          },
+          {
+            "id": "iii",
+            "text": "Projection discipline and early row filtering"
+          },
+          {
+            "id": "iv",
+            "text": "Categorizing outputs and controlling result size"
+          },
+          {
+            "id": "v",
+            "text": "Optimizing multi-table joins for large warehouses"
+          }
+        ],
+        "items": [
+          {
+            "id": "4facaa02-8a11-4c3b-b6b3-56f71814da0a",
+            "order_index": 1,
+            "prompt": "Paragraph A",
+            "correct_option_id": "iii",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "While the SELECT list dictates which columns appear in the final output, the WHERE clause filters rows before any projection"
+            },
+            "explanation": "Đoạn A tập trung vào việc chọn cột rõ ràng (projection discipline) và vai trò lọc dòng sớm của WHERE."
+          },
+          {
+            "id": "6fed71a0-4e1b-4bc6-89df-a592596c11a4",
+            "order_index": 2,
+            "prompt": "Paragraph B",
+            "correct_option_id": "ii",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Wrapping the initial query as an inline view—or Common Table Expression—resolves this scope boundary cleanly."
+            },
+            "explanation": "Đoạn B giải thích lỗi dùng alias trong WHERE do thứ tự thực thi và cách khắc phục bằng inline view / CTE."
+          },
+          {
+            "id": "6446e415-d910-4d2c-b48e-46ca17ca862f",
+            "order_index": 3,
+            "prompt": "Paragraph C",
+            "correct_option_id": "i",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "comparing any value to NULL with standard equality operators evaluates to UNKNOWN instead of TRUE."
+            },
+            "explanation": "Đoạn C nói về logic 3 giá trị của NULL và lý do phép so sánh `=` không hoạt động như kỳ vọng."
+          },
+          {
+            "id": "205baf60-c03a-448e-8851-ea37bb1c860a",
+            "order_index": 4,
+            "prompt": "Paragraph D",
+            "correct_option_id": "iv",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "CASE expressions allow queries to bucket numeric metrics... while engine-specific clauses such as LIMIT or FETCH FIRST restrict row volume."
+            },
+            "explanation": "Đoạn D đề cập đến phân nhóm kết quả bằng CASE và giới hạn số dòng trả về."
+          }
+        ]
+      },
+      {
+        "id": "3c2bbfdf-5796-4c56-a5f2-82a6e9b1e38f",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage?",
+        "items": [
+          {
+            "id": "6a96c39f-9c1c-4415-a37f-eda101d7500d",
+            "order_index": 5,
+            "prompt": "Using SELECT * in production queries helps protect downstream pipelines from schema changes.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "production queries benefit from explicit column lists that insulate downstream pipelines from unexpected schema changes."
+            },
+            "explanation": "Trái ngược với bài đọc (FALSE): bài viết khẳng định liệt kê cột tường minh mới bảo vệ pipeline, còn SELECT * chỉ tiện khi khám phá dữ liệu."
+          },
+          {
+            "id": "51aac372-14bc-4d62-a5f3-bb791ab2f025",
+            "order_index": 6,
+            "prompt": "Most SQL engines evaluate the FROM and WHERE clauses before processing SELECT aliases.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Because most SQL engines logically evaluate FROM and WHERE prior to SELECT, an alias defined in the projection phase does not yet exist"
+            },
+            "explanation": "Khớp trực tiếp với thông tin ở đoạn B (TRUE)."
+          },
+          {
+            "id": "785e68ff-f9a7-49b3-b71f-cba0eb9048cc",
+            "order_index": 7,
+            "prompt": "COALESCE runs significantly faster than CASE expressions in all modern relational databases.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "lean on COALESCE to substitute sensible defaults before arithmetic or string concatenation."
+            },
+            "explanation": "Bài đọc có nhắc tới COALESCE và CASE nhưng hoàn toàn không so sánh tốc độ thực thi giữa chúng (NOT GIVEN)."
+          }
+        ]
+      },
+      {
+        "id": "7bd72eff-6e5b-4846-bdd1-85864bade5a7",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "blocks": [
+          {
+            "body": "In SQL three-valued logic, NULL does not mean zero; instead, it indicates an {{gap_1}} state. Therefore, analysts should rely on IS NULL predicates and use {{gap_2}} to provide fallback values before performing calculations. When classifying numbers into readable groups, {{gap_3}} expressions are recommended."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "cce52f9a-a7af-4064-9425-103ea7e0f6f1",
+            "gap_key": "gap_1",
+            "order_index": 8,
+            "accepted_answers": [
+              "unknown"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "NULL represents an unknown state rather than zero or an empty string"
+            },
+            "explanation": "Đoạn C ghi rõ NULL đại diện cho trạng thái 'unknown'."
+          },
+          {
+            "id": "d36efd9a-863a-4db4-92aa-5296bb530104",
+            "gap_key": "gap_2",
+            "order_index": 9,
+            "accepted_answers": [
+              "COALESCE",
+              "coalesce"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "lean on COALESCE to substitute sensible defaults before arithmetic"
+            },
+            "explanation": "Đoạn C nêu hàm COALESCE dùng để thay thế giá trị mặc định trước khi tính toán."
+          },
+          {
+            "id": "a868c36c-829c-4992-9e76-f6a99aa5e1f2",
+            "gap_key": "gap_3",
+            "order_index": 10,
+            "accepted_answers": [
+              "CASE",
+              "case"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "CASE expressions allow queries to bucket numeric metrics into human-readable tiers"
+            },
+            "explanation": "Đoạn D chỉ ra biểu thức CASE dùng để phân nhóm các chỉ số dạng số."
+          }
+        ]
+      }
+    ]
+  }
 }

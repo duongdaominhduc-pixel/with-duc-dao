@@ -48,6 +48,7 @@ export interface ChapterItem {
   summary: string;
   questionCount: number;
   flashcardCount: number;
+  readingCount?: number;
   progress: ChapterProgress | null;
 }
 
@@ -294,6 +295,7 @@ export async function getBookWithChapters(
       summary: c.summary,
       questionCount: c.questionCount || 0,
       flashcardCount: c.flashcardCount || 0,
+      readingCount: c.readingCount || 0,
       progress: progMap.get(c.id) || null,
     })),
   };

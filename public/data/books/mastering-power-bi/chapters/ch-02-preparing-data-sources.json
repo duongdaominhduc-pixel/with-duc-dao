@@ -1,0 +1,1268 @@
+{
+  "chapter_id": "2da620d6-605f-4b7a-9b6e-99e8f8ade16b",
+  "chapter_number": 2,
+  "slug": "ch-02-preparing-data-sources",
+  "title": "Chương 2: Preparing Data Sources (Chuẩn bị nguồn dữ liệu)",
+  "summary": "Chương 2 trình bày toàn diện quy trình chuẩn bị nguồn dữ liệu cho Power BI, bắt đầu từ nguyên tắc đẩy biến đổi về hệ thống nguồn và cơ chế Query folding (bao gồm Partial query folding và Value.NativeQuery). Chương phân tích chiến lược thiết kế truy vấn theo từng chế độ lưu trữ (Import với xVelocity và Data Gateway, DirectQuery với Dynamic M parameters, Composite models với Dual mode và Hybrid tables), quản trị kết nối, xác thực, Privacy Levels, tối ưu tùy chọn Power BI Desktop, cũng như thiết kế lớp SQL views trong schema chung, bảng Date dimension (Mark as date table), bảng Product với LEFT JOIN và xử lý Slowly Changing Dimensions (SCD).",
+  "questions": [
+    {
+      "id": "aabda9ff-24d3-4149-bdda-04fe1ac16ab7",
+      "prompt": "Trong Power BI, cách tiếp cận nào được khuyến nghị ưu tiên hàng đầu khi cần thực hiện các phép biến đổi dữ liệu (như join bảng, lọc dòng, hoặc thêm cột mới)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thực hiện trực tiếp trong hệ thống nguồn (như Azure SQL hoặc Azure Synapse SQL) trước khi đưa vào Power BI"
+        },
+        {
+          "id": "b",
+          "text": "Viết toàn bộ logic biến đổi bằng Power Query (M) trong Power BI Desktop để dễ quản lý tập trung"
+        },
+        {
+          "id": "c",
+          "text": "Tạo các DAX calculated columns và calculated tables ngay trong mô hình dữ liệu của Power BI"
+        },
+        {
+          "id": "d",
+          "text": "Xuất dữ liệu từ kho dữ liệu ra các tệp Excel trung gian rồi áp dụng công thức trước khi nạp"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Sách nhấn mạnh việc triển khai biến đổi ở hệ thống nguồn (data warehouse/source of truth) là chuẩn mực tốt nhất để đảm bảo tính bảo trì và hỗ trợ lâu dài. Phương án b và c đặt logic nặng ra ngoài kho dữ liệu chính (trong đó DAX còn xếp sau M nếu buộc phải làm ở Power BI), còn phương án d phá vỡ kiến trúc chuẩn và thiếu ổn định. (Tham chiếu: Chương 2 – Mục Query folding)",
+      "order_index": 1,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "1b6e2aef-7579-4c13-8678-d519cf67ba6a",
+      "prompt": "Làm thế nào để kiểm tra trực tiếp một bước biến đổi trong Power Query Editor có đang tận dụng được cơ chế Query folding về hệ thống nguồn hay không?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mở thẻ Model view và kiểm tra biểu tượng tia sét trên đường nối giữa các bảng dữ liệu"
+        },
+        {
+          "id": "b",
+          "text": "Nhấp chuột phải vào bước cuối cùng trong khung Query Settings và xem tùy chọn View Native Query có khả dụng không"
+        },
+        {
+          "id": "c",
+          "text": "Kiểm tra thanh Formula Bar xem hàm M có bắt đầu bằng tiền tố Sql.Database hay không"
+        },
+        {
+          "id": "d",
+          "text": "Chạy Performance Analyzer trong Report view và quan sát thời gian thực thi của DAX query"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong khung Query Settings (Applied Steps), khi nhấp chuột phải vào một bước, nếu tùy chọn View Native Query sáng lên và hiển thị được câu truy vấn gốc (ví dụ SQL) thì bước đó đã fold thành công; nếu bị làm mờ (grayed out), bước đó chạy bằng tài nguyên cục bộ. Các phương án a, c, d không phải cách kiểm tra Query folding của Power Query. (Tham chiếu: Chương 2 – Mục Query folding)",
+      "order_index": 2,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "56982f0d-3200-4a2e-b379-7eca8d9d4797",
+      "prompt": "Một kỹ sư BI viết truy vấn M gồm 5 bước trên nguồn SQL Server: bước 1 và 2 là lọc dòng và bỏ cột; bước 3 gọi một hàm M tùy chỉnh không thể fold; bước 4 và 5 là lọc thêm điều kiện đơn giản. Điều gì sẽ xảy ra với quá trình thực thi?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bước 1, 2, 4 và 5 đều được fold thành một câu SQL duy nhất, chỉ riêng bước 3 chạy cục bộ"
+        },
+        {
+          "id": "b",
+          "text": "Toàn bộ cả 5 bước đều bị buộc chạy trên tài nguyên cục bộ do có sự xuất hiện của bước 3"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ bước 1 và 2 được fold xuống SQL Server; từ bước 3 trở đi (gồm cả bước 4 và 5) đều chạy cục bộ"
+        },
+        {
+          "id": "d",
+          "text": "Power Query Editor sẽ báo lỗi biên dịch và từ chối làm mới dữ liệu cho đến khi xóa bước 3"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đây là nguyên lý Partial query folding: một khi một bước biến đổi không thể fold được (bước 3), mọi bước tiếp theo sau nó (bước 4 và 5) cũng không thể fold và phải xử lý trên tài nguyên cục bộ đối với tập kết quả trả về từ bước 2. Do đó luôn cần đẩy các bước fold được lên đầu và bước không fold xuống cuối. (Tham chiếu: Chương 2 – Mục Partial query folding)",
+      "order_index": 3,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "898907bc-92b4-4811-8186-a66cd5f0fa40",
+      "prompt": "Khi sử dụng hàm `Value.NativeQuery()` để truyền trực tiếp một câu lệnh SQL tùy biến xuống cơ sở dữ liệu nguồn, lưu ý quan trọng nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu trả về từ `Value.NativeQuery()` không cần bước xác thực người dùng nếu chạy trên máy chủ nội bộ"
+        },
+        {
+          "id": "b",
+          "text": "Power Query tự động phân tích cú pháp SQL trong `Value.NativeQuery()` để tiếp tục fold các bước M phía sau"
+        },
+        {
+          "id": "c",
+          "text": "Hàm `Value.NativeQuery()` chỉ hoạt động với chế độ Import và bị vô hiệu hóa hoàn toàn ở chế độ DirectQuery"
+        },
+        {
+          "id": "d",
+          "text": "Mọi bước biến đổi M thêm vào sau hàm `Value.NativeQuery()` sẽ chỉ chạy trên tài nguyên cục bộ chứ không fold tiếp vào SQL"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi dùng `Value.NativeQuery()`, bất kỳ biến đổi M nào đặt sau hàm này đều chỉ thực thi bằng tài nguyên cục bộ (không fold ngược vào câu SQL gốc). Vì vậy câu SQL truyền vào phải chứa trọn vẹn logic cần thiết hoặc chỉ trả về tập dữ liệu nhỏ. Các phương án b, c, d đều sai về cơ chế của `Value.NativeQuery()`. (Tham chiếu: Chương 2 – Mục Partial query folding)",
+      "order_index": 4,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "f79ebf00-df5e-4225-bfc0-782c99f4acc1",
+      "prompt": "Những loại nguồn dữ liệu nào sau đây KHÔNG hỗ trợ Query folding hoặc chỉ hỗ trợ rất hạn chế, khiến các bước xử lý chủ yếu phụ thuộc vào M engine cục bộ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tệp Microsoft Excel và tệp văn bản lưu trên máy cục bộ hoặc Azure Blob Storage"
+        },
+        {
+          "id": "b",
+          "text": "Hệ quản trị cơ sở dữ liệu quan hệ như SQL Server hoặc Oracle Database"
+        },
+        {
+          "id": "c",
+          "text": "Các nguồn danh sách như SharePoint lists, Active Directory và Microsoft Exchange"
+        },
+        {
+          "id": "d",
+          "text": "Kho dữ liệu đám mây quan hệ như Azure Synapse SQL thông qua kết nối chuẩn"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Các nguồn dạng tệp/blob (Excel, Azure Blobs) hoàn toàn không hỗ trợ Query folding; còn SharePoint lists, Active Directory và Exchange chỉ hỗ trợ folding hạn chế. Ngược lại, SQL Server, Oracle và Azure Synapse SQL (relational databases) hỗ trợ Query folding đầy đủ. (Tham chiếu: Chương 2 – Mục Query folding)",
+      "order_index": 5,
+      "question_type": "multi_select"
+    },
+    {
+      "id": "2794a781-f3b9-411e-b4af-80eb61fdb406",
+      "prompt": "Với một mô hình ở chế độ Import mode, tại sao sách khuyến nghị loại bỏ cột dẫn xuất `Sales Amount` khỏi câu truy vấn nạp dữ liệu và thay bằng measure `SUMX('Internet Sales','Internet Sales'[Order Quantity]*'Internet Sales'[Unit Price])`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì cột dẫn xuất có độ phân tán (cardinality) cao gây tốn bộ nhớ, trong khi xVelocity tính toán phép nhân trên hai cột gốc rất nhanh"
+        },
+        {
+          "id": "b",
+          "text": "Vì chế độ Import không cho phép nạp các cột có kiểu dữ liệu thập phân hoặc tiền tệ từ SQL Server"
+        },
+        {
+          "id": "c",
+          "text": "Vì hàm `SUMX` luôn chạy trực tiếp trên SQL Server thông qua Query folding ngay cả trong chế độ Import"
+        },
+        {
+          "id": "d",
+          "text": "Vì việc loại bỏ cột dẫn xuất giúp tắt hoàn toàn nhu cầu lên lịch làm mới dữ liệu (scheduled refresh)"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong Import mode, công cụ lưu trữ đa luồng xVelocity nén rất tốt các cột có cardinality thấp (`Order Quantity`, `Unit Price`) và tính phép nhân đơn giản cực nhanh lúc truy vấn, giúp tiết kiệm RAM đáng kể so với việc lưu cột `Sales Amount` có cardinality cao. Phương án a, c, d đều sai về bản chất Import mode và xVelocity. (Tham chiếu: Chương 2 – Mục Import mode dataset queries)",
+      "order_index": 6,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "28f7d376-e0ed-4eb2-b636-dc32bda6ae34",
+      "prompt": "Một dataset dùng chế độ Import có chứa các bước biến đổi M không thể fold. Nếu nguồn dữ liệu nằm trên máy chủ nội bộ (on-premises) hoặc trong một máy ảo IaaS VM, thành phần nào sẽ chịu trách nhiệm thực thi các bước M không fold được khi làm mới dữ liệu trên Power BI Service?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tài nguyên điện toán đám mây dùng chung của Power BI Service tự động xử lý không cần cổng kết nối"
+        },
+        {
+          "id": "b",
+          "text": "On-premises data gateway sẽ thực thi các bước M không fold được trước khi đẩy dữ liệu lên Service"
+        },
+        {
+          "id": "c",
+          "text": "Trình duyệt web của người dùng cuối sẽ tải dữ liệu thô về và chạy M engine cục bộ"
+        },
+        {
+          "id": "d",
+          "text": "Hệ quản trị cơ sở dữ liệu nguồn tự động chuyển đổi M thành stored procedure"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi nguồn nằm on-premises hoặc trong IaaS VM, on-premises data gateway phải đứng ra thực thi các bước M không fold được. Ngược lại, nếu nguồn nằm trên cloud PaaS/SaaS thì không cần gateway và tài nguyên Power BI (như Premium capacity) sẽ xử lý. (Tham chiếu: Chương 2 – Mục Import mode dataset queries)",
+      "order_index": 7,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "3f21bc76-5d15-48e9-8725-43407a661f35",
+      "prompt": "Khi thiết kế truy vấn cho một dataset sử dụng hoàn toàn chế độ DirectQuery, những thực hành nào sau đây là BẮT BUỘC hoặc được khuyến nghị mạnh mẽ để đảm bảo hiệu năng báo cáo?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đảm bảo mọi truy vấn M đều fold hoàn toàn xuống nguồn và giữ biến đổi M ở mức tối thiểu"
+        },
+        {
+          "id": "b",
+          "text": "Giữ lại cột dẫn xuất như `Sales Amount` trong bảng fact để tận dụng hàm `SUM()` hiệu quả ở tầng SQL"
+        },
+        {
+          "id": "c",
+          "text": "Thực hiện sắp xếp (sorting) và chuyển đổi kiểu dữ liệu phức tạp ngay trong Power Query để giảm tải cho SQL"
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng Dynamic Power Query (M) parameters để truyền bộ lọc người dùng vào mệnh đề `WHERE` của SQL"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Với DirectQuery: mọi bước M phải fold 100%, tránh biến đổi nặng (như sorting hay đổi kiểu dữ liệu trong M vì dễ làm sập hoặc chậm truy vấn nguồn), giữ cột `Sales Amount` để SQL tính `SUM()`, và dùng Dynamic M parameters để đẩy điều kiện lọc vào mệnh đề `WHERE`. Phương án c gây hại nghiêm trọng cho hiệu năng DirectQuery. (Tham chiếu: Chương 2 – Mục DirectQuery dataset queries)",
+      "order_index": 8,
+      "question_type": "multi_select"
+    },
+    {
+      "id": "871489ed-5063-42da-93e9-9c8c9d12e8b8",
+      "prompt": "Sự khác biệt chính xác giữa bảng ở chế độ lưu trữ **Dual** và **Hybrid tables** trong một mô hình Composite là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng Dual lưu toàn bộ dữ liệu bằng Import và sao lưu thêm bản sao trên Azure Blob; Hybrid chỉ dùng cho bảng Date"
+        },
+        {
+          "id": "b",
+          "text": "Bảng Dual chỉ hoạt động với Power BI dataflow; Hybrid chỉ hoạt động với nguồn tệp Excel và CSV"
+        },
+        {
+          "id": "c",
+          "text": "Bảng Dual là bảng DirectQuery có giữ thêm bản sao in-memory để hành xử như Import khi cần; Hybrid gồm các partition Import kết hợp 1 partition DirectQuery cho dữ liệu mới nhất"
+        },
+        {
+          "id": "d",
+          "text": "Bảng Dual tự động vô hiệu hóa toàn bộ DAX measures; Hybrid cho phép bỏ qua hoàn toàn bước xác thực nguồn"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Dual mode giữ bản sao in-memory cho một bảng DirectQuery để tối ưu khi kết hợp với bảng Import (ví dụ bảng dimension Dual đi kèm aggregation table Import và fact table DirectQuery). Trong khi đó, Hybrid tables là một bảng đơn lẻ chia nhiều partition: các partition lịch sử ở chế độ Import (nhờ incremental refresh) và 1 partition mới nhất ở chế độ DirectQuery để đạt near real-time. (Tham chiếu: Chương 2 – Mục Composite datasets)",
+      "order_index": 9,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "1720d396-fea7-4a69-938f-0fd6d24a24cc",
+      "prompt": "Một kiến trúc sư dữ liệu thiết kế mô hình Composite kết hợp một bảng Excel nội bộ nhạy cảm (Import) với một bảng fact lớn trên SQL Server (DirectQuery). Những rủi ro và giới hạn nào có thể phát sinh?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu nhạy cảm từ Excel có thể bị nhúng vào câu truy vấn SQL gửi sang SQL Server tại thời điểm người dùng xem báo cáo"
+        },
+        {
+          "id": "b",
+          "text": "Các truy vấn liên nguồn (cross-source) với cột có cardinality cao có thể tạo danh sách `WHERE` khổng lồ gây chậm hoặc lỗi truy vấn"
+        },
+        {
+          "id": "c",
+          "text": "Các tính năng cấp toàn dataset như Quick Insights bị vô hiệu hóa ngay cả khi chỉ có một bảng dùng DirectQuery"
+        },
+        {
+          "id": "d",
+          "text": "Người dùng sẽ không thể tạo bất kỳ DAX measure nào trên các bảng Import trong cùng mô hình đó"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Trong mô hình Composite: sự pha trộn dữ liệu (comingling) diễn ra ở report query time nên dữ liệu nguồn này có thể bị gửi sang nguồn kia; truy vấn cross-source trên cột high-cardinality dễ tạo danh sách `WHERE` lớn hoặc nhiều SQL rời rạc; và các giới hạn cấp dataset như mất Quick Insights áp dụng cho toàn bộ dataset nếu có ít nhất 1 bảng DirectQuery. Phương án d sai vì vẫn tạo được DAX measures bình thường. (Tham chiếu: Chương 2 – Mục Composite datasets)",
+      "order_index": 10,
+      "question_type": "multi_select"
+    },
+    {
+      "id": "24920925-8699-46e7-a5a2-4a327c3e98ae",
+      "prompt": "Nhận định nào sau đây phản ánh đúng nhất cách Power BI Desktop lưu trữ thông tin xác thực (authentication credentials) của nguồn dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thông tin xác thực được mã hóa và nhúng thẳng vào bên trong tệp `.pbix` để đồng nghiệp mở lên dùng ngay"
+        },
+        {
+          "id": "b",
+          "text": "Power BI Desktop chỉ lưu thông tin xác thực trong RAM và xóa sạch ngay sau khi đóng cửa sổ ứng dụng"
+        },
+        {
+          "id": "c",
+          "text": "Mật khẩu đăng nhập SQL Server tự động đồng bộ lên Azure Active Directory của mọi thành viên trong workspace"
+        },
+        {
+          "id": "d",
+          "text": "Thông tin xác thực được lưu trên máy tính cục bộ theo từng tài khoản người dùng chứ không lưu trong tệp `.pbix`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Power BI Desktop lưu thông tin xác thực cục bộ trên máy theo từng user (có thể cấu hình ở cấp server hoặc database), KHÔNG lưu trong tệp `.pbix` nhằm bảo mật khi chia sẻ tệp. Các phương án a, c, d đều sai về cơ chế lưu trữ credential. (Tham chiếu: Chương 2 – Mục Authentication)",
+      "order_index": 11,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "12274991-5564-4974-a641-15007c5c4e1a",
+      "prompt": "Khi kết nối Power BI tới SQL Server hoặc Azure SQL Database trong môi trường doanh nghiệp, chiến lược quản lý danh tính (identity) nào được khuyến nghị?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một danh tính hệ thống chuyên biệt (như SQL login ít đặc quyền nhất) và xoay vòng mật khẩu mỗi 3–6 tháng qua Azure Key Vault"
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng tài khoản Windows cá nhân của người tạo báo cáo để tận dụng quyền quản trị sẵn có"
+        },
+        {
+          "id": "c",
+          "text": "Cấp quyền `sysadmin` cho tài khoản kết nối để tránh mọi lỗi thiếu quyền khi mở rộng bảng dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "Dùng chế độ kết nối ẩn danh (Anonymous) cho tất cả các cơ sở dữ liệu nội bộ để giảm độ trễ xác thực"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Sách khuyến nghị dùng một system identity riêng biệt với quyền tối thiểu cần thiết (least privilege), lưu mật khẩu trong Azure Key Vault và xoay vòng định kỳ 3–6 tháng (sau đó cập nhật qua `Edit Permissions` trong Data source settings). Dùng tài khoản cá nhân hay `sysadmin` đều vi phạm nguyên tắc bảo mật và tính liên tục khi nhân sự thay đổi. (Tham chiếu: Chương 2 – Mục Authentication & Data source settings)",
+      "order_index": 12,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "3230ca68-7c8c-4638-af58-f3299bc9ba9d",
+      "prompt": "Trong thiết lập **Privacy Levels** của Power BI, nếu một nguồn được gán mức **Organizational** và một nguồn khác được gán mức **Public**, luồng dữ liệu nào sau đây được phép hoặc bị chặn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu từ nguồn Organizational được gửi tự do sang nguồn Public, còn chiều ngược lại bị Power BI chặn hoàn toàn"
+        },
+        {
+          "id": "b",
+          "text": "Dữ liệu từ nguồn Public có thể chuyển sang truy vấn của nguồn Organizational, nhưng dữ liệu Organizational bị chặn không được gửi sang Public"
+        },
+        {
+          "id": "c",
+          "text": "Cả hai nguồn đều bị cô lập tuyệt đối khỏi nhau giống như khi gán mức Private cho toàn bộ dự án"
+        },
+        {
+          "id": "d",
+          "text": "Mức Privacy Level mặc định khi tạo kết nối mới luôn là Private nên hai nguồn trên không thể kết hợp"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Theo quy tắc Privacy Levels: dữ liệu từ nguồn `Public` có thể đi vào nguồn `Organizational` (nhưng không vào `Private`), còn dữ liệu từ `Organizational` hoặc `Private` tuyệt đối không được truyền ra nguồn `Public`. Ngoài ra, mức mặc định là `None` chứ không phải `Private`. (Tham chiếu: Chương 2 – Mục Privacy levels)",
+      "order_index": 13,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "d0ae98b8-f6cd-4052-ae34-647419a6da89",
+      "prompt": "Hậu quả hiệu năng nào có thể xảy ra nếu nhà phát triển đặt mức Privacy Level quá khắt khe (ví dụ gán **Private** cho một tệp Excel cục bộ dùng để lọc một bảng lớn trên SQL Server)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SQL Server sẽ tự động mã hóa toàn bộ bảng dữ liệu trước khi gửi về Power BI"
+        },
+        {
+          "id": "b",
+          "text": "Power BI tự động chuyển bảng Excel sang chế độ DirectQuery để đồng bộ hóa với SQL Server"
+        },
+        {
+          "id": "c",
+          "text": "Cơ chế Query folding có thể bị chặn để ngăn rò rỉ dữ liệu, buộc M engine cục bộ phải tải toàn bộ bảng SQL về xử lý và dễ gây tràn bộ nhớ"
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống sẽ tự động hạ mức bảo mật của SQL Server xuống Public để hoàn tất phép ghép nối"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Privacy Level quá chặt ngăn Power BI gửi giá trị lọc từ nguồn Private (Excel) sang nguồn SQL Server, làm mất khả năng Query folding. Khi đó, Power Query phải kéo lượng lớn dữ liệu về xử lý trên M engine cục bộ, dễ gây chậm nghiêm trọng hoặc lỗi hết bộ nhớ (OOM). (Tham chiếu: Chương 2 – Mục Privacy levels)",
+      "order_index": 14,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "c9d8141d-d77e-4ea1-bb6b-6687f21e3ed6",
+      "prompt": "Khi sử dụng một Power BI dataset có sẵn làm nguồn dữ liệu (Power BI as a data source) hoặc dùng các connector mới, những phát biểu nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các dataset được chứng thực (Endorsed) xuất hiện đầu danh sách kết nối, trong đó **Certified** xếp trước **Promoted**"
+        },
+        {
+          "id": "b",
+          "text": "Kết nối thông qua **XMLA endpoint** cho phép các công cụ bên ngoài tương tác với Power BI dataset như Analysis Services và gửi truy vấn DAX"
+        },
+        {
+          "id": "c",
+          "text": "Các connector đang ở trạng thái **Preview (beta)** nên được đưa ngay vào báo cáo vận hành chính thức để tận dụng tính năng mới"
+        },
+        {
+          "id": "d",
+          "text": "Mô hình Composite có thể chuyển đổi kết nối Live sang DirectQuery để kết hợp thêm nhiều Power BI datasets hoặc Analysis Services models"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Trong hộp thoại kết nối Power BI datasets, nhãn Certified hiển thị trước Promoted; XMLA endpoint mở khả năng truy vấn DAX như Analysis Services; và Composite models cho phép chuyển Live connection sang DirectQuery để mở rộng/kết hợp mô hình. Phương án c sai vì Preview connectors chỉ dành cho thử nghiệm do có thể thay đổi và làm gãy query trước khi đạt GA (Generally Available). (Tham chiếu: Chương 2 – Mục Data sources & Power BI as a data source)",
+      "order_index": 15,
+      "question_type": "multi_select"
+    },
+    {
+      "id": "87b79c7b-a4a3-4057-86d6-952a74b54330",
+      "prompt": "Để tối ưu hóa bộ nhớ và kiểm soát mô hình chặt chẽ cho một tệp `.pbix` mới, những tùy chọn nào dưới đây trong mục **CURRENT FILE | Data Load** của Power BI Desktop nên được BỎ CHỌN (uncheck)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Auto date/time (tự động tạo bảng ngày ẩn cho mỗi cột ngày)"
+        },
+        {
+          "id": "b",
+          "text": "Detect column types and headers for unstructured sources"
+        },
+        {
+          "id": "c",
+          "text": "Tất cả 3 tùy chọn tự động nhập, cập nhật và phát hiện Relationships"
+        },
+        {
+          "id": "d",
+          "text": "Display the Query Settings pane và Display the Formula Bar"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Trong CURRENT FILE | Data Load, cần bỏ chọn `Auto date/time` (tránh phình to bộ nhớ bởi các bảng ngày ẩn có cardinality cao), bỏ chọn `Detect column types and headers for unstructured sources` (để tự định nghĩa kiểu dữ liệu tường minh trong M), và bỏ chọn cả 3 tùy chọn tự động tạo/cập nhật Relationships. Ngược lại, `Display the Query Settings pane` và `Display the Formula Bar` thuộc nhóm GLOBAL | Power Query Editor và nên BẬT. (Tham chiếu: Chương 2 – Mục Power BI Desktop options)",
+      "order_index": 16,
+      "question_type": "multi_select"
+    },
+    {
+      "id": "75f37934-c518-4501-aae5-7122e6fc0963",
+      "prompt": "Tại sao với các mô hình dữ liệu lớn có rất nhiều truy vấn (queries), sách lại khuyên cân nhắc tắt tùy chọn `Enable parallel loading of tables`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì bật tải song song sẽ vô hiệu hóa khả năng tạo relationship giữa các bảng trong Model view"
+        },
+        {
+          "id": "b",
+          "text": "Vì Power BI Service không hỗ trợ làm mới theo lịch nếu tùy chọn tải song song đang được bật"
+        },
+        {
+          "id": "c",
+          "text": "Vì tắt tải song song sẽ tự động chuyển toàn bộ các bảng Import sang chế độ Hybrid tables"
+        },
+        {
+          "id": "d",
+          "text": "Vì việc gửi đồng thời quá nhiều truy vấn làm mới cùng lúc có thể làm quá tải tài nguyên của hệ thống nguồn"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi dataset lớn chứa nhiều bảng/truy vấn, việc tải song song khiến Power BI gửi đồng loạt nhiều câu truy vấn nặng xuống hệ thống nguồn trong lúc refresh, dễ làm nghẽn hoặc quá tải cơ sở dữ liệu nguồn. Các phương án a, c, d đều không đúng. (Tham chiếu: Chương 2 – Mục Power BI Desktop options)",
+      "order_index": 17,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "26ca856c-c77a-4a4d-9881-28eb30842c6d",
+      "prompt": "Trong nhóm tùy chọn **GLOBAL | Privacy** của Power BI Desktop, thiết lập nào được khuyến nghị chọn để đảm bảo tuân thủ nghiêm ngặt chính sách cách ly dữ liệu giữa các nguồn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Always combine data according to your Privacy Level settings for each source"
+        },
+        {
+          "id": "b",
+          "text": "Always ignore Privacy Level settings để tối ưu tốc độ kết hợp mọi nguồn"
+        },
+        {
+          "id": "c",
+          "text": "Combine data according to each file's individual setting và đặt mặc định là None"
+        },
+        {
+          "id": "d",
+          "text": "Tắt hoàn toàn Require user approval for new native database queries"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Sách khuyến nghị chọn `Always combine data according to your Privacy Level settings for each source` trong GLOBAL | Privacy (và tránh chọn `Always ignore Privacy Level settings` vì rủi ro lộ lọt dữ liệu). Phương án d liên quan đến Security và nên được bật chứ không phải tắt. (Tham chiếu: Chương 2 – Mục Power BI Desktop options)",
+      "order_index": 18,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "3225c865-0a51-4a82-824d-9d52ccce5a9c",
+      "prompt": "Đối với các báo cáo chạy trên dataset lớn hoặc kết nối DirectQuery, thiết lập nào thuộc nhóm **Query reduction** giúp ngăn báo cáo gửi quá nhiều truy vấn dư thừa xuống nguồn mỗi khi người dùng nhấp chọn bộ lọc?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bật tính năng Auto date/time để gom nhóm các bộ lọc thời gian vào bộ nhớ đệm"
+        },
+        {
+          "id": "b",
+          "text": "Tắt cross-highlighting/filtering mặc định và bật nút `Apply` cho từng slicer cũng như cho filter pane"
+        },
+        {
+          "id": "c",
+          "text": "Bật tùy chọn Autodetect new relationships after data is loaded để tối ưu đường đi truy vấn"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển toàn bộ các connector đang dùng sang phiên bản Preview (beta) mới nhất"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong nhóm Query reduction (CURRENT FILE), việc tắt cross-highlighting/filtering mặc định giữa các visual và bật `Add an Apply button for each slicer` cùng `Add a single Apply button to the filter pane` giúp người dùng chọn xong toàn bộ điều kiện rồi mới bấm Apply, giảm mạnh số lượng truy vấn gửi xuống nguồn. (Tham chiếu: Chương 2 – Mục Power BI Desktop options)",
+      "order_index": 19,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "1fe9f894-ba84-4b9f-b6e6-456e058106df",
+      "prompt": "Khi xây dựng lớp **SQL views** phục vụ Power BI trong cơ sở dữ liệu nguồn, cách tổ chức schema nào được khuyến nghị để giữ vững 'single source of truth'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một schema riêng cho từng dự án hoặc từng báo cáo Power BI để dễ phân quyền cục bộ"
+        },
+        {
+          "id": "b",
+          "text": "Cho Power BI kết nối thẳng vào các bảng gốc (base tables) thay vì tạo SQL views để giảm một lớp trừu tượng"
+        },
+        {
+          "id": "c",
+          "text": "Đặt các SQL views dùng chung vào một schema tổng quát duy nhất (ví dụ schema `BI`, như `BI.vDim_Customer`)"
+        },
+        {
+          "id": "d",
+          "text": "Nhân bản toàn bộ bảng fact thành nhiều view khác nhau có logic tính toán trái ngược theo từng phòng ban"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đặt các SQL views trong một schema chung như `BI` (ví dụ `BI.vDim_Customer`, `BI.vDim_Promotion`) tránh tình trạng trùng lặp, phân mảnh phiên bản giữa nhiều dự án và bảo vệ tính nhất quán (single source of truth). Ngoài ra, SQL views còn hiển thị Object Dependencies rõ ràng giúp DBA không vô tình làm hỏng Power BI khi sửa bảng gốc. (Tham chiếu: Chương 2 – Mục SQL views)",
+      "order_index": 20,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "f9140a91-8f82-4c2c-9742-4d379cdc1c75",
+      "prompt": "Trong kiến trúc lập kế hoạch Dataset 6 tầng (Dataset planning architecture), thứ tự các tầng đi từ tầng gần nguồn dữ liệu nhất đến tầng gần lớp trực quan hóa nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ETL/ELT -> SQL Views -> Fact & Dimension Tables -> DAX Calculated Tables & Columns -> M Queries -> DAX Measures"
+        },
+        {
+          "id": "b",
+          "text": "SQL Views -> ETL/ELT -> M Queries -> Fact & Dimension Tables -> DAX Measures -> DAX Calculated Tables & Columns"
+        },
+        {
+          "id": "c",
+          "text": "M Queries -> SQL Views -> ETL/ELT -> Fact & Dimension Tables -> DAX Calculated Tables & Columns -> DAX Measures"
+        },
+        {
+          "id": "d",
+          "text": "ETL/ELT -> Fact & Dimension Tables -> SQL Views -> M Queries -> DAX Calculated Tables & Columns -> DAX Measures"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Kiến trúc 6 tầng chuẩn đi từ tầng thấp nhất (nguồn/DW) lên tầng cao nhất (báo cáo): (1) ETL/ELT, (2) Fact & Dimension Tables, (3) SQL Views, (4) M Queries, (5) DAX Calculated Tables & Columns, (6) DAX Measures. Các phép biến đổi nên được dịch chuyển dần về phía các tầng 1–3 thay vì để ở tầng 5. (Tham chiếu: Chương 2 – Mục SQL views versus M queries)",
+      "order_index": 21,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "89b388cf-cc44-413d-8881-bb12283169f5",
+      "prompt": "Để một cột ngày tháng trong bảng Date dimension đáp ứng điều kiện sử dụng tính năng **Mark as date table** (phục vụ các hàm DAX time intelligence như `DATESYTD()` hay `SAMEPERIODLASTYEAR()`), cột đó phải thỏa mãn những tiêu chí nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mang kiểu dữ liệu `Date` (hoặc nếu là Date/Time thì phần giờ phải giống hệt nhau trên mọi dòng)"
+        },
+        {
+          "id": "b",
+          "text": "Không được chứa bất kỳ giá trị `NULL` nào"
+        },
+        {
+          "id": "c",
+          "text": "Không được chứa giá trị trùng lặp (mỗi ngày là duy nhất)"
+        },
+        {
+          "id": "d",
+          "text": "Các ngày phải liên tục không bị ngắt quãng (contiguous date values)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 điều kiện trên đều là tiêu chí bắt buộc của `Mark as date table`: cột phải là kiểu `Date` (hoặc Date/Time đồng nhất timestamp), không có `NULL`, không có giá trị trùng lặp, và liên tục không khuyết ngày nào. Khi bật tính năng này, các bảng auto date ẩn tích hợp cũng sẽ bị xóa bỏ. (Tham chiếu: Chương 2 – Mục Mark as date table)",
+      "order_index": 22,
+      "question_type": "multi_select"
+    },
+    {
+      "id": "d4959965-e198-498f-8c99-614eaf802c15",
+      "prompt": "Tại sao trong SQL view của Date dimension (`BI.vDim_Date`), người thiết kế thường bổ sung các cột trạng thái động như `Calendar Year Status` hoặc `Calendar Month Status` (tính bằng `CURRENT_TIMESTAMP()` và `DATEADD()`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để thiết lập bộ lọc báo cáo một lần duy nhất (ví dụ 'Current Calendar Month') và tự động cập nhật theo thời gian, vượt giới hạn của relative date filter tích hợp"
+        },
+        {
+          "id": "b",
+          "text": "Vì Power BI không cho phép tạo slicer dạng danh sách thả xuống trên các cột kiểu `Date`"
+        },
+        {
+          "id": "c",
+          "text": "Vì hàm `DATEADD()` trong SQL Server bắt buộc phải chạy thay cho mọi hàm thời gian trong DAX"
+        },
+        {
+          "id": "d",
+          "text": "Để biến bảng Date dimension từ chế độ Import sang chế độ Hybrid tables mà không cần cấu hình incremental refresh"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Các cột trạng thái động (như `Current Calendar Month`, `Prior Calendar Month`, `2 Mo Prior Calendar Month`) tính bằng `CURRENT_TIMESTAMP()`, `DATEPART()`, `DATEADD()` cho phép gắn filter một lần lên báo cáo và tự trượt theo thời gian thực, khắc phục hạn chế của bộ lọc ngày tương đối (relative date filtering) tích hợp sẵn trong Power BI. (Tham chiếu: Chương 2 – Mục Date dimension view)",
+      "order_index": 23,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "22318404-019c-404a-a58b-ab0e40dbdba2",
+      "prompt": "Trong ví dụ SQL view của bảng Product dimension (`BI.vDim_Product`), tại sao tác giả lại sử dụng `LEFT JOIN` (kết hợp `ISNULL(..., 'Undefined')`) khi nối từ `DimProduct` sang `DimProductSubcategory` và `DimProductCategory`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `LEFT JOIN` luôn hỗ trợ Query folding còn `INNER JOIN` thì không bao giờ fold được"
+        },
+        {
+          "id": "b",
+          "text": "Vì cột `ProductSubcategoryKey` cho phép chứa giá trị `NULL` (ví dụ sản phẩm mới chưa phân nhóm), dùng `INNER JOIN` sẽ làm mất các dòng sản phẩm này"
+        },
+        {
+          "id": "c",
+          "text": "Vì `LEFT JOIN` giúp tự động xóa các bản ghi lịch sử của Slowly Changing Dimensions"
+        },
+        {
+          "id": "d",
+          "text": "Vì SQL Server không cho phép nối quá 2 bảng bằng `INNER JOIN` trong một view thuộc schema `BI`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Do `ProductSubcategoryKey` có thể mang giá trị `NULL` (chẳng hạn các sản phẩm tương lai chưa gắn danh mục con), việc dùng `INNER JOIN` sẽ vô tình loại bỏ chúng khỏi `vDim_Product` và gây lỗi toàn vẹn tham chiếu với bảng fact. `LEFT JOIN` kèm `ISNULL(..., 'Undefined')` giữ lại đầy đủ mọi sản phẩm và gán nhãn sạch sẽ. (Tham chiếu: Chương 2 – Mục Product dimension view)",
+      "order_index": 24,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "d40b3d13-9a04-4bf8-8bc8-cc40ccf517fb",
+      "prompt": "Xét một bảng Product có áp dụng **Slowly Changing Dimension (SCD)**: mã sản phẩm kinh doanh `FR-M94B-38` có 3 dòng lịch sử với 3 khóa thay thế (`ProductKey` = 304, 305, 306) ứng với các giai đoạn hiệu lực khác nhau. Trong mô hình Power BI, hai khóa này nên được sử dụng như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `ProductKey` cho cả relationship lẫn `DISTINCTCOUNT` vì 3 dòng lịch sử luôn đại diện cho 3 sản phẩm hoàn toàn khác nhau"
+        },
+        {
+          "id": "b",
+          "text": "Dùng `Product Alternate Key` để tạo relationship với bảng fact, và xóa bỏ `ProductKey` trong SQL view để tiết kiệm bộ nhớ"
+        },
+        {
+          "id": "c",
+          "text": "Dùng `ProductKey` (surrogate key) để tạo relationship với bảng fact, và dùng `Product Alternate Key` (business key) cho hàm `DISTINCTCOUNT` đếm số sản phẩm thực tế"
+        },
+        {
+          "id": "d",
+          "text": "Gộp cả 3 dòng `ProductKey` thành 1 dòng duy nhất bằng Power Query trước khi tạo relationship"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Với SCD, surrogate key (`ProductKey`) đảm bảo nối chính xác từng giao dịch fact với đúng phiên bản lịch sử của sản phẩm tại thời điểm phát sinh nên phải dùng cho relationship. Ngược lại, khi đếm số lượng sản phẩm duy nhất bằng `DISTINCTCOUNT`, phải dùng business/alternate key (`Product Alternate Key`) để `FR-M94B-38` chỉ được đếm là 1 sản phẩm thay vì 3. (Tham chiếu: Chương 2 – Mục Slowly changing dimensions)",
+      "order_index": 25,
+      "question_type": "single_choice"
+    },
+    {
+      "id": "dd3c2072-179f-4bee-aa13-a10d33a7d900",
+      "prompt": "Trong một fact table sử dụng khóa ngày dạng số nguyên `YYYYMMDD` (ví dụ `OrderDateKey = 20220514`), đoạn biểu thức T-SQL nào sau đây trong SQL view chuyển đổi chính xác khóa số nguyên đó thành cột kiểu `date` để phục vụ relationship hoặc `Mark as date table`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`DATEPART(day, F.OrderDateKey)`"
+        },
+        {
+          "id": "b",
+          "text": "`CAST(F.OrderDateKey AS datetime2(0))`"
+        },
+        {
+          "id": "c",
+          "text": "`FORMAT(F.OrderDateKey, 'yyyy-MM-dd')`"
+        },
+        {
+          "id": "d",
+          "text": "`CONVERT(date, CAST(F.OrderDateKey AS nvarchar(8)), 112)`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Sách đưa ra cú pháp T-SQL chuẩn là `CONVERT(date, CAST(F.OrderDateKey AS nvarchar(8)), 112)` (style `112` tương ứng định dạng ISO `yyyymmdd`). Cách b sẽ báo lỗi chuyển đổi trực tiếp từ số nguyên sang `datetime2`, cách c trả về chuỗi ký tự chứ không phải kiểu `date`, còn cách d chỉ trích xuất một phần ngày. (Tham chiếu: Chương 2 – Mục Mark as date table)",
+      "order_index": 26,
+      "question_type": "single_choice"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "43a3aecf-6dee-4f54-a177-85f4232f8c9a",
+      "front_text": "Nguyên tắc vàng về vị trí thực hiện biến đổi dữ liệu (data transformations) cho Power BI?",
+      "back_text": "Ưu tiên thực hiện tại hệ thống nguồn (như Azure SQL, Azure Synapse SQL) thay vì Power BI. Đặt logic biến đổi nặng ngoài kho dữ liệu chính ('source of truth') sẽ làm giảm khả năng bảo trì và hỗ trợ lâu dài.",
+      "hint": "Ưu tiên nguồn hay Power BI?",
+      "order_index": 1
+    },
+    {
+      "id": "880645c1-3a47-4eb2-a517-9ffad29726ad",
+      "front_text": "Query folding là gì và kiểm tra bằng cách nào trong Power Query Editor?",
+      "back_text": "Query folding là cơ chế dịch các biểu thức M sang câu truy vấn gốc của nguồn (như SQL `SELECT`) để tận dụng tài nguyên hệ thống nguồn. Kiểm tra bằng cách nhấp chuột phải vào bước trong Query Settings -> chọn `View Native Query` (nếu bị làm mờ tức là chạy cục bộ).",
+      "hint": "Dịch M sang ngôn ngữ nguồn",
+      "order_index": 2
+    },
+    {
+      "id": "d7a91347-1225-4a35-8545-1f5a4c1d6860",
+      "front_text": "Nhóm nguồn nào hỗ trợ Query folding đầy đủ, hạn chế, hoặc không hỗ trợ?",
+      "back_text": "Hỗ trợ đầy đủ: CSDL quan hệ (SQL Server, Oracle, Azure Synapse SQL). Hỗ trợ hạn chế: SharePoint lists, Active Directory, Exchange. Không hỗ trợ: Tệp và blob (Excel, CSV, Azure Blobs) — chạy hoàn toàn trên M engine cục bộ.",
+      "hint": "Phân loại nguồn theo folding",
+      "order_index": 3
+    },
+    {
+      "id": "0eb0357c-3cc7-4b13-887e-b297452854e0",
+      "front_text": "Quy tắc Partial query folding (gấp truy vấn từng phần) hoạt động như thế nào?",
+      "back_text": "Đặt các bước đơn giản, dễ fold lên đầu và logic không fold được xuống cuối. Một khi có một bước không thể fold, TẤT CẢ các bước đứng sau nó cũng không thể fold và phải chạy cục bộ.",
+      "hint": "Thứ tự bước trong Applied Steps",
+      "order_index": 4
+    },
+    {
+      "id": "80bc245b-9929-44e3-9720-104d6bef25fc",
+      "front_text": "Rủi ro cần lưu ý khi sử dụng hàm `Value.NativeQuery()` là gì?",
+      "back_text": "`Value.NativeQuery()` truyền SQL thô xuống nguồn, nhưng bất kỳ bước M nào thêm sau đó trên kết quả trả về đều chỉ chạy cục bộ. Do đó câu SQL truyền vào phải chứa đủ logic hoặc trả về tập kết quả nhỏ.",
+      "hint": "Các bước M sau SQL thô",
+      "order_index": 5
+    },
+    {
+      "id": "42b79e86-d7e3-4d6f-94d6-122e96d9366a",
+      "front_text": "Thứ tự ưu tiên khi buộc phải biến đổi dữ liệu ngoài hệ thống nguồn?",
+      "back_text": "Power Query (M) luôn được ưu tiên hơn DAX calculated columns và DAX calculated tables. Nếu tạm thời viết bằng M, cần tài liệu hóa để về sau chuyển ngược về SQL view hoặc quy trình ETL của kho dữ liệu.",
+      "hint": "M so với DAX cột tính",
+      "order_index": 6
+    },
+    {
+      "id": "38bcef9f-1f47-4ab6-b501-01ae1b0af3c1",
+      "front_text": "Chiến lược tối ưu bộ nhớ cho bảng Fact trong Import mode với cột dẫn xuất (như `Sales Amount`)?",
+      "back_text": "Loại bỏ cột `Sales Amount` có cardinality cao khỏi truy vấn nạp và thay bằng DAX measure đơn giản như `SUMX('Internet Sales', 'Internet Sales'[Order Quantity] * 'Internet Sales'[Unit Price])` để tận dụng công cụ nén và tính toán đa luồng xVelocity.",
+      "hint": "Tận dụng xVelocity giảm RAM",
+      "order_index": 7
+    },
+    {
+      "id": "5fc8cf10-9608-425e-beb7-4963e45d1a02",
+      "front_text": "Thành phần nào thực thi các bước M không fold được khi dataset Import làm mới trên Power BI Service?",
+      "back_text": "Nếu nguồn ở on-premises hoặc trong máy ảo IaaS VM -> **on-premises data gateway** xử lý. Nếu nguồn là cloud PaaS/SaaS -> không cần gateway, tài nguyên Power BI (như Premium capacity) trực tiếp xử lý.",
+      "hint": "On-prem/IaaS vs Cloud PaaS/SaaS",
+      "order_index": 8
+    },
+    {
+      "id": "20ee13e4-8089-4da6-92c3-7171f5c3a813",
+      "front_text": "Các nguyên tắc bắt buộc khi viết truy vấn M cho dataset DirectQuery?",
+      "back_text": "1) Mọi truy vấn M phải fold 100% (tránh sorting hoặc đổi kiểu dữ liệu trong M). 2) Giữ lại cột dẫn xuất để SQL tính `SUM()` trực tiếp. 3) Kiểm tra `View Native Query` với DBA. 4) Dùng Dynamic M parameters để đẩy filter vào mệnh đề `WHERE`.",
+      "hint": "Tối ưu DirectQuery không nghẽn nguồn",
+      "order_index": 9
+    },
+    {
+      "id": "46ec4586-fca5-4622-87c3-5fb2b1ab04a9",
+      "front_text": "Phân biệt bảng lưu trữ chế độ **Dual** và **Hybrid tables** trong mô hình Composite?",
+      "back_text": "**Dual**: bảng DirectQuery giữ thêm bản sao in-memory để hành xử như Import khi đi cùng bảng Import (vd. dimension Dual + aggregation Import + fact DirectQuery). **Hybrid**: một bảng duy nhất gồm nhiều partition Import (lịch sử) cộng 1 partition DirectQuery (dữ liệu mới nhất near real-time).",
+      "hint": "In-memory copy vs đa partition",
+      "order_index": 10
+    },
+    {
+      "id": "8b2ad409-7ee8-4eb7-9dbf-6291d3b8c316",
+      "front_text": "Hai rủi ro lớn về bảo mật và hiệu năng của mô hình Composite (cross-source queries)?",
+      "back_text": "1) Bảo mật: Pha trộn dữ liệu xảy ra ở *report query time*, dữ liệu nhạy cảm từ nguồn A (vd. Excel) có thể bị gửi vào câu SQL tới nguồn B (SQL Server). 2) Hiệu năng: Cross-source query trên cột high-cardinality tạo danh sách `WHERE` khổng lồ hoặc hàng loạt câu SQL rời rạc.",
+      "hint": "Query-time comingling và cardinality",
+      "order_index": 11
+    },
+    {
+      "id": "8c2dcc80-3939-47ca-8bb8-0be6d77e0dbe",
+      "front_text": "Tính năng cấp dataset nào bị ảnh hưởng khi mô hình Composite có dù chỉ 1 bảng DirectQuery?",
+      "back_text": "Các quy tắc cấp bảng DirectQuery vẫn giữ nguyên (vd. calculated column chỉ tham chiếu cột cùng bảng) và một số tính năng cấp toàn dataset (như **Quick Insights**) bị vô hiệu hóa hoàn toàn.",
+      "hint": "Giới hạn lan tỏa toàn dataset",
+      "order_index": 12
+    },
+    {
+      "id": "3f605e75-7c59-445d-bc96-3458bb718fb1",
+      "front_text": "Sự khác biệt giữa connector trạng thái **Preview (beta)** và **Generally Available (GA)**?",
+      "back_text": "Connector ở trạng thái Preview chỉ dùng cho mục đích thử nghiệm vì cấu trúc và hành vi có thể thay đổi trước khi đạt GA, dễ làm gãy các truy vấn đang chạy trong môi trường sản xuất.",
+      "hint": "Rủi ro dùng connector thử nghiệm",
+      "order_index": 13
+    },
+    {
+      "id": "471358c6-8770-4ded-9d6e-1715548c0e87",
+      "front_text": "Power BI Desktop lưu thông tin xác thực (credentials) ở đâu và nên dùng loại tài khoản nào?",
+      "back_text": "Credentials lưu cục bộ trên máy theo từng user (ở cấp server hoặc database), KHÔNG lưu trong tệp `.pbix`. Doanh nghiệp nên dùng system identity chuyên biệt (ít đặc quyền nhất), lưu mật khẩu trong Azure Key Vault và xoay vòng mỗi 3–6 tháng.",
+      "hint": "Bảo mật và xoay vòng credential",
+      "order_index": 14
+    },
+    {
+      "id": "aef86904-74e5-4c25-8915-883e92316516",
+      "front_text": "Phân biệt hai phạm vi trong hộp thoại **Data source settings**?",
+      "back_text": "`Data sources in current file` chỉ quản lý các kết nối trong tệp `.pbix` đang mở, còn `Global permissions` quản lý thông tin xác thực và Privacy Level lưu trữ chung trên máy cho mọi tệp (nơi cần vào `Edit Permissions` để cập nhật mật khẩu mới xoay vòng).",
+      "hint": "Current file vs Global permissions",
+      "order_index": 15
+    },
+    {
+      "id": "6b8b3a18-d569-4940-97ec-2c893e66bae9",
+      "front_text": "4 mức **Privacy Levels** trong Power BI và quy tắc luồng dữ liệu giữa chúng?",
+      "back_text": "Mức mặc định là `None`. 3 mức phân loại: `Public` (chỉ có thể đi vào `Organizational`, không vào `Private`), `Organizational` (cô lập khỏi `Public`, chia sẻ được với `Organizational` khác), `Private` (cô lập hoàn toàn khỏi mọi nguồn). `Organizational`/`Private` không thể truyền sang `Public`.",
+      "hint": "Public, Organizational, Private, None",
+      "order_index": 16
+    },
+    {
+      "id": "95823619-b747-49d1-9a6a-40c0688a480c",
+      "front_text": "Vì sao đặt Privacy Level quá chặt (vd. Private) lại có thể làm sập hoặc chậm truy vấn?",
+      "back_text": "Privacy Level quá chặt ngăn Power Query truyền giá trị lọc giữa các nguồn, làm mất Query folding. Hậu quả là M engine cục bộ phải kéo toàn bộ dữ liệu lớn về để ghép nối tại chỗ, dễ gây tràn bộ nhớ (OOM).",
+      "hint": "Privacy Level chặn Query folding",
+      "order_index": 17
+    },
+    {
+      "id": "c4b60519-1db6-4f7e-8e3e-fb378a04e9fd",
+      "front_text": "Khi dùng Power BI dataset làm nguồn, hai mức **Endorsement** hiển thị thế nào và **XMLA endpoint** có vai trò gì?",
+      "back_text": "Dataset có endorsement xuất hiện đầu danh sách với **Certified** xếp trước **Promoted**. **XMLA endpoint** cho phép kết nối tới Power BI dataset như một máy chủ Analysis Services và gửi trực tiếp các truy vấn DAX.",
+      "hint": "Certified, Promoted và XMLA",
+      "order_index": 18
+    },
+    {
+      "id": "731f3f75-047d-4f93-8f86-27e95b7cd104",
+      "front_text": "3 nhóm thiết lập quan trọng trong **GLOBAL Options** của Power BI Desktop?",
+      "back_text": "1) `Security`: bật `Require user approval for new native database queries` và `Use ArcGIS Maps`. 2) `Privacy`: chọn `Always combine data according to your Privacy Level settings for each source`. 3) `Power Query Editor`: bật `Display the Query Settings pane` và `Display the Formula Bar`.",
+      "hint": "Security, Privacy, Power Query UI",
+      "order_index": 19
+    },
+    {
+      "id": "0de49c18-d7a0-4438-819d-57dfb4471db5",
+      "front_text": "4 tùy chọn nên BỎ CHỌN trong **CURRENT FILE | Data Load** để giữ mô hình sạch và nhẹ?",
+      "back_text": "1) `Detect column types and headers for unstructured sources`. 2) Cả 3 tùy chọn tự động nhập/cập nhật/phát hiện `Relationships`. 3) `Auto date/time` (tránh tạo nhiều bảng ngày ẩn phình RAM). 4) `Enable parallel loading of tables` (với dataset lớn nhiều query để tránh quá tải nguồn).",
+      "hint": "Tắt tự động trong Data Load",
+      "order_index": 20
+    },
+    {
+      "id": "2fcce70e-cbb0-44db-b372-d254a5dbdd78",
+      "front_text": "Thiết lập **Query reduction** giúp tối ưu trải nghiệm báo cáo DirectQuery/dataset lớn như thế nào?",
+      "back_text": "Tắt cross-highlighting/filtering mặc định và bật `Add an Apply button for each slicer` cùng `Add a single Apply button to the filter pane`, giúp người dùng chọn xong toàn bộ điều kiện rồi mới kích hoạt một lần truy vấn xuống nguồn.",
+      "hint": "Nút Apply cho slicer và filter",
+      "order_index": 21
+    },
+    {
+      "id": "8f522399-fb86-46d5-974b-37c9e2ab91ad",
+      "front_text": "Lợi ích của việc dùng lớp **SQL views** đặt trong một schema chung (như `BI`) thay vì kết nối bảng gốc?",
+      "back_text": "Giữ vững 'single source of truth' (tránh tạo schema riêng theo từng dự án), ẩn độ phức tạp bảng gốc, và khai báo rõ **Object Dependencies** trong SQL Server để DBA không vô tình làm hỏng Power BI khi sửa cấu trúc bảng.",
+      "hint": "Schema BI và Object Dependencies",
+      "order_index": 22
+    },
+    {
+      "id": "13fda4eb-350d-4d74-a666-5088a78b7156",
+      "front_text": "6 tầng trong kiến trúc lập kế hoạch Dataset (Dataset planning architecture)?",
+      "back_text": "Từ thấp lên cao: (1) ETL/ELT -> (2) Fact & Dimension Tables -> (3) SQL Views -> (4) M Queries -> (5) DAX Calculated Tables & Columns -> (6) DAX Measures. Luôn ưu tiên đẩy logic biến đổi về các tầng 1–3.",
+      "hint": "Từ ETL đến DAX Measures",
+      "order_index": 23
+    },
+    {
+      "id": "1dd01d9e-2229-441e-bf74-794f5b64499b",
+      "front_text": "3 tiêu chí bắt buộc đối với cột ngày khi dùng tính năng **Mark as date table**?",
+      "back_text": "Cột mang kiểu dữ liệu `Date` (nếu Date/Time phải đồng nhất timestamp) và: (1) Không có `NULL`, (2) Không có giá trị trùng lặp, (3) Các ngày liên tục không bị khuyết khoảng trống. Bật lên sẽ xóa các auto date tables mặc định.",
+      "hint": "3 tiêu chí bảng ngày",
+      "order_index": 24
+    },
+    {
+      "id": "2e7947f7-f5b6-4bb0-975c-ca462b39703c",
+      "front_text": "Cách xử lý cột khóa ngoại cho phép `NULL` trong SQL view của Product dimension (`BI.vDim_Product`)?",
+      "back_text": "Dùng `LEFT JOIN` (thay cho `INNER JOIN`) khi nối `DimProduct` với `DimProductSubcategory`/`DimProductCategory`, kết hợp `ISNULL(..., 'Undefined')` và `CASE` để không làm mất các sản phẩm chưa phân loại và giữ toàn vẹn tham chiếu với bảng fact.",
+      "hint": "LEFT JOIN và ISNULL trong view",
+      "order_index": 25
+    },
+    {
+      "id": "bca31b1b-7331-4d59-be05-bdce3bef2d6b",
+      "front_text": "Cách phân biệt vai trò giữa **Surrogate Key** và **Business/Alternate Key** khi làm việc với Slowly Changing Dimensions (SCD)?",
+      "back_text": "Một mã sản phẩm (vd. `FR-M94B-38`) có thể có nhiều dòng lịch sử ứng với các `ProductKey` (surrogate key) khác nhau. Dùng **Surrogate Key** để nối relationship với bảng fact, và dùng **Business/Alternate Key** trong hàm `DISTINCTCOUNT` để đếm đúng số sản phẩm thực tế.",
+      "hint": "Relationship vs DISTINCTCOUNT ở SCD",
+      "order_index": 26
+    }
+  ],
+  "reading": {
+    "id": "db3c712f-747a-4a28-a732-ba46e3d2352c",
+    "title": "Preparing Data Sources for Scalable Power BI Architectures",
+    "word_count": 679,
+    "estimated_minutes": 5,
+    "selected_types": [
+      "tfng",
+      "matching_information",
+      "table_completion"
+    ],
+    "selection_rationale": "Chọn TFNG để phân biệt các khẳng định đúng, sai và không được nêu về query folding, gateway, thông tin xác thực và SCD; Matching Information khai thác khả năng định vị nội dung về storage modes, privacy và cấu hình Desktop; Table Completion tổng hợp thuật ngữ cùng các điều kiện kỹ thuật trong chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "In enterprise Power BI deployments, data preparation begins long before a visual is rendered. Architects consistently advise implementing structural transformations—such as joins, filters, and derived columns—directly within the upstream data warehouse rather than inside Power BI. When transformations must occur in Power Query, engineers rely on query folding, a mechanism that translates M expressions into native source statements like SQL SELECT queries so that heavy computation executes on the database server. Developers verify this behavior by right-clicking a step in the Query Settings pane and inspecting View Native Query; if the option is grayed out, processing falls back to local resources. Because relational databases support folding while file and blob sources do not, partial query folding becomes vital: foldable steps must precede non-foldable logic, as a single non-foldable step—or any M step placed after Value.NativeQuery()—forces all subsequent operations to run locally."
+      },
+      {
+        "label": "B",
+        "text": "Choosing an appropriate storage mode directly shapes how queries behave. In Import mode, M queries execute only during scheduled refreshes, allowing complex logic while relying on the multithreaded xVelocity engine to compress low-cardinality columns and compute simple DAX measures like SUMX at query time. Crucially, if an Import dataset contains non-foldable M steps targeting an on-premises server or an IaaS virtual machine, the on-premises data gateway must evaluate those steps, whereas cloud PaaS sources delegate that work to Power BI capacity. Conversely, DirectQuery datasets send live queries on every user interaction, requiring 100 percent query folding, minimal M transformations, and Dynamic M parameters to inject user selections into SQL WHERE clauses. Composite models bridge these paradigms by combining DirectQuery and Import sources, introducing Dual mode tables—which maintain an in-memory copy alongside DirectQuery—and Hybrid tables, which pair historical Import partitions with a single DirectQuery partition for near real-time data, though cross-source queries on high-cardinality columns can still degrade performance or expose data between sources at query time."
+      },
+      {
+        "label": "C",
+        "text": "Robust connectivity also demands disciplined governance over credentials, connectors, and privacy boundaries. Organizations should favor a single standardized warehouse over fragmented file folders and reserve Preview connectors strictly for testing, since breaking changes may occur before General Availability. Significantly, Power BI Desktop stores authentication credentials locally per user rather than inside the PBIX file itself; teams should therefore adopt dedicated, least-privilege system identities whose passwords are stored in Azure Key Vault and rotated every three to six months via Global permissions. Alongside credentials, Privacy Levels—defaulting to None and categorized into Public, Organizational, and Private—govern whether data from one source can be sent to another. While Public data may flow into Organizational queries, Organizational and Private data cannot be transmitted to Public sources, and overly restrictive Private settings can inadvertently block query folding and trigger out-of-memory errors."
+      },
+      {
+        "label": "D",
+        "text": "Properly configuring Power BI Desktop prevents silent bloat and unnecessary server load. Under GLOBAL options, developers should enforce user approval for native database queries, combine data strictly according to Privacy Level settings, and display both the Query Settings pane and the Formula Bar. Within CURRENT FILE Data Load settings, disabling automatic type detection for unstructured sources, all three relationship autodetection options, and Auto date/time prevents hidden high-cardinality date tables from inflating memory. For large models with numerous queries, disabling parallel table loading avoids overwhelming source systems during refresh, while Query reduction options—specifically turning off default cross-highlighting and adding Apply buttons to slicers and the filter pane—curb excessive live queries."
+      },
+      {
+        "label": "E",
+        "text": "Finally, a six-layer planning stack places ETL and base tables beneath a shared layer of SQL views, ideally grouped under a single generic schema such as BI rather than separate project schemas. SQL views preserve a single source of truth and expose explicit Object Dependencies so database administrators do not inadvertently break downstream models. Effective views include dynamic status columns in the date dimension computed via CURRENT_TIMESTAMP() and DATEADD(), alongside Mark as date table validation—requiring a non-null, unique, and contiguous Date column. Similarly, product views use LEFT JOIN with ISNULL to retain records with missing subcategories, while Slowly Changing Dimensions rely on surrogate keys for fact relationships and business keys for accurate DISTINCTCOUNT measures."
+      }
+    ],
+    "sections": [
+      {
+        "id": "bf66e363-7d5e-4e9f-a1cc-916ea528279a",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "For each statement, choose TRUE if it agrees with the passage, FALSE if it contradicts the passage, or NOT GIVEN if the passage does not say.",
+        "items": [
+          {
+            "id": "872cf032-aa5f-45fa-b896-3b70c4922f4a",
+            "order_index": 1,
+            "prompt": "Placing a single non-foldable transformation after `Value.NativeQuery()` allows later simple M filters to continue folding back to the SQL server.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "a single non-foldable step—or any M step placed after Value.NativeQuery()—forces all subsequent operations to run locally."
+            },
+            "explanation": "Đoạn A khẳng định bất kỳ bước M nào đặt sau `Value.NativeQuery()` hoặc sau một bước không fold được đều buộc toàn bộ các thao tác tiếp theo chạy cục bộ, trái ngược với phát biểu nên đáp án là FALSE. (Tham chiếu: Chương 2 – Mục Partial query folding)"
+          },
+          {
+            "id": "8f04d125-58af-4973-bf88-cf53d27de4ea",
+            "order_index": 2,
+            "prompt": "When an Import dataset connects to a cloud PaaS data source, an on-premises data gateway is required to evaluate non-foldable M steps.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "if an Import dataset contains non-foldable M steps targeting an on-premises server or an IaaS virtual machine, the on-premises data gateway must evaluate those steps, whereas cloud PaaS sources delegate that work to Power BI capacity."
+            },
+            "explanation": "Đoạn B nêu rõ chỉ nguồn on-premises hoặc IaaS VM mới cần on-premises data gateway xử lý các bước M không fold được, còn nguồn cloud PaaS giao việc đó cho Power BI capacity, nên phát biểu là FALSE. (Tham chiếu: Chương 2 – Mục Import mode dataset queries)"
+          },
+          {
+            "id": "050ed3be-872c-465b-a0cd-9e842d150988",
+            "order_index": 3,
+            "prompt": "Authentication credentials configured in Power BI Desktop are embedded directly inside the `.pbix` file for portability across teammates.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Power BI Desktop stores authentication credentials locally per user rather than inside the PBIX file itself"
+            },
+            "explanation": "Đoạn C nêu rõ Power BI Desktop lưu thông tin xác thực cục bộ theo từng người dùng chứ không lưu bên trong tệp PBIX, do đó phát biểu là FALSE. (Tham chiếu: Chương 2 – Mục Authentication)"
+          },
+          {
+            "id": "b63ae7ac-b007-4ce1-8760-d26f2613555d",
+            "order_index": 4,
+            "prompt": "Most enterprise BI teams prefer deploying Power BI dataflows exclusively in Premium Per User workspaces rather than Premium capacity.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "whereas cloud PaaS sources delegate that work to Power BI capacity."
+            },
+            "explanation": "Bài đọc chỉ nhắc đến Power BI capacity khi xử lý nguồn cloud PaaS và không đề cập đến sự so sánh hay ưu tiên giữa Premium Per User với Premium capacity cho dataflows, nên đáp án là NOT GIVEN. (Tham chiếu: Chương 2 – Mục Import mode dataset queries)"
+          },
+          {
+            "id": "ee87badb-2b59-4c58-8362-e0fa9e87a2d9",
+            "order_index": 5,
+            "prompt": "In a Slowly Changing Dimension product table, business keys are used for `DISTINCTCOUNT` calculations while surrogate keys handle fact relationships.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Slowly Changing Dimensions rely on surrogate keys for fact relationships and business keys for accurate DISTINCTCOUNT measures."
+            },
+            "explanation": "Đoạn E khẳng định chính xác rằng Slowly Changing Dimensions dùng surrogate keys cho quan hệ với bảng fact và dùng business keys để tính `DISTINCTCOUNT`, khớp hoàn toàn với phát biểu nên là TRUE. (Tham chiếu: Chương 2 – Mục Slowly changing dimensions)"
+          }
+        ]
+      },
+      {
+        "id": "e3441a61-63b3-4363-aac1-1acf4720c627",
+        "engine": "matching",
+        "question_type": "matching_information",
+        "instruction": "Which paragraph (A-E) contains the following information? Match each statement with the correct paragraph. You may use a paragraph more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Paragraph A"
+          },
+          {
+            "id": "B",
+            "text": "Paragraph B"
+          },
+          {
+            "id": "C",
+            "text": "Paragraph C"
+          },
+          {
+            "id": "D",
+            "text": "Paragraph D"
+          },
+          {
+            "id": "E",
+            "text": "Paragraph E"
+          }
+        ],
+        "items": [
+          {
+            "id": "5222690e-f8b4-4718-b926-55d42ad9cfe3",
+            "order_index": 6,
+            "prompt": "How Dual mode and Hybrid tables combine in-memory storage with DirectQuery access",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Hybrid tables, which pair historical Import partitions with a single DirectQuery partition for near real-time data"
+            },
+            "explanation": "Thông tin này nằm ở đoạn B: How Dual mode and Hybrid tables combine in-memory storage with DirectQuery access."
+          },
+          {
+            "id": "c903fc6d-044d-431f-8f3b-a7a50e480c2e",
+            "order_index": 7,
+            "prompt": "Rules governing data transfer between Public, Organizational, and Private sources",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "While Public data may flow into Organizational queries, Organizational and Private data cannot be transmitted to Public sources"
+            },
+            "explanation": "Thông tin này nằm ở đoạn C: Rules governing data transfer between Public, Organizational, and Private sources."
+          },
+          {
+            "id": "643e7167-2aab-40a3-bebf-391f48d56f01",
+            "order_index": 8,
+            "prompt": "Desktop settings that add Apply buttons to slicers and the filter pane to reduce live queries",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "adding Apply buttons to slicers and the filter pane"
+            },
+            "explanation": "Thông tin này nằm ở đoạn D: Desktop settings that add Apply buttons to slicers and the filter pane to reduce live queries."
+          }
+        ]
+      },
+      {
+        "id": "37fe30a7-70b4-4a06-96d9-23427ba1f504",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table using NO MORE THAN THREE WORDS from the passage for each answer.",
+        "max_words": 3,
+        "allow_numbers": false,
+        "table": {
+          "headers": [
+            "Component / practice",
+            "Key mechanism or requirement"
+          ],
+          "rows": [
+            [
+              "Query folding check",
+              "Right-click a step to inspect {{gap_1}}"
+            ],
+            [
+              "Import mode engine",
+              "Uses the multithreaded {{gap_2}} to compress low-cardinality columns"
+            ],
+            [
+              "Date table validation",
+              "Requires a non-null, unique, and {{gap_3}} Date column"
+            ],
+            [
+              "SQL view organization",
+              "Group views under a single generic {{gap_4}} such as BI"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "61f7a3c1-11b4-4788-9eb4-43c43d798457",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "View Native Query",
+              "view native query"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Developers verify this behavior by right-clicking a step in the Query Settings pane and inspecting View Native Query"
+            },
+            "explanation": "Đoạn A nêu tên tùy chọn cần kiểm tra trực tiếp trong Power Query là View Native Query."
+          },
+          {
+            "id": "f5f1a9c1-44cb-48b9-a639-a7d590e7a58c",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "xVelocity engine",
+              "xVelocity",
+              "xvelocity engine",
+              "xvelocity"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "relying on the multithreaded xVelocity engine to compress low-cardinality columns"
+            },
+            "explanation": "Đoạn B cho biết Import mode dựa vào xVelocity engine đa luồng để nén các cột có cardinality thấp."
+          },
+          {
+            "id": "190f6fab-9ec3-4586-b13b-cb648310477b",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "contiguous",
+              "Contiguous"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "requiring a non-null, unique, and contiguous Date column"
+            },
+            "explanation": "Đoạn E yêu cầu cột Date liên tục, bên cạnh điều kiện không null và không trùng lặp."
+          },
+          {
+            "id": "406e2e26-44b1-4bd3-ab6d-b92cf1907c1b",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "schema",
+              "Schema"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "ideally grouped under a single generic schema such as BI rather than separate project schemas"
+            },
+            "explanation": "Đoạn E khuyến nghị đặt các SQL view trong một schema chung như BI."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1369 @@
+{
+  "chapter_id": "cac6abe5-fb51-4032-bcf2-a80f32e3a6db",
+  "chapter_number": 5,
+  "slug": "ch-05-developing-dax-measures-and-security-roles",
+  "title": "Chương 5: Developing DAX Measures and Security Roles (Phát triển DAX Measures và Vai trò bảo mật)",
+  "summary": "Chương 5 trình bày toàn diện quy trình thiết kế DAX measures, cơ chế đánh giá ngữ cảnh và phân quyền bảo mật dữ liệu trong Power BI. Nội dung đi từ nền tảng ngôn ngữ hàm DAX, phân biệt Filter Context với Row Context và cơ chế Context Transition, đến cách sử dụng CALCULATE(), FILTER(), các hàm vô hướng/bảng, biến VAR/RETURN, xây dựng Base Measures và bảng Measure Support. Phần nâng cao bao phủ Date Intelligence cho lịch chuẩn và lịch tài chính tùy chỉnh, Calculation Groups qua công cụ ngoài (Tabular Editor), Dimension/Missing Dimension metrics, Ranking động với RANKX(), thiết lập Static và Dynamic Row-Level Security (RLS/DRLS) gắn với AAD security groups, cũng như đo lường hiệu năng truy vấn bằng Performance Analyzer và DAX Studio (Storage Engine vs. Formula Engine).",
+  "questions": [
+    {
+      "id": "a92e0ee9-c7ff-4f04-a074-108fc7c75c52",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Trong báo cáo Power BI, khi một bảng matrix hiển thị nhiều dòng chi tiết và dòng tổng phụ (subtotal), các giá trị trên dòng tổng phụ được tính toán theo cơ chế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi ô tổng phụ được đánh giá độc lập dựa trên filter context riêng của nó đối với tập dữ liệu gốc."
+        },
+        {
+          "id": "b",
+          "text": "Power BI tự động cộng dồn trực tiếp các giá trị hiển thị ở những dòng chi tiết phía trên."
+        },
+        {
+          "id": "c",
+          "text": "Hệ thống dùng hàm SUMX ẩn để lặp qua kết quả đã render trên giao diện visual."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ có cấp Grand Total mới truy vấn lại mô hình, còn các subtotal cấp trung gian cộng từ dòng con."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong DAX, mọi ô (cell) trong visual—bao gồm cả các ô subtotal và grand total—đều được tính toán độc lập dựa trên filter context của chính ô đó, không phải bằng cách cộng lại các giá trị đã hiển thị ở cấp chi tiết. (Tham chiếu: Chương 5 – Mục Filter context)"
+    },
+    {
+      "id": "f3adf830-417a-4eda-81d2-22527e84a376",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Trong quy trình 4 bước đánh giá một DAX measure, điều gì xảy ra ở bước 2 (Filter Context Modified via DAX) nếu biểu thức CALCULATE() trong measure áp dụng bộ lọc mâu thuẫn với bộ lọc đang có trên Report hoặc Page filter?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Report filter luôn được ưu tiên giữ nguyên để bảo vệ phạm vi báo cáo."
+        },
+        {
+          "id": "b",
+          "text": "Mặc định bộ lọc bên trong DAX measure sẽ ghi đè (override) bộ lọc xung đột từ báo cáo."
+        },
+        {
+          "id": "c",
+          "text": "Hai bộ lọc xung đột giao nhau khiến kết quả luôn trả về BLANK()."
+        },
+        {
+          "id": "d",
+          "text": "Power BI báo lỗi runtime và từ chối hiển thị visual chứa measure đó."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Ở bước 2 của quy trình đánh giá measure, các hàm điều chỉnh ngữ cảnh như CALCULATE() có thể xóa, thay thế hoặc bổ sung bộ lọc. Mặc định, bộ lọc định nghĩa trong DAX measure sẽ ghi đè lên bộ lọc xung đột từ report/page/slicer (trừ bộ lọc bảo mật RLS). (Tham chiếu: Chương 5 – Mục Measure evaluation process)"
+    },
+    {
+      "id": "d3fd152e-51ea-40bd-9dc2-c17bc3df63f8",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Một người dùng đặt hai slicer độc lập trên trang báo cáo: một slicer lấy cột từ bảng Product và một slicer lấy cột từ bảng Customer, cả hai đều nối quan hệ 1-nhiều (single direction) tới bảng Fact Sales. Khi chọn 'Bikes' ở slicer Product, danh sách giá trị trên slicer Customer không bị thu hẹp theo. Nguyên nhân đúng nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Slicer không bao giờ chịu ảnh hưởng của filter context từ các bảng khác trong mô hình."
+        },
+        {
+          "id": "b",
+          "text": "Cột trên slicer Customer chưa được bật chế độ Default Summarization."
+        },
+        {
+          "id": "c",
+          "text": "Luồng lọc một chiều từ Product dừng lại ở bảng Fact Sales và không truyền ngược lên bảng Customer."
+        },
+        {
+          "id": "d",
+          "text": "Power BI chỉ cho phép tối đa một slicer hoạt động trên mỗi trang báo cáo."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Với quan hệ một chiều (1 -> *), filter context từ bảng chiều Product truyền xuống bảng dữ kiện Fact Sales nhưng không thể truyền ngược lên bảng chiều Customer, do đó slicer Customer vẫn hiển thị toàn bộ giá trị. (Tham chiếu: Chương 5 – Mục Measure evaluation process)"
+    },
+    {
+      "id": "d33a1c45-5f2c-4cbd-9073-f068d82029ad",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi tạo một Calculated Column mới trong bảng 'Date' bằng công thức `SUM('Date'[Weekday Number]) + 1` (không dùng CALCULATE và không gọi qua measure), kết quả hiển thị trên tất cả các dòng của cột mới sẽ như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi dòng hiển thị đúng giá trị Weekday Number của dòng đó cộng thêm 1."
+        },
+        {
+          "id": "b",
+          "text": "Cột trả về lỗi vì hàm SUM() không được phép dùng trong Calculated Column."
+        },
+        {
+          "id": "c",
+          "text": "Giá trị tăng dần tích lũy theo thứ tự ngày từ đầu bảng đến cuối bảng."
+        },
+        {
+          "id": "d",
+          "text": "Mọi dòng đều lặp lại cùng một giá trị là tổng toàn bảng cộng thêm 1."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Calculated Column chỉ có Row Context chứ không tự động có Filter Context. Các hàm tổng hợp như SUM() bỏ qua Row Context nếu không có Context Transition (thông qua CALCULATE() hoặc gọi một measure), nên nó tính tổng toàn bộ cột 'Date'[Weekday Number] rồi cộng 1 cho mọi dòng. (Tham chiếu: Chương 5 – Mục Row context)"
+    },
+    {
+      "id": "1c494671-756d-4341-a444-2bdb122df62e",
+      "order_index": 5,
+      "question_type": "multi_select",
+      "difficulty": "recall",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về cơ chế Context Transition trong DAX? (Chọn 2 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Context Transition chuyển đổi Row Context hiện tại thành một Filter Context tương đương chứa giá trị của dòng đó."
+        },
+        {
+          "id": "b",
+          "text": "Mọi hàm tổng hợp như SUM() hoặc COUNTROWS() đều tự động thực hiện Context Transition."
+        },
+        {
+          "id": "c",
+          "text": "Tham chiếu một DAX measure bên trong Row Context sẽ kích hoạt Context Transition nhờ có CALCULATE() ngầm định."
+        },
+        {
+          "id": "d",
+          "text": "Context Transition chỉ xảy ra trong bảng Fact và không hoạt động trên bảng Dimension."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Context Transition biến Row Context thành Filter Context tương đương cho dòng hiện tại. Quá trình này được kích hoạt khi dùng CALCULATE() tường minh hoặc khi tham chiếu một measure (vốn luôn được bọc bởi một CALCULATE() ngầm định). Hàm SUM() đơn lẻ không tự kích hoạt Context Transition. (Tham chiếu: Chương 5 – Mục Row context)"
+    },
+    {
+      "id": "ede46e0d-489c-47da-bedd-55a55abbf47b",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Trong quan hệ một-nhiều (1:*) giữa bảng 'Date' (bên 1) và bảng 'Internet Sales' (bên *), hàm nào dùng để truy cập các dòng tương ứng ở bên nhiều từ Row Context của bảng 'Date'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "RELATEDTABLE('Internet Sales')"
+        },
+        {
+          "id": "b",
+          "text": "RELATED('Internet Sales')"
+        },
+        {
+          "id": "c",
+          "text": "LOOKUPVALUE('Internet Sales')"
+        },
+        {
+          "id": "d",
+          "text": "VALUES('Internet Sales')"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "RELATEDTABLE() trả về một bảng các dòng liên quan ở phía nhiều (*) khi đang đứng ở phía một (1). Ngược lại, RELATED() lấy một giá trị vô hướng từ phía một (1) khi đang ở phía nhiều (*). (Tham chiếu: Chương 5 – Mục Scalar and table functions)"
+    },
+    {
+      "id": "5f6f3507-8fd4-430b-aa04-69aac9839a14",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Một DAX measure có thể trả về kết quả ở định dạng nào để hiển thị trực tiếp trong các visual của Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có thể trả về một bảng ảo nhiều cột để visual tự chọn cột hiển thị."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ có thể trả về một giá trị vô hướng (scalar value) duy nhất."
+        },
+        {
+          "id": "c",
+          "text": "Trả về bảng nếu dùng SUMMARIZECOLUMNS() và trả về scalar nếu dùng SUM()."
+        },
+        {
+          "id": "d",
+          "text": "Trả về một mảng giá trị khi được đặt trên trục X của biểu đồ."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "DAX measures không thể trả về một bảng; biểu thức cuối cùng của một measure bắt buộc phải trả về một giá trị vô hướng (scalar), dù bên trong nó có thể sử dụng các hàm bảng như FILTER() hay ALL() làm tham số trung gian. (Tham chiếu: Chương 5 – Mục Scalar and table functions)"
+    },
+    {
+      "id": "826b800a-816d-48f9-9718-3482350e261d",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Bạn cần viết measure đếm số ngày có doanh số `Internet Gross Sales > 15000`. Vì sao trong biểu thức `CALCULATE(COUNTROWS('Date'), ...)` bạn nên dùng hàm `FILTER('Date', [Internet Gross Sales] > 15000)` thay vì viết điều kiện Boolean trực tiếp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm CALCULATE() không hỗ trợ toán tử so sánh lớn hơn (>) trong bất kỳ tham số lọc nào."
+        },
+        {
+          "id": "b",
+          "text": "Hàm FILTER() luôn chạy nhanh hơn bộ lọc Boolean trên mọi bảng dữ liệu lớn."
+        },
+        {
+          "id": "c",
+          "text": "Biểu thức lọc Boolean đơn giản trong CALCULATE() không thể tham chiếu trực tiếp đến một DAX measure."
+        },
+        {
+          "id": "d",
+          "text": "FILTER() tự động xóa toàn bộ bộ lọc của các bảng chiều khác mà không cần dùng ALL()."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Lợi thế đặc thù của FILTER() là có thể tham chiếu trực tiếp đến các DAX measures trong điều kiện kiểm tra từng dòng, trong khi các biểu thức Boolean thuần túy truyền thẳng vào CALCULATE() bị cấm tham chiếu measure. Tuy nhiên, cần tránh dùng FILTER() trực tiếp trên bảng Fact lớn khi bộ lọc Boolean đơn giản có thể thay thế. (Tham chiếu: Chương 5 – Mục The CALCULATE() and FILTER() functions)"
+    },
+    {
+      "id": "eba1666a-f0a9-4c90-af4f-80cd53709b2a",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Sự khác biệt chính giữa `ALL('Product')` và `ALLSELECTED('Product')` khi sử dụng bên trong `CALCULATE()` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ALL() chỉ xóa bộ lọc của cột khóa chính, còn ALLSELECTED() xóa bộ lọc của mọi bảng trong mô hình."
+        },
+        {
+          "id": "b",
+          "text": "ALL() giữ lại bộ lọc từ slicer, còn ALLSELECTED() bỏ qua mọi bộ lọc từ slicer và visual."
+        },
+        {
+          "id": "c",
+          "text": "ALLSELECTED() chỉ dùng được cho bảng Date, còn ALL() dùng cho bảng Dimension."
+        },
+        {
+          "id": "d",
+          "text": "ALL() bỏ qua mọi bộ lọc trên bảng, còn ALLSELECTED() chỉ bỏ qua bộ lọc bên trong visual/query nhưng giữ lại bộ lọc từ bên ngoài (như slicer)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "ALL() xóa toàn bộ bộ lọc trên bảng hoặc cột được chỉ định (kể cả từ slicer), trong khi ALLSELECTED() bỏ qua bộ lọc ở cấp độ chi tiết bên trong truy vấn/visual nhưng vẫn tôn trọng các bộ lọc từ ngữ cảnh bên ngoài như slicer hoặc page filter. (Tham chiếu: Chương 5 – Mục The CALCULATE() and FILTER() functions)"
+    },
+    {
+      "id": "3e513167-18f1-4e11-a9b8-b8e0792abfea",
+      "order_index": 10,
+      "question_type": "multi_select",
+      "difficulty": "recall",
+      "prompt": "Trong các biểu thức lọc Boolean đơn giản truyền trực tiếp vào CALCULATE(), những hành động nào sau đây bị CẤM (không hợp lệ)? (Chọn 2 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "So sánh một cột với giá trị hằng số bằng toán tử IN, ví dụ `'Product'[Color] IN {\"Red\", \"White\"}`."
+        },
+        {
+          "id": "b",
+          "text": "So sánh trực tiếp một cột với một cột khác trong cùng biểu thức Boolean."
+        },
+        {
+          "id": "c",
+          "text": "Kết hợp nhiều điều kiện lọc bằng các tham số tách biệt dấu phẩy trong CALCULATE()."
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng hàm quét bảng hoặc trả về bảng, hoặc lồng một hàm CALCULATE() khác bên trong điều kiện Boolean."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "d"
+      ],
+      "explanation": "Biểu thức lọc Boolean trong CALCULATE() có 4 hạn chế: không thể so sánh cột với cột, không thể tham chiếu measure, không thể dùng CALCULATE() lồng nhau, và không thể dùng hàm quét hoặc trả về bảng. Dùng toán tử IN với hằng số và tách nhiều bộ lọc bằng dấu phẩy đều hợp lệ. (Tham chiếu: Chương 5 – Mục DAX variables)"
+    },
+    {
+      "id": "3d47c313-099f-407f-ab56-83756e26ca09",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Khi viết một measure có cấu trúc chia tỷ lệ tăng trưởng hoặc tái sử dụng cùng một kết quả trung gian nhiều lần ở nhiều nhánh IF/SWITCH, việc khai báo giá trị đó bằng `VAR` mang lại lợi ích hiệu năng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Biến VAR được tính toán một lần duy nhất trong ngữ cảnh định nghĩa nó và tái sử dụng lại, giúp giảm số lượng truy vấn xuống Storage Engine."
+        },
+        {
+          "id": "b",
+          "text": "Biến VAR lưu trữ vĩnh viễn kết quả vào RAM trên máy chủ Power BI Service cho các lần refresh sau."
+        },
+        {
+          "id": "c",
+          "text": "Biến VAR tự động chuyển toàn bộ biểu thức bên trong từ Formula Engine sang chạy song song trên GPU."
+        },
+        {
+          "id": "d",
+          "text": "Biến VAR cho phép biến đổi filter context sau khi nó đã được gán giá trị."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Một trong những ưu điểm lớn của DAX variables (VAR/RETURN) là giá trị của biến chỉ được đánh giá một lần khi định nghĩa và được dùng lại nhiều lần trong biểu thức, tránh việc gọi lặp lại cùng một phép tính và giảm truy vấn tới Storage Engine. Lưu ý biến giữ nguyên giá trị đã tính, không tự tính lại theo filter context mới phía dưới. (Tham chiếu: Chương 5 – Mục DAX variables)"
+    },
+    {
+      "id": "56ea562a-8c88-4e37-97a7-88732d73fd5f",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Trong một bảng chiều có áp dụng Slowly Changing Dimensions (SCD Type 2) như bảng `'Product'` hoặc `'Customer'` (một sản phẩm hoặc khách hàng có nhiều dòng lịch sử với các Surrogate Key khác nhau), cần dùng cột nào bên trong `DISTINCTCOUNT()` để đếm chính xác số lượng thực thể duy nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng Surrogate Key (`ProductKey`, `CustomerKey`) vì đó là khóa liên kết với bảng Fact."
+        },
+        {
+          "id": "b",
+          "text": "Dùng Natural/Alternate Key (`ProductAlternateKey`, `CustomerAlternateKey`) để tránh đếm trùng các phiên bản lịch sử."
+        },
+        {
+          "id": "c",
+          "text": "Dùng cột Tên (`Product Name`, `Customer Name`) vì tên luôn là duy nhất tuyệt đối."
+        },
+        {
+          "id": "d",
+          "text": "Dùng hàm COUNTROWS() trên bảng Fact thay cho DISTINCTCOUNT() trên bảng Dimension."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Với bảng SCD Type 2, mỗi lần thuộc tính thay đổi sẽ sinh ra một dòng mới với Surrogate Key mới, nhưng Natural/Alternate Key vẫn giữ nguyên cho cùng một thực thể. Do đó phải dùng Alternate Key trong DISTINCTCOUNT() để không đếm trùng các phiên bản lịch sử. (Tham chiếu: Chương 5 – Mục DAX variables)"
+    },
+    {
+      "id": "cee49eb2-140c-4eff-82b2-b4aae75011cb",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi kết hợp hai bảng biến tạm (table-valued variables) bằng hàm `UNION(__TableA, __TableB)` trong DAX để đếm số phần tử hợp nhất, lập trình viên cần lưu ý bẫy nào của hàm `UNION()`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "UNION() tự động loại bỏ các dòng trùng lặp giống hệt phép UNION trong SQL."
+        },
+        {
+          "id": "b",
+          "text": "UNION() chỉ chấp nhận bảng có đúng 1 cột duy nhất."
+        },
+        {
+          "id": "c",
+          "text": "UNION() giữ nguyên các dòng trùng lặp (tương đương UNION ALL trong SQL), nên cần bọc thêm DISTINCT() nếu muốn loại trùng."
+        },
+        {
+          "id": "d",
+          "text": "UNION() tự động sắp xếp lại thứ tự cột theo bảng chữ cái trước khi ghép."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khác với từ khóa UNION trong SQL vốn loại trùng mặc định, hàm UNION() trong DAX giữ nguyên mọi dòng trùng lặp (giống UNION ALL). Khi cần tập hợp không trùng lặp để đếm, cần bọc kết quả trong DISTINCT(). (Tham chiếu: Chương 5 – Mục DAX variables)"
+    },
+    {
+      "id": "2bd53c1c-e876-4451-9a18-b24d7e292744",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Điểm khác biệt cốt lõi giữa `ISFILTERED('Product'[Category])` và `ISCROSSFILTERED('Product'[Category])` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ISFILTERED() chỉ dùng cho slicers, còn ISCROSSFILTERED() chỉ dùng cho filter pane."
+        },
+        {
+          "id": "b",
+          "text": "ISCROSSFILTERED() chỉ trả về TRUE khi có quan hệ hai chiều (bidirectional) giữa hai bảng."
+        },
+        {
+          "id": "c",
+          "text": "ISFILTERED() kiểm tra xem bảng có rỗng không, còn ISCROSSFILTERED() kiểm tra số dòng."
+        },
+        {
+          "id": "d",
+          "text": "ISFILTERED() chỉ trả về TRUE khi chính cột đó bị lọc trực tiếp, còn ISCROSSFILTERED() trả về TRUE khi cột bị lọc trực tiếp hoặc gián tiếp qua quan hệ từ cột/bảng khác."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "ISFILTERED() kiểm tra bộ lọc trực tiếp trên cột/bảng được chỉ định, trong khi ISCROSSFILTERED() kiểm tra cả bộ lọc trực tiếp lẫn bộ lọc gián tiếp truyền qua các mối quan hệ (hoặc từ cột khác cùng bảng). (Tham chiếu: Chương 5 – Mục Base measures and measure support expressions)"
+    },
+    {
+      "id": "880cf9b2-3c85-470e-9164-ccc726d2e526",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Vì sao tác giả khuyến nghị tạo một bảng trống ẩn (ví dụ `Measure Support`, tắt `Include in report refresh`) để chứa các measure hỗ trợ dùng chung như ngày hiện tại, kỳ trước, hoặc KPI targets thay vì viết lặp lại bằng `VAR` trong từng measure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các measure trong Measure Support có tính toàn cục (global), cho phép nhiều measure nghiệp vụ tái sử dụng nhất quán và dễ bảo trì ở một nơi."
+        },
+        {
+          "id": "b",
+          "text": "Biến VAR không thể dùng trong các measure tính toán ngày tháng hoặc doanh thu."
+        },
+        {
+          "id": "c",
+          "text": "Bảng Measure Support giúp nén dữ liệu tốt hơn 50% so với bảng Fact."
+        },
+        {
+          "id": "d",
+          "text": "Power BI giới hạn tối đa 3 biến VAR trong một file mô hình dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Biến VAR chỉ có phạm vi cục bộ (local) bên trong một measure duy nhất. Ngược lại, các measure hỗ trợ đặt trong bảng ẩn Measure Support có phạm vi toàn mô hình (global), giúp chuẩn hóa logic dùng chung (như Current Year, Prior Year, Targets) và áp dụng mô hình Measure Branching. (Tham chiếu: Chương 5 – Mục Base measures and measure support expressions)"
+    },
+    {
+      "id": "5fab62bc-7018-4f1d-8cdc-ce87849c73b1",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi sử dụng `LOOKUPVALUE('Date'[Calendar Year], 'Date'[Date], TODAY())` bên trong một measure, hàm `LOOKUPVALUE()` tương tác với Filter Context hiện tại của visual như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nó bị giới hạn bởi bộ lọc ngày đang chọn trên slicer của báo cáo."
+        },
+        {
+          "id": "b",
+          "text": "Nó bỏ qua Filter Context hiện tại và tìm kiếm trên toàn bộ bảng tham chiếu."
+        },
+        {
+          "id": "c",
+          "text": "Nó trả về lỗi nếu người dùng chọn một năm khác trên slicer."
+        },
+        {
+          "id": "d",
+          "text": "Nó tự động kích hoạt quan hệ hai chiều với mọi bảng Fact."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "LOOKUPVALUE() hoạt động tương tự VLOOKUP trong Excel để lấy một giá trị vô hướng dựa trên điều kiện khớp cột và bỏ qua Filter Context hiện tại của báo cáo, rất hữu ích khi cần tra cứu mốc ngày thực tế như TODAY(). (Tham chiếu: Chương 5 – Mục Base measures and measure support expressions)"
+    },
+    {
+      "id": "78f115a4-239a-498a-9809-ac0319656448",
+      "order_index": 17,
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "Khi xây dựng các chỉ số Date Intelligence (YTD, MTD, WTD, PYTD...), vì sao nhiều dự án doanh nghiệp chọn mẫu `FILTER(ALL('Date'), ...)` kết hợp cột số thứ tự (`Year Month Number`, `Year Week Number`) và cột `Prior Year Date` thay vì chỉ dùng hàm tích hợp như `SAMEPERIODLASTYEAR()`? (Chọn 3 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các hàm Date Intelligence tích hợp thường bị giới hạn cho lịch dương chuẩn (standard calendar), khó đáp ứng lịch tài chính tùy chỉnh (như 4-4-5)."
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng cột số thứ tự liên tiếp giúp tính nhanh các kỳ trước (PMTD, PWTD) bằng phép trừ số nguyên đơn giản."
+        },
+        {
+          "id": "c",
+          "text": "Hàm tích hợp như SAMEPERIODLASTYEAR() không thể dùng chung với hàm CALCULATE()."
+        },
+        {
+          "id": "d",
+          "text": "Mẫu FILTER(ALL('Date'), ...) dễ dàng mở rộng cho các khoảng thời gian linh hoạt theo tuần hoặc kỳ lăn (rolling periods)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các hàm tích hợp như DATEADD() hay SAMEPERIODLASTYEAR() ngắn gọn nhưng chủ yếu phù hợp với lịch chuẩn. Dùng FILTER(ALL('Date'), ...) cùng các cột số thứ tự liên tiếp và cột ngày năm trước giúp xử lý linh hoạt lịch tài chính tùy chỉnh, tuần (WTD/PWTD) và các cửa sổ rolling periods. (Tham chiếu: Chương 5 – Mục Date intelligence metrics)"
+    },
+    {
+      "id": "3f37e400-0fe6-4f02-80f7-75332a6e7004",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Trong phép chia tính tỷ lệ tăng trưởng `YOY %` hoặc biên lợi nhuận, vì sao nên dùng hàm `DIVIDE(Numerator, Denominator)` thay cho toán tử `/`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DIVIDE() tự động định dạng kết quả thành chuỗi phần trăm có ký hiệu '%'."
+        },
+        {
+          "id": "b",
+          "text": "Toán tử `/` không hỗ trợ chia hai DAX measures với nhau."
+        },
+        {
+          "id": "c",
+          "text": "DIVIDE() an toàn khi mẫu số bằng 0 hoặc BLANK() (mặc định trả về BLANK() thay vì giá trị vô cực) và tối ưu hơn cho hiệu năng."
+        },
+        {
+          "id": "d",
+          "text": "DIVIDE() tự động làm tròn kết quả đến 2 chữ số thập phân."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Hàm DIVIDE() xử lý an toàn trường hợp chia cho 0 hoặc BLANK() bằng cách trả về BLANK() (hoặc giá trị thay thế tùy chọn) thay vì trả về Infinity như toán tử `/`, đồng thời có lợi thế về hiệu năng tối ưu truy vấn. (Tham chiếu: Chương 5 – Mục Date intelligence metrics)"
+    },
+    {
+      "id": "d7c27d92-2394-4f98-85cf-12b838e7d9a5",
+      "order_index": 19,
+      "question_type": "multi_select",
+      "difficulty": "edge_case",
+      "prompt": "Những nhận định nào sau đây ĐÚNG về Calculation Groups trong Power BI? (Chọn 2 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có thể tạo mới và chỉnh sửa trực tiếp Calculation Groups ngay trong giao diện chuẩn của Power BI Desktop."
+        },
+        {
+          "id": "b",
+          "text": "Phải tạo thông qua công cụ ngoài như Tabular Editor và sử dụng các hàm giữ chỗ như SELECTEDMEASURE()."
+        },
+        {
+          "id": "c",
+          "text": "Công thức bên trong mỗi Calculation Item không hỗ trợ khai báo biến VAR và RETURN."
+        },
+        {
+          "id": "d",
+          "text": "Một Calculation Item có thể thao tác cùng lúc trên nhiều explicit measures khác nhau trong cùng biểu thức."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c"
+      ],
+      "explanation": "Calculation Groups (giúp gom hàng trăm measure lặp lại như Time Intelligence vào một nhóm dùng SELECTEDMEASURE()) phải được tạo bằng công cụ ngoài như Tabular Editor. Hai hạn chế quan trọng là: mỗi calculation item chỉ tác động lên một explicit measure tại một thời điểm và không hỗ trợ biến VAR/RETURN bên trong công thức item. (Tham chiếu: Chương 5 – Mục Calculation groups)"
+    },
+    {
+      "id": "c7b7d2ff-a6a5-4f8b-b16d-055ce94904d1",
+      "order_index": 20,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Để đếm số lượng khách hàng duy nhất (`CustomerAlternateKey`) có phát sinh giao dịch trong bảng `'Internet Sales'` mà KHÔNG cần bật quan hệ lọc hai chiều trên mô hình, công thức nào là cách tiếp cận chuẩn mực và tối ưu được khuyến nghị?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DISTINCTCOUNT('Customer'[CustomerAlternateKey])"
+        },
+        {
+          "id": "b",
+          "text": "COUNTROWS('Customer')"
+        },
+        {
+          "id": "c",
+          "text": "CALCULATE(COUNTROWS('Customer'), ALL('Internet Sales'))"
+        },
+        {
+          "id": "d",
+          "text": "CALCULATE(DISTINCTCOUNT('Customer'[CustomerAlternateKey]), 'Internet Sales')"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Truyền bảng Fact `'Internet Sales'` làm tham số lọc trong `CALCULATE(DISTINCTCOUNT('Customer'[CustomerAlternateKey]), 'Internet Sales')` giúp lọc bảng Customer chỉ giữ lại những khách hàng có dòng tương ứng trong bảng Fact mà không cần bật bidirectional cross-filtering trên toàn mô hình. (Tham chiếu: Chương 5 – Mục Dimension metrics)"
+    },
+    {
+      "id": "6a168f6d-8b01-4684-9572-5457c66003ae",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Để xây dựng báo cáo phát hiện khách hàng không phát sinh đơn hàng (Missing Dimensions / Churn reporting), biểu thức lọc nào được dùng bên trong `CALCULATE(DISTINCTCOUNT('Customer'[CustomerAlternateKey]), ...)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FILTER(VALUES('Customer'[CustomerAlternateKey]), ISEMPTY(RELATEDTABLE('Internet Sales')))"
+        },
+        {
+          "id": "b",
+          "text": "FILTER(ALL('Internet Sales'), ISBLANK('Internet Sales'[SalesAmount]))"
+        },
+        {
+          "id": "c",
+          "text": "EXCEPT(VALUES('Customer'[CustomerKey]), VALUES('Date'[DateKey]))"
+        },
+        {
+          "id": "d",
+          "text": "CALCULATETABLE('Customer', 'Internet Sales'[OrderQuantity] = 0)"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Kết hợp `VALUES('Customer'[CustomerAlternateKey])` với `ISEMPTY(RELATEDTABLE('Internet Sales'))` trong hàm `FILTER()` giúp xác định chính xác những khách hàng không có bất kỳ dòng giao dịch liên quan nào trong bảng Fact `'Internet Sales'`. (Tham chiếu: Chương 5 – Mục Missing dimensions)"
+    },
+    {
+      "id": "8a6f59a5-c9f7-4f0f-be97-d9ff31734d84",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi sử dụng hàm `RANKX(ALL('Product'[ProductAlternateKey]), [Internet Net Sales])` để xếp hạng sản phẩm trong một bảng matrix, vì sao thường phải bọc thêm điều kiện `IF(HASONEVALUE('Product'[ProductAlternateKey]), RANKX(...), BLANK())`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hàm RANKX() sẽ báo lỗi cú pháp nếu không nằm trong hàm IF()."
+        },
+        {
+          "id": "b",
+          "text": "Để tránh việc dòng tổng (Total/Subtotal) cũng bị tính và hiển thị hạng 1 gây hiểu nhầm cho người đọc."
+        },
+        {
+          "id": "c",
+          "text": "Vì HASONEVALUE() giúp hàm RANKX() tự động chuyển từ thứ tự giảm dần (DESC) sang tăng dần (ASC)."
+        },
+        {
+          "id": "d",
+          "text": "Để buộc Power BI dùng kiểu xếp hạng Dense thay cho kiểu Skip mặc định."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Ở dòng Total/Subtotal, bảng không bị lọc về một sản phẩm đơn lẻ nên RANKX() vẫn chạy và thường trả về hạng 1 (vì tổng doanh số lớn nhất). Kiểm tra HASONEVALUE() đảm bảo xếp hạng chỉ hiển thị ở cấp sản phẩm chi tiết và trả về BLANK() ở dòng tổng. (Tham chiếu: Chương 5 – Mục Ranking metrics)"
+    },
+    {
+      "id": "e72c2c4b-d572-40ab-874d-f24796546fc2",
+      "order_index": 23,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Trong một measure Dynamic Ranking sử dụng `SWITCH(TRUE(), ...)` để xếp hạng theo cấp bậc `Product Category` -> `Product Subcategory` -> `Product Name`, thứ tự kiểm tra hàm `ISFILTERED()` nào là bắt buộc để measure hoạt động đúng khi người dùng drill-down?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra từ cấp cao nhất (Category) trước rồi mới đến Subcategory và cuối cùng là Product Name."
+        },
+        {
+          "id": "b",
+          "text": "Thứ tự kiểm tra trong SWITCH(TRUE(), ...) không ảnh hưởng đến kết quả trả về."
+        },
+        {
+          "id": "c",
+          "text": "Phải kiểm tra từ cấp chi tiết/thấp nhất (Product Name) trước, sau đó đến Subcategory, rồi mới đến Category."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ cần kiểm tra một mình cột Product Category vì filter context tự nhận biết các cấp dưới."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "SWITCH(TRUE(), ...) dừng lại ở điều kiện đầu tiên đúng. Khi ở cấp chi tiết nhất (Product Name), các cấp cha (Subcategory, Category) cũng ở trạng thái được lọc (filtered/cross-filtered) trong matrix. Do đó phải đặt điều kiện kiểm tra cấp thấp nhất (Product Name) lên đầu tiên. (Tham chiếu: Chương 5 – Mục Dynamic ranking)"
+    },
+    {
+      "id": "eb3b8818-099c-4afd-b2ae-26fcd05b07a7",
+      "order_index": 24,
+      "question_type": "multi_select",
+      "difficulty": "recall",
+      "prompt": "Những nguyên tắc nào sau đây ĐÚNG về Row-Level Security (RLS) trong Power BI? (Chọn 2 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bộ lọc bảo mật RLS không thể bị ghi đè bởi các biểu thức DAX measure như ALL() hay CALCULATE()."
+        },
+        {
+          "id": "b",
+          "text": "Nếu một người dùng thuộc hai RLS roles khác nhau, họ chỉ xem được phần dữ liệu giao nhau (intersection) của hai role."
+        },
+        {
+          "id": "c",
+          "text": "Người dùng có quyền Contributor, Member hoặc Admin trong workspace vẫn bị giới hạn dữ liệu bởi RLS khi xem báo cáo trong workspace."
+        },
+        {
+          "id": "d",
+          "text": "Nếu một người dùng không được gán vào bất kỳ RLS role nào trên dataset đã bật RLS, họ sẽ gặp thông báo lỗi không có quyền truy cập."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "d"
+      ],
+      "explanation": "RLS có độ ưu tiên cao nhất và không thể bị DAX measure ghi đè. Người dùng không thuộc role nào sẽ bị từ chối truy cập. Lưu ý hai điểm hay nhầm: nhiều role sẽ lấy phần HỢP (union) chứ không phải giao nhau, và Contributor/Member/Admin trong workspace sẽ vượt qua (override) RLS. (Tham chiếu: Chương 5 – Mục Security roles)"
+    },
+    {
+      "id": "e1783894-9803-4fbb-9795-12853eaf0018",
+      "order_index": 25,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Khi triển khai RLS trên Power BI Service, loại nhóm người dùng nào được khuyến nghị sử dụng để gán vào các RLS roles nhằm quản trị tập trung và tự động cập nhật theo thuộc tính nhân sự?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Microsoft 365 Groups vì nhóm này hỗ trợ sẵn Dynamic User membership cho RLS."
+        },
+        {
+          "id": "b",
+          "text": "Azure Active Directory (AAD) Security Groups (hỗ trợ Assigned hoặc Dynamic User membership)."
+        },
+        {
+          "id": "c",
+          "text": "Danh sách email cá nhân nhập thủ công từng người trực tiếp vào từng role trên Power BI Desktop."
+        },
+        {
+          "id": "d",
+          "text": "Power BI Workspace Viewer list thay cho việc tạo role trong dataset."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Power BI khuyến nghị gán Azure Active Directory (AAD) Security Groups vào các RLS roles trên Power BI Service (hỗ trợ cả Assigned và Dynamic User membership). Microsoft 365 Groups không thể dùng thay thế cho AAD Security Groups trong cấu hình này. (Tham chiếu: Chương 5 – Mục Security roles)"
+    },
+    {
+      "id": "518786d5-2d82-4ea5-b7ff-3bc028018f46",
+      "order_index": 26,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Trong kiến trúc Dynamic Row-Level Security (DRLS) sử dụng bảng `Users`, bảng trung gian `Permissions` (`Sales Country Permissions`), bảng cầu nối `SalesTerritoryCountries` và hàm `USERPRINCIPALNAME()`, cấu hình quan hệ nào là BẮT BUỘC để bộ lọc bảo mật truyền được từ bảng `Permissions` sang bảng chiều `Sales Territory`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển tất cả các bảng bảo mật sang chế độ DirectQuery dù mô hình chính là Import."
+        },
+        {
+          "id": "b",
+          "text": "Tắt hoàn toàn các quan hệ giữa bảng cầu nối và bảng chiều rồi dùng LOOKUPVALUE() trong mỗi measure."
+        },
+        {
+          "id": "c",
+          "text": "Thiết lập quan hệ hai chiều (Both) giữa Permissions và bảng cầu nối đồng thời tick chọn 'Apply security filter in both directions'."
+        },
+        {
+          "id": "d",
+          "text": "Công khai bảng Users và Permissions ra ngoài Report View để người dùng tự chọn tên mình trên slicer."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Để bộ lọc bảo mật từ bảng Permissions (lọc theo USERPRINCIPALNAME() trên bảng Users) truyền qua bảng cầu nối nhiều-nhiều tới bảng chiều Sales Territory, bắt buộc phải bật quan hệ hai chiều và kích hoạt tùy chọn 'Apply security filter in both directions'. Các bảng bảo mật nên được ẩn khỏi Report View. (Tham chiếu: Chương 5 – Mục Dynamic row-level security)"
+    },
+    {
+      "id": "b1b8f590-2ff7-43ad-a245-f4f6e7dd38c7",
+      "order_index": 27,
+      "question_type": "multi_select",
+      "difficulty": "recall",
+      "prompt": "Khi sử dụng Performance Analyzer trong Power BI Desktop để kiểm tra tốc độ tải báo cáo, công cụ này chia thời gian thực thi (tính bằng mili-giây) của mỗi visual thành những thành phần nào? (Chọn 3 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "DAX query"
+        },
+        {
+          "id": "b",
+          "text": "Power Query M folding"
+        },
+        {
+          "id": "c",
+          "text": "Visual display"
+        },
+        {
+          "id": "d",
+          "text": "Other"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Performance Analyzer đo thời gian (ms) theo 3 nhóm: DAX query (thời gian gửi và chờ kết quả truy vấn DAX), Visual display (thời gian vẽ đồ họa lên màn hình), và Other (thời gian chờ các visual khác hoặc tác vụ nền). Nó không đo thời gian Power Query M folding lúc làm mới dữ liệu. (Tham chiếu: Chương 5 – Mục Performance testing)"
+    },
+    {
+      "id": "9c416312-eaab-4506-b6cb-f5b6b33f1fff",
+      "order_index": 28,
+      "question_type": "single_choice",
+      "difficulty": "recall",
+      "prompt": "Trong cửa sổ Server Timings của DAX Studio, vai trò phân công giữa Storage Engine (SE) và Formula Engine (FE) được phân biệt như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Formula Engine trực tiếp đọc dữ liệu thô từ các bảng nén, còn Storage Engine chỉ vẽ giao diện báo cáo."
+        },
+        {
+          "id": "b",
+          "text": "Cả hai engine đều độc lập truy cập trực tiếp các cột dữ liệu trong mô hình mà không cần giao tiếp với nhau."
+        },
+        {
+          "id": "c",
+          "text": "Storage Engine thực thi mọi logic DAX phức tạp (như RANKX, IF lồng nhau), còn Formula Engine chỉ lưu file .pbix."
+        },
+        {
+          "id": "d",
+          "text": "Storage Engine chịu trách nhiệm duy nhất trong việc truy xuất dữ liệu từ các bảng, còn Formula Engine xử lý và tính toán trên dữ liệu nhận được."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong kiến trúc thực thi truy vấn DAX: Storage Engine (SE) là thành phần duy nhất có thể truy xuất dữ liệu từ các bảng của mô hình; Formula Engine (FE) thực thi các phép tính logic phức tạp trên dữ liệu do SE trả về và không thể tự đọc trực tiếp từ bảng. (Tham chiếu: Chương 5 – Mục DAX Studio)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "46b1d91b-810f-4383-80f6-1daf8f269dad",
+      "order_index": 1,
+      "front_text": "Filter Context là gì?",
+      "back_text": "Tập hợp các bộ lọc đang có hiệu lực tại thời điểm đánh giá một DAX measure, giới hạn các dòng dữ liệu hoạt động trong từng bảng. Mọi ô (kể cả subtotal) được tính độc lập theo filter context riêng.",
+      "hint": "Ngữ cảnh lọc ô"
+    },
+    {
+      "id": "c5e21ed4-1331-45de-8d02-1497a1371284",
+      "order_index": 2,
+      "front_text": "4 bước của Measure Evaluation Process?",
+      "back_text": "1) Initial Filter Context (on-canvas + off-canvas) → 2) Filter Context Modified via DAX (CALCULATE ghi đè bộ lọc xung đột) → 3) Relationship Cross-Filtering → 4) Measure Logic Computation.",
+      "hint": "Thứ tự tính measure"
+    },
+    {
+      "id": "bec51402-39f4-4709-8bd5-16bce8432e80",
+      "order_index": 3,
+      "front_text": "Row Context là gì và xuất hiện ở đâu?",
+      "back_text": "Ngữ cảnh đánh giá chứa đúng một dòng dữ liệu cụ thể. Xuất hiện mặc định trong Calculated Columns và bên trong các hàm lặp (iterators) như SUMX(), AVERAGEX(), FILTER().",
+      "hint": "Ngữ cảnh từng dòng"
+    },
+    {
+      "id": "50313273-050b-4f6e-beaa-3e0481fc623a",
+      "order_index": 4,
+      "front_text": "Context Transition hoạt động ra sao?",
+      "back_text": "Chuyển đổi Row Context hiện tại thành Filter Context tương đương cho dòng đó. Kích hoạt bởi CALCULATE() tường minh hoặc khi gọi một measure (có CALCULATE() ngầm định).",
+      "hint": "Chuyển đổi ngữ cảnh"
+    },
+    {
+      "id": "2e92ab99-7ad8-464f-aa44-1d15236ebcba",
+      "order_index": 5,
+      "front_text": "Hàm tổng hợp SUM() có nhận biết Row Context không?",
+      "back_text": "Không. Nếu gọi SUM() trực tiếp trong Calculated Column mà không bọc CALCULATE() hay gọi qua measure, nó sẽ bỏ qua Row Context và trả về tổng toàn bảng trên mọi dòng.",
+      "hint": "Bẫy SUM trong cột"
+    },
+    {
+      "id": "14a8e6fa-1874-4c51-a29c-59152fc65199",
+      "order_index": 6,
+      "front_text": "Phân biệt RELATED() và RELATEDTABLE()?",
+      "back_text": "RELATED() lấy một giá trị vô hướng từ phía Một (1) khi đang đứng ở phía Nhiều (*). RELATEDTABLE() trả về bảng các dòng liên quan ở phía Nhiều (*) khi đang đứng ở phía Một (1).",
+      "hint": "Truy cập bảng quan hệ"
+    },
+    {
+      "id": "10d9f747-fa78-41d5-acfe-1b314c410732",
+      "order_index": 7,
+      "front_text": "DAX Measure có thể trả về một bảng không?",
+      "back_text": "Không. Mọi DAX measure bắt buộc phải trả về một giá trị vô hướng (scalar value) duy nhất, dù có thể dùng table functions ở bước trung gian.",
+      "hint": "Kiểu trả về measure"
+    },
+    {
+      "id": "93f22e95-43f9-435d-8f12-6b948b8f090c",
+      "order_index": 8,
+      "front_text": "Logic kết hợp các tham số lọc trong CALCULATE()?",
+      "back_text": "Các tham số lọc `<filter1>, <filter2>, ...` trong CALCULATE() được kết hợp với nhau theo logic AND nội bộ. Bộ lọc trong CALCULATE() mặc định ghi đè bộ lọc báo cáo xung đột.",
+      "hint": "Cách nối bộ lọc"
+    },
+    {
+      "id": "722a1e1b-6e58-4c97-acf0-83e2363db279",
+      "order_index": 9,
+      "front_text": "So sánh ALL(), ALLEXCEPT() và ALLSELECTED()?",
+      "back_text": "ALL() xóa toàn bộ bộ lọc trên bảng/cột; ALLEXCEPT() xóa mọi bộ lọc trừ các cột được liệt kê; ALLSELECTED() xóa bộ lọc bên trong visual/query nhưng giữ lại bộ lọc ngoài (slicer).",
+      "hint": "Ba hàm xóa lọc"
+    },
+    {
+      "id": "f86cb892-0323-4083-a8d9-bae3cbf9a3dd",
+      "order_index": 10,
+      "front_text": "Khi nào bắt buộc dùng FILTER() thay vì Boolean filter trong CALCULATE()?",
+      "back_text": "Khi điều kiện lọc cần tham chiếu trực tiếp đến một DAX measure (ví dụ `FILTER('Date', [Gross Sales] > 15000)`). Tránh dùng FILTER() trực tiếp trên bảng Fact lớn nếu bộ lọc Boolean đơn giản giải quyết được.",
+      "hint": "Ưu thế riêng FILTER"
+    },
+    {
+      "id": "c1a85f4d-4e3c-4e06-974f-492a8fd52d0b",
+      "order_index": 11,
+      "front_text": "4 hạn chế của biểu thức Boolean filter trong CALCULATE()?",
+      "back_text": "Không được: 1) So sánh cột với cột khác; 2) Tham chiếu DAX measure; 3) Dùng CALCULATE() lồng nhau; 4) Dùng hàm quét hoặc trả về bảng.",
+      "hint": "Bốn điều cấm Boolean"
+    },
+    {
+      "id": "853d749b-40e7-4d92-8874-165a999c147e",
+      "order_index": 12,
+      "front_text": "Lợi ích hiệu năng của DAX Variables (VAR / RETURN)?",
+      "back_text": "Tăng tính dễ đọc, tránh phình to số lượng measures và quan trọng nhất là giá trị biến chỉ được tính một lần rồi tái sử dụng, giúp giảm số truy vấn tới Storage Engine.",
+      "hint": "Biến VAR tối ưu"
+    },
+    {
+      "id": "7ae0d711-d06e-423a-9554-de9fe203eb4a",
+      "order_index": 13,
+      "front_text": "Đếm DISTINCTCOUNT() trên bảng Slowly Changing Dimension (SCD Type 2)?",
+      "back_text": "Phải dùng Natural/Alternate Key (như `ProductAlternateKey`, `CustomerAlternateKey`) thay vì Surrogate Key (`ProductKey`) để không đếm trùng nhiều phiên bản lịch sử của cùng một thực thể.",
+      "hint": "Chọn khóa đếm SCD"
+    },
+    {
+      "id": "4f6c19e8-2619-4f3a-afb0-11c47c37a35b",
+      "order_index": 14,
+      "front_text": "Lưu ý quan trọng khi dùng hàm UNION() trong DAX?",
+      "back_text": "Hàm UNION() trong DAX giữ lại toàn bộ các dòng trùng lặp (tương đương UNION ALL trong SQL). Cần bọc kết quả trong DISTINCT() nếu muốn loại bỏ trùng lặp.",
+      "hint": "Bẫy trùng lặp UNION"
+    },
+    {
+      "id": "df332256-fdf0-4876-827f-5f1a6b179920",
+      "order_index": 15,
+      "front_text": "Bảng Measure Support dùng để làm gì?",
+      "back_text": "Là bảng trống ẩn (tắt Include in report refresh) chứa các intermediate measures dùng chung toàn mô hình (ví dụ ngày hiện tại, kỳ trước, KPI targets) để nhiều measures khác tham chiếu (Measure Branching).",
+      "hint": "Bảng hỗ trợ toàn cục"
+    },
+    {
+      "id": "fd16ce65-813b-46d5-b271-267936c0d63d",
+      "order_index": 16,
+      "front_text": "Phân biệt ISFILTERED() và ISCROSSFILTERED()?",
+      "back_text": "ISFILTERED() chỉ trả về TRUE khi chính cột/bảng đó bị lọc trực tiếp. ISCROSSFILTERED() trả về TRUE khi cột bị lọc trực tiếp HOẶC gián tiếp qua quan hệ từ bảng/cột khác.",
+      "hint": "Kiểm tra trạng thái lọc"
+    },
+    {
+      "id": "37715271-2ff4-41e2-b866-7dd0a26a64f7",
+      "order_index": 17,
+      "front_text": "Hàm LOOKUPVALUE() tương tác với Filter Context như thế nào?",
+      "back_text": "LOOKUPVALUE() tìm và trả về giá trị vô hướng giống VLOOKUP trong Excel và bỏ qua Filter Context hiện tại, rất hữu ích khi tra cứu mốc ngày thực tế kết hợp với TODAY().",
+      "hint": "Tra cứu bỏ qua lọc"
+    },
+    {
+      "id": "f685d07e-7142-45fc-8aac-8df13bbd704e",
+      "order_index": 18,
+      "front_text": "Ưu điểm của mẫu FILTER(ALL('Date'), ...) so với hàm Time Intelligence tích hợp?",
+      "back_text": "Hàm tích hợp (DATEADD, SAMEPERIODLASTYEAR) chỉ hợp lịch dương chuẩn, còn `FILTER(ALL('Date'), ...)` cùng cột số thứ tự (`Year Month Number`, `Prior Year Date`) xử lý được lịch tài chính tùy chỉnh và các kỳ tuần/lăn (rolling).",
+      "hint": "Date Intelligence tùy chỉnh"
+    },
+    {
+      "id": "c1df819f-2243-4691-b47a-19d56785006d",
+      "order_index": 19,
+      "front_text": "Vì sao nên dùng DIVIDE(a, b) thay vì toán tử a / b?",
+      "back_text": "DIVIDE() xử lý an toàn mẫu số bằng 0 hoặc BLANK() bằng cách trả về BLANK() (hoặc giá trị thay thế) thay vì lỗi Infinity, đồng thời giúp tối ưu hóa truy vấn tốt hơn.",
+      "hint": "Phép chia an toàn"
+    },
+    {
+      "id": "c336a4ba-9bb9-4b72-b7ce-69a145a90f89",
+      "order_index": 20,
+      "front_text": "Calculation Groups giải quyết vấn đề gì và tạo ở đâu?",
+      "back_text": "Gom logic lặp lại (như 8 biến thể thời gian × 24 base measures = 192 measures) thành một nhóm ít mục dùng `SELECTEDMEASURE()`. Phải tạo bằng công cụ ngoài như Tabular Editor.",
+      "hint": "Giảm trùng lặp measures"
+    },
+    {
+      "id": "7018a6a0-f544-4de6-bf5d-6bd21f146334",
+      "order_index": 21,
+      "front_text": "2 hạn chế kỹ thuật của Calculation Groups?",
+      "back_text": "1) Mỗi Calculation Item chỉ áp dụng lên một explicit measure tại một thời điểm; 2) Không hỗ trợ khai báo biến VAR và RETURN bên trong công thức item.",
+      "hint": "Giới hạn Calculation Item"
+    },
+    {
+      "id": "035496e7-4e94-4476-9e48-317227c68bce",
+      "order_index": 22,
+      "front_text": "Cách đếm thực thể Dimension có giao dịch mà không bật quan hệ hai chiều?",
+      "back_text": "Truyền tên bảng Fact vào tham số lọc của CALCULATE(): `CALCULATE(DISTINCTCOUNT('Customer'[CustomerAlternateKey]), 'Internet Sales')`.",
+      "hint": "Đếm Dimension qua Fact"
+    },
+    {
+      "id": "e44e7291-3f96-4a15-bc75-3e01e10558ff",
+      "order_index": 23,
+      "front_text": "Công thức tìm Missing Dimensions (ví dụ khách hàng chưa mua hàng)?",
+      "back_text": "Dùng `FILTER(VALUES('Customer'[CustomerAlternateKey]), ISEMPTY(RELATEDTABLE('Internet Sales')))` bên trong `CALCULATE(DISTINCTCOUNT(...))`.",
+      "hint": "Tìm đối tượng vắng mặt"
+    },
+    {
+      "id": "721067c6-9877-492c-9812-381aeec2884e",
+      "order_index": 24,
+      "front_text": "Cách tránh hiển thị hạng 1 ở dòng Total khi dùng RANKX()?",
+      "back_text": "Bọc điều kiện kiểm tra phạm vi đơn trị: `IF(HASONEVALUE('Product'[ProductAlternateKey]), RANKX(...), BLANK())`. Tham số ties mặc định của RANKX() là Skip (có thể đổi sang Dense).",
+      "hint": "Khử hạng dòng tổng"
+    },
+    {
+      "id": "6dd4a137-5cd4-44e5-879d-ae813575d486",
+      "order_index": 25,
+      "front_text": "Thứ tự bắt buộc trong SWITCH(TRUE(), ...) cho Dynamic Ranking?",
+      "back_text": "Phải kiểm tra `ISFILTERED()` từ cấp chi tiết/thấp nhất trước (Product Name → Subcategory → Category), vì khi cấp con được lọc thì cấp cha cũng đang bị lọc.",
+      "hint": "Thứ tự Dynamic Ranking"
+    },
+    {
+      "id": "589735f5-6b3c-464d-87c4-89cfba3f8af4",
+      "order_index": 26,
+      "front_text": "DAX measure có thể ghi đè bộ lọc Row-Level Security (RLS) không?",
+      "back_text": "Không. Bộ lọc bảo mật RLS luôn được áp đặt ở tầng mô hình và không thể bị xóa hay ghi đè bởi bất kỳ hàm DAX nào (kể cả ALL() hay REMOVEFILTERS()).",
+      "hint": "Độ ưu tiên của RLS"
+    },
+    {
+      "id": "c567b65f-d823-497d-8584-73ec4cb3715a",
+      "order_index": 27,
+      "front_text": "Quy tắc gán nhiều RLS Roles và vai trò của Workspace roles?",
+      "back_text": "Người dùng thuộc nhiều RLS roles sẽ nhận phần HỢP (union) quyền của các role. Người dùng không thuộc role nào bị từ chối truy cập. Contributor/Member/Admin workspace luôn vượt qua (override) RLS.",
+      "hint": "Gộp quyền và ngoại lệ"
+    },
+    {
+      "id": "d0c15d2d-ec84-4e8d-a8af-dedaef2ab3af",
+      "order_index": 28,
+      "front_text": "Cấu hình bắt buộc cho mô hình Dynamic RLS (DRLS)?",
+      "back_text": "Dùng `USERPRINCIPALNAME()` lọc bảng `Users` → `Permissions` → bảng cầu nối → Dimension; bắt buộc bật quan hệ hai chiều (Both) và tick `Apply security filter in both directions` giữa Permissions và bảng cầu nối.",
+      "hint": "Luồng lọc Dynamic RLS"
+    },
+    {
+      "id": "5ee25079-997f-4c63-b0e6-2871664e1a58",
+      "order_index": 29,
+      "front_text": "Performance Analyzer đo những chỉ số nào và xuất được định dạng gì?",
+      "back_text": "Đo thời gian (ms) theo 3 nhóm: DAX query, Visual display và Other. Cho phép `Copy query` hoặc `Export` ra file JSON để nạp vào DAX Studio (`Load Perf Data`).",
+      "hint": "Công cụ đo trong Desktop"
+    },
+    {
+      "id": "02545eae-02c3-4306-b63b-269ce6b1d9f7",
+      "order_index": 30,
+      "front_text": "Phân biệt Storage Engine (SE) và Formula Engine (FE) trong DAX Studio?",
+      "back_text": "Storage Engine (SE) là thành phần duy nhất truy xuất dữ liệu từ các bảng mô hình; Formula Engine (FE) xử lý logic tính toán phức tạp trên dữ liệu mà SE trả về.",
+      "hint": "Hai động cơ thực thi"
+    }
+  ],
+  "reading": {
+    "id": "9a392528-e5d2-48c1-a900-b7579b6b18ac",
+    "title": "Context, Scale, and Governance in Enterprise DAX Modeling",
+    "word_count": 520,
+    "estimated_minutes": 3,
+    "selected_types": [
+      "multiple_choice",
+      "matching_headings",
+      "table_completion"
+    ],
+    "selection_rationale": "Ba dạng Multiple Choice, Matching Headings, Table Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "In enterprise Power BI modeling, relying on implicit column aggregations quickly proves inadequate for nuanced business logic. Instead, analytical expressions are encapsulated in explicit DAX measures, which operate within a functional paradigm fundamentally distinct from row-based spreadsheet formulas or SQL queries. Whenever a report visual renders a cell—whether a granular product line or a grand total—the engine evaluates that cell independently against its active filter context. This evaluation unfolds across four sequential stages: establishing initial on-canvas and off-canvas filters, modifying those filters via DAX functions such as CALCULATE(), propagating active filters across model relationships, and finally computing the scalar result. Crucially, because DAX measures cannot return tables directly, every measure must resolve to a single scalar value, even when intermediate table functions are invoked."
+      },
+      {
+        "label": "B",
+        "text": "A persistent source of confusion among practitioners lies in the interaction between filter context and row context. Row context exists naturally inside calculated columns and iterative functions like SUMX() or FILTER(), granting access to column values on the current row. However, standard aggregation functions such as SUM() ignore row context unless a context transition occurs. Wrapping an aggregation inside CALCULATE()—or referencing an existing measure, which carries an implicit CALCULATE()—converts the active row context into an equivalent single-row filter context. Equally important for performance and readability is the adoption of VAR and RETURN statements. Because a DAX variable is evaluated only once within its defining context and reused across subsequent branches, variables prevent redundant storage engine queries and eliminate unnecessary measure sprawl."
+      },
+      {
+        "label": "C",
+        "text": "As semantic models scale across dozens of base metrics, maintaining parallel time-intelligence variations can produce hundreds of repetitive formulas. While built-in functions like SAMEPERIODLASTYEAR() offer brevity for standard Gregorian calendars, enterprise deployments with custom fiscal calendars or weekly cycles frequently adopt explicit FILTER(ALL('Date'), ...) patterns paired with sequential integer columns. To further curb formula duplication, calculation groups—authored exclusively in external tools such as Tabular Editor—apply reusable logic to any active metric via placeholders like SELECTEDMEASURE(). Nevertheless, calculation groups carry strict constraints: each calculation item operates on only one explicit measure at a time, and item expressions do not support VAR and RETURN declarations. For ranking and exception reporting, functions like RANKX() and ISEMPTY(RELATEDTABLE()) extend analytical reach, provided developers guard total rows with HASONEVALUE() and order dynamic SWITCH(TRUE(), ...) checks from the lowest granularity upward."
+      },
+      {
+        "label": "D",
+        "text": "Beyond analytical precision, production models must enforce data governance through Row-Level Security (RLS). Unlike standard report filters, RLS predicates cannot be overridden by DAX functions such as ALL() or REMOVEFILTERS(). In static configurations, administrators assign Azure Active Directory security groups to predefined roles, whereas dynamic RLS leverages USERPRINCIPALNAME() alongside hidden user, permission, and bridge tables—requiring bidirectional cross-filtering with the security filter option explicitly enabled. Users mapped to multiple roles receive the union of their permitted data, while workspace Members, Contributors, and Admins bypass RLS entirely. To validate that complex measures and security filters scale efficiently, analysts pair Power BI Desktop's Performance Analyzer—which separates timings into DAX query, visual display, and other—with DAX Studio's server timings to inspect how work is divided between the Storage Engine and Formula Engine."
+      }
+    ],
+    "sections": [
+      {
+        "id": "3dfefeae-efb6-4cad-a895-5c1211a76b9f",
+        "engine": "choice",
+        "question_type": "multiple_choice",
+        "instruction": "Select the best answer for each question.",
+        "items": [
+          {
+            "id": "f4d04f97-9aeb-4273-89a1-a674693322f5",
+            "order_index": 1,
+            "prompt": "Classify the following statement according to the passage: Grand total cells in a Power BI visual are calculated by summing the already-rendered detail rows above them.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              },
+              {
+                "id": "d",
+                "text": "PARTIALLY TRUE"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Whenever a report visual renders a cell—whether a granular product line or a grand total—the engine evaluates that cell independently against its active filter context."
+            },
+            "explanation": "Đoạn A khẳng định mọi ô—kể cả ô chi tiết hay grand total—đều được đánh giá độc lập theo filter context đang hoạt động, chứ không phải cộng từ các dòng chi tiết đã render. (Tham chiếu: Chương 5 – Mục Filter context)"
+          },
+          {
+            "id": "f5b6e449-8e92-4320-9d46-0d38f0ed584b",
+            "order_index": 2,
+            "prompt": "Classify the following statement according to the passage: Using VAR and RETURN statements can reduce the number of queries sent to the storage engine.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              },
+              {
+                "id": "d",
+                "text": "PARTIALLY TRUE"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Because a DAX variable is evaluated only once within its defining context and reused across subsequent branches, variables prevent redundant storage engine queries and eliminate unnecessary measure sprawl."
+            },
+            "explanation": "Đoạn B nêu rõ biến DAX chỉ được đánh giá một lần và tái sử dụng, giúp ngăn chặn các truy vấn dư thừa xuống Storage Engine. (Tham chiếu: Chương 5 – Mục DAX variables)"
+          },
+          {
+            "id": "aa3476c5-e892-4b1a-ace9-4c71e19452ac",
+            "order_index": 3,
+            "prompt": "Classify the following statement according to the passage: Power BI Desktop allows authors to create calculation groups natively without installing any third-party tools.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              },
+              {
+                "id": "d",
+                "text": "PARTIALLY TRUE"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "To further curb formula duplication, calculation groups—authored exclusively in external tools such as Tabular Editor—apply reusable logic to any active metric via placeholders like SELECTEDMEASURE()."
+            },
+            "explanation": "Đoạn C nêu rõ Calculation Groups được tạo độc quyền (authored exclusively) bằng các công cụ bên ngoài như Tabular Editor, nên phát biểu tạo trực tiếp trong Power BI Desktop là FALSE. (Tham chiếu: Chương 5 – Mục Calculation groups)"
+          },
+          {
+            "id": "7a98e746-cb99-4a7c-8486-c4cbf6da07f0",
+            "order_index": 4,
+            "prompt": "According to Paragraph D, what happens when a user is assigned to multiple Row-Level Security (RLS) roles?",
+            "options": [
+              {
+                "id": "a",
+                "text": "They are restricted strictly to the overlapping intersection of the roles."
+              },
+              {
+                "id": "b",
+                "text": "They gain access to the combined union of data permitted by those roles."
+              },
+              {
+                "id": "c",
+                "text": "They receive an access error until an administrator merges the roles."
+              },
+              {
+                "id": "d",
+                "text": "DAX functions like ALL() automatically disable one of the roles."
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Users mapped to multiple roles receive the union of their permitted data, while workspace Members, Contributors, and Admins bypass RLS entirely."
+            },
+            "explanation": "Đoạn D chỉ rõ người dùng thuộc nhiều role sẽ nhận phần hợp (union) của dữ liệu được phép truy cập. (Tham chiếu: Chương 5 – Mục Security roles)"
+          }
+        ]
+      },
+      {
+        "id": "fc533fbb-ef9f-454e-9e90-66715cf2da8d",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the most suitable heading for each paragraph.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "a",
+            "text": "Scaling time logic, reusable groups, and hierarchical ranking"
+          },
+          {
+            "id": "b",
+            "text": "Enforcing non-overridable data access rules and profiling query execution"
+          },
+          {
+            "id": "c",
+            "text": "Independent cell evaluation and the four-step measure pipeline"
+          },
+          {
+            "id": "d",
+            "text": "Bridging row-level iteration with filter context and single-pass variables"
+          },
+          {
+            "id": "e",
+            "text": "Migrating legacy SQL stored procedures into Power Query M"
+          }
+        ],
+        "items": [
+          {
+            "id": "baefed23-cea2-4e68-b171-31c2f3d2dd68",
+            "order_index": 5,
+            "prompt": "Paragraph A",
+            "correct_option_id": "c",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Whenever a report visual renders a cell—whether a granular product line or a grand total—the engine evaluates that cell independently against its active filter context."
+            },
+            "explanation": "Đáp án là Independent cell evaluation and the four-step measure pipeline; đoạn A cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "fee35ca7-4ce4-4ca5-bc96-f5da1885f801",
+            "order_index": 6,
+            "prompt": "Paragraph B",
+            "correct_option_id": "d",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "A persistent source of confusion among practitioners lies in the interaction between filter context and row context."
+            },
+            "explanation": "Đáp án là Bridging row-level iteration with filter context and single-pass variables; đoạn B cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "f20250dd-cfd2-4bdc-a172-294511f76eb3",
+            "order_index": 7,
+            "prompt": "Paragraph C",
+            "correct_option_id": "a",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "As semantic models scale across dozens of base metrics, maintaining parallel time-intelligence variations can produce hundreds of repetitive formulas."
+            },
+            "explanation": "Đáp án là Scaling time logic, reusable groups, and hierarchical ranking; đoạn C cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "4caccb4f-705c-49e9-acf8-967810ed3db0",
+            "order_index": 8,
+            "prompt": "Paragraph D",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Beyond analytical precision, production models must enforce data governance through Row-Level Security (RLS)."
+            },
+            "explanation": "Đáp án là Enforcing non-overridable data access rules and profiling query execution; đoạn D cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "87089211-bad3-497c-b52d-d5db40d1767f",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table using no more than the stated number of words from the passage for each answer.",
+        "max_words": 3,
+        "allow_numbers": true,
+        "gaps": [
+          {
+            "id": "70549f05-c917-4c47-bcc3-6406c67ccefb",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "single-row",
+              "single row"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Wrapping an aggregation inside CALCULATE()—or referencing an existing measure, which carries an implicit CALCULATE()—converts the active row context into an equivalent single-row filter context."
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là single-row."
+          },
+          {
+            "id": "086a388d-5b12-4e5e-a0fc-b299834b4d50",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "VAR and RETURN",
+              "VAR/RETURN"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Equally important for performance and readability is the adoption of VAR and RETURN statements."
+            },
+            "explanation": "Đoạn B nêu thông tin tương ứng; đáp án hợp lệ là VAR and RETURN."
+          },
+          {
+            "id": "898b946e-8c5c-4b7b-a924-f14d8ca16d92",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "lowest granularity"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": ") checks from the lowest granularity upward."
+            },
+            "explanation": "Đoạn C nêu thông tin tương ứng; đáp án hợp lệ là lowest granularity."
+          },
+          {
+            "id": "13be7ddc-af6f-4e95-9e95-ed3d795fe8ef",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "bidirectional",
+              "two-way"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "CIPALNAME() alongside hidden user, permission, and bridge tables—requiring bidirectional cross-filtering with the security filter option explicitly enabled. Users mapped to multipl"
+            },
+            "explanation": "Đoạn D nêu thông tin tương ứng; đáp án hợp lệ là bidirectional."
+          }
+        ],
+        "table": {
+          "headers": [
+            "Mechanism / Feature",
+            "Key Requirement or Behavior"
+          ],
+          "rows": [
+            [
+              "Context Transition",
+              "Triggered by CALCULATE() or an implicit measure reference to create a {{gap_1}} filter context"
+            ],
+            [
+              "Calculation Groups",
+              "Do not support {{gap_2}} declarations inside calculation item formulas"
+            ],
+            [
+              "Dynamic Ranking",
+              "Must evaluate SWITCH(TRUE(), ...) checks starting from the {{gap_3}} upward"
+            ],
+            [
+              "Dynamic RLS",
+              "Requires {{gap_4}} cross-filtering with the security filter option enabled"
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

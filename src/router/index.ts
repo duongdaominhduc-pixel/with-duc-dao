@@ -48,6 +48,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/reading/:chapterId',
+      name: 'reading',
+      component: () => import('../views/ReadingView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/flashcards/:chapterId',
       name: 'flashcards',
       component: () => import('../views/FlashcardView.vue'),

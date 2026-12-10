@@ -1,0 +1,1205 @@
+{
+  "chapter_id": "6436495e-4a3d-48df-97d6-2e7df0843f44",
+  "chapter_number": 11,
+  "slug": "ch-11-managing-the-on-premises-data-gateway",
+  "title": "Chương 11: Managing the On-Premises Data Gateway (Quản lý On-Premises Data Gateway)",
+  "summary": "Chương 11 trình bày toàn diện kiến trúc, lập kế hoạch, cài đặt, bảo mật, vận hành và giám sát On-premises data gateway trong Microsoft Power BI: phân biệt nguồn cần gateway (IaaS VM, Web.Page(), hỗn hợp cloud/on-prem, VNet data gateway), tối ưu độ trễ và định cỡ phần cứng (RAM cho M query không fold vs CPU cho DirectQuery/Live), cổng outbound Azure Service Bus, so sánh Standard mode và Personal mode, kiến trúc gateway cluster (High Availability, Load Balancing, tách workload), quản lý recovery key, phân quyền Power Platform Admin Center, PowerShell Core DataGateway, chẩn đoán log (.pbit), cùng cơ chế Scheduled Refresh, DirectQuery Kerberos SSO, SSAS EffectiveUserName và Dashboard Cache Refresh.",
+  "questions": [
+    {
+      "id": "945f1395-e33d-4138-81de-7cc1210c73eb",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Trong các nguồn dữ liệu sau đây, trường hợp nào BẮT BUỘC phải sử dụng On-premises data gateway khi kết nối từ Power BI service?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cơ sở dữ liệu SQL Server được cài đặt trên máy ảo IaaS (Infrastructure-as-a-Service)"
+        },
+        {
+          "id": "b",
+          "text": "Dịch vụ PaaS như Azure SQL Database hoặc Azure Synapse Analytics"
+        },
+        {
+          "id": "c",
+          "text": "Ứng dụng SaaS đám mây như Salesforce hoặc Google Analytics"
+        },
+        {
+          "id": "d",
+          "text": "Tài nguyên Azure Cosmos DB nằm chung mạng ảo được kết nối qua VNet data gateway"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Dù các nguồn đám mây PaaS (Azure SQL, Synapse) và SaaS (Salesforce, Google Analytics) không cần On-premises data gateway, dữ liệu nằm trong máy ảo IaaS là ngoại lệ quan trọng bắt buộc phải dùng gateway. Với tài nguyên trong cùng Azure VNet như Cosmos DB hoặc Snowflake, có thể dùng VNet data gateway thay vì On-premises data gateway. (Tham chiếu: Chương 11 – Mục Determining whether a gateway is needed)",
+      "order_index": 1
+    },
+    {
+      "id": "fa8918aa-a22a-4379-8b45-9fd5e5cdeb8b",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Một nhóm BI xây dựng dataset Import kết hợp bảng từ SharePoint nội bộ (on-premises) và một bảng từ Azure SQL Database (cloud). Khi cấu hình Scheduled Refresh trên Power BI service, gateway không hiển thị để chọn. Nguyên nhân đúng nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Personal mode gateway không hỗ trợ kết hợp nhiều hơn một nguồn dữ liệu trong cùng dataset"
+        },
+        {
+          "id": "b",
+          "text": "Power BI service cấm làm mới tự động các dataset pha trộn nguồn cloud và on-premises"
+        },
+        {
+          "id": "c",
+          "text": "Chưa khai báo thêm nguồn Azure SQL Database vào danh sách Data Sources trên gateway cluster"
+        },
+        {
+          "id": "d",
+          "text": "Cần chuyển kết nối Azure SQL Database sang hàm Web.Page() trong Power Query M"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi một dataset có sử dụng nguồn on-premises kết hợp với nguồn cloud (như Azure SQL Database), TẤT CẢ các nguồn dữ liệu của dataset đó (bao gồm cả URL của Azure SQL thông qua loại kết nối SQL Server) đều phải được thêm vào cổng quản lý gateway; nếu thiếu dù chỉ một nguồn, gateway sẽ không xuất hiện trong phần cài đặt dataset. (Tham chiếu: Chương 11 – Mục Determining whether a gateway is needed)",
+      "order_index": 2
+    },
+    {
+      "id": "d70ea4b9-68b1-446a-b813-d05a6a5dc731",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Tình huống nào dưới đây khiến một truy vấn M (M Query) kết nối tới trang web công cộng vẫn ĐÒI HỎI phải có On-premises data gateway khi làm mới trên Power BI service?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truy vấn sử dụng hàm Json.Document(Web.Contents(...)) để đọc API JSON"
+        },
+        {
+          "id": "b",
+          "text": "Truy vấn kết nối trực tiếp tới Azure Blob Storage bằng tài khoản ẩn danh"
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn có bước lọc dữ liệu Table.SelectRows trên tệp CSV đám mây"
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn sử dụng hàm Web.Page() thông qua Web Data Connector để trích xuất bảng HTML"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Hàm Web.Page() dùng bởi Web Data Connector (Get Data | Web) để phân tích nội dung trang HTML thành bảng là một ngoại lệ đặc biệt yêu cầu phải có On-premises data gateway để thực thi khi làm mới trên Power BI service. Các phương án khác không sử dụng Web.Page(). (Tham chiếu: Chương 11 – Mục Determining whether a gateway is needed)",
+      "order_index": 3
+    },
+    {
+      "id": "6dfa5408-b687-4984-b285-1afe6b3ef90f",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Khuyến nghị chuẩn của sách đối với các trình kết nối dữ liệu gắn nhãn (Beta) và trường hợp nguồn dữ liệu chưa có connector chuyên biệt là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng connector (Beta) cho môi trường production vì đã có sẵn trên gateway mới nhất"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ dùng connector (Beta) để thử nghiệm; với nguồn chưa có connector riêng, dùng ODBC hoặc OLE DB"
+        },
+        {
+          "id": "c",
+          "text": "Viết lại toàn bộ truy vấn bằng Python script thay vì dùng ODBC hay OLE DB"
+        },
+        {
+          "id": "d",
+          "text": "Cài đặt Personal mode gateway vì chỉ Personal mode mới hỗ trợ ODBC và OLE DB"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Các connector gắn nhãn (Beta) chỉ nên dùng cho mục đích thử nghiệm (testing) vì lý do ổn định và tính năng có thể thay đổi. Nếu nguồn dữ liệu chưa có GA connector chuyên biệt, gateway hỗ trợ kết nối qua chuẩn ODBC và OLE DB. (Tham chiếu: Chương 11 – Mục On-premises data gateway planning)",
+      "order_index": 4
+    },
+    {
+      "id": "d94a8715-3a28-4765-af47-68c494bf43b9",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Về vị trí đặt máy chủ cài đặt On-premises data gateway, thực hành tốt nhất (best practice) nào giúp tối ưu hiệu năng truy vấn mà không ảnh hưởng hệ thống nguồn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cài gateway trực tiếp lên cùng máy chủ với cơ sở dữ liệu sản xuất để độ trễ bằng 0"
+        },
+        {
+          "id": "b",
+          "text": "Luôn cài gateway tại Azure West US bất kể vị trí Power BI tenant để tận dụng băng thông"
+        },
+        {
+          "id": "c",
+          "text": "Cài gateway trên một máy chủ riêng nằm cùng subnet với nguồn dữ liệu hoặc gần giữa nguồn và Power BI tenant"
+        },
+        {
+          "id": "d",
+          "text": "Cài gateway trên Domain Controller của doanh nghiệp để tối ưu xác thực Kerberos"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Gateway nên được đặt gần về mặt vật lý/mạng giữa Power BI tenant (kiểm tra qua ? -> About Power BI) và nguồn dữ liệu (đo bằng azurespeed.com), lý tưởng là cùng subnet với máy chủ dữ liệu hoặc trên IaaS VM cùng vùng Azure qua ExpressRoute. Tuy nhiên KHÔNG nên cài trên chính máy chủ nguồn sản xuất (tránh tranh chấp RAM/CPU) và KHÔNG thể cài trên Domain Controller. (Tham chiếu: Chương 11 – Mục Identifying where the gateway should be installed)",
+      "order_index": 5
+    },
+    {
+      "id": "303a7187-09b9-4db0-98b5-bca9a9642dfd",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về yêu cầu phần cứng, hệ điều hành và quy mô tài nguyên cho máy chủ chạy On-premises data gateway?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cấu hình khởi điểm khuyến nghị gồm 8 nhân CPU, 8 GB RAM, tối thiểu 4 GB SSD, Windows 64-bit 2012 R2+ và .NET Framework 4.8"
+        },
+        {
+          "id": "b",
+          "text": "Nếu truy vấn M không thực hiện query folding về nguồn, gateway cần nhiều RAM hơn để xử lý cục bộ khi Import"
+        },
+        {
+          "id": "c",
+          "text": "Khi nhiều người dùng tương tác đồng thời với DirectQuery hoặc Live SSAS, cần bổ sung thêm nhân CPU"
+        },
+        {
+          "id": "d",
+          "text": "Có thể cài đặt nhiều Standard mode gateway độc lập trên cùng một máy chủ để tăng khả năng chịu lỗi"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "a, b, c đều đúng theo hướng dẫn định cỡ hạ tầng: cấu hình nền 8 cores / 8 GB RAM / 4 GB SSD / .NET 4.8; biểu thức M không fold (non-folded) chạy tại gateway tốn RAM; truy vấn đồng thời DirectQuery/Live tốn CPU. Phương án d sai vì mỗi máy chỉ cài được tối đa một gateway cho mỗi mode (chỉ có thể cài 1 Standard + 1 Personal trên cùng máy, không cài được 2 Standard trên 1 máy). (Tham chiếu: Chương 11 – Mục Defining the gateway infrastructure and hardware requirements)",
+      "order_index": 6
+    },
+    {
+      "id": "05fd5ffa-5497-450a-b047-babcd69b11c8",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Một kỹ sư hệ thống cố gắng cài đặt Standard mode gateway lên máy chủ Domain Controller và đồng thời muốn cài thêm một Standard gateway thứ hai trên máy chủ ứng dụng đã có sẵn một Standard gateway. Kết quả nào sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cài đặt trên Domain Controller thành công nhưng không thể cài hai Standard gateway trên cùng một máy"
+        },
+        {
+          "id": "b",
+          "text": "Cài đặt trên Domain Controller chỉ được phép nếu dùng tài khoản NT SERVICE\\PBIEgwService"
+        },
+        {
+          "id": "c",
+          "text": "Cài được hai Standard gateway nếu chúng thuộc hai gateway cluster khác nhau"
+        },
+        {
+          "id": "d",
+          "text": "Cả hai thao tác đều thất bại vì gateway không cài được trên Domain Controller và mỗi máy chỉ cho phép một gateway mỗi mode"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Theo quy định kỹ thuật: (1) On-premises data gateway bắt buộc cài trên máy đã join domain nhưng KHÔNG thể cài trên Domain Controller; (2) Chỉ được phép cài tối đa một gateway cho mỗi mode (enterprise/standard vs personal) trên một máy tính. (Tham chiếu: Chương 11 – Mục Defining the gateway infrastructure and hardware requirements)",
+      "order_index": 7
+    },
+    {
+      "id": "081f3e7f-5340-45d2-9f7f-c963ece1fafe",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những đặc điểm nào sau đây ĐÚNG về cấu hình mạng và giao thức truyền thông của On-premises data gateway?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gateway thiết lập kết nối chiều ra (outbound) tới Azure Service Bus và không yêu cầu mở cổng chiều vào (inbound)"
+        },
+        {
+          "id": "b",
+          "text": "Các cổng outbound cần mở gồm TCP 443 (mặc định), 5671, 5672 và dải 9350 đến 9354"
+        },
+        {
+          "id": "c",
+          "text": "Hiện tại gateway mặc định dùng chế độ HTTPS để giảm số cổng tường lửa cần mở so với chế độ direct TCP"
+        },
+        {
+          "id": "d",
+          "text": "Khi chuyển đổi giữa HTTPS và direct TCP trong tab Network, thay đổi có hiệu lực ngay lập tức mà không cần khởi động lại gateway"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "a, b, c đúng: gateway chỉ mở kết nối outbound tới Azure Service Bus qua các cổng TCP 443, 5671, 5672, 9350–9354 và mặc định dùng HTTPS (ít cổng và dễ cấu hình hơn direct TCP). d sai vì mọi thay đổi chế độ mạng đều bắt buộc phải khởi động lại (restart) dịch vụ gateway mới có hiệu lực. (Tham chiếu: Chương 11 – Mục Defining the gateway infrastructure and hardware requirements & TCP versus HTTPS mode)",
+      "order_index": 8
+    },
+    {
+      "id": "c0d99ea9-5c32-4693-a5f1-312b555ab0e4",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trong Power Platform Admin Center, vai trò bảo mật nào cho phép một thành viên tạo mới các kết nối dữ liệu (connections) trên gateway và chia sẻ chính gateway đó cho người khác, nhưng KHÔNG có toàn quyền quản trị mọi cài đặt và người dùng của gateway?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Connection creator with sharing"
+        },
+        {
+          "id": "b",
+          "text": "Connection creator"
+        },
+        {
+          "id": "c",
+          "text": "User with sharing"
+        },
+        {
+          "id": "d",
+          "text": "Gateway Admin"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Ba vai trò bảo mật ở cấp gateway gồm: Admin (toàn quyền), Connection creator (chỉ tạo kết nối), và Connection creator with sharing (tạo kết nối + chia sẻ gateway với người dùng khác). User with sharing là vai trò ở cấp connection (kết nối cụ thể), không phải cấp gateway. (Tham chiếu: Chương 11 – Mục Defining gateway roles and permissions)",
+      "order_index": 9
+    },
+    {
+      "id": "d5b44fa1-0ea6-4b77-9a06-82010d82c9e2",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Phát biểu nào sau đây ĐÚNG về yêu cầu bản quyền (license) và cách phân quyền cho Gateway Administrators?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi Gateway Admin đều bắt buộc phải có bản quyền Power BI Premium Per User"
+        },
+        {
+          "id": "b",
+          "text": "Người chỉ quản trị gateway cluster không bắt buộc phải có bản quyền Power BI Pro"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ được phép gán duy nhất một tài khoản quản trị cho mỗi gateway cluster để tránh xung đột"
+        },
+        {
+          "id": "d",
+          "text": "Tác giả báo cáo dùng gateway không cần Power BI Pro nếu gateway được cấu hình ở Standard mode"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Quản trị viên gateway không cần bản quyền Power BI Pro nếu họ chỉ quản trị các gateway cluster. Nên gán nhiều quản trị viên (tốt nhất qua nhóm bảo mật Azure AD) để tránh phụ thuộc một cá nhân. Ngược lại, tác giả báo cáo xuất bản nội dung dùng gateway thường cần Power BI Pro. (Tham chiếu: Chương 11 – Mục On-premises data gateway planning)",
+      "order_index": 10
+    },
+    {
+      "id": "9615b6ab-a88d-4814-94f9-bf2c3bf73dcd",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những nhận định nào sau đây ĐÚNG về Recovery Key của On-premises data gateway?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Recovery key dùng để tạo khóa mã hóa bảo vệ thông tin xác thực (credentials) của các nguồn dữ liệu"
+        },
+        {
+          "id": "b",
+          "text": "Cần có recovery key khi di chuyển (migrate), khôi phục (restore), tiếp quản (takeover) hoặc thêm node mới vào gateway cluster"
+        },
+        {
+          "id": "c",
+          "text": "Nếu đổi sang recovery key mới trên tab Recovery Keys, dịch vụ sẽ khởi động lại và phải nhập lại thông tin xác thực nguồn dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "Quản trị viên có thể xem lại recovery key dạng văn bản rõ bất cứ lúc nào trong cổng Manage gateways trên Power BI service"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "a, b, c đều đúng: recovery key (tối thiểu 8 ký tự chữ và số) sinh khóa mã hóa credentials, bắt buộc có khi migrate/restore/takeover hoặc thêm node vào cluster, và khi đổi key mới phải biết key cũ, khởi động lại gateway và nhập lại credentials. d sai vì recovery key không hiển thị lại và không thể xem trên cổng web; làm mất key đồng nghĩa phải xóa và dựng lại toàn bộ gateway/cluster. (Tham chiếu: Chương 11 – Mục Planning for recovery keys & Recovery Keys)",
+      "order_index": 11
+    },
+    {
+      "id": "d41cfd00-3ee5-4e23-8bba-296723a7cd51",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Một quản trị viên Tenant muốn vô hiệu hóa hoàn toàn việc người dùng tự ý cài đặt và sử dụng Personal mode gateway trong tổ chức. Cách thực hiện đúng theo tài liệu là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vào mục Manage gateway installers trong Power Platform Admin Center và tắt quyền Personal mode"
+        },
+        {
+          "id": "b",
+          "text": "Chặn cổng TCP 443 trên tường lửa đối với tất cả máy tính cá nhân của nhân viên"
+        },
+        {
+          "id": "c",
+          "text": "Vào cổng Manage gateways trong Power BI service và xóa từng Personal gateway của nhân viên"
+        },
+        {
+          "id": "d",
+          "text": "Chạy lệnh PowerShell Set-DataGatewayTenantPolicy thuộc module DataGateway"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Manage gateway installers trong Power Platform Admin Center chỉ kiểm soát ai được phép cài đặt Standard mode gateway. Personal mode gateway chỉ có thể bị vô hiệu hóa hoặc quản lý thông qua script PowerShell sử dụng module DataGateway, cụ thể là cmdlet Set-DataGatewayTenantPolicy. (Tham chiếu: Chương 11 – Mục Standard versus personal mode)",
+      "order_index": 12
+    },
+    {
+      "id": "d0f33dc0-6742-4855-8ffa-60706cf3f608",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những đặc điểm nào sau đây ĐÚNG về kiến trúc Gateway Cluster trong Power BI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi Power BI dataset được liên kết với một gateway cluster duy nhất, gồm một hoặc nhiều Standard gateway instance"
+        },
+        {
+          "id": "b",
+          "text": "Cluster có nhiều instance trên các máy chủ riêng biệt mang lại cả tính sẵn sàng cao (High Availability) lẫn cân bằng tải (Load Balancing)"
+        },
+        {
+          "id": "c",
+          "text": "Khi thêm gateway thứ hai vào cluster, nó kế thừa cấu hình nguồn dữ liệu từ gateway chính (primary) nhưng vẫn cần kết nối mạng tới cùng các nguồn đó"
+        },
+        {
+          "id": "d",
+          "text": "Trang Manage gateways trên Power BI service hiển thị đầy đủ danh sách từng gateway instance riêng lẻ nằm trong mỗi cluster"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "a, b, c đều đúng: mỗi dataset gắn với một cluster; đa node cung cấp failover (HA) và load balancing; node thêm vào dùng cấu hình từ primary gateway (cần recovery key của primary và phải truy cập được cùng data sources). d sai vì Manage gateways trên Power BI service chỉ hiển thị cấp gateway cluster; muốn xem từng instance phải dùng PowerShell. (Tham chiếu: Chương 11 – Mục Gateway clusters)",
+      "order_index": 13
+    },
+    {
+      "id": "46d0baac-ab9b-4161-aac0-12ebcf88484e",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Một doanh nghiệp vừa có các tác vụ Scheduled Refresh lớn vào 4–6 giờ sáng cho Import dataset, vừa có hàng trăm người dùng xem báo cáo Live connection tới SSAS suốt giờ làm việc. Thiết kế kiến trúc gateway nào được khuyến nghị?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng chung một gateway cluster duy nhất để tiết kiệm chi phí bảo trì và cấu hình"
+        },
+        {
+          "id": "b",
+          "text": "Dùng Personal mode gateway cho các tác vụ Import ban đêm và Standard mode cho Live connection"
+        },
+        {
+          "id": "c",
+          "text": "Tách thành hai gateway cluster riêng: một cluster nhiều RAM cho Import refresh và một cluster nhiều nhân CPU cho DirectQuery/Live"
+        },
+        {
+          "id": "d",
+          "text": "Cài đặt cả hai cluster trên cùng một máy chủ vật lý nhưng dùng hai cổng TCP khác nhau"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Tách biệt khối lượng công việc (workload isolation) thành các gateway cluster riêng giúp hoạt động refresh nặng của Import mode không làm giảm hiệu năng truy vấn tương tác của DirectQuery/Live, đồng thời tối ưu phần cứng riêng cho từng nhóm (nhiều RAM cho Import vs nhiều CPU cores cho DirectQuery/Live). (Tham chiếu: Chương 11 – Mục Gateway architectures)",
+      "order_index": 14
+    },
+    {
+      "id": "ce73a5cb-92ae-4f3c-a5b1-051894073345",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Trong quy trình bảo mật 4 bước khi truyền dữ liệu qua On-premises data gateway, thông tin xác thực (credentials) của nguồn dữ liệu on-premises được giải mã ở đâu và bằng thành phần nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ được giải mã cục bộ tại gateway cluster trong mạng doanh nghiệp bằng khóa sinh từ recovery key"
+        },
+        {
+          "id": "b",
+          "text": "Được giải mã tại Power BI data movement service trên đám mây trước khi gửi qua Azure Service Bus"
+        },
+        {
+          "id": "c",
+          "text": "Được lưu dạng plaintext trong Azure Service Bus để tái sử dụng cho các lần truy vấn sau"
+        },
+        {
+          "id": "d",
+          "text": "Được giải mã trực tiếp bởi trình duyệt của người dùng cuối khi mở báo cáo DirectQuery"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Power BI service không bao giờ biết giá trị credentials on-premises. Khi có yêu cầu refresh hoặc truy vấn DirectQuery/Live, data movement service định tuyến qua kênh Azure Service Bus riêng của gateway; chỉ khi tới gateway cluster tại on-premises thì credentials mới được giải mã bằng khóa từ recovery key, thực thi truy vấn và mã hóa kết quả trả về đám mây. (Tham chiếu: Chương 11 – Mục Gateway security)",
+      "order_index": 15
+    },
+    {
+      "id": "009af2ad-e34a-45fd-9d1e-dac73e772bf3",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Vì sao Microsoft khuyến nghị cập nhật On-premises data gateway thường xuyên (có thể hàng tháng) theo các phiên bản mới phát hành?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gateway cũ sẽ tự động xóa toàn bộ recovery key sau 30 ngày không cập nhật"
+        },
+        {
+          "id": "b",
+          "text": "Mỗi bản gateway mới tích hợp cùng phiên bản M Query engine với bản phát hành Power BI Desktop tương ứng và tránh bị ngừng hỗ trợ"
+        },
+        {
+          "id": "c",
+          "text": "Mỗi bản cập nhật tự động nâng cấp phần cứng RAM và CPU ảo cho máy chủ"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ bản cập nhật mới nhất mới cho phép sử dụng giao thức HTTPS thay cho TCP"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Gateway phát hành bản mới thường xuyên (tới hàng tháng) kèm các bản vá, connector mới và sử dụng đúng M Query engine của Power BI Desktop tương ứng. Microsoft không hỗ trợ các phiên bản gateway cũ và phiên bản lỗi thời có thể gây lỗi làm mới hoặc mất kết nối. (Tham chiếu: Chương 11 – Mục On-premises data gateway planning & Gateway installation and configuration)",
+      "order_index": 16
+    },
+    {
+      "id": "e81f2909-4dad-4af2-8698-3c8ef9b6648e",
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Tài khoản dịch vụ Windows mặc định của On-premises data gateway là `NT SERVICE\\PBIEgwService`. Khi tài khoản mặc định này không thể ra internet hoặc không xác thực được với nguồn dữ liệu nội bộ, giải pháp nào được khuyến nghị nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đổi sang tài khoản người dùng domain cá nhân và tắt chính sách hết hạn mật khẩu trên toàn domain"
+        },
+        {
+          "id": "b",
+          "text": "Cấp quyền Domain Admin cho NT SERVICE\\PBIEgwService trong Active Directory"
+        },
+        {
+          "id": "c",
+          "text": "Cài đặt lại gateway ở chế độ Personal mode để dùng tài khoản Microsoft 365 cá nhân"
+        },
+        {
+          "id": "d",
+          "text": "Đổi sang Managed Service Account (MSA) trong Active Directory qua tab Service Settings"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong môi trường yêu cầu xác thực domain để truy cập internet hoặc nguồn dữ liệu, quản trị viên nên đổi tài khoản dịch vụ trong tab Service Settings sang một tài khoản domain, và tốt nhất là Managed Service Account (MSA) trong Active Directory để tránh phải định kỳ đặt lại mật khẩu. (Tham chiếu: Chương 11 – Mục The gateway service account)",
+      "order_index": 17
+    },
+    {
+      "id": "13a1f61a-bb53-4a01-a223-11e18c9b2b35",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những lưu ý nào sau đây ĐÚNG khi cấu hình Custom Connectors và Azure Relays trên ứng dụng On-premises data gateway?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thư mục chứa custom connectors nên có đường dẫn nhất quán trên mọi gateway trong cùng cluster"
+        },
+        {
+          "id": "b",
+          "text": "Quản trị viên cần kiểm tra thư mục custom connectors thực sự tồn tại và tài khoản dịch vụ gateway có quyền truy cập"
+        },
+        {
+          "id": "c",
+          "text": "Tùy chọn Provide relay details trên tab Recovery Keys cho phép cấu hình Azure Relays để kết nối an toàn mà không cần mở cổng tường lửa"
+        },
+        {
+          "id": "d",
+          "text": "Mọi custom connector tự động được đồng bộ từ Power BI Desktop lên tất cả các node gateway qua đám mây"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "a, b, c đúng: cần đảm bảo đường dẫn thư mục custom connector tồn tại, đồng bộ giữa các node trong cluster và tài khoản dịch vụ có quyền đọc; Azure Relays giúp phơi bày dịch vụ nội bộ an toàn tới Azure mà không cần mở cổng firewall. d sai vì custom connectors không tự động đồng bộ qua đám mây mà phải triển khai thủ công vào thư mục trên từng máy gateway. (Tham chiếu: Chương 11 – Mục Connectors & Recovery Keys)",
+      "order_index": 18
+    },
+    {
+      "id": "60ea947f-53e3-494a-8d69-a7c44faedaf3",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Để liệt kê hoặc gỡ bỏ một gateway instance (node) cụ thể ra khỏi một gateway cluster bằng PowerShell, quản trị viên cần thực hiện đúng yêu cầu kỹ thuật nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mở Windows PowerShell 5.1 có sẵn, chạy Install-Module DataGateway rồi gọi Get-DataGatewayCluster"
+        },
+        {
+          "id": "b",
+          "text": "Xóa node trực tiếp bằng nút ba chấm (...) bên cạnh tên cluster trong cổng Manage gateways của Power BI service"
+        },
+        {
+          "id": "c",
+          "text": "Dùng PowerShell Core 7.0.0 trở lên với quyền Administrator, import DataGateway và đăng nhập bằng Login-DataGatewayServiceAccount"
+        },
+        {
+          "id": "d",
+          "text": "Chỉnh sửa tệp EnterpriseGatewayConfigurator.exe.config để xóa ID của node khỏi cluster"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Module DataGateway yêu cầu PowerShell Core 7.0.0 trở lên (Windows PowerShell chuẩn không chạy được), cần chạy với quyền Administrator và đăng nhập qua Login-DataGatewayServiceAccount trước khi gọi Get-DataGatewayCluster. Lưu ý nút ba chấm (...) ẩn khi rê chuột trong Manage gateways chỉ dùng để xóa toàn bộ cluster, không quản lý từng node riêng lẻ. (Tham chiếu: Chương 11 – Mục Gateway data sources and users & PowerShell support for gateway clusters)",
+      "order_index": 19
+    },
+    {
+      "id": "399fa447-7c01-4d82-911f-19beb2429b63",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Khi máy chủ gateway cũ gặp sự cố phần cứng và cần khôi phục sang máy chủ mới bằng tùy chọn 'Migrate, restore, or takeover an existing gateway', hai điều kiện tiên quyết nào phải được đáp ứng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Máy chủ mới phải giữ nguyên địa chỉ IP cũ và dùng hệ điều hành Windows Server 2012 R2"
+        },
+        {
+          "id": "b",
+          "text": "Có recovery key ban đầu của gateway đó và tài khoản thực hiện phải là quản trị viên của gateway cluster"
+        },
+        {
+          "id": "c",
+          "text": "Phải xuất toàn bộ tệp nhật ký (logs) từ máy cũ sang máy mới trước khi cài đặt"
+        },
+        {
+          "id": "d",
+          "text": "Phải có bản quyền Power BI Premium cho toàn bộ workspace đang dùng gateway"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Để di chuyển, khôi phục hoặc tiếp quản một gateway hiện có sang máy chủ mới mà không mất cấu hình nguồn dữ liệu và thông tin xác thực, người thực hiện bắt buộc phải là quản trị viên của gateway cluster và phải nhập đúng recovery key đã tạo lúc cài đặt ban đầu. (Tham chiếu: Chương 11 – Mục Restoring, migrating, and taking over a gateway)",
+      "order_index": 20
+    },
+    {
+      "id": "6bc1516d-c227-4858-aa71-22f78c743545",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Khi bật tính năng 'Additional logging' trong tab Diagnostics để gỡ lỗi truy vấn chậm, quản trị viên cần lưu ý điều gì về cấu hình và vận hành?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tính năng sửa thuộc tính EmitQueryTraces và TracingVerbosity trong hai file XML config, cần restart gateway và nên tắt đi sau khi xuất log để tránh giảm thông lượng truy vấn"
+        },
+        {
+          "id": "b",
+          "text": "Tính năng tự động gửi toàn bộ câu lệnh SQL về Power BI service mà không cần khởi động lại dịch vụ gateway"
+        },
+        {
+          "id": "c",
+          "text": "Nhật ký bổ sung luôn được lưu tại C:\\Program Files\\On-premises data gateway\\Logs bất kể tài khoản dịch vụ nào đang chạy"
+        },
+        {
+          "id": "d",
+          "text": "Cần cấu hình thủ công Windows Performance Monitor trước thì mới ghi được log truy vấn"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Bật Additional logging sẽ chỉnh sửa EmitQueryTraces (trong GatewayCore.dll.config) và TracingVerbosity (trong Diagnostics.dll.config), bắt buộc khởi động lại gateway để áp dụng và nên tắt ngay sau khi xuất log để không làm giảm hiệu năng/thông lượng truy vấn (query throughput). Log được lưu trong thư mục AppData\\Local\\Microsoft\\On-premises data gateway của tài khoản chạy dịch vụ. (Tham chiếu: Chương 11 – Mục Gateway diagnostics)",
+      "order_index": 21
+    },
+    {
+      "id": "abca3200-cd73-4ceb-ba74-ce189fe812f9",
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Microsoft cung cấp công cụ nào giúp quản trị viên trực quan hóa khối lượng truy vấn và phát hiện truy vấn chậm trên gateway một cách nhanh chóng thay cho việc tự dựng bộ đếm Windows Performance Monitor?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lệnh PowerShell Export-DataGatewayPerformanceReport xuất thẳng ra file Excel"
+        },
+        {
+          "id": "b",
+          "text": "Tiện ích mở rộng Azure Speed Monitor tích hợp sẵn trong trình duyệt Edge"
+        },
+        {
+          "id": "c",
+          "text": "Mẫu báo cáo Power BI Template (GatewayPerformanceMonitoring .pbit) trỏ tới thư mục Report trong thư mục log của gateway"
+        },
+        {
+          "id": "d",
+          "text": "Trang Refresh history trên từng dashboard của Power BI service"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Gateway ghi các tệp log đặc biệt vào thư mục con Report bên trong thư mục log của tài khoản dịch vụ. Quản trị viên chỉ cần tải tệp Power BI template (.pbit) của Microsoft và nhập Folder Path tới thư mục Report để xem ngay báo cáo khối lượng truy vấn, truy vấn chậm và phân tích theo từng hệ thống nguồn. (Tham chiếu: Chương 11 – Mục Gateway monitoring reports)",
+      "order_index": 22
+    },
+    {
+      "id": "8f86ea00-0286-4301-8d58-0597f7d47c81",
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những quy tắc và giới hạn nào sau đây ĐÚNG đối với Scheduled Refresh của Import mode dataset qua gateway?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shared capacity (không Premium) giới hạn tối đa 8 lần/ngày và mỗi lần làm mới phải hoàn tất trong vòng 2 giờ"
+        },
+        {
+          "id": "b",
+          "text": "Power BI Premium capacity cho phép tối đa 48 lần/ngày và mỗi lần làm mới phải hoàn tất trong vòng 5 giờ"
+        },
+        {
+          "id": "c",
+          "text": "Khoảng cách tối thiểu giữa hai lần làm mới theo lịch ở cả Shared và Premium capacity đều là 30 phút"
+        },
+        {
+          "id": "d",
+          "text": "Nếu báo cáo/dashboard của dataset không được xem trong 2 tháng, lịch làm mới tự động bị tạm ngưng (suspended)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 thông số trên đều chính xác theo tài liệu: Shared capacity (8 lần/ngày, timeout 2 giờ); Premium capacity (48 lần/ngày, timeout 5 giờ); khoảng cách tối thiểu giữa các lịch là 30 phút; và sau 2 tháng không có lượt xem báo cáo/dashboard nào, lịch refresh tự động bị tạm ngưng. (Tham chiếu: Chương 11 – Mục Scheduled data refresh)",
+      "order_index": 23
+    },
+    {
+      "id": "fc6a7e51-26e2-42f7-8d45-c59a710345c3",
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "So sánh cơ chế truyền danh tính người dùng (user identity) giữa DirectQuery SSO và Live connection tới SQL Server Analysis Services (SSAS), phát biểu nào sau đây CHÍNH XÁC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DirectQuery SSO mặc định được bật sẵn, còn Live SSAS yêu cầu cấu hình Kerberos constrained delegation và SPN"
+        },
+        {
+          "id": "b",
+          "text": "Live SSAS kiểm soát tần suất cập nhật dữ liệu bảng qua Dashboard cache refresh mặc định 15 phút/lần và không hỗ trợ Row-Level Security"
+        },
+        {
+          "id": "c",
+          "text": "Cả DirectQuery SSO lẫn Live SSAS đều chạy bình thường với tài khoản dịch vụ mặc định NT SERVICE\\PBIEgwService mà không cần ánh xạ UPN"
+        },
+        {
+          "id": "d",
+          "text": "DirectQuery SSO dùng Kerberos constrained delegation (yêu cầu tài khoản dịch vụ domain và SPN), còn Live SSAS truyền UPN qua thuộc tính EffectiveUserName và bắt buộc credential khai báo trên gateway phải là SSAS server administrator"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "DirectQuery SSO mặc định TẮT; khi bật cần Kerberos constrained delegation (đổi service account sang domain account, cấu hình SPN và delegation). Trong khi đó, Live connection tới SSAS truyền UPN của người dùng vào thuộc tính EffectiveUserName để áp dụng RLS, và điều kiện bắt buộc là tài khoản khai báo trên Manage gateways phải có quyền server administrator trên instance SSAS. Ngoài ra, Dashboard cache refresh mặc định là 1 giờ/lần (tùy chỉnh từ 15 phút đến 1 tuần). (Tham chiếu: Chương 11 – Mục DirectQuery datasets, Live connections to Analysis Services models & Dashboard cache refresh)",
+      "order_index": 24
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "2f55b865-ace9-493e-98f7-076f19844d5e",
+      "front_text": "Nguồn dữ liệu đám mây nào là ngoại lệ VẪN BẮT BUỘC phải dùng On-premises data gateway?",
+      "back_text": "Các nguồn dữ liệu đặt trên máy ảo IaaS (Infrastructure-as-a-Service VMs). Ngược lại, nguồn PaaS (Azure SQL, Synapse) và SaaS (Salesforce, Google Analytics) không cần gateway.",
+      "hint": "Ngoại lệ máy ảo cloud",
+      "order_index": 1
+    },
+    {
+      "id": "dc4dcdbf-d2e7-44ea-afff-5c008b9dec78",
+      "front_text": "VNet Data Gateway dùng để giải quyết bài toán kết nối nào?",
+      "back_text": "Kết nối bảo mật tới các tài nguyên Azure được cấp phát trong cùng mạng ảo (Virtual Network), chẳng hạn Azure Blob/Table Storage, Cosmos DB hoặc Snowflake.",
+      "hint": "Kết nối trong mạng ảo Azure",
+      "order_index": 2
+    },
+    {
+      "id": "64a62c4e-e35b-4b3d-8ec3-a17f790d079d",
+      "front_text": "Hàm M Query nào bắt buộc phải có gateway dù đang đọc trang web công cộng?",
+      "back_text": "Hàm Web.Page() (dùng trong Web Data Connector để chuyển bảng HTML thành dữ liệu bảng). Ví dụ: Web.Page(Web.Contents(\"https://...\")).",
+      "hint": "Hàm đọc bảng HTML",
+      "order_index": 3
+    },
+    {
+      "id": "914397f4-5966-4f8d-83fd-a7cf8c66907e",
+      "front_text": "Quy tắc khi một dataset pha trộn nguồn on-premises và nguồn cloud (ví dụ: SharePoint nội bộ + Azure SQL)?",
+      "back_text": "MỌI nguồn dữ liệu của dataset đó (bao gồm cả URL của Azure SQL thông qua loại SQL Server) đều phải được thêm vào gateway management portal; nếu thiếu một nguồn, gateway sẽ không hiện trong cài đặt refresh.",
+      "hint": "Khai báo đủ mọi nguồn",
+      "order_index": 4
+    },
+    {
+      "id": "97b89819-2253-4b1e-96b0-4174f4b7cb80",
+      "front_text": "Cách kiểm tra vị trí Azure region của Power BI tenant và công cụ đo độ trễ mạng?",
+      "back_text": "Trong Power BI service, bấm biểu tượng dấu hỏi (?) góc trên bên phải -> About Power BI để xem vùng tenant; dùng azurespeed.com để đo độ trễ IP tới các vùng Azure.",
+      "hint": "Xem vùng tenant và latency",
+      "order_index": 5
+    },
+    {
+      "id": "21e42359-b36e-4df8-b64a-baae681babe7",
+      "front_text": "Vì sao không nên cài On-premises data gateway lên cùng máy chủ với cơ sở dữ liệu sản xuất?",
+      "back_text": "Vì dịch vụ gateway tiêu thụ RAM và CPU đáng kể (đặc biệt khi chạy M query không fold hoặc nhiều truy vấn DirectQuery), dễ gây tranh chấp tài nguyên làm chậm hệ thống nguồn.",
+      "hint": "Tránh tranh chấp RAM CPU",
+      "order_index": 6
+    },
+    {
+      "id": "87975310-a3a0-4c72-b647-9b28e4df757e",
+      "front_text": "Cấu hình phần cứng và phần mềm khởi điểm khuyến nghị cho máy chủ gateway là gì?",
+      "back_text": "8 nhân CPU, 8 GB RAM, tối thiểu 4 GB SSD, Windows Server 64-bit 2012 R2 trở lên và .NET Framework 4.8 (từ bản gateway tháng 2/2021).",
+      "hint": "8 cores, 8 GB, .NET 4.8",
+      "order_index": 7
+    },
+    {
+      "id": "8ef3b84f-6eee-482e-9e50-e1c419149bde",
+      "front_text": "Quy tắc định cỡ tài nguyên gateway theo loại workload (Import vs DirectQuery/Live)?",
+      "back_text": "Import mode có M query không fold (non-folded) về nguồn -> cần nhiều RAM hơn để xử lý cục bộ. DirectQuery / Live SSAS nhiều người dùng đồng thời -> cần nhiều nhân CPU hơn.",
+      "hint": "Non-folded RAM vs Live CPU",
+      "order_index": 8
+    },
+    {
+      "id": "e83ea71b-1d38-443b-8745-746299181a56",
+      "front_text": "Hai giới hạn cài đặt máy chủ của On-premises data gateway là gì?",
+      "back_text": "(1) Phải cài trên máy đã join domain và KHÔNG thể cài trên Domain Controller; (2) Chỉ cài được tối đa 1 gateway cho mỗi mode (1 Standard + 1 Personal có thể chạy chung máy).",
+      "hint": "Không Domain Controller, 1/mode",
+      "order_index": 9
+    },
+    {
+      "id": "f52f545d-6dce-4f31-ae28-df6d4da02eb1",
+      "front_text": "Các cổng mạng (ports) và hướng kết nối của On-premises data gateway?",
+      "back_text": "Chỉ dùng kết nối chiều ra (outbound) tới Azure Service Bus, không cần mở cổng inbound. Các cổng outbound: TCP 443 (mặc định), 5671, 5672 và 9350–9354.",
+      "hint": "Outbound ports tới Service Bus",
+      "order_index": 10
+    },
+    {
+      "id": "bd0d100c-af9d-41d8-b8ca-61d6b025f885",
+      "front_text": "Mặc định chế độ mạng của gateway là HTTPS hay direct TCP, và khác nhau ra sao?",
+      "back_text": "Mặc định hiện nay là HTTPS (trước đây là direct TCP) vì HTTPS yêu cầu mở ít cổng tường lửa hơn và cấu hình đơn giản hơn. Đổi chế độ trong tab Network bắt buộc phải restart gateway.",
+      "hint": "HTTPS mặc định, đổi cần restart",
+      "order_index": 11
+    },
+    {
+      "id": "aa65e7d9-eac2-49b3-af9a-6722fb34368e",
+      "front_text": "3 vai trò bảo mật cấp Gateway và 3 vai trò cấp Connection trong Power Platform Admin Center?",
+      "back_text": "Cấp Gateway: Admin, Connection creator, Connection creator with sharing. Cấp Connection: Owner, User, User with sharing. Nên gán theo nhóm bảo mật (security groups).",
+      "hint": "3 Gateway vs 3 Connection",
+      "order_index": 12
+    },
+    {
+      "id": "4434cac7-c127-4581-8c5f-f3227d4d9dc2",
+      "front_text": "Recovery Key có vai trò gì và yêu cầu tối thiểu khi tạo?",
+      "back_text": "Là chuỗi chữ và số tối thiểu 8 ký tự dùng để sinh khóa mã hóa credentials nguồn dữ liệu, đồng thời bắt buộc có khi migrate, restore, takeover hoặc thêm node vào cluster. Mất key = phải dựng lại toàn bộ.",
+      "hint": "Mã hóa credentials và khôi phục",
+      "order_index": 13
+    },
+    {
+      "id": "141ec402-6b57-459e-bc62-887b9e6a9f76",
+      "front_text": "Điều gì xảy ra khi thực hiện 'Set new recovery key' trên tab Recovery Keys?",
+      "back_text": "Phải biết recovery key cũ; quá trình đổi sẽ khởi động lại (restart) gateway và buộc phải nhập lại toàn bộ credentials của các nguồn dữ liệu. Chỉ nên làm khi key bị lộ.",
+      "hint": "Đổi key nhập lại mật khẩu",
+      "order_index": 14
+    },
+    {
+      "id": "6959529c-fe7c-4e97-b961-e2e0c657d061",
+      "front_text": "So sánh nhanh Standard mode và Personal mode gateway?",
+      "back_text": "Standard: hỗ trợ Import, DirectQuery, Live, clustering, chia sẻ nhiều người, quản lý tập trung; installer kiểm soát qua Power Platform Admin Center. Personal: 1/tài khoản, chỉ Import, không chia sẻ được, tắt qua PowerShell Set-DataGatewayTenantPolicy.",
+      "hint": "Standard vs Personal mode",
+      "order_index": 15
+    },
+    {
+      "id": "e8f5c3d1-b42a-4f8b-8a36-bea9d8a9ff53",
+      "front_text": "Gateway Cluster mang lại lợi ích gì và cổng Manage gateways hiển thị đến cấp nào?",
+      "back_text": "Cluster gồm nhiều node trên các máy riêng giúp đạt High Availability (failover khi 1 node lỗi) và Load Balancing (phân tải truy vấn). Cổng Manage gateways chỉ hiện cấp cluster; muốn xem từng node phải dùng PowerShell.",
+      "hint": "HA, Load Balancing, PowerShell",
+      "order_index": 16
+    },
+    {
+      "id": "69aa684f-8cf5-4604-ac8e-f1635eab718e",
+      "front_text": "Quy trình bảo mật 4 bước khi Power BI service gửi truy vấn qua gateway?",
+      "back_text": "(1) Power BI service phát sinh refresh/truy vấn -> (2) Data movement service phân tích -> (3) Định tuyến qua kênh Azure Service Bus riêng của gateway -> (4) Gateway on-premises giải mã credentials cục bộ, chạy truy vấn và mã hóa kết quả trả về.",
+      "hint": "Luồng 4 bước Service Bus",
+      "order_index": 17
+    },
+    {
+      "id": "09dfd90c-9738-46e4-93fc-7688b8a1229a",
+      "front_text": "Hai tệp cấu hình XML chính và tài khoản dịch vụ mặc định của Standard gateway?",
+      "back_text": "Tài khoản mặc định: NT SERVICE\\PBIEgwService (nên đổi sang Active Directory Managed Service Account nếu cần xác thực domain/internet). Hai tệp XML: EnterpriseGatewayConfigurator.exe.config (màn hình cấu hình) và Microsoft.PowerBI.EnterpriseGateway.exe.config (Windows service).",
+      "hint": "PBIEgwService, MSA và XML",
+      "order_index": 18
+    },
+    {
+      "id": "1b37eaea-866c-4634-907c-dc1f2033d97b",
+      "front_text": "Yêu cầu kỹ thuật để dùng module PowerShell DataGateway quản lý gateway cluster?",
+      "back_text": "Bắt buộc dùng PowerShell Core 7.0.0 trở lên (Windows PowerShell chuẩn không chạy được), mở quyền Administrator, chạy Install-Module/Import-Module DataGateway rồi đăng nhập bằng Login-DataGatewayServiceAccount.",
+      "hint": "PowerShell Core 7.0.0+, Login",
+      "order_index": 19
+    },
+    {
+      "id": "d4a2810b-32fc-46fe-8cd1-ee99366db0a2",
+      "front_text": "Cách xóa một gateway cluster khỏi Power BI service trên giao diện web?",
+      "back_text": "Trong cổng Manage gateways, rê chuột vào bên phải tên cluster để hiện dấu ba chấm (...) ẩn, sau đó chọn xóa. Đây là cách duy nhất xóa cluster trên giao diện Power BI service.",
+      "hint": "Dấu ba chấm khi rê chuột",
+      "order_index": 20
+    },
+    {
+      "id": "5a29e9f8-1c6a-4484-92d2-f7839fd2f0e2",
+      "front_text": "Lưu ý khi bật Additional logging trong tab Diagnostics của gateway?",
+      "back_text": "Sửa EmitQueryTraces và TracingVerbosity trong 2 tệp XML config, yêu cầu restart gateway để ghi chi tiết truy vấn/thời gian chạy. Cần tắt ngay sau khi xuất log để tránh suy giảm thông lượng truy vấn.",
+      "hint": "EmitQueryTraces, tắt sau khi xuất",
+      "order_index": 21
+    },
+    {
+      "id": "41d71a90-395e-450b-9414-6a6e54e1a7fb",
+      "front_text": "Thư mục log mặc định và cách dùng mẫu báo cáo giám sát hiệu năng gateway?",
+      "back_text": "Log nằm ở AppData\\Local\\Microsoft\\On-premises data gateway của tài khoản dịch vụ; thư mục con Report chứa log cho mẫu Power BI Template (.pbit) GatewayPerformanceMonitoring để xem truy vấn chậm và lưu lượng theo nguồn.",
+      "hint": "Thư mục Report + file .pbit",
+      "order_index": 22
+    },
+    {
+      "id": "ede541ac-0b4e-4709-9315-b74d85da276b",
+      "front_text": "Giới hạn Scheduled Refresh của Import mode trên Shared vs Premium capacity?",
+      "back_text": "Shared capacity: tối đa 8 lần/ngày, timeout 2 giờ. Premium capacity: tối đa 48 lần/ngày, timeout 5 giờ. Khoảng cách tối thiểu giữa 2 lần là 30 phút; tự động tạm ngưng nếu báo cáo/dashboard không được xem trong 2 tháng.",
+      "hint": "8/2h vs 48/5h, 2 tháng",
+      "order_index": 23
+    },
+    {
+      "id": "4c4c97fb-3b74-4efc-9e78-021d325fa22d",
+      "front_text": "Cơ chế SSO cho DirectQuery và Live SSAS + tần suất Dashboard Cache Refresh?",
+      "back_text": "DirectQuery SSO (mặc định tắt) dùng Kerberos constrained delegation (cần domain service account + SPN). Live SSAS dùng thuộc tính EffectiveUserName (yêu cầu credential trên gateway là SSAS server admin). Dashboard cache refresh mặc định 1 giờ/lần (chỉnh từ 15 phút đến 1 tuần).",
+      "hint": "Kerberos SPN vs EffectiveUserName",
+      "order_index": 24
+    }
+  ],
+  "reading": {
+    "id": "b8fa0ae2-2ca8-4291-b127-5ed91d26a022",
+    "title": "Architecting and Governing the On-Premises Data Gateway in Enterprise Power BI",
+    "word_count": 694,
+    "estimated_minutes": 4,
+    "selected_types": [
+      "matching_headings",
+      "tfng",
+      "summary_completion"
+    ],
+    "selection_rationale": "Ba dạng Matching Headings, True/False/Not Given, Summary Completion được chọn để kiểm tra hiểu biết về các luận điểm, khả năng định vị thông tin giữa các đoạn và khả năng tổng hợp kiến thức kỹ thuật trọng tâm của chương.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "In enterprise Power BI deployments, the On-premises data gateway acts as an encrypted bridge between the Power BI service and external data repositories. While PaaS databases like Azure SQL Database and SaaS apps like Salesforce normally bypass the gateway, an important exception applies to data sources residing inside Infrastructure-as-a-Service (IaaS) virtual machines, which strictly require a gateway. Similarly, M queries invoking Web.Page() via the Web Data Connector need gateway mediation to parse HTML tables. For Azure resources isolated within a virtual network—such as Cosmos DB or Snowflake—organizations can deploy a virtual network (VNet) data gateway. Crucially, whenever a dataset combines an on-premises source with a cloud source, every single source in that dataset must be registered in the gateway management portal, or refresh configuration fails. Production environments should also avoid Beta connectors, relying on generally available connectors or ODBC and OLE DB fallbacks."
+      },
+      {
+        "label": "B",
+        "text": "Strategic placement and hardware sizing prevent the gateway from becoming a bottleneck. Architects first verify their tenant's Azure region via About Power BI and benchmark latency using azurespeed.com. Placing the gateway on the same subnet as the production database—or on an Azure IaaS VM via ExpressRoute—works well, whereas installing it directly on the database server risks memory and CPU contention. Baseline hardware requires eight CPU cores, 8 GB of RAM, 4 GB of SSD storage, 64-bit Windows Server 2012 R2+, and .NET Framework 4.8. Non-folded M transformations during Import refreshes demand extra RAM, while concurrent DirectQuery and Live connections require more CPU cores. The gateway cannot run on a domain controller, and only one instance per mode may reside on a single computer. Traffic uses outbound connections to Azure Service Bus—defaulting to HTTPS over direct TCP—across ports 443, 5671, 5672, and 9350–9354, with zero inbound ports needed."
+      },
+      {
+        "label": "C",
+        "text": "Microsoft offers two gateway modes. Personal mode binds to one user, supports only Import refreshes, cannot be shared, and is restricted solely via the Set-DataGatewayTenantPolicy PowerShell cmdlet. Enterprises therefore adopt Standard mode, which supports DirectQuery, Live connections, Power Automate, and multi-node clusters. Clustering Standard instances across separate servers provides high availability and load balancing, while dedicated clusters isolate heavy nightly Import jobs from interactive queries. In the Power Platform Admin Center, administrators assign gateway roles (Admin, Connection creator, Connection creator with sharing) and connection roles (Owner, User, User with sharing) to security groups. During setup, an alphanumeric recovery key of at least eight characters encrypts credentials. The Power BI service never possesses plaintext credentials: its data movement service routes each query through a dedicated Azure Service Bus channel to the on-premises cluster, which decrypts credentials locally and encrypts returning results. Losing this key forces a complete rebuild."
+      },
+      {
+        "label": "D",
+        "text": "Ongoing administration combines web portals with automation. The Windows service defaults to NT SERVICE\\PBIEgwService, though environments needing domain authentication switch to an Active Directory Managed Service Account to avoid password rotations. Because the Power BI Manage gateways portal displays only clusters rather than member nodes, administrators inspect or remove specific instances using the DataGateway PowerShell module, which requires PowerShell Core 7.0.0 or higher and fails in legacy Windows PowerShell. For troubleshooting, the Diagnostics tab lets admins temporarily enable Additional logging—modifying EmitQueryTraces and TracingVerbosity in XML config files—to capture query durations before disabling it to protect throughput. Logs in the service account's AppData Report directory feed Microsoft's GatewayPerformanceMonitoring template (.pbit), replacing manual Performance Monitor counters."
+      },
+      {
+        "label": "E",
+        "text": "Finally, gateway behavior varies across dataset storage modes. Scheduled refresh applies only to Import and composite models, allowing eight refreshes daily with a two-hour timeout in shared capacity, versus 48 refreshes per day and a five-hour timeout in Premium capacity—always separated by at least 30 minutes and suspended after two months of inactivity. DirectQuery and Live datasets store no local model; their schedules instead refresh dashboard tile caches, defaulting to hourly and configurable from 15 minutes to weekly. DirectQuery Single Sign-On (SSO) via Kerberos constrained delegation requires a domain service account and SPN to impersonate the viewer's UPN. For Live connections to SSAS, stored credentials must hold server administrator privileges so the EffectiveUserName property can pass the viewer's UPN for row-level security."
+      }
+    ],
+    "sections": [
+      {
+        "id": "78a5236c-0ab8-45b5-a4b8-9544c5fb780d",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the most suitable heading for each paragraph.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "a",
+            "text": "i. Refresh limits, identity delegation, and dashboard tile caching"
+          },
+          {
+            "id": "b",
+            "text": "ii. Gateway scope, cloud exceptions, and mixed-source rules"
+          },
+          {
+            "id": "c",
+            "text": "iii. Service accounts, PowerShell Core, and diagnostic monitoring"
+          },
+          {
+            "id": "d",
+            "text": "iv. Deployment modes, clustering, roles, and credential encryption"
+          },
+          {
+            "id": "e",
+            "text": "v. Latency optimization, hardware sizing, and outbound networking"
+          },
+          {
+            "id": "f",
+            "text": "vi. Migrating on-premises reports to Power BI Report Server"
+          },
+          {
+            "id": "g",
+            "text": "vii. Designing custom DAX measures for composite models"
+          }
+        ],
+        "items": [
+          {
+            "id": "6559a7f1-cc47-4ed4-8d92-fa5b18be22ac",
+            "order_index": 1,
+            "prompt": "Paragraph A",
+            "correct_option_id": "b",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "whenever a dataset combines an on-premises source with a cloud source, every single source in that dataset must be registered in the gateway management portal"
+            },
+            "explanation": "Đáp án là ii. Gateway scope, cloud exceptions, and mixed-source rules; đoạn A cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "a8c15e7e-25ec-49f3-8d3b-c227c0aaeac2",
+            "order_index": 2,
+            "prompt": "Paragraph B",
+            "correct_option_id": "e",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Architects first verify their tenant's Azure region via About Power BI and benchmark latency using azurespeed."
+            },
+            "explanation": "Đáp án là v. Latency optimization, hardware sizing, and outbound networking; đoạn B cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "76e4b3c6-aa2f-4c31-8348-923974f02ff9",
+            "order_index": 3,
+            "prompt": "Paragraph C",
+            "correct_option_id": "d",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Microsoft offers two gateway modes."
+            },
+            "explanation": "Đáp án là iv. Deployment modes, clustering, roles, and credential encryption; đoạn C cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "93a3a2ba-e696-4512-b9b2-2202f7be909c",
+            "order_index": 4,
+            "prompt": "Paragraph D",
+            "correct_option_id": "c",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "The Windows service defaults to NT SERVICE\\PBIEgwService, though environments needing domain authentication switch to an Active Directory Managed Service Account to avoid password rotations."
+            },
+            "explanation": "Đáp án là iii. Service accounts, PowerShell Core, and diagnostic monitoring; đoạn D cung cấp thông tin phù hợp với mô tả."
+          },
+          {
+            "id": "fae196f9-511d-404f-9eb3-31c6ecd8dede",
+            "order_index": 5,
+            "prompt": "Paragraph E",
+            "correct_option_id": "a",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Finally, gateway behavior varies across dataset storage modes. Scheduled refresh applies only to Import and composite models, allowing eight refreshes daily with a two-hour timeout"
+            },
+            "explanation": "Đáp án là i. Refresh limits, identity delegation, and dashboard tile caching; đoạn E cung cấp thông tin phù hợp với mô tả."
+          }
+        ]
+      },
+      {
+        "id": "62925b0e-52cf-4e0d-9de9-f2b197593d8c",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Choose TRUE if the statement agrees with the passage, FALSE if it contradicts the passage, or NOT GIVEN if the passage does not say.",
+        "items": [
+          {
+            "id": "f438dda4-0396-4421-9121-735b8907fd10",
+            "order_index": 6,
+            "prompt": "Cloud-hosted databases running inside Infrastructure-as-a-Service (IaaS) virtual machines do not require an On-premises data gateway.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "an important exception applies to data sources residing inside Infrastructure-as-a-Service (IaaS) virtual machines, which strictly require a gateway."
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn A nêu rõ các nguồn dữ liệu nằm trên máy ảo IaaS là ngoại lệ quan trọng và bắt buộc phải dùng gateway, khác với PaaS và SaaS. (Tham chiếu: Chương 11 – Mục Determining whether a gateway is needed)"
+          },
+          {
+            "id": "4797c954-e7cc-44f0-aa93-9abc56d83b1a",
+            "order_index": 7,
+            "prompt": "A single physical server can host both one Standard mode gateway and one Personal mode gateway simultaneously.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "The gateway cannot run on a domain controller, and only one instance per mode may reside on a single computer."
+            },
+            "explanation": "Phát biểu là TRUE vì đoạn B nêu rõ chỉ được cài tối đa một instance cho mỗi mode trên một máy tính — nghĩa là một máy có thể chạy đồng thời một Standard gateway và một Personal gateway. (Tham chiếu: Chương 11 – Mục Defining the gateway infrastructure and hardware requirements)"
+          },
+          {
+            "id": "d7696ee3-bb7e-4273-9120-53a859fc978f",
+            "order_index": 8,
+            "prompt": "The Power BI service stores a decrypted copy of on-premises data source credentials in its cloud metadata repository to speed up scheduled refreshes.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "The Power BI service never possesses plaintext credentials: its data movement service routes each query through a dedicated Azure Service Bus channel to the on-premises cluster, which decrypts credentials locally"
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn C khẳng định Power BI service không bao giờ nắm giữ thông tin xác thực dạng văn bản thuần (plaintext credentials); việc giải mã chỉ diễn ra cục bộ tại gateway cluster on-premises. (Tham chiếu: Chương 11 – Mục Gateway security)"
+          },
+          {
+            "id": "bb073568-cab1-49db-8e8a-f4a06330a195",
+            "order_index": 9,
+            "prompt": "Administrators can use the legacy Windows PowerShell application to remove an individual gateway node from a cluster.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "administrators inspect or remove specific instances using the DataGateway PowerShell module, which requires PowerShell Core 7.0.0 or higher and fails in legacy Windows PowerShell."
+            },
+            "explanation": "Phát biểu là FALSE vì đoạn D nêu rõ module DataGateway yêu cầu PowerShell Core 7.0.0 trở lên và không hoạt động trên Windows PowerShell truyền thống. (Tham chiếu: Chương 11 – Mục PowerShell support for gateway clusters)"
+          }
+        ]
+      },
+      {
+        "id": "fd9e21b5-6933-415d-a006-49f8a04a9080",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete each gap using words from the passage and follow the word limit shown for that task.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "gaps": [
+          {
+            "id": "18378bee-0135-4788-94e5-227a8ad3ab01",
+            "gap_key": "gap_1",
+            "order_index": 10,
+            "accepted_answers": [
+              "48"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Finally, gateway behavior varies across dataset storage modes."
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là 48."
+          },
+          {
+            "id": "97204337-af5d-485a-a91b-866375517d65",
+            "gap_key": "gap_2",
+            "order_index": 11,
+            "accepted_answers": [
+              "30 minutes",
+              "thirty minutes"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "nd a five-hour timeout in Premium capacity—always separated by at least 30 minutes and suspended after two months of inactivity. DirectQuery and Live datasets store no local model;"
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là 30 minutes."
+          },
+          {
+            "id": "ae957158-171c-4edd-8721-31dea46913b9",
+            "gap_key": "gap_3",
+            "order_index": 12,
+            "accepted_answers": [
+              "Kerberos constrained",
+              "kerberos constrained"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "DirectQuery Single Sign-On (SSO) via Kerberos constrained delegation requires a domain service account and SPN to impersonate the viewer's UPN."
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là Kerberos constrained."
+          },
+          {
+            "id": "e31c7437-abb9-440c-b424-1d3f387c3aea",
+            "gap_key": "gap_4",
+            "order_index": 13,
+            "accepted_answers": [
+              "EffectiveUserName",
+              "effectiveusername"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "For Live connections to SSAS, stored credentials must hold server administrator privileges so the EffectiveUserName property can pass the viewer's UPN for row-level security."
+            },
+            "explanation": "Đoạn E nêu thông tin tương ứng; đáp án hợp lệ là EffectiveUserName."
+          }
+        ],
+        "blocks": [
+          {
+            "heading": "Complete the summary below using NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+            "body": "In shared capacity, Import datasets are limited to eight scheduled refreshes daily with a two-hour timeout, whereas Premium capacity permits up to {{gap_1}} refreshes per day with a five-hour timeout, provided schedules remain at least {{gap_2}} apart. For DirectQuery and Live datasets, the schedule instead governs dashboard tile cache updates, which can run as often as every 15 minutes. Enabling Single Sign-On for DirectQuery relies on {{gap_3}} delegation, while Live connections to SSAS require stored credentials with server administrator rights so the {{gap_4}} property can enforce row-level security."
+          }
+        ]
+      }
+    ]
+  }
+}

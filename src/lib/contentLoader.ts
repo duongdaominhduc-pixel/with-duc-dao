@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import type { ChapterReadingData } from '../types/reading';
 
 export interface RawDomain {
   id: string;
@@ -35,6 +36,7 @@ export interface RawChapter {
   summary: string;
   questionCount: number;
   flashcardCount: number;
+  readingCount?: number;
   content_path?: string;
 }
 
@@ -64,6 +66,7 @@ export interface ChapterContentData {
     hint: string;
     order_index: number;
   }>;
+  reading?: ChapterReadingData | null;
 }
 
 let catalogPromise: Promise<CatalogData> | null = null;
@@ -246,6 +249,7 @@ async function loadDatabaseChapterContent(chapterId: string): Promise<ChapterCon
     chapter_id: chapterId,
     questions: (questionsRes.data || []) as ChapterContentData['questions'],
     flashcards: (flashcardsRes.data || []) as ChapterContentData['flashcards'],
+    reading: null,
   };
 }
 
@@ -274,7 +278,10 @@ export function loadChapterContent(chapterId: string): Promise<ChapterContentDat
 
   const request = (async () => {
     const databaseContent = await loadDatabaseChapterContent(chapterId);
-    return databaseContent || loadStaticChapterContent(chapterId);
+    if (!databaseContent) return loadStaticChapterContent(chapterId);
+
+    const staticContent = await loadStaticChapterContent(chapterId);
+    return { ...databaseContent, reading: staticContent?.reading ?? null };
   })();
   chapterCache.set(chapterId, request);
   return request;

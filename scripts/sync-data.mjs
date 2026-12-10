@@ -26,6 +26,31 @@ function fail(msg) {
   process.exit(1);
 }
 
+function getReadingQuestionCount(reading, relLabel) {
+  if (!reading) return null;
+  if (!Array.isArray(reading.sections)) {
+    fail(`${relLabel}: reading.sections must be an array.`);
+  }
+
+  return reading.sections.reduce((count, section) => {
+    if (section.engine === 'choice' || section.engine === 'matching') {
+      if (!Array.isArray(section.items)) {
+        fail(`${relLabel}: ${section.engine} reading section must contain an items array.`);
+      }
+      return count + section.items.length;
+    }
+
+    if (['text_gap', 'structured_gap', 'diagram_label'].includes(section.engine)) {
+      if (!Array.isArray(section.gaps)) {
+        fail(`${relLabel}: ${section.engine} reading section must contain a gaps array.`);
+      }
+      return count + section.gaps.length;
+    }
+
+    fail(`${relLabel}: reading section has invalid engine "${section.engine}".`);
+  }, 0);
+}
+
 if (!fs.existsSync(DOMAINS_PATH)) {
   fail(`Missing ${path.relative(ROOT, DOMAINS_PATH)}.`);
 }
@@ -176,6 +201,7 @@ for (const folderName of bookFolders) {
 
     const questions = Array.isArray(chData.questions) ? chData.questions : [];
     const flashcards = Array.isArray(chData.flashcards) ? chData.flashcards : [];
+    const readingCount = getReadingQuestionCount(chData.reading, relLabel);
     if (manifestChapter && (
       manifestChapter.questionCount !== questions.length ||
       manifestChapter.flashcardCount !== flashcards.length
@@ -213,6 +239,7 @@ for (const folderName of bookFolders) {
       summary,
       questionCount: questions.length,
       flashcardCount: flashcards.length,
+      ...(readingCount === null ? {} : { readingCount }),
       content_path: `books/${folderName}/chapters/${fileName}`,
     });
   }
