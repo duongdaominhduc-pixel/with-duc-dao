@@ -1,0 +1,1045 @@
+{
+  "chapter_id": "50ea0a83-7fe8-47e9-a514-5e1d149e92f4",
+  "chapter_number": 10,
+  "slug": "ch-10-using-thunk-and-completing-app",
+  "title": "Chương 10: Using Thunk and Completing App (Sử dụng AsyncThunk & Hoàn thiện ứng dụng)",
+  "summary": "Chương 10 hoàn thiện ứng dụng MERN bằng cách triển khai Redux Toolkit createAsyncThunk và tầng taskService (Axios kèm Bearer token) cho cả 3 thao tác tạo, lấy danh sách và xóa công việc; đồng thời xây dựng các component TaskList, TaskItem, cập nhật điều hướng useNavigate trong TaskForm/App.js và dọn dẹp state khi unmount.",
+  "questions": [
+    {
+      "id": "26b4cbe3-9fb4-481b-b9c4-1e6a409a18af",
+      "order_index": 1,
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Redux Toolkit đã tích hợp sẵn middleware Thunk bên trong lõi của thư viện."
+        },
+        {
+          "id": "b",
+          "text": "Vì React Router tự động cung cấp cơ chế xử lý bất đồng bộ cho mọi slice."
+        },
+        {
+          "id": "c",
+          "text": "Vì Axios tự động chuyển đổi các HTTP request thành Redux action đồng bộ."
+        },
+        {
+          "id": "d",
+          "text": "Vì hàm `createSlice` tự động biến mọi reducer thông thường thành async thunk."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Redux Toolkit tích hợp sẵn `redux-thunk` trong `configureStore`, nên `createAsyncThunk` hoạt động ngay mà không cần import thư viện Thunk riêng. Phương án b sai vì React Router chỉ quản lý điều hướng; phương án c sai vì Axios là HTTP client chứ không tạo Redux action; phương án d sai vì `reducers` thông thường trong `createSlice` chỉ xử lý đồng bộ, còn async thunk phải xử lý qua `extraReducers`. (Tham chiếu: Chương 10 – Mục Creating task with Async Thunk)",
+      "prompt": "Trong ứng dụng dùng Redux Toolkit, vì sao lập trình viên có thể gọi trực tiếp `createAsyncThunk` trong `taskSlice.js` mà không cần cài đặt hay import thêm gói `redux-thunk`?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "c4cc26e5-635c-4542-a62f-81ab6140cae4",
+      "order_index": 2,
+      "options": [
+        {
+          "id": "a",
+          "text": "Đây là giá trị mặc định dùng để lưu JWT token lấy từ `localStorage`."
+        },
+        {
+          "id": "b",
+          "text": "Đây là biến đại diện cho toàn bộ đối tượng `state` của Redux store."
+        },
+        {
+          "id": "c",
+          "text": "Đây là quy ước báo hiệu thunk này không cần nhận tham số đầu vào từ nơi gọi."
+        },
+        {
+          "id": "d",
+          "text": "Đây là ký hiệu bắt buộc của ES6 để biến một hàm thường thành hàm bất đồng bộ."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Callback của `createAsyncThunk` luôn đặt đối số dữ liệu (payload creator argument) ở vị trí thứ nhất và `thunkAPI` ở vị trí thứ hai. Khi thao tác như `getTasks` không cần truyền dữ liệu đầu vào, đặt `_` ở vị trí đầu là quy ước JavaScript để giữ đúng vị trí cho `thunkAPI` ở tham số thứ hai. Các phương án b, d, d đều hiểu sai vai trò của tham số vị trí đầu tiên này. (Tham chiếu: Chương 10 – Mục Fetching tasks from the server)",
+      "prompt": "Trong hàm `createAsyncThunk('tasks/getAll', async (_, thunkAPI) => { ... })`, ký tự gạch dưới `_` ở tham số đầu tiên của arrow function biểu thị điều gì?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "fdf1cac7-e8fe-4d47-bfea-ca42940882c1",
+      "order_index": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "`thunkAPI.rejectWithValue().user.token`"
+        },
+        {
+          "id": "b",
+          "text": "`thunkAPI.extra.tasks.auth.token`"
+        },
+        {
+          "id": "c",
+          "text": "`thunkAPI.dispatch().auth.user.token`"
+        },
+        {
+          "id": "d",
+          "text": "`thunkAPI.getState().auth.user.token`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`thunkAPI.getState()` trả về toàn bộ root state hiện tại của Redux store, từ đó truy cập nhánh `auth`, đối tượng `user` và thuộc tính `token`. Phương án c sai vì `dispatch` dùng để gửi action chứ không đọc state; phương án a sai vì `rejectWithValue` dùng để trả về lỗi; phương án b sai về cả thuộc tính lẫn cấu trúc state. (Tham chiếu: Chương 10 – Mục Creating task with Async Thunk)",
+      "prompt": "Để lấy JWT token của người dùng đang đăng nhập từ bên trong hàm async của `createAsyncThunk`, biểu thức nào truy cập đúng đường dẫn state?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "c43c7815-c97e-4a91-a3db-81e75024f053",
+      "order_index": 4,
+      "options": [
+        {
+          "id": "a",
+          "text": "`X-Auth-Token: token`"
+        },
+        {
+          "id": "b",
+          "text": "`Authorization: \\`Bearer ${token}\\``"
+        },
+        {
+          "id": "c",
+          "text": "`Authentication: \\`JWT ${token}\\``"
+        },
+        {
+          "id": "d",
+          "text": "`Authorization: 'Token ' + token`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Backend bảo vệ route `/api/tasks/` theo chuẩn Bearer token, nên `headers` phải chứa khóa `Authorization` với giá trị bắt đầu bằng từ khóa `Bearer ` theo sau là chuỗi token. Các tiền tố hoặc tên header ở phương án d, a, d sẽ khiến middleware xác thực ở server từ chối yêu cầu. (Tham chiếu: Chương 10 – Mục Creating task with Async Thunk)",
+      "prompt": "Trong `taskService.js`, header xác thực nào bắt buộc phải được cấu hình trong đối tượng `config` khi gửi yêu cầu đến endpoint `/api/tasks/`?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "2c21d8da-8b37-497e-afd9-6da8f4825f7c",
+      "order_index": 5,
+      "options": [
+        {
+          "id": "a",
+          "text": "`axios.post(API_URL, { taskData, config })` và `axios.get(API_URL, { token })`"
+        },
+        {
+          "id": "b",
+          "text": "`axios.post(API_URL, config, taskData)` và `axios.get(API_URL, config)`"
+        },
+        {
+          "id": "c",
+          "text": "`axios.post(API_URL, taskData, config)` và `axios.get(API_URL, config)`"
+        },
+        {
+          "id": "d",
+          "text": "`axios.post(API_URL, taskData)` và `axios.get(API_URL, null, config)`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`axios.post(url, data, config)` nhận `data` ở tham số thứ 2 và `config` (chứa headers) ở tham số thứ 3; ngược lại, `axios.get(url, config)` không có request body nên `config` nằm ngay ở tham số thứ 2. Đảo thứ tự ở phương án b sẽ khiến `taskData` bị hiểu nhầm là config, còn phương án d và d sai chữ ký hàm của Axios. (Tham chiếu: Chương 10 – Mục Creating task with Async Thunk & Fetching tasks from the server)",
+      "prompt": "Khi cấu hình `axios` trong `taskService.js`, cách truyền tham số nào đúng cho thao tác `createTask(taskData, token)` so với `getTasks(token)`?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "de3c2c1c-c6b6-40d0-8277-2f14d34dd2fd",
+      "order_index": 6,
+      "options": [
+        {
+          "id": "a",
+          "text": "`.pending` — bật `state.isLoading = true` khi yêu cầu API bắt đầu gửi đi."
+        },
+        {
+          "id": "b",
+          "text": "`.fulfilled` — tắt `isLoading`, bật `isSuccess = true` và cập nhật `state.tasks`."
+        },
+        {
+          "id": "c",
+          "text": "`.cancelled` — tự động xóa toàn bộ token xác thực khỏi `localStorage`."
+        },
+        {
+          "id": "d",
+          "text": "`.rejected` — tắt `isLoading`, bật `isError = true` và gán `state.message = action.payload`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Mỗi `createAsyncThunk` tự động phát sinh đúng 3 action lifecycle tương ứng với Promise là `pending`, `fulfilled` và `rejected`. Không có trạng thái `.cancelled` tự động xóa token như mô tả ở phương án c. (Tham chiếu: Chương 10 – Mục Creating task with Async Thunk)",
+      "prompt": "Trong `taskSlice.js`, những trường hợp nào sau đây thuộc 3 trạng thái chuẩn của một `createAsyncThunk` được xử lý trong `extraReducers`?",
+      "question_type": "multi_select"
+    },
+    {
+      "id": "f11d143e-4a68-4641-8ea5-5ead5cf8a49b",
+      "order_index": 7,
+      "options": [
+        {
+          "id": "a",
+          "text": "`task.createdAt.toDateString('en-US')`"
+        },
+        {
+          "id": "b",
+          "text": "`Intl.Date(task.createdAt).toString('US')`"
+        },
+        {
+          "id": "c",
+          "text": "`Date.parse(task.createdAt).format('en-US')`"
+        },
+        {
+          "id": "d",
+          "text": "`new Date(task.createdAt).toLocaleString('en-US')`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`new Date(task.createdAt)` khởi tạo đối tượng Date từ timestamp của MongoDB, sau đó gọi `.toLocaleString('en-US')` để hiển thị ngày giờ theo định dạng địa phương Mỹ. Phương án c sai vì `Date.parse` trả về số mili-giây không có hàm `.format()`; phương án a sai vì `task.createdAt` là chuỗi chứ không phải Date object; phương án b sai cú pháp API `Intl`. (Tham chiếu: Chương 10 – Mục Displaying tasks)",
+      "prompt": "Trong `TaskItem.js`, đoạn mã nào chuyển đổi trường `task.createdAt` từ chuỗi ISO sang định dạng ngày giờ dễ đọc theo chuẩn Mỹ?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "c98501ad-bbd7-466c-bb18-63b5f90be6c9",
+      "order_index": 8,
+      "options": [
+        {
+          "id": "a",
+          "text": "`axios.delete(API_URL + id, config)`"
+        },
+        {
+          "id": "b",
+          "text": "`axios.delete(API_URL, { data: id, config })`"
+        },
+        {
+          "id": "c",
+          "text": "`axios.delete(config, API_URL + id)`"
+        },
+        {
+          "id": "d",
+          "text": "`axios.delete(API_URL, id, config)`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Endpoint xóa task yêu cầu ID nằm trên URL (`/api/tasks/:id`), và `axios.delete(url, config)` nhận URL hoàn chỉnh ở tham số đầu tiên và `config` chứa Bearer token ở tham số thứ hai. Phương án d truyền 3 tham số sai quy cách `axios.delete`; phương án b lồng sai cấu trúc object; phương án c đảo ngược tham số. (Tham chiếu: Chương 10 – Mục Deleting tasks)",
+      "prompt": "Khi triển khai `deleteTask` trong `taskService.js` với `API_URL = '/api/tasks/'`, câu lệnh nào gửi yêu cầu HTTP DELETE đúng chuẩn tới server?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "f10e9bba-f13f-486f-b5d7-4e06d7f13823",
+      "order_index": 9,
+      "options": [
+        {
+          "id": "a",
+          "text": "Để kích hoạt hàm `deleteTask` dọn dẹp các công việc cũ trên giao diện."
+        },
+        {
+          "id": "b",
+          "text": "Để xóa sạch bộ nhớ cache của Redux store trước khi gửi request lên MongoDB."
+        },
+        {
+          "id": "c",
+          "text": "Để điều hướng người dùng sang route `/alltasks` nơi `TaskList` hiển thị danh sách task."
+        },
+        {
+          "id": "d",
+          "text": "Để ép trình duyệt tải lại toàn bộ trang web nhằm lấy JWT token mới."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`useNavigate()` từ `react-router-dom` cho phép điều hướng SPA sang route `/alltasks` ngay sau khi người dùng nhấn nút thêm công việc, giúp `TaskList` render và hiển thị danh sách cập nhật mà không cần reload trang. Các phương án b, d, d đều mô tả sai mục đích của `navigate('/alltasks')`. (Tham chiếu: Chương 10 – Mục Displaying tasks)",
+      "prompt": "Tại sao trong `TaskForm.js`, hàm `onSubmit` lại gọi `navigate('/alltasks')` ngay sau `dispatch(createTask({ text }))` và `setText('')`?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "e8e16f55-7c9c-4168-93db-7360b5aec9e6",
+      "order_index": 10,
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra nếu `isError` là `true` thì ghi log `message` ra console."
+        },
+        {
+          "id": "b",
+          "text": "Gọi `dispatch(getTasks())` để tải danh sách công việc từ backend."
+        },
+        {
+          "id": "c",
+          "text": "Trả về hàm dọn dẹp `() => dispatch(reset())` chạy khi component unmount."
+        },
+        {
+          "id": "d",
+          "text": "Gọi `dispatch(createTask())` mỗi khi mảng `tasks` thay đổi độ dài."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "`useEffect` trong `TaskList.js` thực hiện 3 việc: log lỗi nếu `isError` bật, dispatch `getTasks()` để lấy dữ liệu, và trả về cleanup function `() => dispatch(reset())` để đặt lại state khi rời component. Phương án d sai vì `TaskList` không gọi `createTask` và cũng không đưa `tasks` vào dependency array. (Tham chiếu: Chương 10 – Mục Displaying tasks)",
+      "prompt": "Trong `TaskList.js`, những hành động nào diễn ra bên trong hook `useEffect`?",
+      "question_type": "multi_select"
+    },
+    {
+      "id": "43d5c1ac-e4b1-4c71-9897-2d808596ee42",
+      "order_index": 11,
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động chuyển hướng về trang đăng nhập nếu mảng `tasks` rỗng."
+        },
+        {
+          "id": "b",
+          "text": "Sắp xếp danh sách công việc theo thứ tự thời gian mới nhất lên đầu."
+        },
+        {
+          "id": "c",
+          "text": "Ngăn người dùng đăng xuất khi đang ở trang `/alltasks`."
+        },
+        {
+          "id": "d",
+          "text": "Hiển thị biểu tượng chờ trong khoảng 1–2 giây khi API đang ở trạng thái `pending`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Vì yêu cầu API bất đồng bộ thường mất 1–2 giây mới phản hồi, nhánh `.pending` đặt `isLoading = true` để `TaskList` hiển thị `<Spinner />` thay vì giao diện trống, rồi tự động chuyển sang danh sách khi `isLoading` trở về `false`. Các phương án c, a, d không liên quan đến biểu thức điều kiện này. (Tham chiếu: Chương 10 – Mục Displaying tasks)",
+      "prompt": "Trong khối JSX trả về của `TaskList.js`, logic `isLoading ? <Spinner /> : (...)` giải quyết vấn đề trải nghiệm người dùng nào?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "81b38a99-126f-4c8a-bc6f-8b806168ba30",
+      "order_index": 12,
+      "options": [
+        {
+          "id": "a",
+          "text": "Toàn bộ object `task` gồm cả `text`, `user` và `createdAt`."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ duy nhất chuỗi định danh `task._id` của công việc cần xóa."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ số vị trí (index) của phần tử trong mảng `tasks`."
+        },
+        {
+          "id": "d",
+          "text": "Chuỗi JWT token lấy từ thuộc tính `task.user`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Nút xóa gọi `dispatch(deleteTask(task._id))`, truyền `_id` vào tham số `id` của `createAsyncThunk('tasks/delete', async (id, thunkAPI) => ...)`, sau đó nối `id` vào `API_URL` để gửi `DELETE /api/tasks/:id`. Truyền cả object (a), index mảng (c) hay user ID (d) đều không khớp với thiết kế API xóa theo ID. (Tham chiếu: Chương 10 – Mục Deleting tasks)",
+      "prompt": "Khi người dùng nhấn nút `X` trong `TaskItem.js`, lời gọi `dispatch(deleteTask(task._id))` truyền giá trị nào vào `taskSlice.js`?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "d88f098f-b3e3-4161-adaa-a5ef492dedbb",
+      "order_index": 13,
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi tài khoản chỉ nhìn thấy danh sách công việc do chính tài khoản đó tạo tại `/alltasks`."
+        },
+        {
+          "id": "b",
+          "text": "Payload của `createTask.fulfilled` chứa đủ `text`, `user`, `_id`, `createdAt` và `updatedAt`."
+        },
+        {
+          "id": "c",
+          "text": "Tất cả người dùng dùng chung một mảng `tasks` trên MongoDB mà không có trường `user`."
+        },
+        {
+          "id": "d",
+          "text": "Khi quay lại trang chủ từ `/alltasks`, action `reset` đưa các cờ trạng thái về giá trị khởi tạo."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Việc gửi kèm Bearer token giúp backend lọc task theo đúng `user` sở hữu (a), bản ghi trả về từ MongoDB có đầy đủ trường `text`, `user`, `_id`, `createdAt`, `updatedAt` (b), và cleanup `reset()` khi rời `TaskList` đặt lại state (d). Phương án c sai vì dữ liệu có gắn trường `user` để cô lập theo từng tài khoản. (Tham chiếu: Chương 10 – Mục Displaying tasks)",
+      "prompt": "Khi kiểm thử luồng `getTasks` và `createTask` bằng Redux DevTools cho hai tài khoản người dùng khác nhau, những hiện tượng nào xác nhận hệ thống phân quyền hoạt động đúng?",
+      "question_type": "multi_select"
+    },
+    {
+      "id": "002a630e-5d51-4e6e-9ae3-a4b861c7572f",
+      "order_index": 14,
+      "options": [
+        {
+          "id": "a",
+          "text": "`<Route to='/alltasks' element={TaskList} />`"
+        },
+        {
+          "id": "b",
+          "text": "`<Route url='/alltasks' component={TaskList} />`"
+        },
+        {
+          "id": "c",
+          "text": "`<Route path='/alltasks' element={<TaskList />} />`"
+        },
+        {
+          "id": "d",
+          "text": "`<Link path='/alltasks' render={<TaskList />} />`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Theo cú pháp React Router v6 được sử dụng trong chương, `<Route>` nhận prop `path='/alltasks'` và `element={<TaskList />}` (truyền JSX element). Các thuộc tính `url`, `component`, `render`, `to` hoặc truyền thẳng tên hàm `TaskList` đều sai cú pháp. (Tham chiếu: Chương 10 – Mục Displaying tasks)",
+      "prompt": "Trong `App.js`, để người dùng truy cập được component `TaskList` tại đường dẫn `/alltasks`, cần khai báo cấu trúc route như thế nào?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "8a29caad-e211-4648-8ef6-492193c7d54a",
+      "order_index": 15,
+      "options": [
+        {
+          "id": "a",
+          "text": "`createTask` dùng `filter`, `getTasks` dùng `push`, còn `deleteTask` gán đè bằng `=`."
+        },
+        {
+          "id": "b",
+          "text": "Cả 3 thao tác đều gán trực tiếp `state.tasks = action.payload` để đồng bộ."
+        },
+        {
+          "id": "c",
+          "text": "`createTask` và `deleteTask` đều dùng `splice`, còn `getTasks` dùng `concat`."
+        },
+        {
+          "id": "d",
+          "text": "`createTask` dùng `push`, `getTasks` gán đè bằng `=`, còn `deleteTask` dùng `filter`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong `extraReducers`: `createTask.fulfilled` thêm 1 task mới bằng `state.tasks.push(action.payload)`; `getTasks.fulfilled` thay thế toàn bộ danh sách bằng `state.tasks = action.payload`; `deleteTask.fulfilled` loại bỏ phần tử đã xóa bằng `state.tasks = state.tasks.filter(task => task._id !== action.payload.id)`. Các phương án a, b, d ghép sai phương thức cho từng thao tác. (Tham chiếu: Chương 10 – Mục Creating, Fetching & Deleting tasks)",
+      "prompt": "So sánh cách cập nhật `state.tasks` ở nhánh `.fulfilled` của 3 thao tác trong `taskSlice.js`, đâu là phát biểu chính xác?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "c1a08334-1961-42a4-8daa-b0d5aecee266",
+      "order_index": 16,
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì đối tượng task lưu từ MongoDB dùng khóa `_id`, còn API xóa trả về `{ id }`."
+        },
+        {
+          "id": "b",
+          "text": "Vì `filter` trong JavaScript không cho phép so sánh hai thuộc tính cùng tên."
+        },
+        {
+          "id": "c",
+          "text": "Vì `action.payload.id` thực chất là ID của người dùng chứ không phải ID của task."
+        },
+        {
+          "id": "d",
+          "text": "Vì lỗi đánh máy trong Redux Toolkit khiến `task._id` tự động mất dấu gạch dưới."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Bản ghi MongoDB trong mảng `state.tasks` lưu khóa chính là `_id`, trong khi endpoint DELETE ở backend trả về JSON chứa thuộc tính `id` (tức `action.payload.id`). Nếu viết nhầm thành `action.payload._id`, giá trị sẽ là `undefined` và task bị xóa vẫn còn nguyên trên giao diện. (Tham chiếu: Chương 10 – Mục Deleting tasks)",
+      "prompt": "Trong `deleteTask.fulfilled`, tại sao biểu thức lọc lại viết `task._id !== action.payload.id` (một bên có gạch dưới `_id`, một bên là `id`)?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "99e1686f-4b46-46d9-95d8-90cbe32aa008",
+      "order_index": 17,
+      "options": [
+        {
+          "id": "a",
+          "text": "Để giấu toàn bộ thông báo lỗi khỏi Redux DevTools nhằm bảo mật."
+        },
+        {
+          "id": "b",
+          "text": "Để tự động gửi lại request 3 lần liên tiếp nếu kết nối mạng bị gián đoạn."
+        },
+        {
+          "id": "c",
+          "text": "Để ưu tiên lấy thông báo lỗi chi tiết từ server Axios trước khi rơi về lỗi chung."
+        },
+        {
+          "id": "d",
+          "text": "Để chuyển đổi mọi lỗi HTTP thành trạng thái `fulfilled` thay vì `rejected`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Lỗi từ Axios thường lồng thông điệp của backend trong `error.response.data.message`; nếu lỗi xảy ra trước khi có phản hồi từ server (như mất mạng), biểu thức mới rơi về `error.message` hoặc `error.toString()`, rồi truyền qua `thunkAPI.rejectWithValue(message)`. Phương án b, d, d đều sai bản chất xử lý lỗi của `catch`. (Tham chiếu: Chương 10 – Mục Creating task with Async Thunk)",
+      "prompt": "Trong khối `catch (error)` của các thunk (`createTask`, `getTasks`, `deleteTask`), vì sao lại viết chuỗi kiểm tra `(error.response && error.response.data && error.response.data.message) || error.message || error.toString()`?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "5d98bd39-58cb-4394-966a-4c1ec2dabb27",
+      "order_index": 18,
+      "options": [
+        {
+          "id": "a",
+          "text": "Thiếu `key={task._id}` khiến React phát cảnh báo và khó theo dõi phần tử khi thêm/xóa."
+        },
+        {
+          "id": "b",
+          "text": "Thiếu `tasks.length > 0` làm ứng dụng vẫn render vỏ `<div className='tasks'>` trống khi chưa có task."
+        },
+        {
+          "id": "c",
+          "text": "Thiếu `key={task._id}` khiến Axios không thể gắn `Bearer` token vào header."
+        },
+        {
+          "id": "d",
+          "text": "Thiếu `tasks.length > 0` khiến `thunkAPI.getState()` trả về `undefined`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "React yêu cầu prop `key` duy nhất (`task._id`) khi render danh sách bằng `.map()` để tối ưu reconciliation khi thêm hoặc xóa task (a). Kiểm tra `tasks.length > 0` giúp tránh render container `<div className='tasks'>` rỗng khi mảng chưa có dữ liệu (b). Hai lỗi JSX này không ảnh hưởng đến Axios header (c) hay `getState()` (d). (Tham chiếu: Chương 10 – Mục Displaying tasks)",
+      "prompt": "Điều gì xảy ra nếu lập trình viên quên truyền `key={task._id}` hoặc quên điều kiện `tasks.length > 0` trong `TaskList.js`?",
+      "question_type": "multi_select"
+    },
+    {
+      "id": "042cc339-1219-4d6b-b197-706263be46e0",
+      "order_index": 19,
+      "options": [
+        {
+          "id": "a",
+          "text": "Toàn bộ mảng `tasks` bị xóa trắng thành `[]` cho đến khi `getTasks` chạy lại."
+        },
+        {
+          "id": "b",
+          "text": "`isError` tạm thời bật thành `true` rồi mới tắt khi `fulfilled` hoàn tất."
+        },
+        {
+          "id": "c",
+          "text": "Phần tử bị xóa ngay lập tức khỏi `state.tasks` trước khi server xác nhận."
+        },
+        {
+          "id": "d",
+          "text": "`isLoading` chuyển thành `true`, còn mảng `tasks` vẫn giữ nguyên số phần tử cũ."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong `deleteTask.pending`, reducer chỉ đặt `state.isLoading = true` chứ không thực hiện optimistic update trên `state.tasks`. Do đó mảng `tasks` vẫn giữ nguyên số phần tử (ví dụ 4 phần tử) cho tới khi `deleteTask.fulfilled` chạy `filter` để loại bỏ phần tử vừa xóa. (Tham chiếu: Chương 10 – Mục Deleting tasks)",
+      "prompt": "Khi người dùng bấm nút `X` để xóa một công việc, trong khoảnh khắc `deleteTask.pending` đang chạy (API chưa phản hồi xong), trạng thái `state.tasks` trong Redux DevTools thay đổi như thế nào?",
+      "question_type": "single_choice"
+    },
+    {
+      "id": "cb6dba31-c8ac-40ae-a684-f639eca80020",
+      "order_index": 20,
+      "options": [
+        {
+          "id": "a",
+          "text": "Các cờ `isSuccess`, `isError` và `message` cũ không được đưa về giá trị ban đầu khi rời trang."
+        },
+        {
+          "id": "b",
+          "text": "Trạng thái cũ từ phiên xem trước có thể lưu lại gây nhiễu cho lần hiển thị hoặc thông báo tiếp theo."
+        },
+        {
+          "id": "c",
+          "text": "Dữ liệu trong cơ sở dữ liệu MongoDB sẽ bị xóa sạch mỗi khi chuyển route."
+        },
+        {
+          "id": "d",
+          "text": "Biến `API_URL` trong `taskService.js` sẽ tự động đổi từ `/api/tasks/` sang `/api/auth/`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Hàm cleanup `return () => dispatch(reset())` chạy khi `TaskList` unmount để đặt lại các trạng thái trong `taskSlice` về mặc định (a), tránh việc cờ `isSuccess`/`isError`/`message` cũ còn tồn đọng khi điều hướng sang màn hình khác (b). Việc bỏ cleanup ở frontend hoàn toàn không xóa dữ liệu MongoDB (c) hay làm đổi hằng số `API_URL` (d). (Tham chiếu: Chương 10 – Mục Displaying tasks)",
+      "prompt": "Giả sử trong `TaskList.js`, bạn bỏ dòng `return () => dispatch(reset())` khỏi `useEffect`. Những hệ quả nào có thể xảy ra khi người dùng điều hướng qua lại giữa `/alltasks` và trang chủ?",
+      "question_type": "multi_select"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "600e19ae-989b-4283-83ba-a5548fc73641",
+      "order_index": 1,
+      "front_text": "Vì sao không cần cài hay import riêng `redux-thunk` khi dùng `createAsyncThunk`?",
+      "back_text": "Redux Toolkit tích hợp sẵn middleware Thunk trong lõi. Chỉ cần import `createAsyncThunk` từ `@reduxjs/toolkit`.",
+      "hint": "Tích hợp sẵn trong RTK"
+    },
+    {
+      "id": "d32d50a0-8edf-4a8f-900a-37e9ca1e4a4a",
+      "order_index": 2,
+      "front_text": "Hai tham số của `createAsyncThunk(typePrefix, payloadCreator)` dùng để làm gì?",
+      "back_text": "`typePrefix` (vd `'tasks/create'`) định danh action; `payloadCreator` là hàm `async (arg, thunkAPI)` thực hiện gọi API và trả về dữ liệu.",
+      "hint": "Tên action và hàm async"
+    },
+    {
+      "id": "717720fc-4600-4915-a7c4-951e3f0f02bc",
+      "order_index": 3,
+      "front_text": "Ý nghĩa của dấu gạch dưới `_` trong `async (_, thunkAPI) => ...` của `getTasks`?",
+      "back_text": "Quy ước JavaScript báo hiệu tham số đầu tiên (dữ liệu đầu vào) không sử dụng, giúp giữ đúng vị trí thứ 2 cho `thunkAPI`.",
+      "hint": "Tham số đầu bỏ trống"
+    },
+    {
+      "id": "caafb4d2-b597-4a60-a22e-d22b7cd5725b",
+      "order_index": 4,
+      "front_text": "Cách lấy JWT token từ Redux store bên trong `createAsyncThunk`?",
+      "back_text": "Gọi `const token = thunkAPI.getState().auth.user.token` để đọc trực tiếp nhánh `auth` từ root state.",
+      "hint": "Đọc state qua thunkAPI"
+    },
+    {
+      "id": "eb9df0cb-8972-477b-b84b-1ac811b5c2a4",
+      "order_index": 5,
+      "front_text": "Cú pháp trả về lỗi có cấu trúc trong khối `catch` của `createAsyncThunk`?",
+      "back_text": "`return thunkAPI.rejectWithValue(message)` — đẩy chuỗi lỗi `message` vào `action.payload` của nhánh `.rejected`.",
+      "hint": "Đẩy lỗi vào action.payload"
+    },
+    {
+      "id": "28e9a48e-2842-470c-8b3a-07a31d8e45b0",
+      "order_index": 6,
+      "front_text": "Thứ tự ưu tiên trích xuất thông báo lỗi Axios trong khối `catch`?",
+      "back_text": "`(error.response && error.response.data && error.response.data.message) || error.message || error.toString()` — ưu tiên lỗi từ server trước.",
+      "hint": "Chuỗi fallback 3 tầng"
+    },
+    {
+      "id": "5a8d32cf-2576-4072-8632-102b5f72db93",
+      "order_index": 7,
+      "front_text": "Giá trị của hằng số `API_URL` trong `taskService.js` là gì?",
+      "back_text": "`const API_URL = '/api/tasks/'` — endpoint gốc để thực hiện POST, GET và DELETE công việc.",
+      "hint": "Endpoint gốc của tasks"
+    },
+    {
+      "id": "29973fb9-e325-4072-bdbc-2a1d80f6e08d",
+      "order_index": 8,
+      "front_text": "Cấu trúc đối tượng `config` để gửi Bearer token trong `taskService.js`?",
+      "back_text": "`const config = { headers: { Authorization: \\`Bearer ${token}\\` } }` — bắt buộc có tiền tố `Bearer ` trước token.",
+      "hint": "Header xác thực chuẩn JWT"
+    },
+    {
+      "id": "03902650-6a32-4b2e-9117-9c26f6def7d9",
+      "order_index": 9,
+      "front_text": "Chữ ký gọi Axios trong `createTask(taskData, token)`?",
+      "back_text": "`axios.post(API_URL, taskData, config)` rồi trả về `response.data`. Lưu ý `taskData` đứng trước `config`.",
+      "hint": "POST kèm body và config"
+    },
+    {
+      "id": "fc897ea2-6b6e-42e8-b487-4ed00531715f",
+      "order_index": 10,
+      "front_text": "Chữ ký gọi Axios trong `getTasks(token)`?",
+      "back_text": "`axios.get(API_URL, config)` rồi trả về `response.data`. Không có body nên `config` ở tham số thứ 2.",
+      "hint": "GET chỉ truyền 2 tham số"
+    },
+    {
+      "id": "29977da9-3876-43f7-b4c7-b01ae62ea142",
+      "order_index": 11,
+      "front_text": "Chữ ký gọi Axios trong `deleteTask(id, token)`?",
+      "back_text": "`axios.delete(API_URL + id, config)` rồi trả về `response.data`. Nối `id` vào cuối `API_URL`.",
+      "hint": "DELETE nối ID vào URL"
+    },
+    {
+      "id": "d5753bb1-5fb2-42f2-b9fa-93287546645c",
+      "order_index": 12,
+      "front_text": "Hàm `extraReducers: (builder) => ...` xử lý 3 trạng thái nào của mỗi async thunk?",
+      "back_text": "`.pending` (bật `isLoading`), `.fulfilled` (tắt `isLoading`, bật `isSuccess`, cập nhật `tasks`), và `.rejected` (bật `isError`, lưu `message`).",
+      "hint": "Ba pha vòng đời Promise"
+    },
+    {
+      "id": "7257e029-077c-4408-b51d-0ce8adceedcd",
+      "order_index": 13,
+      "front_text": "Cách cập nhật `state.tasks` ở `createTask.fulfilled` khác gì `getTasks.fulfilled`?",
+      "back_text": "`createTask.fulfilled` dùng `state.tasks.push(action.payload)` để thêm 1 mục; `getTasks.fulfilled` dùng `state.tasks = action.payload` để gán cả mảng.",
+      "hint": "Thêm phần tử vs gán mảng"
+    },
+    {
+      "id": "33d92bf1-dde6-4204-83a0-1e8eee39d0ba",
+      "order_index": 14,
+      "front_text": "Công thức lọc mảng trong `deleteTask.fulfilled` và bẫy cần tránh?",
+      "back_text": "`state.tasks = state.tasks.filter(task => task._id !== action.payload.id)` — đối chiếu `task._id` (MongoDB) với `action.payload.id` (API trả về).",
+      "hint": "So sánh _id với payload.id"
+    },
+    {
+      "id": "e69985a3-e4a8-495f-a093-2cf35eb13547",
+      "order_index": 15,
+      "front_text": "Cú pháp khai báo route `/alltasks` trong `App.js`?",
+      "back_text": "`<Route path='/alltasks' element={<TaskList />} />` — ánh xạ đường dẫn tới component `TaskList`.",
+      "hint": "Khai báo Route trong App.js"
+    },
+    {
+      "id": "895db5d1-b708-4d11-bb0c-e6d11cfa2854",
+      "order_index": 16,
+      "front_text": "Vai trò của `useNavigate()` trong `TaskForm.js` sau khi submit form?",
+      "back_text": "Gọi `navigate('/alltasks')` ngay sau `dispatch(createTask({ text }))` và `setText('')` để chuyển sang trang danh sách task.",
+      "hint": "Điều hướng sau khi tạo task"
+    },
+    {
+      "id": "d63b5dda-2b03-49d7-969a-3d6d0552f13a",
+      "order_index": 17,
+      "front_text": "Hai nhiệm vụ chính của `useEffect` trong `TaskList.js` khi mount và unmount?",
+      "back_text": "Khi mount/update: log lỗi nếu `isError` và gọi `dispatch(getTasks())`. Khi unmount: chạy `return () => dispatch(reset())`.",
+      "hint": "Lấy dữ liệu và dọn state"
+    },
+    {
+      "id": "bcf66ae6-87a6-4f3f-aa4d-def449d02300",
+      "order_index": 18,
+      "front_text": "Dependency array của `useEffect` trong `TaskList.js` gồm những phần tử nào?",
+      "back_text": "`[navigate, isError, message, dispatch]` — đảm bảo hiệu ứng chạy lại đúng khi trạng thái lỗi hoặc điều hướng thay đổi.",
+      "hint": "Mảng phụ thuộc của useEffect"
+    },
+    {
+      "id": "7767d2f3-12f2-46e6-aa57-d0da8c62145b",
+      "order_index": 19,
+      "front_text": "Logic render có điều kiện trong `TaskList.js` khi đang tải dữ liệu?",
+      "back_text": "`isLoading ? <Spinner /> : (<section className='content'>{tasks.length > 0 && ...}</section>)` — hiện Spinner khi chờ API.",
+      "hint": "Toán tử 3 ngôi với Spinner"
+    },
+    {
+      "id": "8a01d7da-1f0b-438d-9c54-d32577dccb83",
+      "order_index": 20,
+      "front_text": "Vì sao phải truyền `key={task._id}` khi dùng `tasks.map(...)` trong `TaskList.js`?",
+      "back_text": "Giúp React định danh duy nhất từng `<TaskItem />` để cập nhật DOM chính xác khi thêm hoặc xóa phần tử.",
+      "hint": "Định danh phần tử danh sách"
+    },
+    {
+      "id": "c35f89e1-5fb3-439b-8a71-2d73fdfd8f11",
+      "order_index": 21,
+      "front_text": "Cách `TaskItem.js` hiển thị thời gian tạo `task.createdAt`?",
+      "back_text": "`{new Date(task.createdAt).toLocaleString('en-US')}` — chuyển timestamp thành chuỗi ngày giờ đọc được.",
+      "hint": "Định dạng ngày giờ en-US"
+    },
+    {
+      "id": "1c192acc-a725-4ee1-8f77-84eaa4912c99",
+      "order_index": 22,
+      "front_text": "Sự kiện `onClick` trên nút `X` trong `TaskItem.js` gọi hàm gì?",
+      "back_text": "`onClick={() => dispatch(deleteTask(task._id))}` — gửi ID của task lên thunk `deleteTask` để xóa ở cả DB và Redux.",
+      "hint": "Kích hoạt xóa theo task._id"
+    }
+  ],
+  "reading": {
+    "id": "991e5a21-8dea-4510-a4b0-9ce6a3d59b35",
+    "title": "Orchestrating Asynchronous State and Lifecycle Cleanup in MERN Task Applications",
+    "topic": "Redux Toolkit AsyncThunk, Bearer Authentication, and React Lifecycle Management",
+    "word_count": 521,
+    "estimated_minutes": 9,
+    "selected_types": [
+      "matching_information",
+      "tfng",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Kết hợp 3 dạng bài IELTS Academic chuẩn để kiểm tra toàn diện: (1) Matching Information đánh giá khả năng định vị chi tiết kỹ thuật qua 5 đoạn văn; (2) True/False/Not Given kiểm tra độ chính xác khi phân biệt các phát biểu về hành vi Redux/Axios; (3) Flow-chart Completion tái hiện luồng thực thi từ lúc gửi yêu cầu bất đồng bộ đến khi dọn dẹp state lúc unmount.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Modern single-page applications built on the MERN stack rely on predictable state management to bridge asynchronous backend requests and responsive user interfaces. When managing user-specific resources such as personal task lists, developers often adopt Redux Toolkit because it bundles the Thunk middleware directly into the store configuration. Rather than installing separate asynchronous utilities, teams can invoke createAsyncThunk to encapsulate network latency, error normalization, and state transitions inside a single slice module. Each thunk accepts an action type prefix, such as 'tasks/create' or 'tasks/getAll', paired with an asynchronous payload creator function that coordinates communication with a dedicated service layer."
+      },
+      {
+        "label": "B",
+        "text": "A critical architectural boundary separates the Redux slice from the HTTP client responsible for server communication. Inside the slice, the payload creator receives two arguments: an optional input value and a utility object commonly named thunkAPI. For read operations that require no user-supplied payload, JavaScript conventions use an underscore placeholder as the first parameter so thunkAPI remains accessible in the second slot. Through thunkAPI.getState(), the thunk reads the authenticated user's JSON Web Token directly from the auth branch of the global store. This token is then passed to service functions, which attach an Authorization header formatted with the mandatory Bearer prefix before dispatching Axios requests to protected endpoints."
+      },
+      {
+        "label": "C",
+        "text": "Robust error propagation ensures that transient network failures or backend validation errors surface cleanly in the interface. Within each thunk's try-catch block, any rejected Axios call triggers a cascading fallback check: it first inspects error.response.data.message, then falls back to error.message, and finally calls error.toString(). Rather than throwing an unhandled exception, the catch block invokes thunkAPI.rejectWithValue(message), forwarding the normalized string into the rejected reducer case. Meanwhile, extraReducers use a builder pattern to handle three distinct lifecycle phases for every thunk: pending sets isLoading to true so a spinner appears during the typical one-to-two-second network round trip, fulfilled updates the tasks array, and rejected records the error message."
+      },
+      {
+        "label": "D",
+        "text": "Each CRUD operation modifies the client-side tasks array differently upon reaching the fulfilled phase. Creating a task appends the newly returned document—complete with server-generated fields such as _id, user, createdAt, and updatedAt—using state.tasks.push(action.payload). Fetching all tasks replaces the entire collection via direct assignment, ensuring the store mirrors the database state for the currently authenticated account. Deleting a task requires greater care: during the pending phase, the existing items remain visible in Redux DevTools while isLoading is true. Only after the server confirms deletion does the fulfilled handler filter out the removed entry by comparing each item's MongoDB _id against the id property returned in action.payload."
+      },
+      {
+        "label": "E",
+        "text": "Completing the frontend workflow requires coordinating React Router navigation with component lifecycle cleanup. When a user submits a new task, the form component dispatches the creation thunk, clears its local input state, and invokes useNavigate to redirect to the task list route. Inside the list component, a useEffect hook checks for prior errors, dispatches the fetch thunk, and registers a cleanup callback that dispatches reset() when the component unmounts. Clearing transient flags such as isSuccess and isError on unmount prevents stale status indicators from leaking across routes, while conditional rendering displays either a loading spinner or mapped TaskItem cards keyed by their unique _id."
+      }
+    ],
+    "sections": [
+      {
+        "id": "bc517ccd-8403-48ae-ac62-c6d879753a22",
+        "engine": "matching",
+        "question_type": "matching_information",
+        "instruction": "Which paragraph (A–E) contains the following information? Choose the correct letter, A–E. You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Paragraph A"
+          },
+          {
+            "id": "B",
+            "text": "Paragraph B"
+          },
+          {
+            "id": "C",
+            "text": "Paragraph C"
+          },
+          {
+            "id": "D",
+            "text": "Paragraph D"
+          },
+          {
+            "id": "E",
+            "text": "Paragraph E"
+          }
+        ],
+        "items": [
+          {
+            "id": "6fa0fe2a-1ca0-4c67-a52e-4400e1c220f8",
+            "order_index": 1,
+            "prompt": "Why teams using Redux Toolkit do not need to install a separate Thunk package.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "developers often adopt Redux Toolkit because it bundles the Thunk middleware directly into the store configuration."
+            },
+            "explanation": "Đoạn A nêu rõ Redux Toolkit đóng gói sẵn Thunk middleware vào cấu hình store nên không cần cài đặt tiện ích bất đồng bộ riêng."
+          },
+          {
+            "id": "61ac5fec-4366-46a7-9a09-de6912a91c20",
+            "order_index": 2,
+            "prompt": "How a thunk accesses the logged-in user's authentication token without receiving it as a direct argument.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Through thunkAPI.getState(), the thunk reads the authenticated user's JSON Web Token directly from the auth branch of the global store."
+            },
+            "explanation": "Đoạn B giải thích thunk dùng `thunkAPI.getState()` để đọc JWT trực tiếp từ nhánh `auth` của global store."
+          },
+          {
+            "id": "0979562a-8020-48f4-8baa-2ab18e7371ae",
+            "order_index": 3,
+            "prompt": "The specific mismatch in property names handled when removing a deleted item from the Redux array.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Only after the server confirms deletion does the fulfilled handler filter out the removed entry by comparing each item's MongoDB _id against the id property returned in action.payload."
+            },
+            "explanation": "Đoạn D mô tả bước lọc bỏ phần tử đã xóa bằng cách so sánh `_id` của MongoDB với thuộc tính `id` trong `action.payload`."
+          },
+          {
+            "id": "8bd5d00c-6c81-44f8-872e-ffc2729c764c",
+            "order_index": 4,
+            "prompt": "The mechanism that stops outdated status flags from affecting subsequent views after leaving the task list.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Clearing transient flags such as isSuccess and isError on unmount prevents stale status indicators from leaking across routes"
+            },
+            "explanation": "Đoạn E chỉ ra việc gọi `reset()` trong cleanup function khi unmount giúp ngăn các cờ trạng thái cũ rò rỉ sang route khác."
+          }
+        ]
+      },
+      {
+        "id": "3e5e8a34-dd42-4776-af66-bd2442bf3deb",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "51eed61b-a5f7-44b0-ac52-9b8d02ac7603",
+            "order_index": 5,
+            "prompt": "In JavaScript, an underscore placeholder is used as the first parameter of a payload creator when the thunk does not require input data.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "For read operations that require no user-supplied payload, JavaScript conventions use an underscore placeholder as the first parameter so thunkAPI remains accessible in the second slot."
+            },
+            "explanation": "Đoạn B khẳng định quy ước JavaScript dùng dấu gạch dưới `_` ở tham số đầu tiên khi thao tác đọc không cần payload từ người dùng."
+          },
+          {
+            "id": "ba730b8d-4dd5-4444-ab9a-b8205203641d",
+            "order_index": 6,
+            "prompt": "When an Axios request fails, the catch block immediately checks error.toString() before inspecting error.response.data.message.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "it first inspects error.response.data.message, then falls back to error.message, and finally calls error.toString()."
+            },
+            "explanation": "Phát biểu này sai thứ tự: đoạn C nêu rõ khối `catch` kiểm tra `error.response.data.message` đầu tiên, sau đó mới đến `error.message` và cuối cùng là `error.toString()`."
+          },
+          {
+            "id": "c589f5c9-b624-4a59-87b1-28c66d935ecf",
+            "order_index": 7,
+            "prompt": "During the pending phase of a delete operation, the task is immediately removed from Redux DevTools before the server responds.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "during the pending phase, the existing items remain visible in Redux DevTools while isLoading is true."
+            },
+            "explanation": "Phát biểu sai vì đoạn D ghi nhận trong pha `pending`, các phần tử cũ vẫn hiển thị nguyên vẹn trong Redux DevTools trong khi `isLoading` là `true`."
+          },
+          {
+            "id": "06cc11c3-3944-4f70-b5e5-f0275f4352c3",
+            "order_index": 8,
+            "prompt": "The passage states that TaskItem components allow users to edit existing task text inline.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "conditional rendering displays either a loading spinner or mapped TaskItem cards keyed by their unique _id."
+            },
+            "explanation": "Đoạn văn chỉ đề cập đến việc hiển thị các thẻ `TaskItem` theo `_id` chứ không có thông tin nào về tính năng chỉnh sửa nội dung task trực tiếp (inline edit)."
+          }
+        ]
+      },
+      {
+        "id": "250307a0-3405-4bad-8cea-e7a07f1dd6e3",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "flow_steps": [
+          {
+            "step_title": "1. Token & Request Preparation",
+            "body": "Inside the thunk, `thunkAPI.getState()` retrieves the token from the auth branch, and the service layer attaches an Authorization header with the mandatory {{gap_9}} prefix."
+          },
+          {
+            "step_title": "2. Pending & Error Handling",
+            "body": "While the request is in flight, the pending reducer sets `isLoading` to true so a {{gap_10}} is shown. If the call fails, `rejectWithValue` sends the normalized error to the rejected case."
+          },
+          {
+            "step_title": "3. Fulfilled State Update",
+            "body": "For a newly created task, the fulfilled handler adds the server document via {{gap_11}} (`state.tasks.push`). Fetching replaces the whole array, while deleting filters by ID."
+          },
+          {
+            "step_title": "4. Navigation & Cleanup",
+            "body": "After form submission, `useNavigate` redirects to the list route. When the list component unmounts, a cleanup callback dispatches {{gap_12}} to clear transient flags."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "7120bcb3-d7cf-4d32-9358-36ad0cb1be03",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "Bearer"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "which attach an Authorization header formatted with the mandatory Bearer prefix before dispatching Axios requests"
+            },
+            "explanation": "Đoạn B nêu rõ header Authorization phải được định dạng với tiền tố bắt buộc là `Bearer`."
+          },
+          {
+            "id": "f93a6370-2b68-4b6f-9acf-5a4520129846",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "spinner",
+              "loading spinner"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "pending sets isLoading to true so a spinner appears during the typical one-to-two-second network round trip"
+            },
+            "explanation": "Đoạn C mô tả trạng thái `pending` đặt `isLoading` thành `true` để hiển thị một `spinner` trong lúc chờ phản hồi mạng."
+          },
+          {
+            "id": "7ffc48e4-02dc-49e4-9ab4-f7f392385c3b",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "state.tasks.push(action.payload)",
+              "push",
+              "state.tasks.push"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Creating a task appends the newly returned document—complete with server-generated fields such as _id, user, createdAt, and updatedAt—using state.tasks.push(action.payload)."
+            },
+            "explanation": "Đoạn D chỉ ra thao tác tạo task mới nối thêm bản ghi trả về từ server bằng `state.tasks.push(action.payload)` (hoặc `push`)."
+          },
+          {
+            "id": "0516574d-b83a-4cb3-aad6-de9baf1853f4",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "reset()",
+              "reset"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "registers a cleanup callback that dispatches reset() when the component unmounts."
+            },
+            "explanation": "Đoạn E nêu rõ callback dọn dẹp khi unmount sẽ dispatch `reset()` để xóa các cờ trạng thái tạm thời."
+          }
+        ]
+      }
+    ]
+  }
+}

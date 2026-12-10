@@ -1,0 +1,1044 @@
+{
+  "chapter_id": "4f841665-8f84-4b8b-9fa2-e227ca4357f9",
+  "chapter_number": 8,
+  "slug": "ch-08-login-and-logout-functionalities",
+  "title": "Chương 8: Login and Logout Functionalities (Chức năng Đăng nhập & Đăng xuất)",
+  "summary": "Chương 8 hướng dẫn hoàn thiện luồng xác thực phía client trong ứng dụng MERN bằng Redux Toolkit: xây dựng chức năng Đăng xuất (xóa user khỏi localStorage qua authService, cập nhật logout.fulfilled trong authSlice và hiển thị nút Logout có điều kiện ở Header.js) và chức năng Đăng nhập (gửi POST request qua authService.login, xử lý 3 trạng thái pending/fulfilled/rejected, kết nối biểu mẫu Login.js với useEffect, toast thông báo lỗi, Spinner khi tải và kiểm thử thực tế với Redux DevTools).",
+  "questions": [
+    {
+      "id": "a57b4a0a-5f67-485c-892d-bc793441bdb5",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "'logout/execute'"
+        },
+        {
+          "id": "b",
+          "text": "'user/signout'"
+        },
+        {
+          "id": "c",
+          "text": "'auth/resetUser'"
+        },
+        {
+          "id": "d",
+          "text": "'auth/logout'"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong Redux Toolkit, `createAsyncThunk` nhận tham số đầu tiên là chuỗi định danh action theo quy ước `<sliceName>/<actionName>`, nên với slice `auth` và hành động đăng xuất, giá trị đúng là `'auth/logout'`. Các phương án khác không khớp tên slice hoặc tên action trong `authSlice.js`. (Tham chiếu: Chương 8 – Mục Implementing Logout)",
+      "prompt": "Trong `authSlice.js`, khi tạo async thunk `logout` bằng `createAsyncThunk`, tham số thứ nhất (action type prefix) chuẩn xác cần truyền vào là gì?"
+    },
+    {
+      "id": "e7b7e25e-0f58-4a7e-868e-092081d320ae",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gọi `sessionStorage.clear()` để xóa toàn bộ dữ liệu phiên"
+        },
+        {
+          "id": "b",
+          "text": "Gọi `localStorage.removeItem('user')` để xóa key `'user'`"
+        },
+        {
+          "id": "c",
+          "text": "Gửi yêu cầu `axios.delete(API_URL + 'logout')` lên máy chủ"
+        },
+        {
+          "id": "d",
+          "text": "Gọi `document.cookie = 'user=; Max-Age=0'` để hủy cookie"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Ứng dụng lưu thông tin người dùng (bao gồm JWT token) dưới dạng chuỗi JSON tại key `'user'` trong `localStorage`, nên `authService.logout` chỉ cần gọi `localStorage.removeItem('user')`. Các phương án còn lại dùng sai cơ chế lưu trữ (`sessionStorage`, cookie) hoặc gọi API không tồn tại ở bước này. (Tham chiếu: Chương 8 – Mục Implementing Logout)",
+      "prompt": "Trong `authService.js`, hàm `logout` thực hiện thao tác nào để xóa phiên đăng nhập của người dùng trên trình duyệt?"
+    },
+    {
+      "id": "44a8961e-314e-4a3e-b4db-401985896cbb",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "`useState` và `useEffect`"
+        },
+        {
+          "id": "b",
+          "text": "`useContext` và `useReducer`"
+        },
+        {
+          "id": "c",
+          "text": "`useSelector` và `useDispatch`"
+        },
+        {
+          "id": "d",
+          "text": "`useNavigate` và `useLocation`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`useSelector` cho phép component truy xuất dữ liệu từ Redux store (như `state.auth.user`), còn `useDispatch` trả về hàm `dispatch` để kích hoạt các action hoặc async thunk. `useState`/`useEffect` thuộc React core, `useContext`/`useReducer` không kết nối trực tiếp Redux store, còn `useNavigate`/`useLocation` thuộc `react-router-dom`. (Tham chiếu: Chương 8 – Mục Implementing Logout)",
+      "prompt": "Trong `Header.js`, cặp hook nào từ `react-redux` được dùng để vừa đọc trạng thái `user` toàn cục vừa gửi action `logout` hoặc `reset`?"
+    },
+    {
+      "id": "7ba9ef0e-ba27-4494-a283-2478823d6140",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu `user` có giá trị thì hiển thị nút Logout; ngược lại hiển thị hai liên kết Login và Register"
+        },
+        {
+          "id": "b",
+          "text": "Nếu `user` có giá trị thì hiển thị trang Dashboard; ngược lại hiển thị biểu mẫu Login"
+        },
+        {
+          "id": "c",
+          "text": "Nếu `user` bằng `null` thì hiển thị nút Logout; ngược lại ẩn toàn bộ thanh điều hướng"
+        },
+        {
+          "id": "d",
+          "text": "Nếu `user` có giá trị thì hiển thị cả ba nút Login, Register và Logout cùng lúc"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khi người dùng đã đăng nhập (`user` khác `null`), thanh điều hướng chỉ cần hiển thị nút `Logout` để đăng xuất. Khi chưa đăng nhập (`user` là falsy), JSX rẽ nhánh sang cặp `<Link to='/login'>` và `<Link to='/register'>`. Các phương án khác đảo ngược logic hoặc nhầm vai trò của `Header`. (Tham chiếu: Chương 8 – Mục Implementing Logout)",
+      "prompt": "Trong phần JSX của `Header.js`, biểu thức điều kiện `{user ? (...) : (<>...</>)}` quyết định hiển thị giao diện nào?"
+    },
+    {
+      "id": "02a2402e-3204-4006-839a-cce583fca691",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển hướng về `'/login'`, xóa `localStorage`, rồi gọi `dispatch(login())`"
+        },
+        {
+          "id": "b",
+          "text": "Gọi `dispatch(reset())`, chờ API phản hồi, rồi giữ nguyên người dùng ở route hiện tại"
+        },
+        {
+          "id": "c",
+          "text": "Gọi `navigate('/')` trước, sau đó mới gọi `dispatch(logout())` ở component đích"
+        },
+        {
+          "id": "d",
+          "text": "Gọi `dispatch(logout())`, tiếp theo là `dispatch(reset())`, rồi `navigate('/')`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`logoutFn` lần lượt kích hoạt `dispatch(logout())` để xóa `user` khỏi `localStorage` và Redux state, gọi `dispatch(reset())` để đưa các cờ trạng thái (`isLoading`, `isSuccess`, `isError`, `message`) về mặc định, rồi dùng `navigate('/')` đưa người dùng về trang chủ. (Tham chiếu: Chương 8 – Mục Implementing Logout)",
+      "prompt": "Khi người dùng nhấn nút Logout trên thanh điều hướng, hàm `logoutFn` trong `Header.js` thực thi tuần tự những lệnh nào?"
+    },
+    {
+      "id": "820d1b95-12b8-4d84-8d73-aa452b1586d4",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Redux Toolkit không hỗ trợ `pending` và `rejected` cho action đặt tên là `logout`"
+        },
+        {
+          "id": "b",
+          "text": "Vì `logout` chỉ xóa `localStorage` cục bộ chứ không gọi HTTP API bất đồng bộ qua mạng"
+        },
+        {
+          "id": "c",
+          "text": "Vì `Header.js` tự động đặt `state.user = null` mà không cần reducer xử lý"
+        },
+        {
+          "id": "d",
+          "text": "Vì `logout` dùng `createSlice.reducers` đồng bộ nên không phát sinh vòng đời thunk"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khác với `register` và `login` phải gửi request qua mạng (có độ trễ 1–2 giây và nguy cơ lỗi từ server nên cần `pending` và `rejected`), `logout` chỉ gọi `localStorage.removeItem('user')` trên máy khách nên chỉ cần `logout.fulfilled` để gán `state.user = null`. (Tham chiếu: Chương 8 – Mục Implementing Logout)",
+      "prompt": "Vì sao trong `extraReducers` của `authSlice.js`, luồng `logout` chỉ cần xử lý duy nhất case `logout.fulfilled` thay vì đủ 3 case như `register` hay `login`?"
+    },
+    {
+      "id": "e791aa98-3842-46be-9246-1afad45c58f3",
+      "order_index": 7,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Redux DevTools ghi nhận lần lượt các action `logout/pending`, `reset` và `logout/fulfilled`"
+        },
+        {
+          "id": "b",
+          "text": "Giá trị `state.auth.user` trong Redux store chuyển về `null`"
+        },
+        {
+          "id": "c",
+          "text": "Key `'user'` biến mất khỏi mục `Local Storage` của `http://localhost:3000/`"
+        },
+        {
+          "id": "d",
+          "text": "Một thông báo toast màu đỏ hiển thị lỗi `'User logged out'` trong 5 giây"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Do `logoutFn` gọi `dispatch(logout())` và `dispatch(reset())`, Redux DevTools sẽ ghi nhận `logout/pending`, `reset`, và `logout/fulfilled` với `user` chuyển thành `null`, đồng thời `localStorage.removeItem('user')` xóa sạch key `'user'` khỏi Local Storage. Hệ thống không hiển thị toast lỗi màu đỏ khi đăng xuất thành công. (Tham chiếu: Chương 8 – Mục Implementing Logout)",
+      "prompt": "Khi kiểm thử chức năng Logout trên trình duyệt kết hợp Redux DevTools và tab Application/Storage, những hiện tượng nào sẽ xảy ra ngay sau khi nhấn nút Logout? (Chọn tất cả đáp án đúng)"
+    },
+    {
+      "id": "14d66a87-1ee2-42c7-882b-69fb676d4a52",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "`thunkAPI.dispatchError(message)`"
+        },
+        {
+          "id": "b",
+          "text": "`thunkAPI.throwWithValue(message)`"
+        },
+        {
+          "id": "c",
+          "text": "`thunkAPI.rejectWithValue(message)`"
+        },
+        {
+          "id": "d",
+          "text": "`thunkAPI.fulfillWithError(message)`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`thunkAPI.rejectWithValue(message)` giúp thunk chuyển sang trạng thái `rejected` và truyền chuỗi `message` làm `action.payload` cho case `login.rejected`. Ba phương án còn lại đều không phải API hợp lệ của `thunkAPI` trong Redux Toolkit. (Tham chiếu: Chương 8 – Mục Implementing Login)",
+      "prompt": "Trong `authSlice.js`, khi `authService.login(user)` ném ra lỗi trong khối `try...catch` của thunk `login`, phương thức nào của `thunkAPI` được gọi để trả thông điệp lỗi về `login.rejected`?"
+    },
+    {
+      "id": "c5b2d825-a327-4765-922b-a97a47a330aa",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ưu tiên lấy thông báo lỗi chi tiết từ backend Axios, nếu không có thì lùi dần về lỗi chuẩn JS"
+        },
+        {
+          "id": "b",
+          "text": "Nối cả ba chuỗi lỗi lại thành một đoạn văn bản duy nhất để ghi vào `localStorage`"
+        },
+        {
+          "id": "c",
+          "text": "Chuyển đổi mã trạng thái HTTP 500 thành chuỗi `'Invalid data'` trước khi gửi lên server"
+        },
+        {
+          "id": "d",
+          "text": "Tự động thử gọi lại API đăng nhập tối đa 3 lần khi mất kết nối mạng"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Toán tử `||` tạo chuỗi fallback an toàn: nếu server trả về JSON chứa `error.response.data.message` thì lấy giá trị đó; nếu lỗi xảy ra ở tầng mạng hoặc client (không có `error.response`), biểu thức lùi về `error.message` hoặc `error.toString()` mà không gây crash `TypeError`. (Tham chiếu: Chương 8 – Mục Implementing Login)",
+      "prompt": "Trong khối `catch (error)` của `login` thunk, biểu thức `(error.response && error.response.data && error.response.data.message) || error.message || error.toString()` giải quyết tình huống nào?"
+    },
+    {
+      "id": "66400db9-6d0b-4587-a4bd-22130bfad475",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gửi `axios.get(API_URL + 'login', userData)` và lưu thẳng object vào `sessionStorage`"
+        },
+        {
+          "id": "b",
+          "text": "Gửi `axios.post(API_URL + 'login', userData)` và lưu `JSON.stringify(response.data)` vào `localStorage`"
+        },
+        {
+          "id": "c",
+          "text": "Gửi `axios.put(API_URL + 'users', userData)` và chỉ trả về mã trạng thái HTTP"
+        },
+        {
+          "id": "d",
+          "text": "Gửi `axios.post(API_URL + 'register', userData)` rồi xóa key `'user'` cũ"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đăng nhập gửi thông tin xác thực qua phương thức `POST` tới `API_URL + 'login'`. Khi có `response.data`, hàm tuần tự hóa dữ liệu bằng `JSON.stringify(response.data)` để lưu vào `localStorage` dưới key `'user'` (vì `localStorage` chỉ lưu chuỗi) rồi trả về `response.data`. (Tham chiếu: Chương 8 – Mục Implementing Login)",
+      "prompt": "Trong `authService.js`, hàm `login(userData)` gửi yêu cầu HTTP nào tới backend và xử lý `response.data` ra sao?"
+    },
+    {
+      "id": "19882a05-156b-4de7-8048-5f5a4e3c1486",
+      "order_index": 11,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra điều kiện `if (response.data)` trước khi ghi vào `localStorage`"
+        },
+        {
+          "id": "b",
+          "text": "Dùng `JSON.stringify(response.data)` vì `localStorage` chỉ lưu trữ được giá trị kiểu chuỗi"
+        },
+        {
+          "id": "c",
+          "text": "Luôn trả về `response.data` ở cuối hàm để thunk `login` nhận được payload"
+        },
+        {
+          "id": "d",
+          "text": "Gọi `JSON.parse(response.data)` ngay trước khi truyền vào `localStorage.setItem`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Hàm `login` kiểm tra `if (response.data)` để tránh ghi dữ liệu rỗng, chuyển object thành chuỗi bằng `JSON.stringify(response.data)` khi gọi `localStorage.setItem('user', ...)`, và `return response.data` cho `createAsyncThunk`. Ngược lại, `JSON.parse` dùng để đọc chuỗi thành object chứ không dùng khi ghi vào `localStorage`. (Tham chiếu: Chương 8 – Mục Implementing Login)",
+      "prompt": "Xét hàm `login` trong `authService.js`, những phát biểu nào sau đây mô tả đúng cách xử lý dữ liệu trả về từ `axios.post`? (Chọn tất cả đáp án đúng)"
+    },
+    {
+      "id": "20703233-a1f9-41bd-b8db-7130e1419b4e",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "`state.isSuccess = true`"
+        },
+        {
+          "id": "b",
+          "text": "`state.isError = false`"
+        },
+        {
+          "id": "c",
+          "text": "`state.isLoading = true`"
+        },
+        {
+          "id": "d",
+          "text": "`state.user = {}`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi API đang xử lý (thường mất 1–2 giây), case `login.pending` đặt `state.isLoading = true` để component `Login.js` nhận biết và render `<Spinner />`. Các cờ `isSuccess`, `isError` hay `user` không được kích hoạt ở giai đoạn chờ này. (Tham chiếu: Chương 8 – Mục Implementing Login)",
+      "prompt": "Trong `authSlice.js`, khi yêu cầu đăng nhập đang chờ phản hồi từ server (`login.pending`), `extraReducers` cập nhật state nào để giao diện hiển thị biểu tượng tải?"
+    },
+    {
+      "id": "3cf5649b-ccbb-48f9-a16d-5e709e12bf82",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "`login.rejected` tự động gọi `navigate('/register')` ngay bên trong reducer"
+        },
+        {
+          "id": "b",
+          "text": "`login.rejected` chỉ cần đặt `isLoading = false` và giữ nguyên `user` cũ để người dùng thử lại"
+        },
+        {
+          "id": "c",
+          "text": "`login.rejected` đặt `isSuccess = true` và lưu thông báo lỗi vào `state.user`"
+        },
+        {
+          "id": "d",
+          "text": "`login.rejected` phải đặt `isLoading = false`, `isError = true`, `message = action.payload` và `user = null`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong `login.rejected`, ngoài việc tắt `isLoading` (`false`), bật `isError` (`true`) và lưu lỗi vào `state.message = action.payload`, reducer bắt buộc gán `state.user = null` để đảm bảo không tồn tại trạng thái người dùng hợp lệ khi xác thực thất bại. Reducer thuần cũng không bao giờ gọi `navigate()`. (Tham chiếu: Chương 8 – Mục Implementing Login)",
+      "prompt": "Một lập trình viên quên đặt `state.user = null` trong case `login.rejected` của `authSlice.js`. Nếu tài khoản trước đó vẫn còn lưu vết trong state và lần đăng nhập mới bị từ chối, điều gì đúng với thiết kế chuẩn của `login.rejected`?"
+    },
+    {
+      "id": "abad4bae-2c56-4728-aa1f-997e5fdd6a85",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "`react-router-dom` qua hàm `alert`"
+        },
+        {
+          "id": "b",
+          "text": "`react-icons` qua component `FaToast`"
+        },
+        {
+          "id": "c",
+          "text": "`@reduxjs/toolkit` qua `createToast`"
+        },
+        {
+          "id": "d",
+          "text": "`react-toastify` qua đối tượng `toast`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`Login.js` import `{ toast } from 'react-toastify'` để hiển thị thông báo lỗi (như `'Invalid data'`) tự động biến mất sau vài giây. `react-router-dom` dùng để điều hướng, `@reduxjs/toolkit` quản lý state, và `react-icons` chỉ cung cấp icon. (Tham chiếu: Chương 8 – Mục Login form hook up)",
+      "prompt": "Trong `Login.js`, thư viện nào được import để hiển thị thông báo nổi (popup) khi người dùng nhập sai mật khẩu hoặc dữ liệu không hợp lệ?"
+    },
+    {
+      "id": "5b0883b0-dc3c-4db5-acfc-032f0534f717",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "`user`, `isError`, `isSuccess`, `message` lấy từ `state.auth`"
+        },
+        {
+          "id": "b",
+          "text": "`navigate` và `dispatch` khởi tạo từ các hook"
+        },
+        {
+          "id": "c",
+          "text": "`email` và `password` đang nhập trên ô input"
+        },
+        {
+          "id": "d",
+          "text": "`API_URL` khai báo trong `authService.js`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "`useEffect` trong `Login.js` theo dõi `[user, isError, isSuccess, message, navigate, dispatch]` để mỗi khi trạng thái xác thực từ Redux thay đổi (thành công hoặc lỗi), effect sẽ chạy lại để báo toast hoặc chuyển hướng. `email`/`password` chỉ dùng khi submit form, còn `API_URL` là hằng số ở tầng service. (Tham chiếu: Chương 8 – Mục Login form hook up)",
+      "prompt": "Trong `Login.js`, mảng phụ thuộc (dependency array) của `useEffect` cần theo dõi những giá trị nào để phản ứng kịp thời với kết quả đăng nhập? (Chọn tất cả đáp án đúng)"
+    },
+    {
+      "id": "f07a6c0a-b365-4218-905e-efc259e7e09a",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi `isLoading === true` và `message` khác rỗng"
+        },
+        {
+          "id": "b",
+          "text": "Khi `isError === true` sau khi hiển thị toast lỗi"
+        },
+        {
+          "id": "c",
+          "text": "Khi `isSuccess` là `true` hoặc đã có dữ liệu `user`"
+        },
+        {
+          "id": "d",
+          "text": "Ngay khi người dùng gõ ký tự đầu tiên vào ô `password`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Nếu `isSuccess || user` đúng (tức vừa đăng nhập thành công hoặc người dùng đã có phiên đăng nhập trước đó), `useEffect` gọi `navigate('/')` để đưa người dùng vào trang chính/dashboard. Nếu `isError` đúng thì chỉ hiện `toast.error(message)` và giữ nguyên trang `/login`. (Tham chiếu: Chương 8 – Mục Login form hook up)",
+      "prompt": "Bên trong `useEffect` của `Login.js`, điều kiện nào kích hoạt việc điều hướng người dùng về trang chủ `navigate('/')`?"
+    },
+    {
+      "id": "3cbd89a2-9024-4795-ac3a-0641e39a622a",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hàm `reset` chỉ đặt lại `isLoading`, `isSuccess`, `isError`, `message` về mặc định và giữ nguyên `state.user`"
+        },
+        {
+          "id": "b",
+          "text": "Vì `dispatch(reset())` chỉ chạy khi người dùng nhấn nút Logout ở `Header.js`"
+        },
+        {
+          "id": "c",
+          "text": "Vì `reset()` bị Redux Toolkit bỏ qua tự động nếu `state.user` khác `null`"
+        },
+        {
+          "id": "d",
+          "text": "Vì `localStorage` tự động khôi phục lại `state.user` mỗi khi `reset()` chạy"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Reducer đồng bộ `reset` trong `authSlice` chỉ reset các cờ trạng thái giao dịch (`isLoading: false`, `isSuccess: false`, `isError: false`, `message: ''`), còn `state.user` vẫn được giữ nguyên vẹn. Nhờ vậy, app không bị kẹt cờ `isSuccess = true` ở các lần điều hướng sau mà vẫn duy trì phiên đăng nhập. (Tham chiếu: Chương 8 – Mục Testing user login)",
+      "prompt": "Trong luồng kiểm thử đăng nhập thành công, sau khi `login.fulfilled` chạy, `useEffect` tiếp tục gọi `dispatch(reset())`. Tại sao bước này không làm mất dữ liệu `user` vừa đăng nhập?"
+    },
+    {
+      "id": "be3de72c-063d-4335-8140-e24ba3a0fd11",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "`e.stopPropagation()`"
+        },
+        {
+          "id": "b",
+          "text": "`e.preventDefault()`"
+        },
+        {
+          "id": "c",
+          "text": "`dispatch(reset())`"
+        },
+        {
+          "id": "d",
+          "text": "`return false`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Biểu mẫu HTML mặc định sẽ reload toàn bộ trang khi submit, làm mất state của ứng dụng React SPA. Gọi `e.preventDefault()` chặn hành vi mặc định đó để JavaScript đóng gói `userData = { email, password }` và gọi `dispatch(login(userData))`. `stopPropagation()` chỉ chặn nổi bọt sự kiện. (Tham chiếu: Chương 8 – Mục Login form hook up)",
+      "prompt": "Trong hàm `onSubmit` của `Login.js`, câu lệnh nào ngăn trình duyệt tải lại trang mặc định trước khi gửi thông tin đăng nhập tới Redux?"
+    },
+    {
+      "id": "857c6ef0-b3eb-4abb-af47-b3c60d6a6d44",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ẩn biểu mẫu đăng nhập và hiển thị vòng xoay tải trong lúc chờ API trả kết quả"
+        },
+        {
+          "id": "b",
+          "text": "Tự động điền sẵn email và mật khẩu mẫu khi kết nối mạng bị chậm"
+        },
+        {
+          "id": "c",
+          "text": "Hiển thị đồng thời cả biểu mẫu đăng nhập lẫn vòng xoay tải chồng lên nhau"
+        },
+        {
+          "id": "d",
+          "text": "Khóa vĩnh viễn nút Submit sau một lần nhập sai mật khẩu"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khi `isLoading` là `true` (trong lúc `login.pending` đang chờ server phản hồi), toán tử ba ngôi thay thế phần giao diện form bằng component `<Spinner />`. Khi API xong (`fulfilled` hoặc `rejected`), `isLoading` về `false` và giao diện chuẩn được hiển thị lại. (Tham chiếu: Chương 8 – Mục Login form hook up)",
+      "prompt": "Trong câu lệnh `return` của component `Login.js`, đoạn mã `isLoading ? <Spinner /> : (<>...</>)` mang lại trải nghiệm gì cho người dùng?"
+    },
+    {
+      "id": "dfad2042-e073-48e7-8d32-19f66e4a4e99",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu nhập sai mật khẩu, thông báo toast `'Invalid data'` xuất hiện và tự ẩn sau khoảng 5 giây"
+        },
+        {
+          "id": "b",
+          "text": "Nếu nhập đúng mật khẩu, `login.fulfilled` gán `state.user` gồm `_id`, `name`, `email` và `token`"
+        },
+        {
+          "id": "c",
+          "text": "Đối tượng `user` với đủ các trường được lưu bền vững trong `Local Storage` của trình duyệt"
+        },
+        {
+          "id": "d",
+          "text": "Trang web chuyển hướng sang trang chủ `/` của Dashboard sau khi xác thực thành công"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả bốn quan sát đều đúng theo quy trình kiểm thử thực tế: nhập sai mật khẩu kích hoạt `login.rejected` và hiện toast `'Invalid data'` tự tắt sau 5 giây; nhập đúng mật khẩu kích hoạt `login.pending` -> `login.fulfilled` với payload `{ _id, name, email, token }`, lưu vào `localStorage`, rồi điều hướng về `/`. (Tham chiếu: Chương 8 – Mục Testing user login)",
+      "prompt": "Khi kiểm thử toàn bộ quy trình đăng nhập thành công trên localhost với Redux DevTools và Local Storage, những kết quả nào xác nhận hệ thống hoạt động đúng chuẩn? (Chọn tất cả đáp án đúng)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "e6e5132b-0151-436f-a4c2-77285ef05b54",
+      "order_index": 1,
+      "front_text": "Cách định nghĩa `logout` thunk trong `authSlice.js` là gì?",
+      "back_text": "Dùng `createAsyncThunk('auth/logout', async () => await authService.logout())`. Khác với `register` hay `login`, thunk này không cần truyền dữ liệu người dùng hay `thunkAPI`.",
+      "hint": "Async thunk đăng xuất"
+    },
+    {
+      "id": "1d48eb9c-908f-4b26-b169-5203747cc2dc",
+      "order_index": 2,
+      "front_text": "Hàm `logout()` trong `authService.js` làm nhiệm vụ gì?",
+      "back_text": "Gọi `localStorage.removeItem('user')` để xóa đối tượng người dùng (kèm JWT token) khỏi bộ nhớ cục bộ của trình duyệt, rồi export hàm `logout`.",
+      "hint": "Xóa key trong localStorage"
+    },
+    {
+      "id": "cebdd480-3fd6-4066-9e56-e260febb35d3",
+      "order_index": 3,
+      "front_text": "Cần import những hook và action nào vào `Header.js` để hỗ trợ nút Logout?",
+      "back_text": "Import `useNavigate` (`react-router-dom`), `useSelector` và `useDispatch` (`react-redux`), cùng `logout` và `reset` từ `../features/auth/authSlice`.",
+      "hint": "Imports điều hướng và Redux"
+    },
+    {
+      "id": "2e8da988-e5ce-43b0-bd79-e9135209a9a4",
+      "order_index": 4,
+      "front_text": "Làm sao lấy thông tin `user` từ Redux store bên trong `Header.js`?",
+      "back_text": "Dùng `const { user } = useSelector(state => state.auth)`. Biến `user` sẽ có giá trị object khi đã đăng nhập hoặc `null` khi đã đăng xuất.",
+      "hint": "Đọc global auth state"
+    },
+    {
+      "id": "c797aea3-6ff8-4f38-9c65-e247b82d7796",
+      "order_index": 5,
+      "front_text": "Quy tắc hiển thị nút trên `Header.js` bằng toán tử ba ngôi `{user ? ... : ...}`?",
+      "back_text": "Nếu `user` tồn tại: hiển thị `<button className='btn' onClick={logoutFn}><FaSignOutAlt /> Logout</button>`. Ngược lại: hiển thị hai `<Link>` tới `/login` và `/register`.",
+      "hint": "Render có điều kiện Header"
+    },
+    {
+      "id": "66f4c31f-40b8-4377-b631-a1d9ab5ad269",
+      "order_index": 6,
+      "front_text": "Ba bước thực thi bên trong hàm `logoutFn` ở `Header.js`?",
+      "back_text": "1) `dispatch(logout())` (xóa user ở localStorage & state), 2) `dispatch(reset())` (đặt lại các cờ trạng thái), 3) `navigate('/')` (quay về trang chủ).",
+      "hint": "Chuỗi lệnh khi nhấn Logout"
+    },
+    {
+      "id": "23a3fe53-3d85-4171-a560-a6b4eb917c52",
+      "order_index": 7,
+      "front_text": "Trong `extraReducers` của `authSlice.js`, `logout` cần xử lý những case nào?",
+      "back_text": "Chỉ cần 1 case duy nhất: `.addCase(logout.fulfilled, (state) => { state.user = null })`, vì đăng xuất không gọi API mạng nên không cần `pending` hay `rejected`.",
+      "hint": "extraReducers cho logout"
+    },
+    {
+      "id": "2354fbbe-f277-4df0-b52d-b50bbbfee24c",
+      "order_index": 8,
+      "front_text": "Khi bấm Logout trên trình duyệt, Redux DevTools và Local Storage thay đổi như thế nào?",
+      "back_text": "Redux DevTools ghi nhận `logout/pending` -> `reset` -> `logout/fulfilled` (đưa `user` về `null`); tab Application/Storage cho thấy key `'user'` bị xóa khỏi `localStorage`.",
+      "hint": "Kiểm chứng Logout thực tế"
+    },
+    {
+      "id": "505560cc-be01-4efb-a685-2b22813843e2",
+      "order_index": 9,
+      "front_text": "Cấu trúc của `login` async thunk trong `authSlice.js` gồm những gì?",
+      "back_text": "`createAsyncThunk('auth/login', async (user, thunkAPI) => { try { return await authService.login(user) } catch (error) { ... return thunkAPI.rejectWithValue(message) } })`.",
+      "hint": "Async thunk đăng nhập"
+    },
+    {
+      "id": "be3c0a97-a446-41a4-a8a3-37404f6d2b0f",
+      "order_index": 10,
+      "front_text": "Vai trò của `thunkAPI.rejectWithValue(message)` trong `login` thunk?",
+      "back_text": "Chuyển thunk sang trạng thái `rejected` và gắn chuỗi `message` làm `action.payload`, giúp `login.rejected` lấy được lý do lỗi chính xác để báo cho người dùng.",
+      "hint": "Trả lỗi có kiểm soát"
+    },
+    {
+      "id": "45e86265-7760-4983-a9ed-618a186d838f",
+      "order_index": 11,
+      "front_text": "Biểu thức trích xuất thông báo lỗi chuẩn trong khối `catch (error)` của `authSlice.js`?",
+      "back_text": "`(error.response && error.response.data && error.response.data.message) || error.message || error.toString()`. Ưu tiên lỗi từ backend trước khi lùi về lỗi JS.",
+      "hint": "Chuỗi fallback lỗi Axios"
+    },
+    {
+      "id": "292ff1bd-7334-4a58-ae6b-22f546c85673",
+      "order_index": 12,
+      "front_text": "Hàm `login(userData)` trong `authService.js` gọi endpoint nào?",
+      "back_text": "Gọi `const response = await axios.post(API_URL + 'login', userData)` (tới `http://localhost:8000/api/users/login`) rồi trả về `response.data`.",
+      "hint": "Gửi POST request đăng nhập"
+    },
+    {
+      "id": "4ec7e33b-ee91-4b4d-9a99-d7a3ce1cde4d",
+      "order_index": 13,
+      "front_text": "Cách `authService.login` lưu phiên đăng nhập vào trình duyệt sau khi API thành công?",
+      "back_text": "`if (response.data) { localStorage.setItem('user', JSON.stringify(response.data)) }`. Phải dùng `JSON.stringify` vì `localStorage` chỉ lưu chuỗi.",
+      "hint": "Lưu user vào localStorage"
+    },
+    {
+      "id": "81539788-7be5-4df1-b685-cd4d90a8c0c6",
+      "order_index": 14,
+      "front_text": "Case `login.pending` trong `extraReducers` cập nhật state gì và để làm gì?",
+      "back_text": "Đặt `state.isLoading = true`. Trong 1–2 giây chờ API phản hồi, cờ này giúp `Login.js` hiển thị component `<Spinner />`.",
+      "hint": "Trạng thái chờ API"
+    },
+    {
+      "id": "7db0323a-c8fe-4606-a58b-6b790bc2826e",
+      "order_index": 15,
+      "front_text": "Case `login.fulfilled` trong `extraReducers` cập nhật những trường state nào?",
+      "back_text": "Đặt `state.isLoading = false`, `state.isSuccess = true`, và `state.user = action.payload` (chứa `_id`, `name`, `email`, `token`).",
+      "hint": "Trạng thái đăng nhập thành công"
+    },
+    {
+      "id": "067ac99f-9b4a-4c86-8c79-cec4bfc8f2f1",
+      "order_index": 16,
+      "front_text": "Case `login.rejected` trong `extraReducers` cập nhật những trường state nào?",
+      "back_text": "Đặt `state.isLoading = false`, `state.isError = true`, `state.message = action.payload`, và `state.user = null`.",
+      "hint": "Trạng thái đăng nhập thất bại"
+    },
+    {
+      "id": "5b25d375-b0c8-4cfb-84c3-099e81ebb6f1",
+      "order_index": 17,
+      "front_text": "Logic bên trong `useEffect` của `Login.js` xử lý 3 nhánh nào?",
+      "back_text": "1) Nếu `isError`: gọi `toast.error(message)`; 2) Nếu `isSuccess || user`: gọi `navigate('/')`; 3) Luôn gọi `dispatch(reset())` để dọn cờ trạng thái.",
+      "hint": "Luồng useEffect trong Login"
+    },
+    {
+      "id": "f8b9eac3-420f-4ba0-a94e-96309586fe70",
+      "order_index": 18,
+      "front_text": "Tại sao `dispatch(reset())` chạy sau `login.fulfilled` lại không xóa mất `state.user`?",
+      "back_text": "Vì reducer `reset` chỉ đặt lại `isLoading`, `isSuccess`, `isError`, `message` về giá trị ban đầu, còn `state.user` được giữ nguyên vẹn.",
+      "hint": "Phạm vi của hàm reset"
+    },
+    {
+      "id": "26fd4a0c-d4a2-40b6-ab20-a0bb135d88d6",
+      "order_index": 19,
+      "front_text": "Hàm `onSubmit` trong `Login.js` xử lý sự kiện gửi biểu mẫu như thế nào?",
+      "back_text": "Gọi `e.preventDefault()` để chặn reload trang, gom `const userData = { email, password }`, rồi gọi `dispatch(login(userData))`.",
+      "hint": "Submit form đăng nhập"
+    },
+    {
+      "id": "5897ac3f-ef4b-4282-a358-f84e87c97862",
+      "order_index": 20,
+      "front_text": "Bản chất của `Slice` trong Redux Toolkit (như `authSlice.js`) là gì?",
+      "back_text": "Một Slice gộp chung cả `reducer` và `action creator` vào một nơi, kết hợp `reducers` (đồng bộ như `reset`) và `extraReducers` (bất đồng bộ như `login`, `logout`).",
+      "hint": "Khái niệm Redux Slice"
+    }
+  ],
+  "reading": {
+    "id": "efad81e9-5525-466d-ba9c-36b2954c507c",
+    "title": "State Synchronization and Lifecycle Management in MERN Authentication",
+    "topic": "Client-Side Authentication Workflows with Redux Toolkit and Local Storage",
+    "word_count": 523,
+    "estimated_minutes": 9,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Modern single-page applications built with the MERN stack rely on predictable client-side state management to synchronize user authentication across multiple interface components. Rather than scattering separate reducers and action creators across numerous files, Redux Toolkit consolidates both responsibilities into a single slice module. Within this architecture, synchronous state transitions such as clearing transient status flags are defined inside standard reducers, whereas asynchronous operations that communicate with external servers or browser storage are encapsulated via createAsyncThunk. This separation ensures that network latency, error payloads, and session updates follow a uniform lifecycle that debugging tools can trace step by step."
+      },
+      {
+        "label": "B",
+        "text": "Implementing user logout illustrates how lightweight a thunk can be when no remote network request is required. In the service layer, the logout function simply invokes localStorage.removeItem to erase the serialized user record from the browser. Because this operation executes locally without waiting for a backend response, the slice only needs to handle the fulfilled case in extraReducers, resetting the user property in global state to null. Meanwhile, the navigation header subscribes to that global state through useSelector and renders a Logout button whenever a valid user object exists, replacing the default Login and Register links."
+      },
+      {
+        "label": "C",
+        "text": "When a user clicks the Logout button, the header component triggers a coordinated sequence through an event handler. It first dispatches the logout thunk to clear persisted storage and nullify the Redux user state, then dispatches a reset action to restore loading and status indicators to their initial defaults, and finally invokes useNavigate to redirect the browser to the root route. Inspecting Redux DevTools during this transition confirms three consecutive state updates: logout pending, reset, and logout fulfilled. Simultaneously, checking the browser's Application or Storage panel verifies that the user entry has vanished from local storage."
+      },
+      {
+        "label": "D",
+        "text": "By contrast, user login demands full asynchronous error handling because it sends credentials to a backend endpoint over HTTP. The login service posts the user payload to the authentication route and, upon receiving response data, serializes the returned object with JSON.stringify before storing it under the user key in local storage. Inside the slice, createAsyncThunk wraps this call in a try-catch block; if the server rejects the credentials, a fallback chain extracts the backend message or JavaScript error string and passes it to thunkAPI.rejectWithValue. Consequently, extraReducers must manage all three lifecycle states: pending activates isLoading so the form can display a Spinner component, fulfilled records the returned user profile and token, and rejected sets isError while clearing the user state."
+      },
+      {
+        "label": "E",
+        "text": "Connecting the login form to this Redux workflow depends on React's useEffect hook monitoring user, isError, isSuccess, message, navigate, and dispatch. On form submission, the handler prevents the browser's default page reload, packages the email and password, and dispatches the login thunk. If authentication fails with an invalid password, useEffect detects isError and triggers a temporary toast notification that disappears after five seconds. Conversely, when authentication succeeds, useEffect navigates to the dashboard and dispatches reset to clear transient flags while preserving the newly authenticated user object in memory. Together, these coordinated layers ensure that both login and logout transitions remain predictable, observable in Redux DevTools, and synchronized with browser storage across page reloads."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Bài đọc mô tả kiến trúc quản lý trạng thái xác thực trong MERN stack gồm 3 trục: (1) Các nguyên lý đúng/sai về Redux Toolkit slice và cơ chế lưu trữ (`tfng`), (2) Phân định vai trò từng thành phần như service, slice, header và form đăng nhập (`matching_features`), và (3) Chuỗi bước tuần tự khi xử lý đăng xuất và đăng nhập (`flow_chart_completion`).",
+    "sections": [
+      {
+        "id": "9d83c20c-d29a-457a-b12f-b01770b75787",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "9b80b66b-a362-49fd-965d-37f4442a92da",
+            "order_index": 1,
+            "prompt": "Redux Toolkit combines reducers and action creators inside a single slice module instead of separating them into different files.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Rather than scattering separate reducers and action creators across numerous files, Redux Toolkit consolidates both responsibilities into a single slice module."
+            },
+            "explanation": "Đoạn A khẳng định Redux Toolkit gộp cả reducer và action creator vào một module slice duy nhất thay vì tách rời ra nhiều file khác nhau."
+          },
+          {
+            "id": "02f9d49f-03bc-4ca9-a6a1-012dd902ceff",
+            "order_index": 2,
+            "prompt": "The logout process requires handling pending, fulfilled, and rejected cases in extraReducers because it waits for a server confirmation.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Because this operation executes locally without waiting for a backend response, the slice only needs to handle the fulfilled case in extraReducers, resetting the user property in global state to null."
+            },
+            "explanation": "Thông tin này sai (FALSE) vì đoạn B nêu rõ thao tác đăng xuất chạy cục bộ không chờ phản hồi backend nên slice chỉ cần xử lý duy nhất case `fulfilled`."
+          },
+          {
+            "id": "d913b215-44ab-4f57-94a7-a57847dc2bee",
+            "order_index": 3,
+            "prompt": "During login, the user object is encrypted with AES-256 before being saved to local storage.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "The login service posts the user payload to the authentication route and, upon receiving response data, serializes the returned object with JSON.stringify before storing it under the user key in local storage."
+            },
+            "explanation": "Đoạn D chỉ nhắc đến việc tuần tự hóa đối tượng bằng `JSON.stringify` trước khi lưu vào `localStorage`, hoàn toàn không đề cập đến mã hóa AES-256 (NOT GIVEN)."
+          },
+          {
+            "id": "7f98dee1-0619-4959-bb52-5d09d1768a10",
+            "order_index": 4,
+            "prompt": "Dispatching reset after a successful login clears the authenticated user object from Redux memory.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Conversely, when authentication succeeds, useEffect navigates to the dashboard and dispatches reset to clear transient flags while preserving the newly authenticated user object in memory. Together, these coordinated layers ensure that both login and logout transitions remain predictable, observable in Redux DevTools, and synchronized with browser storage across page reloads."
+            },
+            "explanation": "Thông tin này sai (FALSE) vì đoạn E nêu rõ `reset` chỉ xóa các cờ tạm thời (`transient flags`) trong khi vẫn giữ nguyên (`preserving`) đối tượng `user` đã xác thực trong bộ nhớ."
+          }
+        ]
+      },
+      {
+        "id": "94075c3e-0b08-48d8-a95d-6de80c6fee43",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each responsibility or behavior (Questions 5–8) with the correct application module (A–D). You may choose any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Service Layer (authService)"
+          },
+          {
+            "id": "B",
+            "text": "Redux Slice (authSlice)"
+          },
+          {
+            "id": "C",
+            "text": "Navigation Header"
+          },
+          {
+            "id": "D",
+            "text": "Login Form Component"
+          }
+        ],
+        "items": [
+          {
+            "id": "f917f578-993b-4f91-9600-a8e4c78705bb",
+            "order_index": 5,
+            "prompt": "Serializes the server response with JSON.stringify and stores it under the user key in local storage.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "The login service posts the user payload to the authentication route and, upon receiving response data, serializes the returned object with JSON.stringify before storing it under the user key in local storage."
+            },
+            "explanation": "Đoạn D mô tả chính xác tầng dịch vụ (`login service` / `authService`) đảm nhận việc gửi POST request và dùng `JSON.stringify` lưu vào `localStorage`."
+          },
+          {
+            "id": "4b74a900-2557-418d-8df1-9239af04bd92",
+            "order_index": 6,
+            "prompt": "Renders a Logout button in place of Login and Register links when a valid user object exists.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Meanwhile, the navigation header subscribes to that global state through useSelector and renders a Logout button whenever a valid user object exists, replacing the default Login and Register links."
+            },
+            "explanation": "Đoạn B chỉ rõ `navigation header` dùng `useSelector` để theo dõi trạng thái toàn cục và hiển thị nút Logout thay cho liên kết Login/Register."
+          },
+          {
+            "id": "b39caa98-e362-4920-a68a-badd14b16d92",
+            "order_index": 7,
+            "prompt": "Extracts an error string through a fallback chain and passes it to thunkAPI.rejectWithValue.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Inside the slice, createAsyncThunk wraps this call in a try-catch block; if the server rejects the credentials, a fallback chain extracts the backend message or JavaScript error string and passes it to thunkAPI.rejectWithValue."
+            },
+            "explanation": "Đoạn D nêu rõ bên trong `slice` (`authSlice`), `createAsyncThunk` bọc lời gọi trong `try-catch` và dùng chuỗi fallback truyền lỗi vào `thunkAPI.rejectWithValue`."
+          },
+          {
+            "id": "fd0b192c-2a01-40f0-8df0-8d18e341dd6a",
+            "order_index": 8,
+            "prompt": "Prevents the browser's default page reload on submission before dispatching the login thunk.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "On form submission, the handler prevents the browser's default page reload, packages the email and password, and dispatches the login thunk."
+            },
+            "explanation": "Đoạn E mô tả trình xử lý submit trong biểu mẫu đăng nhập (`Login Form Component`) chặn reload mặc định của trình duyệt trước khi dispatch thunk `login`."
+          }
+        ]
+      },
+      {
+        "id": "e46e73fd-070d-4962-a9f6-58b9e31069c3",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below describing the Logout and Login execution sequences. Write NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "flow_steps": [
+          {
+            "step_title": "Step 1: Logout Trigger & Cleanup",
+            "body": "Clicking the Logout button dispatches the logout thunk to invoke localStorage.removeItem and clear the global user state, followed by a {{gap_9}} action to restore default flags."
+          },
+          {
+            "step_title": "Step 2: Logout Redirection",
+            "body": "After updating state, the handler calls useNavigate to redirect the browser to the {{gap_10}}."
+          },
+          {
+            "step_title": "Step 3: Pending Login State",
+            "body": "During an active login request, extraReducers enables isLoading so the interface can render a {{gap_11}} component."
+          },
+          {
+            "step_title": "Step 4: Failed Login Feedback",
+            "body": "If the server rejects an invalid password, useEffect detects isError and displays a temporary {{gap_12}} that vanishes after five seconds."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "54fe564b-6cd7-4444-af7f-cb8159b59a0d",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "reset"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "It first dispatches the logout thunk to clear persisted storage and nullify the Redux user state, then dispatches a reset action to restore loading and status indicators to their initial defaults, and finally invokes useNavigate to redirect the browser to the root route."
+            },
+            "explanation": "Đoạn C nêu rõ ngay sau khi dispatch `logout` thunk, handler tiếp tục dispatch một `reset` action để khôi phục các cờ trạng thái về mặc định."
+          },
+          {
+            "id": "205224ee-1b96-495e-83b4-09a64c4c303f",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "root route"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "and finally invokes useNavigate to redirect the browser to the root route."
+            },
+            "explanation": "Đoạn C ghi nhận `useNavigate` được gọi để chuyển hướng trình duyệt về `root route` (tối đa 2 từ)."
+          },
+          {
+            "id": "22f018ed-1604-4e59-844d-fa364eed5a31",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "Spinner"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "pending activates isLoading so the form can display a Spinner component"
+            },
+            "explanation": "Đoạn D giải thích khi trạng thái `pending` bật `isLoading`, form sẽ hiển thị component `Spinner`."
+          },
+          {
+            "id": "2f9492ad-befb-448a-b168-f934d74ab6e0",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "toast notification",
+              "toast"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "If authentication fails with an invalid password, useEffect detects isError and triggers a temporary toast notification that disappears after five seconds."
+            },
+            "explanation": "Đoạn E nêu rõ khi đăng nhập thất bại vì sai mật khẩu, `useEffect` kích hoạt một `toast notification` tạm thời tự biến mất sau 5 giây."
+          }
+        ]
+      }
+    ]
+  }
+}

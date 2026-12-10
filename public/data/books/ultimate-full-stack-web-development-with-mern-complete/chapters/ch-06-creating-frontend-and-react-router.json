@@ -1,0 +1,1017 @@
+{
+  "chapter_id": "05bbe22c-27f0-404f-98de-cd0ebb648554",
+  "chapter_number": 6,
+  "slug": "ch-06-creating-frontend-and-react-router",
+  "title": "Chương 6: Creating Frontend and React Router (Xây dựng Frontend & React Router)",
+  "summary": "Chương 6 hướng dẫn khởi tạo ứng dụng frontend ReactJS với template Redux thông qua `create-react-app`, dọn dẹp boilerplate (`index.js`, `App.js`, `store.js`, `index.css`), cài đặt và cấu hình định tuyến client-side bằng React Router v6 (`BrowserRouter`, `Routes`, `Route`, `Link`), đồng thời xây dựng component dùng chung `Header` (kèm `react-icons`) và các trang `Dashboard`, `Register`, `Login` với cơ chế quản lý form state động bằng `useState`.",
+  "questions": [
+    {
+      "id": "6f3b0283-a199-4f4b-89d0-76328d6b5cc3",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì trình duyệt web chỉ hiểu trực tiếp HTML, CSS và JavaScript thuần chứ không hiểu cú pháp ReactJS."
+        },
+        {
+          "id": "b",
+          "text": "Vì ReactJS bắt buộc phải có kết nối cơ sở dữ liệu MongoDB ngay tại bước cài đặt đầu tiên."
+        },
+        {
+          "id": "c",
+          "text": "Vì trình duyệt web hiện đại không hỗ trợ chạy bất kỳ mã JavaScript nào nếu thiếu Redux."
+        },
+        {
+          "id": "d",
+          "text": "Vì công cụ này tự động triển khai mã nguồn lên máy chủ cloud công cộng khi vừa tạo xong."
+        }
+      ],
+      "explanation": "Trình duyệt chỉ đọc và thực thi HTML, CSS, JavaScript chuẩn; `create-react-app` cung cấp sẵn trình biên dịch (Babel/Webpack) để chuyển đổi JSX và ReactJS sang mã trình duyệt hiểu được. Các phương án còn lại sai vì MongoDB thuộc backend, trình duyệt vẫn chạy JS không cần Redux, và CRA chỉ phục vụ phát triển/build chứ không tự deploy lên cloud. (Tham chiếu: Chương 6 – Mục Creating Frontend with ReactJS)",
+      "order_index": 1,
+      "prompt": "Vì sao chúng ta cần sử dụng công cụ như `create-react-app` khi khởi tạo frontend với ReactJS?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "ac6fb40c-1d56-455c-9172-7e59ee2f4a31",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "npm init react-app frontend --with-redux"
+        },
+        {
+          "id": "b",
+          "text": "npx create-react-app frontend --template redux"
+        },
+        {
+          "id": "c",
+          "text": "npx create-react-app --redux frontend"
+        },
+        {
+          "id": "d",
+          "text": "npm install create-react-app frontend --template redux"
+        }
+      ],
+      "explanation": "Cú pháp chuẩn của Create React App để dùng template Redux là `npx create-react-app <tên-thư-mục> --template redux`. Các phương án `a`, `c`, `d` đều sai tên lệnh (`npm init`, `npm install`) hoặc sai cờ tham số (`--with-redux`, `--redux`). (Tham chiếu: Chương 6 – Mục Creating Frontend with ReactJS)",
+      "order_index": 2,
+      "prompt": "Câu lệnh nào tạo mới một ứng dụng React trong thư mục `frontend` đồng thời tích hợp sẵn cấu trúc Redux cơ bản?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "fd1c9daa-b2bd-461d-8a75-ed99ffbc7b57",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "http://localhost:5000/"
+        },
+        {
+          "id": "b",
+          "text": "http://localhost:8080/"
+        },
+        {
+          "id": "c",
+          "text": "http://localhost:3000/"
+        },
+        {
+          "id": "d",
+          "text": "http://localhost:27017/"
+        }
+      ],
+      "explanation": "Server phát triển mặc định của `create-react-app` chạy tại cổng `3000` (`http://localhost:3000/`). Cổng 5000/8080 thường dùng cho backend Express hoặc proxy khác, còn 27017 là cổng mặc định của MongoDB. (Tham chiếu: Chương 6 – Mục Creating Frontend with ReactJS)",
+      "order_index": 3,
+      "prompt": "Sau khi chạy `npm start` trong thư mục `frontend`, ứng dụng React mặc định được phục vụ tại địa chỉ nào?",
+      "correct_option_ids": [
+        "c"
+      ]
+    },
+    {
+      "id": "50422267-b833-481e-8889-ac2c5d2b0902",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thư mục `counter` chứa code Redux mẫu"
+        },
+        {
+          "id": "b",
+          "text": "File `index.js` ở thư mục `src`"
+        },
+        {
+          "id": "c",
+          "text": "File `logo.svg` và `reportWebVitals.js`"
+        },
+        {
+          "id": "d",
+          "text": "File `package.json` ở thư mục gốc"
+        }
+      ],
+      "explanation": "Khi thiết lập dự án sạch, ta xóa các file/thư mục mẫu như `logo.svg`, `reportWebVitals.js` và thư mục `counter` mặc định của Redux template. File `index.js` chỉ được chỉnh sửa lại chứ không xóa, còn `package.json` là file quản lý thư viện cốt lõi không thể xóa. (Tham chiếu: Chương 6 – Mục Basic Project Setup & Points to remember)",
+      "order_index": 4,
+      "prompt": "Trong bước dọn dẹp boilerplate ban đầu của dự án React + Redux, những thành phần mặc định nào thường được xóa bỏ để giữ cấu trúc gọn sạch?",
+      "correct_option_ids": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "id": "4bfd5715-8591-4f55-814b-a4e9bdbe02e4",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "ReactDOM.render() và <Router store={store}>"
+        },
+        {
+          "id": "b",
+          "text": "createRoot() từ `react-dom/client` và <Provider store={store}>"
+        },
+        {
+          "id": "c",
+          "text": "createStore() từ `redux` và <StoreContext value={store}>"
+        },
+        {
+          "id": "d",
+          "text": "hydrateRoot() từ `react-dom` và <Connect store={store}>"
+        }
+      ],
+      "explanation": "React 18 dùng `createRoot` từ `react-dom/client` để khởi tạo root container, và bọc `<App />` bên trong `<Provider store={store}>` từ `react-redux`. `ReactDOM.render()` là API cũ của React 17, còn `<Router>`, `<StoreContext>`, `<Connect>` không phải API cung cấp Redux store. (Tham chiếu: Chương 6 – Mục Basic Project Setup)",
+      "order_index": 5,
+      "prompt": "Trong file `src/index.js` sử dụng React 18, cặp API và component nào chịu trách nhiệm gắn `<App />` vào DOM và cung cấp Redux store cho toàn ứng dụng?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "87fe84e3-d842-4d72-8342-d3d868b95d63",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "createSlice({ reducer: {} })"
+        },
+        {
+          "id": "b",
+          "text": "combineReducers({ store: {} })"
+        },
+        {
+          "id": "c",
+          "text": "createAsyncThunk({ reducer: {} })"
+        },
+        {
+          "id": "d",
+          "text": "configureStore({ reducer: {} })"
+        }
+      ],
+      "explanation": "Redux Toolkit cung cấp `configureStore({ reducer: {} })` để tạo store với object `reducer` rỗng ban đầu. `createSlice` dùng để định nghĩa từng slice state, `combineReducers` dùng để gộp reducer thủ công, và `createAsyncThunk` dùng cho tác vụ bất đồng bộ. (Tham chiếu: Chương 6 – Mục Basic Project Setup)",
+      "order_index": 6,
+      "prompt": "Trong file `src/app/store.js` tối giản ban đầu, hàm nào từ `@reduxjs/toolkit` được gọi để khởi tạo `store`?",
+      "correct_option_ids": [
+        "d"
+      ]
+    },
+    {
+      "id": "15e87bf2-07d2-4037-b423-15c06602d8ef",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì React chỉ tập trung xây dựng giao diện (UI) và không tích hợp sẵn chức năng định tuyến (routing)."
+        },
+        {
+          "id": "b",
+          "text": "Vì `react-router-dom` là gói chứa toàn bộ biểu tượng SVG và font chữ cho thanh điều hướng."
+        },
+        {
+          "id": "c",
+          "text": "Vì React chỉ hỗ trợ định tuyến ở phía backend Node.js chứ không chạy trên trình duyệt."
+        },
+        {
+          "id": "d",
+          "text": "Vì `react-router-dom` tự động kết nối các route frontend với cơ sở dữ liệu MongoDB."
+        }
+      ],
+      "explanation": "React là thư viện UI nên không đi kèm tính năng routing mặc định; `react-router-dom` là package bên ngoài cung cấp định tuyến phía client. Biểu tượng thuộc `react-icons`, còn routing phía browser không liên quan đến Node.js hay MongoDB. (Tham chiếu: Chương 6 – Mục React Router Setup)",
+      "order_index": 7,
+      "prompt": "Vì sao cần cài đặt gói `react-router-dom` bằng lệnh `npm i react-router-dom` thay vì dùng API có sẵn của React?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "1d3a2d36-b196-4f80-8ff7-5f379675169b",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "<Route url='/login' component={Login} />"
+        },
+        {
+          "id": "b",
+          "text": "<Route path='/login' render={<Login />} />"
+        },
+        {
+          "id": "c",
+          "text": "<Route path='/login' element={<Login />} />"
+        },
+        {
+          "id": "d",
+          "text": "<Switch path='/login' component={<Login />} />"
+        }
+      ],
+      "explanation": "React Router v6 sử dụng prop `path` kết hợp với prop `element` nhận một JSX element (`<Login />`) đặt bên trong `<Routes>`. Các prop `component`, `render` hay thẻ `<Switch>` thuộc cú pháp cũ của React Router v5. (Tham chiếu: Chương 6 – Mục React Router Setup)",
+      "order_index": 8,
+      "prompt": "Trong React Router v6, cú pháp nào khai báo đúng một tuyến đường dẫn `/login` hiển thị component `Login`?",
+      "correct_option_ids": [
+        "c"
+      ]
+    },
+    {
+      "id": "ae3870b4-ab4f-4909-9978-1989c8583521",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "BrowserRouter (đặt bí danh Router)"
+        },
+        {
+          "id": "b",
+          "text": "Routes"
+        },
+        {
+          "id": "c",
+          "text": "Route"
+        },
+        {
+          "id": "d",
+          "text": "Switch"
+        }
+      ],
+      "explanation": "Trong `App.js`, ta import `BrowserRouter as Router`, `Routes` và `Route` từ `react-router-dom`. `Switch` là thành phần của React Router v5 đã bị thay thế bởi `Routes` ở v6. (Tham chiếu: Chương 6 – Mục React Router Setup)",
+      "order_index": 9,
+      "prompt": "Khi cấu hình `App.js` với React Router v6, những thành phần nào được import trực tiếp từ `react-router-dom` trong chương này?",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "d4f6eb07-9393-4a9b-a391-fbf6bf2ce650",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt bên ngoài thẻ `<Router>` để không bị ảnh hưởng bởi các route con."
+        },
+        {
+          "id": "b",
+          "text": "Đặt bên trong `<Router>` nhưng nằm bên ngoài thẻ `<Routes>`."
+        },
+        {
+          "id": "c",
+          "text": "Đặt bên trong `<Routes>` ở vị trí ngay trên các thẻ `<Route>`."
+        },
+        {
+          "id": "d",
+          "text": "Đặt bên trong component `Dashboard.js` để mọi trang tự động kế thừa."
+        }
+      ],
+      "explanation": "Đặt `<Header />` bên trong `<Router>` giúp các thẻ `<Link>` truy cập được Router context, đồng thời đặt ngoài `<Routes>` giúp `<Header />` luôn hiển thị cố định dù URL khớp với `<Route>` nào. Đặt ngoài `<Router>` sẽ gây lỗi runtime khi dùng `<Link>`, còn `<Routes>` chỉ chấp nhận `<Route>` làm con trực tiếp. (Tham chiếu: Chương 6 – Mục Header Component)",
+      "order_index": 10,
+      "prompt": "Nếu muốn thanh `<Header />` luôn hiển thị trên mọi trang (`/`, `/login`, `/register`) mà vẫn sử dụng được `<Link>` bên trong, ta phải đặt `<Header />` ở vị trí nào trong `App.js`?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "a94834ec-f9e4-4aaa-b3a2-426ec9bad467",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `<Link>` chuyển đổi route phía client ngay lập tức mà không tải lại toàn bộ trang web."
+        },
+        {
+          "id": "b",
+          "text": "Vì thẻ `<a>` không thể chứa biểu tượng SVG từ thư viện `react-icons` bên trong."
+        },
+        {
+          "id": "c",
+          "text": "Vì `<Link>` tự động gửi yêu cầu xác thực JWT lên server Express mỗi khi người dùng bấm."
+        },
+        {
+          "id": "d",
+          "text": "Vì thẻ `<a>` chỉ hoạt động với đường dẫn bên ngoài và bị trình duyệt chặn với URL nội bộ."
+        }
+      ],
+      "explanation": "`<Link>` của React Router cập nhật URL và render component tương ứng ngay trong SPA mà không làm trình duyệt reload toàn bộ trang như thẻ `<a>` truyền thống. Thẻ `<a>` vẫn chứa được SVG và chạy được URL nội bộ nhưng gây tải lại trang, mất state ứng dụng. (Tham chiếu: Chương 6 – Mục Header Component)",
+      "order_index": 11,
+      "prompt": "Trong component `Header.js`, vì sao nên dùng `<Link to='/login'>` của `react-router-dom` thay cho thẻ `<a href='/login'>`?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "212858b4-6e38-4991-b3d9-23d2f9c7c0be",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cài `fontawesome-react` và import từ `fontawesome-react/solid`"
+        },
+        {
+          "id": "b",
+          "text": "Cài `react-icons` và import từ `react-icons/fa`"
+        },
+        {
+          "id": "c",
+          "text": "Cài `react-router-dom` và import từ `react-router-dom/icons`"
+        },
+        {
+          "id": "d",
+          "text": "Cài `lucide-react` và import từ `lucide-react/fa`"
+        }
+      ],
+      "explanation": "Ta cài gói `react-icons` bằng `npm i react-icons` và import các icon bộ Font Awesome từ `react-icons/fa`. Các gói còn lại không phải thư viện được dùng trong chương này. (Tham chiếu: Chương 6 – Mục Header Component)",
+      "order_index": 12,
+      "prompt": "Để sử dụng các biểu tượng như `FaSignInAlt`, `FaSignOutAlt` và `FaUser` trong `Header.js`, cần cài đặt gói nào và import từ đường dẫn nào?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "e09849a0-fdaf-46d1-bbd4-0562b978cfd7",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "`username`, `email`, `password`, `confirmPassword`"
+        },
+        {
+          "id": "b",
+          "text": "`firstName`, `lastName`, `email`, `password`"
+        },
+        {
+          "id": "c",
+          "text": "`name`, `email`, `password`, `password2`"
+        },
+        {
+          "id": "d",
+          "text": "`name`, `phone`, `email`, `password`"
+        }
+      ],
+      "explanation": "Component `Register` khởi tạo `formData` gồm 4 key là `name`, `email`, `password`, và `password2` (trường xác nhận mật khẩu). Các tên trường ở phương án khác không khớp với code trong chương. (Tham chiếu: Chương 6 – Mục Register Page)",
+      "order_index": 13,
+      "prompt": "Trong `Register.js`, state `formData` được khởi tạo bằng `useState` với những trường dữ liệu nào?",
+      "correct_option_ids": [
+        "c"
+      ]
+    },
+    {
+      "id": "c4f0d6e3-27ad-4ec2-9760-b675c905a150",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "React tự động suy luận tên trường dựa vào thuộc tính `placeholder` của thẻ input."
+        },
+        {
+          "id": "b",
+          "text": "Trường state mong muốn không được cập nhật đúng, khiến ô nhập liệu không phản hồi giá trị mới."
+        },
+        {
+          "id": "c",
+          "text": "Trình duyệt tự động chuyển toàn bộ dữ liệu form sang phương thức GET và tải lại trang."
+        },
+        {
+          "id": "d",
+          "text": "Hàm `setFormData` tự động xóa sạch các trường khác đang có trong object `formData`."
+        }
+      ],
+      "explanation": "Hàm `onChange` dựa vào `e.target.name` làm computed property key để cập nhật đúng trường trong `formData`. Nếu thiếu `name` (`\"\"`) hoặc đặt sai tên, key tương ứng trong state không thay đổi, làm controlled input (`value={...}`) giữ nguyên giá trị cũ. (Tham chiếu: Chương 6 – Mục Register Page)",
+      "order_index": 14,
+      "prompt": "Khi dùng một hàm `onChange` duy nhất để cập nhật `formData` bằng `[e.target.name]: e.target.value`, điều gì xảy ra nếu một thẻ `<input>` bị viết thiếu thuộc tính `name` hoặc đặt sai so với key trong state?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "40420e4e-4cc1-4aca-9e6f-67d440a1e907",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Functional state update (`prevState => ...`) để lấy state mới nhất trước đó"
+        },
+        {
+          "id": "b",
+          "text": "Spread operator (`...prevState`) để giữ lại các trường dữ liệu khác trong form"
+        },
+        {
+          "id": "c",
+          "text": "Computed property name (`[e.target.name]`) để gán key động theo ô đang nhập"
+        },
+        {
+          "id": "d",
+          "text": "Two-way data binding tự động của trình duyệt mà không cần `value` trên input"
+        }
+      ],
+      "explanation": "Đoạn code kết hợp 3 kỹ thuật: truyền callback `prevState => ...` vào setter của `useState`, dùng `...prevState` để sao chép các trường không đổi, và dùng `[e.target.name]` để cập nhật động đúng trường đang nhập. React dùng controlled component một chiều (`value` + `onChange`), không phải two-way binding tự động. (Tham chiếu: Chương 6 – Mục Register Page)",
+      "order_index": 15,
+      "prompt": "Trong đoạn code cập nhật state `setFormData(prevState => ({ ...prevState, [e.target.name]: e.target.value }))`, những kỹ thuật JavaScript/React nào đang được áp dụng?",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "de47305e-f36e-4eeb-a776-ceca73e373df",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ngăn hành vi gửi form mặc định của trình duyệt gây tải lại toàn bộ trang web."
+        },
+        {
+          "id": "b",
+          "text": "Xóa trắng toàn bộ dữ liệu người dùng vừa nhập trong `formData` ngay khi bấm Submit."
+        },
+        {
+          "id": "c",
+          "text": "Mã hóa mật khẩu bằng thuật toán băm trước khi lưu vào state của React."
+        },
+        {
+          "id": "d",
+          "text": "Chặn người dùng bấm nút Submit nếu hai trường `password` và `password2` chưa khớp."
+        }
+      ],
+      "explanation": "Theo mặc định, sự kiện `submit` của thẻ `<form>` HTML sẽ tải lại trang. Gọi `e.preventDefault()` chặn hành vi mặc định này để React xử lý logic gửi dữ liệu ở phía client (sẽ triển khai ở chương sau). (Tham chiếu: Chương 6 – Mục Register Page & Login Page)",
+      "order_index": 16,
+      "prompt": "Hàm `onSubmit` trong `Register.js` và `Login.js` gọi `e.preventDefault()` nhằm mục đích gì?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "0187e499-d745-4037-92a4-9f59b40a3b01",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "`Login.js` chỉ quản lý 2 trường trong `formData` (`email`, `password`), ít hơn `Register.js` (4 trường)."
+        },
+        {
+          "id": "b",
+          "text": "`Login.js` dùng biểu tượng `FaSignInAlt`, trong khi `Register.js` dùng `FaUser`."
+        },
+        {
+          "id": "c",
+          "text": "`Login.js` dùng `useRef` thay cho `useState` để giảm số lần render lại giao diện."
+        },
+        {
+          "id": "d",
+          "text": "Cả hai đều sử dụng chung mẫu `onChange` động với `[e.target.name]` và `e.preventDefault()` trong `onSubmit`."
+        }
+      ],
+      "explanation": "`Login.js` có `formData` gồm `email` và `password` (so với 4 trường của `Register.js`), hiển thị icon `FaSignInAlt` (so với `FaUser`), và dùng chung cơ chế `useState`, `onChange`, `onSubmit`. Cả hai đều dùng `useState`, không dùng `useRef`. (Tham chiếu: Chương 6 – Mục Register Page & Login Page)",
+      "order_index": 17,
+      "prompt": "So sánh giữa `Login.js` và `Register.js` được xây dựng trong Chương 6, những điểm nào sau đây ĐÚNG?",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "id": "3c1b1380-bd98-4819-bed5-888b0d4eba48",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "CSS Flexbox với `flex-direction: column`"
+        },
+        {
+          "id": "b",
+          "text": "CSS Grid với `grid-template-columns: repeat(2, 1fr)`"
+        },
+        {
+          "id": "c",
+          "text": "CSS Float với `float: left; width: 50%`"
+        },
+        {
+          "id": "d",
+          "text": "CSS Table với `display: table-cell`"
+        }
+      ],
+      "explanation": "Class `.goals` khai báo `display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;` để chia lưới 2 cột bằng nhau. Flexbox trong file này được dùng cho `.header`, `.btn`, và `.loadingSpinnerContainer`, không dùng cho `.goals`. (Tham chiếu: Chương 6 – Mục Basic Project Setup)",
+      "order_index": 18,
+      "prompt": "Trong file `index.css`, lớp `.goals` sử dụng kỹ thuật CSS nào để sắp xếp danh sách mục tiêu thành bố cục 2 cột đều nhau?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "18d13b5a-76a8-46f9-af6b-782c65015366",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "`.loadingSpinnerContainer` dùng `position: fixed` và `z-index: 5000` để phủ lớp nền mờ toàn màn hình."
+        },
+        {
+          "id": "b",
+          "text": "`.loadingSpinner` tạo hiệu ứng xoay vô tận bằng `@keyframes spin` từ `0deg` đến `360deg`."
+        },
+        {
+          "id": "c",
+          "text": "Khi màn hình có chiều rộng tối đa `600px`, độ rộng `.form` mở rộng từ `70%` lên `90%`."
+        },
+        {
+          "id": "d",
+          "text": "`.btn-reverse` đặt nền đen (`#000`) và chữ trắng (`#fff`) giống hệt `.btn`."
+        }
+      ],
+      "explanation": "`.loadingSpinnerContainer` phủ toàn màn hình (`position: fixed`, `top/right/bottom/left: 0`, `z-index: 5000`), `.loadingSpinner` chạy `animation: spin 1.2s linear infinite`, và `@media (max-width: 600px)` đổi `.form` thành `width: 90%`. Phương án `d` sai vì `.btn-reverse` đảo ngược màu thành nền trắng (`#fff`) và chữ đen (`#000`). (Tham chiếu: Chương 6 – Mục Basic Project Setup)",
+      "order_index": 19,
+      "prompt": "Khi kiểm tra các class tiện ích và trạng thái trong `index.css` của dự án, những nhận định nào sau đây chính xác?",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "782fbd71-2228-4758-808e-23bc85c337cb",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì logic Redux slice và xử lý đăng ký người dùng sẽ được xây dựng ở chương tiếp theo."
+        },
+        {
+          "id": "b",
+          "text": "Vì React Router v6 không cho phép gửi dữ liệu form từ các component nằm trong `<Routes>`."
+        },
+        {
+          "id": "c",
+          "text": "Vì thuộc tính `onSubmit` trong React chỉ chạy khi người dùng nhấn phím Enter chứ không chạy khi bấm nút."
+        },
+        {
+          "id": "d",
+          "text": "Vì form đăng ký chỉ dùng để hiển thị tĩnh và không bao giờ cần kết nối với backend."
+        }
+      ],
+      "explanation": "Chương 6 tập trung thiết lập giao diện, routing và state form cơ bản; phần Redux slice và logic đăng ký người dùng hoàn chỉnh sẽ được triển khai ở Chương 7. Các phương án còn lại đều sai về nguyên lý hoạt động của React và React Router. (Tham chiếu: Chương 6 – Mục Register Page & Conclusion)",
+      "order_index": 20,
+      "prompt": "Nhìn vào lộ trình phát triển của ứng dụng ở cuối Chương 6, tại sao hàm `onSubmit` trong `Register.js` tạm thời chỉ chứa `e.preventDefault()` mà chưa gửi dữ liệu đăng ký?",
+      "correct_option_ids": [
+        "a"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "cad29b7b-5677-4b5a-adf0-9abf42353d8b",
+      "front_text": "Lệnh tạo React app kèm Redux template",
+      "back_text": "`npx create-react-app frontend --template redux`\nMẹo nhớ: `--template redux` tự cài sẵn `@reduxjs/toolkit` và `react-redux`.",
+      "hint": "Lệnh CLI khởi tạo dự án",
+      "order_index": 1
+    },
+    {
+      "id": "69c48de5-33fd-4164-862d-b0ca48559291",
+      "front_text": "Lệnh mở thư mục hiện tại bằng VS Code và chạy React dev server",
+      "back_text": "`code .` để mở VS Code; `cd frontend` rồi `npm start` để chạy server tại `http://localhost:3000/`.",
+      "hint": "VS Code và cổng mặc định",
+      "order_index": 2
+    },
+    {
+      "id": "661be299-0671-47ad-8302-23806eb6d3d4",
+      "front_text": "Các file/thư mục boilerplate thường xóa khi dọn sạch dự án Redux template",
+      "back_text": "`logo.svg`, `reportWebVitals.js`, và thư mục `counter/` (chứa code Redux đếm số mẫu).",
+      "hint": "Dọn dẹp template mặc định",
+      "order_index": 3
+    },
+    {
+      "id": "8d8145a6-d45d-4991-b6e8-3a2dee35653a",
+      "front_text": "Cách mount ứng dụng trong `index.js` với React 18 và Redux",
+      "back_text": "Dùng `createRoot(document.getElementById('root'))` từ `react-dom/client` và bọc `<App />` trong `<Provider store={store}>`.",
+      "hint": "Entry point của React 18",
+      "order_index": 4
+    },
+    {
+      "id": "d1b2d91f-f6dd-452e-a98e-c8a127a88549",
+      "front_text": "Cấu hình `src/app/store.js` tối giản ban đầu",
+      "back_text": "`import { configureStore } from '@reduxjs/toolkit'; export const store = configureStore({ reducer: {} });`",
+      "hint": "Hàm khởi tạo Redux store",
+      "order_index": 5
+    },
+    {
+      "id": "56697b22-e9e6-4931-adc9-0628e0f9d5eb",
+      "front_text": "Vì sao phải cài thêm `react-router-dom` cho ứng dụng React?",
+      "back_text": "React chỉ là thư viện UI, không tích hợp sẵn routing. Cài bằng `npm i react-router-dom`.",
+      "hint": "Lý do cài đặt gói ngoài",
+      "order_index": 6
+    },
+    {
+      "id": "5b649c2d-fa32-4e96-a5cf-0d25f4d0a48c",
+      "front_text": "3 thành phần chính import từ `react-router-dom` trong `App.js` (v6)",
+      "back_text": "`BrowserRouter as Router`, `Routes`, và `Route`.\nVí dụ: `<Router><Routes><Route path='/' element={<Dashboard />} /></Routes></Router>`",
+      "hint": "Bộ ba định tuyến v6",
+      "order_index": 7
+    },
+    {
+      "id": "a679bfb2-d5f7-4b76-9ebf-96d83f49289f",
+      "front_text": "Sự khác biệt cú pháp khai báo `<Route>` ở React Router v6 so với v5",
+      "back_text": "v6 dùng `<Routes>` và prop `element={<Login />}` thay cho `<Switch>` và `component={Login}` ở v5.",
+      "hint": "So sánh v6 với v5",
+      "order_index": 8
+    },
+    {
+      "id": "39d5d3c4-04c5-4199-bffb-bbc54c04308f",
+      "front_text": "Vị trí đặt `<Header />` trong `App.js` để hiển thị ở mọi trang",
+      "back_text": "Đặt bên trong `<Router>` nhưng bên ngoài `<Routes>`. Nhờ đó `<Header />` luôn hiện và vẫn dùng được `<Link>`.",
+      "hint": "Component dùng chung mọi route",
+      "order_index": 9
+    },
+    {
+      "id": "d854a70c-7844-42db-955c-134ebed0ba56",
+      "front_text": "So sánh `<Link to='...'>` và thẻ `<a href='...'>` trong React",
+      "back_text": "`<Link>` điều hướng phía client không tải lại trang (giữ nguyên state), còn `<a>` reload toàn bộ trang web.",
+      "hint": "Điều hướng SPA vs truyền thống",
+      "order_index": 10
+    },
+    {
+      "id": "27d8ca36-b15c-4497-b669-bb2488d1423b",
+      "front_text": "Cài đặt và import icon Font Awesome trong `react-icons`",
+      "back_text": "Cài `npm i react-icons`, sau đó import từ `'react-icons/fa'`, ví dụ: `import { FaSignInAlt, FaUser } from 'react-icons/fa'`.",
+      "hint": "Thư viện icon trong Header",
+      "order_index": 11
+    },
+    {
+      "id": "729318cc-df9e-4229-83e4-cf4b3ab8ba1a",
+      "front_text": "Các route cơ bản được khai báo trong `App.js` ở Chương 6",
+      "back_text": "`/` -> `<Dashboard />`, `/login` -> `<Login />`, `/register` -> `<Register />`.",
+      "hint": "Ba đường dẫn trang chính",
+      "order_index": 12
+    },
+    {
+      "id": "ac28589b-7c43-40da-bb03-4ecf1d5d00da",
+      "front_text": "Cấu trúc state `formData` và destructuring trong `Register.js`",
+      "back_text": "`const [formData, setFormData] = useState({ name: '', email: '', password: '', password2: '' })` rồi `const { name, email, password, password2 } = formData`.",
+      "hint": "State cho form đăng ký",
+      "order_index": 13
+    },
+    {
+      "id": "4d726a91-282b-4b3e-9fb0-57331a2adc19",
+      "front_text": "Cấu trúc state `formData` trong `Login.js` so với `Register.js`",
+      "back_text": "`Login.js` chỉ cần 2 trường `{ email: '', password: '' }` và dùng icon `<FaSignInAlt />` thay vì `<FaUser />`.",
+      "hint": "So sánh Login và Register",
+      "order_index": 14
+    },
+    {
+      "id": "11b13cb8-df50-4f6f-9fe4-f6094c262138",
+      "front_text": "Mẫu hàm `onChange` dùng chung cho mọi thẻ `<input>` trong form",
+      "back_text": "`setFormData(prevState => ({ ...prevState, [e.target.name]: e.target.value }))`\nQuy tắc: Thuộc tính `name` của input phải khớp đúng tên key trong `formData`.",
+      "hint": "Cập nhật state động",
+      "order_index": 15
+    },
+    {
+      "id": "55673795-ec9c-4a4e-86ca-73e312565bda",
+      "front_text": "Vai trò của `e.preventDefault()` trong hàm `onSubmit`",
+      "back_text": "Chặn hành vi submit mặc định của HTML form (gây reload trang) để React tự xử lý dữ liệu ở client.",
+      "hint": "Xử lý sự kiện submit form",
+      "order_index": 16
+    },
+    {
+      "id": "55d0b663-d5b2-45ac-ae64-b2dbda8b8d5a",
+      "front_text": "Các thuộc tính bắt buộc để tạo controlled input hoàn chỉnh trong form",
+      "back_text": "`type`, `name` (khớp key state), `value={...}` (ràng buộc từ state), và `onChange={onChange}`.",
+      "hint": "Controlled component trong React",
+      "order_index": 17
+    },
+    {
+      "id": "88dd6ead-466f-4241-aaae-f3f65874efe5",
+      "front_text": "Bố cục CSS của `.header` và `.goals` trong `index.css`",
+      "back_text": "`.header` dùng Flexbox (`justify-content: space-between`); `.goals` dùng CSS Grid 2 cột (`grid-template-columns: repeat(2, 1fr)`).",
+      "hint": "Flexbox và Grid trong CSS",
+      "order_index": 18
+    },
+    {
+      "id": "871a6761-4a1f-4c2c-aef1-5f2bb5398aab",
+      "front_text": "Cách tạo hiệu ứng xoay cho `.loadingSpinner` trong `index.css`",
+      "back_text": "Dùng `border-radius: 50%`, viền 2 màu đối diện (`#000 transparent #555 transparent`) và `animation: spin 1.2s linear infinite` với `@keyframes spin` từ `0deg` đến `360deg`.",
+      "hint": "CSS animation vòng xoay tải",
+      "order_index": 19
+    },
+    {
+      "id": "02f1862b-3431-4a07-8622-a685cb24ee82",
+      "front_text": "Quy tắc responsive `@media (max-width: 600px)` trong `index.css`",
+      "back_text": "Trên màn hình nhỏ (`<= 600px`), `.form` tăng từ `width: 70%` lên `width: 90%`, `.heading h1` là `2rem` và `.heading p` là `1.5rem`.",
+      "hint": "Breakpoint cho thiết bị nhỏ",
+      "order_index": 20
+    }
+  ],
+  "reading": {
+    "id": "e002969c-dd68-49fa-acd9-1d88f5a2d3c7",
+    "title": "Architecting a React Frontend with Redux Toolkit and React Router v6",
+    "passage_title": "From Boilerplate Cleanup to Declarative Routing and Controlled Forms",
+    "word_count": 539,
+    "estimated_minutes": 9,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Modern web browsers natively interpret only HTML, CSS, and standard JavaScript, meaning they cannot execute React JSX syntax or modular component trees without an intermediate build pipeline. To bridge this gap rapidly, developers frequently initialize a single-page application using the Create React App toolchain paired with a preconfigured Redux template. Running the scaffolding command generates a dedicated client directory complete with Webpack bundling, Babel transpilation, and a baseline state management store. Once the dependencies finish installing, launching the local development server exposes the compiled interface on port 3000, enabling instant visual feedback as source files evolve."
+      },
+      {
+        "label": "B",
+        "text": "Before constructing domain-specific screens, engineering teams typically strip away default boilerplate assets such as sample vector logos, performance-reporting scripts, and demonstration counter slices. In React 18 applications, the entry script mounts the root component via the createRoot API rather than legacy render calls, wrapping the application tree inside a Redux Provider component so every nested view can subscribe to centralized state. Simultaneously, the store configuration file is pared down to an empty reducer object using configureStore, establishing a clean foundation for future feature slices while global stylesheets enforce consistent typography, box-sizing resets, and responsive breakpoints."
+      },
+      {
+        "label": "C",
+        "text": "Because React focuses strictly on rendering user interfaces, it omits built-in URL routing capabilities and relies on external libraries such as React Router version 6 for client-side navigation. Within the top-level App component, BrowserRouter wraps the layout container to synchronize the browser address bar with UI state without triggering full-page HTTP reloads. Individual paths are declared inside a Routes wrapper using Route elements that map URL patterns like the root path, login, and registration to their corresponding components. Crucially, shared navigation bars such as Header are placed inside BrowserRouter yet outside Routes so they persist across every view while retaining access to router context."
+      },
+      {
+        "label": "D",
+        "text": "Interactive navigation relies on the Link component paired with vector iconography from the react-icons package, allowing users to transition smoothly between views with descriptive visual cues. Unlike standard HTML anchor tags, which force the browser to fetch a fresh document from the server, Link intercepts click events and updates the virtual DOM in place. In the task-management interface, the persistent header anchors a brand link to the home dashboard on one side and aligns authentication links for signing in and registering on the opposite side using CSS Flexbox. Alongside this navigation bar, global stylesheets establish a two-column CSS Grid layout for task items, keyframe-animated loading overlays, and responsive media queries that widen form containers on narrower mobile viewports."
+      },
+      {
+        "label": "E",
+        "text": "Authentication views such as Register and Login demonstrate controlled component patterns powered by the useState hook. Rather than maintaining separate state hooks and change handlers for each input, developers store all form fields inside a single state object and destructure its properties for value binding. A unified onChange handler leverages computed property syntax with the input's name attribute to update only the modified key while preserving existing values via the spread operator. Finally, the onSubmit handler invokes preventDefault to suppress the browser's default form-submission reload before dispatching future authentication logic. Although the registration page tracks four distinct fields including password confirmation whereas the login page tracks only email and password, both components share this identical controlled-input architecture so future Redux slices can consume their payloads cleanly."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "summary_completion"
+    ],
+    "selection_rationale": "Bộ 3 dạng câu hỏi True/False/Not Given, Matching Features và Summary Completion kiểm tra toàn diện ba kỹ năng đọc hiểu học thuật: đối chiếu chi tiết kỹ thuật chính xác (tfng), phân loại vai trò của từng module/component trong kiến trúc React + Router v6 (matching_features), và tổng hợp quy trình xử lý state trong form (summary_completion).",
+    "sections": [
+      {
+        "id": "01ef70bb-9805-4631-90eb-7f1f3b57c958",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "a8834392-68be-4478-94ad-3f348cc21b00",
+            "order_index": 1,
+            "prompt": "Web browsers can directly execute React JSX syntax without requiring any build or transpilation step.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Modern web browsers natively interpret only HTML, CSS, and standard JavaScript, meaning they cannot execute React JSX syntax or modular component trees without an intermediate build pipeline."
+            },
+            "explanation": "Đoạn A nêu rõ trình duyệt chỉ hiểu HTML, CSS và JavaScript chuẩn nên KHÔNG thể chạy trực tiếp React JSX nếu thiếu build pipeline trung gian. Do đó nhận định này là FALSE."
+          },
+          {
+            "id": "6a372b1c-e6c2-4475-a3ec-37c462cb4f16",
+            "order_index": 2,
+            "prompt": "In React 18, the entry script uses createRoot and wraps the application inside a Redux Provider component.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "In React 18 applications, the entry script mounts the root component via the createRoot API rather than legacy render calls, wrapping the application tree inside a Redux Provider component so every nested view can subscribe to centralized state."
+            },
+            "explanation": "Đoạn B khẳng định chính xác rằng file entry trong React 18 dùng `createRoot` và bọc cây ứng dụng trong `<Provider>` của Redux. Do đó đáp án là TRUE."
+          },
+          {
+            "id": "3475dad6-103f-4d3d-9782-37c6ced1f454",
+            "order_index": 3,
+            "prompt": "Create React App automatically configures end-to-end browser testing suites alongside Webpack and Babel.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Running the scaffolding command generates a dedicated client directory complete with Webpack bundling, Babel transpilation, and a baseline state management store."
+            },
+            "explanation": "Đoạn A chỉ đề cập Webpack bundling, Babel transpilation và store quản lý state cơ bản, hoàn toàn không nhắc đến end-to-end testing suites. Do đó đáp án là NOT GIVEN."
+          },
+          {
+            "id": "3e2f4464-ff08-48c8-9472-b03ac24bf2ab",
+            "order_index": 4,
+            "prompt": "Placing the Header component outside Routes yet inside BrowserRouter allows it to stay visible across every page while keeping router context.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Crucially, shared navigation bars such as Header are placed inside BrowserRouter yet outside Routes so they persist across every view while retaining access to router context."
+            },
+            "explanation": "Đoạn C nêu chính xác việc đặt `Header` bên trong `BrowserRouter` nhưng ngoài `Routes` giúp thanh điều hướng giữ nguyên trên mọi trang và vẫn truy cập được router context. Đáp án là TRUE."
+          }
+        ]
+      },
+      {
+        "id": "0cf82df5-9a4b-4fcf-9e8a-8807b09bb261",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each technical responsibility (5–8) with the corresponding React or Router element (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "configureStore"
+          },
+          {
+            "id": "B",
+            "text": "BrowserRouter"
+          },
+          {
+            "id": "C",
+            "text": "Link"
+          },
+          {
+            "id": "D",
+            "text": "useState"
+          },
+          {
+            "id": "E",
+            "text": "Route"
+          }
+        ],
+        "items": [
+          {
+            "id": "4fd789aa-0d53-438b-bcb7-ef64ebe4dcaf",
+            "order_index": 5,
+            "prompt": "Synchronizes the browser address bar with the UI state without causing full-page HTTP reloads.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Within the top-level App component, BrowserRouter wraps the layout container to synchronize the browser address bar with UI state without triggering full-page HTTP reloads."
+            },
+            "explanation": "Đoạn C mô tả `BrowserRouter` bọc container bố cục để đồng bộ thanh địa chỉ trình duyệt với UI state mà không tải lại toàn trang."
+          },
+          {
+            "id": "d2266fef-f443-4543-b01c-632bdbe2aa51",
+            "order_index": 6,
+            "prompt": "Intercepts click events to update the virtual DOM in place instead of fetching a new document from the server.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Unlike standard HTML anchor tags, which force the browser to fetch a fresh document from the server, Link intercepts click events and updates the virtual DOM in place."
+            },
+            "explanation": "Đoạn D đối chiếu thẻ `<a>` truyền thống với `Link`: `Link` chặn sự kiện click và cập nhật virtual DOM tại chỗ."
+          },
+          {
+            "id": "48977958-20fb-42da-a9cf-0973c1811f91",
+            "order_index": 7,
+            "prompt": "Maps specific URL patterns such as login and registration to their respective React components.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Individual paths are declared inside a Routes wrapper using Route elements that map URL patterns like the root path, login, and registration to their corresponding components."
+            },
+            "explanation": "Đoạn C nêu rõ các thẻ `Route` bên trong `Routes` ánh xạ từng URL pattern tới component tương ứng."
+          },
+          {
+            "id": "a8f58053-5b06-4ce0-a90e-bb3204abdfe8",
+            "order_index": 8,
+            "prompt": "Initializes the Redux store with an empty reducer object as a clean starting point for feature slices.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Simultaneously, the store configuration file is pared down to an empty reducer object using configureStore, establishing a clean foundation for future feature slices while global stylesheets enforce consistent typography, box-sizing resets, and responsive breakpoints."
+            },
+            "explanation": "Đoạn B chỉ ra `configureStore` được dùng để thiết lập file cấu hình store với một object reducer rỗng ban đầu."
+          }
+        ]
+      },
+      {
+        "id": "36296302-9dbe-4dd9-9762-710b92b7503c",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below using NO MORE THAN TWO WORDS from the passage for each gap.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "blocks": [
+          {
+            "heading": "Controlled Form State in Authentication Views",
+            "body": "In the Register and Login components, developers rely on the {{gap_1}} hook to implement controlled inputs. Instead of creating individual hooks for every field, all inputs are grouped into a single {{gap_2}} whose properties are destructured for value binding. A shared onChange handler uses the input's {{gap_3}} attribute with computed property syntax to update the changed field while retaining other values through the {{gap_4}}."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "d679b942-d37c-4829-99d1-d0dc92e02865",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "useState"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Authentication views such as Register and Login demonstrate controlled component patterns powered by the useState hook."
+            },
+            "explanation": "Đoạn E nêu rõ các màn hình xác thực sử dụng controlled component được hỗ trợ bởi hook `useState`."
+          },
+          {
+            "id": "551fdf65-9d18-439e-a524-b661ce161f59",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "state object",
+              "single state object"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Rather than maintaining separate state hooks and change handlers for each input, developers store all form fields inside a single state object and destructure its properties for value binding."
+            },
+            "explanation": "Đoạn E cho biết toàn bộ các trường form được lưu trong một `state object` duy nhất rồi destructure để gán vào `value`."
+          },
+          {
+            "id": "c16e7dba-ce2d-464d-885c-4579b5d371b0",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "name"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "A unified onChange handler leverages computed property syntax with the input's name attribute to update only the modified key while preserving existing values via the spread operator."
+            },
+            "explanation": "Đoạn E chỉ ra hàm `onChange` dùng thuộc tính `name` của thẻ input kết hợp cú pháp computed property."
+          },
+          {
+            "id": "8da03f3e-9340-4526-bdad-e22fe0e05b2b",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "spread operator"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "A unified onChange handler leverages computed property syntax with the input's name attribute to update only the modified key while preserving existing values via the spread operator."
+            },
+            "explanation": "Đoạn E nêu các giá trị hiện có của form được giữ lại nhờ `spread operator` (`...prevState`)."
+          }
+        ]
+      }
+    ]
+  }
+}

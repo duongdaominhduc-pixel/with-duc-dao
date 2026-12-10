@@ -1,0 +1,972 @@
+{
+  "chapter_id": "bc7a8385-9e2b-4d85-8f0d-094111d12d6f",
+  "chapter_number": 2,
+  "slug": "ch-02-starting-a-nodejs-app",
+  "title": "Chương 2: Starting a NodeJS App (Khởi tạo ứng dụng Node.js & Express)",
+  "summary": "Chương 2 hướng dẫn xây dựng backend server bằng Express.js: nạp biến môi trường từ file .env với dotenv, tổ chức REST API (GET, POST, PUT, DELETE) tách biệt qua express.Router() trong thư mục routes/, tách logic xử lý sang controllers/, kiểm thử endpoint bằng Postman, cấu hình middleware đọc JSON/URL-encoded body và xây dựng errorMiddleware.js 4 tham số để trả về lỗi chuẩn JSON.",
+  "questions": [
+    {
+      "id": "6ec2c4a8-236d-4ccb-b6fa-094a57fafc4e",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Trong file `server.js`, câu lệnh `const port = process.env.PORT || 5000;` có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ cho phép server khởi chạy khi biến NODE_ENV bằng development"
+        },
+        {
+          "id": "b",
+          "text": "Bắt buộc server chạy đồng thời trên cả cổng PORT và cổng 5000"
+        },
+        {
+          "id": "c",
+          "text": "Gán cố định cổng 5000 và ghi đè giá trị PORT trong file .env"
+        },
+        {
+          "id": "d",
+          "text": "Ưu tiên lấy cổng từ biến môi trường PORT, nếu không có thì dùng mặc định 5000"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Toán tử logic OR (`||`) trong JavaScript trả về giá trị truthy đầu tiên. Nếu `process.env.PORT` đã được nạp từ `.env` (ví dụ `8000`), biến `port` sẽ nhận giá trị đó; ngược lại, nếu biến môi trường chưa được thiết lập (`undefined`), server sẽ fallback về cổng `5000`. Phương án b sai vì một tiến trình `app.listen` chỉ lắng nghe một cổng tại đây; a và c hiểu sai cơ chế của toán tử `||` và `NODE_ENV`. (Tham chiếu: Chương 2 – Mục Using Express)"
+    },
+    {
+      "id": "8780587a-ca81-4905-804a-6f67982b58c7",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Mục đích chính của việc tạo file `.env` trong dự án Node.js/Express là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu trữ mã nguồn các route và controller tách biệt khỏi server.js"
+        },
+        {
+          "id": "b",
+          "text": "Định nghĩa các biến cấu hình nhạy cảm để không đưa lên GitHub công khai"
+        },
+        {
+          "id": "c",
+          "text": "Tự động khởi động lại server mỗi khi lập trình viên chỉnh sửa mã nguồn"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển đổi dữ liệu phản hồi từ dạng văn bản thuần sang định dạng JSON"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "File `.env` dùng để lưu các thông tin nhạy cảm hoặc cấu hình theo môi trường (như `PORT`, `NODE_ENV`, chuỗi kết nối database, API key) nhằm giữ bí mật và tránh đẩy lên kho lưu trữ công khai như GitHub. Tách route/controller là vai trò của thư mục `routes/` và `controllers/` (a), tự động restart là nhiệm vụ của `nodemon` (c), còn trả về JSON là của `res.json()` (d). (Tham chiếu: Chương 2 – Mục Using Express)"
+    },
+    {
+      "id": "251cf4c3-7e17-43b2-bd6d-d8161e78b836",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Phương thức nào của đối tượng `res` (response) trong Express được dùng để gửi phản hồi dạng JSON kèm mã trạng thái HTTP 200?",
+      "options": [
+        {
+          "id": "a",
+          "text": "res.send(200).text({ message: 'OK' })"
+        },
+        {
+          "id": "b",
+          "text": "res.header(200).body({ message: 'OK' })"
+        },
+        {
+          "id": "c",
+          "text": "res.status(200).json({ message: 'OK' })"
+        },
+        {
+          "id": "d",
+          "text": "res.code(200).json({ message: 'OK' })"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong Express, ta chuỗi hóa `res.status(200)` để thiết lập mã HTTP status code rồi gọi `.json(...)` để gửi dữ liệu JSON về client. Các phương thức `res.code()`, `res.header(200).body()` hay `.text()` đều không tồn tại hoặc sai cú pháp trong Express `Response` API. (Tham chiếu: Chương 2 – Mục Initial Routes)"
+    },
+    {
+      "id": "bd15592a-995e-43f8-835c-d98500da69a8",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "prompt": "Khi tách các route ra file riêng `routes/taskRoutes.js`, ta cần khởi tạo đối tượng nào từ Express để định nghĩa các endpoint?",
+      "options": [
+        {
+          "id": "a",
+          "text": "const router = express.App();"
+        },
+        {
+          "id": "b",
+          "text": "const router = express.Controller();"
+        },
+        {
+          "id": "c",
+          "text": "const router = express.Middleware();"
+        },
+        {
+          "id": "d",
+          "text": "const router = express.Router();"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`express.Router()` tạo một đối tượng router độc lập (mini-app) có khả năng gắn các phương thức `.get()`, `.post()`, `.put()`, `.delete()` rồi export bằng `module.exports = router`. Express không có các hàm `express.App()`, `express.Controller()` hay `express.Middleware()`. (Tham chiếu: Chương 2 – Mục All Routes)"
+    },
+    {
+      "id": "a0b09859-efd4-4eb1-975a-feabdfb12cd3",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Trong định nghĩa route `router.put('/:id', updateTask)`, giá trị `:id` được truy cập trong hàm controller thông qua thuộc tính nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "res.params.id"
+        },
+        {
+          "id": "b",
+          "text": "req.body.id"
+        },
+        {
+          "id": "c",
+          "text": "req.query.id"
+        },
+        {
+          "id": "d",
+          "text": "req.params.id"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Tham số động khai báo bằng dấu hai chấm (`/:id`) trong đường dẫn URL được Express phân giải và lưu vào đối tượng `req.params`, do đó ta đọc bằng `req.params.id`. `req.body` chứa dữ liệu phần thân request (POST/PUT form hoặc JSON), `req.query` chứa chuỗi truy vấn sau dấu `?`, còn `res` là đối tượng phản hồi nên không có `res.params`. (Tham chiếu: Chương 2 – Mục All Routes)"
+    },
+    {
+      "id": "c26babf6-52ff-403a-adea-37592aba036b",
+      "order_index": 6,
+      "question_type": "multi_select",
+      "prompt": "Những cặp dòng lệnh nào sau đây cần thiết để khởi tạo và chạy một Express server cơ bản lắng nghe trên một cổng xác định?",
+      "options": [
+        {
+          "id": "a",
+          "text": "const express = require('express');"
+        },
+        {
+          "id": "b",
+          "text": "const app = express();"
+        },
+        {
+          "id": "c",
+          "text": "app.listen(port, () => console.log(`Server listening on ${port}`));"
+        },
+        {
+          "id": "d",
+          "text": "express.startServer(port);"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Để khởi chạy Express server, bạn cần nạp module (`require('express')`), tạo instance ứng dụng (`express()`), và gọi `app.listen(port, callback)` để mở cổng lắng nghe kết nối. Hàm `express.startServer()` không tồn tại trong thư viện Express. (Tham chiếu: Chương 2 – Mục Using Express)"
+    },
+    {
+      "id": "fdfaf56d-2756-4883-bcbe-46eb0a93d89e",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Sau khi tách route sang `routes/taskRoutes.js`, dòng lệnh nào trong `server.js` giúp chuyển hướng mọi request bắt đầu bằng `/api/tasks` vào file route đó?",
+      "options": [
+        {
+          "id": "a",
+          "text": "app.get('/api/tasks', require('./routes/taskRoutes'));"
+        },
+        {
+          "id": "b",
+          "text": "app.use('/api/tasks', require('./routes/taskRoutes'));"
+        },
+        {
+          "id": "c",
+          "text": "app.route('/api/tasks', './routes/taskRoutes');"
+        },
+        {
+          "id": "d",
+          "text": "app.import('/api/tasks', require('./routes/taskRoutes'));"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`app.use('/api/tasks', require('./routes/taskRoutes'))` gắn middleware router vào tiền tố đường dẫn `/api/tasks`, giúp xử lý tất cả các phương thức HTTP (GET, POST, PUT, DELETE) khớp với nhánh URL này. Dùng `app.get()` chỉ bắt riêng phương thức GET và không đúng cách gắn router, còn `app.route()` và `app.import()` sai API. (Tham chiếu: Chương 2 – Mục All Routes)"
+    },
+    {
+      "id": "b8c194c0-602e-4e31-aa10-1c93e1122359",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "Vì sao kỹ sư backend thường sử dụng Postman trong quá trình phát triển REST API thay vì chỉ kiểm thử trực tiếp trên thanh địa chỉ trình duyệt?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trình duyệt không thể hiển thị dữ liệu định dạng JSON từ server"
+        },
+        {
+          "id": "b",
+          "text": "Postman cho phép tự động biên dịch mã Node.js sang mã máy nhanh hơn"
+        },
+        {
+          "id": "c",
+          "text": "Thanh địa chỉ trình duyệt chỉ gửi được GET, còn Postman giả lập được cả POST, PUT, DELETE"
+        },
+        {
+          "id": "d",
+          "text": "Postman là công cụ bắt buộc để Express có thể đọc được file .env"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi nhập URL trên thanh địa chỉ trình duyệt, trình duyệt mặc định chỉ gửi HTTP `GET` request. Để kiểm thử các endpoint `POST`, `PUT`, `DELETE` kèm request body trước khi có giao diện frontend, lập trình viên dùng Postman để giả lập chính xác các HTTP request này. (Tham chiếu: Chương 2 – Mục Testing through Postman)"
+    },
+    {
+      "id": "e4e03522-94ea-4923-83ea-c2dfd4d03e21",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Lợi ích chính của việc tách các hàm xử lý (`getTasks`, `setTask`, `updateTask`, `deleteTask`) sang file `controllers/taskController.js` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giúp file `taskRoutes.js` gọn gàng, dễ quản lý và tách biệt phần định tuyến với logic xử lý"
+        },
+        {
+          "id": "b",
+          "text": "Giúp server tự động kết nối với cơ sở dữ liệu MongoDB mà không cần cài thêm gói"
+        },
+        {
+          "id": "c",
+          "text": "Cho phép bỏ qua bước gọi `app.use(express.json())` trong `server.js`"
+        },
+        {
+          "id": "d",
+          "text": "Biến mọi route từ phương thức POST thành phương thức GET để tăng tốc độ"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Tách controller ra khỏi route tuân theo nguyên lý tách biệt trách nhiệm (Separation of Concerns): `taskRoutes.js` chỉ ánh xạ đường dẫn và HTTP method tới hàm tương ứng, còn `taskController.js` chứa logic nghiệp vụ, giúp mã nguồn sạch, dễ đọc và dễ bảo trì. (Tham chiếu: Chương 2 – Mục Creating Controllers)"
+    },
+    {
+      "id": "248a427f-3698-4033-87f0-b85cbbe21092",
+      "order_index": 10,
+      "question_type": "multi_select",
+      "prompt": "Khi kiểm thử một endpoint `POST` gửi dữ liệu dạng `x-www-form-urlencoded` trong Postman (ví dụ key `text` với value `Learn Flutter`), những cấu hình nào cần có để `req.body` trong controller không bị `undefined`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thêm `app.use(express.json());` vào `server.js`"
+        },
+        {
+          "id": "b",
+          "text": "Thêm `app.use(express.urlencoded({ extended: false }));` vào `server.js`"
+        },
+        {
+          "id": "c",
+          "text": "Đảm bảo ô checkbox bên cạnh key `text` trong tab Body của Postman được tích chọn"
+        },
+        {
+          "id": "d",
+          "text": "Đổi phương thức của route từ `router.post` sang `router.put`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Để Express phân tích được cả JSON body và dữ liệu form `x-www-form-urlencoded`, ta cần đăng ký hai middleware `express.json()` và `express.urlencoded({ extended: false })` trong `server.js`. Đồng thời trên Postman, trường `text` phải được tích chọn mới được gửi đi. Đổi sang `PUT` (d) không liên quan đến việc parse `req.body`. (Tham chiếu: Chương 2 – Mục Using JSON)"
+    },
+    {
+      "id": "8a0690aa-2990-4d36-b5cb-9f25a9dc6730",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Trong `controllers/taskController.js`, nếu bạn xuất các hàm bằng `module.exports = { getTasks, setTask, updateTask, deleteTask }`, cách import nào sau đây trong `taskRoutes.js` là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "const getTasks = require('../controllers/taskController');"
+        },
+        {
+          "id": "b",
+          "text": "const { getTasks, setTask, updateTask, deleteTask } = require('../controllers/taskController');"
+        },
+        {
+          "id": "c",
+          "text": "import { getTasks } from './controllers/taskController';"
+        },
+        {
+          "id": "d",
+          "text": "const [ getTasks, setTask ] = require('../controllers/taskController');"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Vì controller export một object chứa các hàm theo tên, file `taskRoutes.js` (nằm trong thư mục `routes/`) cần đi lên một cấp (`../controllers/taskController`) và dùng object destructuring `{ ... }` để lấy đúng từng hàm. Phương án a gán cả object vào biến `getTasks`, c dùng cú pháp ES Module và sai đường dẫn tương đối, d dùng array destructuring cho một object nên sẽ lỗi. (Tham chiếu: Chương 2 – Mục Creating Controllers)"
+    },
+    {
+      "id": "419c0193-e30e-4986-9c7d-f8c905a0215d",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Trong một REST API chuẩn cho tài nguyên `tasks`, bốn phương thức HTTP `GET`, `POST`, `PUT`, `DELETE` tương ứng với nhóm thao tác CRUD nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "GET: Tạo mới, POST: Đọc dữ liệu, PUT: Xóa, DELETE: Cập nhật"
+        },
+        {
+          "id": "b",
+          "text": "GET: Đọc dữ liệu, POST: Tạo mới, PUT: Cập nhật, DELETE: Xóa"
+        },
+        {
+          "id": "c",
+          "text": "GET: Cập nhật, POST: Tạo mới, PUT: Đọc dữ liệu, DELETE: Xóa"
+        },
+        {
+          "id": "d",
+          "text": "GET: Đọc dữ liệu, POST: Cập nhật, PUT: Tạo mới, DELETE: Xóa"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Theo quy ước RESTful API: `GET` dùng để lấy/đọc danh sách hoặc chi tiết (Read), `POST` dùng để tạo tài nguyên mới (Create), `PUT` dùng để cập nhật tài nguyên theo `id` (Update), và `DELETE` dùng để xóa tài nguyên theo `id` (Delete). (Tham chiếu: Chương 2 – Mục Creating Routes)"
+    },
+    {
+      "id": "ce263aee-33e7-4d12-8c78-5f65e6daec95",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra khi controller thực thi `res.status(400); throw new Error('Please enter a task');` nhưng trong `server.js` CHƯA đăng ký custom error-handling middleware?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Server Node.js bỏ qua lệnh throw và vẫn trả về mã HTTP 200 OK"
+        },
+        {
+          "id": "b",
+          "text": "Express tự động chuyển đối tượng Error thành `{ message: 'Please enter a task' }`"
+        },
+        {
+          "id": "c",
+          "text": "Postman nhận về một trang HTML chứa thông báo lỗi mặc định thay vì JSON"
+        },
+        {
+          "id": "d",
+          "text": "Trình biên dịch chặn không cho phép chạy lệnh `npm run dev`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi có lỗi được `throw` mà không có custom error middleware, trình xử lý lỗi mặc định tích hợp sẵn của Express sẽ bắt lỗi và trả về một trang HTML dài (kèm stack trace ở môi trường dev) thay vì JSON. Để trả về JSON sạch sẽ, ta phải viết và gắn `errorHandler` middleware. (Tham chiếu: Chương 2 – Mục Error Handler)"
+    },
+    {
+      "id": "460c8bc5-1183-45f2-840a-f8eaf0dbcea0",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Chữ ký hàm (function signature) nào bắt buộc phải dùng để Express nhận diện một hàm là Error-Handling Middleware?",
+      "options": [
+        {
+          "id": "a",
+          "text": "(req, res) => { ... }"
+        },
+        {
+          "id": "b",
+          "text": "(req, res, next) => { ... }"
+        },
+        {
+          "id": "c",
+          "text": "(err, req, res, next) => { ... }"
+        },
+        {
+          "id": "d",
+          "text": "(err, next) => { ... }"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Express phân biệt error-handling middleware với middleware thông thường dựa vào đúng 4 tham số theo thứ tự `(err, req, res, next)`. Nếu chỉ có 2 hoặc 3 tham số, Express sẽ coi đó là route handler hoặc middleware thường và không chuyển lỗi vào hàm này. (Tham chiếu: Chương 2 – Mục Error Handler)"
+    },
+    {
+      "id": "3b1ef698-9022-4756-b99d-e194b4492299",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "prompt": "Trong `middleware/errorMiddleware.js`, dòng `const statusCode = res.statusCode ? res.statusCode : 500` giải quyết tình huống nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu controller chưa gán mã trạng thái cụ thể, mặc định dùng mã 500 (Internal Server Error)"
+        },
+        {
+          "id": "b",
+          "text": "Luôn ép buộc mọi lỗi trả về client đều mang mã trạng thái 500 bất kể controller đặt gì"
+        },
+        {
+          "id": "c",
+          "text": "Tự động đổi mã lỗi 400 Bad Request thành mã 500 để bảo mật thông tin"
+        },
+        {
+          "id": "d",
+          "text": "Giới hạn số lượng lỗi tối đa mà server có thể xử lý là 500 lần"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Biểu thức điều kiện kiểm tra xem `res.statusCode` đã có giá trị hợp lệ (ví dụ `400` được đặt trước khi `throw new Error(...)`) hay chưa; nếu có thì giữ nguyên, nếu chưa (giá trị falsy) thì fallback về `500` để báo lỗi phía server. (Tham chiếu: Chương 2 – Mục Error Handler)"
+    },
+    {
+      "id": "04fcf369-03d4-4eca-99a0-ecb7a3c50d17",
+      "order_index": 16,
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về thứ tự và cách cấu hình middleware trong `server.js`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`app.use(express.json())` và `app.use(express.urlencoded({ extended: false }))` nên đặt trước các dòng `app.use('/api/tasks', ...)`"
+        },
+        {
+          "id": "b",
+          "text": "`app.use(errorHandler)` nên được đặt sau phần khai báo route `app.use('/api/tasks', ...)`"
+        },
+        {
+          "id": "c",
+          "text": "Cần gọi `require('dotenv').config()` trước khi đọc `process.env.PORT`"
+        },
+        {
+          "id": "d",
+          "text": "`app.use(errorHandler)` phải đặt ở dòng đầu tiên của `server.js`, trước cả `const app = express()`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Middleware trong Express thực thi theo thứ tự khai báo: body-parser (`express.json`, `express.urlencoded`) phải chạy trước route để `req.body` sẵn sàng cho controller; `errorHandler` phải đặt sau các route để bắt lỗi phát sinh từ route/controller; và `dotenv.config()` cần chạy trước khi truy cập `process.env.PORT`. Phương án d sai vì `app` chưa tồn tại trước `express()` và middleware lỗi đặt trước route sẽ không bắt được lỗi từ route. (Tham chiếu: Chương 2 – Mục Using Express, Using JSON, Error Handler)"
+    },
+    {
+      "id": "8e14ff6d-ead4-41a4-b3c2-8b1e89a81303",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "prompt": "Khi kiểm tra dữ liệu đầu vào trong `setTask`, nếu viết `if (!req.body.text) { res.status(400).json({ message: 'Please enter a task' }) }` mà KHÔNG có `return` hoặc `throw`, điều gì có thể xảy ra nếu bên dưới vẫn còn code xử lý tiếp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các câu lệnh phía dưới vẫn tiếp tục chạy và có thể gây lỗi gửi header phản hồi lần thứ hai"
+        },
+        {
+          "id": "b",
+          "text": "Express tự động dừng hàm ngay sau khi gọi `res.json()`"
+        },
+        {
+          "id": "c",
+          "text": "Node.js tự động chuyển trạng thái HTTP từ 400 thành 200 OK"
+        },
+        {
+          "id": "d",
+          "text": "Biến `req.body.text` sẽ được tự động gán giá trị rỗng để chạy tiếp"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong JavaScript, `res.status(400).json(...)` chỉ gửi phản hồi về mạng chứ không kết thúc hàm hiện tại. Nếu phía sau khối `if` còn lệnh gửi response khác (như `res.status(200).json(...)`), hàm vẫn chạy tiếp và gây lỗi `'Cannot set headers after they are sent to the client'`. Dùng `throw new Error(...)` hoặc `return res.status(400)...` sẽ ngắt luồng thực thi an toàn. (Tham chiếu: Chương 2 – Mục Error Handler)"
+    },
+    {
+      "id": "948a1cef-d330-4f8c-acec-6fce3ac79aa6",
+      "order_index": 18,
+      "question_type": "multi_select",
+      "prompt": "Khi xây dựng một ứng dụng Express chuẩn theo cấu trúc Chương 2, những thư mục và file nào thường được tổ chức tách biệt khỏi `server.js`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`routes/taskRoutes.js` để định nghĩa các endpoint và gắn controller"
+        },
+        {
+          "id": "b",
+          "text": "`controllers/taskController.js` để chứa logic xử lý từng request"
+        },
+        {
+          "id": "c",
+          "text": "`middleware/errorMiddleware.js` để chuẩn hóa phản hồi lỗi dạng JSON"
+        },
+        {
+          "id": "d",
+          "text": "`package-lock.json` để viết các câu truy vấn REST API"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Kiến trúc Express trong Chương 2 tách rõ ba thành phần: `routes/` (định tuyến), `controllers/` (xử lý logic), và `middleware/` (tiền/hậu xử lý như `errorMiddleware.js`). File `package-lock.json` là file khóa phiên bản dependency do npm tự sinh, không dùng để viết REST API. (Tham chiếu: Chương 2 – Mục All Routes, Creating Controllers, Error Handler)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "ecf515b1-a83d-466b-a03b-4265bd793cef",
+      "order_index": 1,
+      "front_text": "Cách khởi tạo một ứng dụng Express cơ bản trong `server.js`",
+      "back_text": "Import Express và gọi hàm `express()` để tạo instance `app`.\nVí dụ: `const express = require('express'); const app = express();`",
+      "hint": "require và gọi hàm"
+    },
+    {
+      "id": "48d8b4f6-ee9c-48cc-9a13-f4fc7c1be66e",
+      "order_index": 2,
+      "front_text": "Phương thức giúp Express server bắt đầu lắng nghe kết nối tại một cổng (port)",
+      "back_text": "`app.listen(port, callback)`.\nVí dụ: `app.listen(port, () => console.log(\\`Server listening on ${port}\\`));`",
+      "hint": "Phương thức lắng nghe cổng"
+    },
+    {
+      "id": "2e8ad6bc-0afb-48f0-8b38-fd5868fe568f",
+      "order_index": 3,
+      "front_text": "Công dụng của gói `dotenv` và cách nạp ngay khi import",
+      "back_text": "Đọc các biến từ file `.env` vào `process.env`.\nQuy tắc: `const dotenv = require('dotenv').config();`",
+      "hint": "Nạp biến môi trường"
+    },
+    {
+      "id": "161dba5a-6295-49de-bc95-34b9c9252cd9",
+      "order_index": 4,
+      "front_text": "Tại sao phải lưu `PORT` hoặc thông tin cấu hình nhạy cảm vào file `.env`?",
+      "back_text": "Để giữ bí mật các thông số cấu hình/khóa API, tránh đẩy công khai lên GitHub và dễ đổi theo từng môi trường (`development`, `production`).",
+      "hint": "Bảo mật trên GitHub"
+    },
+    {
+      "id": "cbcb6e20-fa17-49fb-9cd1-c0ddb93d651f",
+      "order_index": 5,
+      "front_text": "Cú pháp gán cổng có giá trị dự phòng (fallback) trong `server.js`",
+      "back_text": "`const port = process.env.PORT || 5000;`\nNếu `process.env.PORT` chưa được khai báo, server tự dùng cổng `5000`.",
+      "hint": "Toán tử OR dự phòng"
+    },
+    {
+      "id": "878613ab-fcb0-495f-9f32-9961cf5160ed",
+      "order_index": 6,
+      "front_text": "Câu lệnh terminal dùng để chạy server ở chế độ phát triển (auto-reload với nodemon)",
+      "back_text": "`npm run dev`\nLệnh này thực thi script `dev` đã cấu hình trong `package.json`.",
+      "hint": "Script npm phát triển"
+    },
+    {
+      "id": "9e581ec1-ec1e-424b-a8f6-6e7157df4782",
+      "order_index": 7,
+      "front_text": "Route trong Express là gì và phục vụ mục đích gì?",
+      "back_text": "Route là các endpoint (như `/api/tasks`) để frontend gọi qua REST API (`GET`, `POST`, `PUT`, `DELETE`) nhằm thực hiện các thao tác CRUD.",
+      "hint": "Endpoint giao tiếp CRUD"
+    },
+    {
+      "id": "9357053a-a684-4c14-9bab-0bab0aea1868",
+      "order_index": 8,
+      "front_text": "Sự khác biệt giữa `res.send('...')` và `res.status(200).json({...})`",
+      "back_text": "`res.send()` gửi phản hồi dạng văn bản/HTML mặc định, còn `res.status(200).json({...})` đặt rõ mã HTTP 200 và trả về dữ liệu chuẩn JSON cho API.",
+      "hint": "Văn bản vs JSON"
+    },
+    {
+      "id": "ab153b5d-2b26-44c8-9e27-c7602eec6dc1",
+      "order_index": 9,
+      "front_text": "Cách tạo đối tượng Router để tách route ra file `routes/taskRoutes.js`",
+      "back_text": "`const router = express.Router();`\nĐịnh nghĩa `router.get(...)`, `router.post(...)` rồi cuối file xuất bằng `module.exports = router;`.",
+      "hint": "Mini-app định tuyến Express"
+    },
+    {
+      "id": "497aa059-3dce-4587-a79f-b060fc1e8558",
+      "order_index": 10,
+      "front_text": "Cách gắn `taskRoutes.js` vào tiền tố `/api/tasks` trong `server.js`",
+      "back_text": "`app.use('/api/tasks', require('./routes/taskRoutes'));`\nMọi đường dẫn trong `taskRoutes.js` sẽ tự động nối sau `/api/tasks`.",
+      "hint": "Gắn middleware đường dẫn"
+    },
+    {
+      "id": "8cc9ab31-bff0-4d09-96e0-5995765a501c",
+      "order_index": 11,
+      "front_text": "Cách khai báo tham số động `id` trên route `PUT`/`DELETE` và cách đọc giá trị đó",
+      "back_text": "Khai báo `/:id` trong đường dẫn (ví dụ `router.put('/:id', updateTask)`).\nĐọc giá trị từ URL bằng `req.params.id`.",
+      "hint": "Tham số URL động"
+    },
+    {
+      "id": "84e5d300-e858-4243-b1dc-0b866cea4dfb",
+      "order_index": 12,
+      "front_text": "Tại sao cần dùng Postman để kiểm thử các route `POST`, `PUT`, `DELETE`?",
+      "back_text": "Thanh địa chỉ trình duyệt chỉ gửi được `GET`. Postman giúp giả lập request từ frontend với đầy đủ method, URL, header và body.",
+      "hint": "Kiểm thử ngoài GET"
+    },
+    {
+      "id": "68eb4b9d-0ad7-4dab-a061-bc55df9eca39",
+      "order_index": 13,
+      "front_text": "Vai trò của thư mục `controllers/` (ví dụ `controllers/taskController.js`)",
+      "back_text": "Chứa các hàm xử lý logic chính (`getTasks`, `setTask`, `updateTask`, `deleteTask`), giúp file route gọn nhẹ và dễ bảo trì.",
+      "hint": "Tách logic khỏi route"
+    },
+    {
+      "id": "06f2d5c1-fff4-4ab2-8064-c980a59295a6",
+      "order_index": 14,
+      "front_text": "Cách export và import nhiều hàm controller trong Node.js (CommonJS)",
+      "back_text": "Export: `module.exports = { getTasks, setTask, updateTask, deleteTask }`.\nImport: `const { getTasks, ... } = require('../controllers/taskController');`",
+      "hint": "Destructuring CommonJS"
+    },
+    {
+      "id": "481ce40c-3327-4e79-b36d-80470073e2e8",
+      "order_index": 15,
+      "front_text": "Hai middleware trong `server.js` giúp Express đọc được `req.body`",
+      "back_text": "`app.use(express.json());` (cho raw JSON) và `app.use(express.urlencoded({ extended: false }));` (cho dữ liệu form).",
+      "hint": "Phân tích thân request"
+    },
+    {
+      "id": "12b75dfb-e8c1-423c-a877-24b0a55d4ade",
+      "order_index": 16,
+      "front_text": "Cách gửi dữ liệu `text` trong Postman để kiểm thử `req.body` với `urlencoded`",
+      "back_text": "Chọn tab `Body` -> `x-www-form-urlencoded` -> nhập key `text`, value bất kỳ và đảm bảo tích chọn checkbox trước khi nhấn `Send`.",
+      "hint": "Tab Body trong Postman"
+    },
+    {
+      "id": "9d05fb91-fea5-4052-be2f-eb412e1e31c2",
+      "order_index": 17,
+      "front_text": "Mã trạng thái HTTP `400` (`Bad Request`) được dùng khi nào trong controller?",
+      "back_text": "Khi client gửi thiếu hoặc sai dữ liệu đầu vào (ví dụ `!req.body.text`).\nVí dụ: `res.status(400)` kèm thông báo lỗi.",
+      "hint": "Lỗi dữ liệu từ client"
+    },
+    {
+      "id": "c45ea2f4-ed38-4f1c-b88a-1c6b376a4c35",
+      "order_index": 18,
+      "front_text": "Vấn đề xảy ra nếu chỉ gọi `throw new Error('...')` trong Express mà chưa có error middleware",
+      "back_text": "Express dùng trình xử lý lỗi mặc định và trả về một trang HTML dài chứa lỗi thay vì chuỗi JSON gọn gàng cho API client.",
+      "hint": "Phản hồi HTML ngoài ý muốn"
+    },
+    {
+      "id": "2daa04fb-dfc8-4238-95c0-a9db24de431a",
+      "order_index": 19,
+      "front_text": "4 tham số bắt buộc của hàm `errorHandler` trong `middleware/errorMiddleware.js`",
+      "back_text": "`(err, req, res, next)`.\nThiếu tham số `err` ở đầu, Express sẽ không nhận diện đây là middleware xử lý lỗi.",
+      "hint": "Chữ ký 4 tham số"
+    },
+    {
+      "id": "a644867d-0a26-4559-8779-3fe5c955dcff",
+      "order_index": 20,
+      "front_text": "Cách xác định `statusCode` và trả về JSON trong `errorHandler`",
+      "back_text": "`const statusCode = res.statusCode ? res.statusCode : 500;`\n`res.status(statusCode); res.json({ message: err.message });`\nCuối cùng gắn `app.use(errorHandler)` ở `server.js`.",
+      "hint": "Fallback mã lỗi 500"
+    }
+  ],
+  "reading": {
+    "id": "f962a2be-df2b-45f7-bc97-90b3ed60a773",
+    "title": "Modular Backend Architecture and Request Lifecycle in Express.js",
+    "word_count": 552,
+    "estimated_minutes": 8,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Building a maintainable backend service in Node.js begins with establishing a predictable application entry point and isolating environment-specific configuration. Rather than embedding raw HTTP server boilerplate directly, engineering teams commonly adopt Express, a minimal web framework that wraps Node's core networking primitives into a concise application instance. During startup, configuration loaders such as dotenv inject sensitive parameters—including listening ports and runtime modes—from a local environment file into the process object. By combining an environment lookup with a logical fallback operator, developers ensure that the server binds cleanly to a designated port in staging or production while still defaulting gracefully to a local port during development, without exposing credentials or private settings in public version-control repositories."
+      },
+      {
+        "label": "B",
+        "text": "As an API grows beyond a handful of endpoints, placing every route handler inside a single entry file quickly degrades readability and complicates team collaboration. To prevent this monolithic bottleneck, Express provides a modular Router class that acts like an isolated mini-application. Developers group related RESTful endpoints—such as collection-level GET and POST operations alongside item-specific PUT and DELETE paths containing dynamic route parameters—into dedicated route files. The main server file then mounts each router module under a shared URL prefix. While standard web browsers can verify simple GET endpoints directly from the address bar, backend engineers rely on specialized API clients like Postman to dispatch POST, PUT, and DELETE requests, inspect status codes, and validate JSON payloads long before a frontend interface exists."
+      },
+      {
+        "label": "C",
+        "text": "Even with modular routing, embedding business logic directly inside route definitions couples URL structure to data-processing rules. Separating request handlers into a dedicated controller layer resolves this coupling by turning route files into concise dispatch tables. Each exported controller function receives the incoming request and outgoing response objects, executes validation or state changes, and returns a structured JSON payload paired with an explicit HTTP status code. However, controllers cannot inspect submitted form fields or JSON payloads unless the server pipeline first parses the raw byte stream. Registering built-in body-parsing middleware for JSON and URL-encoded submissions ahead of the route mounts guarantees that parsed fields are populated on the request body property before any controller executes."
+      },
+      {
+        "label": "D",
+        "text": "Robust APIs must also handle malformed or incomplete client requests without leaking internal implementation details. When a controller detects a missing required field, it can assign a 400 Bad Request status and throw a standard JavaScript Error object. Left unhandled, Express's default error mechanism intercepts that exception and emits a verbose HTML page, which breaks automated frontend parsers expecting JSON. Introducing a custom four-parameter error-handling middleware at the end of the middleware chain solves this mismatch. Because Express identifies error handlers strictly by their four-argument signature—starting with the error object before request, response, and next—the framework routes any thrown exception directly to this centralized function, which preserves the assigned status code or defaults to 500 and serializes the error message into JSON."
+      },
+      {
+        "label": "E",
+        "text": "Crucially, the reliability of this layered Express architecture depends on strict middleware ordering within the main server entry file. Environment configuration must load before port resolution, body parsers must execute ahead of route mounts, and the custom error handler must sit at the very bottom of the pipeline. When teams pair this predictable request flow with live reloaders such as nodemon and systematic Postman verification, they establish a clean foundation ready for database integration and production scaling."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Bài đọc kỹ thuật trình bày kiến trúc tách lớp (config, router, controller, middleware) và vòng đời xử lý request/lỗi trong Express.js. Dạng True/False/Not Given kiểm tra khả năng đọc hiểu chi tiết chính xác; Matching Features giúp đối chiếu vai trò từng thành phần kiến trúc; Flow-chart Completion rèn luyện khả năng theo dõi chuỗi xử lý tuần tự từ khi nhận request đến khi trả JSON hoặc bắt lỗi.",
+    "sections": [
+      {
+        "id": "5927bdd4-dba3-463d-a207-9ce327ecf9de",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "e3edf7cf-dba6-45c2-91a0-661641e29f63",
+            "order_index": 1,
+            "prompt": "Using dotenv with a fallback operator allows an Express server to run locally even when an environment port is not explicitly defined.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "By combining an environment lookup with a logical fallback operator, developers ensure that the server binds cleanly to a designated port in staging or production while still defaulting gracefully to a local port during development"
+            },
+            "explanation": "Đoạn A nêu rõ việc kết hợp tra cứu biến môi trường với toán tử fallback giúp server tự động dùng cổng cục bộ mặc định khi phát triển nếu không có cấu hình riêng."
+          },
+          {
+            "id": "f0e5b669-b5e9-40c1-a8bd-cf7d4612f71a",
+            "order_index": 2,
+            "prompt": "Web browsers can directly issue PUT and DELETE requests from the address bar without needing any additional tools.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "While standard web browsers can verify simple GET endpoints directly from the address bar, backend engineers rely on specialized API clients like Postman to dispatch POST, PUT, and DELETE requests"
+            },
+            "explanation": "Thông tin trong đoạn B trái ngược với phát biểu: trình duyệt tiêu chuẩn chỉ kiểm tra trực tiếp được GET từ thanh địa chỉ, còn POST, PUT, DELETE phải dùng công cụ như Postman."
+          },
+          {
+            "id": "76f455f6-e526-4178-990f-712658445101",
+            "order_index": 3,
+            "prompt": "Postman automatically generates frontend React components after validating a backend JSON payload.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "backend engineers rely on specialized API clients like Postman to dispatch POST, PUT, and DELETE requests, inspect status codes, and validate JSON payloads long before a frontend interface exists."
+            },
+            "explanation": "Đoạn B chỉ đề cập Postman dùng để gửi request, kiểm tra status code và payload JSON trước khi có frontend, hoàn toàn không nhắc đến việc tự động sinh component React."
+          },
+          {
+            "id": "414d1478-f665-4fb6-bef4-bb43a66953b4",
+            "order_index": 4,
+            "prompt": "If built-in body-parsing middleware is registered after the route mounts, controllers can still read submitted URL-encoded fields normally.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Registering built-in body-parsing middleware for JSON and URL-encoded submissions ahead of the route mounts guarantees that parsed fields are populated on the request body property before any controller executes."
+            },
+            "explanation": "Đoạn C khẳng định body-parsing middleware phải được đăng ký TRƯỚC (ahead of) các route mount để dữ liệu được phân tích vào `req.body` trước khi controller chạy."
+          }
+        ]
+      },
+      {
+        "id": "248051f5-2285-4507-9b8d-ba7e100ab9ae",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each architectural responsibility (Questions 5–8) with the correct Express/Node.js component (A–E). You may use any letter once.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "opt_dotenv",
+            "text": "A. Environment loader (dotenv)"
+          },
+          {
+            "id": "opt_router",
+            "text": "B. Express Router module"
+          },
+          {
+            "id": "opt_controller",
+            "text": "C. Controller layer"
+          },
+          {
+            "id": "opt_body_parser",
+            "text": "D. Body-parsing middleware"
+          },
+          {
+            "id": "opt_err_handler",
+            "text": "E. Four-parameter error middleware"
+          }
+        ],
+        "items": [
+          {
+            "id": "7da66654-4d43-460b-a259-d83fa66d1960",
+            "order_index": 5,
+            "prompt": "Injects private runtime settings into the process object without committing secrets to public repositories.",
+            "correct_option_id": "opt_dotenv",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "configuration loaders such as dotenv inject sensitive parameters—including listening ports and runtime modes—from a local environment file into the process object."
+            },
+            "explanation": "Đoạn A mô tả `dotenv` nạp các tham số nhạy cảm từ file môi trường cục bộ vào đối tượng `process`."
+          },
+          {
+            "id": "50090d1a-2e48-4279-89df-ec7e3649b094",
+            "order_index": 6,
+            "prompt": "Groups related RESTful endpoints under a shared URL prefix so the entry file avoids becoming monolithic.",
+            "correct_option_id": "opt_router",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Developers group related RESTful endpoints—such as collection-level GET and POST operations alongside item-specific PUT and DELETE paths containing dynamic route parameters—into dedicated route files. The main server file then mounts each router module under a shared URL prefix."
+            },
+            "explanation": "Đoạn B giải thích Express Router gom nhóm các endpoint liên quan và gắn vào một tiền tố URL chung trong file server chính."
+          },
+          {
+            "id": "34680f77-5d1e-4035-8670-43a179eb54e6",
+            "order_index": 7,
+            "prompt": "Decouples URL definitions from validation and data-processing logic by acting as dedicated handler functions.",
+            "correct_option_id": "opt_controller",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Separating request handlers into a dedicated controller layer resolves this coupling by turning route files into concise dispatch tables. Each exported controller function receives the incoming request and outgoing response objects, executes validation or state changes, and returns a structured JSON payload"
+            },
+            "explanation": "Đoạn C nêu rõ tầng controller tách logic kiểm tra và xử lý khỏi định nghĩa đường dẫn."
+          },
+          {
+            "id": "8d5c2768-c979-4015-ab2d-e638db1351c7",
+            "order_index": 8,
+            "prompt": "Prevents Express from returning an HTML error page by serializing thrown exceptions into JSON.",
+            "correct_option_id": "opt_err_handler",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "the framework routes any thrown exception directly to this centralized function, which preserves the assigned status code or defaults to 500 and serializes the error message into JSON."
+            },
+            "explanation": "Đoạn D mô tả middleware xử lý lỗi 4 tham số tập trung mọi ngoại lệ được ném ra và chuyển thông điệp lỗi thành JSON."
+          }
+        ]
+      },
+      {
+        "id": "ebc07b45-d87a-4cc0-8b8a-31b842e6a215",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below illustrating the Express.js request and error-handling pipeline. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "flow_steps": [
+          {
+            "step_title": "1. Payload Parsing",
+            "body": "Incoming JSON or URL-encoded data passes through built-in middleware so fields populate the {{gap_1}} property."
+          },
+          {
+            "step_title": "2. Route Dispatching",
+            "body": "The mounted router matches the URL path and forwards the request to an exported {{gap_2}}."
+          },
+          {
+            "step_title": "3. Input Validation",
+            "body": "If a required field is missing, the handler sets HTTP status {{gap_3}} and throws an Error object."
+          },
+          {
+            "step_title": "4. Centralized Error Response",
+            "body": "Express bypasses its default {{gap_4}} output and invokes the four-argument middleware to send a JSON error response."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "d26e2ca0-be8e-48d7-bed5-b74eb0a5159d",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "request body"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "guarantees that parsed fields are populated on the request body property before any controller executes."
+            },
+            "explanation": "Đoạn C dùng cụm 'request body' để chỉ thuộc tính được điền dữ liệu sau khi middleware phân tích payload."
+          },
+          {
+            "id": "61a8ca46-b199-4925-8170-077db294ee0c",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "controller function"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Each exported controller function receives the incoming request and outgoing response objects"
+            },
+            "explanation": "Đoạn C chỉ rõ mỗi 'controller function' được export sẽ tiếp nhận request và response từ route."
+          },
+          {
+            "id": "96be7a18-15c2-45be-b3ef-86ecd89dce9e",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "400",
+              "400 Bad Request"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "When a controller detects a missing required field, it can assign a 400 Bad Request status and throw a standard JavaScript Error object."
+            },
+            "explanation": "Đoạn D nêu mã trạng thái được gán khi thiếu trường bắt buộc là `400` (hoặc `400 Bad Request` - tối đa 2 từ + 1 số)."
+          },
+          {
+            "id": "b933b931-483d-47dc-bfac-2a65f263d697",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "HTML",
+              "HTML page"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Express's default error mechanism intercepts that exception and emits a verbose HTML page, which breaks automated frontend parsers expecting JSON."
+            },
+            "explanation": "Đoạn D cho biết cơ chế mặc định của Express trả về một 'HTML page' dài dòng, và custom error middleware giúp thay thế đầu ra này bằng JSON."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,898 @@
+{
+  "chapter_id": "14943d7e-3558-42d5-8d81-72e6875e07d3",
+  "chapter_number": 5,
+  "slug": "ch-05-auth-middleware-and-protecting-routes",
+  "title": "Chương 5: Auth Middleware and Protecting Routes (Middleware xác thực & Bảo vệ Route)",
+  "summary": "Chương 5 hướng dẫn xây dựng Auth middleware (`protect`) trong `authMiddleware.js` sử dụng `jsonwebtoken`, `express-async-handler` và `User` model để xác thực Bearer token, gắn `req.user` (loại bỏ `password`) và xử lý lỗi 401 khi thiếu hoặc sai token. Tiếp theo, middleware `protect` được áp dụng để bảo vệ route `/api/users/current` cùng toàn bộ CRUD task routes (`GET`, `POST`, `PUT`, `DELETE`), kết hợp lọc dữ liệu theo `req.user.id` và kiểm tra quyền sở hữu tài nguyên (`task.user.toString() !== user.id`) trước khi cập nhật hoặc xóa task.",
+  "questions": [
+    {
+      "id": "ebbc0632-ecd9-4220-9356-66645722a288",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mã hóa mật khẩu người dùng trước khi lưu tài liệu mới vào cơ sở dữ liệu MongoDB."
+        },
+        {
+          "id": "b",
+          "text": "Xác thực JWT từ request đến và gắn thông tin người dùng hợp lệ vào `req.user` trước khi vào controller."
+        },
+        {
+          "id": "c",
+          "text": "Tạo mới JWT token mỗi khi người dùng gửi yêu cầu đăng ký tài khoản ở route công khai."
+        },
+        {
+          "id": "d",
+          "text": "Tự động chuyển hướng trình duyệt sang trang đăng nhập React khi phiên làm việc kết thúc."
+        }
+      ],
+      "explanation": "Middleware `protect` đóng vai trò lớp kiểm tra trung gian: trích xuất JWT từ header, xác thực chữ ký bằng `jwt.verify`, truy vấn user (bỏ mật khẩu) và gán vào `req.user` trước khi gọi `next()`. Phương án A là nhiệm vụ của bcrypt khi đăng ký, phương án C diễn ra ở login/register controller, còn phương án D thuộc phía frontend. (Tham chiếu: Chương 5 – Mục Creating Auth middleware)",
+      "order_index": 1,
+      "prompt": "Trong Express, mục đích chính của hàm middleware `protect` trong file `authMiddleware.js` là gì?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "51888cc1-8f6f-4f43-b633-55b2b5086ee6",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì header Authorization chứa chuỗi dạng `'Bearer <token>'` và phần tử ở chỉ số `1` mới là JWT thực sự."
+        },
+        {
+          "id": "b",
+          "text": "Vì `jwt.verify()` yêu cầu tách phần chữ ký ra khỏi phần payload trước khi giải mã."
+        },
+        {
+          "id": "c",
+          "text": "Vì Express tự động nối thêm địa chỉ IP của client vào đầu chuỗi header Authorization."
+        },
+        {
+          "id": "d",
+          "text": "Vì Postman gửi kèm tên người dùng ở phần tử đầu tiên và mật khẩu ở phần tử thứ hai."
+        }
+      ],
+      "explanation": "Theo chuẩn Bearer Authentication, giá trị header có dạng `Bearer eyJhbG...`. Khi tách theo dấu cách `' '`, phần tử `[0]` là từ khóa `'Bearer'` và phần tử `[1]` là chuỗi token cần truyền vào `jwt.verify()`. Các phương án còn lại đều mô tả sai cấu trúc header hoặc cơ chế của `jwt.verify()`. (Tham chiếu: Chương 5 – Mục Creating Auth middleware)",
+      "order_index": 2,
+      "prompt": "Vì sao trong `authMiddleware.js` ta phải gọi `.split(' ')[1]` trên `req.headers.authorization`?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "2eddb534-c79d-44fd-8ecf-1fd69305f3f8",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa vĩnh viễn trường `password` của người dùng đó khỏi collection trong MongoDB."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ cho phép đăng nhập nếu người dùng chưa thiết lập mật khẩu trong hệ thống."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn thông tin người dùng theo ID giải mã được nhưng loại bỏ trường `password` khỏi kết quả trả về."
+        },
+        {
+          "id": "d",
+          "text": "So sánh mật khẩu thô trong token với mật khẩu đã băm lưu trong cơ sở dữ liệu."
+        }
+      ],
+      "explanation": "Trong Mongoose, tiền tố dấu trừ ở `.select('-password')` nghĩa là loại trừ trường `password` khỏi document trả về, giúp `req.user` không chứa hash mật khẩu nhạy cảm. Nó không xóa dữ liệu trong DB (A), không kiểm tra mật khẩu trống (B) và cũng không đối chiếu mật khẩu (D). (Tham chiếu: Chương 5 – Mục Creating Auth middleware)",
+      "order_index": 3,
+      "prompt": "Đoạn lệnh `await User.findById(decoded.id).select('-password')` trong `authMiddleware.js` có tác dụng gì?",
+      "correct_option_ids": [
+        "c"
+      ]
+    },
+    {
+      "id": "b2f1606e-436d-46cb-9bb1-d69792825de2",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Middleware vẫn gọi `next()` và controller tự động trả về danh sách toàn bộ người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Khối `if (!token)` được thực thi, trả về mã trạng thái `401` kèm thông báo `'Not authorized, no token'`."
+        },
+        {
+          "id": "c",
+          "text": "Khối `catch (error)` bắt lỗi của `jwt.verify()` và ném ra thông báo `'You are not authorized'`."
+        },
+        {
+          "id": "d",
+          "text": "Express trả về mã `404 Not Found` vì route `/current` bị ẩn đi khi thiếu token."
+        }
+      ],
+      "explanation": "Khi thiếu header `Authorization`, điều kiện `req.headers.authorization && ...startsWith('Bearer')` trả về `false`, nên khối `try/catch` không chạy và biến `token` vẫn là `undefined`. Luồng đi thẳng xuống `if (!token)`, đặt `res.status(401)` và ném lỗi `'Not authorized, no token'`. (Tham chiếu: Chương 5 – Mục Creating Auth middleware)",
+      "order_index": 4,
+      "prompt": "Điều gì xảy ra nếu một client gửi request tới `/api/users/current` mà hoàn toàn không đính kèm header `Authorization`?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "46de8a3c-ffbc-4aee-aebe-07cfd5008ef6",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "`jsonwebtoken` để xác thực chữ ký và giải mã token bằng `JWT_SECRET`."
+        },
+        {
+          "id": "b",
+          "text": "`express-async-handler` để bọc hàm bất đồng bộ và chuyển lỗi sang error middleware."
+        },
+        {
+          "id": "c",
+          "text": "`bcryptjs` để băm lại token trước khi đối chiếu với cơ sở dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Model `User` từ `../models/userModel` để truy vấn thông tin người dùng theo `decoded.id`."
+        }
+      ],
+      "explanation": "`authMiddleware.js` import 3 thành phần: `jsonwebtoken`, `express-async-handler` và `User` model. `bcryptjs` được dùng ở tầng đăng ký/đăng nhập (chương trước), không dùng trong middleware xác thực JWT. (Tham chiếu: Chương 5 – Mục Creating Auth middleware)",
+      "order_index": 5,
+      "prompt": "Những thư viện hoặc module nào được import trực tiếp vào file `authMiddleware.js` để xây dựng hàm `protect`? (Chọn nhiều đáp án)",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "id": "8d08b3d8-070a-4ea5-a1be-5daf7762ad66",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về mã `403 Forbidden` kèm thông báo `'Not authorized, no token'`."
+        },
+        {
+          "id": "b",
+          "text": "Trả về mã `500 Internal Server Error` do không có khối `if (!token)` xử lý."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển tiếp sang controller nhưng gán `req.user = null` để controller tự xử lý."
+        },
+        {
+          "id": "d",
+          "text": "`jwt.verify()` ném lỗi, nhảy vào `catch`, đặt status `401` và ném lỗi `'You are not authorized'`."
+        }
+      ],
+      "explanation": "Vì header vẫn bắt đầu bằng `'Bearer'`, code đi vào khối `try`. Tại đây `jwt.verify(token, process.env.JWT_SECRET)` thất bại và ném exception, lập tức chuyển vào `catch (error)` để log lỗi, đặt `res.status(401)` và ném `Error('You are not authorized')`. (Tham chiếu: Chương 5 – Mục Creating Auth middleware)",
+      "order_index": 6,
+      "prompt": "Khi một token bị chỉnh sửa nội dung hoặc hết hạn được gửi lên trong header `Bearer <token>`, `authMiddleware.js` sẽ phản hồi như thế nào?",
+      "correct_option_ids": [
+        "d"
+      ]
+    },
+    {
+      "id": "43ad0e40-27ec-4e3f-81a3-2bd204eed738",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "`router.get('/current', getCurrentUser, protect)`"
+        },
+        {
+          "id": "b",
+          "text": "`router.get('/current', protect, getCurrentUser)`"
+        },
+        {
+          "id": "c",
+          "text": "`router.protect('/current', getCurrentUser)`"
+        },
+        {
+          "id": "d",
+          "text": "`router.use('/current', getCurrentUser).auth(protect)`"
+        }
+      ],
+      "explanation": "Trong Express, middleware phải đứng trước controller xử lý cuối cùng để chạy kiểm tra trước khi gọi `next()`. Nếu đặt `getCurrentUser` trước `protect` (như A), controller sẽ chạy trước khi token được xác thực. C và D là cú pháp không tồn tại trong Express Router. (Tham chiếu: Chương 5 – Mục Understanding Protect Routes)",
+      "order_index": 7,
+      "prompt": "Để bảo vệ route `GET /api/users/current` trong `userRoutes.js`, thứ tự tham số đúng khi khai báo route là gì?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "efbd45fe-a40e-40b9-a9d0-d527ad7bdb04",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Từ `req.params.id` được truyền trực tiếp trên đường dẫn URL `/current/:id`."
+        },
+        {
+          "id": "b",
+          "text": "Từ `req.body.userId` do client gửi kèm trong phần thân của GET request."
+        },
+        {
+          "id": "c",
+          "text": "Từ `req.user.id` đã được middleware `protect` giải mã từ JWT và gắn vào đối tượng `req`."
+        },
+        {
+          "id": "d",
+          "text": "Từ biến toàn cục `process.env.CURRENT_USER_ID` được cập nhật khi đăng nhập."
+        }
+      ],
+      "explanation": "Sau khi `protect` chạy thành công, `req.user` chứa thông tin user tìm được từ `decoded.id`. Do đó `getCurrentUser` dùng `User.findById(req.user.id)` để lấy `_id`, `name`, `email` và trả về JSON với mã 200. Dùng `req.params` hay `req.body` ở đây là không an toàn vì client có thể giả mạo ID. (Tham chiếu: Chương 5 – Mục Understanding Protect Routes)",
+      "order_index": 8,
+      "prompt": "Trong `userController.js`, hàm `getCurrentUser` lấy ID người dùng từ đâu để truy vấn và trả về `{ id, name, email }`?",
+      "correct_option_ids": [
+        "c"
+      ]
+    },
+    {
+      "id": "ce60168e-ab40-403c-af1b-ae61a51045ac",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mở tab `Authorization` của request trong Postman."
+        },
+        {
+          "id": "b",
+          "text": "Chọn kiểu xác thực (Type) là `Bearer Token`."
+        },
+        {
+          "id": "c",
+          "text": "Dán chuỗi JWT nhận được từ request đăng nhập (`Login User`) vào ô `Token`."
+        },
+        {
+          "id": "d",
+          "text": "Gửi kèm mật khẩu dạng văn bản thuần trong tab `Params` để đối chiếu lại."
+        }
+      ],
+      "explanation": "Trong Postman, để gửi JWT theo chuẩn `Authorization: Bearer <token>`, ta vào tab `Authorization`, chọn Type `Bearer Token` và dán token từ API Login. Không bao giờ gửi mật khẩu thô qua `Params` khi gọi các route đã bảo vệ bằng JWT. (Tham chiếu: Chương 5 – Mục Understanding Protect Routes)",
+      "order_index": 9,
+      "prompt": "Khi kiểm thử route `GET /api/users/current` bằng Postman với token hợp lệ, cần thực hiện đúng những thao tác nào? (Chọn nhiều đáp án)",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "a1cb5cb7-1ba5-45b8-8ea5-af048db22efa",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để lưu `user: req.user.id` khi tạo task mới và chỉ lọc trả về các task thuộc về `req.user.id` khi lấy danh sách."
+        },
+        {
+          "id": "b",
+          "text": "Để cho phép người dùng A xem toàn bộ task của người dùng B nhằm phục vụ kiểm thử chéo."
+        },
+        {
+          "id": "c",
+          "text": "Để vô hiệu hóa kết nối MongoDB nếu người dùng tạo quá hai task trong một phiên."
+        },
+        {
+          "id": "d",
+          "text": "Để tự động xóa token cũ ngay sau khi một task mới được tạo thành công."
+        }
+      ],
+      "explanation": "Bảo vệ route chỉ ngăn người chưa đăng nhập; để cô lập dữ liệu giữa các tài khoản (data isolation), `setTask` phải gắn `req.user.id` vào task mới tạo và `getTasks` phải truy vấn theo `req.user.id` để mỗi user chỉ thấy task của riêng mình. (Tham chiếu: Chương 5 – Mục Protecting Task Routes – GET and POST Route)",
+      "order_index": 10,
+      "prompt": "Sau khi gắn `protect` cho `GET /api/tasks` và `POST /api/tasks`, vì sao cần sửa `getTasks` và `setTask` trong `taskController.js`?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "0b319470-e3e3-4725-91bc-3f5d470e721d",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì middleware `protect` không thể xử lý các phương thức HTTP `PUT` và `DELETE`."
+        },
+        {
+          "id": "b",
+          "text": "Vì một người dùng đã đăng nhập hợp lệ (có JWT thật) vẫn có thể gửi ID task của người khác để sửa hoặc xóa trái phép."
+        },
+        {
+          "id": "c",
+          "text": "Vì `jwt.verify()` tự động xóa thuộc tính `req.user` đối với các request có tham số `:id` trên URL."
+        },
+        {
+          "id": "d",
+          "text": "Vì MongoDB yêu cầu mọi thao tác cập nhật phải chạy qua hai hàm kiểm tra JWT liên tiếp."
+        }
+      ],
+      "explanation": "`protect` chỉ trả lời câu hỏi Authentication (bạn là ai?), không trả lời Authorization/Ownership (bạn có sở hữu task này không?). Nếu User B dùng token hợp lệ của chính mình nhưng truyền ID task của User A, chỉ có bước kiểm tra quyền sở hữu `task.user.toString() !== user.id` mới chặn được hành vi sửa/xóa chéo tài khoản. (Tham chiếu: Chương 5 – Mục Protecting Task Routes – PUT and DELETE Route)",
+      "order_index": 11,
+      "prompt": "Trong `updateTask` và `deleteTask`, tại sao chỉ kiểm tra JWT hợp lệ ở middleware `protect` là chưa đủ, mà phải thêm bước `if (task.user.toString() !== user.id)`?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "63957e66-54e6-47f9-bc5a-59c636fa1de7",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Code sẽ ném lỗi cú pháp `SyntaxError` ngay khi khởi động server Node.js."
+        },
+        {
+          "id": "b",
+          "text": "Mongoose tự động chuyển cả hai vế thành số nguyên nên luôn trả về bằng nhau."
+        },
+        {
+          "id": "c",
+          "text": "`task.user` là một đối tượng `ObjectId` còn `user.id` là chuỗi `string`, nên phép so sánh nghiêm ngặt `!==` luôn trả về `true` và từ chối cả chủ sở hữu hợp lệ."
+        },
+        {
+          "id": "d",
+          "text": "Express sẽ tự động bỏ qua câu lệnh `if` và cho phép mọi người dùng cập nhật task."
+        }
+      ],
+      "explanation": "Trong Mongoose, trường tham chiếu `task.user` có kiểu `ObjectId`, trong khi `user.id` là getter trả về `string`. Với toán tử so sánh nghiêm ngặt `!==`, một `ObjectId` và một `string` luôn khác kiểu nhau nên kết quả luôn là `true`, khiến chính chủ nhân của task cũng bị báo lỗi 401. (Tham chiếu: Chương 5 – Mục Protecting Task Routes – PUT and DELETE Route)",
+      "order_index": 12,
+      "prompt": "Bẫy kỹ thuật nào xảy ra nếu trong `updateTask` bạn viết `if (task.user !== user.id)` mà quên gọi `.toString()`?",
+      "correct_option_ids": [
+        "c"
+      ]
+    },
+    {
+      "id": "9d7fe6da-abcb-43d5-a03a-44918cda2acd",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không tìm thấy bản ghi `user` tương ứng với `req.user.id` trong cơ sở dữ liệu (`!user`)."
+        },
+        {
+          "id": "b",
+          "text": "ID người sở hữu task (`task.user.toString()`) khác với `user.id` của người đang gửi request."
+        },
+        {
+          "id": "c",
+          "text": "Người dùng gửi request cập nhật bằng đúng token của mình và task có `text` mới dài hơn 50 ký tự."
+        },
+        {
+          "id": "d",
+          "text": "Request thiếu token hoặc gửi token sai khiến `protect` chặn lại trước khi vào `updateTask`."
+        }
+      ],
+      "explanation": "Mã `401` xảy ra trong 3 tình huống: bị `protect` chặn do thiếu/sai token (D), không tìm thấy user từ `req.user.id` trong controller (A), hoặc user không phải chủ sở hữu của task (B). Độ dài chuỗi `text` khi chủ sở hữu cập nhật hợp lệ (C) không gây lỗi 401. (Tham chiếu: Chương 5 – Mục Protecting Task Routes – PUT and DELETE Route)",
+      "order_index": 13,
+      "prompt": "Trong `updateTask` của `taskController.js`, những điều kiện nào sẽ khiến server trả về mã trạng thái `401`? (Chọn nhiều đáp án)",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "id": "5550bcb0-a362-4620-8ac6-2168f59657cf",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "`PUT` cần gửi kèm `body` (dữ liệu cập nhật), `params` (task ID) và `Authorization`, trong khi `DELETE` chỉ cần `params` (task ID) và `Authorization`."
+        },
+        {
+          "id": "b",
+          "text": "`DELETE` bắt buộc phải gửi kèm toàn bộ dữ liệu task cũ trong `body`, còn `PUT` chỉ cần gửi ID trên URL."
+        },
+        {
+          "id": "c",
+          "text": "`PUT` không cần Bearer Token trong `Authorization`, còn `DELETE` bắt buộc phải có hai token."
+        },
+        {
+          "id": "d",
+          "text": "Cả `PUT` và `DELETE` đều gửi task ID thông qua tab `Headers` thay vì trên đường dẫn URL."
+        }
+      ],
+      "explanation": "Khi cập nhật bằng `PUT`, server cần biết sửa task nào (qua URL param `:id`), sửa nội dung gì (qua `body`), và ai đang sửa (qua `Authorization`). Với `DELETE`, server chỉ cần biết xóa task nào (`:id`) và ai đang yêu cầu (`Authorization`), không cần `body`. (Tham chiếu: Chương 5 – Mục Points to remember & Multiple Choice Questions)",
+      "order_index": 14,
+      "prompt": "Trong quá trình kiểm thử các route task bằng Postman, sự khác biệt về thành phần request giữa `PUT /api/tasks/:id` và `DELETE /api/tasks/:id` là gì?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "4f0503c7-9c7c-4e64-a598-6baaa2d233cb",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Server vẫn trả về lỗi 401 `'Not authorized, no token'` bình thường."
+        },
+        {
+          "id": "b",
+          "text": "Điều kiện ngoài bị sai nên khối `if (!token)` không bao giờ chạy; request bị treo (hanging) vì cả `next()` lẫn `res.status(401)` đều không được gọi."
+        },
+        {
+          "id": "c",
+          "text": "Express tự động cấp phát một token khách (guest token) tạm thời cho request đó."
+        },
+        {
+          "id": "d",
+          "text": "Controller vẫn chạy nhưng tự động trả về mã 200 với mảng rỗng."
+        }
+      ],
+      "explanation": "Đây là một bẫy cấu trúc phổ biến: nếu đặt `if (!token)` bên trong `if (req.headers.authorization ...)`, khi không có header `Authorization`, toàn bộ khối `if` ngoài bị bỏ qua. Không có `next()` và cũng không có phản hồi hay ngoại lệ nào được ném ra, khiến client phải chờ đến khi timeout. (Tham chiếu: Chương 5 – Mục Creating Auth middleware)",
+      "order_index": 15,
+      "prompt": "Giả sử một lập trình viên quên đặt lệnh `return` hoặc `next()` không đúng chỗ, cụ thể trong `authMiddleware.js` họ viết `if (!token)` nhưng lại đặt nó BÊN TRONG khối `if (req.headers.authorization && ...startsWith('Bearer'))`. Hậu quả gì sẽ xảy ra khi client gọi API mà không gửi header `Authorization`?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "18635651-fa5a-4968-8647-1b9b424bbd2c",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gọi `GET /api/tasks` bằng token của User 2 chỉ trả về các task do User 2 tạo, không lẫn task của User 1."
+        },
+        {
+          "id": "b",
+          "text": "Gọi `DELETE /api/tasks/<id_task_cua_User_1>` bằng token của User 2 bị từ chối với lỗi 401."
+        },
+        {
+          "id": "c",
+          "text": "Gọi `PUT /api/tasks/<id_task_cua_User_1>` bằng token của User 1 cập nhật thành công và trả về status 200."
+        },
+        {
+          "id": "d",
+          "text": "Gọi `POST /api/tasks` không kèm token vẫn tạo được task miễn là trong `body` có trường `user`."
+        }
+      ],
+      "explanation": "Hệ thống bảo vệ chuẩn xác phải đảm bảo: lọc dữ liệu theo từng user (A), chặn xóa/sửa chéo tài khoản (B), cho phép chính chủ cập nhật (C), và tuyệt đối từ chối mọi request tạo task thiếu token hợp lệ (D sai). (Tham chiếu: Chương 5 – Mục Protecting Task Routes)",
+      "order_index": 16,
+      "prompt": "Khi kiểm thử kịch bản đa người dùng (User 1 và User 2) trên hệ thống Task API đã bảo vệ, những kết quả nào chứng tỏ phân quyền hoạt động chính xác? (Chọn nhiều đáp án)",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "5ceb977e-953b-4a54-bedf-0f61aaf86946",
+      "front_text": "Vị trí và tên file chuẩn của middleware xác thực JWT trong dự án MERN?",
+      "back_text": "`middleware/authMiddleware.js`, export hàm `{ protect }`.\nVí dụ: `const { protect } = require('../middleware/authMiddleware')`",
+      "hint": "Thư mục và tên hàm bảo vệ",
+      "order_index": 1
+    },
+    {
+      "id": "1c835a73-de23-4db3-ada9-b5f46b227bcf",
+      "front_text": "3 module cần import trong `authMiddleware.js`?",
+      "back_text": "1. `jsonwebtoken` (`jwt`)\n2. `express-async-handler` (`asyncHandler`)\n3. `../models/userModel` (`User`)",
+      "hint": "JWT, async wrapper, model người dùng",
+      "order_index": 2
+    },
+    {
+      "id": "cc47e674-6574-42b1-b91f-e6ea8f1f972f",
+      "front_text": "Điều kiện kiểm tra header `Authorization` theo chuẩn Bearer?",
+      "back_text": "`if (req.headers.authorization && req.headers.authorization.startsWith('Bearer'))`\nQuy tắc nhớ: Có header VÀ bắt đầu bằng `'Bearer'`.",
+      "hint": "Kiểm tra tồn tại và tiền tố",
+      "order_index": 3
+    },
+    {
+      "id": "2c0b32e4-e715-4899-9997-dfb65e81f56d",
+      "front_text": "Cách tách lấy chuỗi JWT từ header `Authorization: Bearer <token>`?",
+      "back_text": "`token = req.headers.authorization.split(' ')[1]`\nVì `split(' ')` tạo mảng `['Bearer', '<token>']`, token nằm ở index `1`.",
+      "hint": "Tách chuỗi theo dấu cách",
+      "order_index": 4
+    },
+    {
+      "id": "c0a1f0b1-6718-437e-a495-7cce7668b92d",
+      "front_text": "Hàm và tham số dùng để xác thực chữ ký JWT trên server?",
+      "back_text": "`const decoded = jwt.verify(token, process.env.JWT_SECRET)`\nNếu hợp lệ, `decoded` chứa payload (như `decoded.id`).",
+      "hint": "Xác minh token với khóa bí mật",
+      "order_index": 5
+    },
+    {
+      "id": "a54456f4-4b49-4104-99e8-cb0626f03ece",
+      "front_text": "Cách gắn thông tin user vào `req.user` mà không làm lộ mật khẩu?",
+      "back_text": "`req.user = await User.findById(decoded.id).select('-password')`\nDấu `-` trong `.select('-password')` loại bỏ trường `password`.",
+      "hint": "Truy vấn ID và loại trừ trường",
+      "order_index": 6
+    },
+    {
+      "id": "faf8ad20-ccd0-4a37-a556-606dbfbd3e53",
+      "front_text": "Lệnh bắt buộc ở cuối khối `try` trong `protect` để đi tiếp tới controller?",
+      "back_text": "`next()`\nNếu quên `next()`, request sẽ bị treo và không bao giờ tới được route handler.",
+      "hint": "Chuyển tiếp sang bước kế tiếp",
+      "order_index": 7
+    },
+    {
+      "id": "2b1b18a1-7e52-48c7-add7-284e5f95e966",
+      "front_text": "Phân biệt 2 thông báo lỗi `401` trong `authMiddleware.js`?",
+      "back_text": "- Trong `catch (error)` (token sai/hết hạn): `'You are not authorized'`\n- Trong `if (!token)` (thiếu token): `'Not authorized, no token'`",
+      "hint": "Token hỏng vs thiếu token",
+      "order_index": 8
+    },
+    {
+      "id": "a111c935-a6f2-495f-8c35-cea525a892a6",
+      "front_text": "Vì sao khối `if (!token)` phải đặt NGOÀI khối `if (req.headers.authorization ...)`?",
+      "back_text": "Để khi client không gửi header `Authorization`, luồng thực thi vẫn chạy tới `if (!token)` và trả về lỗi `401` thay vì treo request.",
+      "hint": "Tránh request bị treo khi thiếu",
+      "order_index": 9
+    },
+    {
+      "id": "d4be256c-5947-4565-85f1-693ed16f482a",
+      "front_text": "Vai trò của `express-async-handler` khi bọc hàm `protect`?",
+      "back_text": "Tự động bắt các lỗi ném ra trong hàm `async` (`throw new Error(...)`) và chuyển sang error handler của Express mà không cần viết `next(err)` thủ công.",
+      "hint": "Bắt lỗi bất đồng bộ tự động",
+      "order_index": 10
+    },
+    {
+      "id": "f7684624-eef8-4b4c-82e2-75ccefddb2a0",
+      "front_text": "Cách gắn `protect` vào một route cụ thể trong `userRoutes.js`?",
+      "back_text": "Đặt `protect` trước controller: `router.get('/current', protect, getCurrentUser)`.",
+      "hint": "Thứ tự middleware và controller",
+      "order_index": 11
+    },
+    {
+      "id": "9b7ac64e-0750-4800-8a43-698739e3f525",
+      "front_text": "Cách `getCurrentUser` trong `userController.js` lấy và trả về thông tin người dùng?",
+      "back_text": "`const { _id, name, email } = await User.findById(req.user.id)`\n`res.status(200).json({ id: _id, name, email })`",
+      "hint": "Dùng ID từ request đã xác thực",
+      "order_index": 12
+    },
+    {
+      "id": "2731c387-04ee-41a3-901d-0140e6ad75a3",
+      "front_text": "Cách cấu hình gửi JWT trong Postman để kiểm thử route được bảo vệ?",
+      "back_text": "Tab `Authorization` -> Type: `Bearer Token` -> Dán token lấy từ API Login vào ô `Token` -> Nhấn `Send`.",
+      "hint": "Tab và kiểu xác thực Postman",
+      "order_index": 13
+    },
+    {
+      "id": "35e18fe7-8dea-40cc-aed6-d5ca25156fa0",
+      "front_text": "Thay đổi cốt lõi ở `getTasks` và `setTask` sau khi bảo vệ route task?",
+      "back_text": "- `getTasks`: Lọc theo `req.user.id` để chỉ trả về task của user hiện tại.\n- `setTask`: Lưu kèm `user: req.user.id` khi tạo task mới.",
+      "hint": "Cô lập dữ liệu theo người dùng",
+      "order_index": 14
+    },
+    {
+      "id": "9e1b5af5-118c-4251-b35b-c5c0a282ebff",
+      "front_text": "Hai bước kiểm tra bảo mật bổ sung trong `updateTask` và `deleteTask`?",
+      "back_text": "1. Tìm `user = await User.findById(req.user.id)`, nếu `!user` -> 401 `'No such user found'`.\n2. Kiểm tra chủ sở hữu: `if (task.user.toString() !== user.id)` -> 401.",
+      "hint": "Kiểm tra tồn tại và chủ sở hữu",
+      "order_index": 15
+    },
+    {
+      "id": "23154bc5-df1e-4a77-abef-8bc48193abd6",
+      "front_text": "Tại sao phải viết `task.user.toString() !== user.id` thay vì `task.user !== user.id`?",
+      "back_text": "Vì `task.user` là kiểu `ObjectId` của Mongoose, còn `user.id` là kiểu `string`. Phải ép `.toString()` để so sánh `!==` chính xác.",
+      "hint": "Ép kiểu ObjectId sang chuỗi",
+      "order_index": 16
+    },
+    {
+      "id": "403cb4ff-d531-4383-b3f5-5327bcdd31db",
+      "front_text": "Sự khác biệt giữa Authentication (Middleware) và Authorization (Controller)?",
+      "back_text": "- Authentication (`protect`): Xác minh danh tính qua JWT (bạn có đăng nhập hợp lệ không?).\n- Authorization (`task.user.toString() !== user.id`): Xác minh quyền sở hữu tài nguyên (bạn có quyền sửa/xóa task này không?).",
+      "hint": "Xác thực danh tính vs quyền sở hữu",
+      "order_index": 17
+    },
+    {
+      "id": "5775c3f4-1583-468f-87df-99aadca015dd",
+      "front_text": "Trong Postman, `PUT` và `DELETE` task route khác nhau ở thành phần nào?",
+      "back_text": "- `PUT`: Cần `body` + `params` (`:id`) + `Authorization`.\n- `DELETE`: Chỉ cần `params` (`:id`) + `Authorization` (không cần `body`).",
+      "hint": "Thành phần request khi cập nhật và xóa",
+      "order_index": 18
+    }
+  ],
+  "reading": {
+    "id": "95b6bb53-a7cb-4bc5-a59d-4c57b736b26b",
+    "title": "Layered Route Protection and Ownership Verification in Express APIs",
+    "topic": "JWT Authentication Middleware, Password Projection, Error Handling, and Resource Ownership Checks",
+    "word_count": 504,
+    "estimated_minutes": 8,
+    "selected_types": [
+      "tfng",
+      "matching_information",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Bài đọc kỹ thuật về bảo vệ route trong Express kết hợp 3 dạng câu hỏi IELTS Academic Reading: (1) `tfng` kiểm tra khả năng đọc hiểu chính xác các cơ chế bảo mật và xử lý lỗi (ví dụ `select('-password')`, mã lỗi 401); (2) `matching_information` giúp rèn kỹ năng định vị nhanh thông tin chuyên biệt trong từng đoạn văn A–E; (3) `flow_chart_completion` trực quan hóa đúng bản chất tuần tự của chuỗi xử lý request qua `protect` middleware tới controller.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "In modern stateless web architectures, issuing a JSON Web Token during login is only half of the security equation. Without a dedicated verification layer sitting between incoming HTTP requests and sensitive route handlers, any client could invoke protected endpoints simply by knowing their URLs. In Express applications, this verification layer is implemented as an authentication middleware function, commonly named protect, placed inside a dedicated middleware directory. Rather than duplicating token-parsing logic inside every controller, developers attach this middleware directly to route definitions so that unauthenticated traffic is intercepted before business logic ever executes."
+      },
+      {
+        "label": "B",
+        "text": "The authentication middleware begins by inspecting the incoming request's Authorization header to confirm that it exists and follows the standard Bearer scheme. Because the header value arrives as a space-separated string combining the keyword Bearer with the encoded token, the middleware splits the string and extracts the second segment. It then invokes jwt.verify() using both the extracted token and the server's secret key stored in environment variables. If cryptographic validation succeeds, the middleware queries the database by the decoded user identifier, explicitly excluding the password field with a negative projection so sensitive credential hashes are never attached to the request object."
+      },
+      {
+        "label": "C",
+        "text": "Robust error handling inside the middleware distinguishes between two distinct failure modes, both of which result in an HTTP 401 Unauthorized response. When a client sends a malformed, tampered, or expired token, jwt.verify() throws an exception that is caught by a try-catch block, triggering a generic authorization failure message. Conversely, if the request omits the Authorization header entirely or uses a different prefix, the token variable remains undefined; a subsequent guard checks for this absence and raises a specific missing-token error. Wrapping the asynchronous middleware in express-async-handler ensures that any thrown error is automatically forwarded to Express's centralized error handler without crashing the server."
+      },
+      {
+        "label": "D",
+        "text": "Once the middleware populates the request with the authenticated user profile and calls next(), route controllers can enforce finer-grained access control. For user-specific endpoints such as retrieving the active profile or listing personal tasks, controllers filter database queries using the authenticated user's identifier. However, mutation operations—specifically updating or deleting an existing resource—require an additional ownership check beyond simple authentication. Even with a valid token, User B must not be permitted to alter a task created by User A. Controllers therefore verify that the authenticated user still exists in the database and compare the task's stored owner reference against the requester's string identifier, converting the Mongoose ObjectId to a string so strict inequality checks behave accurately."
+      },
+      {
+        "label": "E",
+        "text": "Verifying this multi-layered defense requires systematic endpoint testing with an API client such as Postman. First, developers send unauthenticated requests to confirm that missing-token errors block access immediately. Next, they attach a valid Bearer token obtained from the login endpoint inside the Authorization tab to verify that profile retrieval, task creation, and filtered task listing succeed with HTTP 200 status codes. Finally, testing update and delete routes with a second user's token confirms that cross-account tampering is rejected with a 401 status, whereas requests carrying the legitimate owner's token complete successfully."
+      }
+    ],
+    "sections": [
+      {
+        "id": "fbbdd3d9-1235-4278-8d14-c685dbcb07c7",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "d7ad4862-2213-4b7c-bcd9-690e927bec58",
+            "order_index": 1,
+            "prompt": "Placing authentication logic inside a dedicated middleware avoids repeating token-parsing code in every controller.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Rather than duplicating token-parsing logic inside every controller, developers attach this middleware directly to route definitions so that unauthenticated traffic is intercepted before business logic ever executes."
+            },
+            "explanation": "Đoạn A nêu rõ thay vì lặp lại logic phân tích token trong từng controller, lập trình viên gắn middleware trực tiếp vào định nghĩa route."
+          },
+          {
+            "id": "38dc3107-0b7d-4c72-897e-521022062d39",
+            "order_index": 2,
+            "prompt": "When the middleware retrieves a user from the database, it includes the hashed password on the request object for later verification.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "If cryptographic validation succeeds, the middleware queries the database by the decoded user identifier, explicitly excluding the password field with a negative projection so sensitive credential hashes are never attached to the request object."
+            },
+            "explanation": "Đoạn B khẳng định ngược lại: middleware loại trừ trường password bằng negative projection (`-password`) để hash mật khẩu không bao giờ bị gắn vào đối tượng request."
+          },
+          {
+            "id": "feba63e6-4236-4b16-9e75-e03ba66f9d66",
+            "order_index": 3,
+            "prompt": "Both an expired token and a missing Authorization header result in an HTTP 401 status code.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Robust error handling inside the middleware distinguishes between two distinct failure modes, both of which result in an HTTP 401 Unauthorized response."
+            },
+            "explanation": "Đoạn C nêu rõ hai trường hợp lỗi (token sai/hết hạn và thiếu header Authorization) đều trả về phản hồi HTTP 401 Unauthorized."
+          },
+          {
+            "id": "a9d30c0d-485b-4372-95d1-d188599d8789",
+            "order_index": 4,
+            "prompt": "JWT tokens used in the Express middleware automatically expire after 24 hours by default.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "When a client sends a malformed, tampered, or expired token, jwt.verify() throws an exception that is caught by a try-catch block, triggering a generic authorization failure message."
+            },
+            "explanation": "Đoạn C chỉ đề cập việc `jwt.verify()` ném lỗi khi gặp token hết hạn, nhưng bài đọc hoàn toàn không nhắc đến thời hạn mặc định 24 giờ."
+          }
+        ]
+      },
+      {
+        "id": "6200d941-0e4f-439e-96f7-04f97b6b2df8",
+        "engine": "matching",
+        "question_type": "matching_information",
+        "instruction": "The reading passage has five paragraphs, A–E. Which paragraph contains the following information? You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Paragraph A"
+          },
+          {
+            "id": "B",
+            "text": "Paragraph B"
+          },
+          {
+            "id": "C",
+            "text": "Paragraph C"
+          },
+          {
+            "id": "D",
+            "text": "Paragraph D"
+          },
+          {
+            "id": "E",
+            "text": "Paragraph E"
+          }
+        ],
+        "items": [
+          {
+            "id": "861111ab-b369-4d64-8831-6526faadcd39",
+            "order_index": 5,
+            "prompt": "The reason a Mongoose ObjectId must be converted before performing a strict ownership comparison.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Controllers therefore verify that the authenticated user still exists in the database and compare the task's stored owner reference against the requester's string identifier, converting the Mongoose ObjectId to a string so strict inequality checks behave accurately."
+            },
+            "explanation": "Đoạn D giải thích việc chuyển đổi Mongoose ObjectId sang chuỗi để phép so sánh nghiêm ngặt (`!==`) hoạt động chính xác."
+          },
+          {
+            "id": "75975d04-1609-4c15-ba6f-37e64b4f3b3d",
+            "order_index": 6,
+            "prompt": "How an external API client is used to test both cross-account tampering and valid owner updates.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Finally, testing update and delete routes with a second user's token confirms that cross-account tampering is rejected with a 401 status, whereas requests carrying the legitimate owner's token complete successfully."
+            },
+            "explanation": "Đoạn E mô tả quy trình dùng Postman để kiểm thử từ chối token của user khác (401) và chấp nhận token của chủ sở hữu hợp lệ."
+          },
+          {
+            "id": "63c9b6b8-0e99-4825-911d-fddf981b4199",
+            "order_index": 7,
+            "prompt": "The wrapper utility that forwards asynchronous middleware exceptions to Express's error handler.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Wrapping the asynchronous middleware in express-async-handler ensures that any thrown error is automatically forwarded to Express's centralized error handler without crashing the server."
+            },
+            "explanation": "Đoạn C đề cập `express-async-handler` giúp chuyển tiếp lỗi từ hàm bất đồng bộ tới error handler trung tâm của Express."
+          },
+          {
+            "id": "8c8d295e-62c6-48ab-9d65-9565b0f9a858",
+            "order_index": 8,
+            "prompt": "How the raw Authorization header string is split to isolate the encoded token.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Because the header value arrives as a space-separated string combining the keyword Bearer with the encoded token, the middleware splits the string and extracts the second segment."
+            },
+            "explanation": "Đoạn B mô tả header gồm từ khóa `Bearer` và token cách nhau bởi dấu cách nên middleware tách chuỗi và lấy phần thứ hai."
+          }
+        ]
+      },
+      {
+        "id": "6a4d32ed-edd5-4069-b846-19600bddc52e",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below describing how a protected mutation request is processed. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "flow_steps": [
+          {
+            "step_title": "1. Header Inspection & Token Verification",
+            "body": "The middleware checks for a {{gap_1}} scheme in the Authorization header, extracts the token, and validates it with jwt.verify() using the server's secret key."
+          },
+          {
+            "step_title": "2. User Hydration & Error Handling",
+            "body": "After querying the user without the password field, it calls next(). If the token is missing or invalid, the middleware responds with an HTTP {{gap_2}} status."
+          },
+          {
+            "step_title": "3. Controller Ownership Verification",
+            "body": "For update or delete requests, the controller performs an {{gap_3}} check, converting the task's Mongoose {{gap_4}} to a string before comparing it with the requester's ID."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "a8109337-d482-45d1-8139-5fb6ce3397a9",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "Bearer"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "The authentication middleware begins by inspecting the incoming request's Authorization header to confirm that it exists and follows the standard Bearer scheme."
+            },
+            "explanation": "Đoạn B nêu rõ middleware kiểm tra header Authorization để xác nhận nó tuân theo chuẩn `Bearer` scheme."
+          },
+          {
+            "id": "b4d9a491-640b-46ac-a1af-95bebd8b9f47",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "401",
+              "401 Unauthorized"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Robust error handling inside the middleware distinguishes between two distinct failure modes, both of which result in an HTTP 401 Unauthorized response."
+            },
+            "explanation": "Đoạn C cho biết cả hai trường hợp lỗi xác thực đều trả về mã HTTP `401` (hoặc `401 Unauthorized`)."
+          },
+          {
+            "id": "4cf2202c-7941-4555-a5f2-d6ffee0d589f",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "ownership"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "However, mutation operations—specifically updating or deleting an existing resource—require an additional ownership check beyond simple authentication."
+            },
+            "explanation": "Đoạn D nêu rõ các thao tác thay đổi dữ liệu (cập nhật hoặc xóa) cần thêm bước kiểm tra quyền sở hữu (`ownership` check)."
+          },
+          {
+            "id": "f5e20a5d-5498-481e-8b32-36559fea6465",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "ObjectId"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Controllers therefore verify that the authenticated user still exists in the database and compare the task's stored owner reference against the requester's string identifier, converting the Mongoose ObjectId to a string so strict inequality checks behave accurately."
+            },
+            "explanation": "Đoạn D giải thích cần chuyển đổi `ObjectId` của Mongoose sang chuỗi trước khi so sánh với ID của người gửi request."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,915 @@
+{
+  "chapter_id": "5d7baa85-1ffb-466f-9044-c770f5fced2b",
+  "chapter_number": 9,
+  "slug": "ch-09-dashboard-creation-and-task-form",
+  "title": "Chương 9: Dashboard Creation and Task Form (Tạo Dashboard & Biểu mẫu Task)",
+  "summary": "Chương 9 hướng dẫn bảo vệ trang Dashboard ở phía frontend bằng `useEffect`, `useNavigate` và `useSelector` để chỉ người dùng đã đăng nhập mới truy cập được, khởi tạo `taskSlice.js` với `initialState` và reducer `reset` rồi đăng ký vào Redux `store.js`, đồng thời xây dựng `TaskForm.js` dạng controlled input sử dụng `useState` và `useDispatch` để gửi dữ liệu tạo task.",
+  "questions": [
+    {
+      "id": "4dcf44b1-6ed3-4838-9df4-812e544fb7bb",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "basic",
+      "prompt": "Trong file `Dashboard.js`, hook `useNavigate` được import từ thư viện nào để thực hiện điều hướng lập trình (programmatic navigation)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Từ gói `react-router-dom` để trả về hàm chuyển hướng giữa các route."
+        },
+        {
+          "id": "b",
+          "text": "Từ gói `react-redux` để đồng bộ trạng thái đường dẫn vào global store."
+        },
+        {
+          "id": "c",
+          "text": "Từ gói `react` cốt lõi giống như `useState` và `useEffect`."
+        },
+        {
+          "id": "d",
+          "text": "Từ gói `@reduxjs/toolkit` để kích hoạt chuyển trang sau khi gọi API."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`useNavigate` là hook của `react-router-dom` (v6) giúp điều hướng sang một route cụ thể bằng code như `navigate('/login')`. Phương án b sai vì `react-redux` chỉ cung cấp `useSelector` và `useDispatch`; phương án c sai vì `react` không quản lý định tuyến URL; phương án d sai vì `@reduxjs/toolkit` chỉ quản lý state và async thunk. (Tham chiếu: Chương 9 – Mục Changing Dashboard Logic)"
+    },
+    {
+      "id": "45322873-3624-464f-9dac-b68efb198335",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "difficulty": "basic",
+      "prompt": "Hook `useSelector` trong `react-redux` đảm nhiệm vai trò gì bên trong component `Dashboard`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khởi tạo một biến trạng thái cục bộ chỉ tồn tại riêng trong component đó."
+        },
+        {
+          "id": "b",
+          "text": "Đọc và trích xuất dữ liệu từ global state (như `state.auth`) trong Redux store."
+        },
+        {
+          "id": "c",
+          "text": "Gửi trực tiếp một action object hoặc async thunk lên reducer để cập nhật dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Tự động lưu trữ thông tin phiên đăng nhập của người dùng vào `localStorage`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`useSelector` cho phép component đăng ký lắng nghe và lấy dữ liệu từ Redux store toàn cục, ví dụ `const { user } = useSelector(state => state.auth)`. Phương án a mô tả `useState`; phương án c mô tả `useDispatch`; phương án d không phải nhiệm vụ của `useSelector`. (Tham chiếu: Chương 9 – Mục Changing Dashboard Logic)"
+    },
+    {
+      "id": "fe4ca821-5a4d-4284-90bd-f3a0024f2af7",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "difficulty": "applied",
+      "prompt": "Khi người dùng chưa đăng nhập mở trực tiếp địa chỉ `http://localhost:3000/`, điều gì sẽ xảy ra sau khi bổ sung logic bảo vệ trong `Dashboard.js`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trang Dashboard vẫn hiển thị bình thường nhưng ẩn hoàn toàn biểu mẫu tạo công việc."
+        },
+        {
+          "id": "b",
+          "text": "Ứng dụng ném ngoại lệ `TypeError` và hiển thị màn hình trắng tại route gốc."
+        },
+        {
+          "id": "c",
+          "text": "`useEffect` phát hiện `user` không tồn tại và điều hướng ngay sang `/login`."
+        },
+        {
+          "id": "d",
+          "text": "Trình duyệt mở một hộp thoại cảnh báo mặc định yêu cầu nhập lại mật khẩu."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong `Dashboard.js`, `useEffect` kiểm tra điều kiện `if (!user) navigate('/login')`. Khi chưa có `user` trong `state.auth`, người dùng truy cập `/` sẽ bị chuyển hướng sang `http://localhost:3000/login`. Các phương án a, b, d không phản ánh cơ chế chuyển hướng bằng `useNavigate`. (Tham chiếu: Chương 9 – Mục Changing Dashboard Logic)"
+    },
+    {
+      "id": "b2aaed66-b3be-49fc-a108-786003553cdb",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "advanced",
+      "prompt": "Vì sao đoạn JSX trong `Dashboard.js` viết `<h1>Welcome {user && user.name}</h1>` thay vì viết trực tiếp `{user.name}`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì cú pháp JSX không hỗ trợ truy cập thuộc tính bằng dấu chấm nếu thiếu toán tử `&&`."
+        },
+        {
+          "id": "b",
+          "text": "Vì `user.name` là một hàm bất đồng bộ cần được kích hoạt điều kiện trước khi gọi."
+        },
+        {
+          "id": "c",
+          "text": "Vì toán tử `&&` giúp chuyển đổi kiểu dữ liệu của `user.name` từ mảng sang chuỗi ký tự."
+        },
+        {
+          "id": "d",
+          "text": "Vì trong lần render đầu tiên trước khi `useEffect` chuyển hướng, `user` có thể là `null`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`useEffect` chạy sau khi component render lần đầu. Nếu `user` đang là `null` hoặc `undefined` mà viết `{user.name}`, JavaScript sẽ báo lỗi không thể đọc thuộc tính `name` của `null`. Toán tử `user && user.name` đóng vai trò bảo vệ (guard) để tránh lỗi runtime này. Các phương án a, b, c đều sai về bản chất JavaScript/JSX. (Tham chiếu: Chương 9 – Mục Changing Dashboard Logic)"
+    },
+    {
+      "id": "ee919f21-0347-4df9-864b-6ce9c8459041",
+      "order_index": 5,
+      "question_type": "multi_select",
+      "difficulty": "advanced",
+      "prompt": "Những nhận định nào sau đây ĐÚNG về dependency array `[user, navigate]` trong `useEffect` của `Dashboard.js`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giúp `useEffect` chạy lại mỗi khi giá trị `user` thay đổi (ví dụ lúc người dùng đăng xuất)."
+        },
+        {
+          "id": "b",
+          "text": "Bắt buộc `Dashboard` phải gọi API lấy danh sách task mỗi khi đường dẫn URL thay đổi."
+        },
+        {
+          "id": "c",
+          "text": "Đưa `navigate` vào mảng phụ thuộc để tuân thủ quy tắc linter của React Hooks."
+        },
+        {
+          "id": "d",
+          "text": "Ngăn không cho component `Dashboard` render lại giao diện khi state `auth` cập nhật."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Đặt `user` trong `[user, navigate]` đảm bảo nếu `user` trở về `null` (chẳng hạn sau khi logout), `useEffect` sẽ kích hoạt lại và chuyển hướng về `/login`; đồng thời đưa `navigate` vào mảng giúp tuân thủ quy tắc `exhaustive-deps` của React. Phương án b sai vì ở Chương 9 chưa gọi API lấy task; phương án d sai vì dependency array không ngăn component re-render. (Tham chiếu: Chương 9 – Mục Changing Dashboard Logic)"
+    },
+    {
+      "id": "2a10dad9-609b-4f26-bfaf-2541aca3b7ca",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "basic",
+      "prompt": "Theo cấu trúc tổ chức dự án trong chương, hai file `taskSlice.js` và `taskService.js` được đặt ở thư mục nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bên trong thư mục `features/tasks` tương tự cách tổ chức logic của `auth`."
+        },
+        {
+          "id": "b",
+          "text": "Bên trong thư mục `components/tasks` cùng cấp với các file giao diện biểu mẫu."
+        },
+        {
+          "id": "c",
+          "text": "Nằm trực tiếp ở thư mục gốc `src/` bên cạnh file cấu hình `store.js`."
+        },
+        {
+          "id": "d",
+          "text": "Bên trong thư mục `pages/dashboard` để chỉ phục vụ riêng cho trang Dashboard."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Giống với tính năng xác thực (`features/auth`), toàn bộ logic Redux của task gồm `taskSlice.js` và `taskService.js` được gom vào thư mục `features/tasks`. Các phương án b, c, d không đúng với quy ước kiến trúc theo feature của dự án. (Tham chiếu: Chương 9 – Mục Creating Task Slice)"
+    },
+    {
+      "id": "d87f9c48-618f-4435-8b4c-fe9cbfd821c9",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "difficulty": "basic",
+      "prompt": "Trong Redux Toolkit, hàm `createSlice` kết hợp hai thành phần cốt lõi nào lại với nhau?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store và middleware xử lý định tuyến."
+        },
+        {
+          "id": "b",
+          "text": "Action creators và reducer tương ứng."
+        },
+        {
+          "id": "c",
+          "text": "Component giao diện và hàm gọi API."
+        },
+        {
+          "id": "d",
+          "text": "Global store và hook `useSelector`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`createSlice` tự động sinh ra action creators (`taskSlice.actions`) dựa trên các hàm trong `reducers` và tạo ra hàm `reducer` (`taskSlice.reducer`), giúp giảm mã lặp so với Redux truyền thống. Các phương án a, c, d ghép sai vai trò của `createSlice`. (Tham chiếu: Chương 9 – Mục Creating Task Slice)"
+    },
+    {
+      "id": "0cdc74de-65f7-48cb-9088-9917f519549e",
+      "order_index": 8,
+      "question_type": "multi_select",
+      "difficulty": "basic",
+      "prompt": "Trong `taskSlice.js`, đối tượng `initialState` được khởi tạo gồm những cặp khóa–giá trị nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`tasks: null` để phân biệt trạng thái chưa tải với danh sách rỗng."
+        },
+        {
+          "id": "b",
+          "text": "`tasks: []` để lưu mảng các công việc ban đầu ở trạng thái rỗng."
+        },
+        {
+          "id": "c",
+          "text": "`isAuthenticated: false` để theo dõi quyền truy cập của người dùng."
+        },
+        {
+          "id": "d",
+          "text": "`isError: false`, `isSuccess: false`, `isLoading: false` và `message: ''`."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "d"
+      ],
+      "explanation": "`initialState` của `taskSlice` gồm 5 khóa chuẩn: `tasks: []`, `isError: false`, `isSuccess: false`, `isLoading: false`, và `message: ''`. Phương án a sai vì `tasks` khởi tạo là mảng rỗng `[]` chứ không phải `null`; phương án c sai vì quyền xác thực thuộc `authSlice`, không nằm trong `taskSlice`. (Tham chiếu: Chương 9 – Mục Creating Task Slice)"
+    },
+    {
+      "id": "8226b112-218f-4f83-8b1c-7927bca2010d",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "difficulty": "applied",
+      "prompt": "Trong `taskSlice.js`, hàm reducer `reset: state => initialState` có tác dụng gì khi được gọi trong ứng dụng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa toàn bộ dữ liệu công việc đã lưu trong cơ sở dữ liệu MongoDB."
+        },
+        {
+          "id": "b",
+          "text": "Gỡ bỏ `taskReducer` ra khỏi cấu hình `store.js` khi người dùng đăng xuất."
+        },
+        {
+          "id": "c",
+          "text": "Đưa toàn bộ trạng thái của slice `task` (như `isError`, `isSuccess`, `tasks`) về giá trị ban đầu."
+        },
+        {
+          "id": "d",
+          "text": "Tự động gửi yêu cầu HTTP GET mới nhất để đồng bộ lại danh sách công việc."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Reducer `reset` trả về `initialState`, giúp khôi phục các cờ trạng thái (`isLoading`, `isError`, `isSuccess`, `message`) và mảng `tasks` về mặc định (thường dùng khi rời trang hoặc reset form/session). Nó không đụng đến database (a), không sửa `store.js` (b) và không gọi API (d). (Tham chiếu: Chương 9 – Mục Creating Task Slice)"
+    },
+    {
+      "id": "b3e11960-0161-4f88-9cd0-fc29b0a89c2a",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "difficulty": "applied",
+      "prompt": "Sau khi tạo `taskSlice.js`, bước tiếp theo cần làm trong `store.js` để mọi component đều thấy được trạng thái `tasks` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Import `taskSlice.actions` và gắn vào thuộc tính `middleware` của store."
+        },
+        {
+          "id": "b",
+          "text": "Import `initialState` từ `taskSlice.js` để ghi đè lên `authReducer` hiện có."
+        },
+        {
+          "id": "c",
+          "text": "Gọi trực tiếp `createAsyncThunk` bên trong hàm `configureStore`."
+        },
+        {
+          "id": "d",
+          "text": "Import `taskReducer` (default export từ `taskSlice.js`) và đăng ký vào object `reducer` của store."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Để Redux store quản lý state `tasks`, ta phải import default reducer từ `taskSlice.js` (thường đặt tên là `taskReducer`) và khai báo trong `reducer: { auth: authReducer, tasks: taskReducer }` ở `store.js`. Sau bước này, tab Redux DevTools sẽ hiển thị state `tasks` khởi tạo. (Tham chiếu: Chương 9 – Mục Creating Task Slice)"
+    },
+    {
+      "id": "84a286f5-aca3-4784-9932-cf04600cc22b",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "difficulty": "basic",
+      "prompt": "Sự khác biệt chính về mục đích sử dụng giữa `createSlice` và `createAsyncThunk` khi import từ `@reduxjs/toolkit` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`createSlice` định nghĩa reducer và action đồng bộ; `createAsyncThunk` xử lý tác vụ bất đồng bộ như gọi API."
+        },
+        {
+          "id": "b",
+          "text": "`createSlice` chỉ chạy trên phía backend Node.js; `createAsyncThunk` chỉ chạy trên trình duyệt React."
+        },
+        {
+          "id": "c",
+          "text": "`createSlice` dùng để quản lý form input; `createAsyncThunk` dùng để điều hướng giữa các route."
+        },
+        {
+          "id": "d",
+          "text": "`createSlice` thay thế hoàn toàn `store.js`; `createAsyncThunk` thay thế hook `useState`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong `taskSlice.js`, `createSlice` tạo ra cấu trúc slice (state, reducers, actions), còn `createAsyncThunk` được dùng để viết các action bất đồng bộ (như gửi request tạo hoặc lấy task từ server). Các phương án b, c, d đều hiểu sai phạm vi hoạt động của hai API này. (Tham chiếu: Chương 9 – Mục Creating Task Slice)"
+    },
+    {
+      "id": "f7d1d425-b677-4c1c-8736-6fed6b7bcca1",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "applied",
+      "prompt": "Trong `TaskForm.js`, thẻ `<input type='text' id='text' value={text} onChange={e => setText(e.target.value)} />` thể hiện kỹ thuật nào của React?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Uncontrolled component sử dụng `useRef` để đọc giá trị khi submit."
+        },
+        {
+          "id": "b",
+          "text": "Controlled component gắn chặt giá trị hiển thị của input với state `text` của `useState`."
+        },
+        {
+          "id": "c",
+          "text": "Two-way binding trực tiếp với Redux store mà không cần qua local state."
+        },
+        {
+          "id": "d",
+          "text": "Event delegation gắn sự kiện lắng nghe lên toàn bộ cây DOM của `Dashboard`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi `value={text}` được gán từ state của `useState` và mọi thay đổi khi gõ đều cập nhật state qua `onChange={e => setText(e.target.value)}`, ô input trở thành controlled component — React kiểm soát hoàn toàn giá trị của nó. Phương án a trái ngược vì không dùng `useRef`; c và d không đúng cơ chế. (Tham chiếu: Chương 9 – Mục Creating Task Form)"
+    },
+    {
+      "id": "234136bd-f06b-487f-8f5e-4f0b8b730b43",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "difficulty": "advanced",
+      "prompt": "Điều gì sẽ xảy ra nếu trong hàm `onSubmit` của `TaskForm.js`, lập trình viên quên gọi lệnh `e.preventDefault()`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hàm `setText('')` sẽ không thể xóa nội dung đang có trong ô nhập liệu."
+        },
+        {
+          "id": "b",
+          "text": "Hook `useDispatch` sẽ tự động chuyển đổi `createTask` thành tác vụ đồng bộ."
+        },
+        {
+          "id": "c",
+          "text": "Trình duyệt thực hiện hành vi submit mặc định làm tải lại (refresh) toàn bộ trang."
+        },
+        {
+          "id": "d",
+          "text": "Thẻ `<button type='submit'>` bị vô hiệu hóa và không kích hoạt sự kiện `onSubmit`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Hành vi mặc định của thẻ `<form>` trong HTML khi submit là gửi request và reload lại trang web, làm mất trạng thái ứng dụng SPA. Gọi `e.preventDefault()` ngăn trình duyệt tải lại trang để React và Redux xử lý dữ liệu mượt mà trên client. (Tham chiếu: Chương 9 – Mục Creating Task Form)"
+    },
+    {
+      "id": "43166602-83b9-4cac-a25b-2c23457bdee8",
+      "order_index": 14,
+      "question_type": "multi_select",
+      "difficulty": "applied",
+      "prompt": "Trong component `TaskForm`, những thao tác nào được thực hiện tuần tự bên trong hàm `onSubmit(e)` ở cuối Chương 9?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gọi `e.preventDefault()` để chặn tải lại trang."
+        },
+        {
+          "id": "b",
+          "text": "Gọi `dispatch(createTask({ text }))` để gửi dữ liệu công việc mới."
+        },
+        {
+          "id": "c",
+          "text": "Gọi `navigate('/login')` để xác thực lại token người dùng."
+        },
+        {
+          "id": "d",
+          "text": "Gọi `setText('')` để làm rỗng ô nhập liệu sau khi gửi."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Trong phiên bản hoàn chỉnh của `TaskForm.js` ở cuối chương, `onSubmit` lần lượt gọi `e.preventDefault()`, sau đó `dispatch(createTask({ text }))` để gửi object chứa `text`, và cuối cùng `setText('')` để reset input. Phương án c sai vì người dùng đang ở Dashboard đã đăng nhập, không chuyển về `/login`. (Tham chiếu: Chương 9 – Mục Creating Task Form)"
+    },
+    {
+      "id": "97c69395-a82b-43a9-93a3-a9a362834f43",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "difficulty": "advanced",
+      "prompt": "Khi chạy code của Chương 9 với dòng `import { createTask } from '../features/tasks/taskSlice'` trong `TaskForm.js`, cần lưu ý điều gì về hàm `createTask`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`createTask` là một hàm có sẵn được tích hợp mặc định bên trong thư viện `react-redux`."
+        },
+        {
+          "id": "b",
+          "text": "`createTask` thực chất là tên bí danh (alias) của reducer `reset` trong `taskSlice.js`."
+        },
+        {
+          "id": "c",
+          "text": "`createTask` chỉ nhận tham số là một chuỗi thuần `text` thay vì object `{ text }`."
+        },
+        {
+          "id": "d",
+          "text": "`createTask` mới được import và dispatch trước ở Chương 9, phần cài đặt thực sự sẽ viết ở Chương 10."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Tác giả nêu rõ ở cuối mục Creating Task Form rằng phương thức `createTask` chưa được tạo trong `taskSlice.js` ở Chương 9 mà sẽ được hoàn thiện (bằng `createAsyncThunk`) ở Chương 10. Lưu ý khi truyền tham số cũng phải truyền dạng object `{ text }`, không phải chuỗi thuần. (Tham chiếu: Chương 9 – Mục Creating Task Form)"
+    },
+    {
+      "id": "2fcdca5e-b3ee-4e6d-8401-37a1009f0088",
+      "order_index": 16,
+      "question_type": "multi_select",
+      "difficulty": "basic",
+      "prompt": "Khi tích hợp `TaskForm` vào `Dashboard.js`, những yếu tố nào sau đây đảm bảo giao diện hoạt động đúng và dễ tiếp cận (accessible)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt `<TaskForm />` bên ngoài cặp thẻ Fragment `<>...</>` của `Dashboard`."
+        },
+        {
+          "id": "b",
+          "text": "Import `TaskForm` từ `'./TaskForm'` và đặt `<TaskForm />` ngay sau `<section className='heading'>`."
+        },
+        {
+          "id": "c",
+          "text": "Gắn `htmlFor='text'` trên `<label>` trùng khớp với `id='text'` của thẻ `<input>`."
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc nút `Add Task` phải có sự kiện `onClick={onSubmit}` thay vì `type='submit'`."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c"
+      ],
+      "explanation": "Trong `Dashboard.js`, `<TaskForm />` được import và đặt bên trong Fragment ngay dưới `<section className='heading'>`. Trong `TaskForm.js`, `htmlFor='text'` liên kết nhãn với `<input id='text'>`. Phương án a sai vì JSX chỉ trả về một phần tử gốc (Fragment); phương án d sai vì nút có `type='submit'` nằm trong `<form>` sẽ tự kích hoạt `onSubmit` của form. (Tham chiếu: Chương 9 – Mục Creating Task Form)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "a99d6493-fd96-42a0-84c6-35c51c5def3e",
+      "order_index": 1,
+      "front_text": "Mục tiêu chính của việc chỉnh sửa `Dashboard.js` ở đầu Chương 9 là gì?",
+      "back_text": "Giới hạn trang Dashboard chỉ dành cho người dùng đã đăng nhập (`user` tồn tại); nếu chưa đăng nhập sẽ tự động chuyển hướng sang `/login`.\n\nVí dụ: `if (!user) navigate('/login')`",
+      "hint": "Bảo vệ route Dashboard"
+    },
+    {
+      "id": "f5a6ce1a-b878-4c7c-a317-2c716be25640",
+      "order_index": 2,
+      "front_text": "`useNavigate` đến từ thư viện nào và trả về gì?",
+      "back_text": "Import từ `react-router-dom`. Nó trả về một hàm (thường đặt tên `navigate`) dùng để chuyển route bằng code.\n\nVí dụ: `const navigate = useNavigate(); navigate('/login')`",
+      "hint": "Hook điều hướng của React Router"
+    },
+    {
+      "id": "dcfbf97e-7149-4f45-a43c-9f0606c3924e",
+      "order_index": 3,
+      "front_text": "Cách lấy `user` từ global Redux state trong `Dashboard.js`?",
+      "back_text": "Dùng hook `useSelector` từ `react-redux` để đọc `state.auth`.\n\nVí dụ: `const { user } = useSelector(state => state.auth)`",
+      "hint": "Hook đọc store từ react-redux"
+    },
+    {
+      "id": "97daf3d0-5df3-4463-9e1e-bbfc4f4bb577",
+      "order_index": 4,
+      "front_text": "Tại sao kiểm tra `if (!user) navigate('/login')` được đặt trong `useEffect` với `[user, navigate]`?",
+      "back_text": "Để thực hiện tác vụ điều hướng (side effect) sau khi render và tự động chạy lại mỗi khi `user` thay đổi (như khi đăng xuất).\n\nQuy tắc: Đưa cả `user` và `navigate` vào dependency array.",
+      "hint": "Side effect khi user thay đổi"
+    },
+    {
+      "id": "4c7a3275-4950-4176-bbb2-0ddc68127d21",
+      "order_index": 5,
+      "front_text": "Khi chưa có `user` state mà truy cập `http://localhost:3000/`, điều gì diễn ra?",
+      "back_text": "Ứng dụng tự động chuyển hướng từ `/` sang `http://localhost:3000/login`. Sau khi đăng nhập bằng email và mật khẩu hợp lệ, người dùng mới được vào lại Dashboard.",
+      "hint": "Chuyển hướng khi thiếu user"
+    },
+    {
+      "id": "0d6088ec-b6e8-441c-9cb0-8cc7edb7af5a",
+      "order_index": 6,
+      "front_text": "Tại sao viết `{user && user.name}` trong `<h1>Welcome {user && user.name}</h1>`?",
+      "back_text": "Để tránh lỗi runtime `TypeError` khi `user` là `null` ở lần render đầu tiên trước khi `useEffect` kịp chuyển hướng.\n\nQuy tắc nhớ: Short-circuit `&&` kiểm tra `user` tồn tại trước khi đọc `.name`.",
+      "hint": "Phòng tránh lỗi đọc null"
+    },
+    {
+      "id": "e6dae75a-cf03-489b-b2db-9c7571d78d1b",
+      "order_index": 7,
+      "front_text": "Thư mục `features/tasks/` chứa hai file nào?",
+      "back_text": "Gồm `taskSlice.js` (quản lý Redux state, reducers, actions) và `taskService.js` (chứa các hàm gọi HTTP API về sau), tương tự cấu trúc của `features/auth/`.",
+      "hint": "Hai file Redux và API service"
+    },
+    {
+      "id": "0a995112-78e6-449e-9d5f-4da7cb814837",
+      "order_index": 8,
+      "front_text": "Phân biệt vai trò của `createSlice` và `createAsyncThunk` trong `@reduxjs/toolkit`?",
+      "back_text": "- `createSlice`: Tạo slice kết hợp cả reducer và action đồng bộ.\n- `createAsyncThunk`: Tạo action bất đồng bộ (dùng để gọi API lên backend).",
+      "hint": "Đồng bộ vs bất đồng bộ"
+    },
+    {
+      "id": "4026a438-7c99-4dbb-9ca9-b433769b1d86",
+      "order_index": 9,
+      "front_text": "5 thuộc tính chuẩn trong `initialState` của `taskSlice.js` là gì?",
+      "back_text": "`tasks: []`, `isError: false`, `isSuccess: false`, `isLoading: false`, `message: ''`.\n\nMẹo nhớ: 1 mảng dữ liệu (`tasks`), 3 cờ boolean (`Error/Success/Loading`), 1 chuỗi thông báo (`message`).",
+      "hint": "1 mảng, 3 boolean, 1 chuỗi"
+    },
+    {
+      "id": "87470952-6f7c-4474-8e5a-f892cdf34f8a",
+      "order_index": 10,
+      "front_text": "Reducer `reset` trong `taskSlice.js` được viết như thế nào và dùng để làm gì?",
+      "back_text": "`reset: state => initialState`\nDùng để khôi phục toàn bộ state của slice `task` về trạng thái `initialState` ban đầu.",
+      "hint": "Khôi phục state về mặc định"
+    },
+    {
+      "id": "feb83dfb-553d-4aa3-8a6c-b8103f858dd4",
+      "order_index": 11,
+      "front_text": "Hai câu lệnh export ở cuối file `taskSlice.js` gồm những gì?",
+      "back_text": "1. Named export cho action: `export const { reset } = taskSlice.actions`\n2. Default export cho reducer: `export default taskSlice.reducer`",
+      "hint": "Xuất action và reducer"
+    },
+    {
+      "id": "3986b850-4ee3-4b33-ae81-719f33c825ad",
+      "order_index": 12,
+      "front_text": "Làm sao kích hoạt state `tasks` cho toàn ứng dụng và kiểm tra state khởi tạo?",
+      "back_text": "Import `taskReducer` vào `store.js` để đăng ký vào Redux store. Sau khi đăng nhập tại `http://localhost:3000/`, mở tab Redux DevTools trong developer console để kiểm tra state `tasks`.",
+      "hint": "Đăng ký store và DevTools"
+    },
+    {
+      "id": "47c150f6-0b4d-46eb-b8b6-bd5a0f402f4f",
+      "order_index": 13,
+      "front_text": "Component `TaskForm.js` được lưu ở đâu và gắn vào `Dashboard.js` như thế nào?",
+      "back_text": "Lưu tại `components/TaskForm.js`. Trong `Dashboard.js`, `import TaskForm from './TaskForm'` và đặt `<TaskForm />` ngay bên dưới `<section className='heading'>` trong Fragment `<>...</>`.",
+      "hint": "Vị trí file và nhúng JSX"
+    },
+    {
+      "id": "0af9ac5b-00c4-4f42-8611-f4342e5032ed",
+      "order_index": 14,
+      "front_text": "Làm thế nào để tạo Controlled Input cho tên công việc trong `TaskForm.js`?",
+      "back_text": "Khởi tạo `const [text, setText] = useState('')`, sau đó gán `value={text}` và `onChange={e => setText(e.target.value)}` cho thẻ `<input>`.",
+      "hint": "useState kết hợp value và onChange"
+    },
+    {
+      "id": "c9ca7616-fdc4-4e5c-968b-036b01118e62",
+      "order_index": 15,
+      "front_text": "Thuộc tính `htmlFor='text'` trên `<label>` trong `TaskForm.js` có ý nghĩa gì?",
+      "back_text": "Liên kết `<label>` với thẻ `<input id='text'>` cùng giá trị `id`, giúp người dùng click vào chữ `Task` vẫn focus vào ô nhập và tăng khả năng truy cập (accessibility).",
+      "hint": "Liên kết label với input"
+    },
+    {
+      "id": "e201c11f-7cff-4495-8e5b-db2dbce29b94",
+      "order_index": 16,
+      "front_text": "Tại sao phải gọi `e.preventDefault()` ở dòng đầu của `onSubmit`?",
+      "back_text": "Ngăn hành vi mặc định của trình duyệt là tải lại (refresh) toàn bộ trang khi nhấn nút `<button type='submit'>Add Task</button>`, tránh làm mất state của ứng dụng React.",
+      "hint": "Chặn reload trang khi submit"
+    },
+    {
+      "id": "6edfa193-cc02-4be3-9890-0696fd3f77e5",
+      "order_index": 17,
+      "front_text": "Cách dùng `useDispatch` để gửi dữ liệu công việc mới trong `TaskForm.js`?",
+      "back_text": "Khởi tạo `const dispatch = useDispatch()`, sau đó trong `onSubmit` gọi `dispatch(createTask({ text }))` (truyền object chứa `text`).",
+      "hint": "Hook gửi action kèm payload"
+    },
+    {
+      "id": "87564895-0be3-4617-84c8-880239d85a6d",
+      "order_index": 18,
+      "front_text": "Sau khi `dispatch(createTask({ text }))` trong `onSubmit`, cần gọi thêm lệnh gì và `createTask` được hoàn thiện ở đâu?",
+      "back_text": "Gọi `setText('')` để xóa trắng ô input sau khi gửi. Lưu ý: `createTask` mới được import/dispatch trước ở Chương 9, phần cài đặt thực sự sẽ viết ở Chương 10.",
+      "hint": "Xóa input và Chương 10"
+    }
+  ],
+  "reading": {
+    "id": "9860ff8a-9458-4ca6-b8aa-8593c4b7639f",
+    "title": "Client-Side Route Guarding, Feature Slices, and Controlled Task Forms in MERN",
+    "word_count": 508,
+    "estimated_minutes": 8,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "In modern single-page applications built with React, client-side routing provides seamless transitions between views without requesting full HTML documents from a server. However, this responsiveness introduces an architectural vulnerability when sensitive routes—such as an authenticated task dashboard—remain accessible to unauthenticated visitors. To enforce access control on the client side, developers pair a navigation hook like useNavigate from react-router-dom with a global state selector such as useSelector from react-redux. Inside the protected component, a useEffect hook evaluates whether a valid user object exists in the authentication slice immediately after mounting and whenever dependencies change. If the user credential is absent, the effect triggers an immediate redirect to the login route, preventing unauthorized exposure of dashboard controls. Furthermore, rendering personalized greetings requires defensive expressions such as checking user existence before accessing nested properties, because React executes the initial render pass before side-effect hooks fire."
+      },
+      {
+        "label": "B",
+        "text": "Alongside route protection, scalable MERN applications isolate domain data into dedicated Redux Toolkit slices organized by feature rather than technical file type. Creating a dedicated tasks directory inside a features folder—housing both a slice definition and an accompanying service module—mirrors the authentication architecture and clarifies separation of concerns. Within the slice file, the createSlice utility unifies action creators and reducer logic under a single named namespace, eliminating boilerplate switch statements. Its initial state object typically pairs an empty collection array for domain records with boolean status flags—covering loading, success, and error states—plus a diagnostic message string. A synchronous reset reducer returning the initial state allows components to clear stale status indicators cleanly. Once the slice reducer is registered in the central Redux store, developer tools can inspect the initialized state tree across every connected route."
+      },
+      {
+        "label": "C",
+        "text": "Capturing user input within a protected dashboard relies on controlled form components that keep the Document Object Model synchronized with React's local component state. Rather than querying DOM nodes directly upon submission, a task creation form binds an input element's value attribute to a state variable managed by useState and updates that variable on every keystroke via an onChange handler. When the user submits the form, the submit handler invokes preventDefault on the synthetic event object to suppress the browser's default page-reload behavior, which would otherwise wipe in-memory application state. Accessibility is simultaneously preserved by pairing each label's htmlFor attribute with the corresponding input's unique identifier and assigning an explicit submit type to the action button."
+      },
+      {
+        "label": "D",
+        "text": "The final bridge between local user interaction and global application state occurs when the form dispatches an action payload to the Redux store. By initializing a dispatch function through the useDispatch hook, the form's submission handler can forward the captured text inside a structured object to an asynchronous thunk creator imported from the task slice. Immediately after dispatching this creation request, the component resets its local input state to an empty string so the user can enter subsequent items without manual deletion. Crucially, even when the underlying asynchronous thunk implementation is deferred to a later development phase, establishing the dispatch contract and controlled UI early enables teams to verify state flow and component composition independently."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_headings",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Bộ 3 dạng câu hỏi IELTS gồm True/False/Not Given (`tfng`), Matching Headings (`matching_headings`) và Flow-Chart Completion (`flow_chart_completion`) phối hợp kiểm tra toàn diện: (1) khả năng đối chiếu chi tiết kỹ thuật và bẫy suy diễn về vòng đời `useEffect`/Redux (`tfng`), (2) năng lực nắm bắt cấu trúc kiến trúc từ bảo vệ route đến slice và form (`matching_headings`), và (3) tư duy theo dõi luồng thực thi tuần tự từ kiểm tra xác thực đến `useDispatch` (`flow_chart_completion`).",
+    "sections": [
+      {
+        "id": "79e98399-ca8c-4644-8b32-520ec827e208",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "7f74c8aa-f8ea-4895-89e3-b5958ffe8691",
+            "order_index": 1,
+            "prompt": "Because React runs its initial render before `useEffect` executes, accessing properties on an unverified `user` object can cause errors unless guarded.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Furthermore, rendering personalized greetings requires defensive expressions such as checking user existence before accessing nested properties, because React executes the initial render pass before side-effect hooks fire."
+            },
+            "explanation": "Đoạn A khẳng định React thực hiện lần render đầu tiên trước khi side-effect hook (`useEffect`) chạy, nên cần biểu thức kiểm tra tồn tại `user` trước khi đọc thuộc tính lồng nhau."
+          },
+          {
+            "id": "ebee3718-f59e-4afe-b3f8-26dedc992457",
+            "order_index": 2,
+            "prompt": "Organizing Redux logic into feature folders such as `tasks` requires developers to write manual `switch` statements inside every slice.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Within the slice file, the createSlice utility unifies action creators and reducer logic under a single named namespace, eliminating boilerplate switch statements."
+            },
+            "explanation": "Thông tin này sai (FALSE) vì đoạn B nêu rõ `createSlice` hợp nhất action creator và reducer, giúp loại bỏ các câu lệnh `switch` rườm rà."
+          },
+          {
+            "id": "e182b635-d4e0-4267-b2e8-8e70bfe5bae2",
+            "order_index": 3,
+            "prompt": "Redux DevTools automatically blocks unauthenticated users from viewing the initialized `tasks` state in production builds.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Once the slice reducer is registered in the central Redux store, developer tools can inspect the initialized state tree across every connected route."
+            },
+            "explanation": "Đoạn B chỉ đề cập rằng sau khi đăng ký reducer vào store, developer tools có thể kiểm tra cây state khởi tạo; hoàn toàn không nhắc đến việc Redux DevTools chặn người dùng ở bản production (NOT GIVEN)."
+          },
+          {
+            "id": "6c09f60f-67e9-416a-b058-19da7f2f98ba",
+            "order_index": 4,
+            "prompt": "Without calling `preventDefault` during form submission, the browser's default reload behavior can erase in-memory application state.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "When the user submits the form, the submit handler invokes preventDefault on the synthetic event object to suppress the browser's default page-reload behavior, which would otherwise wipe in-memory application state."
+            },
+            "explanation": "Đoạn C xác nhận rõ rằng nếu không gọi `preventDefault`, hành vi tải lại trang mặc định của trình duyệt sẽ xóa sạch state đang lưu trong bộ nhớ."
+          }
+        ]
+      },
+      {
+        "id": "ce4728a4-6f89-4bdd-9b37-e11fef147a6d",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the correct heading for each paragraph (A–D) from the list of headings below. There are two extra headings you do not need to use.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "i",
+            "text": "Synchronizing local form inputs and preventing unwanted browser reloads"
+          },
+          {
+            "id": "ii",
+            "text": "Configuring backend database schemas for storing task collections"
+          },
+          {
+            "id": "iii",
+            "text": "Guarding client-side routes and preventing premature property-access errors"
+          },
+          {
+            "id": "iv",
+            "text": "Connecting form submission to Redux dispatch and clearing local state"
+          },
+          {
+            "id": "v",
+            "text": "Structuring feature-based Redux slices, status flags, and store registration"
+          },
+          {
+            "id": "vi",
+            "text": "Replacing React local state with browser cookies for offline persistence"
+          }
+        ],
+        "items": [
+          {
+            "id": "d9109fc9-7c8b-4b29-b46b-6d44c65a8d28",
+            "order_index": 5,
+            "prompt": "Paragraph A",
+            "correct_option_id": "iii",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "To enforce access control on the client side, developers pair a navigation hook like useNavigate from react-router-dom with a global state selector such as useSelector from react-redux."
+            },
+            "explanation": "Đoạn A tập trung vào kiểm soát truy cập route ở client bằng `useNavigate` + `useSelector` và dùng biểu thức phòng vệ khi render lời chào."
+          },
+          {
+            "id": "e1aeaae0-328e-4653-b2aa-76af951c29e8",
+            "order_index": 6,
+            "prompt": "Paragraph B",
+            "correct_option_id": "v",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Alongside route protection, scalable MERN applications isolate domain data into dedicated Redux Toolkit slices organized by feature rather than technical file type."
+            },
+            "explanation": "Đoạn B trình bày cách tổ chức slice theo feature (`tasks`), `createSlice`, các cờ trạng thái trong `initialState` và đăng ký vào store."
+          },
+          {
+            "id": "1bf9c8d7-9267-4cc9-98fb-90da6d6e1046",
+            "order_index": 7,
+            "prompt": "Paragraph C",
+            "correct_option_id": "i",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Capturing user input within a protected dashboard relies on controlled form components that keep the Document Object Model synchronized with React's local component state."
+            },
+            "explanation": "Đoạn C mô tả controlled input đồng bộ DOM với local state và gọi `preventDefault` để chặn tải lại trang khi submit."
+          },
+          {
+            "id": "88734b51-25d4-4e11-b4ce-d8c0e60ac9b1",
+            "order_index": 8,
+            "prompt": "Paragraph D",
+            "correct_option_id": "iv",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "The final bridge between local user interaction and global application state occurs when the form dispatches an action payload to the Redux store."
+            },
+            "explanation": "Đoạn D giải thích bước dùng `useDispatch` để gửi payload tạo task lên Redux store rồi xóa trắng ô nhập liệu."
+          }
+        ]
+      },
+      {
+        "id": "898f8512-bf94-404a-af1f-d3b878996198",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "flow_steps": [
+          {
+            "step_title": "1. Route Access Verification",
+            "body": "When the Dashboard mounts, `useEffect` checks global `auth` state via `useSelector`. If the user object is missing, `useNavigate` triggers an immediate {{gap_1}} to the login page."
+          },
+          {
+            "step_title": "2. Feature Slice & Store Setup",
+            "body": "Inside the tasks feature folder, `createSlice` defines `initialState` with an empty array, status flags, a diagnostic {{gap_2}} string, and a synchronous `reset` reducer before registration in the central store."
+          },
+          {
+            "step_title": "3. Controlled Form Capture",
+            "body": "In `TaskForm`, an input's `value` binds to `useState` and updates via `onChange`. On submit, the handler calls `preventDefault` on the {{gap_3}} to avoid wiping in-memory state."
+          },
+          {
+            "step_title": "4. Action Dispatch & Reset",
+            "body": "Using `useDispatch`, the handler sends the captured text inside a {{gap_4}} to the task slice's async thunk creator, then resets local input state to an empty string."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "bd412c48-729a-430d-90a7-11ba98eaf9e1",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "redirect",
+              "immediate redirect"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "If the user credential is absent, the effect triggers an immediate redirect to the login route, preventing unauthorized exposure of dashboard controls."
+            },
+            "explanation": "Đoạn A dùng cụm `immediate redirect` (đáp án hợp lệ tối đa 2 từ: `redirect` hoặc `immediate redirect`)."
+          },
+          {
+            "id": "4e3ef0f6-2c38-42a7-854e-9fd236920ab1",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "message"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Its initial state object typically pairs an empty collection array for domain records with boolean status flags—covering loading, success, and error states—plus a diagnostic message string."
+            },
+            "explanation": "Đoạn B nêu rõ `initialState` có các cờ boolean và một `diagnostic message string`, nên từ cần điền trước `string` là `message`."
+          },
+          {
+            "id": "69695747-6840-4bd4-9bd6-d1cb0c50cd64",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "synthetic event",
+              "event object"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "When the user submits the form, the submit handler invokes preventDefault on the synthetic event object to suppress the browser's default page-reload behavior, which would otherwise wipe in-memory application state."
+            },
+            "explanation": "Đoạn C viết `invokes preventDefault on the synthetic event object`, đáp án tối đa 2 từ là `synthetic event` hoặc `event object`."
+          },
+          {
+            "id": "64289d23-167d-42df-b5c0-d78cebafa53f",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "structured object"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "By initializing a dispatch function through the useDispatch hook, the form's submission handler can forward the captured text inside a structured object to an asynchronous thunk creator imported from the task slice."
+            },
+            "explanation": "Đoạn D mô tả handler gửi text bên trong một `structured object` tới asynchronous thunk creator."
+          }
+        ]
+      }
+    ]
+  }
+}

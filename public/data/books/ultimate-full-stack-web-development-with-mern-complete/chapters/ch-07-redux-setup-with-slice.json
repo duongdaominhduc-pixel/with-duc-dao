@@ -1,0 +1,1061 @@
+{
+  "chapter_id": "025f8af8-1770-45e7-8497-2c1329fd7c7b",
+  "chapter_number": 7,
+  "slug": "ch-07-redux-setup-with-slice",
+  "title": "Chương 7: Redux Setup with Slice (Thiết lập Redux Toolkit & Slice)",
+  "summary": "Chương 7 hướng dẫn tích hợp Redux Toolkit vào ứng dụng MERN thông qua mô hình Slice (`authSlice.js`) và `configureStore` (`store.js`), tách tầng gọi API bằng `axios` trong `authService.js`, xử lý bất đồng bộ bằng `createAsyncThunk` và `extraReducers`, đồng thời kết nối trang `Register.js` với `useSelector`, `useDispatch`, `react-toastify`, `Spinner` và kiểm thử luồng đăng ký từ frontend tới MongoDB.",
+  "questions": [
+    {
+      "id": "51b6a601-7150-4924-8d74-480711f6ddb0",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động lưu toàn bộ Redux store vào MongoDB mà không cần API backend"
+        },
+        {
+          "id": "b",
+          "text": "Gộp logic reducer và action creator vào cùng một slice thay vì tách file riêng"
+        },
+        {
+          "id": "c",
+          "text": "Thay thế hoàn toàn `useSelector` và `useDispatch` bằng React Context"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ cho phép xử lý các tác vụ đồng bộ và loại bỏ middleware thunk"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Redux Toolkit dùng `createSlice` để hợp nhất reducer và action creator vào một module duy nhất, giảm boilerplate so với việc tách riêng file action types, action creators và reducer. Các phương án khác sai vì Redux Toolkit không tự kết nối MongoDB, vẫn dùng `useSelector`/`useDispatch` và tích hợp sẵn thunk cho tác vụ bất đồng bộ. (Tham chiếu: Chương 7 – Mục Redux setup with a toolkit)",
+      "prompt": "Trong Redux Toolkit, điểm cải tiến cốt lõi của hàm `createSlice` so với cách viết Redux truyền thống là gì?"
+    },
+    {
+      "id": "bfda7428-f445-4153-9dcb-ae1f469f65fd",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Từ `localStorage.getItem('user')` đã parse JSON, hoặc `null` nếu chưa có"
+        },
+        {
+          "id": "b",
+          "text": "Từ một chuỗi rỗng `''` giống như thuộc tính `message`"
+        },
+        {
+          "id": "c",
+          "text": "Từ lời gọi `axios.get('/api/users/me')` chạy ngay khi nạp file"
+        },
+        {
+          "id": "d",
+          "text": "Từ tham số `props` truyền vào `configureStore` trong `store.js`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đoạn mã khởi tạo `const localuser = JSON.parse(localStorage.getItem('user'))` và gán `user: localuser ? localuser : null` để giữ trạng thái đăng nhập sau khi tải lại trang. `message` mới dùng chuỗi rỗng `''`, còn `authSlice` không gọi `axios.get` khi nạp file. (Tham chiếu: Chương 7 – Mục Redux setup with a toolkit)",
+      "prompt": "Khi khởi tạo `initialState` trong `authSlice.js`, thuộc tính `user` lấy giá trị ban đầu từ đâu?"
+    },
+    {
+      "id": "395ec40d-9cd7-49e2-8b10-406e7fe7670a",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "`export const { reset } = authSlice.reducers` và `export default authSlice`"
+        },
+        {
+          "id": "b",
+          "text": "`export default { reset } = authSlice` và `export const authSlice.reducer`"
+        },
+        {
+          "id": "c",
+          "text": "`export const { reset } = authSlice.actions` và `export default authSlice.reducer`"
+        },
+        {
+          "id": "d",
+          "text": "`export const reset = createAsyncThunk` và `export default authSlice.extraReducers`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`createSlice` tự động tạo action creators trong `authSlice.actions` (nên destructure `{ reset }`) và tạo hàm reducer tổng hợp tại `authSlice.reducer` để đăng ký vào `store.js`. Các phương án khác sai tên thuộc tính (`reducers` thay vì `actions`) hoặc sai cú pháp export. (Tham chiếu: Chương 7 – Mục Redux setup with a toolkit)",
+      "prompt": "Trong `authSlice.js`, hai câu lệnh export chuẩn ở cuối file dùng để xuất action đồng bộ `reset` và reducer của slice là gì?"
+    },
+    {
+      "id": "aee4710b-9b8f-4953-99da-787926ca1d8e",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cài đặt gói `redux-devtools-extension` và bọc `composeWithDevTools` quanh reducer"
+        },
+        {
+          "id": "b",
+          "text": "Khai báo `devTools: true` bắt buộc bên trong từng `createSlice`"
+        },
+        {
+          "id": "c",
+          "text": "Thêm biến môi trường `REACT_APP_DEVTOOLS=true` vào `package.json`"
+        },
+        {
+          "id": "d",
+          "text": "Không cần cấu hình thêm trong code vì Redux Toolkit đã tích hợp sẵn hỗ trợ"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Redux Toolkit tích hợp sẵn hỗ trợ Redux DevTools trong `configureStore`, nên chỉ cần cài extension trên trình duyệt và mở tab Redux trong Developer Tools mà không phải cài thêm package hay cấu hình thủ công như Redux cũ. (Tham chiếu: Chương 7 – Mục Redux setup with a toolkit)",
+      "prompt": "Để sử dụng Redux DevTools trên Chrome/Firefox khi dự án đã dùng Redux Toolkit (`configureStore`), lập trình viên cần làm gì trong code?"
+    },
+    {
+      "id": "066e942c-1c1c-4b89-978f-f9fe4b5a0988",
+      "order_index": 5,
+      "question_type": "multi_select",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "`axios`"
+        },
+        {
+          "id": "b",
+          "text": "`redux-thunk`"
+        },
+        {
+          "id": "c",
+          "text": "`react-toastify`"
+        },
+        {
+          "id": "d",
+          "text": "`redux-devtools-extension`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Lệnh `npm i axios react-toastify` cài đặt `axios` cho các HTTP request và `react-toastify` để hiển thị thông báo toast. `redux-thunk` và Redux DevTools đã có sẵn trong Redux Toolkit nên không cần cài riêng. (Tham chiếu: Chương 7 – Mục Auth service and slice)",
+      "prompt": "Hai gói npm nào được cài đặt trong phần frontend ở Chương 7 để gọi API và hiển thị thông báo lỗi dạng toast?"
+    },
+    {
+      "id": "d8d79d38-093d-42b9-a1b3-53239b9f3150",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Điều hướng người dùng sang trang `/` bằng `useNavigate`"
+        },
+        {
+          "id": "b",
+          "text": "Lưu `JSON.stringify(response.data)` vào `localStorage` với key `'user'` rồi trả về `response.data`"
+        },
+        {
+          "id": "c",
+          "text": "Gọi trực tiếp `dispatch(reset())` để xóa toàn bộ trạng thái `isLoading`"
+        },
+        {
+          "id": "d",
+          "text": "Mã hóa mật khẩu bằng `bcrypt` trước khi trả kết quả về component"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`authService.js` kiểm tra `if (response.data)` rồi lưu `localStorage.setItem('user', JSON.stringify(response.data))` và `return response.data`. Service thuần JS không dùng React hook (`useNavigate`, `dispatch`) hay mã hóa `bcrypt` ở client. (Tham chiếu: Chương 7 – Mục Auth service and slice)",
+      "prompt": "Trong `authService.js`, hàm `register(userData)` thực hiện hành động nào ngay sau khi nhận được `response.data` từ `axios.post`?"
+    },
+    {
+      "id": "30e4b9b0-8eca-43bf-83ee-7c3a7b3e00de",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đổi cổng chạy mặc định của ứng dụng React từ 3000 sang 8000"
+        },
+        {
+          "id": "b",
+          "text": "Cho phép MongoDB kết nối trực tiếp từ trình duyệt của người dùng"
+        },
+        {
+          "id": "c",
+          "text": "Chuyển tiếp các yêu cầu API tương đối như `/api/users/` từ frontend (3000) sang backend (8000)"
+        },
+        {
+          "id": "d",
+          "text": "Tự động bật HTTPS cho mọi request của `axios` trong môi trường production"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi `authService.js` gọi `axios.post('/api/users/', userData)`, dev server ở cổng 3000 sẽ nhờ `proxy` chuyển tiếp request sang `http://localhost:8000/api/users/` thay vì gửi nhầm tới `localhost:3000`. (Tham chiếu: Chương 7 – Mục Auth service and slice)",
+      "prompt": "Thuộc tính `\"proxy\": \"http://localhost:8000\"` được thêm vào `frontend/package.json` nhằm mục đích gì?"
+    },
+    {
+      "id": "1dd52cda-c67a-420b-8306-3844c0c15045",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `return message` sẽ khiến thunk kích hoạt nhánh `register.fulfilled` thay vì `register.rejected`"
+        },
+        {
+          "id": "b",
+          "text": "Vì `rejectWithValue` tự động hiển thị `toast.error` mà không cần `useEffect`"
+        },
+        {
+          "id": "c",
+          "text": "Vì `rejectWithValue` tự động xóa dữ liệu người dùng trong MongoDB"
+        },
+        {
+          "id": "d",
+          "text": "Vì `createAsyncThunk` không hỗ trợ từ khóa `return` trong hàm `async`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Nếu chỉ `return message` trong `catch`, Promise của thunk được xem là resolved và Redux sẽ dispatch `register.fulfilled` với `action.payload` là chuỗi lỗi. Dùng `thunkAPI.rejectWithValue(message)` buộc thunk chuyển sang trạng thái `register.rejected` và đưa `message` vào `action.payload`. (Tham chiếu: Chương 7 – Mục Auth service and slice)",
+      "prompt": "Trong `createAsyncThunk('auth/register', async (user, thunkAPI) => ...)`, khi khối `catch (error)` bắt được lỗi từ server, tại sao nên trả về `thunkAPI.rejectWithValue(message)` thay vì `return message` thông thường?"
+    },
+    {
+      "id": "be181725-48d1-4723-bfe4-970631d6c1ec",
+      "order_index": 9,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "`state.isLoading = false`"
+        },
+        {
+          "id": "b",
+          "text": "`state.isError = true`"
+        },
+        {
+          "id": "c",
+          "text": "`state.message = action.payload`"
+        },
+        {
+          "id": "d",
+          "text": "`state.user = null`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Ở nhánh `register.rejected`, cả 4 cập nhật đều diễn ra: tắt `isLoading`, bật `isError = true`, lưu thông điệp lỗi vào `state.message = action.payload` và đặt `state.user = null`. (Tham chiếu: Chương 7 – Mục Auth service and slice)",
+      "prompt": "Trong `extraReducers` của `authSlice.js`, khi action `register.rejected` được kích hoạt, những cập nhật state nào được thực hiện?"
+    },
+    {
+      "id": "14fca1e8-ab63-4475-862f-616d3c2fe718",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gọi `ToastContainer.init()` bên trong `index.css` trước khi render `<App />`"
+        },
+        {
+          "id": "b",
+          "text": "Bọc toàn bộ `<Router>` bên trong thẻ `<ToastProvider>` và cài thêm `styled-components`"
+        },
+        {
+          "id": "c",
+          "text": "Import `toast` vào `store.js` và truyền qua `configureStore`"
+        },
+        {
+          "id": "d",
+          "text": "Import `ToastContainer` cùng file `'react-toastify/dist/ReactToastify.css'` và render `<ToastContainer />`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`App.js` cần import `ToastContainer` và CSS mặc định `'react-toastify/dist/ReactToastify.css'`, đồng thời đặt `<ToastContainer />` trong JSX (sau `<Router>`) để các lệnh `toast.error()` ở `Register.js` có vùng hiển thị. (Tham chiếu: Chương 7 – Mục Registration form hook up)",
+      "prompt": "Khi cấu hình `react-toastify` trong `App.js`, hai thành phần nào bắt buộc phải có để `toast.error(...)` ở các trang con hiển thị đúng giao diện?"
+    },
+    {
+      "id": "c7b3eca9-5e63-4c1e-9ecd-b8f5a64fa9cd",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vẫn gửi `axios.post('/api/users/')` lên server để backend trả về lỗi 400"
+        },
+        {
+          "id": "b",
+          "text": "Gọi `toast.error('Passwords are different')` và không dispatch `register(userData)`"
+        },
+        {
+          "id": "c",
+          "text": "Tự động gọi `dispatch(reset())` và chuyển hướng về trang `/`"
+        },
+        {
+          "id": "d",
+          "text": "Xóa toàn bộ `localStorage` và hiển thị component `<Spinner />`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`onSubmit` kiểm tra `if (password !== password2)` ngay ở client: nếu khác nhau sẽ gọi `toast.error('Passwords are different')` và rơi vào nhánh dừng, không chạy vào `else` để dispatch `register(userData)`. (Tham chiếu: Chương 7 – Mục Registration form hook up)",
+      "prompt": "Trong hàm `onSubmit` của `Register.js`, chuyện gì xảy ra nếu người dùng nhập `password` và `password2` (confirm password) khác nhau?"
+    },
+    {
+      "id": "111afab8-645e-4bf4-b9db-9880f41b4d56",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để biên dịch lại CSS của `react-toastify` mỗi khi submit form"
+        },
+        {
+          "id": "b",
+          "text": "Vì `useSelector` sẽ trả về `undefined` nếu không có component `<Spinner />`"
+        },
+        {
+          "id": "c",
+          "text": "Để hiển thị biểu tượng tải trong lúc `register.pending` chờ API phản hồi (1–2 giây)"
+        },
+        {
+          "id": "d",
+          "text": "Để ngăn `useEffect` chạy `dispatch(reset())` sau khi đăng ký thành công"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi `register` ở trạng thái `pending`, `isLoading` chuyển thành `true`. Hiển thị `<Spinner />` giúp người dùng thấy phản hồi trực quan trong lúc chờ API hoàn tất thay vì thấy form đứng yên. (Tham chiếu: Chương 7 – Mục Registration form hook up)",
+      "prompt": "Trong `Register.js`, tại sao cần đặt `if (isLoading) return <Spinner />` (hoặc toán tử ba ngôi `isLoading ? <Spinner /> : (...)`)?"
+    },
+    {
+      "id": "07a4a225-7a0c-4c25-8098-0fa628735e0d",
+      "order_index": 13,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "`user` và `message`"
+        },
+        {
+          "id": "b",
+          "text": "`isLoading`, `isError`, và `isSuccess`"
+        },
+        {
+          "id": "c",
+          "text": "`navigate` và `dispatch`"
+        },
+        {
+          "id": "d",
+          "text": "`password2` và `API_URL`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "`useSelector(state => state.auth)` trả về `{ user, isLoading, isError, isSuccess, message }` từ `authSlice`. `navigate` và `dispatch` đến từ `useNavigate()` và `useDispatch()`, còn `password2` là local state của form. (Tham chiếu: Chương 7 – Mục Registration form hook up)",
+      "prompt": "Trong `Register.js`, những biến nào được lấy ra từ global state bằng `useSelector(state => state.auth)`?"
+    },
+    {
+      "id": "6976bbd9-f7f7-446c-acb9-2bde5b6dfe51",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "`_id`, `name`, `email`, và `token`"
+        },
+        {
+          "id": "b",
+          "text": "`username`, `passwordHash`, và `isAdmin`"
+        },
+        {
+          "id": "c",
+          "text": "`isLoading`, `isSuccess`, `isError`, và `message`"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ duy nhất chuỗi `token` dưới dạng plain text"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Backend trả về object người dùng gồm `_id`, `name`, `email`, và `token` (JWT). Đối tượng này được gán vào `state.user` ở `register.fulfilled` và lưu vào `localStorage` dưới dạng JSON string. (Tham chiếu: Chương 7 – Mục Testing user registration)",
+      "prompt": "Khi kiểm thử đăng ký thành công trên trình duyệt, payload mà backend trả về và được lưu vào `state.user` cũng như `localStorage` gồm những trường nào?"
+    },
+    {
+      "id": "095668f7-c381-40e0-8570-d4c510da485b",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "`state.user` bị đặt lại thành `null` khiến người dùng bị đăng xuất ngay lập tức"
+        },
+        {
+          "id": "b",
+          "text": "`state.isSuccess` vẫn giữ `true` mãi mãi vì `reset()` chỉ xóa `state.message`"
+        },
+        {
+          "id": "c",
+          "text": "`state.user` bị xóa khỏi Redux store nhưng vẫn tự động gọi `localStorage.removeItem('user')`"
+        },
+        {
+          "id": "d",
+          "text": "`state.user` vẫn được giữ nguyên; chỉ `isLoading`, `isSuccess`, `isError` và `message` bị đặt lại"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong `reducers.reset`, code chỉ đặt lại `isLoading = false`, `isSuccess = false`, `isError = false`, và `message = ''`, không đụng tới `state.user`. Nhờ vậy trạng thái đăng nhập được bảo toàn khi chuyển về Dashboard. (Tham chiếu: Chương 7 – Mục Redux setup with a toolkit & Testing user registration)",
+      "prompt": "Điều gì xảy ra với `state.user` khi `dispatch(reset())` chạy ở cuối `useEffect` ngay sau khi `register.fulfilled` thành công?"
+    },
+    {
+      "id": "141eccf8-fa1c-416d-a223-b052514a0957",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "`configureStore` tự động tìm file `authSlice.js` theo tên thư mục và nạp hộ"
+        },
+        {
+          "id": "b",
+          "text": "`state.auth` là `undefined`, gây lỗi `TypeError` khi destructuring `{ user, isLoading, ... }`"
+        },
+        {
+          "id": "c",
+          "text": "Ứng dụng vẫn chạy bình thường nhưng `toast.error` không hoạt động"
+        },
+        {
+          "id": "d",
+          "text": "Trình duyệt tự động chuyển hướng sang `http://localhost:8000/register`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`useSelector(state => state.auth)` truy cập khóa `auth` đã đăng ký trong `configureStore({ reducer: { auth: authReducer } })`. Nếu thiếu khóa `auth`, `state.auth` mang giá trị `undefined` và việc destructuring các thuộc tính sẽ ném ra `TypeError`. (Tham chiếu: Chương 7 – Mục Redux setup with a toolkit & Registration form hook up)",
+      "prompt": "Một lập trình viên quên khai báo `auth: authReducer` trong `configureStore` ở `store.js`. Lỗi nào sẽ xảy ra khi component `Register.js` chạy `const { user } = useSelector(state => state.auth)`?"
+    },
+    {
+      "id": "f4b9d9d4-3a1d-4ba6-b768-6c638e8dd2f6",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thử gọi lại API tối đa 3 lần liên tiếp nếu kết nối MongoDB bị chậm"
+        },
+        {
+          "id": "b",
+          "text": "Ép mọi lỗi mạng thành mã trạng thái HTTP 200 để tránh văng exception"
+        },
+        {
+          "id": "c",
+          "text": "Ưu tiên lấy thông điệp lỗi chi tiết do backend trả về qua Axios, rồi mới fallback sang lỗi JS chung"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển đổi chuỗi lỗi thành đối tượng `localStorage` trước khi lưu"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Axios đặt phản hồi lỗi từ server trong `error.response.data.message`. Nếu lỗi xảy ra trước khi có phản hồi HTTP (như mất mạng), `error.response` sẽ không tồn tại nên biểu thức fallback an toàn sang `error.message` hoặc `error.toString()`. (Tham chiếu: Chương 7 – Mục Auth service and slice)",
+      "prompt": "Trong `createAsyncThunk`, biểu thức `(error.response && error.response.data && error.response.data.message) || error.message || error.toString()` được viết với thứ tự kiểm tra như vậy để xử lý tình huống nào?"
+    },
+    {
+      "id": "d9305e9d-ac85-4f54-b403-f9c727ba1aa5",
+      "order_index": 18,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "`useEffect` kiểm tra điều kiện `if (isSuccess || user)` thấy đúng và gọi `navigate('/')`"
+        },
+        {
+          "id": "b",
+          "text": "`dispatch(reset())` được gọi ở cuối `useEffect`"
+        },
+        {
+          "id": "c",
+          "text": "`onSubmit` tự động chạy lại với dữ liệu cũ mà không cần bấm nút Submit"
+        },
+        {
+          "id": "d",
+          "text": "`localStorage.removeItem('user')` tự động xóa phiên đăng nhập hiện tại"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Khi component mount, `useEffect` chạy ngay lập tức: vì `user` khác `null`, điều kiện `isSuccess || user` đúng nên điều hướng về `'/'` (Dashboard), sau đó chạy `dispatch(reset())`. `onSubmit` không tự chạy và `localStorage` không bị xóa. (Tham chiếu: Chương 7 – Mục Registration form hook up)",
+      "prompt": "Khi người dùng mở `/register` trong trường hợp đã có sẵn `user` hợp lệ trong `localStorage` (tức `state.auth.user` khác `null`), điều gì sẽ diễn ra theo logic của `Register.js`?"
+    },
+    {
+      "id": "ded2aa06-4a53-4f5e-bdfb-88a3dfb4b4ba",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Request `POST` bị gửi tới `http://localhost:3000/api/users/` (frontend dev server) thay vì backend cổng 8000"
+        },
+        {
+          "id": "b",
+          "text": "Axios tự động dò tìm cổng 8000 và gửi request thành công bình thường"
+        },
+        {
+          "id": "c",
+          "text": "`createSlice` báo lỗi cú pháp ngay khi biên dịch ứng dụng React"
+        },
+        {
+          "id": "d",
+          "text": "`localStorage` từ chối lưu dữ liệu vì thiếu cấu hình proxy"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đường dẫn tương đối `/api/users/` mặc định bám theo origin hiện tại của trình duyệt (`localhost:3000`). Không có `proxy`, dev server của React không biết chuyển tiếp request sang backend ở cổng 8000, dẫn tới lỗi 404/API thất bại. (Tham chiếu: Chương 7 – Mục Auth service and slice)",
+      "prompt": "Trong `authService.js`, nếu `API_URL` được khai báo là `'/api/users/'` nhưng lập trình viên quên thêm `\"proxy\": \"http://localhost:8000\"` vào `frontend/package.json`, yêu cầu đăng ký sẽ gặp vấn đề gì khi chạy dev?"
+    },
+    {
+      "id": "b60a6e52-c804-4420-8f40-35f43a252274",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "`auth/register/pending` chạy trước để đặt `isLoading` thành `true`"
+        },
+        {
+          "id": "b",
+          "text": "`auth/register/fulfilled` chạy sau khi API thành công, cập nhật `isSuccess = true` và `user = action.payload`"
+        },
+        {
+          "id": "c",
+          "text": "`auth/reset` chạy tiếp theo từ `useEffect` để đưa các cờ trạng thái về giá trị ban đầu"
+        },
+        {
+          "id": "d",
+          "text": "`auth/register/rejected` luôn chạy sau `fulfilled` để dọn dẹp bộ nhớ"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Chuỗi lifecycle chuẩn khi đăng ký thành công là `pending` -> `fulfilled` -> `reset` (do `useEffect` phản ứng với thay đổi của `isSuccess`/`user`). Nhánh `rejected` chỉ chạy khi Promise thất bại, không bao giờ chạy sau `fulfilled`. (Tham chiếu: Chương 7 – Mục Testing user registration)",
+      "prompt": "Những khẳng định nào ĐÚNG về trình tự action xuất hiện trong Redux DevTools khi đăng ký tài khoản mới thành công từ trang `/register`?"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "023babe9-dfe8-48a2-abb0-f142d8e113b6",
+      "order_index": 1,
+      "front_text": "Redux Slice (`createSlice`) là gì và giải quyết vấn đề gì so với Redux truyền thống?",
+      "back_text": "Là module gộp chung `initialState`, `reducers` và tự sinh `actions` trong một file. Quy tắc nhớ: 1 Slice = State + Reducer + Action Creator.",
+      "hint": "Gộp reducer và action"
+    },
+    {
+      "id": "472b5755-a144-4e7f-b28a-c75edbaaef4f",
+      "order_index": 2,
+      "front_text": "Cú pháp đọc `localuser` từ `localStorage` trong `authSlice.js`?",
+      "back_text": "`const localuser = JSON.parse(localStorage.getItem('user'))`. Phải parse JSON vì `localStorage` chỉ lưu chuỗi.",
+      "hint": "Parse JSON từ bộ nhớ trình duyệt"
+    },
+    {
+      "id": "ccbf47ef-df83-4a2d-b0a1-742503ae8c17",
+      "order_index": 3,
+      "front_text": "5 trường mặc định trong `initialState` của `authSlice.js` gồm những gì?",
+      "back_text": "`user` (`localuser || null`), `isError` (`false`), `isSuccess` (`false`), `isLoading` (`false`), `message` (`''`).",
+      "hint": "1 dữ liệu, 3 cờ, 1 chuỗi"
+    },
+    {
+      "id": "0a5e69b9-98a8-4608-85c3-6084acc363a0",
+      "order_index": 4,
+      "front_text": "Action đồng bộ `reset` trong `authSlice.js` đặt lại những trường nào?",
+      "back_text": "Đặt `isLoading = false`, `isSuccess = false`, `isError = false`, `message = ''`; giữ nguyên `state.user`.",
+      "hint": "Xóa cờ trạng thái, giữ user"
+    },
+    {
+      "id": "c98bd6a4-33dc-4c45-915c-c99b17b424ec",
+      "order_index": 5,
+      "front_text": "Cách export action và reducer từ `authSlice`?",
+      "back_text": "`export const { reset } = authSlice.actions` (named export) và `export default authSlice.reducer` (default export).",
+      "hint": "actions số nhiều, reducer số ít"
+    },
+    {
+      "id": "705a3640-ea82-4cbc-a2c2-3465f268d352",
+      "order_index": 6,
+      "front_text": "Cách đăng ký `authReducer` vào Redux store trong `store.js`?",
+      "back_text": "`configureStore({ reducer: { auth: authReducer } })`. Khóa `auth` quyết định `state.auth` khi dùng `useSelector`.",
+      "hint": "Hàm configureStore và khóa auth"
+    },
+    {
+      "id": "7c65a69e-73dd-46c1-9082-a7158f6a405a",
+      "order_index": 7,
+      "front_text": "Redux Toolkit có cần cài thêm package để dùng Redux DevTools không?",
+      "back_text": "Không. `configureStore` tích hợp sẵn Redux DevTools; chỉ cần cài extension trên Chrome/Firefox và mở tab `Redux`.",
+      "hint": "Tích hợp sẵn trong toolkit"
+    },
+    {
+      "id": "e0fecd5e-1d8c-40b1-874b-e83561b9b561",
+      "order_index": 8,
+      "front_text": "Vai trò của `axios` và `react-toastify` trong Chương 7?",
+      "back_text": "`axios` gửi HTTP request tới API backend; `react-toastify` hiển thị thông báo nổi (toast) khi có lỗi.",
+      "hint": "Gọi API và hiện thông báo"
+    },
+    {
+      "id": "a8ad87e3-9cc6-4c0d-aa6d-df2167fbacab",
+      "order_index": 9,
+      "front_text": "Tại sao tách riêng `authService.js` khỏi `authSlice.js`?",
+      "back_text": "Để tách biệt logic gọi HTTP (`axios.post`) và lưu `localStorage` khỏi logic quản lý state Redux.",
+      "hint": "Tách biệt tầng HTTP và state"
+    },
+    {
+      "id": "5b9a5a93-39b6-44d4-96da-84c7c3c731f3",
+      "order_index": 10,
+      "front_text": "Hàm `register(userData)` trong `authService.js` làm 3 việc gì?",
+      "back_text": "1) `axios.post('/api/users/', userData)`, 2) Lưu `JSON.stringify(response.data)` vào `localStorage`, 3) `return response.data`.",
+      "hint": "POST, lưu localStorage, return data"
+    },
+    {
+      "id": "a176fffe-bf77-4b5d-af5c-8cf2309eafee",
+      "order_index": 11,
+      "front_text": "Ý nghĩa của `\"proxy\": \"http://localhost:8000\"` trong `frontend/package.json`?",
+      "back_text": "Chuyển tiếp các API call tương đối (`/api/users/`) từ dev server React (`3000`) sang backend Express (`8000`).",
+      "hint": "Điều hướng cổng 3000 sang 8000"
+    },
+    {
+      "id": "b48b2324-c9ab-4262-9940-3db36ebf7ea6",
+      "order_index": 12,
+      "front_text": "Hai tham số của `createAsyncThunk` là gì?",
+      "back_text": "1) Chuỗi action type prefix (vd `'auth/register'`), 2) Hàm async `(user, thunkAPI) => ...`.",
+      "hint": "Tên action và hàm async"
+    },
+    {
+      "id": "a7e152f6-f635-47fb-8b53-395ef0d36c3b",
+      "order_index": 13,
+      "front_text": "Tác dụng của `thunkAPI.rejectWithValue(message)` trong khối `catch`?",
+      "back_text": "Báo cho Redux biết thunk thất bại (`rejected`) và truyền `message` vào `action.payload`.",
+      "hint": "Đưa lỗi vào action.payload"
+    },
+    {
+      "id": "5d66744f-dd76-477a-9c8d-427da011ecfd",
+      "order_index": 14,
+      "front_text": "Thứ tự fallback khi trích xuất thông báo lỗi Axios trong `authSlice.js`?",
+      "back_text": "`(error.response && error.response.data && error.response.data.message) || error.message || error.toString()`.",
+      "hint": "Server message trước, JS message sau"
+    },
+    {
+      "id": "b156c42d-e5c7-45ef-91a5-a8261888a2c4",
+      "order_index": 15,
+      "front_text": "3 trạng thái vòng đời mà `extraReducers` xử lý cho `register`?",
+      "back_text": "`register.pending` (đang gọi), `register.fulfilled` (thành công), `register.rejected` (thất bại) qua `builder.addCase(...)`.",
+      "hint": "Ba pha của Promise"
+    },
+    {
+      "id": "b8d1eb4b-8dc4-4955-bbbb-dc5070dff1d4",
+      "order_index": 16,
+      "front_text": "`extraReducers` cập nhật gì ở pha `register.fulfilled`?",
+      "back_text": "`isLoading = false`, `isSuccess = true`, và `user = action.payload` (dữ liệu user từ backend).",
+      "hint": "Tắt loading, bật success, lưu user"
+    },
+    {
+      "id": "8a51c037-2e2c-466e-a990-860e48777f67",
+      "order_index": 17,
+      "front_text": "Hai hook của `react-redux` dùng trong `Register.js` là gì?",
+      "back_text": "`useSelector` (đọc state từ store, vd `state => state.auth`) và `useDispatch` (gửi action/thunk lên store).",
+      "hint": "Đọc state và gửi action"
+    },
+    {
+      "id": "e80fc9b3-3bd3-4243-9914-475baf16f547",
+      "order_index": 18,
+      "front_text": "Cấu hình `ToastContainer` trong `App.js` cần chú ý gì?",
+      "back_text": "Import `ToastContainer` và `'react-toastify/dist/ReactToastify.css'`, đặt `<ToastContainer />` sau `<Router>`.",
+      "hint": "Component và file CSS đi kèm"
+    },
+    {
+      "id": "e176a48b-ca87-4f18-ad4c-48d932e569f2",
+      "order_index": 19,
+      "front_text": "Kiểm tra đầu tiên trong `onSubmit` của `Register.js` là gì?",
+      "back_text": "So sánh `if (password !== password2)` -> gọi `toast.error('Passwords are different')`; khớp mới `dispatch(register(userData))`.",
+      "hint": "Đối chiếu hai ô mật khẩu"
+    },
+    {
+      "id": "be565b0e-4e46-4420-92d4-4966d1da2899",
+      "order_index": 20,
+      "front_text": "`useEffect` trong `Register.js` xử lý 3 bước nào?",
+      "back_text": "1) Nếu `isError` -> `toast.error(message)`, 2) Nếu `isSuccess || user` -> `navigate('/')`, 3) `dispatch(reset())`.",
+      "hint": "Báo lỗi, chuyển trang, reset cờ"
+    },
+    {
+      "id": "e0898282-a2ec-4bfe-b3fb-a86894fb91d8",
+      "order_index": 21,
+      "front_text": "Component `Spinner.js` được hiển thị khi nào trong `Register.js`?",
+      "back_text": "Khi `isLoading` là `true`: `isLoading ? <Spinner /> : (<>...</>)`, dùng class `loadingSpinnerContainer` & `loadingSpinner`.",
+      "hint": "Dựa vào cờ isLoading"
+    },
+    {
+      "id": "f0af3136-0b9a-4feb-89ff-8b706ab922f7",
+      "order_index": 22,
+      "front_text": "Thứ tự 3 action trong Redux DevTools khi đăng ký mới thành công?",
+      "back_text": "`auth/register/pending` -> `auth/register/fulfilled` -> `auth/reset` (đồng thời `localStorage` và MongoDB có bản ghi mới).",
+      "hint": "Pending, fulfilled, rồi reset"
+    }
+  ],
+  "reading": {
+    "id": "23ab3fad-c5a5-4131-b5b5-abcae5bc2657",
+    "title": "Slice-Based State Management and Asynchronous Authentication in MERN Applications",
+    "topic": "Redux Toolkit Slice Architecture & Async Registration Workflow",
+    "word_count": 518,
+    "estimated_minutes": 8,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Modern React applications frequently outgrow local component state when authentication status, user profiles, and asynchronous network flags must be shared across unrelated routes. Classic Redux addressed this challenge through a predictable unidirectional data flow, yet it required developers to maintain separate files for action types, action creators, and switch-based reducers. Redux Toolkit streamlines that boilerplate by introducing the slice pattern via createSlice, which consolidates initial state, synchronous reducers, and automatically generated action creators inside a single module. Furthermore, configureStore bundles Redux DevTools integration and thunk middleware by default, eliminating the manual package wiring and enhancer configuration that legacy Redux setups demanded."
+      },
+      {
+        "label": "B",
+        "text": "In a typical MERN authentication module, state persistence across browser reloads begins before any network request is dispatched. When the authentication slice initializes, it parses a serialized user record from localStorage; if no valid entry exists, the user field defaults to null alongside boolean status flags for loading, success, and error states. To keep state management decoupled from HTTP transport details, a dedicated service module encapsulates Axios calls to backend endpoints. During user registration, the service issues a POST request containing form credentials and stores the returned payload—typically comprising an identifier, display name, email, and authentication token—in localStorage. In local development, a proxy entry in the frontend manifest forwards relative API paths from the client port to the backend server, preventing cross-origin routing mismatches."
+      },
+      {
+        "label": "C",
+        "text": "Coordinating asynchronous requests within Redux Toolkit relies on createAsyncThunk, which accepts an action type prefix and an asynchronous payload creator function. Inside a try-catch block, the thunk invokes the service layer and returns the resolved server payload directly. If the request fails, the catch block inspects nested HTTP response properties before falling back to generic error messages, passing the extracted text to thunkAPI.rejectWithValue. This mechanism ensures that validation failures from the server reach the slice as a structured payload rather than an unhandled rejection. The slice then handles all three lifecycle transitions—pending, fulfilled, and rejected—inside extraReducers using a builder callback, toggling loading indicators and clearing or populating the user object accordingly."
+      },
+      {
+        "label": "D",
+        "text": "Connecting the slice to the user interface requires React-Redux hooks and side-effect synchronization. A registration component retrieves dispatch capabilities via useDispatch and subscribes to the authentication slice via useSelector. Before dispatching the registration thunk, the submit handler verifies that the password and confirmation inputs match, triggering an error toast notification if they diverge. Meanwhile, a useEffect hook monitors changes in user data, error flags, and success status: upon error, it displays the server message; upon success or an active user record, it redirects to the dashboard route. Crucially, the effect subsequently dispatches a synchronous reset action to clear transient status flags without erasing the authenticated user object from global state."
+      },
+      {
+        "label": "E",
+        "text": "Visual feedback during network latency further improves perceived responsiveness. While the thunk remains in its pending state, the component renders a dedicated spinner element instead of the form markup, preventing duplicate submissions during the one-to-two-second round trip. Once the backend persists the new account in MongoDB and returns the response payload, the fulfilled handler updates the store, Redux DevTools records the sequential state transitions, and the user lands on the main dashboard."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "flow_chart_completion",
+      "matching_features"
+    ],
+    "selection_rationale": "Bộ 3 dạng câu hỏi IELTS Academic Reading được chọn để kiểm tra toàn diện bài đọc kỹ thuật: (1) `tfng` đánh giá khả năng đối chiếu khẳng định đúng/sai/không đề cập về kiến trúc Redux Toolkit; (2) `flow_chart_completion` bám sát quy trình tuần tự từ gửi form đến đồng bộ UI và chuyển hướng; (3) `matching_features` kiểm tra việc phân biệt vai trò của từng thành phần (`createSlice`, `authService`, `createAsyncThunk`, `extraReducers`, `useEffect`).",
+    "sections": [
+      {
+        "id": "ce61a549-235e-41dd-9db3-3edf40ee049c",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "a6093362-0ea2-4c8d-9a00-18e6bf697b94",
+            "order_index": 1,
+            "prompt": "Redux Toolkit merges initial state, synchronous reducers, and generated action creators into a single module.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT_GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Redux Toolkit streamlines that boilerplate by introducing the slice pattern via createSlice, which consolidates initial state, synchronous reducers, and automatically generated action creators inside a single module."
+            },
+            "explanation": "Đoạn A nêu rõ `createSlice` hợp nhất `initial state`, `synchronous reducers` và `automatically generated action creators` trong một module duy nhất, khớp hoàn toàn với phát biểu."
+          },
+          {
+            "id": "c1002cc7-11fe-47db-bfdc-adc30484c7e4",
+            "order_index": 2,
+            "prompt": "Developers using `configureStore` must manually install an external DevTools package to inspect Redux state in the browser.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT_GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Furthermore, configureStore bundles Redux DevTools integration and thunk middleware by default, eliminating the manual package wiring and enhancer configuration that legacy Redux setups demanded."
+            },
+            "explanation": "Phát biểu trái ngược với đoạn A: `configureStore` tích hợp sẵn Redux DevTools và thunk middleware, loại bỏ việc nối gói thủ công như Redux cũ."
+          },
+          {
+            "id": "819c9f87-fe68-4cd0-b85d-516e0b20bb24",
+            "order_index": 3,
+            "prompt": "During local development, the frontend proxy configuration automatically encrypts user passwords before sending them to the backend.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT_GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "In local development, a proxy entry in the frontend manifest forwards relative API paths from the client port to the backend server, preventing cross-origin routing mismatches."
+            },
+            "explanation": "Đoạn B chỉ nói `proxy` chuyển tiếp đường dẫn API tương đối từ cổng client sang backend để tránh lệch định tuyến, không hề có chức năng mã hóa mật khẩu."
+          },
+          {
+            "id": "0b4a9310-d443-45ca-81b3-25b12f81742e",
+            "order_index": 4,
+            "prompt": "Toast error notifications displayed by the registration component automatically disappear after five seconds.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT_GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT_GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Before dispatching the registration thunk, the submit handler verifies that the password and confirmation inputs match, triggering an error toast notification if they diverge."
+            },
+            "explanation": "Đoạn D có nhắc tới việc hiển thị `error toast notification` khi mật khẩu không khớp, nhưng bài đọc không đề cập thời lượng tự động biến mất là 5 giây nên đáp án là NOT GIVEN."
+          }
+        ]
+      },
+      {
+        "id": "2c8d33bb-efcf-4290-b899-3e1abd936ea6",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "flow_steps": [
+          {
+            "step_title": "1. Client Validation",
+            "body": "The submit handler checks that password and confirmation inputs match; otherwise, it displays a {{gap_5}}."
+          },
+          {
+            "step_title": "2. Service & Persistence",
+            "body": "The thunk calls the service layer to POST credentials; on success, the returned payload is saved in {{gap_6}}."
+          },
+          {
+            "step_title": "3. Pending UI Feedback",
+            "body": "While the request is in its pending state, the component renders a {{gap_7}} to prevent duplicate submissions."
+          },
+          {
+            "step_title": "4. Post-Response Cleanup",
+            "body": "After redirecting to the dashboard, `useEffect` dispatches a {{gap_8}} to clear transient flags while keeping the user."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "61614201-7ace-415b-b5a9-40c4bb0f5b04",
+            "gap_key": "gap_5",
+            "order_index": 5,
+            "accepted_answers": [
+              "toast notification"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Before dispatching the registration thunk, the submit handler verifies that the password and confirmation inputs match, triggering an error toast notification if they diverge."
+            },
+            "explanation": "Theo đoạn D, khi mật khẩu không khớp, hàm xử lý kích hoạt thông báo lỗi (`toast notification`, tối đa 2 từ)."
+          },
+          {
+            "id": "79156251-0469-4e3d-a0ff-02b51f66eff3",
+            "gap_key": "gap_6",
+            "order_index": 6,
+            "accepted_answers": [
+              "localStorage"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "During user registration, the service issues a POST request containing form credentials and stores the returned payload—typically comprising an identifier, display name, email, and authentication token—in localStorage."
+            },
+            "explanation": "Đoạn B nêu rõ payload trả về từ yêu cầu POST được lưu trữ trong `localStorage`."
+          },
+          {
+            "id": "44cc34a0-6c03-4d8d-9eba-3c3ad9a4d092",
+            "gap_key": "gap_7",
+            "order_index": 7,
+            "accepted_answers": [
+              "spinner element"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "While the thunk remains in its pending state, the component renders a dedicated spinner element instead of the form markup, preventing duplicate submissions during the one-to-two-second round trip."
+            },
+            "explanation": "Đoạn E cho biết trong trạng thái pending, component render `spinner element` thay cho form."
+          },
+          {
+            "id": "1e1911c0-c14d-47bb-856b-2aef98e8ce4e",
+            "gap_key": "gap_8",
+            "order_index": 8,
+            "accepted_answers": [
+              "reset action"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Crucially, the effect subsequently dispatches a synchronous reset action to clear transient status flags without erasing the authenticated user object from global state."
+            },
+            "explanation": "Đoạn D nêu `useEffect` dispatch một `reset action` đồng bộ để xóa các cờ trạng thái tạm thời."
+          }
+        ]
+      },
+      {
+        "id": "ea916129-5637-48ac-8970-01b88dd30aa0",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each responsibility (9–12) with the correct architectural construct (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "authSlice initialization"
+          },
+          {
+            "id": "B",
+            "text": "Dedicated service module"
+          },
+          {
+            "id": "C",
+            "text": "createAsyncThunk"
+          },
+          {
+            "id": "D",
+            "text": "extraReducers builder"
+          },
+          {
+            "id": "E",
+            "text": "useEffect hook"
+          }
+        ],
+        "items": [
+          {
+            "id": "85181403-f305-4712-a92a-c7208f49d591",
+            "order_index": 9,
+            "prompt": "Encapsulates Axios HTTP requests to keep transport details separate from state logic",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "To keep state management decoupled from HTTP transport details, a dedicated service module encapsulates Axios calls to backend endpoints."
+            },
+            "explanation": "Đoạn B mô tả `dedicated service module` đóng gói các lời gọi Axios để tách khỏi logic quản lý state."
+          },
+          {
+            "id": "2bda2bc4-7203-4b4b-9b5d-71cbe1c2854b",
+            "order_index": 10,
+            "prompt": "Extracts nested server error messages and passes them to `rejectWithValue`",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "If the request fails, the catch block inspects nested HTTP response properties before falling back to generic error messages, passing the extracted text to thunkAPI.rejectWithValue."
+            },
+            "explanation": "Đoạn C chỉ rõ khối `catch` bên trong `createAsyncThunk` trích xuất thông báo lỗi và truyền vào `thunkAPI.rejectWithValue`."
+          },
+          {
+            "id": "7585913a-3c98-4581-bedf-4a1ba185a7c4",
+            "order_index": 11,
+            "prompt": "Handles pending, fulfilled, and rejected lifecycle transitions in the slice",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "The slice then handles all three lifecycle transitions—pending, fulfilled, and rejected—inside extraReducers using a builder callback, toggling loading indicators and clearing or populating the user object accordingly."
+            },
+            "explanation": "Đoạn C nêu `extraReducers` dùng `builder callback` để xử lý cả ba pha vòng đời bất đồng bộ."
+          },
+          {
+            "id": "4151b879-2ed6-4e9a-9c00-7ac9cac8277f",
+            "order_index": 12,
+            "prompt": "Monitors state changes to display error messages or redirect authenticated users",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Meanwhile, a useEffect hook monitors changes in user data, error flags, and success status: upon error, it displays the server message; upon success or an active user record, it redirects to the dashboard route."
+            },
+            "explanation": "Đoạn D mô tả `useEffect hook` theo dõi thay đổi của `user`, `isError`, `isSuccess` để báo lỗi hoặc chuyển hướng về dashboard."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1007 @@
+{
+  "chapter_id": "d480f280-aaf6-4fc9-9440-f718d1eeb377",
+  "chapter_number": 13,
+  "slug": "ch-13-deployment",
+  "title": "Chương 13: Deployment (Triển khai ứng dụng Full-Stack MERN)",
+  "summary": "Chương 13 hướng dẫn quy trình triển khai hoàn chỉnh một ứng dụng MERN lên môi trường production bằng các dịch vụ miễn phí: đẩy mã nguồn Frontend và Backend lên hai repository GitHub riêng biệt qua Git CLI, container hóa và triển khai Backend Express lên Back4app bằng `Dockerfile` kèm biến môi trường, kiểm thử API cloud bằng Postman và tích hợp tạm qua `proxy` ở local, triển khai React Frontend lên Netlify từ GitHub, và cuối cùng xử lý triệt để lỗi CORS liên miền cùng `proxy` production bằng package `cors` (`app.use(Cors())`) và cập nhật URL Backend đầy đủ trong `authService.js` và `taskService.js`.",
+  "questions": [
+    {
+      "id": "e0b275ee-28c3-4fd8-b418-e685635a5611",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "GitHub Pages cho Frontend và MongoDB Atlas cho Backend"
+        },
+        {
+          "id": "b",
+          "text": "Back4app cho Frontend và Heroku cho Backend"
+        },
+        {
+          "id": "c",
+          "text": "Netlify cho Frontend và Back4app cho Backend"
+        },
+        {
+          "id": "d",
+          "text": "Vercel cho Frontend và Netlify Functions cho Backend"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Chương 13 triển khai mã nguồn React Frontend lên Netlify và Node.js/Express Backend lên dịch vụ container miễn phí Back4app. MongoDB Atlas chỉ đóng vai trò cơ sở dữ liệu chứ không host mã nguồn Express. (Tham chiếu: Chương 13 – Mục Introduction)",
+      "prompt": "Trong kiến trúc triển khai ứng dụng MERN ở Chương 13, hai nền tảng miễn phí nào được sử dụng lần lượt cho Frontend và Backend?"
+    },
+    {
+      "id": "7796214b-1392-4a9f-9dda-ed36579cd48c",
+      "order_index": 2,
+      "question_type": "multi_select",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "Frontend và Backend được tạo thành hai repository public riêng biệt trên GitHub"
+        },
+        {
+          "id": "b",
+          "text": "Người dùng Windows cần cài đặt Git thủ công, trong khi macOS và Linux thường có sẵn"
+        },
+        {
+          "id": "c",
+          "text": "Lệnh `git add .` đưa các file vào staging area trước khi chạy `git commit`"
+        },
+        {
+          "id": "d",
+          "text": "Cả Frontend và Backend đều dùng chung một đường dẫn remote URL trong `git remote add origin`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Mỗi phần Frontend (`task-mern-frontend`) và Backend (`task-mern-backend`) có một repo riêng và link remote riêng, nên phương án d sai. Người dùng Windows cần cài Git thủ công, và `git add .` đưa thay đổi vào staging area trước khi commit. (Tham chiếu: Chương 13 – Mục Frontend & Backend code repo creation)",
+      "prompt": "Khi chuẩn bị mã nguồn để đẩy lên GitHub bằng dòng lệnh, những nhận định nào sau đây là ĐÚNG?"
+    },
+    {
+      "id": "3dd5ff64-9d7d-4958-94a1-5e62abd42600",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "`git init` -> `git add .` -> `git commit -m \"...\"`"
+        },
+        {
+          "id": "b",
+          "text": "`git branch -m main` -> `git remote add origin <URL>` -> `git push -u origin main`"
+        },
+        {
+          "id": "c",
+          "text": "`git checkout main` -> `git fetch origin` -> `git merge main`"
+        },
+        {
+          "id": "d",
+          "text": "`git clone <URL>` -> `git status` -> `git pull origin main`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Sau khi `init`, `add .` và `commit`, ta dùng `git branch -m main` để đặt tên nhánh là `main`, `git remote add origin <URL>` để gắn địa chỉ repo GitHub, và `git push -u origin main` để đẩy code lên. Phương án a là 3 lệnh đầu tiên, còn c và d không phải luồng khởi tạo đẩy repo mới. (Tham chiếu: Chương 13 – Mục Frontend code repo creation)",
+      "prompt": "Trình tự 3 lệnh Git cuối cùng dùng để đổi tên nhánh hiện tại thành `main`, liên kết với kho lưu trữ từ xa và đẩy mã nguồn lần đầu lên GitHub là gì?"
+    },
+    {
+      "id": "53aaf13d-7b41-457f-b3ed-6d03cfc988df",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "Repo đang ở chế độ public; cần chuyển sang private trên GitHub"
+        },
+        {
+          "id": "b",
+          "text": "Chưa cài đặt `cors` trong `server.js` nên Back4app từ chối hiển thị repo"
+        },
+        {
+          "id": "c",
+          "text": "Back4app không hỗ trợ Node.js; cần chuyển sang gói trả phí Dedicated Server"
+        },
+        {
+          "id": "d",
+          "text": "Chưa cấp quyền GitHub cho Back4app; cần nhấn `Edit GitHub Permissions` để chọn tài khoản và repo"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Lần đầu kết nối, Back4app chưa có quyền truy cập vào repo GitHub của bạn. Bạn cần nhấn `Edit GitHub Permissions`, chọn tài khoản GitHub đúng và chọn repo `task-mern-backend` rồi lưu lại. (Tham chiếu: Chương 13 – Mục Backend deployment in Back4app)",
+      "prompt": "Khi tạo ứng dụng mới trên Back4app (mục `Containers as a Service`) và tìm kiếm repo `task-mern-backend` nhưng không thấy hiển thị, nguyên nhân và cách khắc phục là gì?"
+    },
+    {
+      "id": "8d1ae690-8412-4ef2-a94e-565640aea5a5",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc phải có file `netlify.toml` để khai báo cổng chạy"
+        },
+        {
+          "id": "b",
+          "text": "Bắt buộc phải có file `Dockerfile` trong thư mục gốc của Backend"
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc phải đẩy trực tiếp file `.env` lên nhánh `main` của GitHub"
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc phải đổi tên `server.js` thành `Dockerfile.js`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Dịch vụ `Containers as a Service` của Back4app hiển thị thông báo `Dockerfile is mandatory`. Do đó bạn phải tạo `Dockerfile` ở thư mục gốc backend, commit và push lên GitHub để Back4app có thể build container. (Tham chiếu: Chương 13 – Mục Backend deployment in Back4app)",
+      "prompt": "Yêu cầu bắt buộc nào của Back4app khiến bạn phải quay lại thư mục gốc của Backend, tạo thêm file mới rồi `git push` lại trước khi triển khai thành công?"
+    },
+    {
+      "id": "42b71bea-03f4-44e9-bd6b-cdf5549585ce",
+      "order_index": 6,
+      "question_type": "multi_select",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "`FROM node:18` chọn image Node.js phiên bản 18 làm nền tảng cho container"
+        },
+        {
+          "id": "b",
+          "text": "`WORKDIR /app` và `COPY . /app` thiết lập thư mục làm việc và chép mã nguồn vào container"
+        },
+        {
+          "id": "c",
+          "text": "`EXPOSE 8000` khai báo đúng cổng mà server Express đang lắng nghe"
+        },
+        {
+          "id": "d",
+          "text": "`CMD [\"npm\", \"start\"]` chạy ở thời điểm build image để tải các gói phụ thuộc"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "`RUN npm install` mới là lệnh chạy lúc build image để cài đặt dependencies, còn `CMD [\"npm\", \"start\"]` là lệnh khởi chạy ứng dụng khi container bắt đầu chạy (runtime entry point). Các phương án a, b, c đều chính xác. (Tham chiếu: Chương 13 – Mục Backend deployment in Back4app)",
+      "prompt": "Xét nội dung file `Dockerfile` dùng cho Backend Node.js/Express:\n```dockerfile\nFROM node:18\nWORKDIR /app\nCOPY . /app\nRUN npm install\nEXPOSE 8000\nCMD [\"npm\", \"start\"]\n```\nNhững giải thích nào sau đây về các chỉ thị trong `Dockerfile` là ĐÚNG?"
+    },
+    {
+      "id": "7b2797bc-6332-4790-a0dc-d90130a7ce47",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa toàn bộ `process.env` khỏi mã nguồn Backend trước khi `git push`"
+        },
+        {
+          "id": "b",
+          "text": "Ghi cứng chuỗi `MONGO_URI` và `JWT_SECRET` vào file `Dockerfile`"
+        },
+        {
+          "id": "c",
+          "text": "Gửi file `.env` qua đường dẫn `proxy` của Frontend Netlify"
+        },
+        {
+          "id": "d",
+          "text": "Nhập thủ công các biến môi trường (environment variables) trực tiếp trên màn hình cấu hình của Back4app"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Back4app cung cấp phần nhập Environment Variables ngay trên giao diện tạo App trước khi bấm `Create App`. Ghi cứng secret vào `Dockerfile` hay mã nguồn là mất an toàn và không đúng quy trình. (Tham chiếu: Chương 13 – Mục Backend deployment in Back4app)",
+      "prompt": "Vì file `.env` thường không được đưa lên GitHub, bạn phải làm gì trên Back4app trước khi nhấn `Create App` để Backend kết nối được MongoDB và ký JWT?"
+    },
+    {
+      "id": "0c8b33fc-9693-4a5f-8f99-0eeee127990c",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa ngay repo Backend trên GitHub để tiết kiệm dung lượng"
+        },
+        {
+          "id": "b",
+          "text": "Cài đặt lại `express-async-handler` trên giao diện web của Back4app"
+        },
+        {
+          "id": "c",
+          "text": "Dùng Postman gọi thử các route như Register User và Login User với endpoint mới"
+        },
+        {
+          "id": "d",
+          "text": "Truy cập `http://localhost:8000` trên trình duyệt để kiểm tra server cloud"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trước khi tích hợp vào Frontend, ta lấy URL Backend vừa deploy trên Back4app để kiểm thử các route `Register User` và `Login` bằng Postman nhằm chắc chắn API và database trên cloud hoạt động đúng. (Tham chiếu: Chương 13 – Mục Backend integration with frontend)",
+      "prompt": "Sau khi Back4app hiển thị thông báo `DEPLOYMENT READY` và cấp đường dẫn Backend, bước kiểm tra đầu tiên được khuyến nghị trước khi nối vào Frontend là gì?"
+    },
+    {
+      "id": "457ed5a8-3186-4fc7-a2bb-25f1873eaa12",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không được dùng giao thức `https://` trong trường `proxy`"
+        },
+        {
+          "id": "b",
+          "text": "Không được để dấu gạch chéo `/` ở cuối đường dẫn URL"
+        },
+        {
+          "id": "c",
+          "text": "Không được đặt tên trường là `proxy` mà phải đổi thành `backend_url`"
+        },
+        {
+          "id": "d",
+          "text": "Không được chạy `localhost:3000` khi đã có URL Back4app"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Chương 13 nhấn mạnh không thêm dấu `/` ở cuối URL trong `proxy` (ví dụ `https://your-app.b4a.run` chứ không phải `https://your-app.b4a.run/`), tránh tạo ra đường dẫn thừa hai dấu `//` khi ghép với `/api/...`. (Tham chiếu: Chương 13 – Mục Backend integration with frontend)",
+      "prompt": "Khi cập nhật trường `proxy` trong `package.json` của React Frontend để trỏ tới URL Backend trên Back4app nhằm kiểm thử ở `localhost:3000`, cần tránh lỗi định dạng nào?"
+    },
+    {
+      "id": "22e300b7-0df8-4466-958b-a21ed297e551",
+      "order_index": 10,
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đăng nhập Netlify bằng tài khoản GitHub và chọn `Sites` -> `Add new site` -> `Import an existing project`"
+        },
+        {
+          "id": "b",
+          "text": "Cấp quyền truy cập qua `Deploy with GitHub` -> `Only select repository` -> chọn `task-mern-frontend`"
+        },
+        {
+          "id": "c",
+          "text": "Kiểm tra nhánh triển khai là `main`, xác nhận Build command và publish directory trước khi nhấn `Deploy`"
+        },
+        {
+          "id": "d",
+          "text": "Tạo một `Dockerfile` trong thư mục React Frontend để Netlify chạy container Node.js"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Netlify build và host các tệp tĩnh của React trực tiếp từ GitHub thông qua Build command và publish directory mà không cần `Dockerfile` (khác với Back4app cho Backend). Các bước a, b, c đều đúng quy trình. (Tham chiếu: Chương 13 – Mục Frontend deployment in Netlify)",
+      "prompt": "Trong quá trình triển khai Frontend lên Netlify từ GitHub, những thao tác nào thuộc đúng quy trình cấu hình trên giao diện Netlify?"
+    },
+    {
+      "id": "82268b85-77d7-4bf1-8288-89a22cd47b22",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mật khẩu người dùng vừa tạo ở bước Postman đã tự động hết hạn sau 5 phút"
+        },
+        {
+          "id": "b",
+          "text": "MongoDB Atlas tự động khóa kết nối khi có người dùng đăng nhập từ Netlify"
+        },
+        {
+          "id": "c",
+          "text": "Netlify không hỗ trợ gửi yêu cầu HTTP POST từ trình duyệt Chrome"
+        },
+        {
+          "id": "d",
+          "text": "Frontend (Netlify) và Backend (Back4app) nằm trên hai domain khác nhau và trình duyệt chặn do chính sách CORS, đồng thời `proxy` trong `package.json` không còn tác dụng ở bản build production"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi chạy bản production trên Netlify, `proxy` trong `package.json` không hoạt động nên request gửi sai chỗ (gây 404), và vì Frontend và Backend ở hai domain khác nhau nên trình duyệt áp dụng chính sách CORS chặn giao tiếp liên miền nếu Backend chưa cấu hình cho phép. (Tham chiếu: Chương 13 – Mục Fixing CORS errors and final deployments)",
+      "prompt": "Sau khi deploy Frontend lên Netlify thành công, bạn thử đăng nhập và thấy lỗi `Request failed with status code 404` kèm cảnh báo CORS trong tab Network. Nguyên nhân gốc rễ của hiện tượng này là gì?"
+    },
+    {
+      "id": "820fc419-d3f1-42b7-ac73-b9c91c856b32",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "`const Cors = require('cors');` và `app.use(Cors());`"
+        },
+        {
+          "id": "b",
+          "text": "`const Cors = require('express-cors');` và `app.listen(Cors());`"
+        },
+        {
+          "id": "c",
+          "text": "`import cors from 'netlify';` và `app.set('cors', true);`"
+        },
+        {
+          "id": "d",
+          "text": "`const Cors = require('dotenv');` và `Cors.config();`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Sau khi cài đặt `npm i cors` trong thư mục backend, ta import `const Cors = require('cors');` và gắn middleware bằng `app.use(Cors());` trong `server.js`. Các phương án còn lại sai tên package hoặc sai cú pháp Express. (Tham chiếu: Chương 13 – Mục Fixing CORS errors and final deployments)",
+      "prompt": "Để Backend Express cho phép nhận request từ domain khác (khắc phục lỗi CORS), hai dòng mã nào cần được thêm vào `server.js` sau khi chạy `npm i cors`?"
+    },
+    {
+      "id": "23f2d8dd-11dc-4788-9231-aa17e3e18543",
+      "order_index": 13,
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cài đặt package `cors` vào `package.json` của React Frontend và gọi `app.use(Cors())` trong `App.js`"
+        },
+        {
+          "id": "b",
+          "text": "Cập nhật `authService.js` để dùng đường dẫn URL đầy đủ của Backend trên Back4app"
+        },
+        {
+          "id": "c",
+          "text": "Cập nhật `taskService.js` để dùng đường dẫn URL đầy đủ của Backend trên Back4app"
+        },
+        {
+          "id": "d",
+          "text": "Xóa dòng cấu hình `proxy` khỏi file `package.json` của client"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Phía Frontend cần xóa `proxy` trong `package.json` và điền đầy đủ URL Backend (từ Back4app) vào các file gọi API là `authService.js` và `taskService.js`. Package `cors` và `app.use(Cors())` chỉ cài và cấu hình ở Backend (`server.js`), không cài ở Frontend. (Tham chiếu: Chương 13 – Mục Fixing CORS errors and final deployments)",
+      "prompt": "Để hoàn tất việc sửa lỗi CORS ở phía React Frontend trước khi đẩy code lên GitHub cho Netlify tự động deploy lại, lập trình viên cần thực hiện những thay đổi nào?"
+    },
+    {
+      "id": "37076f8a-c9d0-4d06-be8e-331ae4685c1e",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ cần chạy `npm run dev` trên máy cá nhân để đồng bộ với Netlify"
+        },
+        {
+          "id": "b",
+          "text": "Xóa ứng dụng cũ trên cả Back4app và Netlify rồi tạo lại từ đầu"
+        },
+        {
+          "id": "c",
+          "text": "Chạy lại `git add .`, `git commit`, `git push` cho từng repo để hai nền tảng tự động build và deploy lại"
+        },
+        {
+          "id": "d",
+          "text": "Nén thư mục `node_modules` thành file ZIP và tải lên qua Postman"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Cả Back4app và Netlify đều liên kết trực tiếp với nhánh `main` trên GitHub. Khi bạn commit và push mã nguồn mới lên từng repo tương ứng, hệ thống CI/CD của Back4app và Netlify sẽ tự động kích hoạt build và deploy lại. (Tham chiếu: Chương 13 – Mục Fixing CORS errors and final deployments)",
+      "prompt": "Sau khi đã chỉnh sửa `server.js` (thêm CORS) ở Backend và cập nhật `authService.js`/`taskService.js` ở Frontend, làm thế nào để cả Back4app và Netlify cập nhật phiên bản mới?"
+    },
+    {
+      "id": "7707aa34-5022-4a54-916c-382a3578108b",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "`git commit` lưu bản ghi thay đổi ở kho cục bộ (local), còn `git push` đẩy các commit đó lên GitHub (remote)"
+        },
+        {
+          "id": "b",
+          "text": "`git commit` tạo nhánh `main` trên GitHub, còn `git push` xóa các file trong staging area"
+        },
+        {
+          "id": "c",
+          "text": "`git commit` chỉ dùng cho Frontend, còn `git push` chỉ dùng cho Backend"
+        },
+        {
+          "id": "d",
+          "text": "`git commit` tự động chạy `npm install`, còn `git push` mở trình duyệt Netlify"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`git commit` chỉ ghi nhận snapshot từ staging area vào lịch sử Git trên máy tính cá nhân, trong khi `git push` truyền các commit từ local lên remote repository trên GitHub. (Tham chiếu: Chương 13 – Mục Frontend code repo creation)",
+      "prompt": "Trong quy trình Git ở Chương 13, sự khác biệt chính giữa lệnh `git commit -m \"...\"` và lệnh `git push` là gì?"
+    },
+    {
+      "id": "d28afdaa-b0fa-4657-b060-779f40c355b7",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB Atlas sẽ tự động đổi tên database thành `5000`"
+        },
+        {
+          "id": "b",
+          "text": "GitHub sẽ từ chối lệnh `git push` vì sai số cổng"
+        },
+        {
+          "id": "c",
+          "text": "Netlify sẽ tự động đổi cổng Backend sang `3000`"
+        },
+        {
+          "id": "d",
+          "text": "Container không mở đúng cổng mà ứng dụng đang lắng nghe, dẫn đến lỗi kết nối tới Backend"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Chương 13 lưu ý `Dockerfile` phải `EXPOSE` đúng cổng mà Backend đang chạy (như `EXPOSE 8000`). Nếu khai báo sai cổng, nền tảng container sẽ định tuyến lưu lượng vào cổng không có tiến trình lắng nghe. (Tham chiếu: Chương 13 – Mục Backend deployment in Back4app)",
+      "prompt": "Điều gì có thể xảy ra nếu trong `Dockerfile` của Backend bạn khai báo `EXPOSE 5000`, nhưng mã nguồn `server.js` trên Back4app lại chạy Express ở cổng `8000`?"
+    },
+    {
+      "id": "caf55656-8802-43e2-b84e-c0da7c813447",
+      "order_index": 17,
+      "question_type": "multi_select",
+      "difficulty": "edge_case",
+      "options": [
+        {
+          "id": "a",
+          "text": "`proxy` giúp Frontend chạy ở `localhost:3000` chuyển tiếp request API tới URL Backend trong lúc phát triển/tích hợp cục bộ"
+        },
+        {
+          "id": "b",
+          "text": "Giữ nguyên `proxy` trong `package.json` là điều kiện bắt buộc để `cors` trên Backend hoạt động"
+        },
+        {
+          "id": "c",
+          "text": "Ở bản production, các file service như `authService.js` và `taskService.js` cần chỉ định URL Backend đầy đủ"
+        },
+        {
+          "id": "d",
+          "text": "Khi deploy bản production lên Netlify, `proxy` trong `package.json` không có hiệu lực"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Trường `proxy` là tính năng của React dev server (`localhost:3000`) nên hoạt động tốt khi test tích hợp tại local, nhưng vô tác dụng khi build tĩnh lên Netlify. Do đó khi lên production, ta xóa `proxy` và dùng URL đầy đủ trong `authService.js` và `taskService.js`. (Tham chiếu: Chương 13 – Mục Backend integration with frontend & Fixing CORS errors)",
+      "prompt": "So sánh vai trò của `proxy` trong `package.json` khi chạy ở `localhost:3000` so với khi đã deploy lên Netlify, những phát biểu nào sau đây là ĐÚNG?"
+    },
+    {
+      "id": "ef3b31cb-86fd-49a0-99e8-2b53176f1236",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "`Open production deploy`"
+        },
+        {
+          "id": "b",
+          "text": "`Edit GitHub Permissions`"
+        },
+        {
+          "id": "c",
+          "text": "`Containers as a Service`"
+        },
+        {
+          "id": "d",
+          "text": "`DEPLOYMENT READY`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Sau khi Netlify hoàn tất quá trình build và deploy, bạn nhấn vào nút `Open production deploy` để truy cập URL chính thức của Frontend. Các nút b, c, d thuộc về quy trình trên Back4app. (Tham chiếu: Chương 13 – Mục Frontend deployment in Netlify)",
+      "prompt": "Trên Netlify, sau khi quá trình build hoàn tất và triển khai thành công, nút nào trên giao diện cho phép bạn mở ngay trang web Frontend đang chạy thực tế?"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "c206601b-cdf9-4f15-9748-24f9b6d963f4",
+      "order_index": 1,
+      "front_text": "Hai dịch vụ miễn phí nào được dùng để deploy Frontend và Backend trong Chương 13?",
+      "back_text": "- Frontend (React): **Netlify**\n- Backend (Node/Express): **Back4app**",
+      "hint": "Netlify và Back4app"
+    },
+    {
+      "id": "9eb7c563-9e79-4528-aa5d-1bc4a059feb2",
+      "order_index": 2,
+      "front_text": "Điểm khác biệt về cài đặt Git giữa Windows với macOS/Linux là gì?",
+      "back_text": "macOS và Linux thường có sẵn Git mặc định, còn máy Windows cần cài đặt Git thủ công trước khi dùng CLI.",
+      "hint": "Cài đặt Git theo OS"
+    },
+    {
+      "id": "597284bf-c172-4018-b4cd-34287dafb54a",
+      "order_index": 3,
+      "front_text": "Ba lệnh Git đầu tiên để khởi tạo repo cục bộ, đưa file vào staging và tạo commit đầu tiên?",
+      "back_text": "`git init`\n`git add .`\n`git commit -m \"Deployment commit\"`",
+      "hint": "Khởi tạo, stage, commit"
+    },
+    {
+      "id": "a9bd070e-3106-4440-92f4-c512c682da06",
+      "order_index": 4,
+      "front_text": "Ba lệnh Git tiếp theo để đặt tên nhánh `main`, gắn repo GitHub và đẩy code lên lần đầu?",
+      "back_text": "`git branch -m main`\n`git remote add origin <repo_url>`\n`git push -u origin main`",
+      "hint": "Nhánh main, remote, push"
+    },
+    {
+      "id": "381c7d92-c674-4570-947e-e15ce71a5e10",
+      "order_index": 5,
+      "front_text": "Loại dịch vụ nào trên Back4app được chọn để deploy Backend Node.js từ GitHub?",
+      "back_text": "Chọn `NEW APP` -> `Containers as a Service`.",
+      "hint": "Dịch vụ container trên Back4app"
+    },
+    {
+      "id": "01748a53-2fab-42fa-a603-a43bca010a85",
+      "order_index": 6,
+      "front_text": "Làm thế nào để Back4app nhìn thấy repository `task-mern-backend` trên GitHub của bạn?",
+      "back_text": "Nhấn `Edit GitHub Permissions`, chọn tài khoản GitHub, chọn repo `task-mern-backend` rồi nhấn `Save`.",
+      "hint": "Cấp quyền repo GitHub"
+    },
+    {
+      "id": "08975401-28c4-46a3-9592-268edb47991b",
+      "order_index": 7,
+      "front_text": "File cấu hình nào là BẮT BUỘC phải có ở thư mục gốc Backend khi deploy lên Back4app?",
+      "back_text": "`Dockerfile` (Back4app hiển thị thông báo `Dockerfile is mandatory`).",
+      "hint": "File cấu hình container"
+    },
+    {
+      "id": "67fe847c-0ede-4143-88d0-bda7a301bc48",
+      "order_index": 8,
+      "front_text": "6 chỉ thị chuẩn trong `Dockerfile` của Backend Node.js/Express (chạy cổng 8000)?",
+      "back_text": "`FROM node:18`\n`WORKDIR /app`\n`COPY . /app`\n`RUN npm install`\n`EXPOSE 8000`\n`CMD [\"npm\", \"start\"]`",
+      "hint": "Các lệnh trong Dockerfile"
+    },
+    {
+      "id": "eb0c88d3-c1e4-4a9f-964c-40da4fc3ff25",
+      "order_index": 9,
+      "front_text": "Ý nghĩa của `EXPOSE 8000` trong `Dockerfile`?",
+      "back_text": "Khai báo cổng mạng mà container mở ra; phải khớp chính xác với cổng mà server Express đang lắng nghe (8000).",
+      "hint": "Mở cổng khớp server"
+    },
+    {
+      "id": "feafe2f7-1487-446a-b986-23ebb3ce53e3",
+      "order_index": 10,
+      "front_text": "Các biến bí mật trong file `.env` (như `MONGO_URI`) được cấu hình ở đâu khi deploy lên Back4app?",
+      "back_text": "Nhập trực tiếp vào mục Environment Variables trên màn hình cấu hình của Back4app trước khi bấm `Create App`.",
+      "hint": "Biến môi trường trên Back4app"
+    },
+    {
+      "id": "eaa53b18-0e28-4167-9633-83f8af30f26b",
+      "order_index": 11,
+      "front_text": "Dấu hiệu nào trên log của Back4app cho biết Backend đã deploy xong và có URL sử dụng?",
+      "back_text": "Log hiển thị `DEPLOYMENT READY` và đường dẫn triển khai xuất hiện ở phía bên trái.",
+      "hint": "Trạng thái hoàn tất Back4app"
+    },
+    {
+      "id": "9fe39ce0-4a5f-4d42-b9d9-ada5d9eba04f",
+      "order_index": 12,
+      "front_text": "Trước khi nối vào Frontend, cần làm gì với endpoint Backend vừa deploy trên Back4app?",
+      "back_text": "Dùng **Postman** kiểm thử các route quan trọng như `Register User` và `Login User` để xác nhận API hoạt động.",
+      "hint": "Kiểm thử API bằng Postman"
+    },
+    {
+      "id": "273873fe-d625-4856-9d43-04e8ec1410cf",
+      "order_index": 13,
+      "front_text": "Lưu ý cú pháp quan trọng khi gán URL Back4app vào trường `proxy` trong `package.json` của Frontend?",
+      "back_text": "Không đặt dấu gạch chéo `/` ở cuối URL (vd: dùng `https://app.b4a.run`, không dùng `https://app.b4a.run/`).",
+      "hint": "Không thêm dấu gạch chéo"
+    },
+    {
+      "id": "2d44c74d-5c6c-4a8c-b74e-b907673ceaed",
+      "order_index": 14,
+      "front_text": "Quy trình import và chọn repo Frontend khi deploy trên Netlify?",
+      "back_text": "`Sites` -> `Add new site` -> `Import an existing project` -> `Deploy with GitHub` -> `Only select repository` -> chọn `task-mern-frontend` -> `Save` -> `Install`.",
+      "hint": "Import repo vào Netlify"
+    },
+    {
+      "id": "bb7e0b99-f08a-460b-9a4f-47502bac5637",
+      "order_index": 15,
+      "front_text": "Cần kiểm tra những thông số nào trên Netlify ngay trước khi nhấn nút Deploy?",
+      "back_text": "Kiểm tra nhánh triển khai là `main`, cùng với `Build command` và `publish directory`.",
+      "hint": "Nhánh và cấu hình build"
+    },
+    {
+      "id": "361217af-45e7-4d4c-9ab8-e7d5ca509f24",
+      "order_index": 16,
+      "front_text": "Tại sao đăng nhập trên trang Netlify lại gặp lỗi `Request failed with status code 404` và lỗi CORS?",
+      "back_text": "Vì `proxy` trong `package.json` không chạy ở bản production, và Frontend (Netlify) với Backend (Back4app) nằm trên hai domain khác nhau nên bị chính sách CORS chặn.",
+      "hint": "Khác domain và lỗi proxy"
+    },
+    {
+      "id": "44a9be41-3304-46c9-9600-adb618bb3cf9",
+      "order_index": 17,
+      "front_text": "CORS là viết tắt của gì và xảy ra khi nào?",
+      "back_text": "Cross-Origin Resource Sharing (trong sách ghi Cross Origin Request Service); xảy ra khi Frontend và Backend chạy trên hai domain/origin khác nhau và không được phép giao tiếp.",
+      "hint": "Chính sách chia sẻ liên miền"
+    },
+    {
+      "id": "617f7a3b-85f0-4628-9842-3f8168f3cbb9",
+      "order_index": 18,
+      "front_text": "Cách cài đặt và kích hoạt CORS ở phía Backend Express?",
+      "back_text": "1. Chạy `npm i cors`\n2. Trong `server.js`: `const Cors = require('cors');` và `app.use(Cors());`",
+      "hint": "Cài cors và dùng middleware"
+    },
+    {
+      "id": "dc5ffb7d-6b2c-4054-aa52-f3f2823c74c2",
+      "order_index": 19,
+      "front_text": "Ba việc cần sửa ở phía React Frontend để hoàn tất fix CORS cho môi trường production?",
+      "back_text": "1. Xóa `proxy` khỏi `package.json`\n2. Điền full Backend URL vào `authService.js`\n3. Điền full Backend URL vào `taskService.js`",
+      "hint": "Xóa proxy và cập nhật service"
+    },
+    {
+      "id": "d0152a47-c0e7-4523-a46c-5e72d1750665",
+      "order_index": 20,
+      "front_text": "Làm sao kích hoạt deploy lại sau khi sửa CORS ở Backend và URL ở Frontend?",
+      "back_text": "Chạy `git add .`, `git commit`, `git push` cho từng repo; Back4app và Netlify sẽ tự động build và deploy phiên bản mới từ GitHub.",
+      "hint": "Push GitHub để tự deploy"
+    }
+  ],
+  "reading": {
+    "id": "7a5e1bef-0717-4334-86a7-f6091415f785",
+    "title": "From Localhost to Production: Containerized Backend Deployment, Static Frontend Hosting, and Cross-Origin Resolution in MERN",
+    "topic": "Full-Stack MERN Deployment with GitHub, Back4app, and Netlify",
+    "word_count": 563,
+    "estimated_minutes": 9,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Deploying a decoupled MERN application requires transitioning both the React client and the Express API from local development servers to publicly accessible cloud platforms. Before provisioning hosting infrastructure, developers typically separate the client and server into distinct public GitHub repositories so each tier can be built and updated independently. Initializing local version control involves running git init, staging project files with git add, and recording a snapshot via git commit. Engineers then rename the active branch to main, link the local directory to its remote repository URL using git remote add origin, and upload the codebase with git push. While macOS and Linux ship with Git preinstalled, Windows workstations require manual Git installation prior to executing these commands."
+      },
+      {
+        "label": "B",
+        "text": "For the Node.js backend, container-based platforms such as Back4app provide a free Containers as a Service workflow that builds directly from a linked GitHub repository. However, Back4app refuses to build an Express service unless a valid Dockerfile exists in the backend root directory and explicit GitHub repository permissions have been granted. A standard Dockerfile for this stack starts from an official node:18 base image, establishes /app as the container working directory, copies source files into the image, and runs npm install. Crucially, the EXPOSE instruction must match the port on which Express listens, such as 8000, before CMD invokes npm start. Because sensitive credentials in .env are excluded from version control, developers must also enter environment variables like MONGO_URI and JWT secrets inside the Back4app dashboard prior to launching the container."
+      },
+      {
+        "label": "C",
+        "text": "Once Back4app reports that the deployment is ready and exposes a live HTTPS endpoint, engineers should verify core authentication routes such as user registration and login using Postman before touching frontend configuration. During local integration testing, developers often point the proxy field inside the React client's package.json to the newly deployed Back4app URL, taking care to omit any trailing forward slash that could corrupt concatenated API paths. With the proxy updated, running the frontend locally at localhost:3000 allows developers to confirm end-to-end communication against the cloud database. After pushing this configuration to GitHub, the frontend is ready for deployment on Netlify, where importing the repository, granting selective repo access, and targeting the main branch triggers an automated production build."
+      },
+      {
+        "label": "D",
+        "text": "Despite successful individual builds on Back4app and Netlify, attempting to log in from the live Netlify URL frequently triggers a 404 failure caused by a Cross-Origin Resource Sharing (CORS) error in the browser network inspector. Two architectural mismatches produce this failure in production. First, the React development proxy in package.json only operates inside the local webpack development server and is completely ignored once static assets are compiled for Netlify. Second, because the frontend and backend now reside on different origin domains, browsers enforce strict CORS policies that block cross-domain API calls unless the server explicitly permits them."
+      },
+      {
+        "label": "E",
+        "text": "Resolving production connectivity therefore demands coordinated updates across both repositories. On the backend, engineers install the cors npm package, import it inside server.js, and register app.use(Cors()) middleware so the Express server attaches permissive cross-origin headers to responses. Pushing this change to GitHub prompts Back4app to rebuild the container automatically. Simultaneously, on the frontend, developers remove the obsolete proxy entry from package.json and update service modules—such as authService.js and taskService.js—to prepend the full Back4app backend URL to every request. Once committed and pushed, Netlify automatically redeploys the updated bundle, allowing the production client and containerized API to communicate seamlessly."
+      }
+    ],
+    "selected_types": [
+      "multiple_choice",
+      "matching_sentence_endings",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Ba dạng bài IELTS được chọn nhằm đánh giá toàn diện kỹ năng đọc hiểu quy trình triển khai: (1) multiple_choice kiểm tra khả năng nắm bắt chi tiết kỹ thuật và nguyên nhân lỗi thực tế; (2) matching_sentence_endings đánh giá tư duy liên kết nhân–quả giữa các bước cấu hình và hành vi hệ thống; (3) flow_chart_completion hệ thống hóa tuần tự quy trình xử lý sự cố CORS và triển khai hoàn chỉnh.",
+    "sections": [
+      {
+        "id": "df48ba73-8dce-4683-b8fa-d7161d195af3",
+        "engine": "choice",
+        "question_type": "multiple_choice",
+        "instruction": "Choose the correct letter, A, B, C, or D.",
+        "items": [
+          {
+            "id": "d560923e-e766-4367-ae46-f460726ef1fc",
+            "order_index": 1,
+            "prompt": "Why do developers separate the React client and Express API into two distinct GitHub repositories before deployment?",
+            "options": [
+              {
+                "id": "A",
+                "text": "To allow Windows machines to run Git without manual installation"
+              },
+              {
+                "id": "B",
+                "text": "To enable each tier to be built and updated independently"
+              },
+              {
+                "id": "C",
+                "text": "To avoid having to create a main branch in either repository"
+              },
+              {
+                "id": "D",
+                "text": "To let Netlify host the Node.js container alongside React"
+              }
+            ],
+            "correct_option_ids": [
+              "B"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "developers typically separate the client and server into distinct public GitHub repositories so each tier can be built and updated independently."
+            },
+            "explanation": "Đoạn A giải thích việc tách riêng repo frontend và backend giúp mỗi tầng (tier) có thể được build và cập nhật độc lập."
+          },
+          {
+            "id": "bccf6a12-98e5-43fc-baff-f0de051eb246",
+            "order_index": 2,
+            "prompt": "What must be configured in the Back4app dashboard because .env files are excluded from GitHub?",
+            "options": [
+              {
+                "id": "A",
+                "text": "The node:18 base image version"
+              },
+              {
+                "id": "B",
+                "text": "The React package.json proxy field"
+              },
+              {
+                "id": "C",
+                "text": "Environment variables such as MONGO_URI and JWT secrets"
+              },
+              {
+                "id": "D",
+                "text": "The CORS middleware package installation"
+              }
+            ],
+            "correct_option_ids": [
+              "C"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Because sensitive credentials in .env are excluded from version control, developers must also enter environment variables like MONGO_URI and JWT secrets inside the Back4app dashboard prior to launching the container."
+            },
+            "explanation": "Đoạn B nêu rõ do file .env chứa thông tin nhạy cảm không được đẩy lên GitHub nên cần nhập các biến môi trường như MONGO_URI và JWT secrets trực tiếp trên dashboard Back4app."
+          },
+          {
+            "id": "584e6456-ad4d-4c76-b659-e7f6bbb81a0b",
+            "order_index": 3,
+            "prompt": "What formatting rule must be followed when setting the proxy field in package.json to the Back4app URL?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Include a trailing forward slash at the end of the URL"
+              },
+              {
+                "id": "B",
+                "text": "Omit any trailing forward slash at the end of the URL"
+              },
+              {
+                "id": "C",
+                "text": "Replace the HTTPS protocol with HTTP for localhost"
+              },
+              {
+                "id": "D",
+                "text": "Append the port number 3000 to the Back4app domain"
+              }
+            ],
+            "correct_option_ids": [
+              "B"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "developers often point the proxy field inside the React client's package.json to the newly deployed Back4app URL, taking care to omit any trailing forward slash that could corrupt concatenated API paths."
+            },
+            "explanation": "Đoạn C lưu ý phải bỏ dấu gạch chéo '/' ở cuối URL trong proxy để tránh làm sai lệch đường dẫn API khi ghép chuỗi."
+          },
+          {
+            "id": "ec5466e3-303c-4e8e-a0f3-1ba32b05bc1c",
+            "order_index": 4,
+            "prompt": "Why does the package.json proxy fail to route API calls after the frontend is deployed to Netlify?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Netlify automatically deletes package.json before running npm install"
+              },
+              {
+                "id": "B",
+                "text": "Back4app blocks all requests originating from webpack servers"
+              },
+              {
+                "id": "C",
+                "text": "The proxy only works in the local development server and is ignored in compiled static assets"
+              },
+              {
+                "id": "D",
+                "text": "Postman must remain open to forward requests between Netlify and Back4app"
+              }
+            ],
+            "correct_option_ids": [
+              "C"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "the React development proxy in package.json only operates inside the local webpack development server and is completely ignored once static assets are compiled for Netlify."
+            },
+            "explanation": "Đoạn D giải thích proxy trong package.json chỉ hoạt động trên local webpack dev server và hoàn toàn bị bỏ qua khi build thành static assets trên Netlify."
+          }
+        ]
+      },
+      {
+        "id": "1e74d781-3985-4308-aeaa-6c91fe205417",
+        "engine": "matching",
+        "question_type": "matching_sentence_endings",
+        "instruction": "Complete each sentence (Questions 5–8) with the correct ending (A–E) below.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "blocks cross-domain API requests unless the backend explicitly permits them."
+          },
+          {
+            "id": "B",
+            "text": "refuses to build the container until a Dockerfile and GitHub permissions are provided."
+          },
+          {
+            "id": "C",
+            "text": "must match the port on which the Express application listens."
+          },
+          {
+            "id": "D",
+            "text": "requires manual installation on Windows before running repository commands."
+          },
+          {
+            "id": "E",
+            "text": "triggers an automated production build targeting the main branch."
+          }
+        ],
+        "items": [
+          {
+            "id": "bd7de07b-5ff6-4093-86e9-4daa4f9d3240",
+            "order_index": 5,
+            "prompt": "On Windows workstations, the Git command-line tool",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "While macOS and Linux ship with Git preinstalled, Windows workstations require manual Git installation prior to executing these commands."
+            },
+            "explanation": "Đoạn A cho biết máy Windows cần cài đặt Git thủ công trước khi chạy các lệnh Git, khác với macOS và Linux."
+          },
+          {
+            "id": "38af476f-62f9-4c5f-9393-ed99f5dbdf2b",
+            "order_index": 6,
+            "prompt": "Inside the backend Dockerfile, the EXPOSE instruction",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Crucially, the EXPOSE instruction must match the port on which Express listens, such as 8000, before CMD invokes npm start."
+            },
+            "explanation": "Đoạn B nhấn mạnh lệnh EXPOSE trong Dockerfile phải khớp với cổng mà Express lắng nghe (ví dụ 8000)."
+          },
+          {
+            "id": "b7627b66-cbda-4cf4-a8ae-87509891a1b7",
+            "order_index": 7,
+            "prompt": "Importing the frontend repository into Netlify and granting access",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "importing the repository, granting selective repo access, and targeting the main branch triggers an automated production build."
+            },
+            "explanation": "Đoạn C mô tả việc import repo vào Netlify, cấp quyền và chọn nhánh main sẽ kích hoạt quá trình build production tự động."
+          },
+          {
+            "id": "cd672331-e427-402a-84f8-671f1044abc9",
+            "order_index": 8,
+            "prompt": "Hosting the frontend and backend on separate domains means browser CORS policy",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "because the frontend and backend now reside on different origin domains, browsers enforce strict CORS policies that block cross-domain API calls unless the server explicitly permits them."
+            },
+            "explanation": "Đoạn D chỉ ra khi frontend và backend nằm ở hai domain khác nhau, chính sách CORS của trình duyệt sẽ chặn request liên miền nếu server không cho phép."
+          }
+        ]
+      },
+      {
+        "id": "496e30f4-7f0b-4cd9-938c-ad8984e6186b",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below describing how production CORS errors are resolved. Write NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "flow_steps": [
+          {
+            "step_title": "Step 1: Install Backend Package",
+            "body": "Install the {{gap_9}} npm package inside the backend repository."
+          },
+          {
+            "step_title": "Step 2: Register Middleware",
+            "body": "Import the package in {{gap_10}} and register app.use(Cors()) so cross-origin headers are attached."
+          },
+          {
+            "step_title": "Step 3: Clean Frontend Config",
+            "body": "Delete the obsolete {{gap_11}} entry from the client package.json file."
+          },
+          {
+            "step_title": "Step 4: Update Service URLs",
+            "body": "Prepend the full Back4app URL in authService.js and {{gap_12}}, then push to trigger Netlify redeploy."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "3f55a73a-f021-4b11-bb6f-33c65dcc8644",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "cors"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "On the backend, engineers install the cors npm package, import it inside server.js, and register app.use(Cors()) middleware"
+            },
+            "explanation": "Đoạn E nêu bước đầu tiên trên backend là cài đặt npm package 'cors'."
+          },
+          {
+            "id": "334850ee-1e3e-488a-8f5b-5f840daeba77",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "server.js"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "engineers install the cors npm package, import it inside server.js, and register app.use(Cors()) middleware"
+            },
+            "explanation": "Đoạn E chỉ rõ package cors được import và đăng ký middleware bên trong file 'server.js'."
+          },
+          {
+            "id": "0f76bb48-3871-4708-b2f4-101200e74d10",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "proxy"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "developers remove the obsolete proxy entry from package.json and update service modules—such as authService.js and taskService.js—to prepend the full Back4app backend URL"
+            },
+            "explanation": "Đoạn E cho biết phía frontend cần xóa mục 'proxy' đã lỗi thời khỏi package.json."
+          },
+          {
+            "id": "2a2026a7-9a49-40f1-ac81-73f9eda69e70",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "taskService.js"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "update service modules—such as authService.js and taskService.js—to prepend the full Back4app backend URL to every request."
+            },
+            "explanation": "Đoạn E liệt kê hai file service cần cập nhật URL đầy đủ là authService.js và 'taskService.js'."
+          }
+        ]
+      }
+    ]
+  }
+}

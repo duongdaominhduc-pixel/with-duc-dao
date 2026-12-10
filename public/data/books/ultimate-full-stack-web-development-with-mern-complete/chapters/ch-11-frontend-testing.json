@@ -1,0 +1,933 @@
+{
+  "chapter_id": "daa1a318-a52c-45ec-adcf-c10dde17cf04",
+  "chapter_number": 11,
+  "slug": "ch-11-frontend-testing",
+  "title": "Chương 11: Frontend Testing (Kiểm thử Frontend với Jest & React Testing Library)",
+  "summary": "Chương 11 hướng dẫn triển khai Unit Testing cho ứng dụng React-Redux bằng bộ công cụ tích hợp sẵn Jest và React Testing Library (`@testing-library/react`, `jest-dom`, `user-event`). Nội dung bao gồm xóa `App.test.js` cũ, gắn `data-testid` để kiểm thử `Spinner`, cấu hình `babel-jest`, `@babel/preset-env` và `transformIgnorePatterns` cho `axios`, dùng `axios-mock-adapter`, `redux-mock-store`, `beforeEach`/`afterEach` và `jest.spyOn()` để kiểm thử `taskSlice` và `taskService`, bọc `<Provider>` khi test `TaskItem` và `index.js`, kiểm tra `store.js` với `configureStore`, và cuối cùng cấu hình script `npm run coverage` để xem báo cáo trên terminal lẫn `coverage/lcov-report/index.html`.",
+  "questions": [
+    {
+      "id": "5902f502-e7be-4125-ae72-5ad16316b3bd",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Unit testing thường do developer viết để kiểm tra từng đơn vị code độc lập, còn E2E testing thường do tester thực hiện trên toàn bộ luồng ứng dụng."
+        },
+        {
+          "id": "b",
+          "text": "Unit testing chỉ chạy được trên môi trường production, còn E2E testing chỉ chạy trong trình duyệt giả lập JSDOM."
+        },
+        {
+          "id": "c",
+          "text": "Unit testing không cần viết code kiểm thử, còn E2E testing bắt buộc phải dùng Jest và React Testing Library."
+        },
+        {
+          "id": "d",
+          "text": "Unit testing chỉ kiểm tra giao diện CSS, còn E2E testing chỉ kiểm tra cấu trúc file `package.json`."
+        }
+      ],
+      "explanation": "Unit testing thuộc phạm vi lập trình viên nhằm phát hiện lỗi sớm ở từng hàm, slice hoặc component riêng lẻ (thường yêu cầu coverage 80%), trong khi E2E testing kiểm tra toàn bộ luồng nghiệp vụ và thường do QA/tester thực hiện. Các phương án còn lại đảo ngược hoặc mô tả sai bản chất hai loại kiểm thử. (Tham chiếu: Chương 11 – Mục Introduction)",
+      "order_index": 1,
+      "prompt": "Trong quy trình phát triển phần mềm hiện đại, sự khác biệt chính giữa Unit Testing và End-to-End (E2E) Testing là gì?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "622084a7-dce1-4ed6-bfdc-6830b1f0e76c",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "`@testing-library/jest-dom`"
+        },
+        {
+          "id": "b",
+          "text": "`@testing-library/react`"
+        },
+        {
+          "id": "c",
+          "text": "`@testing-library/user-event`"
+        },
+        {
+          "id": "d",
+          "text": "`axios-mock-adapter`"
+        }
+      ],
+      "explanation": "Dự án tạo bởi `create-react-app` đi kèm sẵn 3 gói `@testing-library/jest-dom`, `@testing-library/react` và `@testing-library/user-event`. `axios-mock-adapter` là thư viện ngoài phải cài đặt thêm qua `npm i -D`. (Tham chiếu: Chương 11 – Mục Setup testing in Frontend)",
+      "order_index": 2,
+      "prompt": "Những thư viện kiểm thử nào được tích hợp sẵn trong `package.json` khi khởi tạo dự án bằng `create-react-app`? (Chọn nhiều đáp án)",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "d4df02c1-4578-48d8-8db7-731fb2cd3b78",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Jest không cho phép tồn tại quá 3 file `.test.js` trong cùng thư mục `src`."
+        },
+        {
+          "id": "b",
+          "text": "Vì `App.js` đã được chỉnh sửa nhiều so với mẫu ban đầu nên bài test mặc định trong `App.test.js` sẽ bị lỗi khi chạy `npm test`."
+        },
+        {
+          "id": "c",
+          "text": "Vì `App.test.js` xung đột trực tiếp với thư viện `redux-mock-store` ở cấp độ trình biên dịch."
+        },
+        {
+          "id": "d",
+          "text": "Vì React Testing Library không hỗ trợ kiểm thử bất kỳ component nào có tên là `App`."
+        }
+      ],
+      "explanation": "Bài test mặc định trong `App.test.js` tìm dòng chữ `'learn react'` của template ban đầu. Khi `App.js` đã được thay bằng giao diện ứng dụng thực tế, `App.test.js` chắc chắn fail nên cần xóa bỏ. (Tham chiếu: Chương 11 – Mục Setup testing in Frontend)",
+      "order_index": 3,
+      "prompt": "Vì sao tác giả xóa file `App.test.js` mặc định trước khi viết các bài test mới cho dự án?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "287ae348-4cd3-460b-85d7-ee34264639dc",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thêm thuộc tính `data-testid` vào thẻ `<div>` và truy vấn bằng `screen.getByTestId(...)`."
+        },
+        {
+          "id": "b",
+          "text": "Dùng `document.querySelectorAll('div')` trực tiếp trong `jest.spyOn()`."
+        },
+        {
+          "id": "c",
+          "text": "Thêm thuộc tính `test-class` vào CSS và gọi `screen.getByClassName(...)`."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển `Spinner.js` thành class component để truy cập qua `this.refs`."
+        }
+      ],
+      "explanation": "Khi element không có text hoặc role/label duy nhất, thêm `data-testid` (như `spin-container`, `inner-container`) cho phép `screen.getByTestId()` định vị chính xác phần tử trong DOM ảo. Các hàm ở B, C, D không đúng chuẩn RTL. (Tham chiếu: Chương 11 – Mục Setup testing in Frontend)",
+      "order_index": 4,
+      "prompt": "Khi kiểm thử component `Spinner.js` không có văn bản hiển thị, làm thế nào để truy vấn chính xác các thẻ `<div>` bên trong bằng React Testing Library?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "9a336896-8bc9-491e-907c-b9bb5f96a327",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra xem `containerDiv` có chứa ít nhất một hàm bất đồng bộ đang chạy hay không."
+        },
+        {
+          "id": "b",
+          "text": "Xác nhận phần tử DOM `containerDiv` thực sự tồn tại trong tài liệu đã được render."
+        },
+        {
+          "id": "c",
+          "text": "Kiểm tra xem `containerDiv` có thuộc tính CSS `display: none` hay không."
+        },
+        {
+          "id": "d",
+          "text": "So sánh kích thước pixel của `containerDiv` với độ phân giải màn hình."
+        }
+      ],
+      "explanation": "Matcher `.toBeInTheDocument()` thuộc `@testing-library/jest-dom` dùng để khẳng định phần tử đã được gắn vào cây DOM sau khi gọi `render(<Spinner />)`. (Tham chiếu: Chương 11 – Mục Setup testing in Frontend)",
+      "order_index": 5,
+      "prompt": "Trong `Spinner.test.js`, matcher `.toBeInTheDocument()` có vai trò gì khi kết hợp với `expect(containerDiv)`?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "c470e412-7520-4210-8400-c64057531d5d",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì cờ `-D` giúp thư viện tự động gửi request thật lên server Express khi chạy production."
+        },
+        {
+          "id": "b",
+          "text": "Vì công cụ mock chỉ phục vụ giai đoạn kiểm thử (devDependency) và không cần đóng gói vào bản build production."
+        },
+        {
+          "id": "c",
+          "text": "Vì `axios-mock-adapter` chỉ hoạt động nếu được cài ở phạm vi toàn cục (global) với `-D`."
+        },
+        {
+          "id": "d",
+          "text": "Vì nếu không có cờ `-D`, Babel sẽ từ chối biên dịch toàn bộ file `.test.js`."
+        }
+      ],
+      "explanation": "Cờ `-D` (`--save-dev`) lưu gói vào `devDependencies` trong `package.json`. Công cụ mock API chỉ dùng khi viết và chạy unit test, không cần thiết khi triển khai ứng dụng cho người dùng cuối. (Tham chiếu: Chương 11 – Mục Task Slice and Service Test with Jest)",
+      "order_index": 6,
+      "prompt": "Vì sao nên cài đặt `axios-mock-adapter` bằng cờ `-D` (`npm i -D axios-mock-adapter`)?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "bc426f34-55b9-4eaa-968d-fb7363a76c6f",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bỏ qua việc chạy mọi bài test có sử dụng thư viện `axios` để tăng tốc độ."
+        },
+        {
+          "id": "b",
+          "text": "Xóa thư mục `axios` khỏi `node_modules` trước khi Jest bắt đầu quét file."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép `babel-jest` biên dịch riêng gói `axios` (vốn dùng ES Modules) trong khi vẫn bỏ qua phần còn lại của `node_modules`."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển hướng mọi lời gọi `axios.get` sang cổng `localhost:8000` tự động."
+        }
+      ],
+      "explanation": "Mặc định Jest bỏ qua toàn bộ `node_modules` khi transform. Vì các phiên bản `axios` mới dùng cú pháp ES Module (`import`/`export`), nếu không loại trừ `axios` bằng negative lookahead `(?!axios)` để `babel-jest` biên dịch, Jest sẽ báo lỗi cú pháp khi chạy test. (Tham chiếu: Chương 11 – Mục Task Slice and Service Test with Jest)",
+      "order_index": 7,
+      "prompt": "Mục đích của cấu hình `\"transformIgnorePatterns\": [\"node_modules/(?!axios)/\"]` trong mục `\"jest\"` của `package.json` là gì?",
+      "correct_option_ids": [
+        "c"
+      ]
+    },
+    {
+      "id": "c4c95df9-302c-4943-bb4e-c227593f77b9",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `getTasks` là một async thunk của Redux nên mock store cần middleware `redux-thunk` để xử lý việc dispatch hàm bất đồng bộ."
+        },
+        {
+          "id": "b",
+          "text": "Vì `configureMockStore` sẽ ném lỗi cú pháp nếu mảng middleware truyền vào có độ dài bằng 0 trong mọi trường hợp."
+        },
+        {
+          "id": "c",
+          "text": "Vì `thunk` tự động khởi tạo `MockAdapter` cho `axios` mà không cần import `axios-mock-adapter`."
+        },
+        {
+          "id": "d",
+          "text": "Vì `redux-thunk` thay thế hoàn toàn nhu cầu sử dụng `beforeEach()` và `afterEach()`."
+        }
+      ],
+      "explanation": "Async action như `getTasks` (tạo bằng `createAsyncThunk`) trả về một hàm thunk. Để `store.dispatch(getTasks())` hoạt động trên mock store, `configureMockStore` cần được cấu hình kèm middleware `thunk`. (Tham chiếu: Chương 11 – Mục Task Slice and Service Test with Jest)",
+      "order_index": 8,
+      "prompt": "Trong `taskSlice.test.js`, vì sao phải truyền `thunk` vào `configureMockStore([thunk])`?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "7a466bcc-e61c-4b91-b00d-92aa706d6e25",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `redux-mock-store` bắt buộc mọi state phải có trường `auth` mới cho phép render JSX."
+        },
+        {
+          "id": "b",
+          "text": "Vì async thunk `getTasks` trong `taskSlice.js` đọc `token` của người dùng từ state `auth` trước khi gọi `taskService.getTasks(token)`."
+        },
+        {
+          "id": "c",
+          "text": "Vì `MockAdapter` lấy chuỗi `'mock_token'` trực tiếp từ Redux store để ký JWT mới."
+        },
+        {
+          "id": "d",
+          "text": "Vì `jest.spyOn()` chỉ hoạt động khi state có ít nhất 2 slice khác nhau."
+        }
+      ],
+      "explanation": "Trong `taskSlice.js`, `getTasks` truy cập `thunkAPI.getState().auth.user.token` để lấy token truyền xuống `taskService`. Nếu không mock `auth.user.token` trong `beforeEach()`, thunk sẽ lỗi `Cannot read properties of undefined` khi chạy test. (Tham chiếu: Chương 11 – Mục Task Slice and Service Test with Jest)",
+      "order_index": 9,
+      "prompt": "Trong `taskSlice.test.js`, tại sao `beforeEach()` cần khởi tạo cả nhánh `auth: { user: { token: 'mock_token' } }` bên cạnh nhánh `task`?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "fa025055-5a73-438a-ba47-ea5997329ef9",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "`mock.reset()` để đặt lại các giả lập endpoint của `axios-mock-adapter`."
+        },
+        {
+          "id": "b",
+          "text": "`store.clearActions()` để xóa danh sách các action đã dispatch khỏi mock store."
+        },
+        {
+          "id": "c",
+          "text": "`localStorage.clear()` để xóa token thật lưu trên trình duyệt."
+        },
+        {
+          "id": "d",
+          "text": "`jest.resetModules()` để gỡ bỏ toàn bộ các gói trong `node_modules`."
+        }
+      ],
+      "explanation": "Trong `taskSlice.test.js`, `afterEach()` gọi `mock.reset()` và `store.clearActions()`. Việc này đảm bảo trạng thái mock HTTP và lịch sử action của test trước không rò rỉ sang test sau. (Tham chiếu: Chương 11 – Mục Task Slice and Service Test with Jest)",
+      "order_index": 10,
+      "prompt": "Hai lệnh dọn dẹp nào được đặt trong `afterEach()` của `taskSlice.test.js` để đảm bảo các bài test không ảnh hưởng lẫn nhau? (Chọn nhiều đáp án)",
+      "correct_option_ids": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "6afb4a67-3935-495c-9e90-2c391b7109b6",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gửi yêu cầu HTTP GET thật tới `/api/tasks/` và lưu kết quả vào biến `tasks`."
+        },
+        {
+          "id": "b",
+          "text": "Theo dõi phương thức `getTasks` của `taskService` và ép nó trả về một Promise resolved với mảng `tasks` giả lập."
+        },
+        {
+          "id": "c",
+          "text": "Xóa hàm `getTasks` khỏi `taskService` sau khi test kết thúc."
+        },
+        {
+          "id": "d",
+          "text": "Tự động tạo ra một Redux slice mới có tên là `getTasksSpy`."
+        }
+      ],
+      "explanation": "`jest.spyOn(obj, 'method')` tạo spy theo dõi số lần gọi và tham số truyền vào hàm, còn `.mockResolvedValue(tasks)` giả lập kết quả bất đồng bộ trả về `tasks` mà không cần gọi API thật. Sau đó test kiểm tra `expect(getTasksSpy).toHaveBeenCalledWith(token)`. (Tham chiếu: Chương 11 – Mục Task Slice and Service Test with Jest)",
+      "order_index": 11,
+      "prompt": "Đoạn mã `const getTasksSpy = jest.spyOn(taskService, 'getTasks').mockResolvedValue(tasks);` trong `taskSlice.test.js` thực hiện điều gì?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "3214bd2d-17fd-483b-bb90-9f860f67223d",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `toEqual` kiểm tra sự bằng nhau về giá trị nội dung bên trong mảng/object, còn `toBe` kiểm tra cùng tham chiếu bộ nhớ."
+        },
+        {
+          "id": "b",
+          "text": "Vì `toBe` chỉ dùng được cho kiểu boolean, không dùng được cho mảng."
+        },
+        {
+          "id": "c",
+          "text": "Vì `toEqual` tự động bỏ qua mọi phần tử sai khác trong mảng `tasks`."
+        },
+        {
+          "id": "d",
+          "text": "Vì `axios-mock-adapter` trả về chuỗi JSON chưa parse nên `toBe` sẽ báo lỗi kiểu."
+        }
+      ],
+      "explanation": "Dữ liệu `response` trả về từ `MockAdapter` là một bản sao mới trong bộ nhớ, có cùng cấu trúc và giá trị với `tasks` nhưng khác địa chỉ tham chiếu. Do đó phải dùng `toEqual` (deep equality) thay cho `toBe` (strict reference equality `===`). (Tham chiếu: Chương 11 – Mục Task Slice and Service Test with Jest)",
+      "order_index": 12,
+      "prompt": "Trong `taskService.test.js`, tại sao ta sử dụng `expect(response).toEqual(tasks)` thay vì `expect(response).toBe(tasks)`?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "94655d17-f4a4-48f6-886e-34c62d33621a",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì thẻ `<Provider>` tự động chuyển đổi định dạng ngày tháng `toLocaleString('en-US')`."
+        },
+        {
+          "id": "b",
+          "text": "Vì `render()` của React Testing Library không chấp nhận bất kỳ JSX nào thiếu thẻ `<Provider>`."
+        },
+        {
+          "id": "c",
+          "text": "Vì `<Provider>` là thành phần cung cấp hàm `getByText` cho React Testing Library."
+        },
+        {
+          "id": "d",
+          "text": "Vì `TaskItem` sử dụng tính năng kết nối Redux (như `useDispatch` để xóa task), nên sẽ báo lỗi nếu không có Redux context từ `Provider`."
+        }
+      ],
+      "explanation": "Bất kỳ component nào dùng Redux hooks (`useDispatch`, `useSelector`) đều cần truy cập Redux store thông qua React Context do `<Provider>` cung cấp. Nếu render trần `<TaskItem />` không có `<Provider>`, Jest sẽ ném lỗi không tìm thấy Redux store context. (Tham chiếu: Chương 11 – Mục Testing with React Testing Library)",
+      "order_index": 13,
+      "prompt": "Khi kiểm thử component `TaskItem` bằng React Testing Library, vì sao phải bọc `<TaskItem task={task} />` bên trong `<Provider store={store}>`?",
+      "correct_option_ids": [
+        "d"
+      ]
+    },
+    {
+      "id": "8b2802c1-7111-49c3-b770-b53c1437e6ef",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khởi tạo store bằng `configureStore` từ `@reduxjs/toolkit` với `authReducer` và `taskReducer`."
+        },
+        {
+          "id": "b",
+          "text": "Gọi `store.getState()` để lấy đối tượng trạng thái gốc của các reducer."
+        },
+        {
+          "id": "c",
+          "text": "Dùng matcher `.toHaveProperty('auth')` và `.toHaveProperty('tasks')` để kiểm tra thuộc tính."
+        },
+        {
+          "id": "d",
+          "text": "Dùng `axios-mock-adapter` để gửi yêu cầu HTTP GET tới `/api/store`."
+        }
+      ],
+      "explanation": "`store.test.js` tạo store thật bằng `configureStore` từ `@reduxjs/toolkit` (A), lấy state qua `store.getState()` (B), và kiểm tra sự tồn tại của 2 nhánh `auth` và `tasks` bằng `.toHaveProperty(...)` (C). Việc kiểm thử store nội bộ không cần gọi HTTP hay `axios-mock-adapter` (D). (Tham chiếu: Chương 11 – Mục Testing with React Testing Library)",
+      "order_index": 14,
+      "prompt": "Trong `store.test.js`, những bước và hàm nào được sử dụng để xác minh Redux store thật đã cấu hình đúng reducer? (Chọn nhiều đáp án)",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "e3b21c7c-ad84-465c-859d-3d17ff58f044",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truy cập trực tiếp vào thẻ `<head>` của file `public/index.html`."
+        },
+        {
+          "id": "b",
+          "text": "Lấy bản ghi task đầu tiên trong danh sách MongoDB."
+        },
+        {
+          "id": "c",
+          "text": "Lấy phần tử DOM gốc đầu tiên được render từ `<Provider store={store}><App /></Provider>` để kiểm tra `.toBeInTheDocument()`."
+        },
+        {
+          "id": "d",
+          "text": "Khởi tạo một Redux store phụ cho component con đầu tiên."
+        }
+      ],
+      "explanation": "Hàm `render()` trả về đối tượng có thuộc tính `container` (thẻ `div` bọc ngoài trong JSDOM). `container.firstChild` chính là node gốc được render từ `<App />`, giúp xác nhận ứng dụng gốc mount thành công. (Tham chiếu: Chương 11 – Mục Testing with React Testing Library)",
+      "order_index": 15,
+      "prompt": "Trong `index.test.js`, dòng `const rootComponent = container.firstChild;` dùng để làm gì?",
+      "correct_option_ids": [
+        "c"
+      ]
+    },
+    {
+      "id": "8762782a-d3a0-48f9-b44f-85e3acbca746",
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Script trong `package.json` có dạng `\"coverage\": \"npm test -- --coverage --watchAll\"`."
+        },
+        {
+          "id": "b",
+          "text": "Chạy `npm run coverage` sẽ hiển thị bảng thống kê mức độ bao phủ code của các file ngay trên terminal."
+        },
+        {
+          "id": "c",
+          "text": "Báo cáo đồ họa chi tiết có thể xem bằng cách mở file `coverage/lcov-report/index.html` trên trình duyệt."
+        },
+        {
+          "id": "d",
+          "text": "Mức coverage mặc định tối thiểu để `npm test` không báo lỗi biên dịch là 100%."
+        }
+      ],
+      "explanation": "Script `coverage` dùng cờ `--coverage --watchAll`, chạy `npm run coverage` cho bảng thống kê trên terminal và sinh file HTML tại `coverage/lcov-report/index.html`. Trong thực tế nhiều công ty đặt mục tiêu 80%, không phải bắt buộc 100% mới chạy được test. (Tham chiếu: Chương 11 – Mục Configuring and Checking Coverage)",
+      "order_index": 16,
+      "prompt": "Khi cấu hình và kiểm tra code coverage trong dự án React, những phát biểu nào sau đây là chính xác? (Chọn nhiều đáp án)",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "6c7129e6-2648-4d4c-b22d-6ee1f5594cff",
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Provider của Redux sẽ chặn không cho `TaskItem` render trường `createdAt`."
+        },
+        {
+          "id": "b",
+          "text": "React Testing Library tự động chuyển đổi mọi chuỗi ngày sang múi giờ UTC để luôn khớp nhau."
+        },
+        {
+          "id": "c",
+          "text": "Jest sẽ tự động sửa lại locale trong `TaskItem.js` thành `'vi-VN'` khi chạy test."
+        },
+        {
+          "id": "d",
+          "text": "Hàm `getByText` sẽ ném lỗi không tìm thấy phần tử vì chuỗi ngày tháng hiển thị theo locale `'en-US'` không khớp với `'vi-VN'`."
+        }
+      ],
+      "explanation": "`getByText` khớp chính xác chuỗi văn bản được render trong DOM. Vì `TaskItem` định dạng ngày bằng `toLocaleString('en-US')`, bài test cũng phải dùng đúng `'en-US'` thì chuỗi tìm kiếm mới khớp với nội dung hiển thị. (Tham chiếu: Chương 11 – Mục Testing with React Testing Library)",
+      "order_index": 17,
+      "prompt": "Bẫy nào có thể xảy ra nếu trong `TaskItem.test.js` bạn truyền `task.createdAt` là một chuỗi định dạng khác hoặc kiểm tra ngày bằng `new Date(task.createdAt).toLocaleString('vi-VN')` trong khi component `TaskItem` gọi `.toLocaleString('en-US')`?",
+      "correct_option_ids": [
+        "d"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "7ce3bd2b-a2e3-4ac6-b226-ec45aa0b2e7e",
+      "front_text": "Ai chịu trách nhiệm chính cho Unit Testing và mục tiêu coverage phổ biến ở doanh nghiệp là bao nhiêu?",
+      "back_text": "Developer chịu trách nhiệm viết Unit Testing để bắt lỗi sớm; ngưỡng coverage phổ biến là **80%**.\n(Khác với E2E testing thường do tester/QA thực hiện.)",
+      "hint": "Trách nhiệm và ngưỡng phần trăm",
+      "order_index": 1
+    },
+    {
+      "id": "18e8d798-a458-41ea-841d-a78be4eeff5a",
+      "front_text": "3 gói kiểm thử cài sẵn trong `create-react-app` là gì?",
+      "back_text": "1. `@testing-library/jest-dom`\n2. `@testing-library/react`\n3. `@testing-library/user-event`",
+      "hint": "Ba gói Testing Library mặc định",
+      "order_index": 2
+    },
+    {
+      "id": "abe889f5-a94a-48d3-bc4f-cf071b4bbbc6",
+      "front_text": "Thuộc tính HTML nào giúp React Testing Library định vị phần tử không có text (như `Spinner`)?",
+      "back_text": "`data-testid=\"...\"` kết hợp với truy vấn `screen.getByTestId(\"...\")`.\nVí dụ: `<div data-testid=\"spin-container\" />`",
+      "hint": "Thuộc tính định danh cho test",
+      "order_index": 3
+    },
+    {
+      "id": "7f993537-21f7-402d-876f-51bde1020ed4",
+      "front_text": "Cấu trúc cơ bản của một file test Jest (ví dụ `Spinner.test.js`)?",
+      "back_text": "`describe('Tên nhóm', () => { test('mô tả case', () => { render(<Comp />); expect(...).toBeInTheDocument(); }); });`",
+      "hint": "Khối nhóm và khối kiểm thử",
+      "order_index": 4
+    },
+    {
+      "id": "aed0ce90-df82-41a5-8592-c67d524f7844",
+      "front_text": "Matcher `.toBeInTheDocument()` đến từ thư viện nào và kiểm tra điều gì?",
+      "back_text": "Đến từ `@testing-library/jest-dom`; kiểm tra phần tử DOM có tồn tại trong tài liệu đã render hay không.",
+      "hint": "Kiểm tra sự tồn tại DOM",
+      "order_index": 5
+    },
+    {
+      "id": "2de931e4-f326-47fd-80d8-95782af1cafd",
+      "front_text": "Tại sao nên xóa file `App.test.js` mặc định sau khi tùy biến `App.js`?",
+      "back_text": "Vì `App.test.js` mặc định tìm nội dung mẫu `'learn react'` không còn tồn tại trong `App.js`, khiến `npm test` báo lỗi.",
+      "hint": "Tránh lỗi test mẫu cũ",
+      "order_index": 6
+    },
+    {
+      "id": "f2ccff15-1891-4b05-8e23-bf23ddb2116b",
+      "front_text": "Thư viện dùng để giả lập (mock) các lời gọi HTTP `axios` và lệnh cài đặt devDependency?",
+      "back_text": "`axios-mock-adapter`.\nLệnh cài: `npm i -D axios-mock-adapter`",
+      "hint": "Mock API axios trong dev",
+      "order_index": 7
+    },
+    {
+      "id": "8f9bcbbf-2ef3-468c-beb0-71a0afe253c9",
+      "front_text": "Thư viện dùng để giả lập Redux store trong unit test và cách khởi tạo với `thunk`?",
+      "back_text": "`redux-mock-store`.\nKhởi tạo: `const mockStore = configureMockStore([thunk]);`",
+      "hint": "Giả lập Redux store kèm thunk",
+      "order_index": 8
+    },
+    {
+      "id": "b7a7012e-5602-4f77-9d5e-b3a9618a4a55",
+      "front_text": "Cấu hình `.babelrc` và gói dev cần cài để Jest biên dịch cú pháp ES Modules?",
+      "back_text": "Cài `babel-jest` và `@babel/preset-env` (`--save-dev`), sau đó tạo `.babelrc` với:\n`{\"presets\": [\"@babel/preset-env\"]}`",
+      "hint": "Cấu hình Babel cho Jest",
+      "order_index": 9
+    },
+    {
+      "id": "dfd67bad-e646-4439-b280-8fb81c3573fa",
+      "front_text": "Ý nghĩa của `\"transformIgnorePatterns\": [\"node_modules/(?!axios)/\"]` trong `package.json`?",
+      "back_text": "Bỏ qua `node_modules` khi transform NHƯNG ngoại lệ cho `axios` (negative lookahead) để `babel-jest` biên dịch cú pháp ESM của `axios`.",
+      "hint": "Ngoại lệ transform cho axios",
+      "order_index": 10
+    },
+    {
+      "id": "d096e663-a02b-4a08-ae7c-5ceb367968e2",
+      "front_text": "Vai trò của `beforeEach()` và `afterEach()` trong `taskSlice.test.js`?",
+      "back_text": "- `beforeEach()`: Tạo lại `store = mockStore(...)` mới với state `task` và `auth.user.token`.\n- `afterEach()`: Gọi `mock.reset()` và `store.clearActions()` để tránh rò rỉ dữ liệu.",
+      "hint": "Khởi tạo và dọn dẹp test",
+      "order_index": 11
+    },
+    {
+      "id": "e59fbee2-f739-4dfc-9287-f8469bf68b81",
+      "front_text": "Cách dùng `jest.spyOn()` để giả lập `taskService.getTasks` trong `taskSlice.test.js`?",
+      "back_text": "`const spy = jest.spyOn(taskService, 'getTasks').mockResolvedValue(tasks);`\nSau khi `await store.dispatch(getTasks())`, kiểm tra `expect(spy).toHaveBeenCalledWith(token)`.",
+      "hint": "Theo dõi và giả lập Promise",
+      "order_index": 12
+    },
+    {
+      "id": "cb0f67da-5ec8-4435-9e5d-28470656b662",
+      "front_text": "Cách dùng `MockAdapter` để giả lập GET `/api/tasks/` kèm Bearer token trong `taskService.test.js`?",
+      "back_text": "`mock.onGet('/api/tasks/', { headers: { Authorization: \\`Bearer ${token}\\` } }).reply(200, tasks);`",
+      "hint": "Giả lập endpoint GET với header",
+      "order_index": 13
+    },
+    {
+      "id": "d83269bf-f04e-4f5d-a740-d296b19ac25a",
+      "front_text": "Phân biệt `toEqual` và `toBe` khi kiểm tra kết quả mảng/object trong Jest?",
+      "back_text": "- `toEqual`: So sánh giá trị sâu (deep equality) — dùng cho mảng/object trả về từ service.\n- `toBe`: So sánh tham chiếu nghiêm ngặt (`===`).",
+      "hint": "Giá trị vs tham chiếu",
+      "order_index": 14
+    },
+    {
+      "id": "48fe937a-24c6-49b1-a3fe-33aca01227b7",
+      "front_text": "Cách render một component có dùng Redux (như `TaskItem`) trong React Testing Library?",
+      "back_text": "Bọc trong `<Provider store={store}>`: `render(<Provider store={store}><TaskItem task={task} /></Provider>)` với `store = mockStore({})`.",
+      "hint": "Bọc component bằng Redux Provider",
+      "order_index": 15
+    },
+    {
+      "id": "fddbb966-2a27-461f-a6c3-e17a29bb6ca7",
+      "front_text": "Cách kiểm tra cấu trúc reducer của `store.js` thật trong `store.test.js`?",
+      "back_text": "Tạo store bằng `configureStore` (`@reduxjs/toolkit`), lấy `store.getState()` rồi kiểm tra `expect(state).toHaveProperty('auth')` và `'tasks'`.",
+      "hint": "Kiểm tra thuộc tính state gốc",
+      "order_index": 16
+    },
+    {
+      "id": "0c4ad4b0-1d1a-4c19-ae63-df7692828267",
+      "front_text": "Cách kiểm tra root component `App` được mount trong `index.test.js`?",
+      "back_text": "Lấy `const { container } = render(<Provider store={store}><App /></Provider>)`, rồi kiểm tra `expect(container.firstChild).toBeInTheDocument()`.",
+      "hint": "Kiểm tra node con đầu tiên",
+      "order_index": 17
+    },
+    {
+      "id": "a9af9cde-515b-47b4-88bd-841842d2323a",
+      "front_text": "Lệnh cấu hình coverage trong `package.json` và đường dẫn xem báo cáo HTML trực quan?",
+      "back_text": "- Script: `\"coverage\": \"npm test -- --coverage --watchAll\"` (chạy `npm run coverage`).\n- File HTML: `coverage/lcov-report/index.html`.",
+      "hint": "Script coverage và file HTML",
+      "order_index": 18
+    }
+  ],
+  "reading": {
+    "id": "7abf5294-1363-4ef2-b6b7-8c8be3f90f4f",
+    "title": "Unit Testing Strategies and Coverage Analysis in React-Redux Applications",
+    "topic": "Jest, React Testing Library, Axios & Redux Mocking, Lifecycle Isolation, and Code Coverage",
+    "word_count": 504,
+    "estimated_minutes": 8,
+    "selected_types": [
+      "multiple_choice",
+      "matching_features",
+      "summary_completion"
+    ],
+    "selection_rationale": "Bài đọc về kiểm thử React-Redux kết hợp 3 dạng IELTS khác nhau: (1) `multiple_choice` đánh giá khả năng hiểu sâu nguyên nhân kỹ thuật (vì sao cần cấu hình Babel cho `axios`, vai trò `beforeEach`/`afterEach`); (2) `matching_features` đối chiếu chính xác từng công cụ/phương thức (`axios-mock-adapter`, `redux-mock-store`, `jest.spyOn`, `data-testid`) với chức năng tương ứng; (3) `summary_completion` tóm tắt quy trình kiểm thử tích hợp Redux và xuất báo cáo code coverage.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "In modern React engineering, automated unit testing is primarily a developer responsibility aimed at catching regressions early before code reaches production. Unlike end-to-end testing, which simulates complete user journeys across a live application and is often handled by dedicated QA specialists, unit tests verify individual functions, slices, and components in isolation. Many software organizations enforce an 80 percent code coverage threshold for unit suites to ensure critical logic paths are exercised. Applications bootstrapped with Create React App include Jest alongside React Testing Library and jest-dom out of the box, allowing teams to execute tests immediately with minimal boilerplate."
+      },
+      {
+        "label": "B",
+        "text": "When testing visual components that lack visible text or semantic labels, such as loading spinners, developers must provide deterministic hooks for DOM queries. Adding a data-testid attribute to target elements enables React Testing Library's screen.getByTestId() query to locate nodes reliably inside a test block. Tests are organized using Jest's describe() wrapper for grouping and test() blocks for individual assertions. After rendering a component into the virtual DOM, assertions such as toBeInTheDocument() confirm that the expected elements mount properly. Before writing new component suites, outdated starter files like App.test.js are commonly removed if the root component has diverged significantly from the initial template."
+      },
+      {
+        "label": "C",
+        "text": "Testing asynchronous Redux slices and API service modules introduces external dependencies that must not hit real network endpoints during unit runs. To intercept HTTP calls, developers install axios-mock-adapter as a development dependency and configure a MockAdapter instance around axios, stubbing responses with specific status codes and payloads. Simultaneously, redux-mock-store combined with redux-thunk simulates the application state tree, supplying mock authentication tokens that async thunks expect. Because modern versions of axios ship using ES module syntax, Jest's default configuration—which skips transforming node_modules—will throw syntax errors unless package.json explicitly overrides transformIgnorePatterns with a negative lookahead for axios alongside a Babel preset."
+      },
+      {
+        "label": "D",
+        "text": "Isolating test cases from one another requires strict lifecycle management and targeted function spying. Inside describe blocks, beforeEach() initializes a fresh mock store state before every test, while afterEach() invokes mock.reset() and store.clearActions() so previous stubs or dispatched actions never leak into subsequent assertions. Rather than executing real network logic inside slice tests, jest.spyOn() wraps service methods such as getTasks and returns a resolved promise with dummy data, verifying that the thunk dispatches the expected arguments. For UI components connected to Redux, rendering requires wrapping the component inside a react-redux Provider backed by a mock store, whereas store configuration tests instantiate the real configureStore() from Redux Toolkit and inspect store.getState() properties."
+      },
+      {
+        "label": "E",
+        "text": "Once unit suites pass, teams measure how thoroughly their tests exercise the codebase by generating coverage reports. Adding a custom coverage script in package.json that passes both the --coverage and --watchAll flags to npm test instructs Jest to calculate statement, branch, function, and line metrics across all source files. Terminal output highlights untested lines in red, making coverage gaps immediately visible. Additionally, Jest outputs a navigable HTML report inside the coverage/lcov-report/index.html directory, enabling engineers to inspect file-by-file test completeness directly in a web browser. This visual breakdown helps teams prioritize remaining untested modules efficiently."
+      }
+    ],
+    "sections": [
+      {
+        "id": "fafdf443-4c66-4ea0-ba63-4c512cbf66a3",
+        "engine": "choice",
+        "question_type": "multiple_choice",
+        "instruction": "Choose the correct letter, A, B, C, or D.",
+        "items": [
+          {
+            "id": "c05aec22-471d-497a-804d-aee0a37e3a9c",
+            "order_index": 1,
+            "prompt": "According to Paragraph A, how does unit testing differ from end-to-end testing?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Unit testing requires manual browser interaction by QA specialists."
+              },
+              {
+                "id": "B",
+                "text": "Unit testing is usually written by developers to isolate and verify small pieces of code."
+              },
+              {
+                "id": "C",
+                "text": "Unit testing can only be run after achieving 80 percent production traffic."
+              },
+              {
+                "id": "D",
+                "text": "Unit testing replaces the need for Create React App testing libraries."
+              }
+            ],
+            "correct_option_ids": [
+              "B"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Unlike end-to-end testing, which simulates complete user journeys across a live application and is often handled by dedicated QA specialists, unit tests verify individual functions, slices, and components in isolation."
+            },
+            "explanation": "Đoạn A chỉ rõ unit testing là trách nhiệm của developer nhằm kiểm tra từng hàm, slice và component một cách cô lập."
+          },
+          {
+            "id": "fa72462e-16e0-4f26-9a37-97b019694d0f",
+            "order_index": 2,
+            "prompt": "Why must package.json override Jest's default transformIgnorePatterns when testing axios?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Because axios rejects any HTTP request originating from a virtual DOM."
+              },
+              {
+                "id": "B",
+                "text": "Because Jest skips node_modules by default, causing syntax errors on axios's ES module code."
+              },
+              {
+                "id": "C",
+                "text": "Because Create React App does not include Babel in production builds."
+              },
+              {
+                "id": "D",
+                "text": "Because axios-mock-adapter only functions when node_modules is completely deleted."
+              }
+            ],
+            "correct_option_ids": [
+              "B"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Because modern versions of axios ship using ES module syntax, Jest's default configuration—which skips transforming node_modules—will throw syntax errors unless package.json explicitly overrides transformIgnorePatterns with a negative lookahead for axios alongside a Babel preset."
+            },
+            "explanation": "Đoạn C giải thích mặc định Jest bỏ qua `node_modules`, dẫn đến lỗi cú pháp với mã ES module của `axios` nếu không cấu hình `transformIgnorePatterns`."
+          },
+          {
+            "id": "25c7c222-6e78-459b-bf2d-d4393da5c01a",
+            "order_index": 3,
+            "prompt": "What is the purpose of calling mock.reset() and store.clearActions() inside afterEach()?",
+            "options": [
+              {
+                "id": "A",
+                "text": "To delete outdated starter files such as App.test.js automatically."
+              },
+              {
+                "id": "B",
+                "text": "To send real authentication tokens to the backend after each test."
+              },
+              {
+                "id": "C",
+                "text": "To prevent stubs and dispatched actions from leaking into subsequent test cases."
+              },
+              {
+                "id": "D",
+                "text": "To generate the final HTML coverage report in the terminal."
+              }
+            ],
+            "correct_option_ids": [
+              "C"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Inside describe blocks, beforeEach() initializes a fresh mock store state before every test, while afterEach() invokes mock.reset() and store.clearActions() so previous stubs or dispatched actions never leak into subsequent assertions."
+            },
+            "explanation": "Đoạn D nêu rõ `afterEach()` dọn dẹp mock và các action đã dispatch để không làm sai lệch các test tiếp theo."
+          },
+          {
+            "id": "315eafba-f80f-484d-9b7f-98c1e854047d",
+            "order_index": 4,
+            "prompt": "How does Jest visually indicate untested lines when running the coverage script?",
+            "options": [
+              {
+                "id": "A",
+                "text": "It highlights uncovered lines in red in the terminal output."
+              },
+              {
+                "id": "B",
+                "text": "It automatically comments out untested functions in source files."
+              },
+              {
+                "id": "C",
+                "text": "It prevents the browser from opening coverage/lcov-report/index.html."
+              },
+              {
+                "id": "D",
+                "text": "It removes the --watchAll flag from package.json."
+              }
+            ],
+            "correct_option_ids": [
+              "A"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Terminal output highlights untested lines in red, making coverage gaps immediately visible."
+            },
+            "explanation": "Đoạn E cho biết đầu ra terminal tô đỏ các dòng code chưa được kiểm thử để lập trình viên dễ nhận diện."
+          }
+        ]
+      },
+      {
+        "id": "7ab4899d-e9a6-4345-9530-a2778e5a1de2",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each testing tool or utility (5–8) with its primary role described in the passage (A–E). You may use any letter more than once.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Provides a deterministic DOM attribute for querying elements without visible text"
+          },
+          {
+            "id": "B",
+            "text": "Intercepts HTTP calls and returns stubbed status codes and payloads"
+          },
+          {
+            "id": "C",
+            "text": "Simulates the Redux state tree and supplies mock tokens to async thunks"
+          },
+          {
+            "id": "D",
+            "text": "Wraps service methods to return resolved dummy promises and verify call arguments"
+          },
+          {
+            "id": "E",
+            "text": "Instantiates an actual Redux store to inspect root reducer properties"
+          }
+        ],
+        "items": [
+          {
+            "id": "52228449-cc08-48f7-b052-bd23188f497f",
+            "order_index": 5,
+            "prompt": "data-testid",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Adding a data-testid attribute to target elements enables React Testing Library's screen.getByTestId() query to locate nodes reliably inside a test block."
+            },
+            "explanation": "Đoạn B mô tả `data-testid` giúp `screen.getByTestId()` định vị các phần tử không có văn bản hiển thị."
+          },
+          {
+            "id": "3496d17f-0d69-4ab2-8704-a1eee6e1d35c",
+            "order_index": 6,
+            "prompt": "axios-mock-adapter",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "To intercept HTTP calls, developers install axios-mock-adapter as a development dependency and configure a MockAdapter instance around axios, stubbing responses with specific status codes and payloads."
+            },
+            "explanation": "Đoạn C nêu rõ `axios-mock-adapter` chặn lời gọi HTTP và trả về mã trạng thái cùng dữ liệu giả lập."
+          },
+          {
+            "id": "d22ec89f-bdd5-4ac4-999d-048680532c31",
+            "order_index": 7,
+            "prompt": "redux-mock-store",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Simultaneously, redux-mock-store combined with redux-thunk simulates the application state tree, supplying mock authentication tokens that async thunks expect."
+            },
+            "explanation": "Đoạn C giải thích `redux-mock-store` kết hợp `redux-thunk` mô phỏng cây state và cung cấp mock token."
+          },
+          {
+            "id": "e3d10c5b-db38-4d09-b1a8-085bcb460153",
+            "order_index": 8,
+            "prompt": "jest.spyOn()",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Rather than executing real network logic inside slice tests, jest.spyOn() wraps service methods such as getTasks and returns a resolved promise with dummy data, verifying that the thunk dispatches the expected arguments."
+            },
+            "explanation": "Đoạn D mô tả `jest.spyOn()` bọc phương thức service để trả về promise giả lập và kiểm tra tham số được gọi."
+          }
+        ]
+      },
+      {
+        "id": "0e472645-63da-4310-9b15-3a312378525c",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "heading": "Redux Integration Testing and Coverage Reporting",
+            "body": "To test UI components that depend on Redux, engineers must wrap them in a react-redux {{gap_1}} linked to a mock store. Meanwhile, verifying the real store configuration involves calling {{gap_2}} from Redux Toolkit and checking the resulting state properties. To evaluate overall test completeness against typical industry targets such as {{gap_3}} percent, developers add a coverage script in package.json using the --coverage and --watchAll flags. Beyond terminal summaries, Jest generates a browsable {{gap_4}} report inside the coverage/lcov-report directory."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "d6fbd8fb-5d19-41a3-a585-cc4675f2d797",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "Provider"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "For UI components connected to Redux, rendering requires wrapping the component inside a react-redux Provider backed by a mock store, whereas store configuration tests instantiate the real configureStore() from Redux Toolkit and inspect store.getState() properties."
+            },
+            "explanation": "Đoạn D nêu rõ component kết nối Redux cần được bọc trong `Provider` của `react-redux`."
+          },
+          {
+            "id": "53316b41-3c8e-4601-8011-281e0c469689",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "configureStore()",
+              "configureStore"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "For UI components connected to Redux, rendering requires wrapping the component inside a react-redux Provider backed by a mock store, whereas store configuration tests instantiate the real configureStore() from Redux Toolkit and inspect store.getState() properties."
+            },
+            "explanation": "Đoạn D chỉ ra bài test cấu hình store khởi tạo hàm `configureStore()` thật từ Redux Toolkit."
+          },
+          {
+            "id": "5aea06b5-3420-4999-a017-5c6cc8dd93f7",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "80"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Many software organizations enforce an 80 percent code coverage threshold for unit suites to ensure critical logic paths are exercised."
+            },
+            "explanation": "Đoạn A đề cập nhiều tổ chức phần mềm áp dụng ngưỡng bao phủ mã nguồn `80` phần trăm."
+          },
+          {
+            "id": "f62e821e-4231-48da-8a95-fbaf039b6d8a",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "HTML"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Additionally, Jest outputs a navigable HTML report inside the coverage/lcov-report/index.html directory, enabling engineers to inspect file-by-file test completeness directly in a web browser. This visual breakdown helps teams prioritize remaining untested modules efficiently."
+            },
+            "explanation": "Đoạn E cho biết Jest xuất ra báo cáo `HTML` có thể duyệt trực tiếp trên trình duyệt."
+          }
+        ]
+      }
+    ]
+  }
+}

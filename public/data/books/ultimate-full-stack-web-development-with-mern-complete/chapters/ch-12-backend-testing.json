@@ -1,0 +1,978 @@
+{
+  "chapter_id": "a26a0a65-d120-4a8f-b728-5b33c4a0adcc",
+  "chapter_number": 12,
+  "slug": "ch-12-backend-testing",
+  "title": "Chương 12: Backend Testing (Kiểm thử Backend với Jest & Supertest)",
+  "summary": "Chương 12 hướng dẫn thiết lập và viết unit test cho backend Node.js/Express bằng Jest: cài đặt Jest dưới dạng devDependency, cấu hình jest.config.js (testMatch) và package.json, mock các module phụ thuộc (userModel, taskModel, jsonwebtoken, bcryptjs) và đối tượng req/res (mockReturnThis), đồng thời kiểm thử cả luồng thành công (200/201) lẫn nhánh lỗi bất đồng bộ (400/401 với rejects.toThrow) cho registerUser, getTasks, setTask và updateTask.",
+  "questions": [
+    {
+      "id": "04be7907-392f-4cc7-aca7-a9ececa07fab",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Khi cài đặt Jest cho dự án backend Node.js bằng lệnh `npm install --save-dev jest`, vì sao ta sử dụng cờ `--save-dev`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Jest chỉ phục vụ giai đoạn kiểm thử phát triển, không cần đóng gói khi chạy production"
+        },
+        {
+          "id": "b",
+          "text": "Vì Jest bắt buộc phải cài ở mức devDependencies mới chạy được với Express"
+        },
+        {
+          "id": "c",
+          "text": "Vì cờ `--save-dev` tự động tạo sẵn thư mục `__tests__` và file `jest.config.js`"
+        },
+        {
+          "id": "d",
+          "text": "Vì Node.js không cho phép cài đặt bất kỳ thư viện kiểm thử nào vào `dependencies`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Thư viện kiểm thử như Jest chỉ dùng để chạy unit/integration test trong quá trình phát triển hoặc CI/CD, không tham gia vào luồng phục vụ người dùng trên môi trường production nên được lưu vào `devDependencies` bằng `--save-dev`. Các phương án b, c, d đều sai về cơ chế của npm và Jest. (Tham chiếu: Chương 12 – Mục Setting up testing in the backend)"
+    },
+    {
+      "id": "35c602a1-d93e-4d65-8381-1a71e722158e",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Trong quá trình cấu hình Jest với file `jest.config.js`, thuộc tính `testMatch` cần được bỏ comment để làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ định cổng HTTP mà Jest sẽ dùng để khởi chạy server Express thật"
+        },
+        {
+          "id": "b",
+          "text": "Quy định mẫu đường dẫn hoặc đuôi file giúp Jest nhận diện các file test cần thực thi"
+        },
+        {
+          "id": "c",
+          "text": "Tự động chuyển đổi toàn bộ mã CommonJS sang chuẩn ES Modules khi test"
+        },
+        {
+          "id": "d",
+          "text": "Kết nối trực tiếp Jest tới cơ sở dữ liệu MongoDB trước khi chạy kiểm thử"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Thuộc tính `testMatch` trong `jest.config.js` khai báo các glob pattern (như `**/__tests__/**/*.js` hoặc `**/*.test.js`) để Jest biết những file nào là file kiểm thử. Nó không khởi chạy server, không chuyển đổi module và không kết nối database. (Tham chiếu: Chương 12 – Mục Setting up testing in the backend)"
+    },
+    {
+      "id": "c8e3b9c5-f5be-491e-9f07-b84f7c215592",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Khi giả lập đối tượng `res` (response) của Express trong Jest bằng `const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };`, hàm `.mockReturnThis()` có tác dụng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động chuyển dữ liệu truyền vào `res.json()` thành chuỗi JSON thật"
+        },
+        {
+          "id": "b",
+          "text": "Xóa toàn bộ lịch sử gọi hàm của `res.status` sau mỗi test case"
+        },
+        {
+          "id": "c",
+          "text": "Trả về chính đối tượng `res` khi gọi `res.status(...)` để có thể chuỗi hóa `.json(...)`"
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc hàm `res.status` trả về một Promise đã resolve với mã HTTP 200"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong controller Express, ta thường viết `res.status(200).json(data)`. Nếu `res.status` chỉ là `jest.fn()` thông thường, nó sẽ trả về `undefined`, khiến lệnh `.json()` phía sau gây lỗi `TypeError`. Dùng `.mockReturnThis()` giúp `res.status(...)` trả về chính `res` để chuỗi phương thức hoạt động bình thường. (Tham chiếu: Chương 12 – Mục Testing registerUser controller)"
+    },
+    {
+      "id": "7a104b62-aad9-464f-b09d-bf3814c2225a",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt giữa `jest.fn().mockResolvedValue(val)` và `jest.fn().mockReturnValue(val)` khi viết unit test là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`mockResolvedValue` dùng cho hàm bất đồng bộ trả về Promise, còn `mockReturnValue` dùng cho hàm đồng bộ"
+        },
+        {
+          "id": "b",
+          "text": "`mockResolvedValue` chỉ dùng để mô phỏng lỗi, còn `mockReturnValue` dùng cho trường hợp thành công"
+        },
+        {
+          "id": "c",
+          "text": "`mockReturnValue` dùng cho truy vấn Mongoose, còn `mockResolvedValue` chỉ dùng cho `jwt.sign`"
+        },
+        {
+          "id": "d",
+          "text": "Hai phương thức hoàn toàn giống nhau và có thể thay thế cho nhau trong mọi hàm `await`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Các thao tác như `User.findOne`, `Task.create`, `bcrypt.hash` đều bất đồng bộ và được gọi kèm `await`, nên cần `mockResolvedValue(...)` để trả về một Promise resolved. Ngược lại, `jwt.sign` chạy đồng bộ nên dùng `mockReturnValue('mock-token')`. (Tham chiếu: Chương 12 – Mục Testing registerUser controller)"
+    },
+    {
+      "id": "4c93247b-18f5-4d23-b758-8bbb810f37e1",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Trong `userController.test.js`, vì sao khi mock `../models/userModel` cho kịch bản đăng ký thành công, ta cấu hình `findOne: jest.fn().mockResolvedValue(null)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để mô phỏng trường hợp database bị ngắt kết nối và bỏ qua bước kiểm tra mật khẩu"
+        },
+        {
+          "id": "b",
+          "text": "Để ép controller `registerUser` ném ra lỗi `'User Exists'` với mã 400"
+        },
+        {
+          "id": "c",
+          "text": "Để mô phỏng rằng email chưa tồn tại trong hệ thống, cho phép tạo người dùng mới"
+        },
+        {
+          "id": "d",
+          "text": "Để `User.create` tự động sinh ra một chuỗi JWT token hợp lệ"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong `registerUser`, lệnh `const userExists = await User.findOne({ email })` kiểm tra trùng email; nếu `userExists` là truthy, controller sẽ trả lỗi 400 `'User Exists'`. Do đó, để kiểm thử luồng đăng ký thành công (201), `findOne` phải trả về `null`. (Tham chiếu: Chương 12 – Mục Testing registerUser controller)"
+    },
+    {
+      "id": "0e087c59-960b-472a-b5f4-535524b79227",
+      "order_index": 6,
+      "question_type": "multi_select",
+      "prompt": "Trong file `userController.test.js`, những dependency nào đã được mock để cô lập hoàn toàn controller `registerUser` khỏi hệ thống bên ngoài?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`../models/userModel` (các hàm `findOne` và `create`)"
+        },
+        {
+          "id": "b",
+          "text": "`jsonwebtoken` (hàm `sign`)"
+        },
+        {
+          "id": "c",
+          "text": "`bcryptjs` (các hàm `genSalt` và `hash`)"
+        },
+        {
+          "id": "d",
+          "text": "`mongoose.connect` (hàm kết nối tới cụm MongoDB Atlas)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Controller `registerUser` phụ thuộc trực tiếp vào `userModel` (`findOne`, `create`), `jsonwebtoken` (`sign`) và `bcryptjs` (`genSalt`, `hash`). Việc mock cả 3 thành phần này giúp unit test chạy nhanh, không cần database hay mã hóa thật. `mongoose.connect` không được gọi trong controller này. (Tham chiếu: Chương 12 – Mục Testing registerUser controller)"
+    },
+    {
+      "id": "4bf7202d-ed63-4b72-af1f-57370cec5453",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Trong test case thành công của `registerUser`, vì sao ta kiểm tra `expect(res.status).toHaveBeenCalledWith(201)` thay vì mã `200`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Jest mặc định biến mọi mã 200 thành 201 khi chạy trong môi trường test"
+        },
+        {
+          "id": "b",
+          "text": "Vì `registerUser` trả về mã 201 (Created) sau khi tạo tài nguyên user mới thành công"
+        },
+        {
+          "id": "c",
+          "text": "Vì mã 201 biểu thị dữ liệu đầu vào thiếu trường bắt buộc như `email`"
+        },
+        {
+          "id": "d",
+          "text": "Vì `res.status(200)` chỉ được phép dùng cho các route `DELETE`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Theo chuẩn REST API và logic trong `registerUser`, khi tạo mới một người dùng thành công qua `User.create(...)`, controller gọi `res.status(201).json(...)` (HTTP 201 Created). Mã 200 dùng cho `getTasks`/`setTask`/`updateTask`, còn thiếu trường là mã 400. (Tham chiếu: Chương 12 – Mục Testing registerUser controller)"
+    },
+    {
+      "id": "a43cce23-530a-4f60-9f24-0454b04835aa",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "Khi kiểm thử trường hợp thiếu trường `email` trong `registerUser`, cú pháp assertion nào của Jest kiểm tra đúng việc hàm bất đồng bộ ném ra lỗi `'All fields are mandatory'`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "expect(registerUser(req, res)).toThrow('All fields are mandatory');"
+        },
+        {
+          "id": "b",
+          "text": "await expect(registerUser(req, res)).toBe('All fields are mandatory');"
+        },
+        {
+          "id": "c",
+          "text": "await expect(registerUser(req, res)).rejects.toThrow('All fields are mandatory');"
+        },
+        {
+          "id": "d",
+          "text": "expect(await registerUser(req, res)).resolves.toThrow('All fields are mandatory');"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`registerUser` là hàm bất đồng bộ (trả về Promise). Khi ném lỗi bên trong hàm async, Promise sẽ chuyển sang trạng thái rejected. Do đó ta phải dùng `await expect(...).rejects.toThrow(...)`. Dùng `.toThrow()` trực tiếp không có `.rejects` sẽ không bắt được lỗi từ Promise. (Tham chiếu: Chương 12 – Mục Testing registerUser controller)"
+    },
+    {
+      "id": "4acb2691-5075-4cc7-890f-d1f3eba6b4fe",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Trong `taskController.test.js`, khi viết test cho `getTasks(req, res)`, đối tượng `req` giả lập tối thiểu cần chứa thuộc tính nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`req = { body: { text: 'Task 1' } }`"
+        },
+        {
+          "id": "b",
+          "text": "`req = { params: { id: 'task-id-1' } }`"
+        },
+        {
+          "id": "c",
+          "text": "`req = { headers: { authorization: 'Bearer token' } }`"
+        },
+        {
+          "id": "d",
+          "text": "`req = { user: { id: 'user-id' } }`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Controller `getTasks` thực thi `await Task.find({ user: req.user.id })` (dữ liệu `req.user` vốn được auth middleware gắn vào trước đó). Vì unit test gọi thẳng `getTasks(req, res)` không qua middleware, `req` cần có `{ user: { id: 'user-id' } }`. (Tham chiếu: Chương 12 – Mục Testing getTasks and setTask controller)"
+    },
+    {
+      "id": "e2dfee4b-06c7-437e-b26c-5ca4104e95fc",
+      "order_index": 10,
+      "question_type": "multi_select",
+      "prompt": "Trong bài test thành công của `setTask`, những assertion nào được dùng để xác minh kết quả trả về từ controller?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`expect(res.status).toHaveBeenCalledWith(200);`"
+        },
+        {
+          "id": "b",
+          "text": "`expect(res.json).toHaveBeenCalledWith(task);`"
+        },
+        {
+          "id": "c",
+          "text": "`expect(Task.findByIdAndUpdate).toHaveBeenCalled();`"
+        },
+        {
+          "id": "d",
+          "text": "Kiểm tra sau khi đã gọi `Task.create.mockResolvedValue(task)` và `await setTask(req, res)`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Trong test `should set a new task for a user`, ta mock `Task.create.mockResolvedValue(task)`, gọi `await setTask(req, res)` rồi kiểm tra `res.status` nhận `200` và `res.json` nhận đúng object `task`. `Task.findByIdAndUpdate` thuộc về `updateTask`, không phải `setTask`. (Tham chiếu: Chương 12 – Mục Testing getTasks and setTask controller)"
+    },
+    {
+      "id": "86c33e2f-c11c-4d67-899b-a4c9f2e6d863",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Để kiểm thử kịch bản lỗi của `setTask` khi người dùng không gửi lên trường `text`, ta truyền `req` như thế nào và kỳ vọng mã HTTP status nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`req = { user: { id: 'user-id' }, body: {} }` và kỳ vọng mã `400`"
+        },
+        {
+          "id": "b",
+          "text": "`req = { user: { id: 'user-id' }, body: { text: 'New' } }` và kỳ vọng mã `401`"
+        },
+        {
+          "id": "c",
+          "text": "`req = { params: { id: '1' } }` và kỳ vọng mã `404`"
+        },
+        {
+          "id": "d",
+          "text": "`req = { body: {} }` và kỳ vọng mã `500`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong `setTask`, điều kiện `if (!req.body.text)` sẽ đặt `res.status(400)` và ném lỗi `'Please enter a task'`. Do đó `req` cần có `body: {}` (thiếu `text`) và test kiểm tra `res.status` được gọi với `400`. (Tham chiếu: Chương 12 – Mục Testing getTasks and setTask controller)"
+    },
+    {
+      "id": "0670f88f-fdd8-4fe7-8431-540df298e411",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Khi bắt đầu viết unit test cho `updateTask` trong `taskController.test.js`, vì sao ta phải import và gọi thêm `jest.mock('../models/userModel')` bên cạnh `taskModel`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `Task.findById` tự động gọi `User.create` bên trong Mongoose"
+        },
+        {
+          "id": "b",
+          "text": "Vì `updateTask` gọi `User.findById(req.user.id)` để xác thực người dùng tồn tại và kiểm tra quyền sở hữu"
+        },
+        {
+          "id": "c",
+          "text": "Vì Jest yêu cầu mọi file test phải mock ít nhất hai model trở lên"
+        },
+        {
+          "id": "d",
+          "text": "Vì `updateTask` cần mã hóa lại mật khẩu người dùng bằng `bcrypt` trước khi cập nhật task"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khác với `getTasks` và `setTask` chỉ thao tác với `Task`, controller `updateTask` thực hiện thêm bước `await User.findById(req.user.id)` để kiểm tra user có tồn tại không và đối chiếu `task.user.toString() !== user.id`. Nếu không mock `userModel`, lệnh truy vấn sẽ cố gắng gọi database thật. (Tham chiếu: Chương 12 – Mục Testing updateTask controller)"
+    },
+    {
+      "id": "c95a9ad4-eb77-4bc7-bfe8-b0dc0bcc774c",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Trong `updateTask`, nếu `Task.findById(req.params.id)` trả về một task hợp lệ, nhưng `User.findById(req.user.id)` trả về `null`, controller sẽ phản hồi như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt `res.status(400)` và ném lỗi `'Task not found'`"
+        },
+        {
+          "id": "b",
+          "text": "Vẫn gọi `Task.findByIdAndUpdate` và trả về mã `200`"
+        },
+        {
+          "id": "c",
+          "text": "Đặt `res.status(401)` và ném lỗi `'No such user found'`"
+        },
+        {
+          "id": "d",
+          "text": "Đặt `res.status(401)` và ném lỗi `'User is not authorized to update'`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Sau khi tìm thấy `task`, `updateTask` kiểm tra `if (!user)` -> đặt `res.status(401)` và `throw new Error('No such user found')`. Thông báo `'User is not authorized to update'` chỉ xảy ra khi `user` tồn tại nhưng `task.user.toString() !== user.id`. (Tham chiếu: Chương 12 – Mục Testing updateTask controller)"
+    },
+    {
+      "id": "20c46ed2-d0cc-4d3a-bd46-ffa1c7ea0a6c",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Trong test case `'should return a 401 error if user is not authorized to update the task'`, điều kiện nào được thiết lập trên dữ liệu mock để kích hoạt nhánh lỗi phân quyền?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`User.findById` trả về `null` trong khi `Task.findById` trả về task"
+        },
+        {
+          "id": "b",
+          "text": "`Task.findById` trả về `null` và `req.body` là object rỗng"
+        },
+        {
+          "id": "c",
+          "text": "`req.params.id` khác với `taskToUpdate._id`"
+        },
+        {
+          "id": "d",
+          "text": "`taskToUpdate.user` (`'user-id-1'`) khác với `req.user.id` (`'user-id-2'`) và `User.findById` trả về `{ _id: 'user-id-2' }`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Để đi qua hai bước kiểm tra `!task` và `!user` rồi rơi đúng vào nhánh `if (task.user.toString() !== user.id)`, ta cần mock cả `Task.findById` (có `user: 'user-id-1'`) và `User.findById` (có `_id: 'user-id-2'`), tạo sự không khớp chủ sở hữu và kích hoạt mã 401 `'User is not authorized to update'`. (Tham chiếu: Chương 12 – Mục Testing updateTask controller)"
+    },
+    {
+      "id": "10eedd03-b8fe-4015-9d48-0f4a8baab792",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra nếu trong test case lỗi `await expect(setTask(req, res)).rejects.toThrow('Please enter a task')`, lập trình viên vô tình viết sai chuỗi thành `'Enter a task'`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Test case sẽ thất bại (FAIL) vì chuỗi lỗi thực tế không khớp với chuỗi kỳ vọng trong `toThrow`"
+        },
+        {
+          "id": "b",
+          "text": "Jest tự động sửa thông báo lỗi trong `taskController.js` cho khớp với test"
+        },
+        {
+          "id": "c",
+          "text": "Test case vẫn PASS miễn là `res.status` được gọi với mã 400"
+        },
+        {
+          "id": "d",
+          "text": "Jest bỏ qua test case đó và chuyển sang chạy các test case phía sau"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Matcher `.toThrow('...')` kiểm tra xem thông điệp của Error bị ném ra có khớp (hoặc chứa) chuỗi đã chỉ định hay không. Vì `'Please enter a task'` không chứa `'Enter a task'` (khác chữ hoa/thường và nội dung), Jest sẽ báo FAIL để cảnh báo sai lệch hành vi. (Tham chiếu: Chương 12 – Mục Testing getTasks and setTask controller)"
+    },
+    {
+      "id": "21c35be1-9a7c-41f1-992a-731f7a3a44d2",
+      "order_index": 16,
+      "question_type": "multi_select",
+      "prompt": "Những điểm nào sau đây ĐÚNG về cách sử dụng `jest.mock('../models/taskModel')` (auto-mock) so với `jest.mock('../models/userModel', () => ...)` (factory mock)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Auto-mock `jest.mock('../models/taskModel')` tự động biến các phương thức export như `Task.find`, `Task.create` thành mock functions để test cấu hình `mockResolvedValue` theo từng test case"
+        },
+        {
+          "id": "b",
+          "text": "Factory mock `jest.mock(path, () => ...)` cho phép định nghĩa sẵn giá trị trả về mặc định cho `findOne` và `create` ngay khi nạp module"
+        },
+        {
+          "id": "c",
+          "text": "Cả hai cách đều giúp tránh việc truy vấn vào cơ sở dữ liệu MongoDB thật khi chạy `npm run test`"
+        },
+        {
+          "id": "d",
+          "text": "Auto-mock chỉ hoạt động với các gói cài từ npm, không dùng được cho file nội bộ trong `models/`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Cả auto-mock và factory mock đều cô lập module phụ thuộc khỏi database thật. Auto-mock tạo stub cho các method để từng `test(...)` tự gán `.mockResolvedValue(...)`, còn factory mock trả về object mock tùy chỉnh ngay từ đầu. Phương án d sai vì ví dụ Chương 12 dùng `jest.mock('../models/taskModel')` trực tiếp cho model nội bộ. (Tham chiếu: Chương 12 – Mục Testing registerUser & getTasks)"
+    },
+    {
+      "id": "ade0ebf4-416c-4bc0-95db-68f258b04c62",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "prompt": "Trong `updateTask`, hàm `Task.findByIdAndUpdate(req.params.id, req.body, { new: true })` dùng tùy chọn `{ new: true }` để làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một bản ghi task hoàn toàn mới nếu không tìm thấy `id` trong MongoDB"
+        },
+        {
+          "id": "b",
+          "text": "Yêu cầu Mongoose trả về document sau khi đã cập nhật thay vì document cũ trước khi sửa"
+        },
+        {
+          "id": "c",
+          "text": "Bỏ qua bước kiểm tra quyền sở hữu `task.user.toString() !== user.id`"
+        },
+        {
+          "id": "d",
+          "text": "Xóa toàn bộ các trường cũ không có trong `req.body`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Mặc định trong Mongoose, `findByIdAndUpdate` trả về document gốc trước khi cập nhật. Truyền `{ new: true }` giúp `updatedTask` chứa dữ liệu mới nhất vừa được chỉnh sửa để trả về cho client với status `200`. (Tham chiếu: Chương 12 – Mục Testing updateTask controller)"
+    },
+    {
+      "id": "192ab087-757c-48aa-980c-aaccc0db5b5c",
+      "order_index": 18,
+      "question_type": "multi_select",
+      "prompt": "Những bước nào thuộc quy trình thiết lập và chạy kiểm thử backend chuẩn theo Chương 12?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cài đặt Jest bằng `npm install --save-dev jest` trong thư mục `backend`"
+        },
+        {
+          "id": "b",
+          "text": "Cấu hình `jest.config.js` (bỏ comment `testMatch`) và thêm script `\"test\": \"jest\"` trong `package.json`"
+        },
+        {
+          "id": "c",
+          "text": "Tạo thư mục `__tests__` chứa các file `*.test.js` rồi chạy `npm run test`"
+        },
+        {
+          "id": "d",
+          "text": "Khởi chạy `npm run dev` song song ở một terminal khác thì Jest mới gọi được controller"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Quy trình gồm: cài Jest làm devDependency, cấu hình `jest.config.js` (`testMatch`) và script `test` trong `package.json`, đặt các file `*.test.js` trong `__tests__` và thực thi `npm run test`. Unit test gọi trực tiếp hàm controller với `req`/`res` giả lập nên không cần chạy server `npm run dev`. (Tham chiếu: Chương 12 – Mục Setting up testing in the backend)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "5cade84e-d32e-4ff8-a13d-b2b42bd2e562",
+      "order_index": 1,
+      "front_text": "Câu lệnh cài đặt Jest cho dự án Node.js backend dưới dạng devDependency",
+      "back_text": "`npm install --save-dev jest`\nChỉ dùng khi phát triển/kiểm thử, không đóng gói vào môi trường production.",
+      "hint": "Cài Jest devDependency"
+    },
+    {
+      "id": "eb52cb91-9adb-404c-9556-9ca9e8762bc0",
+      "order_index": 2,
+      "front_text": "Hai cấu hình thiết yếu trong `jest.config.js` và `package.json` để chạy được Jest",
+      "back_text": "1. Bỏ comment `testMatch` trong `jest.config.js`.\n2. Thêm `\"test\": \"jest\"` vào `scripts` của `package.json` và chạy `npm run test`.",
+      "hint": "Cấu hình chạy test"
+    },
+    {
+      "id": "93a7a2e7-d3f4-417f-810b-0bb37b4d55f7",
+      "order_index": 3,
+      "front_text": "Quy ước đặt tên thư mục và file test cho controller trong Chương 12",
+      "back_text": "Đặt trong thư mục `__tests__/` ở root backend, tên file dạng `<tên>Controller.test.js` (ví dụ `userController.test.js`, `taskController.test.js`).",
+      "hint": "Thư mục và đuôi file"
+    },
+    {
+      "id": "92339b80-f9a4-43d9-9fc3-9e3bd2955044",
+      "order_index": 4,
+      "front_text": "Cấu trúc cơ bản của một hàm `test(...)` trong Jest",
+      "back_text": "`test('mô tả kịch bản', async () => { ... });`\nTham số 1: tên test hiển thị ở terminal; Tham số 2: hàm thực thi logic kiểm thử.",
+      "hint": "Hai tham số hàm test"
+    },
+    {
+      "id": "4c063f46-9d4e-4aa9-b07f-ed7f6196e1e2",
+      "order_index": 5,
+      "front_text": "Cách giả lập đối tượng `res` của Express để hỗ trợ chuỗi lệnh `res.status(...).json(...)`",
+      "back_text": "`const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };`\n`mockReturnThis()` giúp `.status()` trả về chính `res` để gọi tiếp `.json()`.",
+      "hint": "Chuỗi hóa mock response"
+    },
+    {
+      "id": "590afebd-09a0-457c-ac16-8b7944d0768c",
+      "order_index": 6,
+      "front_text": "Khi nào dùng `mockResolvedValue(...)` thay cho `mockReturnValue(...)`?",
+      "back_text": "`mockResolvedValue(val)` dùng cho hàm bất đồng bộ (async/Promise như Mongoose `find`, `create`, `bcrypt.hash`); `mockReturnValue(val)` dùng cho hàm đồng bộ (như `jwt.sign`).",
+      "hint": "Bất đồng bộ vs đồng bộ"
+    },
+    {
+      "id": "7dfd2620-ea40-4791-9b51-afdef3cae294",
+      "order_index": 7,
+      "front_text": "Cách dùng `jest.mock()` với factory function cho `userModel`",
+      "back_text": "`jest.mock('../models/userModel', () => ({ findOne: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue(mockUser) }));`",
+      "hint": "Factory mock cho model"
+    },
+    {
+      "id": "4658703c-36b1-430a-b56c-1fbee96e7517",
+      "order_index": 8,
+      "front_text": "Cách mock thư viện `jsonwebtoken` và `bcryptjs` trong `userController.test.js`",
+      "back_text": "`jest.mock('jsonwebtoken', () => ({ sign: jest.fn().mockReturnValue('mock-token') }));`\n`bcrypt.genSalt = jest.fn().mockResolvedValue('mock-salt');`\n`bcrypt.hash = jest.fn().mockResolvedValue('mock-hashed-password');`",
+      "hint": "Mock JWT và bcrypt"
+    },
+    {
+      "id": "8f254727-75b4-4d69-923a-321100c2db94",
+      "order_index": 9,
+      "front_text": "Mã trạng thái HTTP và assertion khi `registerUser` tạo người dùng thành công",
+      "back_text": "`expect(res.status).toHaveBeenCalledWith(201);`\nHTTP 201 (Created) xác nhận bản ghi user mới đã được tạo.",
+      "hint": "Mã HTTP tạo mới"
+    },
+    {
+      "id": "6b5a89ad-6539-4e21-9045-565bb4a1bcf0",
+      "order_index": 10,
+      "front_text": "Cú pháp Jest kiểm tra một async controller ném ra lỗi (rejected Promise)",
+      "back_text": "`await expect(registerUser(req, res)).rejects.toThrow('All fields are mandatory');`\nBắt buộc có `await` và `.rejects` trước `.toThrow()`.",
+      "hint": "Bắt lỗi hàm async"
+    },
+    {
+      "id": "7074bc9d-35a4-4264-bb77-d15944f13d85",
+      "order_index": 11,
+      "front_text": "Cách auto-mock `taskModel` và cấu hình dữ liệu trả về cho `Task.find`",
+      "back_text": "`jest.mock('../models/taskModel');`\nTrong test case: `Task.find.mockResolvedValue(tasks);`",
+      "hint": "Auto-mock model Mongoose"
+    },
+    {
+      "id": "ec083250-c4d1-4af2-9a1f-77114f406f36",
+      "order_index": 12,
+      "front_text": "Dữ liệu giả lập `req` tối thiểu khi test `getTasks(req, res)`",
+      "back_text": "`const req = { user: { id: 'user-id' } };`\nVì `getTasks` truy vấn `Task.find({ user: req.user.id })`.",
+      "hint": "Trường user trong req"
+    },
+    {
+      "id": "748f697d-cd0b-4f0e-a1d7-02dc8eaf61a2",
+      "order_index": 13,
+      "front_text": "Hai assertion chính trong bài test thành công của `getTasks` và `setTask`",
+      "back_text": "`expect(res.status).toHaveBeenCalledWith(200);`\n`expect(res.json).toHaveBeenCalledWith(expectedData);`",
+      "hint": "Kiểm tra status và json"
+    },
+    {
+      "id": "38076523-91ac-49df-8ed0-da1981786f73",
+      "order_index": 14,
+      "front_text": "Cách mô phỏng request thiếu dữ liệu để test nhánh lỗi `400` của `setTask`",
+      "back_text": "`const req = { user: { id: 'user-id' }, body: {} };`\nSau đó kiểm tra `.rejects.toThrow('Please enter a task')` và `res.status` nhận `400`.",
+      "hint": "Thiếu body.text trong setTask"
+    },
+    {
+      "id": "8ce19399-3d03-4b4f-9550-61ff32563339",
+      "order_index": 15,
+      "front_text": "Ba điều kiện kiểm tra lỗi tuần tự bên trong controller `updateTask`",
+      "back_text": "1. `!task` -> `400` `'Task not found'`\n2. `!user` -> `401` `'No such user found'`\n3. `task.user.toString() !== user.id` -> `401` `'User is not authorized to update'`",
+      "hint": "Chuỗi kiểm tra trong updateTask"
+    },
+    {
+      "id": "f5e4d813-ccc0-485a-915a-aeaced25f1d4",
+      "order_index": 16,
+      "front_text": "Ba khóa (keys) cần có trong `req` khi viết unit test cho `updateTask`",
+      "back_text": "`const req = { params: { id: taskId }, user: { id: userId }, body: { text: 'Updated Task' } };`",
+      "hint": "params, user và body"
+    },
+    {
+      "id": "da5ca334-3795-4ee8-9c1d-ef2fafbe3268",
+      "order_index": 17,
+      "front_text": "Cách mock khi viết test lỗi `'No such user found'` (401) trong `updateTask`",
+      "back_text": "`Task.findById.mockResolvedValue(taskToUpdate);` (task tồn tại)\n`User.findById.mockResolvedValue(null);` (user không tồn tại).",
+      "hint": "User.findById trả về null"
+    },
+    {
+      "id": "c4e6f82d-fd12-4d5d-869e-d5b1b32b0519",
+      "order_index": 18,
+      "front_text": "Cách mock khi viết test lỗi `'User is not authorized to update'` (401) trong `updateTask`",
+      "back_text": "Mock `taskToUpdate` có `user: 'user-id-1'`, nhưng `req.user.id` là `'user-id-2'` và `User.findById.mockResolvedValue({ _id: 'user-id-2' })`.",
+      "hint": "Lệch ID chủ sở hữu"
+    },
+    {
+      "id": "a9f282a1-f050-410b-88c4-325eaf6f3dd2",
+      "order_index": 19,
+      "front_text": "Ý nghĩa của tùy chọn `{ new: true }` trong `Task.findByIdAndUpdate(id, req.body, { new: true })`",
+      "back_text": "Yêu cầu Mongoose trả về document sau khi đã cập nhật thay vì document cũ trước khi sửa.",
+      "hint": "Trả về bản ghi mới"
+    },
+    {
+      "id": "a4c18b50-26fa-495f-9f89-6b3283ec0aa2",
+      "order_index": 20,
+      "front_text": "Lợi ích cốt lõi của Dependency Mocking trong Backend Unit Testing",
+      "back_text": "Giúp test chạy nhanh, ổn định, không phụ thuộc kết nối MongoDB thật hay dịch vụ ngoài, và dễ tái tạo các nhánh lỗi (400, 401).",
+      "hint": "Cô lập controller khi test"
+    }
+  ],
+  "reading": {
+    "id": "2c211f0b-d3fd-49f8-8092-c601e05ab8e2",
+    "title": "Unit Testing Express.js Controllers with Jest and Dependency Mocking",
+    "word_count": 512,
+    "estimated_minutes": 8,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Unlike browser-based environments, Node.js does not ship with a preconfigured test suite for application-level controllers, requiring backend teams to introduce a dedicated testing framework. Jest is widely adopted for this purpose, yet it is installed strictly as a development dependency because test runners and assertion libraries add unnecessary weight to production bundles. Establishing a reliable test harness involves configuring a test-matching pattern inside a Jest configuration file so the runner can locate test suites—typically organized within a dedicated tests directory—and binding a test script in the project manifest to execute those suites on demand."
+      },
+      {
+        "label": "B",
+        "text": "Testing Express controllers in isolation poses a distinct architectural challenge: controller functions routinely invoke database models, cryptographic libraries, and token generators. Calling a live MongoDB cluster during unit tests slows execution and introduces flakiness caused by network latency or leftover records. To achieve deterministic results, developers intercept external modules using Jest's mocking utilities. Depending on the scenario, a test file may supply an explicit factory function that predefines mocked methods—such as returning null for an email lookup and a synthetic user object upon creation—or apply an automatic module mock whose asynchronous return values are configured individually inside each test case."
+      },
+      {
+        "label": "C",
+        "text": "Beyond external modules, Express controllers depend on request and response objects supplied at runtime by the routing layer. In unit tests, engineers construct lightweight request stubs containing only the properties a handler reads, such as body fields, route parameters, or an authenticated user identifier. Simulating the response object requires special care because controllers frequently chain status assignment with JSON serialization. By configuring the mocked status function to return the response stub itself, the test prevents runtime type errors and enables assertions to verify both the exact HTTP status code and the JSON payload passed to the client."
+      },
+      {
+        "label": "D",
+        "text": "Equally important is verifying that controllers reject invalid or unauthorized requests cleanly. When a controller is wrapped in an asynchronous error-handling utility, throwing an Error inside a validation branch causes the returned Promise to reject rather than throwing synchronously. Consequently, standard synchronous error matchers fail to capture the exception; instead, test assertions must await the rejected Promise and verify both the error message and the preceding status code. For example, a task-creation handler missing required text rejects with a 400 status, whereas an update handler enforces sequential checks: returning 400 if the target task is absent, and 401 if either the user record is missing or the requester's identifier differs from the task owner."
+      },
+      {
+        "label": "E",
+        "text": "Distinguishing between synchronous and asynchronous mocks further prevents subtle test failures. Database queries and password-hashing routines return Promises and therefore require resolved-value stubs, whereas synchronous utilities such as token-signing functions must be stubbed with direct return values. When these mocking boundaries, request stubs, and rejection assertions are combined, every branch of authentication and CRUD controller logic can be verified rapidly without booting an HTTP server or touching a live database. Moreover, maintaining clear assertion messages—such as matching exact error strings for missing fields or unauthorized updates—gives developers immediate feedback whenever refactoring alters controller behavior, turning automated backend tests into a durable safety net for continuous integration pipelines."
+      }
+    ],
+    "selected_types": [
+      "multiple_choice",
+      "matching_sentence_endings",
+      "summary_completion"
+    ],
+    "selection_rationale": "Bài đọc phân tích kỹ thuật kiểm thử đơn vị (unit testing) cho controller Express bằng Jest, từ thiết lập công cụ, cô lập dependency đến kiểm thử nhánh lỗi bất đồng bộ. Dạng Multiple Choice kiểm tra nắm bắt ý chính và nguyên nhân kỹ thuật; Matching Sentence Endings đánh giá khả năng nối kết nguyên lý – hệ quả; Summary Completion giúp tổng hợp chính xác các thuật ngữ và mã trạng thái trong quy trình kiểm thử.",
+    "sections": [
+      {
+        "id": "cd260b0c-3094-4b08-8800-71580047d6b7",
+        "engine": "choice",
+        "question_type": "multiple_choice",
+        "instruction": "Choose the correct letter, A, B, C, or D.",
+        "items": [
+          {
+            "id": "edce9cee-278f-48e4-b82c-2712fc77ad42",
+            "order_index": 1,
+            "prompt": "Why is Jest installed as a development dependency rather than a production dependency?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Node.js blocks test frameworks from running in production mode."
+              },
+              {
+                "id": "b",
+                "text": "Test runners and assertion libraries add unnecessary weight to production bundles."
+              },
+              {
+                "id": "c",
+                "text": "Jest can only locate test files when installed with a dev flag."
+              },
+              {
+                "id": "d",
+                "text": "Production servers already include a built-in Express controller test runner."
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Jest is widely adopted for this purpose, yet it is installed strictly as a development dependency because test runners and assertion libraries add unnecessary weight to production bundles."
+            },
+            "explanation": "Đoạn A giải thích rõ Jest chỉ cài ở mức development dependency vì các công cụ chạy test và thư viện assertion sẽ làm phình to gói triển khai production một cách không cần thiết."
+          },
+          {
+            "id": "b8c9fecf-267f-4363-a640-72144c7b623b",
+            "order_index": 2,
+            "prompt": "What problem does mocking external modules solve during controller unit testing?",
+            "options": [
+              {
+                "id": "a",
+                "text": "It eliminates the need to write configuration patterns in Jest."
+              },
+              {
+                "id": "b",
+                "text": "It converts synchronous token-signing functions into Promises."
+              },
+              {
+                "id": "c",
+                "text": "It avoids slow execution and flakiness from live database calls and network latency."
+              },
+              {
+                "id": "d",
+                "text": "It automatically generates Express route files from controller definitions."
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Calling a live MongoDB cluster during unit tests slows execution and introduces flakiness caused by network latency or leftover records. To achieve deterministic results, developers intercept external modules using Jest's mocking utilities."
+            },
+            "explanation": "Đoạn B chỉ ra việc gọi MongoDB thật làm chậm quá trình chạy test và gây thiếu ổn định do độ trễ mạng hoặc dữ liệu sót lại, nên mocking giúp đạt kết quả nhất quán."
+          },
+          {
+            "id": "b80a973f-7151-4ed3-9c36-d75062e4d875",
+            "order_index": 3,
+            "prompt": "Why must the mocked `status` function on the response stub return the response object itself?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Because controllers commonly chain status assignment directly with JSON serialization."
+              },
+              {
+                "id": "b",
+                "text": "Because Jest cannot assert HTTP status codes unless `status` returns a Promise."
+              },
+              {
+                "id": "c",
+                "text": "Because Express routing middleware requires `status` to mutate the request body."
+              },
+              {
+                "id": "d",
+                "text": "Because `json()` is only available on the global Node.js process object."
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Simulating the response object requires special care because controllers frequently chain status assignment with JSON serialization. By configuring the mocked status function to return the response stub itself, the test prevents runtime type errors"
+            },
+            "explanation": "Đoạn C nêu rõ controller thường gọi nối tiếp `status(...).json(...)`, nên hàm `status` giả lập phải trả về chính đối tượng response stub để tránh lỗi TypeError khi gọi `.json()`."
+          },
+          {
+            "id": "a1535484-2af6-4eea-8d81-070c16732c1a",
+            "order_index": 4,
+            "prompt": "Why do standard synchronous error matchers fail when testing an async-wrapped Express controller?",
+            "options": [
+              {
+                "id": "a",
+                "text": "The controller suppresses all thrown errors and returns status 200."
+              },
+              {
+                "id": "b",
+                "text": "Throwing an Error inside an async wrapper produces a rejected Promise instead of a synchronous throw."
+              },
+              {
+                "id": "c",
+                "text": "Jest automatically converts thrown Errors into null values."
+              },
+              {
+                "id": "d",
+                "text": "Async wrappers bypass validation checks whenever a database model is mocked."
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "When a controller is wrapped in an asynchronous error-handling utility, throwing an Error inside a validation branch causes the returned Promise to reject rather than throwing synchronously. Consequently, standard synchronous error matchers fail to capture the exception"
+            },
+            "explanation": "Đoạn D giải thích khi controller được bọc trong hàm async, lệnh `throw new Error` khiến Promise bị reject thay vì ném lỗi đồng bộ, vì vậy phải dùng `await expect(...).rejects.toThrow(...)`."
+          }
+        ]
+      },
+      {
+        "id": "825adcc9-658e-4c71-810d-e4f9ed851548",
+        "engine": "matching",
+        "question_type": "matching_sentence_endings",
+        "instruction": "Complete each sentence with the correct ending, A–F, below. Write the correct letter for Questions 5–8.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "end_a",
+            "text": "A. so the test runner can locate test suites inside the project."
+          },
+          {
+            "id": "end_b",
+            "text": "B. whose asynchronous return values are configured inside each test case."
+          },
+          {
+            "id": "end_c",
+            "text": "C. by including only the properties a controller handler reads."
+          },
+          {
+            "id": "end_d",
+            "text": "D. because they return Promises rather than immediate values."
+          },
+          {
+            "id": "end_e",
+            "text": "E. if the requester's identifier differs from the task owner."
+          },
+          {
+            "id": "end_f",
+            "text": "F. without modifying the production package manifest."
+          }
+        ],
+        "items": [
+          {
+            "id": "f818ba1a-57b4-4c11-a362-edf8d1ba82be",
+            "order_index": 5,
+            "prompt": "Developers configure a test-matching pattern in the Jest configuration file",
+            "correct_option_id": "end_a",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Establishing a reliable test harness involves configuring a test-matching pattern inside a Jest configuration file so the runner can locate test suites"
+            },
+            "explanation": "Đoạn A nêu mục đích cấu hình `testMatch` trong file cấu hình Jest là để trình chạy test định vị được các bộ test."
+          },
+          {
+            "id": "84fd140a-f2b0-44ef-b140-3bcf5479bd52",
+            "order_index": 6,
+            "prompt": "An automatic module mock allows teams to stub dependencies",
+            "correct_option_id": "end_b",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "or apply an automatic module mock whose asynchronous return values are configured individually inside each test case."
+            },
+            "explanation": "Đoạn B mô tả auto-mock cho phép từng test case tự cấu hình giá trị trả về bất đồng bộ (ví dụ `.mockResolvedValue(...)`)."
+          },
+          {
+            "id": "5193f40f-9c2e-4d21-894d-c13b4bf68c34",
+            "order_index": 7,
+            "prompt": "Engineers keep request stubs lightweight in unit tests",
+            "correct_option_id": "end_c",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "engineers construct lightweight request stubs containing only the properties a handler reads, such as body fields, route parameters, or an authenticated user identifier."
+            },
+            "explanation": "Đoạn C giải thích `req` stub được giữ gọn nhẹ bằng cách chỉ đưa vào các thuộc tính mà hàm controller thực sự đọc."
+          },
+          {
+            "id": "1754519d-9f42-4618-9e8e-de95f096b1cb",
+            "order_index": 8,
+            "prompt": "Database queries and password-hashing routines require resolved-value stubs",
+            "correct_option_id": "end_d",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Database queries and password-hashing routines return Promises and therefore require resolved-value stubs"
+            },
+            "explanation": "Đoạn E khẳng định truy vấn DB và hàm băm mật khẩu trả về Promise nên cần dùng resolved-value stub."
+          }
+        ]
+      },
+      {
+        "id": "231953ae-1c82-43af-9dc9-f53adae9ca4a",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "heading": "Testing Error Branches and Mocking Boundaries",
+            "body": "When testing error scenarios in async controllers, assertions must await the {{gap_1}} and check both the error message and HTTP status. For instance, if a task-creation request lacks required text, the handler rejects with status {{gap_2}}. In an update controller, a missing task triggers status 400, while an absent user or mismatched owner triggers status {{gap_3}}. Finally, synchronous helpers like {{gap_4}} functions must be stubbed with direct return values rather than Promise-based mocks."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "33317fbc-be75-4915-a5d8-341ccfaac38c",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "rejected Promise"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "test assertions must await the rejected Promise and verify both the error message and the preceding status code."
+            },
+            "explanation": "Đoạn D nêu rõ assertion phải `await` đối tượng 'rejected Promise' để kiểm tra thông báo lỗi và mã trạng thái."
+          },
+          {
+            "id": "a78d659a-bf7e-4153-9881-98124771e8f7",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "400"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "For example, a task-creation handler missing required text rejects with a 400 status"
+            },
+            "explanation": "Đoạn D cho biết hàm tạo task khi thiếu `text` bắt buộc sẽ reject kèm mã trạng thái `400`."
+          },
+          {
+            "id": "383f9ccd-ebda-40cb-a58c-1029b40ebbe7",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "401"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "and 401 if either the user record is missing or the requester's identifier differs from the task owner."
+            },
+            "explanation": "Đoạn D chỉ rõ mã trạng thái `401` được trả về khi không tìm thấy user hoặc người gửi không phải chủ sở hữu task."
+          },
+          {
+            "id": "dadb2336-d181-426a-962e-a80511c5a8fb",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "token-signing"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "whereas synchronous utilities such as token-signing functions must be stubbed with direct return values."
+            },
+            "explanation": "Đoạn E lấy ví dụ các hàm đồng bộ như 'token-signing' (tạo JWT) cần được stub bằng giá trị trả về trực tiếp (`mockReturnValue`)."
+          }
+        ]
+      }
+    ]
+  }
+}

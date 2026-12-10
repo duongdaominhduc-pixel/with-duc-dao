@@ -1,0 +1,1002 @@
+{
+  "chapter_id": "8993c3ce-7de6-4a35-aba9-186bf4fa395c",
+  "chapter_number": 3,
+  "slug": "ch-03-mongodb-connection-and-models",
+  "title": "Chương 3: MongoDB Connection and Models (Kết nối MongoDB & Mô hình dữ liệu Mongoose)",
+  "summary": "Chương 3 hướng dẫn toàn bộ quy trình tích hợp cơ sở dữ liệu MongoDB vào backend Express/Node.js: từ việc sử dụng `express-async-handler` để loại bỏ khối `try..catch` lặp lại, khởi tạo cluster miễn phí `M0` trên MongoDB Atlas và cấu hình Network Access, lưu chuỗi kết nối `MONGO_URI` vào `.env` và viết hàm `connectDB()` với `mongoose.connect()` và `process.exit(1)`. Tiếp theo, chương trình bày cách xây dựng Mongoose Schema và Model (`taskModel.js`) với validation và `timestamps: true`, rồi hoàn thiện đầy đủ các route CRUD (`GET`, `POST`, `PUT`, `DELETE`) trong `taskController.js` cùng quy trình kiểm thử bằng trình duyệt và Postman.",
+  "questions": [
+    {
+      "id": "2fd44671-2bb8-4e79-8bf0-5a3e7c87880e",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động tạo các schema và model kết nối trực tiếp tới MongoDB Atlas"
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ các khối try..catch lặp lại khi xử lý hàm bất đồng bộ (async)"
+        },
+        {
+          "id": "c",
+          "text": "Mã hóa mật khẩu người dùng trước khi lưu vào chuỗi kết nối MONGO_URI"
+        },
+        {
+          "id": "d",
+          "text": "Thay thế hoàn toàn Express Router trong việc định tuyến các yêu cầu HTTP"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi viết các hàm controller bất đồng bộ (`async/await`), lập trình viên thường phải bọc mã trong `try..catch` để bắt lỗi. `express-async-handler` bọc các hàm này và tự động chuyển lỗi (rejected promise) sang middleware xử lý lỗi của Express. Các phương án a, c, d là chức năng của Mongoose, thư viện mã hóa như bcrypt, và Express Router. (Tham chiếu: Chương 3 – Mục MongoDB Database)",
+      "prompt": "Mục đích chính của việc cài đặt và sử dụng package `express-async-handler` trong các hàm controller của Express là gì?"
+    },
+    {
+      "id": "ddcabdfd-6135-4742-8a85-e3e58d048051",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thư mục `middleware` và thư mục `config`"
+        },
+        {
+          "id": "b",
+          "text": "Thư mục `controllers` và thư mục `routes`"
+        },
+        {
+          "id": "c",
+          "text": "Thư mục `models` và thư mục `connect`"
+        },
+        {
+          "id": "d",
+          "text": "Thư mục `schemas` và thư mục `database`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Dự án tổ chức cấu trúc gồm `connect` (chứa `database.js` để kết nối MongoDB), `models` (chứa `taskModel.js`), `controllers`, `middleware`, `routes` và file gốc `server.js`. Các thư mục `controllers`, `routes`, `middleware` đảm nhận logic xử lý request, định tuyến và trung gian, không dùng để chứa file kết nối DB hay model. (Tham chiếu: Chương 3 – Mục Connecting through Mongoose, Model Creation & Points to remember)",
+      "prompt": "Trong cấu trúc thư mục backend Express chuẩn được sử dụng xuyên suốt dự án MERN, các file định nghĩa cấu trúc dữ liệu (như `taskModel.js`) và file kết nối cơ sở dữ liệu (`database.js`) lần lượt được đặt trong thư mục nào?"
+    },
+    {
+      "id": "383af55e-1096-4704-bb81-91b9d70a0f8f",
+      "order_index": 3,
+      "question_type": "multi_select",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chọn gói dung lượng miễn phí `M0` và nhà cung cấp đám mây `AWS`"
+        },
+        {
+          "id": "b",
+          "text": "Tạo Database User với username và password để xác thực kết nối"
+        },
+        {
+          "id": "c",
+          "text": "Cài đặt MongoDB Community Server trực tiếp lên máy cục bộ bằng Docker"
+        },
+        {
+          "id": "d",
+          "text": "Tạo Database và Collection ban đầu qua mục `Browse Collections` -> `Add My Own Data`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Quy trình thiết lập MongoDB Cloud gồm: tạo Project, chọn `Build a Database` với gói `M0` (free) trên `AWS` và Region phù hợp, tạo Database User, cấu hình Network Access, và có thể tạo sẵn Database/Collection qua `Browse Collections` -> `Add My Own Data`. Phương án c sai vì chương này sử dụng MongoDB trên nền tảng đám mây (`cloud.mongodb.com`), không cài local qua Docker. (Tham chiếu: Chương 3 – Mục Basic Setup & Adding Collection and Connection URL)",
+      "prompt": "Khi khởi tạo một cơ sở dữ liệu miễn phí trên MongoDB Cloud (Atlas) theo hướng dẫn trong chương, những thiết lập nào sau đây được thực hiện?"
+    },
+    {
+      "id": "2281d8ba-72d3-4d84-8218-85e547ba67fc",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hệ thống tự động xóa user vừa tạo; cần tạo lại user mới với quyền Read Only"
+        },
+        {
+          "id": "b",
+          "text": "Hệ thống khóa cổng kết nối mặc định; cần đổi chuỗi kết nối sang giao thức HTTP"
+        },
+        {
+          "id": "c",
+          "text": "Hệ thống yêu cầu nâng cấp lên gói trả phí M10; cần đổi nhà cung cấp từ AWS sang Azure"
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống báo lỗi `This IP address has already been added`; nên chọn `ALLOW ACCESS FROM ANYWHERE`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi tạo Database User, MongoDB Atlas tự động thêm IP hiện tại vào danh sách cho phép, nên nhấn `Add Entry` lần nữa sẽ báo `This IP address has already been added`. Để ứng dụng chạy ổn định từ nhiều địa chỉ IP (như môi trường deploy), ta vào tab `Network Access`, chọn `+ADD IP ADDRESS` rồi nhấn `ALLOW ACCESS FROM ANYWHERE` và `Confirm`. (Tham chiếu: Chương 3 – Mục Basic Setup)",
+      "prompt": "Sau khi tạo Database User trên MongoDB Atlas, nếu bạn nhấn thêm nút `Add Entry` cho IP hiện tại hoặc muốn backend kết nối được từ nhiều môi trường khác nhau, điều gì xảy ra và bạn nên cấu hình thế nào trong tab `Network Access`?"
+    },
+    {
+      "id": "5efa6e12-dc66-486b-85cf-5d65af48ed2e",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tab `Overview` -> nút `Connect` -> chọn `MongoDB for VS Code`"
+        },
+        {
+          "id": "b",
+          "text": "Tab `Network Access` -> nút `Export Certificate` -> chọn `Node.js Driver`"
+        },
+        {
+          "id": "c",
+          "text": "Tab `Browse Collections` -> nút `Copy Schema` -> chọn `JSON String`"
+        },
+        {
+          "id": "d",
+          "text": "Tab `Database Access` -> nút `Generate Token` -> chọn `Express API`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Sau khi tạo collection, ta quay lại tab `Overview`, nhấn nút `Connect`, và chọn tùy chọn `MongoDB for VS Code` để nhận chuỗi Connection String. Các phương án b, c, d mô tả sai tên nút và luồng thao tác trên MongoDB Atlas. (Tham chiếu: Chương 3 – Mục Adding Collection and Connection URL)",
+      "prompt": "Trên giao diện MongoDB Cloud, để lấy chuỗi kết nối (Connection String) dùng cho backend Node.js theo đúng hướng dẫn trong chương, bạn thao tác qua mục nào?"
+    },
+    {
+      "id": "2eccd315-0b88-4592-b25c-3e68ff38e55d",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thay đổi số cổng `localhost:8000` và thêm tên file `taskModel.js`"
+        },
+        {
+          "id": "b",
+          "text": "Xóa tên cluster và thay bằng tên package `express-async-handler`"
+        },
+        {
+          "id": "c",
+          "text": "Thay thế phần placeholder mật khẩu của user và điền đúng tên database (`taskApp`)"
+        },
+        {
+          "id": "d",
+          "text": "Thêm từ khóa `timestamps=true` và đổi giao thức thành `http://`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Chuỗi kết nối mẫu từ Atlas thường chứa `<password>` và chưa chỉ định tên database cụ thể trước dấu `?`. Do đó trong `.env`, ta cần điền mật khẩu thực tế của database user và chèn tên database (`taskApp`) vào chuỗi `MONGO_URI`. Các thông số cổng Express hay tên file model không nằm trong `MONGO_URI`. (Tham chiếu: Chương 3 – Mục Connecting through Mongoose)",
+      "prompt": "Khi dán chuỗi Connection String lấy từ MongoDB Atlas vào biến `MONGO_URI` trong file `.env`, lập trình viên cần chú ý cập nhật hai thông tin quan trọng nào để kết nối đúng cơ sở dữ liệu `taskApp`?"
+    },
+    {
+      "id": "e69fd2cf-5363-4897-b95c-86a90ac76873",
+      "order_index": 7,
+      "question_type": "multi_select",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gọi bất đồng bộ `await mongoose.connect(process.env.MONGO_URI)` bên trong khối `try`"
+        },
+        {
+          "id": "b",
+          "text": "In ra thông tin host đã kết nối thông qua `connect.connection.host`"
+        },
+        {
+          "id": "c",
+          "text": "Gọi `process.exit(1)` bên trong khối `catch` nếu kết nối thất bại"
+        },
+        {
+          "id": "d",
+          "text": "Bọc hàm `connectDB` bằng `asyncHandler` và gọi `res.status(200).json()`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "`connect/database.js` định nghĩa hàm `async` `connectDB` dùng `try..catch` để gọi `mongoose.connect(process.env.MONGO_URI)`, log `connect.connection.host` khi thành công, và log lỗi kèm `process.exit(1)` khi thất bại. Phương án d sai vì `connectDB` là hàm khởi tạo kết nối hệ thống, không phải Express route handler nên không dùng `asyncHandler` hay đối tượng `res`. (Tham chiếu: Chương 3 – Mục Connecting through Mongoose)",
+      "prompt": "Khi viết hàm `connectDB` trong file `connect/database.js` sử dụng Mongoose, những thành phần nào sau đây xuất hiện trong triển khai chuẩn của chương?"
+    },
+    {
+      "id": "a6d71bfd-567b-4f19-8130-9db9b87faae2",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để tự động xóa toàn bộ collection bị lỗi trên MongoDB Cloud"
+        },
+        {
+          "id": "b",
+          "text": "Để chuyển đổi kết nối từ Mongoose sang bộ nhớ RAM cục bộ"
+        },
+        {
+          "id": "c",
+          "text": "Để khởi động lại trình duyệt và mở cổng `localhost:8000` tự động"
+        },
+        {
+          "id": "d",
+          "text": "Để dừng ngay tiến trình Node.js với mã lỗi khác 0 khi không thể kết nối DB"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Nếu chỉ `console.log(err)` mà không thoát tiến trình, server Express vẫn tiếp tục chạy và nhận request trong khi không có kết nối cơ sở dữ liệu (fail silently). `process.exit(1)` báo hiệu cho hệ điều hành/trình quản lý tiến trình rằng ứng dụng đã dừng do lỗi (exit code 1). (Tham chiếu: Chương 3 – Mục Connecting through Mongoose)",
+      "prompt": "Trong khối `catch (err)` của `connectDB()`, tại sao cần gọi `process.exit(1)` thay vì chỉ `console.log(err)` rồi kết thúc hàm?"
+    },
+    {
+      "id": "4ee6cfd6-cdb3-4e8f-9980-e085db432b7e",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "Import `connectDB` vào `server.js`, gọi `connectDB()`, và chạy lại server bằng `npm run dev`"
+        },
+        {
+          "id": "b",
+          "text": "Import `taskSchema` vào `server.js`, gọi `Task.find()`, và chạy lệnh `npm i mongoose`"
+        },
+        {
+          "id": "c",
+          "text": "Chạy trực tiếp file `database.js` bằng `node connect/database.js` mà không cần sửa `server.js`"
+        },
+        {
+          "id": "d",
+          "text": "Import `asyncHandler` vào `server.js` và truyền `MONGO_URI` vào hàm `app.listen()`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Để kết nối được thực thi khi ứng dụng khởi động, ta import `connectDB` vào `server.js`, gọi hàm `connectDB()`, sau đó khởi động lại server bằng `npm run dev` để xem thông báo `MongoDB Connected: ...` trên terminal. (Tham chiếu: Chương 3 – Mục Connecting through Mongoose)",
+      "prompt": "Sau khi export `connectDB` từ `connect/database.js`, bước tiếp theo cần làm trong `server.js` và terminal để kích hoạt và kiểm tra kết nối MongoDB là gì?"
+    },
+    {
+      "id": "63c4ed4f-271a-41e0-a1ae-a5dc21ee13c4",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo một file JSON tĩnh trên ổ đĩa để lưu trữ bản sao dữ liệu"
+        },
+        {
+          "id": "b",
+          "text": "Biên dịch `taskSchema` thành Model `Task` để backend thực hiện các thao tác CRUD"
+        },
+        {
+          "id": "c",
+          "text": "Đăng ký một Express route mới tại đường dẫn `/api/Task`"
+        },
+        {
+          "id": "d",
+          "text": "Thiết lập biến môi trường `MONGO_URI` cho toàn bộ ứng dụng"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Model là lớp đại diện cho dữ liệu trong cơ sở dữ liệu và cung cấp giao diện để backend thực hiện các thao tác CRUD (`find`, `create`, `findByIdAndUpdate`, `findByIdAndDelete`). Câu lệnh `mongoose.model('Task', taskSchema)` tạo và xuất Model `Task` từ `taskSchema`. (Tham chiếu: Chương 3 – Mục Model Creation)",
+      "prompt": "Trong Mongoose, vai trò của câu lệnh `module.exports = mongoose.model('Task', taskSchema)` ở cuối file `models/taskModel.js` là gì?"
+    },
+    {
+      "id": "88c3f629-7a1e-4b2f-a49d-f9e6ab686364",
+      "order_index": 11,
+      "question_type": "multi_select",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trường `text` bắt buộc phải có kiểu `String` và không được bỏ trống khi tạo mới"
+        },
+        {
+          "id": "b",
+          "text": "Nếu request không gửi trường `text`, Mongoose sẽ trả về thông báo lỗi `'Please add a text value'`"
+        },
+        {
+          "id": "c",
+          "text": "Tùy chọn `timestamps: true` giúp Mongoose tự động thêm và cập nhật `createdAt` và `updatedAt`"
+        },
+        {
+          "id": "d",
+          "text": "Tùy chọn `timestamps: true` bắt buộc client phải tự gửi thời gian hiện tại trong `req.body`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Cấu hình `required: [true, 'Please add a text value']` định nghĩa validation bắt buộc kèm thông báo lỗi tùy chỉnh khi thiếu `text`. Tham số thứ hai `{ timestamps: true }` giúp Mongoose tự động tạo và cập nhật hai trường `createdAt` và `updatedAt` cho mỗi document mà không cần client gửi lên. (Tham chiếu: Chương 3 – Mục Model Creation)",
+      "prompt": "Xét đoạn khai báo `mongoose.Schema` sau:\n```js\nconst taskSchema = mongoose.Schema(\n  { text: { type: String, required: [true, 'Please add a text value'] } },\n  { timestamps: true }\n)\n```\nNhững phát biểu nào sau đây là ĐÚNG về cấu hình này?"
+    },
+    {
+      "id": "3b4d896f-1869-4653-ad06-c6cb4c4233ac",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mã trạng thái 404 cùng chuỗi lỗi `'No tasks found'`"
+        },
+        {
+          "id": "b",
+          "text": "Một object rỗng `{}` cùng mã trạng thái 500"
+        },
+        {
+          "id": "c",
+          "text": "Giá trị `null` kèm mã trạng thái 204"
+        },
+        {
+          "id": "d",
+          "text": "Mã trạng thái 200 cùng một mảng rỗng `[]`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương thức `Task.find()` luôn trả về một mảng các document khớp điều kiện. Khi collection chưa có dữ liệu, `Task.find()` trả về mảng rỗng `[]` và server phản hồi HTTP 200 với nội dung `[]`. (Tham chiếu: Chương 3 – Mục Model Creation)",
+      "prompt": "Khi triển khai `getTasks()` với `const tasks = await Task.find(); res.status(200).json(tasks);`, nếu collection `tasks` trong MongoDB hiện chưa có bất kỳ document nào, truy cập `http://localhost:8000/api/tasks` sẽ nhận được gì?"
+    },
+    {
+      "id": "798d6cbf-8459-4fd8-a9a8-0fdc13b97378",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "const task = await Task.find({ text: req.params.text })"
+        },
+        {
+          "id": "b",
+          "text": "const task = await Task.create({ text: req.body.text })"
+        },
+        {
+          "id": "c",
+          "text": "const task = await taskSchema.insert({ text: req.body })"
+        },
+        {
+          "id": "d",
+          "text": "const task = await Task.updateOne({ text: req.query.text })"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Để tạo và lưu một document mới qua Mongoose Model `Task`, ta dùng `await Task.create({ text: req.body.text })` (lấy dữ liệu từ `req.body`), sau đó trả về `res.status(200).json(task)`. Phương án a dùng `find` với `req.params`, phương án c gọi trên schema thay vì model, và phương án d dùng `updateOne`. (Tham chiếu: Chương 3 – Mục Creating Routes - POST Route)",
+      "prompt": "Trong hàm `setTask()` xử lý `POST` request để tạo mới một task từ dữ liệu người dùng gửi lên, cách gọi phương thức Mongoose nào sau đây là đúng?"
+    },
+    {
+      "id": "018b8d18-2524-413f-96dc-28fe943d4ce7",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu trong MongoDB sẽ không được cập nhật và ném ra ngoại lệ"
+        },
+        {
+          "id": "b",
+          "text": "Mongoose sẽ tự động tạo thêm một document mới thay vì sửa document cũ"
+        },
+        {
+          "id": "c",
+          "text": "Dữ liệu trong DB vẫn được cập nhật, nhưng biến trả về là bản ghi CŨ trước khi sửa"
+        },
+        {
+          "id": "d",
+          "text": "Trường `updatedAt` sẽ bị xóa khỏi document sau khi cập nhật"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đây là một bẫy phổ biến của Mongoose: mặc định `findByIdAndUpdate()` vẫn ghi dữ liệu mới vào MongoDB nhưng lại trả về document gốc trước khi cập nhật. Truyền `{ new: true }` buộc Mongoose trả về giá trị mới nhất sau khi cập nhật. (Tham chiếu: Chương 3 – Mục Creating Routes - PUT Route)",
+      "prompt": "Trong `updateTask()`, điều gì sẽ xảy ra nếu bạn viết `await Task.findByIdAndUpdate(req.params.id, req.body)` mà QUÊN truyền tham số thứ ba `{ new: true }`?"
+    },
+    {
+      "id": "d3a1f9b5-26fb-4ff7-a655-0fe3886fe3d2",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "difficulty": "edge_case",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xác minh document có tồn tại với `req.params.id` trước khi thao tác"
+        },
+        {
+          "id": "b",
+          "text": "Trả về mã lỗi HTTP 400 và ném lỗi `'Task not found'` nếu ID không tồn tại"
+        },
+        {
+          "id": "c",
+          "text": "Ngăn `asyncHandler` bắt lỗi và buộc server phải chạy `process.exit(1)`"
+        },
+        {
+          "id": "d",
+          "text": "Giúp API phản hồi rõ ràng thay vì âm thầm trả về `null` khi không tìm thấy bản ghi"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Việc gọi `Task.findById(req.params.id)` và kiểm tra `if (!task)` giúp phát hiện sớm trường hợp ID không tồn tại trong DB, đặt `res.status(400)` và ném ra `Error('Task not found')` để middleware lỗi xử lý thay vì trả về `null` mơ hồ. Phương án c sai vì `throw new Error` chính là để `asyncHandler` bắt và chuyển cho error middleware, hoàn toàn không gọi `process.exit(1)`. (Tham chiếu: Chương 3 – Mục PUT Route & DELETE Route)",
+      "prompt": "Trong cả hai hàm `updateTask()` và `deleteTask()`, trước khi thực hiện cập nhật hoặc xóa, đoạn mã kiểm tra:\n```js\nconst task = await Task.findById(req.params.id)\nif (!task) {\n  res.status(400)\n  throw new Error('Task not found')\n}\n```\nđảm bảo những điều gì?"
+    },
+    {
+      "id": "57722e93-83ef-4f11-b331-66906247b501",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "options": [
+        {
+          "id": "a",
+          "text": "`req.params.id` là tên collection, còn `req.body` là mã trạng thái HTTP"
+        },
+        {
+          "id": "b",
+          "text": "`req.params.id` lấy từ biến môi trường `.env`, còn `req.body` lấy từ MongoDB Atlas"
+        },
+        {
+          "id": "c",
+          "text": "`req.params.id` lấy từ tham số đường dẫn URL, còn `req.body` chứa dữ liệu JSON gửi lên"
+        },
+        {
+          "id": "d",
+          "text": "`req.params.id` do Mongoose tự sinh khi gọi `find()`, còn `req.body` là tham số tùy chọn"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`req.params.id` trích xuất phần `:id` từ đường dẫn URL của request (ví dụ `/api/tasks/64a...`), dùng để định danh bản ghi cần sửa. Trong khi đó, `req.body` chứa payload dữ liệu mới (ví dụ `{ text: '...' }`) do client gửi trong thân request. (Tham chiếu: Chương 3 – Mục PUT Route)",
+      "prompt": "Trong phương thức `Task.findByIdAndUpdate(req.params.id, req.body, { new: true })`, nguồn dữ liệu của `req.params.id` và `req.body` khác nhau như thế nào?"
+    },
+    {
+      "id": "80abb6bd-05c4-463d-b339-8f20b905b4a4",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gọi `await Task.findByIdAndDelete(req.params.id)` và trả về `res.status(200).json({ id: req.params.id })`"
+        },
+        {
+          "id": "b",
+          "text": "Gọi `await Task.deleteMany()` và trả về `res.status(200).json(tasks)`"
+        },
+        {
+          "id": "c",
+          "text": "Gọi `await Task.create({ id: req.params.id })` và trả về `res.status(400).json({ deleted: true })`"
+        },
+        {
+          "id": "d",
+          "text": "Gọi `await Task.findById(req.params.id)` và trả về `res.status(500).json(null)`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong `deleteTask()`, sau khi kiểm tra sự tồn tại của `task`, ta gọi `await Task.findByIdAndDelete(req.params.id)` để xóa document khỏi MongoDB và phản hồi `res.status(200).json({ id: req.params.id })` để client (như Redux/Frontend sau này) biết ID nào đã bị xóa. (Tham chiếu: Chương 3 – Mục DELETE Route)",
+      "prompt": "Trong hàm `deleteTask()` sau khi đã xác minh `task` tồn tại, lệnh xóa và dữ liệu JSON phản hồi về cho client theo đúng triển khai trong chương là gì?"
+    },
+    {
+      "id": "87b4a94b-bff3-4cb3-bed6-3c9b5b5dd53d",
+      "order_index": 18,
+      "question_type": "multi_select",
+      "difficulty": "edge_case",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trình duyệt có thể kiểm tra nhanh `GET` endpoint (như `http://localhost:8000/api/tasks`)"
+        },
+        {
+          "id": "b",
+          "text": "Postman cần thiết để gửi các request `POST`, `PUT`, `DELETE` kèm JSON body và ID"
+        },
+        {
+          "id": "c",
+          "text": "Trình duyệt tự động chuyển mọi URL gõ vào thanh địa chỉ thành phương thức `POST`"
+        },
+        {
+          "id": "d",
+          "text": "Có thể đối chiếu kết quả thay đổi dữ liệu thực tế trên cả Postman, trình duyệt và MongoDB Cloud"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Khi gõ URL vào thanh địa chỉ trình duyệt, trình duyệt mặc định gửi `GET` request nên xem được danh sách task. Để test `POST`, `PUT`, `DELETE` trước khi có frontend, lập trình viên dùng Postman và có thể xác nhận lại dữ liệu trên trình duyệt (`GET`) hoặc giao diện MongoDB Cloud. Phương án c sai vì trình duyệt gửi `GET`, không phải `POST`. (Tham chiếu: Chương 3 – Mục Creating Routes & Points to remember)",
+      "prompt": "So sánh việc kiểm thử API bằng trình duyệt web với Postman trong giai đoạn backend chưa có frontend, những nhận định nào sau đây là chính xác?"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "5540e08f-e205-4acf-a166-6b8587bba055",
+      "order_index": 1,
+      "front_text": "`express-async-handler` giải quyết vấn đề gì trong Express và lệnh cài đặt là gì?",
+      "back_text": "Giúp loại bỏ khối `try..catch` lặp lại trong các hàm `async` controller bằng cách tự động chuyển lỗi sang error middleware.\nCài đặt: `npm i express-async-handler`",
+      "hint": "Thay thế try..catch trong async"
+    },
+    {
+      "id": "f0852cca-8cd2-4396-81d5-b5dd081f6ff1",
+      "order_index": 2,
+      "front_text": "Cách import và sử dụng `express-async-handler` trong `taskController.js`?",
+      "back_text": "Import: `const asyncHandler = require('express-async-handler')`\nSử dụng: Bọc toàn bộ các hàm controller bất đồng bộ bằng `asyncHandler(async (req, res) => { ... })`.",
+      "hint": "Import và bọc hàm controller"
+    },
+    {
+      "id": "d2a7931b-b79b-41c9-bd03-344281ffba25",
+      "order_index": 3,
+      "front_text": "Cấu trúc thư mục backend Express chuẩn được dùng trong dự án MERN gồm những thành phần nào?",
+      "back_text": "Gồm các thư mục: `connect`, `controllers`, `middleware`, `routes`, `models`, cùng file gốc `server.js` và `.env`.",
+      "hint": "5 thư mục và server.js"
+    },
+    {
+      "id": "3174a06b-5a3f-45b3-b43f-32b38319d552",
+      "order_index": 4,
+      "front_text": "Khi tạo cluster miễn phí trên MongoDB Cloud (Atlas), cần chọn tier và cloud provider nào?",
+      "back_text": "Chọn tier miễn phí `M0`, giữ cloud provider là `AWS`, chọn Region gần vị trí người dùng (vd: Mumbai) và đặt tên Cluster.",
+      "hint": "Tier miễn phí trên Atlas"
+    },
+    {
+      "id": "506fe84c-dee8-4597-9c33-17926d6fea32",
+      "order_index": 5,
+      "front_text": "Tại sao sau khi tạo Database User trên MongoDB Atlas, nhấn `Add Entry` cho IP hiện tại lại báo `This IP address has already been added`?",
+      "back_text": "Vì quá trình tạo Database User đã tự động thêm địa chỉ IP hiện tại vào danh sách cho phép (whitelist) của Atlas.",
+      "hint": "IP được thêm tự động"
+    },
+    {
+      "id": "4db03752-18f3-4767-8177-212880ce4478",
+      "order_index": 6,
+      "front_text": "Cách cấu hình `Network Access` trên MongoDB Atlas để ứng dụng kết nối được từ mọi nơi?",
+      "back_text": "Vào tab `Network Access` -> `+ADD IP ADDRESS` -> chọn `ALLOW ACCESS FROM ANYWHERE` -> nhấn `Confirm`.",
+      "hint": "Tab Network Access trên Atlas"
+    },
+    {
+      "id": "7445dc05-9e76-4c22-87d2-6f2b5d33380c",
+      "order_index": 7,
+      "front_text": "Cách tạo thủ công Database và Collection mới trên giao diện MongoDB Cloud?",
+      "back_text": "Vào tab `Database` -> `Browse Collections` -> `Add My Own Data` -> nhập tên database (vd: `taskApp`) và tên collection (vd: `tasks`).",
+      "hint": "Browse Collections trên Atlas"
+    },
+    {
+      "id": "483ef4c2-9b26-4dd7-a96d-fb07db428f63",
+      "order_index": 8,
+      "front_text": "Thao tác lấy chuỗi Connection String trên MongoDB Cloud để dùng cho backend?",
+      "back_text": "Vào tab `Overview` -> nhấn `Connect` -> chọn `MongoDB for VS Code` để sao chép Connection String.",
+      "hint": "Tab Overview và nút Connect"
+    },
+    {
+      "id": "8a280809-97c6-4dc4-88f4-80e291016d14",
+      "order_index": 9,
+      "front_text": "Khi lưu Connection String vào biến `MONGO_URI` trong file `.env`, cần chỉnh sửa hai thông tin gì?",
+      "back_text": "Thay thế placeholder mật khẩu bằng mật khẩu user thực tế và chèn đúng tên database (vd: `taskApp`) vào chuỗi URI.",
+      "hint": "Mật khẩu và tên database"
+    },
+    {
+      "id": "3dfb2ba7-6e3e-4941-9906-92ed7211e7d2",
+      "order_index": 10,
+      "front_text": "Cú pháp kết nối MongoDB bằng Mongoose trong file `connect/database.js`?",
+      "back_text": "`const connect = await mongoose.connect(process.env.MONGO_URI)` bên trong hàm `async connectDB()` có `try..catch` và `module.exports = connectDB`.",
+      "hint": "Hàm connectDB dùng mongoose.connect"
+    },
+    {
+      "id": "27384d99-a88a-4421-984e-48919d179993",
+      "order_index": 11,
+      "front_text": "Ý nghĩa của `connect.connection.host` và `process.exit(1)` trong `connectDB()`?",
+      "back_text": "`connect.connection.host`: in ra tên host MongoDB đã kết nối thành công.\n`process.exit(1)`: thoát ngay tiến trình Node.js với mã lỗi 1 nếu kết nối thất bại.",
+      "hint": "Log host và thoát khi lỗi"
+    },
+    {
+      "id": "a5579cbf-7d01-4645-bad5-af69ec417510",
+      "order_index": 12,
+      "front_text": "Làm sao kích hoạt `connectDB` trong `server.js` và chạy kiểm tra kết nối?",
+      "back_text": "Import `connectDB` vào `server.js`, gọi `connectDB()`, sau đó khởi động lại server bằng lệnh `npm run dev`.",
+      "hint": "Gọi hàm ở server.js"
+    },
+    {
+      "id": "f2f8570e-dc23-4954-b06e-95456590b3b3",
+      "order_index": 13,
+      "front_text": "Mongoose Model là gì và thường được đặt ở đâu trong dự án?",
+      "back_text": "Model là lớp đại diện cho cấu trúc dữ liệu trong DB, bắt buộc phải có để thực hiện CRUD qua Mongoose. Đặt trong thư mục `models/` (vd: `models/taskModel.js`).",
+      "hint": "Đại diện dữ liệu để CRUD"
+    },
+    {
+      "id": "2923b4f1-ecdb-432e-9fff-ef26bd930bad",
+      "order_index": 14,
+      "front_text": "Cú pháp khai báo trường `text` kiểu `String` bắt buộc kèm thông báo lỗi tùy chỉnh trong `mongoose.Schema`?",
+      "back_text": "`text: { type: String, required: [true, 'Please add a text value'] }`\nNếu thiếu `text` khi gửi request, Mongoose sẽ báo lỗi `'Please add a text value'`.",
+      "hint": "Thuộc tính required dạng mảng"
+    },
+    {
+      "id": "d2534226-ecaf-460c-ae63-d12c6da46077",
+      "order_index": 15,
+      "front_text": "Tùy chọn `{ timestamps: true }` ở tham số thứ hai của `mongoose.Schema()` có tác dụng gì?",
+      "back_text": "Tự động tạo và cập nhật hai trường thời gian `createdAt` và `updatedAt` cho mỗi document trong MongoDB.",
+      "hint": "Tự động quản lý ngày giờ"
+    },
+    {
+      "id": "7fa4e4fe-7a19-498a-ab88-77b60703c8ca",
+      "order_index": 16,
+      "front_text": "Cú pháp biên dịch và xuất một Mongoose Model từ Schema?",
+      "back_text": "`module.exports = mongoose.model('Task', taskSchema)`\n(Quy tắc nhớ: tên Model viết hoa số ít `'Task'`, Mongoose tự ánh xạ tới collection `'tasks'`).",
+      "hint": "Dùng mongoose.model để export"
+    },
+    {
+      "id": "28fb339e-925a-42f8-ac70-140c714687f3",
+      "order_index": 17,
+      "front_text": "Phương thức Mongoose dùng cho `GET` toàn bộ dữ liệu (`getTasks`) và `POST` tạo mới (`setTask`)?",
+      "back_text": "- `GET`: `const tasks = await Task.find()` (trả về `[]` nếu chưa có dữ liệu)\n- `POST`: `const task = await Task.create({ text: req.body.text })`",
+      "hint": "find() và create() trên Model"
+    },
+    {
+      "id": "f0d08a89-7507-4d7a-9d13-0db3169c89af",
+      "order_index": 18,
+      "front_text": "Cách kiểm tra sự tồn tại của document trước khi sửa hoặc xóa trong `updateTask()` và `deleteTask()`?",
+      "back_text": "Tìm bằng `const task = await Task.findById(req.params.id)`. Nếu `!task`, đặt `res.status(400)` và `throw new Error('Task not found')`.",
+      "hint": "findById kết hợp status 400"
+    },
+    {
+      "id": "f7f10389-7de0-473e-a9ed-ebeaa0ff79b2",
+      "order_index": 19,
+      "front_text": "Tại sao phải truyền `{ new: true }` vào `Task.findByIdAndUpdate(req.params.id, req.body, { new: true })`?",
+      "back_text": "Vì mặc định `findByIdAndUpdate` trả về document CŨ trước khi sửa. Truyền `{ new: true }` để nhận lại bản ghi mới nhất đã cập nhật từ DB.",
+      "hint": "Nhận bản ghi mới nhất"
+    },
+    {
+      "id": "c3f15cd5-9fe9-4675-960a-99ed3d706c96",
+      "order_index": 20,
+      "front_text": "Cú pháp xóa document theo ID trong `deleteTask()` và dữ liệu JSON trả về cho client?",
+      "back_text": "`await Task.findByIdAndDelete(req.params.id)`\nPhản hồi: `res.status(200).json({ id: req.params.id })` (trả về ID đã xóa).",
+      "hint": "findByIdAndDelete và trả về id"
+    }
+  ],
+  "reading": {
+    "id": "7c52471c-2eb6-4a02-a7a0-1835bbcde7ef",
+    "title": "Bridging Node.js Applications and Cloud Document Databases: Connection Lifecycle, Schema Modeling, and CRUD Persistence with Mongoose",
+    "topic": "MongoDB Atlas, Mongoose ODM, and Express CRUD Architecture",
+    "word_count": 610,
+    "estimated_minutes": 9,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Modern full-stack JavaScript backends frequently pair Express with MongoDB, a document-oriented NoSQL database, to persist application state without rigid relational tables. Before writing database queries, developers often simplify asynchronous route handling by installing express-async-handler, a lightweight middleware wrapper that forwards rejected promises directly to Express error-handling middleware and eliminates repetitive try-catch blocks inside controllers. On the infrastructure side, teams commonly provision a managed cluster on MongoDB Atlas rather than maintaining a local daemon. During initial setup, developers select a cloud provider such as AWS, choose a geographically proximate region to minimize latency, and deploy a free M0 sandbox tier. Creating a database user automatically whitelists the current client IP address, though deploying applications across dynamic cloud hosts typically requires configuring Network Access to allow connections from anywhere."
+      },
+      {
+        "label": "B",
+        "text": "Once the cloud cluster and target collection are provisioned, the backend connects using a Uniform Resource Identifier stored in an environment file under the key MONGO_URI. Keeping this connection string in .env prevents hardcoding database credentials and the target database name inside version-controlled source files. In a modular Express architecture, connection logic resides in a dedicated connect/database.js module that invokes mongoose.connect() asynchronously. Upon success, logging the connection host property confirms which cluster node accepted the handshake. Conversely, if network misconfiguration or invalid credentials cause an exception, the catch block logs the diagnostic error and immediately calls process.exit(1). Terminating the Node.js process with a non-zero exit code ensures that the application fails fast at startup rather than accepting incoming HTTP requests without a functioning persistence layer."
+      },
+      {
+        "label": "C",
+        "text": "Although MongoDB stores BSON documents without enforcing a fixed structure at the engine level, production Node.js services rely on Mongoose to introduce predictable schemas and Object Data Modeling. Within a dedicated models directory, developers define a schema using mongoose.Schema() to specify field types, constraints, and custom error messages. For example, declaring a text field as a required String with an explicit validation message causes Mongoose to reject incomplete payloads before they ever reach the database. Passing a second configuration object with timestamps set to true instructs Mongoose to automatically manage createdAt and updatedAt fields on every document. Finally, compiling the schema via mongoose.model() produces a constructor interface that controllers import to execute standardized Create, Read, Update, and Delete operations against the corresponding MongoDB collection."
+      },
+      {
+        "label": "D",
+        "text": "With the data model exported, controller functions translate HTTP requests into asynchronous Mongoose queries. For read endpoints, calling Model.find() without filter arguments retrieves all documents in the collection, returning an empty array when no records exist yet. Creation endpoints invoke Model.create() with validated fields extracted from req.body, persisting a new document and returning an HTTP 200 status alongside the saved JSON object. Because web browsers natively issue GET requests when navigating to a URL, developers can inspect collection endpoints directly in a browser tab. However, testing POST, PUT, and DELETE endpoints prior to building a React frontend requires an API client such as Postman, which allows engineers to construct custom JSON bodies and inspect status codes."
+      },
+      {
+        "label": "E",
+        "text": "Modifying or removing existing records introduces subtle edge cases that require defensive validation. Both update and delete controllers first extract the target identifier from req.params.id and query Model.findById() to verify that the document exists. If no matching record is found, the controller sets the response status to 400 and throws a descriptive error, halting further execution. When updating a valid record via Model.findByIdAndUpdate(), Mongoose defaults to returning the original document as it existed before the modification. Engineers must explicitly pass the option { new: true } as the third argument to receive the newly updated document in the response. Similarly, Model.findByIdAndDelete() removes the verified document, after which the endpoint typically returns a confirmation payload containing the deleted identifier."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "table_completion"
+    ],
+    "selection_rationale": "Bộ 3 dạng câu hỏi IELTS Academic Reading được chọn để kiểm tra toàn diện khả năng đọc hiểu kỹ thuật: (1) tfng (True/False/Not Given) đánh giá độ chính xác khi phân biệt các nguyên lý cấu hình Atlas, vòng đời kết nối và hành vi mặc định của Mongoose; (2) matching_features giúp đối chiếu chức năng đặc thù của từng thành phần/phương thức trong kiến trúc Express–Mongoose; (3) table_completion hệ thống hóa luồng xử lý CRUD (GET, POST, PUT, DELETE) kèm phương thức và tham số cốt lõi.",
+    "sections": [
+      {
+        "id": "3320cc44-b00a-4aa9-877f-eef66113176c",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "02b87101-69c4-4f4a-a698-e29ddfa539ab",
+            "order_index": 1,
+            "prompt": "Using express-async-handler removes the need to write repetitive try-catch blocks inside Express controller functions.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "express-async-handler, a lightweight middleware wrapper that forwards rejected promises directly to Express error-handling middleware and eliminates repetitive try-catch blocks inside controllers."
+            },
+            "explanation": "Đoạn A nêu rõ express-async-handler chuyển tiếp các promise bị reject tới middleware xử lý lỗi và loại bỏ các khối try-catch lặp lại trong controller."
+          },
+          {
+            "id": "5fbdc46e-b6a7-4343-ac50-fc0f38d80569",
+            "order_index": 2,
+            "prompt": "When a MongoDB connection fails in connect/database.js, the server ignores the error and continues accepting HTTP requests.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Terminating the Node.js process with a non-zero exit code ensures that the application fails fast at startup rather than accepting incoming HTTP requests without a functioning persistence layer."
+            },
+            "explanation": "Đoạn B khẳng định khối catch gọi process.exit(1) để dừng tiến trình Node.js ngay khi khởi động thay vì tiếp tục nhận HTTP request khi chưa có kết nối DB."
+          },
+          {
+            "id": "172eb9e6-ecf3-4fd8-9214-04e286dc90b0",
+            "order_index": 3,
+            "prompt": "MongoDB Atlas M0 sandbox clusters automatically back up all collections every hour.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "During initial setup, developers select a cloud provider such as AWS, choose a geographically proximate region to minimize latency, and deploy a free M0 sandbox tier."
+            },
+            "explanation": "Đoạn A chỉ đề cập việc chọn nhà cung cấp AWS, region gần và gói miễn phí M0, hoàn toàn không nhắc đến cơ chế sao lưu tự động mỗi giờ."
+          },
+          {
+            "id": "f87adc03-eaf0-45ac-b686-d6da32f370b1",
+            "order_index": 4,
+            "prompt": "By default, Model.findByIdAndUpdate() returns the document as it appeared prior to the update unless { new: true } is provided.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "When updating a valid record via Model.findByIdAndUpdate(), Mongoose defaults to returning the original document as it existed before the modification."
+            },
+            "explanation": "Đoạn E nêu chính xác rằng mặc định findByIdAndUpdate() trả về document gốc trước khi chỉnh sửa; cần truyền { new: true } để nhận bản cập nhật mới."
+          }
+        ]
+      },
+      {
+        "id": "4daaf04e-ae1f-4934-a784-db9c441a382d",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each feature or responsibility (Questions 5–8) with the correct component or option (A–E). You may use any letter once.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "MONGO_URI in .env"
+          },
+          {
+            "id": "B",
+            "text": "timestamps: true"
+          },
+          {
+            "id": "C",
+            "text": "process.exit(1)"
+          },
+          {
+            "id": "D",
+            "text": "Postman"
+          },
+          {
+            "id": "E",
+            "text": "Network Access"
+          }
+        ],
+        "items": [
+          {
+            "id": "f460ae06-b22a-4669-9dba-3aad09c1b022",
+            "order_index": 5,
+            "prompt": "Prevents database credentials and database names from being hardcoded in version-controlled files",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Keeping this connection string in .env prevents hardcoding database credentials and the target database name inside version-controlled source files."
+            },
+            "explanation": "Đoạn B chỉ ra việc lưu chuỗi kết nối MONGO_URI trong file .env giúp tránh lộ thông tin xác thực và tên database trong mã nguồn."
+          },
+          {
+            "id": "759119cb-6db2-45df-b476-bdfd9f8beb17",
+            "order_index": 6,
+            "prompt": "Automatically maintains createdAt and updatedAt fields on every Mongoose document",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Passing a second configuration object with timestamps set to true instructs Mongoose to automatically manage createdAt and updatedAt fields on every document."
+            },
+            "explanation": "Đoạn C mô tả tùy chọn timestamps: true trong mongoose.Schema giúp Mongoose tự động quản lý hai trường createdAt và updatedAt."
+          },
+          {
+            "id": "a7ad5de1-83ef-489e-9805-fa459deea812",
+            "order_index": 7,
+            "prompt": "Allows connections from dynamic cloud hosts when set to permit access from anywhere",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "though deploying applications across dynamic cloud hosts typically requires configuring Network Access to allow connections from anywhere."
+            },
+            "explanation": "Đoạn A giải thích việc cấu hình Network Access cho phép kết nối từ mọi nơi cần thiết khi triển khai ứng dụng trên các cloud host có IP động."
+          },
+          {
+            "id": "a309c66e-16c4-4416-8457-663a08b69cfa",
+            "order_index": 8,
+            "prompt": "Enables engineers to test POST, PUT, and DELETE endpoints with custom JSON payloads before building a frontend",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "testing POST, PUT, and DELETE endpoints prior to building a React frontend requires an API client such as Postman, which allows engineers to construct custom JSON bodies and inspect status codes."
+            },
+            "explanation": "Đoạn D nêu rõ Postman được dùng để gửi JSON body tùy chỉnh và kiểm tra status code cho các route POST, PUT, DELETE trước khi có giao diện React."
+          }
+        ]
+      },
+      {
+        "id": "288d98ec-88d2-4037-9244-29c3b7c33b19",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the summary table below using NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "CRUD Operation",
+            "Mongoose / Express Mechanism",
+            "Key Behavior or Return Value"
+          ],
+          "rows": [
+            [
+              "Read all records",
+              "Model.find()",
+              "Returns an {{gap_9}} if no records exist yet"
+            ],
+            [
+              "Create a record",
+              "Model.create()",
+              "Uses validated fields from {{gap_10}}"
+            ],
+            [
+              "Update a record",
+              "Model.findByIdAndUpdate()",
+              "Returns status {{gap_11}} and throws an error if missing"
+            ],
+            [
+              "Delete a record",
+              "Model.findByIdAndDelete()",
+              "Returns payload with the {{gap_12}}"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "9d9b6703-98fb-49a1-98dd-f1c8ef631e5e",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "empty array"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "calling Model.find() without filter arguments retrieves all documents in the collection, returning an empty array when no records exist yet."
+            },
+            "explanation": "Đoạn D nêu Model.find() trả về một 'empty array' (mảng rỗng) khi chưa có bản ghi nào trong collection."
+          },
+          {
+            "id": "d6e8493e-6b6d-4aeb-b878-846880fd1db6",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "req.body"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Creation endpoints invoke Model.create() with validated fields extracted from req.body, persisting a new document and returning an HTTP 200 status alongside the saved JSON object."
+            },
+            "explanation": "Đoạn D chỉ rõ endpoint tạo mới trích xuất các trường đã xác thực từ 'req.body' để truyền vào Model.create()."
+          },
+          {
+            "id": "7d4989e1-f810-45ed-8aab-e33ca0f7210e",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "400"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "If no matching record is found, the controller sets the response status to 400 and throws a descriptive error, halting further execution."
+            },
+            "explanation": "Đoạn E cho biết nếu không tìm thấy bản ghi khớp với ID, controller đặt mã trạng thái phản hồi là '400' và ném ra lỗi."
+          },
+          {
+            "id": "73b393f5-1b43-40ef-8aec-39bafd3cc709",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "deleted identifier"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Model.findByIdAndDelete() removes the verified document, after which the endpoint typically returns a confirmation payload containing the deleted identifier."
+            },
+            "explanation": "Đoạn E nêu rõ sau khi Model.findByIdAndDelete() xóa document, endpoint trả về payload chứa 'deleted identifier' (ID đã xóa)."
+          }
+        ]
+      }
+    ]
+  }
+}

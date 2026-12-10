@@ -1,0 +1,1116 @@
+{
+  "chapter_id": "169e9d2c-882c-4537-8e39-22da9dcd004a",
+  "chapter_number": 1,
+  "slug": "ch-01-getting-started-with-mern-and-setup",
+  "title": "Chương 1: Getting Started with MERN and Setup (Bắt đầu với MERN & Cài đặt môi trường)",
+  "summary": "Chương 1 giới thiệu kiến trúc MERN stack (MongoDB, ExpressJS, ReactJS, NodeJS) cùng các biến thể MEAN/MEVN, phân tích cơ chế hoạt động của REST API (POST, GET, PUT, DELETE) và hai giải pháp thay thế là Firebase và GraphQL. Phần thực hành phác thảo tổng quan dự án Task-MERN (JWT, Redux Toolkit, Jest/Supertest, Netlify, back4app) và hướng dẫn từng bước khởi tạo ứng dụng backend NodeJS với npm init -y, .gitignore, express, dotenv, mongoose, nodemon và Postman.",
+  "questions": [
+    {
+      "id": "67639b0c-4f2e-44b7-94e2-01b83dfb6777",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho phép một kỹ sư hoặc một nhóm duy nhất dùng chung JavaScript cho cả frontend và backend."
+        },
+        {
+          "id": "b",
+          "text": "Thay thế hoàn toàn trình duyệt web bằng môi trường dòng lệnh để chạy giao diện ReactJS."
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ nhu cầu sử dụng cơ sở dữ liệu khi xây dựng các ứng dụng web thương mại điện tử."
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc mọi dự án full-stack phải tách riêng nhóm viết Java ở backend và nhóm viết HTML ở frontend."
+        }
+      ],
+      "explanation": "Đáp án a đúng vì trước năm 2009 backend thường dùng Java khiến dự án phải tách hai nhóm; khi NodeJS ra đời, JavaScript chạy được trên server nên cùng một kỹ sư có thể làm cả ReactJS lẫn NodeJS. Các đáp án b, c, d sai vì trình duyệt vẫn cần để chạy giao diện, cơ sở dữ liệu vẫn thiết yếu và NodeJS giúp hợp nhất chứ không tách rời nhóm phát triển. (Tham chiếu: Chương 1 – Mục About MERN)",
+      "prompt": "Trong kiến trúc MERN stack, sự xuất hiện của NodeJS vào năm 2009 đã tạo ra thay đổi lớn nào đối với đội ngũ phát triển phần mềm?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "780ee752-849f-4d8c-8b41-dd0f31049412",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "BSON bắt buộc phải định nghĩa bảng và khóa ngoại giống cơ sở dữ liệu quan hệ."
+        },
+        {
+          "id": "b",
+          "text": "BSON không cho phép lưu trữ các cặp key-value lồng nhau."
+        },
+        {
+          "id": "c",
+          "text": "BSON hỗ trợ thêm các kiểu dữ liệu chuyên biệt như datetime và kiểu số nguyên/dài."
+        },
+        {
+          "id": "d",
+          "text": "BSON yêu cầu mọi chuỗi ký tự phải đặt trong dấu ngoặc đơn thay vì ngoặc kép."
+        }
+      ],
+      "explanation": "Đáp án c đúng vì BSON kế thừa cấu trúc key-value của JSON nhưng mở rộng thêm các kiểu như datetime ($date, $numberLong), $oid hay $numberInt. Đáp án b sai vì BSON vẫn lồng object bình thường; c sai vì chuỗi vẫn dùng dấu ngoặc kép; d sai vì MongoDB là NoSQL không dùng bảng và khóa ngoại. (Tham chiếu: Chương 1 – Mục MongoDB)",
+      "prompt": "Định dạng BSON (Binary JSON) mà MongoDB sử dụng để lưu trữ dữ liệu có điểm khác biệt quan trọng nào so với JSON thông thường?",
+      "correct_option_ids": [
+        "c"
+      ]
+    },
+    {
+      "id": "8775641a-c2bc-4c97-89fc-649b7654c01a",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB bắt buộc mọi truy vấn phải đi qua nhiều bảng có quan hệ chéo phức tạp."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB chỉ chạy được trên máy cá nhân nên giảm chi phí triển khai đám mây."
+        },
+        {
+          "id": "c",
+          "text": "MongoDB tự động biên dịch mã ReactJS thành SQL để tối ưu truy vấn."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB lưu dữ liệu dạng BSON tốc độ cao và tối ưu cho lượng lớn kết nối đồng thời."
+        }
+      ],
+      "explanation": "Đáp án d đúng vì MongoDB là cơ sở dữ liệu NoSQL lưu BSON rất nhanh, không cần liên kết bảng phức tạp nên xử lý xuất sắc hàng triệu kết nối đồng thời cho app đặt xe hay thương mại điện tử. Đáp án c, a, b sai về bản chất kỹ thuật và khả năng triển khai cloud của MongoDB. (Tham chiếu: Chương 1 – Mục MongoDB)",
+      "prompt": "Một startup xây dựng nền tảng đặt xe công nghệ dự kiến có hàng triệu kết nối đồng thời nhưng không yêu cầu xử lý giao dịch tài chính phức tạp như ngân hàng. Vì sao MongoDB là lựa chọn phù hợp?",
+      "correct_option_ids": [
+        "d"
+      ]
+    },
+    {
+      "id": "fc56ca4c-ebfe-4e23-9041-c13ba2bfe7fa",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Là một framework của ReactJS dùng để quản lý trạng thái giao diện phía người dùng."
+        },
+        {
+          "id": "b",
+          "text": "Là một framework của NodeJS giúp viết các API endpoint gọn hơn nhiều so với Vanilla NodeJS."
+        },
+        {
+          "id": "c",
+          "text": "Là một hệ quản trị cơ sở dữ liệu NoSQL lưu trữ tài liệu dưới dạng mảng đối tượng."
+        },
+        {
+          "id": "d",
+          "text": "Là một ngôn ngữ lập trình độc lập dùng để thay thế hoàn toàn JavaScript trên trình duyệt."
+        }
+      ],
+      "explanation": "Đáp án b đúng vì Express là framework xây dựng trên nền NodeJS (ra mắt năm 2010), chuyên dùng tạo các REST API endpoint làm cầu nối giữa database và frontend dễ dàng hơn Vanilla NodeJS. Đáp án d, a, c nhầm lẫn Express với ngôn ngữ độc lập, thư viện frontend hoặc database. (Tham chiếu: Chương 1 – Mục Express)",
+      "prompt": "Phát biểu nào sau đây mô tả CHÍNH XÁC nhất về Express (ExpressJS) trong hệ sinh thái MERN?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "dabfec45-9ada-4f65-abaf-011cfcdcb2eb",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khởi tạo máy chủ lắng nghe ở cổng 8000 và trả về chuỗi 'Welcome to Express' tại đường dẫn gốc '/'."
+        },
+        {
+          "id": "b",
+          "text": "Tạo kết nối trực tiếp tới MongoDB ở cổng 8000 và xóa toàn bộ dữ liệu tại route '/'."
+        },
+        {
+          "id": "c",
+          "text": "Biên dịch mã JSX ở cổng 8000 và xuất ra tệp HTML tĩnh trên trình duyệt."
+        },
+        {
+          "id": "d",
+          "text": "Gửi yêu cầu POST lên máy chủ từ xa tại cổng 8000 để đăng ký tài khoản mới."
+        }
+      ],
+      "explanation": "Đáp án a đúng vì app.get('/', ...) định nghĩa route GET cho đường dẫn gốc và gửi phản hồi văn bản qua res.send(), còn app.listen(8000) mở cổng 8000 chờ request. Các đáp án b, c, d gán sai chức năng cho app.get() và app.listen(). (Tham chiếu: Chương 1 – Mục Express)",
+      "prompt": "Đoạn mã ExpressJS sau đây thực hiện chức năng gì khi chạy trên máy cục bộ?\n`app.get('/', (req, res) => { res.send('Welcome to Express'); }); app.listen(8000);`",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "22973934-5309-48c6-95d5-5a284a9de0fc",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "ReactJS lưu toàn bộ giao diện dưới dạng BSON thay vì sử dụng HTML và CSS."
+        },
+        {
+          "id": "b",
+          "text": "ReactJS bỏ qua hoàn toàn trình duyệt và chạy trực tiếp trên nhân V8 của máy chủ."
+        },
+        {
+          "id": "c",
+          "text": "ReactJS cập nhật Virtual DOM trước rồi mới đồng bộ thay đổi xuống Real DOM phía sau."
+        },
+        {
+          "id": "d",
+          "text": "ReactJS ép toàn bộ mã nguồn viết bằng AngularJS để giảm số lượng gói cài đặt."
+        }
+      ],
+      "explanation": "Đáp án c đúng vì thao tác trực tiếp trên Real DOM rất chậm; ReactJS thay đổi Virtual DOM trước rồi mới cập nhật phần khác biệt vào Real DOM. Đáp án b, d, a sai vì ReactJS chạy trên trình duyệt bằng HTML/CSS/JS sau khi biên dịch và độc lập với AngularJS hay BSON. (Tham chiếu: Chương 1 – Mục ReactJS)",
+      "prompt": "Vì sao các ứng dụng lớn như Facebook, Instagram hay Netflix sử dụng ReactJS vẫn đạt tốc độ phản hồi rất nhanh khi lượng dữ liệu thay đổi liên tục?",
+      "correct_option_ids": [
+        "c"
+      ]
+    },
+    {
+      "id": "8e98763c-cc69-4e14-ae6b-57beb2354ddb",
+      "order_index": 7,
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Babel và webpack tích hợp sẵn giúp chuyển đổi mã JSX thành HTML, CSS và JavaScript chuẩn."
+        },
+        {
+          "id": "b",
+          "text": "Component con có thể nhận dữ liệu truyền từ component cha thông qua đối tượng props."
+        },
+        {
+          "id": "c",
+          "text": "JSX (JavaScript XML) cho phép viết cấu trúc HTML ngay trong tệp JavaScript."
+        },
+        {
+          "id": "d",
+          "text": "Trình duyệt web hiểu trực tiếp cú pháp JSX mà không cần bất kỳ công cụ chuyển đổi nào."
+        }
+      ],
+      "explanation": "Các đáp án c, a, b đúng vì JSX kết hợp HTML với JS, được Babel và webpack biên dịch sang mã trình duyệt hiểu được, đồng thời dùng props nhận dữ liệu từ component cha. Đáp án d sai vì trình duyệt chỉ hiểu HTML, CSS và JS thuần, không đọc trực tiếp JSX. (Tham chiếu: Chương 1 – Mục ReactJS)",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về JSX và cơ chế biên dịch trong ReactJS?",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "fcc3c392-e332-48d3-aa99-54996b212478",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "AngularJS chỉ dùng để viết backend, còn ReactJS chỉ dùng để kết nối cơ sở dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "ReactJS không có hệ sinh thái mã nguồn mở nào trong khi AngularJS có hơn 200.000 gói."
+        },
+        {
+          "id": "c",
+          "text": "ReactJS do Google phát hành năm 2010, còn AngularJS do Facebook phát hành năm 2013."
+        },
+        {
+          "id": "d",
+          "text": "ReactJS là một thư viện nhỏ gọn nên các tác vụ như routing hay global state thường dùng gói bên ngoài."
+        }
+      ],
+      "explanation": "Đáp án d đúng vì ReactJS là thư viện nhỏ nên dựa vào hệ sinh thái hơn 200.000 gói mở rộng cho routing và state management. Đáp án a sai vì cả hai đều là công nghệ frontend; c đảo ngược số liệu gói mở rộng của React; d đảo ngược đơn vị phát hành và năm ra mắt. (Tham chiếu: Chương 1 – Mục ReactJS)",
+      "prompt": "Xét về kiến trúc và phạm vi, điểm khác biệt giữa ReactJS (2013) và AngularJS (2010) được đề cập trong chương là gì?",
+      "correct_option_ids": [
+        "d"
+      ]
+    },
+    {
+      "id": "1d3601b2-425c-4b58-bf6b-b9e0789e5bed",
+      "order_index": 9,
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "NodeJS do Ryan Dahl tạo ra năm 2009 và sử dụng engine V8 của Chrome để chạy JS ngoài trình duyệt."
+        },
+        {
+          "id": "b",
+          "text": "NodeJS xử lý được khoảng 70.000 request/giây, xếp thứ hai về tốc độ backend sau Java."
+        },
+        {
+          "id": "c",
+          "text": "NodeJS chỉ chạy được trên hệ điều hành Linux và không hỗ trợ Windows hay macOS."
+        },
+        {
+          "id": "d",
+          "text": "Ngoài viết REST API với Express, NodeJS còn hỗ trợ socket programming cho ứng dụng chat thời gian thực."
+        }
+      ],
+      "explanation": "Các đáp án a, b, d đúng theo đặc tả NodeJS (V8 engine, ~70.000 req/s chỉ sau Java ~1 triệu req/s, hỗ trợ cả API lẫn socket.io thời gian thực). Đáp án c sai vì NodeJS chạy đa nền tảng trên cả Windows, Linux, Unix và macOS. (Tham chiếu: Chương 1 – Mục NodeJS)",
+      "prompt": "Những nhận định nào sau đây ĐÚNG khi nói về NodeJS?",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "id": "7b9da84b-4c6c-4806-82cd-b54a9e74fcfe",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Framework viết API từ ExpressJS sang Firebase hoặc GraphQL."
+        },
+        {
+          "id": "b",
+          "text": "Hệ quản trị cơ sở dữ liệu từ MongoDB sang MySQL hoặc PostgreSQL."
+        },
+        {
+          "id": "c",
+          "text": "Nền tảng chạy backend từ NodeJS sang Java Spring Boot."
+        },
+        {
+          "id": "d",
+          "text": "Công nghệ frontend từ ReactJS sang Angular (MEAN) hoặc VueJS (MEVN)."
+        }
+      ],
+      "explanation": "Đáp án d đúng vì MEAN (MongoDB, Express, Angular, NodeJS) và MEVN (MongoDB, Express, VueJS, NodeJS) giữ nguyên toàn bộ lớp backend và database, chỉ thay đổi chữ cái thứ 3 đại diện cho frontend. Các đáp án b, c, a sai vì nêu nhầm thành phần thay đổi. (Tham chiếu: Chương 1 – Mục Other Popular stacks beyond MERN)",
+      "prompt": "Trong các biến thể stack tương tự MERN (như MEAN và MEVN), thành phần nào bị thay đổi so với MERN?",
+      "correct_option_ids": [
+        "d"
+      ]
+    },
+    {
+      "id": "b4f48364-80a0-4dce-9915-9381d641cd6e",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì cơ sở dữ liệu chỉ chấp nhận các lệnh từ thư viện React Testing Library."
+        },
+        {
+          "id": "b",
+          "text": "Vì giao thức HTTP chỉ hoạt động khi kết hợp với ngôn ngữ Java."
+        },
+        {
+          "id": "c",
+          "text": "Vì trình duyệt không có khả năng hiển thị dữ liệu định dạng JSON."
+        },
+        {
+          "id": "d",
+          "text": "Vì REST API đóng vai trò lớp middleware qua giao thức HTTP để thực hiện CRUD an toàn và chuẩn hóa."
+        }
+      ],
+      "explanation": "Đáp án d đúng vì client không truy cập thẳng database mà gửi yêu cầu HTTP tới middleware chứa các RESTful endpoint để thực hiện Create, Read, Update, Delete. Đáp án c sai vì trình duyệt xử lý JSON rất tốt; c và d sai về công cụ kiểm thử và tính độc lập ngôn ngữ của HTTP. (Tham chiếu: Chương 1 – Mục REST APIs)",
+      "prompt": "Trong mô hình ứng dụng web hiện đại, vì sao trình duyệt hoặc ứng dụng di động cần giao tiếp qua REST API thay vì đọc dữ liệu trực tiếp từ cơ sở dữ liệu?",
+      "correct_option_ids": [
+        "d"
+      ]
+    },
+    {
+      "id": "28910021-1737-45a9-b02f-14dd27e090d2",
+      "order_index": 12,
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu trả về từ một GET API lấy danh sách sản phẩm thường là một mảng các đối tượng (array of objects)."
+        },
+        {
+          "id": "b",
+          "text": "Cấu trúc mảng các đối tượng giúp frontend dễ dàng lặp (iterate) qua từng phần tử để hiển thị lên giao diện."
+        },
+        {
+          "id": "c",
+          "text": "JSON chỉ dùng được cho phương thức GET và không thể gửi kèm thân yêu cầu của POST."
+        },
+        {
+          "id": "d",
+          "text": "Chuỗi ký tự trong JSON bắt buộc phải đặt trong cặp dấu ngoặc kép thay vì ngoặc đơn."
+        }
+      ],
+      "explanation": "Các đáp án d, a, b đúng: JSON yêu cầu dấu ngoặc kép cho chuỗi, dữ liệu danh sách từ GET thường là mảng object để frontend duyệt và render. Đáp án c sai vì POST API cũng gửi dữ liệu lên server ở định dạng JSON. (Tham chiếu: Chương 1 – Mục POST & GET)",
+      "prompt": "Khi làm việc với dữ liệu JSON trong các yêu cầu và phản hồi REST API (POST và GET), những đặc điểm nào sau đây cần lưu ý?",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "id": "fe7c65b1-44d6-4ba4-be81-7bd3d559eed4",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả PUT và DELETE đều phải gửi kèm toàn bộ danh sách bài viết của người dùng."
+        },
+        {
+          "id": "b",
+          "text": "PUT cần gửi id duy nhất kèm dữ liệu cập nhật, còn DELETE chỉ cần gửi id của bản ghi cần xóa."
+        },
+        {
+          "id": "c",
+          "text": "PUT không cần id vì server tự đoán bài viết mới nhất, còn DELETE cần mật khẩu quản trị."
+        },
+        {
+          "id": "d",
+          "text": "Phải dùng phương thức GET để cập nhật nội dung và phương thức POST để xóa bản ghi."
+        }
+      ],
+      "explanation": "Đáp án b đúng vì để sửa (PUT) hoặc xóa (DELETE) chính xác bản ghi trong database, server cần nhận dạng qua id duy nhất; PUT gửi thêm trường cần sửa còn DELETE chỉ cần id. Các đáp án a, c, d sai về chuẩn CRUD và yêu cầu định danh bản ghi. (Tham chiếu: Chương 1 – Mục PUT & DELETE)",
+      "prompt": "Khi người dùng chỉnh sửa nội dung một bài viết đã đăng trên mạng xã hội hoặc xóa bài viết đó, yêu cầu bắt buộc đối với payload gửi lên REST API là gì?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "7615c6fc-2e0f-4a02-ac78-c8489a9a126b",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dotenv, vì ẩn các trường dữ liệu nhạy cảm ngay trên trình duyệt người dùng."
+        },
+        {
+          "id": "b",
+          "text": "GraphQL, vì cho phép client chỉ định chính xác các trường cần nhận từ một endpoint."
+        },
+        {
+          "id": "c",
+          "text": "Nodemon, vì tự động lọc bớt các trường dữ liệu thừa trong file server.js."
+        },
+        {
+          "id": "d",
+          "text": "Redux Toolkit, vì tự động xóa các cột không dùng đến trong MongoDB Cloud."
+        }
+      ],
+      "explanation": "Đáp án b đúng vì GraphQL cho phép viết truy vấn chọn lọc đúng các trường mong muốn (như title và price) mà không cần tạo endpoint REST mới hay lọc thủ công ở frontend. Đáp án c, d, a sai vì đó là các công cụ phục vụ restart server, quản lý state và biến môi trường. (Tham chiếu: Chương 1 – Mục Alternatives to REST API)",
+      "prompt": "Một màn hình di động chỉ cần lấy hai trường `title` và `price` của danh sách sản phẩm thay vì toàn bộ mô tả và ảnh. Giải pháp thay thế REST API nào giải quyết trực tiếp bài toán lấy dữ liệu chọn lọc này qua một truy vấn?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "d1321529-e405-4cf2-ac4c-21c302686654",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Firebase chỉ hỗ trợ phương thức DELETE và không thực hiện được thao tác POST."
+        },
+        {
+          "id": "b",
+          "text": "Firebase phổ biến hơn hoàn toàn so với các REST endpoint viết bằng ngôn ngữ backend."
+        },
+        {
+          "id": "c",
+          "text": "Firebase bắt buộc phải viết thêm một máy chủ trung gian bằng ExpressJS."
+        },
+        {
+          "id": "d",
+          "text": "Frontend tương tác trực tiếp với cơ sở dữ liệu qua mã mẫu có sẵn mà không cần lớp middleware backend."
+        }
+      ],
+      "explanation": "Đáp án d đúng vì Firebase cho phép frontend kết nối trực tiếp tới database bằng boilerplate code thực hiện CRUD, bỏ qua middleware NodeJS. Đáp án c, a sai về cơ chế hoạt động, còn d sai vì tài liệu nêu rõ Firebase không phổ biến bằng REST endpoints. (Tham chiếu: Chương 1 – Mục Alternatives to REST API)",
+      "prompt": "Điểm khác biệt chính của Firebase khi được nhắc tới như một giải pháp thay thế cho REST API truyền thống là gì?",
+      "correct_option_ids": [
+        "d"
+      ]
+    },
+    {
+      "id": "3a515f77-8c8c-4815-ab08-8b333c47b623",
+      "order_index": 16,
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Redux Toolkit để quản lý trạng thái toàn cục (global state) ở frontend."
+        },
+        {
+          "id": "b",
+          "text": "Jest kết hợp React Testing Library cho frontend và Jest kết hợp Supertest cho backend."
+        },
+        {
+          "id": "c",
+          "text": "Angular CLI để kiểm thử tự động toàn bộ truy vấn BSON của MongoDB."
+        },
+        {
+          "id": "d",
+          "text": "JWT (JSON Web Token) để thực hiện chức năng đăng ký và đăng nhập."
+        }
+      ],
+      "explanation": "Các đáp án d, a, b đúng theo thiết kế dự án Task-MERN: JWT cho xác thực, Redux Toolkit cho global state, Jest + React Testing Library test frontend và Jest + Supertest test backend. Đáp án c sai vì Angular CLI không dùng trong dự án React/MERN này. (Tham chiếu: Chương 1 – Mục Complete Project Overview)",
+      "prompt": "Trong dự án ứng dụng quản lý công việc (Task App) xuyên suốt cuốn sách, những công nghệ nào được lựa chọn cho xác thực, quản lý state và kiểm thử đơn vị (Unit Test)?",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "id": "4ca69352-c517-4ae5-80f7-2d35c702d12a",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Frontend triển khai trên back4app và backend triển khai trên Netlify."
+        },
+        {
+          "id": "b",
+          "text": "Frontend triển khai trên Netlify và backend triển khai trên back4app."
+        },
+        {
+          "id": "c",
+          "text": "Cả frontend và backend đều chỉ chạy cục bộ qua localhost mà không triển khai."
+        },
+        {
+          "id": "d",
+          "text": "Frontend triển khai trên MongoDB Cloud và backend triển khai trên Postman."
+        }
+      ],
+      "explanation": "Đáp án b đúng vì ReactJS frontend được deploy bằng Netlify, còn NodeJS/Express backend được deploy lên back4app (một giải pháp thay thế Heroku). Đáp án a đảo ngược hai nền tảng; c và d sai vì dự án có triển khai cloud và Postman chỉ dùng để test API. (Tham chiếu: Chương 1 – Mục Complete Project Overview)",
+      "prompt": "Theo lộ trình triển khai của dự án Task-MERN, frontend và backend sẽ lần lượt được đưa lên các nền tảng nào?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "9f5eb882-99d2-468e-9190-c8959c26f402",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Babel, để lưu trữ mật khẩu người dùng vào tệp .gitignore."
+        },
+        {
+          "id": "b",
+          "text": "Postman, để gọi thử các API endpoint và xem phản hồi."
+        },
+        {
+          "id": "c",
+          "text": "Webpack, để tự động sinh giao diện React hoàn chỉnh."
+        },
+        {
+          "id": "d",
+          "text": "Mongoose, để vẽ giao diện người dùng trong trình duyệt."
+        }
+      ],
+      "explanation": "Đáp án b đúng vì khi chưa xây dựng frontend, Postman được dùng để kiểm thử các backend API endpoints. Các đáp án c, d, a gán sai vai trò cho Webpack (đóng gói/biên dịch), Mongoose (kết nối MongoDB) và Babel (chuyển đổi JSX/JS). (Tham chiếu: Chương 1 – Mục Setting up a NodeJS Application)",
+      "prompt": "Khi phát triển phần backend trước khi có giao diện frontend, lập trình viên cần công cụ nào để gửi thử yêu cầu và kiểm tra các API endpoint?",
+      "correct_option_ids": [
+        "b"
+      ]
+    },
+    {
+      "id": "e5cc4148-b536-4595-9b89-6fe983831e41",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lệnh `npm init -y` tự động tải sẵn express, mongoose và nodemon vào thư mục dự án."
+        },
+        {
+          "id": "b",
+          "text": "Lệnh `npm init -y` khởi chạy ngay máy chủ Express ở cổng 8000."
+        },
+        {
+          "id": "c",
+          "text": "Hệ thống chỉ cài NodeJS, người dùng phải tải riêng npm từ GitHub mới chạy được `npm init -y`."
+        },
+        {
+          "id": "d",
+          "text": "npm được cài tự động cùng NodeJS và lệnh `npm init -y` tạo ra tệp `package.json` với cấu hình mặc định."
+        }
+      ],
+      "explanation": "Đáp án d đúng vì npm đi kèm tự động khi cài NodeJS, và `npm init -y` khởi tạo tệp `package.json` rỗng với các giá trị mặc định để chuẩn bị cài các gói thư viện. Đáp án c, a, b sai vì npm không cần cài riêng và `npm init -y` không tự cài Express hay chạy server. (Tham chiếu: Chương 1 – Mục Project Folder Structure)",
+      "prompt": "Khi cài đặt NodeJS phiên bản LTS từ trang chủ nodejs.org và chạy lệnh `npm init -y` trong thư mục `backend`, điều gì xảy ra?",
+      "correct_option_ids": [
+        "d"
+      ]
+    },
+    {
+      "id": "5346a1ac-b0a7-4e4a-ac9b-9c1f71694d38",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gói `express` dùng để xây dựng các API endpoint cho backend NodeJS."
+        },
+        {
+          "id": "b",
+          "text": "Gói `mongoose` dùng để kết nối ứng dụng backend với cơ sở dữ liệu MongoDB."
+        },
+        {
+          "id": "c",
+          "text": "Gói `dotenv` giúp sử dụng tệp `.env` để lưu trữ các thông tin bí mật của dự án."
+        },
+        {
+          "id": "d",
+          "text": "Tệp `.gitignore` giúp ngăn các tệp không mong muốn bị đẩy lên kho lưu trữ GitHub."
+        }
+      ],
+      "explanation": "Cả 4 phát biểu d, a, b, c đều đúng: `.gitignore` chặn đẩy tệp lên GitHub, `express` tạo API, `mongoose` kết nối MongoDB và `dotenv` quản lý bí mật qua `.env`. (Tham chiếu: Chương 1 – Mục Package installation)",
+      "prompt": "Sau khi mở dự án trong VS Code và chạy `npm i express dotenv mongoose`, các thành phần vừa thiết lập đóng vai trò gì?",
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "id": "5278edb0-6436-45ef-bab8-a5f641719e5f",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nodemon được lưu vào `devDependencies` và không dùng trên môi trường production, giúp tự động khởi động lại server khi sửa code."
+        },
+        {
+          "id": "b",
+          "text": "Nodemon được lưu vào `dependencies` chính thức để tăng tốc độ kết nối MongoDB trên back4app."
+        },
+        {
+          "id": "c",
+          "text": "Nodemon thay thế hoàn toàn NodeJS nên không cần cài đặt NodeJS trên máy nữa."
+        },
+        {
+          "id": "d",
+          "text": "Cờ `--save-dev` khiến VS Code tự động xóa tệp `server.js` sau mỗi lần chạy."
+        }
+      ],
+      "explanation": "Đáp án a đúng vì `--save-dev` đưa `nodemon` vào `devDependencies` (chỉ phục vụ quá trình phát triển để tự restart server mỗi khi lưu thay đổi, thay vì chạy `node` phải restart thủ công). Đáp án b, c, d sai về mục đích của devDependencies và nodemon. (Tham chiếu: Chương 1 – Mục Package installation)",
+      "prompt": "Lệnh `npm i --save-dev nodemon` khác gì so với lệnh `npm i express` trong tệp `package.json`?",
+      "correct_option_ids": [
+        "a"
+      ]
+    },
+    {
+      "id": "df7257ef-b3a6-4897-823e-4af4c73826f5",
+      "order_index": 22,
+      "question_type": "multi_select",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển đổi toàn bộ tệp `server.js` sang định dạng `.jsx` trước khi chạy."
+        },
+        {
+          "id": "b",
+          "text": "Đổi giá trị trường `\"main\"` thành `\"server.js\"`."
+        },
+        {
+          "id": "c",
+          "text": "Thêm `\"dev\": \"nodemon server.js\"` vào trong mục `\"scripts\"` cho môi trường phát triển."
+        },
+        {
+          "id": "d",
+          "text": "Thêm `\"start\": \"node server.js\"` vào trong mục `\"scripts\"` cho môi trường production (như back4app)."
+        }
+      ],
+      "explanation": "Các đáp án b, c, d đúng: cần đặt `\"main\": \"server.js\"`, khai báo script `\"start\": \"node server.js\"` cho server production và `\"dev\": \"nodemon server.js\"` để chạy phát triển qua `npm run dev`. Đáp án a sai vì `server.js` là mã NodeJS thuần, không dùng JSX. (Tham chiếu: Chương 1 – Mục Running the project)",
+      "prompt": "Để chạy tệp `server.js` bằng lệnh `npm run dev` trong VS Code, những cấu hình nào cần thực hiện trong `package.json`?",
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "faec7d38-4471-451a-833a-650e069a73c1",
+      "order_index": 1,
+      "front_text": "MERN Stack là viết tắt của 4 công nghệ nào?",
+      "back_text": "MongoDB (NoSQL DB), ExpressJS (NodeJS backend framework), ReactJS (Frontend UI library) và NodeJS (JS runtime backend). Quy tắc nhớ: DB -> Backend Framework -> Frontend -> Runtime.",
+      "hint": "4 chữ cái đại diện 4 tầng"
+    },
+    {
+      "id": "1175f2b0-380d-40c4-b620-e222153ff47c",
+      "order_index": 2,
+      "front_text": "Lợi thế lớn nhất về nhân sự khi dùng MERN stack từ sau năm 2009?",
+      "back_text": "Một kỹ sư JavaScript có thể xây dựng cả frontend (ReactJS) lẫn backend (NodeJS) bằng chung một ngôn ngữ, thay vì tách đội Java backend và đội frontend.",
+      "hint": "Chung một ngôn ngữ lập trình"
+    },
+    {
+      "id": "a0a04e1c-1e45-411f-b2fb-99c5794ce391",
+      "order_index": 3,
+      "front_text": "BSON trong MongoDB là gì và khác JSON ở điểm nào?",
+      "back_text": "BSON (Binary JSON) lưu dữ liệu dạng cặp key-value chuỗi ngoặc kép giống JSON, nhưng hỗ trợ thêm các kiểu như datetime ($date, $numberLong), $oid, $numberInt.",
+      "hint": "Định dạng nhị phân mở rộng JSON"
+    },
+    {
+      "id": "8a04860c-acf3-4bfb-a913-3e3178115e63",
+      "order_index": 4,
+      "front_text": "Khi nào MongoDB vượt trội hơn cơ sở dữ liệu quan hệ (SQL)?",
+      "back_text": "Khi ứng dụng (như e-commerce, gọi xe) cần tốc độ cao và xử lý hàng triệu kết nối đồng thời, thay vì đặt nặng giao dịch chặt chẽ nhiều bảng kiểu ngân hàng.",
+      "hint": "Bài toán kết nối đồng thời lớn"
+    },
+    {
+      "id": "746c15aa-3306-4638-938a-a57c58a77c36",
+      "order_index": 5,
+      "front_text": "Vai trò cốt lõi của ExpressJS trong backend NodeJS là gì?",
+      "back_text": "Express là framework của NodeJS (không phải framework JS độc lập) giúp viết các REST API endpoint kết nối DB và frontend gọn hơn nhiều so với Vanilla NodeJS.",
+      "hint": "Cầu nối API gọn hơn Vanilla Node"
+    },
+    {
+      "id": "08eced0c-acae-4083-aac3-9e4278f1eb1a",
+      "order_index": 6,
+      "front_text": "Cú pháp tối thiểu để tạo một GET route và mở cổng 8000 trong ExpressJS?",
+      "back_text": "const app = express(); app.get('/', (req, res) => res.send('Welcome')); app.listen(8000); — dùng app.get() cho route gốc và app.listen() cho cổng.",
+      "hint": "Hai hàm app cơ bản nhất"
+    },
+    {
+      "id": "96277280-2457-42e5-9461-86d13ff3b7e7",
+      "order_index": 7,
+      "front_text": "Tại sao ReactJS (thư viện) cần các gói bên ngoài cho routing và global state?",
+      "back_text": "Vì ReactJS chỉ là một thư viện UI nhỏ gọn (khác framework đầy đủ như Angular), nên dựa vào hệ sinh thái hơn 200.000 gói mã nguồn mở (như Redux Toolkit).",
+      "hint": "Thư viện nhỏ và hệ sinh thái"
+    },
+    {
+      "id": "3a0755fa-557b-4cf1-9b94-6dbc09147e71",
+      "order_index": 8,
+      "front_text": "Virtual DOM giúp ReactJS đạt hiệu năng cao như thế nào?",
+      "back_text": "Thao tác Real DOM rất chậm, nên ReactJS cập nhật thay đổi trên Virtual DOM trước rồi mới đồng bộ phần khác biệt xuống Real DOM phía sau.",
+      "hint": "Cập nhật gián tiếp trước khi vẽ"
+    },
+    {
+      "id": "57140e92-134b-4031-94c7-448fe1547eca",
+      "order_index": 9,
+      "front_text": "JSX là gì và công cụ nào giúp trình duyệt hiểu được tệp JSX?",
+      "back_text": "JSX (JavaScript XML) cho phép viết HTML ngay trong file JS. Babel và webpack tích hợp sẵn biên dịch JSX thành HTML, CSS và JS chuẩn trình duyệt.",
+      "hint": "HTML trong JS và bộ biên dịch"
+    },
+    {
+      "id": "82700f76-3438-44ea-b93f-e22aef2e625b",
+      "order_index": 10,
+      "front_text": "Props trong React component dùng để làm gì?",
+      "back_text": "Props là cơ chế truyền dữ liệu từ component cha xuống component con. Ví dụ: const Greet = ({lang, children}) => <h1>{lang}</h1>.",
+      "hint": "Truyền dữ liệu cha xuống con"
+    },
+    {
+      "id": "6e6edfc6-772d-4056-b0a4-4bd86136193d",
+      "order_index": 11,
+      "front_text": "NodeJS dùng engine nào để chạy JavaScript ngoài trình duyệt?",
+      "back_text": "Chrome V8 engine (do Ryan Dahl ứng dụng năm 2009), giúp NodeJS chạy đa nền tảng trên Windows, Linux, Unix và macOS.",
+      "hint": "Nhân thực thi JavaScript của Chrome"
+    },
+    {
+      "id": "f79f7200-e003-469d-929f-7a8fd1ccf0bf",
+      "order_index": 12,
+      "front_text": "Khả năng chịu tải đồng thời của NodeJS so với Java ra sao?",
+      "back_text": "NodeJS xử lý khoảng 70.000 requests/giây, đứng thứ hai sau Java (~1 triệu req/s), rất phù hợp cho các ứng dụng web quy mô vừa (<= 70.000 req/s).",
+      "hint": "So sánh requests mỗi giây"
+    },
+    {
+      "id": "91249f98-cb64-4ecc-ac90-c7f9ba1168f7",
+      "order_index": 13,
+      "front_text": "Ngoài REST API, NodeJS còn dùng kỹ thuật nào để làm ứng dụng chat thời gian thực?",
+      "back_text": "Socket programming (ví dụ thư viện socket.io với io.on('connection'), socket.join(), socket.emit()) cho phép máy chủ đẩy tin nhắn tức thì giữa các client.",
+      "hint": "Kết nối hai chiều thời gian thực"
+    },
+    {
+      "id": "79e54280-e9d2-4a54-8442-aa708a0814aa",
+      "order_index": 14,
+      "front_text": "MEAN và MEVN khác MERN ở điểm nào?",
+      "back_text": "Giữ nguyên MongoDB, Express và NodeJS; chỉ thay đổi frontend từ ReactJS sang Angular (MEAN) hoặc VueJS (MEVN).",
+      "hint": "Chỉ đổi chữ cái thứ 3"
+    },
+    {
+      "id": "7d05cfa1-dd02-4ce9-a7cc-0d47d5833390",
+      "order_index": 15,
+      "front_text": "Vì sao client không đọc trực tiếp database mà phải qua REST API?",
+      "back_text": "RESTful endpoints đóng vai trò middleware giao tiếp qua giao thức HTTP, chuẩn hóa các thao tác CRUD giữa client (browser/mobile) và database.",
+      "hint": "Lớp trung gian qua giao thức HTTP"
+    },
+    {
+      "id": "de8bf53d-09d4-40ad-ae92-ee01d7b5450d",
+      "order_index": 16,
+      "front_text": "Ánh xạ 4 phương thức REST API sang 4 thao tác CRUD?",
+      "back_text": "POST -> Create (tạo mới), GET -> Read (đọc dữ liệu), PUT -> Update (cập nhật), DELETE -> Delete (xóa). Mẹo nhớ: PGPD = CRUD.",
+      "hint": "Bốn động từ HTTP cơ bản"
+    },
+    {
+      "id": "6217a950-0062-4a8e-9c3c-0e41fe151e87",
+      "order_index": 17,
+      "front_text": "Điểm bắt buộc về định dạng dữ liệu khi gửi/nhận JSON qua POST và GET?",
+      "back_text": "Chuỗi JSON bắt buộc dùng dấu ngoặc kép (\"...\"). Phản hồi GET danh sách thường là mảng các object ([{...}, {...}]) để frontend dễ lặp hiển thị.",
+      "hint": "Ngoặc kép và mảng đối tượng"
+    },
+    {
+      "id": "5fb1d995-050f-4a7d-9f82-014c64a26205",
+      "order_index": 18,
+      "front_text": "Yêu cầu bắt buộc đối với `id` khi gọi PUT API và DELETE API?",
+      "back_text": "Cả PUT và DELETE đều cần `id` duy nhất để xác định đúng bản ghi: PUT gửi `id` + dữ liệu mới; DELETE chỉ cần gửi `id`.",
+      "hint": "Định danh bản ghi cần sửa/xóa"
+    },
+    {
+      "id": "48752bf0-f24b-4c3c-943b-7414899c7d32",
+      "order_index": 19,
+      "front_text": "GraphQL khắc phục hạn chế nào của REST API truyền thống?",
+      "back_text": "GraphQL cho phép truy vấn chọn lọc đúng các trường cần thiết (ví dụ chỉ lấy `title` và `price`) qua một endpoint, tránh lấy thừa dữ liệu hay tạo thêm endpoint.",
+      "hint": "Lấy dữ liệu chọn lọc một endpoint"
+    },
+    {
+      "id": "621354ec-d0a6-4420-bf99-64f86187841d",
+      "order_index": 20,
+      "front_text": "Firebase khác REST API truyền thống ở điểm nào?",
+      "back_text": "Frontend dùng boilerplate code của Firebase để tương tác trực tiếp với database mà không cần tự viết middleware backend bằng NodeJS.",
+      "hint": "Bỏ qua lớp middleware backend"
+    },
+    {
+      "id": "5ee4a0e2-a525-4e7e-9884-96ef7750cef7",
+      "order_index": 21,
+      "front_text": "Bộ công cụ Auth, Global State, Unit Test và Deploy của dự án Task-MERN?",
+      "back_text": "Auth: JWT; State: Redux Toolkit; Test: Jest + React Testing Library (FE) & Jest + Supertest (BE); Deploy: Netlify (FE) & back4app (BE).",
+      "hint": "Kiến trúc đầy đủ của Task App"
+    },
+    {
+      "id": "b2766485-555b-4cfc-9301-61d29bc5c10e",
+      "order_index": 22,
+      "front_text": "Công cụ Postman và lệnh `npm init -y` dùng ở bước đầu thiết lập backend để làm gì?",
+      "back_text": "Postman dùng test API endpoint khi chưa có frontend. `npm init -y` tạo nhanh tệp `package.json` mặc định (bắt buộc để cài gói Node).",
+      "hint": "Test API và khởi tạo package.json"
+    },
+    {
+      "id": "82c64922-c2fa-4636-ac41-ff2956a20c6b",
+      "order_index": 23,
+      "front_text": "Tác dụng của tệp `.gitignore` và 3 gói `express`, `dotenv`, `mongoose`?",
+      "back_text": "`.gitignore` chặn đẩy file nặng/nhạy cảm lên GitHub; `express` tạo API, `mongoose` kết nối MongoDB, `dotenv` đọc biến bí mật từ `.env`.",
+      "hint": "Bảo mật Git và bộ 3 backend"
+    },
+    {
+      "id": "d6af66b8-8550-4329-9545-f5a4364b55fd",
+      "order_index": 24,
+      "front_text": "Khác biệt giữa `npm i --save-dev nodemon` và script `\"start\"` vs `\"dev\"`?",
+      "back_text": "`nodemon` cài vào `devDependencies` để tự restart server khi sửa code lúc dev (`npm run dev`). Production (như back4app) chạy `\"start\": \"node server.js\"`.",
+      "hint": "Môi trường dev vs production"
+    }
+  ],
+  "reading": {
+    "id": "02f2f8bc-6686-4252-8e02-da9255ba6dac",
+    "title": "The Architecture of Unified JavaScript Stacks: From Data Persistence to Server Initialization",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Before the arrival of NodeJS in 2009, building a web application typically required two separate engineering teams: one specializing in backend languages such as Java and another focused on browser interfaces. By embedding Chrome's V8 JavaScript engine outside the browser, Ryan Dahl enabled developers to execute JavaScript on Windows, Linux, Unix, and macOS servers alike. This architectural shift gave rise to unified stacks such as MERN—combining MongoDB, ExpressJS, ReactJS, and NodeJS—alongside siblings like MEAN and MEVN that swap only the frontend layer for Angular or VueJS. Although Java still leads in raw throughput at roughly one million requests per second, NodeJS handles around 70,000 concurrent requests per second, making it well suited for medium-scale APIs and real-time socket applications."
+      },
+      {
+        "label": "B",
+        "text": "Data persistence in the MERN stack relies on MongoDB, a NoSQL document database that departs from the rigid rows, tables, and multi-table joins of relational systems. Instead of plain JSON, MongoDB stores records internally in BSON (Binary JSON), a key-value format that preserves double-quoted strings while adding native types such as datetime timestamps and object identifiers. Because querying does not depend on complex relational joins, MongoDB delivers rapid reads and writes under heavy concurrent load. Consequently, engineering teams often favor it for e-commerce catalogs or ride-sharing platforms rather than banking ledgers that prioritize strict multi-step transactional guarantees. Deploying a cloud-hosted MongoDB instance also avoids the operational friction of managing a local database server."
+      },
+      {
+        "label": "C",
+        "text": "Modern client applications, whether running in browsers or on mobile devices, rarely query a database directly. Instead, they communicate over HTTP with middleware built using ExpressJS, a lightweight NodeJS framework introduced in 2010 to simplify endpoint creation compared with vanilla NodeJS. These RESTful endpoints map four HTTP methods—POST, GET, PUT, and DELETE—to the core CRUD operations of creating, reading, updating, and deleting records, exchanging double-quoted JSON payloads such as arrays of objects for list views. Update and deletion requests specifically require a unique record identifier so the server modifies or removes the exact entry. While Firebase allows direct frontend-to-database boilerplate calls without middleware, GraphQL has gained momentum by letting clients request selective fields from a single endpoint without over-fetching."
+      },
+      {
+        "label": "D",
+        "text": "On the client side, ReactJS—released by Facebook in 2013—operates as a compact UI library rather than a full-featured framework, relying on over 200,000 open-source packages for concerns such as routing and global state management via tools like Redux Toolkit. Developers organize interfaces into reusable components that accept parent data through props and combine markup with logic using JSX syntax. Because browsers cannot interpret JSX directly, built-in Babel and webpack pipelines transpile it into standard HTML, CSS, and JavaScript. To keep high-traffic interfaces responsive, ReactJS applies changes to an in-memory Virtual DOM first and reconciles only necessary updates with the slower real DOM afterward."
+      },
+      {
+        "label": "E",
+        "text": "Initializing a MERN backend begins in the terminal by creating a project directory and verifying runtime versions with node -v and npm -v, as installing NodeJS automatically bundles npm. Running npm init -y generates a default package.json manifest required for package management, after which developers add a .gitignore file to keep sensitive or bulky files out of GitHub repositories. Production dependencies—express for routing, mongoose for MongoDB connectivity, and dotenv for loading secrets from .env files—are installed separately from development utilities like nodemon, added via --save-dev to restart the server automatically during coding. Finally, package.json defines a start script running node server.js for cloud hosts such as back4app, alongside a dev script invoked with npm run dev while testing endpoints in Postman."
+      }
+    ],
+    "word_count": 575,
+    "estimated_minutes": 8,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Kết hợp 3 dạng bài từ 3 engine khác nhau (choice/tfng, matching/matching_features, structured_gap/flow_chart_completion) giúp kiểm tra toàn diện: (1) khả năng phân biệt thông tin đúng/sai/không đề cập về hiệu năng và cơ chế biên dịch, (2) khả năng đối chiếu vai trò từng công nghệ trong stack MERN, và (3) khả năng nắm bắt trình tự các bước cài đặt backend NodeJS.",
+    "sections": [
+      {
+        "id": "1999cd41-d49a-4680-8f11-1f11d2800595",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "68391d62-deb0-4c23-bfba-ac7677fc6f91",
+            "order_index": 1,
+            "prompt": "NodeJS surpasses Java in the maximum number of concurrent requests it can process per second.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Although Java still leads in raw throughput at roughly one million requests per second, NodeJS handles around 70,000 concurrent requests per second, making it well suited for medium-scale APIs and real-time socket applications."
+            },
+            "explanation": "Đoạn A nêu rõ Java dẫn đầu ở mức khoảng 1 triệu request/giây, còn NodeJS xử lý khoảng 70.000 request/giây nên thông tin NodeJS vượt Java là FALSE."
+          },
+          {
+            "id": "d968fc40-5727-416a-af25-ec1d1b4e5a8b",
+            "order_index": 2,
+            "prompt": "MongoDB's BSON format extends JSON by supporting native data types such as datetime timestamps.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Instead of plain JSON, MongoDB stores records internally in BSON (Binary JSON), a key-value format that preserves double-quoted strings while adding native types such as datetime timestamps and object identifiers."
+            },
+            "explanation": "Đoạn B khẳng định trực tiếp BSON giữ chuỗi ngoặc kép và bổ sung các kiểu gốc như datetime timestamps và object identifiers, nên đáp án là TRUE."
+          },
+          {
+            "id": "ec300fc4-da80-4450-ac1e-a8a48004cb32",
+            "order_index": 3,
+            "prompt": "GraphQL is a mandatory prerequisite before a development team can deploy a ReactJS application to Netlify.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "While Firebase allows direct frontend-to-database boilerplate calls without middleware, GraphQL has gained momentum by letting clients request selective fields from a single endpoint without over-fetching."
+            },
+            "explanation": "Đoạn C chỉ đề cập GraphQL như một giải pháp thay thế cho phép lấy trường dữ liệu chọn lọc, hoàn toàn không nhắc đến việc bắt buộc dùng GraphQL để deploy lên Netlify (NOT GIVEN)."
+          },
+          {
+            "id": "2d8eab7e-fe52-4984-a1e6-91796939a313",
+            "order_index": 4,
+            "prompt": "Modern web browsers can execute JSX syntax natively without relying on Babel or webpack.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Because browsers cannot interpret JSX directly, built-in Babel and webpack pipelines transpile it into standard HTML, CSS, and JavaScript."
+            },
+            "explanation": "Đoạn D nêu rõ trình duyệt không thể hiểu trực tiếp JSX mà cần Babel và webpack chuyển đổi sang HTML, CSS và JavaScript chuẩn, do đó phát biểu là FALSE."
+          }
+        ]
+      },
+      {
+        "id": "b9ec3f3c-5bbb-4b6f-8f96-b64007f3c8ea",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each technical capability or role (Questions 5–8) with the correct technology (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "MongoDB"
+          },
+          {
+            "id": "B",
+            "text": "ExpressJS"
+          },
+          {
+            "id": "C",
+            "text": "GraphQL"
+          },
+          {
+            "id": "D",
+            "text": "ReactJS"
+          },
+          {
+            "id": "E",
+            "text": "Nodemon"
+          }
+        ],
+        "items": [
+          {
+            "id": "e78ef8a7-8fb1-4da5-87f2-525af82f417d",
+            "order_index": 5,
+            "prompt": "Enables clients to fetch only specific fields from one endpoint to avoid receiving unnecessary data.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "GraphQL has gained momentum by letting clients request selective fields from a single endpoint without over-fetching."
+            },
+            "explanation": "Đoạn C mô tả GraphQL cho phép client yêu cầu các trường dữ liệu chọn lọc từ một endpoint duy nhất mà không bị dư thừa (over-fetching)."
+          },
+          {
+            "id": "fbce6c7b-8543-4761-92ff-93f619112419",
+            "order_index": 6,
+            "prompt": "Minimizes slow real DOM operations by staging interface updates in memory first.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "To keep high-traffic interfaces responsive, ReactJS applies changes to an in-memory Virtual DOM first and reconciles only necessary updates with the slower real DOM afterward."
+            },
+            "explanation": "Đoạn D giải thích ReactJS áp dụng thay đổi lên Virtual DOM trong bộ nhớ trước khi đồng bộ phần cần thiết xuống real DOM."
+          },
+          {
+            "id": "b2c36802-4131-437d-befa-1c313266bece",
+            "order_index": 7,
+            "prompt": "Provides a streamlined NodeJS layer for defining HTTP routes more easily than vanilla NodeJS.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Instead, they communicate over HTTP with middleware built using ExpressJS, a lightweight NodeJS framework introduced in 2010 to simplify endpoint creation compared with vanilla NodeJS."
+            },
+            "explanation": "Đoạn C nêu ExpressJS là framework nhẹ trên NodeJS giúp đơn giản hóa việc tạo endpoint HTTP so với vanilla NodeJS."
+          },
+          {
+            "id": "0ae294ad-6d83-4794-b939-d56e65fee7cc",
+            "order_index": 8,
+            "prompt": "Automatically restarts the backend process whenever source code is modified during development.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Production dependencies—express for routing, mongoose for MongoDB connectivity, and dotenv for loading secrets from .env files—are installed separately from development utilities like nodemon, added via --save-dev to restart the server automatically during coding."
+            },
+            "explanation": "Đoạn E chỉ rõ nodemon được cài với cờ --save-dev để tự động khởi động lại server trong lúc lập trình."
+          }
+        ]
+      },
+      {
+        "id": "eedc4984-720c-4c98-9b71-ce0a79e30f23",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below describing the backend initialization workflow. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "flow_steps": [
+          {
+            "step_title": "Step 1: Verify Runtime & Initialize Manifest",
+            "body": "Confirm local NodeJS and npm installations, then run npm init -y to create a default {{gap_1}} file."
+          },
+          {
+            "step_title": "Step 2: Configure Repository Exclusions",
+            "body": "Create a {{gap_2}} file to prevent sensitive or oversized files from being uploaded to GitHub."
+          },
+          {
+            "step_title": "Step 3: Install Core & Dev Packages",
+            "body": "Install express, mongoose, and {{gap_3}} for reading .env secrets, then add nodemon as a development utility."
+          },
+          {
+            "step_title": "Step 4: Run & Test Endpoints",
+            "body": "Use npm run dev locally and verify API endpoints with {{gap_4}} before deploying start scripts to back4app."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "3ddf387a-82ea-4fb7-be83-40074d85c87f",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "package.json"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Running npm init -y generates a default package.json manifest required for package management"
+            },
+            "explanation": "Đoạn E nêu rõ chạy npm init -y sẽ tạo tệp manifest mặc định là package.json."
+          },
+          {
+            "id": "3bacce0c-d6bb-441a-8852-1567ced9765e",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              ".gitignore"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "after which developers add a .gitignore file to keep sensitive or bulky files out of GitHub repositories."
+            },
+            "explanation": "Đoạn E chỉ ra tệp .gitignore được thêm để ngăn đẩy các tệp nhạy cảm hoặc nặng lên GitHub."
+          },
+          {
+            "id": "6d39c86b-f1f7-42a8-bc25-fb77b148f5ec",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "dotenv"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Production dependencies—express for routing, mongoose for MongoDB connectivity, and dotenv for loading secrets from .env files"
+            },
+            "explanation": "Đoạn E nêu gói dotenv chịu trách nhiệm nạp các bí mật từ tệp .env."
+          },
+          {
+            "id": "c754a665-0abb-43e8-bae4-5b43b9c07929",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "Postman",
+              "postman"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "alongside a dev script invoked with npm run dev while testing endpoints in Postman."
+            },
+            "explanation": "Đoạn E đề cập việc chạy npm run dev song song với kiểm thử API endpoint bằng Postman."
+          }
+        ]
+      }
+    ]
+  }
+}
