@@ -44,6 +44,18 @@ async function handleSignOut() {
         >
           Lĩnh vực
         </RouterLink>
+        <RouterLink
+          to="/#languages"
+          class="hidden md:inline-flex h-10 px-4 rounded-full items-center text-sm font-medium text-white/85 hover:text-white hover:bg-white/15 no-underline transition-colors"
+        >
+          Ngôn ngữ
+        </RouterLink>
+        <RouterLink
+          to="/#contribute-banner"
+          class="hidden md:inline-flex h-10 px-4 rounded-full items-center text-sm font-medium text-white/85 hover:text-white hover:bg-white/15 no-underline transition-colors"
+        >
+          Đóng góp
+        </RouterLink>
         <button
           id="open-profile-btn"
           type="button"

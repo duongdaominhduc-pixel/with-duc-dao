@@ -70,7 +70,10 @@ const router = createRouter({
       redirect: '/',
     },
   ],
-  scrollBehavior() {
+  scrollBehavior(to) {
+    if (to.hash) {
+      return { el: to.hash, behavior: 'smooth', top: 72 };
+    }
     return { top: 0 };
   },
 });
