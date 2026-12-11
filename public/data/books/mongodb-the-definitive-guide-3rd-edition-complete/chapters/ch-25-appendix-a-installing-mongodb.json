@@ -1,0 +1,693 @@
+{
+  "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+  "chapter_number": 25,
+  "slug": "ch-25-appendix-a-installing-mongodb",
+  "title": "Chương 25 (Phụ lục A): Installing MongoDB (Cài đặt MongoDB)",
+  "summary": "Phụ lục A hướng dẫn lựa chọn phiên bản MongoDB theo quy ước chẵn/lẻ (stable vs development, release candidate, backport), cài đặt và cấu hình tiến trình `mongod` trên Windows (trình cài đặt `.msi`, `--dbpath`, `--install` làm Windows Service), trên POSIX Linux/macOS (`mkdir -p`, `chown -R`, lưu ý thư mục `/System/Volumes/Data/db` trên macOS Catalina 10.15+), cũng như sử dụng trình quản lý gói (Red Hat/Debian/Ubuntu, Homebrew, MacPorts và kiểm tra vị trí log files).",
+  "questions": [
+    {
+      "id": "c74c3599-166f-4f97-8210-f4e2b51f1303",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Khi nói đến việc cài đặt MongoDB để vận hành cơ sở dữ liệu, tiến trình máy chủ cốt lõi (core database server) nào là thành phần chính cần thiết lập?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tiến trình `mongod`, có thể chạy độc lập hoặc làm thành viên của replica set."
+        },
+        {
+          "id": "b",
+          "text": "Tiến trình `mongos` dùng để giao tiếp trực tiếp với trình cài đặt `.msi` trên Windows."
+        },
+        {
+          "id": "c",
+          "text": "Thư viện Boost dùng để biên dịch mã nguồn của hệ điều hành Solaris và Linux."
+        },
+        {
+          "id": "d",
+          "text": "Công cụ `brew` dùng để quản lý các tệp nhật ký (log files) của cụm cơ sở dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`mongod` là tiến trình máy chủ cơ sở dữ liệu cốt lõi của MongoDB, hoạt động ở chế độ standalone hoặc trong replica set. Phương án b sai vì `mongos` là router cho sharding chứ không liên quan trình cài đặt `.msi`; phương án c sai vì Boost chỉ là thư viện phụ thuộc khi biên dịch qua MacPorts; phương án d sai vì `brew` là package manager trên macOS. (Tham chiếu: Chương 25 – Mục Installing MongoDB)"
+    },
+    {
+      "id": "639ace0d-6106-4060-a289-576b895a775f",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Theo quy ước đánh số phiên bản của MongoDB, hai chuỗi phiên bản `4.2.8` và `4.3.12` lần lượt thuộc loại phát hành nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`4.2.8` là bản phát triển (development) còn `4.3.12` là bản ổn định (stable)."
+        },
+        {
+          "id": "b",
+          "text": "`4.2.8` là bản ổn định (stable) còn `4.3.12` là bản phát triển (development)."
+        },
+        {
+          "id": "c",
+          "text": "Cả `4.2.8` và `4.3.12` đều là các bản ứng viên phát hành (release candidate)."
+        },
+        {
+          "id": "d",
+          "text": "Cả `4.2.8` và `4.3.12` đều là bản ổn định nhưng dành riêng cho hai hệ điều hành khác nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "MongoDB dùng số minor chẵn cho bản ổn định (như `4.2.x`, `4.4.x`) và số minor lẻ cho bản phát triển (như `4.3.x`). Bản release candidate sẽ có hậu tố `-rc0`, `-rc1`. Vì vậy `4.2.8` là stable và `4.3.12` là development. (Tham chiếu: Chương 25 – Mục Choosing a Version)"
+    },
+    {
+      "id": "0a78d006-7ee4-4490-8918-5d29e12e94ce",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Một đội ngũ kỹ thuật đang phát triển sản phẩm mới trên nhánh `4.3.x` và chuẩn bị triển khai lên môi trường production. Theo hướng dẫn vòng đời phiên bản, nhánh `4.3` sẽ chuyển thành bản ổn định `4.4.0` qua bước trung gian nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Backport toàn bộ tính năng mới từ `4.3` ngược về nhánh `4.2` rồi đổi tên thành `4.4.0`."
+        },
+        {
+          "id": "b",
+          "text": "Tăng trực tiếp số phiên bản thêm `0.2` ngay khi phát hành bản `4.3.0` đầu tiên."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển bản phát triển cuối cùng thành các bản `4.4.0-rc0`, `4.4.0-rc1` để thử nghiệm và sửa lỗi trước khi đổi tên."
+        },
+        {
+          "id": "d",
+          "text": "Gộp mã nguồn `4.3.x` vào trình quản lý gói MacPorts để biên dịch lại trước khi phát hành."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi hoàn tất các milestone của `4.4.0`, bản phát triển mới nhất (ví dụ `4.3.7`) được chuyển thành `4.4.0-rc0`, sau đó kiểm thử và sửa lỗi qua `4.4.0-rc1`, `4.4.0-rc2`... cho tới khi ổn định mới đổi tên thành `4.4.0`. Nhánh ổn định `4.2` chỉ nhận các bản vá lỗi (bug fixes), không nhận tính năng mới. (Tham chiếu: Chương 25 – Mục Choosing a Version)"
+    },
+    {
+      "id": "6b91d319-6943-4de0-831c-bd6837cef015",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 4,
+      "question_type": "multi_select",
+      "prompt": "Khi cài đặt và khởi chạy MongoDB trên Windows bằng trình cài đặt `.msi`, những phát biểu nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu muốn lưu dữ liệu ở thư mục khác mặc định, cần truyền tùy chọn `--dbpath` khi chạy `mongod.exe`."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB trên Windows chỉ có thể khởi chạy thủ công từ `cmd.exe`, không hỗ trợ chạy dạng Windows Service."
+        },
+        {
+          "id": "c",
+          "text": "Trình cài đặt `.msi` bắt buộc người dùng tự biên dịch thư viện Boost trước khi tạo thư mục dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Khi cài đặt thành Windows Service bằng cờ `--install`, cần truyền đường dẫn đầy đủ và escape khoảng trắng nếu có."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "d"
+      ],
+      "explanation": "Trên Windows, nếu dùng đường dẫn dữ liệu ngoài mặc định, ta dùng tham số `--dbpath`. Ngoài ra, có thể cài MongoDB làm Windows Service bằng cờ `--install` kết hợp đường dẫn đầy đủ và escape dấu ngoặc kép/khoảng trắng, sau đó bật/tắt qua Control Panel (nên b sai). Thư viện Boost chỉ liên quan đến MacPorts trên macOS (nên c sai). (Tham chiếu: Chương 25 – Mục Windows Install & Installing as a Service)"
+    },
+    {
+      "id": "8dffa988-9dd7-4c7f-bdc4-2a89d4214203",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Trên máy Mac chạy macOS Catalina 10.15 trở lên, vì sao người dùng được khuyến cáo sử dụng `/System/Volumes/Data/db` thay vì `/data/db`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `/data/db` chỉ hỗ trợ định dạng tệp của hệ điều hành Solaris và Windows."
+        },
+        {
+          "id": "b",
+          "text": "Vì lệnh `mkdir -p` không hoạt động với thư mục nằm ngay dưới gốc `/` trên macOS."
+        },
+        {
+          "id": "c",
+          "text": "Vì Homebrew tự động xóa mọi thư mục có tên `db` mỗi khi cập nhật gói `mongodb-community`."
+        },
+        {
+          "id": "d",
+          "text": "Vì thư mục gốc `/` ở chế độ chỉ đọc (read-only) và bị đặt lại khi khởi động lại, gây mất dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Từ macOS Catalina 10.15+, thư mục gốc `/` trở thành read-only và bị reset sau khi reboot, dẫn đến mất thư mục dữ liệu nếu đặt tại `/data/db`. Do đó cần dùng `/System/Volumes/Data/db` (hoặc một đường dẫn khác trong home kết hợp `--dbpath`). Các phương án a, b, c đều không đúng nguyên nhân kỹ thuật. (Tham chiếu: Chương 25 – Mục POSIX (Linux and Mac OS X) Install)"
+    },
+    {
+      "id": "c59ec0fc-aafd-43a8-b1ef-70789468c6ce",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Trên hệ thống POSIX (Linux/macOS), bộ hai lệnh `mkdir -p /data/db` và `chown -R $USER:$USER /data/db` thực hiện nhiệm vụ gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo thư mục `/data/db` (kèm thư mục cha nếu thiếu) và cấp quyền sở hữu ghi dữ liệu cho user hiện tại."
+        },
+        {
+          "id": "b",
+          "text": "Giải nén gói `.tar.gz` từ MongoDB Download Center và khởi động dịch vụ `mongod` ở chế độ nền."
+        },
+        {
+          "id": "c",
+          "text": "Đăng ký MongoDB làm dịch vụ hệ thống và mở cổng mặc định trên tường lửa của máy chủ Linux."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển đổi đường dẫn lưu log của trình quản lý gói sang thư mục cá nhân của người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Cờ `-p` trong `mkdir -p` tạo `/data/db` cùng thư mục cha `/data` nếu chưa tồn tại, còn `chown -R $USER:$USER` chuyển quyền sở hữu để user hiện tại có thể ghi file dữ liệu vào đó. Lệnh giải nén là `tar zxf`, không phải `mkdir`/`chown`. (Tham chiếu: Chương 25 – Mục POSIX (Linux and Mac OS X) Install)"
+    },
+    {
+      "id": "03eacd9e-8fca-4c3b-8f82-6ae95eac1154",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Sau khi giải nén tệp `.tgz` của MongoDB trên Linux, quản trị viên muốn lưu tệp dữ liệu tại thư mục `~/db` thay cho `/data/db` để tránh rắc rối về quyền hệ thống. Câu lệnh khởi chạy nào là phù hợp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`bin/mongod --install ~/db`"
+        },
+        {
+          "id": "b",
+          "text": "`bin/mongod --dbpath ~/db`"
+        },
+        {
+          "id": "c",
+          "text": "`tar zxf --dbpath ~/db`"
+        },
+        {
+          "id": "d",
+          "text": "`brew install --dbpath ~/db`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Tham số `--dbpath` cho phép chỉ định thư mục dữ liệu tùy chọn thay cho `/data/db` khi khởi chạy `bin/mongod`. Cờ `--install` dùng để cài Windows Service (a), `tar zxf` chỉ để giải nén tệp nén (c), và `brew install` dùng để cài đặt qua Homebrew trên macOS (d). (Tham chiếu: Chương 25 – Mục POSIX (Linux and Mac OS X) Install)"
+    },
+    {
+      "id": "59398755-0a9c-4f45-9827-4c09c3eee2ba",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 8,
+      "question_type": "multi_select",
+      "prompt": "Khi sử dụng Homebrew trên macOS để cài đặt phiên bản sản xuất mới nhất của MongoDB Community Server, hai câu lệnh nào cần chạy tuần tự?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`brew compile boost-libraries`"
+        },
+        {
+          "id": "b",
+          "text": "`brew tap mongodb/brew`"
+        },
+        {
+          "id": "c",
+          "text": "`brew install mongodb-community`"
+        },
+        {
+          "id": "d",
+          "text": "`brew start mongod --install`"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c"
+      ],
+      "explanation": "Quy trình cài MongoDB qua Homebrew trên macOS gồm hai bước: thêm tap tùy chỉnh bằng `brew tap mongodb/brew`, sau đó cài bản Community Server kèm các công cụ dòng lệnh bằng `brew install mongodb-community`. Phương án a nhầm sang cảnh báo biên dịch Boost của MacPorts; phương án d không phải cú pháp hợp lệ. (Tham chiếu: Chương 25 – Mục Installing from a Package Manager)"
+    },
+    {
+      "id": "532d431d-190a-4ae1-9849-8f0f38f1e686",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Vì sao sách khuyến cáo người dùng MacPorts trên macOS nên bắt đầu quá trình cài đặt và để máy chạy qua đêm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì MacPorts phải tải toàn bộ lịch sử thay đổi (changelog) của mọi phiên bản MongoDB từ trước đến nay."
+        },
+        {
+          "id": "b",
+          "text": "Vì MacPorts tự động chạy bài kiểm thử hiệu năng kéo dài 12 giờ cho replica set sau khi cài xong."
+        },
+        {
+          "id": "c",
+          "text": "Vì MacPorts mất nhiều giờ để biên dịch toàn bộ các thư viện Boost vốn là điều kiện tiên quyết của MongoDB."
+        },
+        {
+          "id": "d",
+          "text": "Vì trình quản lý gói MacPorts giới hạn tốc độ tải tệp `.msi` từ MongoDB Download Center."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi cài đặt qua MacPorts, hệ thống phải biên dịch toàn bộ các thư viện Boost (MongoDB prerequisites), quá trình này mất hàng giờ nên tác giả khuyên chạy qua đêm. Các phương án a, b, d đều sai về lý do kỹ thuật. (Tham chiếu: Chương 25 – Mục Installing from a Package Manager)"
+    },
+    {
+      "id": "31c04756-b5da-4019-96fc-89de0d837205",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Bất kể chọn trình quản lý gói (package manager) nào trên Linux hay macOS, bước kiểm tra chủ động nào nên làm trước khi có sự cố xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa bỏ hoàn toàn thư mục dữ liệu mặc định để ép `mongod` tự động chuyển sang dùng bản phát triển."
+        },
+        {
+          "id": "b",
+          "text": "Chạy lại lệnh `chown -R` mỗi khi mở phiên terminal mới để đảm bảo tệp nhị phân không bị khóa."
+        },
+        {
+          "id": "c",
+          "text": "Cài đặt song song cả gói chính thức của Ubuntu và gói không chính thức của MacPorts trên cùng một máy."
+        },
+        {
+          "id": "d",
+          "text": "Xác định vị trí trình quản lý gói lưu các tệp nhật ký (log files) của MongoDB và đảm bảo chúng được ghi đúng cách."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Sách nhấn mạnh rằng dù dùng package manager nào, quản trị viên cũng nên tìm hiểu trước nơi lưu MongoDB log files và chắc chắn chúng đang được ghi lại hợp lệ để dễ chẩn đoán khi phát sinh lỗi. Các phương án a, b, c đều sai và có thể gây hỏng môi trường. (Tham chiếu: Chương 25 – Mục Installing from a Package Manager)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "6548f19e-f4a6-4f8c-afc6-388cdab60a01",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 1,
+      "front_text": "Hai tài nguyên hệ thống tối thiểu mà MongoDB server (`mongod`) yêu cầu để hoạt động là gì?",
+      "back_text": "1. Một thư mục (directory) để ghi các tệp dữ liệu cơ sở dữ liệu.\n2. Một cổng (port) mạng để lắng nghe các kết nối đến.",
+      "hint": "Thư mục dữ liệu và cổng"
+    },
+    {
+      "id": "80208a92-7ddb-4e65-8b19-80fb517796b7",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 2,
+      "front_text": "Tiến trình `mongod` đóng vai trò gì trong hệ sinh thái MongoDB?",
+      "back_text": "Là máy chủ cơ sở dữ liệu cốt lõi (core database server) của MongoDB; có thể chạy độc lập (standalone) hoặc làm thành viên của một replica set.",
+      "hint": "Tiến trình server cốt lõi"
+    },
+    {
+      "id": "fa3b50a6-d962-42e0-875d-84b5e22f3151",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 3,
+      "front_text": "Làm sao phân biệt bản ổn định (stable) và bản phát triển (development) qua số phiên bản MongoDB?",
+      "back_text": "Số minor chẵn là bản ổn định (vd `4.2.0`, `4.4.0`); số minor lẻ là bản phát triển (vd `4.3.0`, `4.3.12`).\n\nQuy tắc nhớ: Chẵn = Ổn định, Lẻ = Phát triển.",
+      "hint": "Quy ước chẵn lẻ phiên bản"
+    },
+    {
+      "id": "f6401651-c0a7-4597-8f05-fc5639706c3d",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 4,
+      "front_text": "Chính sách backport vào nhánh ổn định (như `4.2.1`, `4.2.2`) hoạt động như thế nào?",
+      "back_text": "Nhóm phát triển rất thận trọng: thông thường chỉ các bản vá lỗi nhỏ (bug fixes) mới được backport về nhánh ổn định, hầu như không thêm tính năng mới.",
+      "hint": "Chỉ vá lỗi cho bản stable"
+    },
+    {
+      "id": "8ad19615-a15b-4c32-99fb-bd930dde2fa3",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 5,
+      "front_text": "Chuỗi chuyển tiếp từ nhánh phát triển `4.3.x` sang bản ổn định `4.4.0` diễn ra qua bước nào?",
+      "back_text": "Khi đạt đủ milestone, bản `4.3` mới nhất chuyển thành `4.4.0-rc0`, kiểm thử và sửa lỗi qua `-rc1`, `-rc2`... rồi đổi tên thành `4.4.0` (chu kỳ bản stable khoảng 12 tháng).",
+      "hint": "Các bản Release Candidate"
+    },
+    {
+      "id": "b1d271cf-4960-4e4f-be9d-0bc9c976f8ac",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 6,
+      "front_text": "Khi nào nên dùng bản ổn định và khi nào có thể cân nhắc bản phát triển?",
+      "back_text": "- Production: luôn dùng bản stable (nếu định dùng bản dev cần hỏi ý kiến developer qua mailing list/IRC).\n- Mới bắt đầu phát triển: có thể dùng bản dev để đón đầu tính năng, nhưng chấp nhận rủi ro gặp server bugs.",
+      "hint": "Production vs giai đoạn dev"
+    },
+    {
+      "id": "acd11c97-6c62-49c3-91d9-e4b5dbf22546",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 7,
+      "front_text": "Thư mục dữ liệu mặc định khi chạy MongoDB trên Windows là gì và làm sao đổi sang đường dẫn khác?",
+      "back_text": "Mặc định dùng `\\data\\db` trên ổ đĩa hiện tại (installer trên `C:` tự tạo `C:\\Program Files\\MongoDB\\Server\\<VERSION>\\data`). Để đổi, truyền `--dbpath <đường_dẫn>` cho `mongod.exe`.",
+      "hint": "Đường dẫn mặc định và --dbpath"
+    },
+    {
+      "id": "0d0ba18b-aff2-4859-9c34-37d1819fd54b",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 8,
+      "front_text": "Cần lưu ý gì khi cài `mongod.exe` thành Windows Service?",
+      "back_text": "Chạy với đường dẫn đầy đủ, escape khoảng trắng/ngoặc kép nếu có trong đường dẫn `--dbpath`, và thêm cờ `--install`. Sau đó có thể bật/tắt dịch vụ từ Control Panel.",
+      "hint": "Cờ --install trên Windows"
+    },
+    {
+      "id": "68771d2d-2a58-43fc-85a5-a9c29b93fbd6",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 9,
+      "front_text": "Trên macOS Catalina 10.15+, cần dùng thư mục dữ liệu nào thay cho `/data/db` và vì sao?",
+      "back_text": "Dùng `/System/Volumes/Data/db` vì từ Catalina 10.15+, thư mục gốc `/` ở chế độ read-only và bị reset khi reboot, làm mất thư mục dữ liệu.",
+      "hint": "Lưu ý macOS Catalina 10.15+"
+    },
+    {
+      "id": "43724700-0db8-4cfb-87bb-d459a9b5554d",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 10,
+      "front_text": "Trên Linux/POSIX, hai lệnh chuẩn bị `/data/db` và cách tránh lỗi phân quyền là gì?",
+      "back_text": "Chạy `mkdir -p /data/db` và `chown -R $USER:$USER /data/db`. Hoặc tạo thư mục trong home (`~/db`) và khởi chạy `bin/mongod --dbpath ~/db`.",
+      "hint": "Tạo thư mục và cấp quyền"
+    },
+    {
+      "id": "4a70e276-7d33-4c3a-be03-13111d4713f8",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 11,
+      "front_text": "Hai lệnh cài đặt MongoDB Community Server qua Homebrew trên macOS là gì?",
+      "back_text": "1. `brew tap mongodb/brew`\n2. `brew install mongodb-community`\n(Cài bản sản xuất mới nhất kèm toàn bộ công cụ dòng lệnh.)",
+      "hint": "Cài đặt qua Homebrew macOS"
+    },
+    {
+      "id": "40745817-ddb1-44f3-9624-2688c7c1b9d9",
+      "chapter_id": "951649dc-afdc-49ea-8785-922eff268893",
+      "order_index": 12,
+      "front_text": "Cảnh báo khi dùng MacPorts và việc cần kiểm tra với mọi package manager là gì?",
+      "back_text": "- MacPorts mất hàng giờ biên dịch thư viện Boost (nên chạy qua đêm).\n- Với mọi package manager: phải xác định trước nơi lưu MongoDB log files và đảm bảo log được ghi đúng cách.",
+      "hint": "MacPorts Boost và vị trí log"
+    }
+  ],
+  "reading": {
+    "id": "1fb1091b-4331-4e39-b857-edd491f29acf",
+    "title": "Versioning Strategy, Platform Setup, and Package Management for MongoDB",
+    "word_count": 539,
+    "estimated_minutes": 5,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Deploying a MongoDB database begins with configuring mongod, the core server process capable of operating either as a standalone instance or as a member of a replica set. Available across Linux, macOS, Windows, and Solaris, the binary distribution requires two fundamental system resources before accepting client connections: a dedicated directory for persisting database files and a designated network port. Before downloading an archive or installer from the MongoDB Download Center, administrators must select an appropriate release branch according to a parity-based versioning scheme. Even minor numbers, such as 4.2.0 or 4.4.0, denote stable production releases, whereas odd minor numbers like 4.3.0 indicate active development builds. While stable branches typically receive only conservative bug-fix backports on an approximate 12-month release cycle, development branches evolve toward major milestones before entering a series of release candidates—labeled with suffixes such as rc0 and rc1—for final verification. Consequently, production deployments strictly require stable builds, whereas early-stage engineering teams sometimes adopt development releases to preview upcoming features despite the risk of encountering server defects."
+      },
+      {
+        "label": "B",
+        "text": "On Microsoft Windows systems, installation is streamlined through a downloadable .msi package that launches a graphical setup wizard. By default, the server attempts to store data in a \\data\\db directory on the active drive, and when installed on drive C:, the wizard automatically provisions a versioned data folder under Program Files. Operators can then invoke mongod.exe directly from the command prompt, passing the --dbpath flag whenever an alternative storage location is preferred or --help to inspect all runtime parameters. For persistent background execution, Windows administrators can register the database as a system service by supplying the full executable path alongside the --install option and carefully escaping any spaces in custom directory paths. Once registered in this manner, the database service can be started and stopped cleanly through the Windows Control Panel without keeping an interactive terminal open."
+      },
+      {
+        "label": "C",
+        "text": "Installing MongoDB manually on POSIX-compliant platforms—including Linux and macOS—involves decompressing a .tar.gz archive and explicitly provisioning filesystem permissions. Because mongod defaults to writing files in /data/db, administrators commonly execute mkdir -p to create both parent and target directories, followed by chown -R to grant write ownership to the active user account. Alternatively, launching bin/mongod with --dbpath pointing to a home-directory folder such as ~/db bypasses root-level permission conflicts entirely. A critical platform-specific exception applies to macOS Catalina 10.15 and later, where the root filesystem is mounted read-only and reset upon system reboot. Placing database files in /data/db on these newer macOS releases risks complete data loss after restarting, making /System/Volumes/Data/db the mandatory alternative."
+      },
+      {
+        "label": "D",
+        "text": "Beyond manual archive extraction, package managers offer convenient lifecycle management through official repositories for Red Hat, Debian, and Ubuntu, as well as community-maintained formulas for other operating systems. On macOS, for example, developers using Homebrew first register the custom mongodb/brew tap before installing mongodb-community along with its bundled command-line utilities. By contrast, relying on MacPorts entails a substantial compilation overhead, because the tool builds MongoDB's prerequisite Boost libraries from source over several hours, often requiring an overnight run. Regardless of whether an official Linux repository or an unofficial macOS package manager is chosen, administrators should verify that the packaged version is reasonably current and locate the designated MongoDB log directory beforehand so diagnostic records are reliably preserved before troubleshooting becomes necessary."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "summary_completion"
+    ],
+    "selection_rationale": "Sự kết hợp giữa `tfng` (kiểm tra độ chính xác của các quy tắc phiên bản, dịch vụ Windows và ngoại lệ macOS Catalina), `matching_features` (phân biệt đặc trưng từng phương thức cài đặt như `.msi`, Catalina, Homebrew, MacPorts) và `summary_completion` (tổng hợp thuật ngữ cốt lõi về `mongod`, versioning, `--dbpath` và thư mục log) giúp người học nắm chắc cả nguyên lý lẫn thao tác cài đặt đa nền tảng.",
+    "sections": [
+      {
+        "id": "930c1891-5ee7-46f1-9966-725680937808",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "f5336746-bec7-4665-a926-850eb84ce4bd",
+            "order_index": 1,
+            "prompt": "Stable MongoDB releases regularly receive major new feature additions through backports throughout their 12-month cycle.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "While stable branches typically receive only conservative bug-fix backports on an approximate 12-month release cycle, development branches evolve toward major milestones before entering a series of release candidates—labeled with suffixes such as rc0 and rc1—for final verification."
+            },
+            "explanation": "Thông tin sai (FALSE) vì đoạn A nêu rõ các nhánh ổn định chỉ nhận các bản vá lỗi thận trọng (conservative bug-fix backports), không thêm tính năng lớn."
+          },
+          {
+            "id": "e3385cda-dc52-434a-8353-ea62e1841bec",
+            "order_index": 2,
+            "prompt": "On Windows, registering `mongod.exe` as a system service requires passing the `--install` option and escaping spaces in custom path arguments.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "For persistent background execution, Windows administrators can register the database as a system service by supplying the full executable path alongside the --install option and carefully escaping any spaces in custom directory paths."
+            },
+            "explanation": "Đoạn B xác nhận chính xác rằng cần dùng đường dẫn đầy đủ, cờ `--install` và escape khoảng trắng trong đường dẫn tùy chỉnh."
+          },
+          {
+            "id": "64bdf93d-d391-4995-aa30-c87a8a796079",
+            "order_index": 3,
+            "prompt": "The official Debian package for MongoDB automatically configures a replica set of three nodes during installation.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Beyond manual archive extraction, package managers offer convenient lifecycle management through official repositories for Red Hat, Debian, and Ubuntu, as well as community-maintained formulas for other operating systems."
+            },
+            "explanation": "Đoạn D chỉ nhắc tới việc có kho gói chính thức cho Red Hat, Debian và Ubuntu; không hề đề cập việc tự động cấu hình replica set 3 node (NOT GIVEN)."
+          },
+          {
+            "id": "435efc9a-a159-4064-bc89-a377857644e6",
+            "order_index": 4,
+            "prompt": "Using `/data/db` on macOS Catalina 10.15 or later can result in losing stored database files when the computer restarts.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Placing database files in /data/db on these newer macOS releases risks complete data loss after restarting, making /System/Volumes/Data/db the mandatory alternative."
+            },
+            "explanation": "Đoạn C khẳng định đặt file dữ liệu tại `/data/db` trên macOS Catalina 10.15+ có nguy cơ mất toàn bộ dữ liệu sau khi khởi động lại."
+          }
+        ]
+      },
+      {
+        "id": "04cd6da6-88c4-43ea-9b1a-5cd3be8dd7dc",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each description (5–8) with the corresponding platform or installation tool (A–E).",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Windows .msi Installer & Service Setup"
+          },
+          {
+            "id": "B",
+            "text": "POSIX Manual Archive Setup"
+          },
+          {
+            "id": "C",
+            "text": "macOS Catalina 10.15+ Filesystem"
+          },
+          {
+            "id": "D",
+            "text": "Homebrew Package Manager"
+          },
+          {
+            "id": "E",
+            "text": "MacPorts Package Manager"
+          }
+        ],
+        "items": [
+          {
+            "id": "ec7565fd-4fec-468c-bb61-4d293b0eedd6",
+            "order_index": 5,
+            "prompt": "Allows starting and stopping the database through the Control Panel after registration.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Once registered in this manner, the database service can be started and stopped cleanly through the Windows Control Panel without keeping an interactive terminal open."
+            },
+            "explanation": "Đoạn B mô tả dịch vụ Windows sau khi đăng ký có thể bật/tắt qua Windows Control Panel."
+          },
+          {
+            "id": "78a6a662-e5db-4f84-937b-864c405c5ff2",
+            "order_index": 6,
+            "prompt": "Mounts the root filesystem as read-only and resets it upon reboot.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "A critical platform-specific exception applies to macOS Catalina 10.15 and later, where the root filesystem is mounted read-only and reset upon system reboot."
+            },
+            "explanation": "Đoạn C nêu rõ đặc điểm này thuộc về macOS Catalina 10.15 trở lên."
+          },
+          {
+            "id": "7426eeaa-a5b2-4ca8-aee7-94dfc774d78a",
+            "order_index": 7,
+            "prompt": "Requires adding a custom `mongodb/brew` tap before installing `mongodb-community`.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "On macOS, for example, developers using Homebrew first register the custom mongodb/brew tap before installing mongodb-community along with its bundled command-line utilities."
+            },
+            "explanation": "Đoạn D chỉ rõ quy trình đăng ký tap `mongodb/brew` trước khi cài `mongodb-community` là của Homebrew."
+          },
+          {
+            "id": "0f2605c4-5c40-4115-bcfe-c9ec0a53d705",
+            "order_index": 8,
+            "prompt": "Builds prerequisite Boost libraries from source, often taking several hours.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "By contrast, relying on MacPorts entails a substantial compilation overhead, because the tool builds MongoDB's prerequisite Boost libraries from source over several hours, often requiring an overnight run."
+            },
+            "explanation": "Đoạn D mô tả chi phí biên dịch Boost từ mã nguồn mất nhiều giờ là đặc trưng của MacPorts."
+          }
+        ]
+      },
+      {
+        "id": "bc557483-dee3-4776-82c8-57725ed8f3b4",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "heading": "MongoDB Versioning and Deployment Essentials",
+            "body": "The core database process, {{gap_1}}, needs both a storage folder and a network port to operate. MongoDB distinguishes production-ready releases from experimental ones using minor version numbers: even numbers represent {{gap_2}} releases, while odd numbers belong to development branches. On Linux or macOS, administrators who prefer avoiding root permission issues can point `--dbpath` to a folder inside their {{gap_3}}, such as `~/db`. Finally, regardless of which package manager installs MongoDB, teams should locate the {{gap_4}} directory early so diagnostic records remain intact."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "6f061814-fdcf-422f-b559-b4df08db0b7d",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "mongod"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Deploying a MongoDB database begins with configuring mongod, the core server process capable of operating either as a standalone instance or as a member of a replica set."
+            },
+            "explanation": "Đoạn A gọi `mongod` là tiến trình máy chủ cốt lõi (`the core server process`)."
+          },
+          {
+            "id": "dce99e27-910a-43c9-b46d-122c2d58d0aa",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "stable",
+              "stable production"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Even minor numbers, such as 4.2.0 or 4.4.0, denote stable production releases, whereas odd minor numbers like 4.3.0 indicate active development builds."
+            },
+            "explanation": "Đoạn A cho biết số minor chẵn biểu thị các bản `stable` / `stable production`."
+          },
+          {
+            "id": "45be9016-9fa1-42b0-9f3e-241412bbddfe",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "home-directory",
+              "home directory"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Alternatively, launching bin/mongod with --dbpath pointing to a home-directory folder such as ~/db bypasses root-level permission conflicts entirely."
+            },
+            "explanation": "Đoạn C đề cập việc trỏ `--dbpath` tới một thư mục trong `home-directory` như `~/db`."
+          },
+          {
+            "id": "566063cc-f131-433a-a6a2-2661c753ab9e",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "log",
+              "MongoDB log"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Regardless of whether an official Linux repository or an unofficial macOS package manager is chosen, administrators should verify that the packaged version is reasonably current and locate the designated MongoDB log directory beforehand so diagnostic records are reliably preserved before troubleshooting becomes necessary."
+            },
+            "explanation": "Đoạn D nhấn mạnh cần xác định trước `MongoDB log` directory."
+          }
+        ]
+      }
+    ]
+  }
+}

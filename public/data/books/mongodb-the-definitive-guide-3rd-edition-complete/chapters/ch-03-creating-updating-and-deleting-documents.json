@@ -1,0 +1,1265 @@
+{
+  "chapter_id": "b5b49a67-4a82-45e1-90a6-0d85e2dd40e7",
+  "chapter_number": 3,
+  "slug": "ch-03-creating-updating-and-deleting-documents",
+  "title": "Chương 3: Creating, Updating, and Deleting Documents (Tạo, Cập nhật & Xóa Document)",
+  "summary": "Chương 3 trình bày toàn diện các thao tác CRUD ghi dữ liệu trong MongoDB: chèn đơn lẻ và hàng loạt (`insertOne`, `insertMany`, `ordered`, giới hạn BSON 16 MB và batch 48 MB), xóa tài liệu (`deleteOne`, `deleteMany`, `drop`), thay thế và cập nhật nguyên tử (`replaceOne`, `updateOne`, `updateMany`), hệ thống toán tử cập nhật (`$set`, `$unset`, `$inc`, `$push`, `$each`, `$slice`, `$sort`, `$addToSet`, `$pop`, `$pull`, `$`, `arrayFilters`), cơ chế `upsert`/`$setOnInsert`, hàm `save` và nhóm lệnh `findOneAndUpdate`/`findOneAndReplace`/`findOneAndDelete` để phòng tránh race condition.",
+  "questions": [
+    {
+      "id": "7b3f7364-91d1-437c-b63c-bcfcb63295a8",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Khi gọi `db.movies.insertOne({\"title\": \"Stand by Me\"})` mà không truyền trường `_id`, MongoDB sẽ xử lý như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động tạo và thêm trường `_id` kiểu ObjectId vào document trước khi lưu trữ."
+        },
+        {
+          "id": "b",
+          "text": "Từ chối thao tác chèn và ném ra ngoại lệ yêu cầu người dùng khai báo khóa chính."
+        },
+        {
+          "id": "c",
+          "text": "Lưu document không có khóa chính và chỉ đánh chỉ mục khi có truy vấn tìm kiếm."
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng giá trị của trường `title` làm khóa chính `_id` mặc định cho document."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương thức `insertOne` tự động kiểm tra cấu trúc cơ bản và sinh một giá trị `_id` duy nhất (thường là `ObjectId`) nếu document đầu vào chưa có trường này. (Tham chiếu: Chương 3 – Mục Inserting Documents)"
+    },
+    {
+      "id": "06eac042-52bd-4e73-a4ff-6be76ae72519",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Lợi thế hiệu năng chính của `insertMany` so với việc gọi `insertOne` nhiều lần trong vòng lặp là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bỏ qua hoàn toàn bước kiểm tra kích thước BSON 16 MB trên máy chủ cơ sở dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "Cho phép chèn đồng thời vào nhiều collection khác nhau trong cùng một lệnh gọi duy nhất."
+        },
+        {
+          "id": "c",
+          "text": "Tự động nén toàn bộ dữ liệu thành tệp nhị phân giống công cụ dòng lệnh `mongoimport`."
+        },
+        {
+          "id": "d",
+          "text": "Giảm số lần khứ hồi mạng (round trip) bằng cách gửi nhiều document theo lô trong một lần gọi."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`insertMany` nhận một mảng document và gửi hàng loạt đến MongoDB trong một lần giao tiếp, giúp loại bỏ chi phí round trip mạng lặp lại cho từng document riêng lẻ. (Tham chiếu: Chương 3 – Mục insertMany)"
+    },
+    {
+      "id": "c7fa6c71-2a98-44ec-9fec-abe8a206d360",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Giới hạn kích thước tối đa của một thông điệp (message) khi thực hiện batch insert bằng `insertMany` trong các phiên bản MongoDB hiện đại là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "16 MB cho toàn bộ thông điệp gửi lên máy chủ."
+        },
+        {
+          "id": "b",
+          "text": "32 MB cho mỗi lần gọi hàm chèn hàng loạt."
+        },
+        {
+          "id": "c",
+          "text": "48 MB cho một thông điệp batch insert đơn lẻ."
+        },
+        {
+          "id": "d",
+          "text": "64 MB nếu dữ liệu đã được driver mã hóa UTF-8."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "MongoDB không chấp nhận thông điệp dài hơn 48 MB trong một lần batch insert; nếu vượt quá ngưỡng này, nhiều driver sẽ tự động chia nhỏ thành các lô 48 MB. (Tham chiếu: Chương 3 – Mục insertMany)"
+    },
+    {
+      "id": "9d740866-f68b-4d15-9fd2-bd0d32c22b2d",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "prompt": "Một mảng gồm 4 document có `_id` lần lượt là `0, 1, 1, 2` được truyền vào `db.movies.insertMany([...])` với tùy chọn mặc định (không truyền `{\"ordered\": false}`). Kết quả chèn vào collection rỗng sẽ là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không có document nào được chèn vì toàn bộ lệnh `insertMany` bị rollback khi gặp lỗi."
+        },
+        {
+          "id": "b",
+          "text": "Document thứ 3 ghi đè lên document thứ 2 có cùng `_id: 1`, tổng cộng 3 document được lưu."
+        },
+        {
+          "id": "c",
+          "text": "Ba document có `_id` là `0, 1, 2` đều được chèn thành công, chỉ riêng document trùng lặp bị loại bỏ."
+        },
+        {
+          "id": "d",
+          "text": "Hai document đầu (`_id: 0` và `_id: 1` đầu tiên) được chèn; document thứ 3 lỗi và document thứ 4 bị bỏ qua."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mặc định `insertMany` chạy ở chế độ `ordered: true`. Khi document thứ 3 gặp lỗi trùng khóa `E11000`, MongoDB dừng lại và không chèn bất kỳ document nào đứng sau nó trong mảng. (Tham chiếu: Chương 3 – Mục insertMany)"
+    },
+    {
+      "id": "0842f3ab-7846-4d08-ba7f-c9fe74cc418a",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra khi truyền `{\"ordered\": false}` làm tham số thứ hai cho `insertMany` và một document ở giữa mảng gặp lỗi trùng `_id`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB có thể sắp xếp lại thứ tự chèn để tối ưu tốc độ và tiếp tục chèn các document hợp lệ còn lại."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB tự động sinh `_id` mới cho document bị trùng để đảm bảo toàn bộ mảng đều được lưu."
+        },
+        {
+          "id": "c",
+          "text": "Thao tác vẫn dừng ngay tại document lỗi nhưng không ném ra đối tượng `BulkWriteError`."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB chuyển thao tác sang chế độ `upsert` để cập nhật document đã tồn tại trước đó."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Với `ordered: false` (unordered inserts), MongoDB có quyền đảo thứ tự thực thi để tăng hiệu năng và vẫn cố gắng chèn tất cả các document khác bất chấp lỗi xảy ra ở một số phần tử. (Tham chiếu: Chương 3 – Mục insertMany)"
+    },
+    {
+      "id": "af4c91f8-adfa-4205-9817-baba8377dc94",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Để kiểm tra kích thước BSON (tính bằng byte) của một document `doc` trong mongo shell nhằm đảm bảo không vượt ngưỡng 16 MB, ta dùng lệnh nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`db.collection.stats(doc)`"
+        },
+        {
+          "id": "b",
+          "text": "`doc.byteLength()`"
+        },
+        {
+          "id": "c",
+          "text": "`BSON.sizeof(doc)`"
+        },
+        {
+          "id": "d",
+          "text": "`Object.bsonsize(doc)`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "MongoDB shell cung cấp hàm `Object.bsonsize(doc)` để đo chính xác kích thước BSON tính theo byte của một document, giúp kiểm soát giới hạn tối đa 16 MB. (Tham chiếu: Chương 3 – Mục Insert Validation)"
+    },
+    {
+      "id": "1f8fba7b-2d5d-407c-bafb-a3b57ce454f3",
+      "order_index": 7,
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây ĐÚNG về kiểm tra hợp lệ khi chèn dữ liệu (Insert Validation) và phương thức `insert` cũ trong MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giới hạn 16 MB mỗi document nhằm ngăn thiết kế schema kém và duy trì hiệu năng ổn định."
+        },
+        {
+          "id": "b",
+          "text": "Các driver chính thường kiểm tra trước chuỗi non-UTF-8 hoặc kiểu dữ liệu lạ trước khi gửi lên server."
+        },
+        {
+          "id": "c",
+          "text": "Phương thức `insert` nên được ưu tiên sử dụng trong ứng dụng mới thay cho `insertOne` để tương thích ngược."
+        },
+        {
+          "id": "d",
+          "text": "Do server chỉ kiểm tra cấu trúc tối thiểu, chỉ nên cho phép các nguồn tin cậy như application server kết nối trực tiếp."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Server MongoDB kiểm tra rất tối thiểu nên cần hạn chế kết nối từ nguồn không tin cậy; driver phía client hỗ trợ kiểm tra trước dữ liệu lỗi; giới hạn 16 MB bảo vệ hiệu năng. Phương thức `insert` đã lỗi thời và không nên dùng trong ứng dụng mới. (Tham chiếu: Chương 3 – Mục Insert Validation & insert)"
+    },
+    {
+      "id": "788e5bcd-c066-4cfa-b842-1606fbd716e8",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "Khi gọi `db.movies.deleteOne({\"year\": 1984})` trên một collection có 2 bộ phim cùng phát hành năm 1984, điều gì sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lệnh báo lỗi vì bộ lọc không xác định được duy nhất một document."
+        },
+        {
+          "id": "b",
+          "text": "Cả 2 bộ phim năm 1984 đều bị xóa khỏi collection."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ document đầu tiên được tìm thấy khớp với bộ lọc bị xóa."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB yêu cầu phải có index trên trường `year` thì mới thực thi lệnh xóa."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`deleteOne` chỉ xóa document đầu tiên mà nó tìm thấy khớp với điều kiện lọc; thứ tự tìm thấy phụ thuộc vào thứ tự chèn, các lần cập nhật trước và index hiện có. (Tham chiếu: Chương 3 – Mục Removing Documents)"
+    },
+    {
+      "id": "3aacdff8-a274-4357-9a53-c97ec67239fb",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Trong trường hợp cần xóa sạch toàn bộ dữ liệu của một collection lớn, phương án nào thực thi nhanh nhất và cần lưu ý gì sau đó?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gọi `db.collection.deleteMany({})` vì nó giữ nguyên cấu trúc dữ liệu và giải phóng bộ nhớ tức thì."
+        },
+        {
+          "id": "b",
+          "text": "Gọi `db.collection.deleteOne({})` trong vòng lặp để tránh khóa toàn bộ collection."
+        },
+        {
+          "id": "c",
+          "text": "Gọi `db.collection.remove({})` với cờ `justOne: false` để bỏ qua bước ghi nhật ký."
+        },
+        {
+          "id": "d",
+          "text": "Gọi `db.collection.drop()` để xóa nhanh toàn bộ collection, sau đó tạo lại các index cần thiết."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Dù `deleteMany({})` xóa được hết document, `db.collection.drop()` nhanh hơn đáng kể khi muốn làm trống cả collection, nhưng bạn phải tạo lại các index sau khi drop. (Tham chiếu: Chương 3 – Mục drop)"
+    },
+    {
+      "id": "7deccd57-83c0-44ed-9ae2-31628b325f0c",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Nếu hai thao tác cập nhật khác nhau nhắm vào cùng một document được gửi đến máy chủ MongoDB gần như đồng thời, cơ chế mặc định sẽ xử lý ra sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi thao tác cập nhật diễn ra nguyên tử (atomic); thao tác đến sau sẽ ghi đè phần xung đột (last update wins)."
+        },
+        {
+          "id": "b",
+          "text": "Máy chủ tự động từ chối thao tác thứ hai và yêu cầu client thử lại sau khi giao dịch kết thúc."
+        },
+        {
+          "id": "c",
+          "text": "Document có nguy cơ bị hỏng cấu trúc BSON do hai luồng ghi đè xen kẽ lên các byte dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB tự động tạo hai phiên bản của document theo mẫu Document Versioning."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Thao tác cập nhật một document trong MongoDB có tính nguyên tử: thao tác đến trước áp dụng trước, thao tác đến sau áp dụng sau nên không làm hỏng document và bản cập nhật cuối cùng sẽ thắng. (Tham chiếu: Chương 3 – Mục Updating Documents)"
+    },
+    {
+      "id": "b2e7d3d9-b309-4c4c-adb1-a492098da32a",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Khi sử dụng `replaceOne` để cập nhật một document đã chỉnh sửa trên biến cục bộ, lỗi `E11001 duplicate key on update` thường xảy ra vì nguyên nhân nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Document thay thế có kích thước vượt quá giới hạn 16 MB sau khi thêm subdocument mới."
+        },
+        {
+          "id": "b",
+          "text": "Collection chưa được tạo chỉ mục phụ trên trường dùng để lọc dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Người dùng đã sử dụng toán tử `$set` bên trong tham số thứ hai của phương thức `replaceOne`."
+        },
+        {
+          "id": "d",
+          "text": "Bộ lọc không duy nhất khớp với một document khác trước, khiến việc thay thế tạo ra `_id` trùng với document gốc."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Nếu bộ lọc (như `{\"name\": \"joe\"}`) khớp với một document khác có `_id` khác, `replaceOne` cố ghi document mới (mang `_id` cũ) đè lên document đó, gây trùng `_id` với bản ghi gốc vẫn đang tồn tại. Luôn lọc theo `_id` để tránh lỗi này. (Tham chiếu: Chương 3 – Mục Document Replacement)"
+    },
+    {
+      "id": "5b070520-66ba-46fd-83c3-a36f520c1852",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra nếu bạn truyền một document thông thường không chứa bất kỳ `$`-operator nào làm tham số thứ hai cho `db.blog.posts.updateOne(...)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB tự động hiểu đó là phép gán `$set` cho các trường có mặt trong tham số thứ hai."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB thực hiện thay thế toàn bộ document tương tự như hành vi của `replaceOne`."
+        },
+        {
+          "id": "c",
+          "text": "MongoDB báo lỗi vì document cập nhật trong `updateOne` bắt buộc phải chứa update operator."
+        },
+        {
+          "id": "d",
+          "text": "Lệnh thành công nhưng trả về `modifiedCount: 0` và giữ nguyên document cũ."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "CRUD API hiện đại yêu cầu tham số cập nhật của `updateOne`/`updateMany` phải chứa toán tử `$`. Truyền document không có toán tử sẽ gây lỗi, giúp tránh bẫy vô tình thay thế toàn bộ document như API cũ. (Tham chiếu: Chương 3 – Mục Getting started with the \"$set\" modifier)"
+    },
+    {
+      "id": "68cbbb15-9701-481e-8b06-f60753c05da3",
+      "order_index": 13,
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về toán tử `$set` và `$unset` khi cập nhật document?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$set` có thể tự động tạo trường mới nếu trường đó chưa tồn tại trong document."
+        },
+        {
+          "id": "b",
+          "text": "`$set` có thể thay đổi kiểu dữ liệu của một trường, ví dụ từ chuỗi (string) sang mảng (array)."
+        },
+        {
+          "id": "c",
+          "text": "`$set` cho phép thay đổi trực tiếp giá trị của trường `_id` nếu giá trị mới là duy nhất."
+        },
+        {
+          "id": "d",
+          "text": "`$unset` xóa bỏ hoàn toàn khóa được chỉ định khỏi document."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "`$set` rất linh hoạt trong việc thêm trường mới, đổi kiểu dữ liệu và sửa trường lồng nhau qua dot notation, còn `$unset` dùng để xóa hẳn trường. Tuy nhiên, không thể dùng update operator để thay đổi `_id`. (Tham chiếu: Chương 3 – Mục Using Update Operators & Getting started with the \"$set\" modifier)"
+    },
+    {
+      "id": "c725e152-53dc-4349-a528-c6b436def4df",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Giả sử một document có trường `\"count\": \"1\"` (kiểu String). Khi chạy lệnh `updateOne({}, {\"$inc\": {\"count\": 1}})`, kết quả sẽ như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB tự động ép kiểu chuỗi `\"1\"` thành số và cập nhật `\"count\"` thành `2`."
+        },
+        {
+          "id": "b",
+          "text": "Lệnh thất bại với mã lỗi `16837` vì `$inc` không thể áp dụng cho kiểu dữ liệu không phải số."
+        },
+        {
+          "id": "c",
+          "text": "Trường `\"count\"` bị xóa và thay thế bằng giá trị số nguyên `1`."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB nối chuỗi thành `\"11\"` do toán tử cộng ưu tiên kiểu String."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`$inc` chỉ hoạt động trên các kiểu số (integer, long, double, decimal). Nó không tự động ép kiểu chuỗi số, boolean hay null mà sẽ báo lỗi (code 16837). (Tham chiếu: Chương 3 – Mục Incrementing and decrementing)"
+    },
+    {
+      "id": "d88f0159-7ed4-4fcd-ab82-efb06f9886ff",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "prompt": "Nếu một document chưa có trường `\"score\"`, việc thực thi `db.games.updateOne({\"user\": \"joe\"}, {\"$inc\": {\"score\": 50}})` sẽ tạo ra kết quả gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Báo lỗi vì `$inc` yêu cầu trường đích phải được khởi tạo trước bằng `0`."
+        },
+        {
+          "id": "b",
+          "text": "Bỏ qua document đó với `matchedCount: 1` và `modifiedCount: 0`."
+        },
+        {
+          "id": "c",
+          "text": "Tự động tạo trường `\"score\"` và gán giá trị ban đầu bằng `50`."
+        },
+        {
+          "id": "d",
+          "text": "Tạo trường `\"score\"` với giá trị `null` rồi mới cộng thêm ở lần gọi sau."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Nếu khóa cần tăng/giảm chưa tồn tại trong document, `$inc` sẽ tự động tạo khóa đó và đặt giá trị bằng đúng lượng tăng truyền vào (ở đây là 50). (Tham chiếu: Chương 3 – Mục Incrementing and decrementing)"
+    },
+    {
+      "id": "6aef0a2f-5506-466d-81ee-d22f86016b94",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "prompt": "Khi sử dụng `$push` kết hợp với `$sort` và `$slice` để duy trì danh sách Top 10 bộ phim điểm cao nhất, quy tắc cú pháp bắt buộc nào phải tuân thủ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc phải bao gồm toán tử `$each` trong biểu thức của `$push`, ngay cả khi chỉ thêm một phần tử."
+        },
+        {
+          "id": "b",
+          "text": "Phải đặt `$slice` trước `$sort` thì MongoDB mới cắt bớt mảng trước khi sắp xếp."
+        },
+        {
+          "id": "c",
+          "text": "Giá trị của `$slice` phải là số dương để giữ lại các phần tử có điểm cao nhất."
+        },
+        {
+          "id": "d",
+          "text": "Không thể dùng `$sort` trên mảng chứa các embedded document mà chỉ dùng được cho mảng số."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "MongoDB yêu cầu bắt buộc phải có `$each` khi sử dụng các modifier như `$slice` hoặc `$sort` bên trong `$push`; bạn không thể dùng trực tiếp `$slice` hay `$sort` đơn lẻ với `$push`. (Tham chiếu: Chương 3 – Mục Adding elements)"
+    },
+    {
+      "id": "14cc45d6-b11d-4269-81ae-95ed13c9cb40",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "prompt": "Trong lệnh `{\"$push\": {\"top10\": {\"$each\": [\"A\", \"B\"], \"$slice\": -10}}}`, giá trị `-10` của `$slice` có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa bỏ 10 phần tử cuối cùng ra khỏi mảng sau khi thêm mới."
+        },
+        {
+          "id": "b",
+          "text": "Giữ lại tối đa 10 phần tử cuối cùng trong mảng sau khi thao tác `$push` hoàn tất."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ cho phép chèn tối đa 10 phần tử trong một lần gọi `$each`."
+        },
+        {
+          "id": "d",
+          "text": "Đảo ngược thứ tự của 10 phần tử đầu tiên trong mảng `top10`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Số âm trong `$slice` (ví dụ `-10`) chỉ định giữ lại N phần tử cuối cùng của mảng sau khi đẩy thêm phần tử mới, rất hữu ích để xây dựng hàng đợi (queue) có kích thước cố định. (Tham chiếu: Chương 3 – Mục Adding elements)"
+    },
+    {
+      "id": "2163e695-397c-49de-8c82-92c399246071",
+      "order_index": 18,
+      "question_type": "multi_select",
+      "prompt": "Khi muốn thêm phần tử vào mảng theo cách không trùng lặp (như một tập hợp - set), các phát biểu nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có thể kết hợp điều kiện `$ne` trong bộ lọc với `$push` để thêm một giá trị nếu nó chưa có trong mảng."
+        },
+        {
+          "id": "b",
+          "text": "`$addToSet` giúp tránh trùng lặp một cách rõ nghĩa hơn và tự động bỏ qua nếu phần tử đã tồn tại."
+        },
+        {
+          "id": "c",
+          "text": "Kết hợp `$ne` với `$push` có thể thêm cùng lúc nhiều giá trị duy nhất tương tự như `$addToSet` với `$each`."
+        },
+        {
+          "id": "d",
+          "text": "Kết hợp `$addToSet` với `$each` cho phép thêm nhiều phần tử vào mảng trong một lệnh mà vẫn loại bỏ phần tử trùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "`$ne` trong filter kết hợp `$push` chỉ kiểm tra được cho trường hợp đơn lẻ, không thay thế được khả năng thêm nhiều giá trị duy nhất cùng lúc của `$addToSet` + `$each`. (Tham chiếu: Chương 3 – Mục Using arrays as sets)"
+    },
+    {
+      "id": "689ab055-7b54-4c30-9ab8-2a09a29a5f58",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "prompt": "Để xóa phần tử ĐẦU TIÊN ra khỏi một mảng `queue` nhằm mô phỏng hàng đợi FIFO, ta sử dụng lệnh cập nhật nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`{\"$pop\": {\"queue\": 1}}`"
+        },
+        {
+          "id": "b",
+          "text": "`{\"$pop\": {\"queue\": -1}}`"
+        },
+        {
+          "id": "c",
+          "text": "`{\"$pull\": {\"queue\": 0}}`"
+        },
+        {
+          "id": "d",
+          "text": "`{\"$unset\": {\"queue.0\": 1}}`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Toán tử `$pop` xóa phần tử ở hai đầu mảng: giá trị `-1` xóa phần tử đầu tiên (index 0), còn giá trị `1` xóa phần tử cuối cùng. (Tham chiếu: Chương 3 – Mục Removing elements)"
+    },
+    {
+      "id": "b88f93a2-7030-4599-b822-31f1150a75c9",
+      "order_index": 20,
+      "question_type": "single_choice",
+      "prompt": "Cho document có mảng `\"nums\": [1, 1, 2, 1]`. Sau khi thực thi `updateOne({}, {\"$pull\": {\"nums\": 1}})`, giá trị của mảng `nums` sẽ là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`[1, 2, 1]` (chỉ xóa phần tử `1` đầu tiên tìm thấy)."
+        },
+        {
+          "id": "b",
+          "text": "`[1, 1, 2]` (xóa phần tử `1` ở cuối mảng)."
+        },
+        {
+          "id": "c",
+          "text": "`[2]` (xóa toàn bộ các phần tử có giá trị bằng `1`)."
+        },
+        {
+          "id": "d",
+          "text": "`[null, null, 2, null]` (thay thế các phần tử khớp thành `null`)."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`$pull` xóa TẤT CẢ các phần tử trong mảng khớp với tiêu chí đã cho, không chỉ dừng lại ở phần tử khớp đầu tiên. Do đó mọi số `1` đều bị loại bỏ, chỉ còn `[2]`. (Tham chiếu: Chương 3 – Mục Removing elements)"
+    },
+    {
+      "id": "0216d14e-fe00-4267-ae2c-59cb378b4603",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "prompt": "Một bài đăng blog có mảng `comments` gồm 2 bình luận của tác giả `\"John\"`. Khi chạy `db.blog.updateOne({\"comments.author\": \"John\"}, {\"$set\": {\"comments.$.author\": \"Jim\"}})`, điều gì xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả bình luận của `\"John\"` trong mảng đều được đổi tên tác giả thành `\"Jim\"`."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ bình luận đầu tiên của `\"John\"` khớp với truy vấn được đổi thành `\"Jim\"`."
+        },
+        {
+          "id": "c",
+          "text": "Lệnh báo lỗi vì toán tử vị trí `$` không thể dùng trên trường chuỗi."
+        },
+        {
+          "id": "d",
+          "text": "Cả mảng `comments` bị ghi đè thành một object đơn lẻ `{\"author\": \"Jim\"}`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Toán tử vị trí `$` chỉ đại diện cho phần tử ĐẦU TIÊN trong mảng khớp với điều kiện truy vấn, nên bình luận thứ hai của John sẽ không bị thay đổi. (Tham chiếu: Chương 3 – Mục Positional array modifications)"
+    },
+    {
+      "id": "e91e5666-0f45-45f7-aee6-3a9a6462ffd4",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "prompt": "Để ẩn TẤT CẢ các bình luận có `votes <= -5` trong mảng `comments` của một bài viết (từ MongoDB 3.6 trở lên), cú pháp nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `$set` với `\"comments.$.hidden\": true` và điều kiện `\"comments.votes\": {\"$lte\": -5}`."
+        },
+        {
+          "id": "b",
+          "text": "Dùng `$set` với `\"comments.$[elem].hidden\": true` kết hợp tùy chọn `arrayFilters: [{\"elem.votes\": {\"$lte\": -5}}]`."
+        },
+        {
+          "id": "c",
+          "text": "Dùng `$push` với `\"comments.hidden\": true` và tùy chọn `multi: true`."
+        },
+        {
+          "id": "d",
+          "text": "Dùng `updateMany` kết hợp toán tử `$` để tự động lặp qua mọi phần tử trong mảng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "MongoDB 3.6 giới thiệu `arrayFilters` kết hợp định danh `$[identifier]` (như `$[elem]`) cho phép cập nhật đồng loạt mọi phần tử trong mảng thỏa mãn điều kiện cụ thể. (Tham chiếu: Chương 3 – Mục Updates using array filters)"
+    },
+    {
+      "id": "8097337b-7865-46a7-bdee-2870ff3505f3",
+      "order_index": 23,
+      "question_type": "multi_select",
+      "prompt": "Cho lệnh `db.users.updateOne({\"rep\": 25}, {\"$inc\": {\"rep\": 3}}, {\"upsert\": true})` chạy trên một collection đang rỗng. Những kết luận nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một document mới được tạo ra với giá trị `\"rep\": 28`."
+        },
+        {
+          "id": "b",
+          "text": "Kết quả trả về chứa trường `upsertedId` và `matchedCount: 0`."
+        },
+        {
+          "id": "c",
+          "text": "Nếu chạy lại y hệt lệnh này lần thứ hai, MongoDB sẽ cập nhật document cũ thành `\"rep\": 31`."
+        },
+        {
+          "id": "d",
+          "text": "Nếu chạy lại y hệt lệnh này lần thứ hai, một document mới thứ hai có `\"rep\": 28` sẽ được tạo ra."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Upsert lấy bộ lọc (`rep: 25`) làm nền rồi áp dụng `$inc: 3` tạo document `rep: 28` (trả về `upsertedId`, `matchedCount: 0`). Lần chạy thứ 2, bộ lọc `rep: 25` không khớp document `rep: 28` nên lại tạo thêm document mới. (Tham chiếu: Chương 3 – Mục Upserts)"
+    },
+    {
+      "id": "c63aef22-ed66-4fb2-9916-d28cf52baf7e",
+      "order_index": 24,
+      "question_type": "single_choice",
+      "prompt": "Toán tử `$setOnInsert` trong một thao tác `upsert` có tác dụng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ gán giá trị cho trường được chỉ định khi thao tác upsert tạo mới document, bỏ qua nếu là cập nhật document đã có."
+        },
+        {
+          "id": "b",
+          "text": "Buộc thao tác `updateOne` luôn chèn document mới thay vì cập nhật bản ghi trùng khớp."
+        },
+        {
+          "id": "c",
+          "text": "Tự động chuyển đổi `ObjectId` thành trường `createdAt` dạng `ISODate` cho mọi document."
+        },
+        {
+          "id": "d",
+          "text": "Cập nhật trường chỉ định ở lần đầu tiên và xóa trường đó ở các lần cập nhật tiếp theo."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`$setOnInsert` chỉ thực thi khi upsert thực sự chèn một document mới vào collection; nếu tìm thấy document khớp để cập nhật, `$setOnInsert` không làm thay đổi trường đó. (Tham chiếu: Chương 3 – Mục Upserts)"
+    },
+    {
+      "id": "de5f3ae2-6744-4641-8f09-1bd225b16cd6",
+      "order_index": 25,
+      "question_type": "multi_select",
+      "prompt": "Những mô tả nào sau đây ĐÚNG về hàm tiện ích `save` trong mongo shell và phương thức `updateMany`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu document truyền vào `db.col.save(doc)` đã có khóa `_id`, hàm sẽ thực hiện thao tác upsert."
+        },
+        {
+          "id": "b",
+          "text": "Nếu document truyền vào `db.col.save(doc)` chưa có khóa `_id`, hàm sẽ thực hiện thao tác insert."
+        },
+        {
+          "id": "c",
+          "text": "`updateMany` chỉ cập nhật document đầu tiên khớp bộ lọc trừ khi truyền thêm tùy chọn `multi: true`."
+        },
+        {
+          "id": "d",
+          "text": "`updateMany` hữu ích cho việc di trú schema (schema migration) hoặc bật tính năng mới cho một nhóm người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Hàm `save` kiểm tra sự có mặt của `_id` để quyết định upsert hay insert. Trong khi đó, `updateMany` mặc định cập nhật TẤT CẢ document khớp bộ lọc mà không cần tùy chọn `multi: true`. (Tham chiếu: Chương 3 – Mục The save shell helper & Updating Multiple Documents)"
+    },
+    {
+      "id": "f0cd660a-d740-480b-9d0a-edc57605c19b",
+      "order_index": 26,
+      "question_type": "multi_select",
+      "prompt": "Khi xây dựng hàng đợi xử lý tác vụ (job queue) bằng `findOneAndUpdate`, những đặc điểm nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thực hiện tìm kiếm, sắp xếp (ví dụ theo `priority`) và cập nhật trạng thái trong một thao tác nguyên tử duy nhất, tránh race condition."
+        },
+        {
+          "id": "b",
+          "text": "Mặc định `findOneAndUpdate` trả về trạng thái của document SAU khi đã cập nhật."
+        },
+        {
+          "id": "c",
+          "text": "Cần truyền tùy chọn `\"returnNewDocument\": true` ở tham số thứ ba để nhận về document sau khi sửa đổi."
+        },
+        {
+          "id": "d",
+          "text": "Từ MongoDB 4.2, `findOneAndUpdate` còn hỗ trợ dùng aggregation pipeline (như `$set`, `$unset`) cho phần cập nhật."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "`findOneAndUpdate` giúp lấy và cập nhật nguyên tử (get-and-set) để nhiều luồng không xử lý trùng một job. Mặc định nó trả về document TRƯỚC khi sửa; muốn nhận bản mới phải đặt `returnNewDocument: true`. Từ MongoDB 4.2 phương thức này hỗ trợ aggregation pipeline. (Tham chiếu: Chương 3 – Mục Returning Updated Documents)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "7b90f802-83e8-496e-8849-44f89a9c4a92",
+      "order_index": 1,
+      "front_text": "Phương thức `insertOne` xử lý trường `_id` như thế nào nếu document đầu vào chưa có khóa này?",
+      "back_text": "`insertOne` tự động tạo và thêm một khóa `_id` (kiểu `ObjectId`) vào document trước khi lưu vào collection.",
+      "hint": "Tự động sinh khóa chính"
+    },
+    {
+      "id": "3cfeadc3-0463-4cfd-8509-d354cdd2311a",
+      "order_index": 2,
+      "front_text": "Tại sao `insertMany` nhanh hơn nhiều so với việc gọi `insertOne` trong vòng lặp?",
+      "back_text": "Vì `insertMany` gửi cả mảng document trong một lô (bulk), tránh phải thực hiện nhiều lượt khứ hồi mạng (round trip) tới database.",
+      "hint": "Giảm round trip mạng"
+    },
+    {
+      "id": "6b35ca6b-5214-4ee1-9fde-69bfa6add560",
+      "order_index": 3,
+      "front_text": "Khi nào nên dùng `insertMany` thay cho công cụ dòng lệnh `mongoimport`?",
+      "back_text": "Khi cần tiền xử lý/biến đổi dữ liệu (munge data) trước khi lưu, như chuyển kiểu ngày tháng hoặc tự tạo `_id` tùy chỉnh.",
+      "hint": "Biến đổi dữ liệu trước lưu"
+    },
+    {
+      "id": "97f71651-1f8d-4ae5-ba72-1e5166a4404a",
+      "order_index": 4,
+      "front_text": "Giới hạn kích thước tối đa của một thông điệp batch insert trong MongoDB là bao nhiêu?",
+      "back_text": "48 MB cho mỗi thông điệp. Nếu vượt quá, nhiều driver sẽ tự động tách thành nhiều lô 48 MB.",
+      "hint": "Ngưỡng kích thước thông điệp"
+    },
+    {
+      "id": "a02e42bd-d512-4bb8-95df-846d4d2df0fb",
+      "order_index": 5,
+      "front_text": "Sự khác biệt giữa `ordered: true` (mặc định) và `ordered: false` trong `insertMany` khi có lỗi ở giữa mảng?",
+      "back_text": "`ordered: true` dừng ngay tại phần tử lỗi và bỏ qua các phần tử sau; `ordered: false` có thể đảo thứ tự và cố chèn tất cả phần tử hợp lệ còn lại.",
+      "hint": "Xử lý lỗi chèn lô"
+    },
+    {
+      "id": "d394603c-fd87-47db-8d5a-0b6637f6a333",
+      "order_index": 6,
+      "front_text": "Kích thước BSON tối đa cho phép của một document đơn lẻ trong MongoDB là bao nhiêu, và dùng hàm gì để kiểm tra?",
+      "back_text": "Nhỏ hơn 16 MB. Kiểm tra kích thước bằng byte trong shell bằng hàm `Object.bsonsize(doc)`.",
+      "hint": "Giới hạn BSON và hàm đo"
+    },
+    {
+      "id": "7a9f36b2-dc53-4361-97c5-d2e06c435adb",
+      "order_index": 7,
+      "front_text": "Tại sao không nên sử dụng phương thức `insert` và `remove` trong các ứng dụng MongoDB hiện đại?",
+      "back_text": "Chúng là API cũ trước bản 3.0; CRUD API mới (`insertOne`, `insertMany`, `deleteOne`, `deleteMany`) có ngữ nghĩa rõ ràng, nhất quán và tránh được nhiều bẫy lỗi.",
+      "hint": "CRUD API mới vs cũ"
+    },
+    {
+      "id": "bc0ad39a-fbd3-4b3a-9aa0-d23591b6d541",
+      "order_index": 8,
+      "front_text": "Khi bộ lọc khớp với nhiều document, `deleteOne` sẽ xóa document nào?",
+      "back_text": "Chỉ xóa document đầu tiên tìm thấy khớp bộ lọc (phụ thuộc vào thứ tự chèn, các lần update trước và index).",
+      "hint": "Hành vi xóa đơn lẻ"
+    },
+    {
+      "id": "00780968-80f6-44a7-8235-5853090e03bb",
+      "order_index": 9,
+      "front_text": "So sánh `db.col.deleteMany({})` và `db.col.drop()` khi muốn xóa toàn bộ dữ liệu trong collection.",
+      "back_text": "`drop()` xóa sạch collection nhanh hơn nhiều so với `deleteMany({})`, nhưng sau đó phải tạo lại các index trên collection rỗng.",
+      "hint": "Tốc độ xóa và index"
+    },
+    {
+      "id": "2c23086f-9511-47e9-b548-7d8392a39e7b",
+      "order_index": 10,
+      "front_text": "Tính nguyên tử (atomicity) khi cập nhật một document hoạt động như thế nào nếu có 2 update đến cùng lúc?",
+      "back_text": "Update nào đến server trước được áp dụng trước, update sau áp dụng sau; document không bị hỏng và bản cập nhật cuối cùng thắng (last update wins).",
+      "hint": "Cập nhật đồng thời một document"
+    },
+    {
+      "id": "c733d334-a837-4638-a69c-3edcbf2e4591",
+      "order_index": 11,
+      "front_text": "Mục đích chính của `replaceOne` là gì và cần tránh bẫy lỗi gì khi viết bộ lọc cho nó?",
+      "back_text": "Thay thế toàn bộ document (hữu ích khi migrate schema lớn). Phải dùng bộ lọc duy nhất (như `_id`) để tránh khớp nhầm document khác gây lỗi `E11001 duplicate key`.",
+      "hint": "Thay thế toàn bộ và _id"
+    },
+    {
+      "id": "d7eab8fa-1195-4e3f-b6d6-7e67cbbfbda2",
+      "order_index": 12,
+      "front_text": "Trong thao tác cập nhật dùng update operator (`$set`, `$inc`...), trường nào KHÔNG BAO GIỜ có thể thay đổi giá trị?",
+      "back_text": "Trường `_id`. (Chỉ có thể thay đổi `_id` thông qua việc thay thế toàn bộ document bằng `replaceOne`).",
+      "hint": "Trường bất biến với operator"
+    },
+    {
+      "id": "414eed5a-aefa-4f9f-8f67-a800ae1f51a4",
+      "order_index": 13,
+      "front_text": "Điều gì xảy ra nếu truyền một document không có `$`-operator làm tham số thứ hai của `updateOne`?",
+      "back_text": "MongoDB sẽ báo lỗi ngay lập tức thay vì âm thầm thay thế toàn bộ document như phiên bản cũ.",
+      "hint": "Bẫy thiếu toán tử cập nhật"
+    },
+    {
+      "id": "cc613331-a5e3-485f-a290-ce9eeefd8fd2",
+      "order_index": 14,
+      "front_text": "Toán tử `$set` và `$unset` khác nhau như thế nào?",
+      "back_text": "`$set` gán hoặc tạo mới giá trị (có thể đổi kiểu dữ liệu và sửa nested field qua dot notation); `$unset` xóa hẳn khóa khỏi document.",
+      "hint": "Gán mới vs xóa khóa"
+    },
+    {
+      "id": "f4efad4a-99be-40ef-b124-66d7b857da39",
+      "order_index": 15,
+      "front_text": "Toán tử `$inc` hoạt động như thế nào khi khóa chưa tồn tại hoặc khi khóa đang có giá trị kiểu String (như `\"1\"`)?",
+      "back_text": "Nếu khóa chưa tồn tại, `$inc` tạo mới với giá trị bằng lượng tăng. Nếu khóa là kiểu không phải số (String, boolean, null), lệnh sẽ báo lỗi (code 16837).",
+      "hint": "Điều kiện kiểu số của $inc"
+    },
+    {
+      "id": "43d6a34a-3fff-4172-aa67-91537fcb416d",
+      "order_index": 16,
+      "front_text": "Cách dùng `$push` kết hợp `$each`, `$slice` và `$sort` để giữ Top N phần tử trong mảng?",
+      "back_text": "Phải có `$each` để đẩy phần tử, `$sort` để sắp xếp object theo trường mong muốn, và `$slice` (ví dụ `-10`) để cắt giữ đúng N phần tử.",
+      "hint": "Tạo danh sách Top N"
+    },
+    {
+      "id": "9315dd53-ffee-4bf5-b1cd-30d86e20082f",
+      "order_index": 17,
+      "front_text": "So sánh hai cách xử lý mảng như tập hợp (tránh trùng lặp): `$ne` + `$push` và `$addToSet`.",
+      "back_text": "Cả hai đều thêm phần tử nếu chưa có, nhưng `$addToSet` rõ nghĩa hơn và có thể kết hợp với `$each` để thêm nhiều giá trị duy nhất cùng lúc.",
+      "hint": "Thêm phần tử không trùng"
+    },
+    {
+      "id": "b3bc4229-b75d-4740-8bd1-79dba8f5cb1d",
+      "order_index": 18,
+      "front_text": "Ý nghĩa của giá trị `1` và `-1` trong toán tử `$pop` là gì?",
+      "back_text": "`{\"$pop\": {\"key\": 1}}` xóa phần tử ở cuối mảng; `{\"$pop\": {\"key\": -1}}` xóa phần tử ở đầu mảng.",
+      "hint": "Xóa đầu hoặc cuối mảng"
+    },
+    {
+      "id": "e6ed8f53-b371-4ac0-b23c-11197dbd4079",
+      "order_index": 19,
+      "front_text": "Toán tử `$pull` xóa bao nhiêu phần tử trong mảng khi có nhiều phần tử cùng khớp điều kiện?",
+      "back_text": "`$pull` xóa TẤT CẢ các phần tử khớp tiêu chí trong mảng (ví dụ `[1, 1, 2, 1]` pull `1` sẽ còn `[2]`).",
+      "hint": "Xóa theo điều kiện trong mảng"
+    },
+    {
+      "id": "1d4a555f-1f6f-4d81-bb28-a233240b5957",
+      "order_index": 20,
+      "front_text": "Phạm vi tác động của toán tử vị trí `$` (positional operator) trong mảng là gì?",
+      "back_text": "`$` chỉ đại diện và cập nhật phần tử ĐẦU TIÊN trong mảng khớp với điều kiện của bộ lọc truy vấn.",
+      "hint": "Giới hạn của toán tử $"
+    },
+    {
+      "id": "b699a100-933a-4a19-be1f-baa5261a0f81",
+      "order_index": 21,
+      "front_text": "Làm thế nào để cập nhật TẤT CẢ các phần tử trong mảng thỏa mãn một điều kiện cụ thể?",
+      "back_text": "Sử dụng cú pháp `$[<identifier>]` (từ MongoDB 3.6) kết hợp với tùy chọn `arrayFilters: [{\"<identifier>.field\": ...}]` ở tham số thứ ba.",
+      "hint": "Cập nhật nhiều phần tử mảng"
+    },
+    {
+      "id": "00d9045c-a24a-4e69-99b5-91fdd9977ece",
+      "order_index": 22,
+      "front_text": "Cơ chế `upsert` (`{\"upsert\": true}`) hoạt động như thế nào và giải quyết vấn đề gì?",
+      "back_text": "Nếu không tìm thấy document khớp filter, tạo document mới bằng cách gộp filter và modifier; nếu thấy thì update. Giúp tránh round trip và loại bỏ race condition.",
+      "hint": "Update hoặc Insert nguyên tử"
+    },
+    {
+      "id": "33590c8c-ea91-4459-ade0-9e3bbeaace96",
+      "order_index": 23,
+      "front_text": "Tại sao lệnh `updateOne({\"rep\": 25}, {\"$inc\": {\"rep\": 3}}, {\"upsert\": true})` chạy 2 lần liên tiếp lại tạo ra 2 document?",
+      "back_text": "Lần 1 tạo document có `rep: 28`. Lần 2 filter `rep: 25` không khớp với document `rep: 28` nên upsert lại tạo thêm document mới.",
+      "hint": "Bẫy điều kiện lọc khi upsert"
+    },
+    {
+      "id": "e0c1be39-71c6-4991-a732-5c43ba09426a",
+      "order_index": 24,
+      "front_text": "Công dụng của toán tử `$setOnInsert` trong thao tác `upsert` là gì?",
+      "back_text": "Chỉ gán giá trị cho trường khi upsert thực sự chèn document mới (như khởi tạo `createdAt`, counter), không thay đổi trường đó ở các lần update sau.",
+      "hint": "Gán giá trị chỉ khi chèn"
+    },
+    {
+      "id": "ef046f66-4766-4002-9f4a-4fa9860bc695",
+      "order_index": 25,
+      "front_text": "Hàm `db.collection.save(doc)` trong mongo shell quyết định khi nào insert, khi nào upsert dựa vào đâu?",
+      "back_text": "Dựa vào khóa `_id`: nếu `doc` có `_id`, `save` thực hiện upsert; nếu không có `_id`, `save` thực hiện insert.",
+      "hint": "Hàm tiện ích save trong shell"
+    },
+    {
+      "id": "a20457cb-3aaa-48d1-a710-e358f81dd552",
+      "order_index": 26,
+      "front_text": "Khác biệt chính giữa `updateOne` và `updateMany` là gì?",
+      "back_text": "`updateOne` chỉ cập nhật document đầu tiên khớp filter, còn `updateMany` cập nhật toàn bộ các document khớp filter (hữu ích cho schema migration).",
+      "hint": "Cập nhật đơn vs hàng loạt"
+    },
+    {
+      "id": "b1d771f0-94ad-49fc-b0d9-9096cb7a9acf",
+      "order_index": 27,
+      "front_text": "Ba phương thức nào được giới thiệu từ MongoDB 3.2 để thay thế cho `findAndModify` dễ gây lỗi?",
+      "back_text": "`findOneAndDelete`, `findOneAndReplace`, và `findOneAndUpdate` — giúp thực hiện thao tác get-and-set nguyên tử với ngữ nghĩa tách bạch rõ ràng.",
+      "hint": "Thay thế findAndModify cũ"
+    },
+    {
+      "id": "b8a24c38-5b8f-40a3-9225-c554cf6dd968",
+      "order_index": 28,
+      "front_text": "Mặc định `findOneAndUpdate` trả về phiên bản nào của document, và làm sao để đổi hành vi này?",
+      "back_text": "Mặc định trả về document TRƯỚC khi sửa đổi. Truyền `{\"returnNewDocument\": true}` vào options (tham số thứ 3) để nhận document SAU khi sửa.",
+      "hint": "Tùy chọn returnNewDocument"
+    }
+  ],
+  "reading": {
+    "id": "f6fa141b-b3de-4232-8988-676a7c91ff4b",
+    "title": "Atomic Document Mutations, Array Strategies, and Concurrency Control in MongoDB",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Modern document databases optimize write throughput by minimizing server-side validation overhead during ingestion. When an application invokes insertOne, MongoDB verifies only basic structural integrity and automatically attaches a unique _id field if one is absent. For bulk ingestion, insertMany transmits an array of documents in a single network round trip, constrained by a 48 MB batch message ceiling that drivers transparently split when exceeded. Crucially, individual BSON documents must remain under 16 MB—a threshold verifiable via Object.bsonsize() that discourages unbounded schema growth. While insertMany defaults to ordered execution, halting immediately upon an E11000 duplicate-key error, passing an unordered flag lets the engine reorder writes and insert all remaining valid records."
+      },
+      {
+        "label": "B",
+        "text": "Removing obsolete data similarly balances precision against operational speed. The deleteOne method removes only the first document matching a filter criterion, meaning its outcome on non-unique fields depends on insertion order, prior storage mutations, and active indexes. By contrast, deleteMany purges every matching document in a single command and reports the exact deletedCount. However, when engineers must empty an entire collection, invoking drop proves substantially faster than executing deleteMany with an empty filter, provided that secondary indexes are subsequently recreated. Because deletions and drops are irreversible without external backups, legacy methods such as insert and remove were deprecated in favor of the explicit CRUD API."
+      },
+      {
+        "label": "C",
+        "text": "Modifying existing records in MongoDB is strictly atomic at the single-document level, ensuring that concurrent writes are serialized cleanly without corrupting BSON structures. Applications requiring full schema overhauls can employ replaceOne, though developers must filter on a unique identifier like _id to prevent accidental key collisions. For targeted field changes, atomic update operators such as $set and $unset alter types, mutate nested paths, or strip keys while keeping _id immutable. Meanwhile, $inc safely adjusts numeric counters—initializing missing fields automatically—yet strictly rejects non-numeric types like strings or booleans. Passing a plain document without a dollar-prefixed operator to updateOne triggers an immediate error rather than silent replacement."
+      },
+      {
+        "label": "D",
+        "text": "Manipulating embedded arrays demands specialized operators depending on ordering and uniqueness constraints. The $push operator appends items and creates missing arrays, while combining $each, $sort, and negative $slice limits transforms an array into a bounded queue or top-N leaderboard. To enforce set semantics without duplicates, $addToSet paired with $each outperforms filter-based $ne checks by atomically inserting multiple distinct values. For removals, $pop trims elements from either end, whereas $pull purges every occurrence matching a predicate. When updating elements in place, the positional $ operator modifies only the first matched element, whereas arrayFilters with named identifiers enables bulk updates across all qualifying array entries."
+      },
+      {
+        "label": "E",
+        "text": "In concurrent architectures, multi-step read-then-write patterns invite race conditions where parallel threads overwrite each other or process identical tasks. Enabling the upsert option on updateOne merges filter criteria with update modifiers to atomically insert missing records, eliminating separate existence checks. Complementing this pattern, $setOnInsert populates initialization fields such as creation timestamps exclusively during insertion without altering subsequent updates. For job queues requiring immediate state transitions, findOneAndUpdate atomically locates, sorts, modifies, and returns a document in one server operation—returning the pre-update snapshot by default unless returnNewDocument is set to true, and supporting aggregation pipelines since MongoDB 4.2."
+      }
+    ],
+    "word_count": 519,
+    "estimated_minutes": 4,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "table_completion"
+    ],
+    "selection_rationale": "Bài đọc tổng hợp toàn bộ vòng đời CRUD trong MongoDB Chương 3 (từ cơ chế chèn/xóa hàng loạt, tính nguyên tử của cập nhật, xử lý mảng chuyên sâu đến chống race condition). Dạng True/False/Not Given kiểm tra độ chính xác về các giới hạn kỹ thuật và bẫy cú pháp; Matching Features phân biệt rành mạch vai trò các toán tử/phương thức đặc thù; Table Completion hệ thống hóa lại cơ chế hành vi và điều kiện biên của từng thao tác.",
+    "sections": [
+      {
+        "id": "58cf016f-19c1-4270-8e18-8fccb5e6c740",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "0df11041-9757-4e8d-be61-339c7839ee41",
+            "order_index": 1,
+            "prompt": "When an unordered insertMany operation encounters a duplicate-key error, it immediately aborts and skips all subsequent documents in the array.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "While insertMany defaults to ordered execution, halting immediately upon an E11000 duplicate-key error, passing an unordered flag lets the engine reorder writes and insert all remaining valid records."
+            },
+            "explanation": "Đoạn A nêu rõ chỉ chế độ mặc định (ordered) mới dừng ngay khi gặp lỗi trùng khóa; còn khi truyền cờ unordered, engine sẽ sắp xếp lại và tiếp tục chèn các bản ghi hợp lệ còn lại nên phát biểu này là FALSE."
+          },
+          {
+            "id": "c46d907a-2843-4024-9938-45d50e9f787a",
+            "order_index": 2,
+            "prompt": "Emptying a collection with drop is faster than using deleteMany with an empty filter, though indexes must be rebuilt afterward.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "However, when engineers must empty an entire collection, invoking drop proves substantially faster than executing deleteMany with an empty filter, provided that secondary indexes are subsequently recreated."
+            },
+            "explanation": "Đoạn B khẳng định `drop` nhanh hơn đáng kể so với `deleteMany({})` khi làm trống toàn bộ collection, với điều kiện phải tạo lại các secondary index sau đó."
+          },
+          {
+            "id": "64997e9d-2c10-4480-84bf-1e131ba954cf",
+            "order_index": 3,
+            "prompt": "MongoDB drivers automatically convert string representations of integers into numeric types before applying the $inc operator.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Meanwhile, $inc safely adjusts numeric counters—initializing missing fields automatically—yet strictly rejects non-numeric types like strings or booleans."
+            },
+            "explanation": "Đoạn C nêu rõ `$inc` từ chối nghiêm ngặt các kiểu không phải số như chuỗi (strings) hoặc boolean chứ không tự động chuyển đổi, do đó phát biểu là FALSE."
+          },
+          {
+            "id": "4a106797-56d3-4325-b614-4f9d4c7fd06b",
+            "order_index": 4,
+            "prompt": "Using findOneAndUpdate with an aggregation pipeline consumes less server memory than running a standard modifier update.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "For job queues requiring immediate state transitions, findOneAndUpdate atomically locates, sorts, modifies, and returns a document in one server operation—returning the pre-update snapshot by default unless returnNewDocument is set to true, and supporting aggregation pipelines since MongoDB 4.2."
+            },
+            "explanation": "Đoạn E chỉ đề cập `findOneAndUpdate` hỗ trợ aggregation pipeline từ bản 4.2, không hề so sánh mức tiêu thụ bộ nhớ server giữa hai cách nên đáp án là NOT GIVEN."
+          }
+        ]
+      },
+      {
+        "id": "ae686b01-8205-42e1-8f60-c530a4cd55c0",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each operational behavior or capability (Questions 5–8) with the correct MongoDB operator or option (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "$addToSet with $each"
+          },
+          {
+            "id": "B",
+            "text": "$pull"
+          },
+          {
+            "id": "C",
+            "text": "arrayFilters"
+          },
+          {
+            "id": "D",
+            "text": "$setOnInsert"
+          },
+          {
+            "id": "E",
+            "text": "Object.bsonsize()"
+          }
+        ],
+        "items": [
+          {
+            "id": "1940df14-a22f-4da1-b841-00440cfa1420",
+            "order_index": 5,
+            "prompt": "Verifies whether a single document remains below the 16 MB storage ceiling.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Crucially, individual BSON documents must remain under 16 MB—a threshold verifiable via Object.bsonsize() that discourages unbounded schema growth."
+            },
+            "explanation": "Đoạn A chỉ ra `Object.bsonsize()` dùng để kiểm tra ngưỡng kích thước 16 MB của từng BSON document."
+          },
+          {
+            "id": "51e06a36-7c5a-4127-8f9e-e9278a6d167d",
+            "order_index": 6,
+            "prompt": "Atomically inserts multiple distinct values into an array without creating duplicates.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "To enforce set semantics without duplicates, $addToSet paired with $each outperforms filter-based $ne checks by atomically inserting multiple distinct values."
+            },
+            "explanation": "Đoạn D mô tả việc kết hợp `$addToSet` với `$each` giúp chèn nguyên tử nhiều giá trị phân biệt mà không gây trùng lặp."
+          },
+          {
+            "id": "388232f0-503b-4117-8c7f-9688161723b9",
+            "order_index": 7,
+            "prompt": "Enables modifying every array element that satisfies a specific condition rather than only the first match.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "When updating elements in place, the positional $ operator modifies only the first matched element, whereas arrayFilters with named identifiers enables bulk updates across all qualifying array entries."
+            },
+            "explanation": "Đoạn D đối chiếu toán tử `$` (chỉ sửa phần tử khớp đầu tiên) với `arrayFilters` cho phép cập nhật hàng loạt mọi phần tử đạt điều kiện."
+          },
+          {
+            "id": "f0a46741-4a2b-40a1-9a4b-eaf8f2897894",
+            "order_index": 8,
+            "prompt": "Writes initialization fields exclusively when an upsert creates a brand-new document.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Complementing this pattern, $setOnInsert populates initialization fields such as creation timestamps exclusively during insertion without altering subsequent updates."
+            },
+            "explanation": "Đoạn E giải thích `$setOnInsert` chỉ điền các trường khởi tạo khi thao tác upsert thực sự chèn document mới."
+          }
+        ]
+      },
+      {
+        "id": "c96ed3b7-567f-4395-ac6d-80ea5f00811e",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "Operation / Feature",
+            "Mechanism or Constraint",
+            "Key Behavior / Outcome"
+          ],
+          "rows": [
+            [
+              "Bulk ingestion (`insertMany`)",
+              "Single network round trip",
+              "Enforces a {{gap_9}} batch message ceiling"
+            ],
+            [
+              "Single deletion (`deleteOne`)",
+              "Filter matching",
+              "Deletes only the {{gap_10}} matching document"
+            ],
+            [
+              "Plain document in `updateOne`",
+              "Missing dollar-prefixed operator",
+              "Triggers an {{gap_11}} instead of silent replacement"
+            ],
+            [
+              "Atomic queue (`findOneAndUpdate`)",
+              "Default return behavior",
+              "Returns the {{gap_12}} unless `returnNewDocument` is true"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "f7a06fce-7785-48cf-b85c-32bac4e255ff",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "48 MB"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "For bulk ingestion, insertMany transmits an array of documents in a single network round trip, constrained by a 48 MB batch message ceiling that drivers transparently split when exceeded."
+            },
+            "explanation": "Đoạn A nêu rõ `insertMany` bị giới hạn bởi trần thông điệp batch là `48 MB`."
+          },
+          {
+            "id": "c4566a3f-0bd8-4a96-8fac-53620b746307",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "first"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "The deleteOne method removes only the first document matching a filter criterion, meaning its outcome on non-unique fields depends on insertion order, prior storage mutations, and active indexes."
+            },
+            "explanation": "Đoạn B nêu rõ `deleteOne` chỉ xóa document đầu tiên (`first`) khớp với tiêu chí lọc."
+          },
+          {
+            "id": "d41aa956-37ec-48dc-b4a5-e8e144c4a4b4",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "immediate error"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Passing a plain document without a dollar-prefixed operator to updateOne triggers an immediate error rather than silent replacement."
+            },
+            "explanation": "Đoạn C nêu việc truyền document thường không có toán tử `$` vào `updateOne` sẽ gây ra `immediate error`."
+          },
+          {
+            "id": "c4434b59-90a5-43da-b331-61eb990c7bdf",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "pre-update snapshot"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "returning the pre-update snapshot by default unless returnNewDocument is set to true"
+            },
+            "explanation": "Đoạn E nêu mặc định `findOneAndUpdate` trả về `pre-update snapshot` (trạng thái trước khi cập nhật) trừ khi `returnNewDocument` là true."
+          }
+        ]
+      }
+    ]
+  }
+}

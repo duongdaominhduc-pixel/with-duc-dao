@@ -1,0 +1,1295 @@
+{
+  "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+  "chapter_number": 6,
+  "slug": "ch-06-special-index-and-collection-types",
+  "title": "Chương 6: Special Index and Collection Types (Các loại Index & Collection đặc biệt)",
+  "summary": "Tổng hợp các loại index và collection chuyên biệt trong MongoDB gồm Geospatial Index (2dsphere, 2d), Full-Text Search Index, Capped Collection cùng Tailable Cursor, TTL Index tự động xóa dữ liệu hết hạn, và cơ chế lưu trữ tệp lớn GridFS (fs.files, fs.chunks).",
+  "questions": [
+    {
+      "id": "959df946-002c-4f5f-8f38-407d3a8b9c3b",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Vì sao `2dsphere` index cho kết quả tính khoảng cách địa lý giữa hai thành phố chính xác hơn `2d` index?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`2dsphere` tự động nén tọa độ thành kiểu số nguyên 64-bit để giảm sai số làm tròn"
+        },
+        {
+          "id": "b",
+          "text": "`2dsphere` chỉ hỗ trợ truy vấn đa giác khép kín nên loại bỏ hoàn toàn sai số đường biên"
+        },
+        {
+          "id": "c",
+          "text": "`2dsphere` bắt buộc lưu dữ liệu trên nhiều shard để tính toán song song theo vĩ tuyến"
+        },
+        {
+          "id": "d",
+          "text": "`2dsphere` mô hình hóa bề mặt Trái Đất dạng cầu dẹt theo chuẩn WGS84 datum thay vì mặt phẳng"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`2dsphere` index sử dụng hình học cầu dựa trên hệ quy chiếu WGS84 datum (mô phỏng Trái Đất như một hình cầu dẹt ở hai cực), giúp tính khoảng cách trên bề mặt cong chính xác hơn nhiều so với `2d` index vốn giả định mặt phẳng 2D. (Tham chiếu: Chương 6 – Mục Geospatial Indexes)",
+      "order_index": 1
+    },
+    {
+      "id": "b504a5f2-2e89-4228-a174-96212ea473bd",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Khi khai báo một điểm GeoJSON `Point` trong MongoDB để đánh `2dsphere` index, thứ tự tọa độ trong mảng `coordinates` phải tuân theo quy tắc nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`[latitude, longitude]` (vĩ độ trước, kinh độ sau)"
+        },
+        {
+          "id": "b",
+          "text": "`[altitude, latitude, longitude]` (độ cao trước tiên)"
+        },
+        {
+          "id": "c",
+          "text": "`[longitude, latitude]` (kinh độ trước, vĩ độ sau)"
+        },
+        {
+          "id": "d",
+          "text": "Có thể đảo tùy ý miễn là tên trường ngoài cùng là `loc`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Theo đặc tả GeoJSON mà MongoDB sử dụng, mảng `coordinates` của một `Point` luôn đặt kinh độ (longitude) ở vị trí đầu tiên và vĩ độ (latitude) ở vị trí thứ hai. Tên trường chứa đối tượng GeoJSON có thể đặt tùy ý (không bắt buộc là `loc`), nhưng các khóa bên trong như `type` và `coordinates` là cố định. (Tham chiếu: Chương 6 – Mục Geospatial Indexes)",
+      "order_index": 2
+    },
+    {
+      "id": "50e35510-24ad-45cf-8d2d-be4076a2c354",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Một ứng dụng bản đồ cần tìm các tuyến đường (`LineString`) đi xuyên qua ranh giới một quận (`Polygon`), kể cả khi tuyến đường đó kéo dài ra ngoài quận. Toán tử nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$geoWithin` với `$geometry`"
+        },
+        {
+          "id": "b",
+          "text": "`$near` với `$maxDistance`"
+        },
+        {
+          "id": "c",
+          "text": "`$geoIntersects` với `$geometry`"
+        },
+        {
+          "id": "d",
+          "text": "`$geoWithin` với `$center`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`$geoIntersects` trả về mọi tài liệu có hình học giao cắt với vùng truy vấn (bao gồm đường đi xuyên qua hoặc đa giác chồng lấn một phần). Ngược lại, `$geoWithin` chỉ khớp khi đối tượng nằm hoàn toàn bên trong vùng, còn `$near` dùng để tìm lân cận theo khoảng cách. (Tham chiếu: Chương 6 – Mục Types of Geospatial Queries)",
+      "order_index": 3
+    },
+    {
+      "id": "b9ac0f8c-15ef-4cbc-a02d-932f53a8a891",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về toán tử truy vấn `$near` và hàm tổng hợp `$geoNear` trong MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$near` là toán tử truy vấn geospatial duy nhất ngầm định sắp xếp kết quả từ gần đến xa"
+        },
+        {
+          "id": "b",
+          "text": "`$near` có thể chạy trực tiếp trên sharded collection mà không cần cấu hình thêm"
+        },
+        {
+          "id": "c",
+          "text": "`$geoNear` yêu cầu collection có tối đa một `2dsphere` index và tối đa một `2d` index"
+        },
+        {
+          "id": "d",
+          "text": "`$geoWithin` với `$centerSphere` luôn tự động sắp xếp kết quả theo thứ tự gần nhất trước"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "`$near` tự động sắp xếp kết quả theo khoảng cách tăng dần nhưng không hoạt động trên sharded collection (lựa chọn b sai). `$geoNear` (và lệnh `geoNear`) không chỉ định tên trường vị trí trong cú pháp nên bị giới hạn tối đa một index mỗi loại (`2dsphere` / `2d`) để tránh mơ hồ. `$geoWithin` với `$centerSphere` không sắp xếp kết quả. (Tham chiếu: Chương 6 – Mục Types of Geospatial Queries & 2D versus spherical geometry in queries)",
+      "order_index": 4
+    },
+    {
+      "id": "e1154900-3d52-464c-ae58-b1a36158c033",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Khi truy vấn tìm địa điểm trong bán kính 5 dặm bằng `$geoWithin` kết hợp `$centerSphere`, tham số bán kính truyền vào phải được tính theo đơn vị nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mét (meters), bằng cách nhân số dặm với 1609.34"
+        },
+        {
+          "id": "b",
+          "text": "Độ kinh/vĩ (degrees), chia đều cho 360"
+        },
+        {
+          "id": "c",
+          "text": "Kilômét (kilometers), truyền trực tiếp giá trị số thực"
+        },
+        {
+          "id": "d",
+          "text": "Radian (radians), bằng cách chia khoảng cách cho bán kính Trái Đất (~3963.2 dặm)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`$centerSphere` nhận bán kính theo đơn vị radian (ví dụ `5 / 3963.2`), trong khi `$nearSphere` kết hợp `$maxDistance` mới sử dụng đơn vị mét (`5 * 1609.34`). Nhầm lẫn hai đơn vị này là lỗi phổ biến khiến vùng tìm kiếm bị sai lệch hoàn toàn. (Tham chiếu: Chương 6 – Mục Finding restaurants within a distance)",
+      "order_index": 5
+    },
+    {
+      "id": "cd40e5a7-2354-4f31-95d3-ddcab6ae9843",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Khi tạo compound index kết hợp một trường thông thường (`tags`) và một trường không gian (`location: \"2dsphere\"`), nguyên tắc nào giúp tối ưu thứ tự hai trường trong index?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn đặt trường `2dsphere` đứng đầu vì MongoDB không hỗ trợ tiền tố là trường thường"
+        },
+        {
+          "id": "b",
+          "text": "Thứ tự hai trường không ảnh hưởng đến hiệu năng truy vấn vì query planner tự đảo khóa"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ đặt trường thường ở đầu nếu collection đã được bật sharding"
+        },
+        {
+          "id": "d",
+          "text": "Đặt trường có tính chọn lọc cao hơn (selective — lọc bỏ được nhiều bản ghi hơn) ở vị trí đầu tiên"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "MongoDB cho phép đặt trường thông thường trước hoặc sau trường `2dsphere`. Bạn nên đặt trường có tính chọn lọc cao hơn (thu hẹp tập kết quả mạnh hơn ở bước lọc đầu) làm khóa đầu tiên trong compound index. (Tham chiếu: Chương 6 – Mục Compound Geospatial Indexes)",
+      "order_index": 6
+    },
+    {
+      "id": "198bdd21-1921-4776-b7a8-01c1e09d6f6b",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "multi_select",
+      "prompt": "Những lưu ý kỹ thuật nào sau đây áp dụng cho `2d` index trên mặt phẳng hai chiều?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phạm vi tọa độ mặc định của `2d` index là từ -180 đến 180, nhưng có thể tùy chỉnh qua `min` và `max`"
+        },
+        {
+          "id": "b",
+          "text": "`2d` index có thể đánh chỉ mục trực tiếp các đối tượng GeoJSON `Polygon` và `LineString`"
+        },
+        {
+          "id": "c",
+          "text": "Nếu lưu một mảng nhiều điểm vào trường `2d`, `$geoWithin` sẽ khớp ngay cả khi chỉ có một điểm nằm trong vùng"
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn `$near` trên `2d` index mặc định giới hạn tối đa 100 tài liệu nếu không gọi `.limit()`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "`2d` index chỉ đánh chỉ mục cho các điểm (không hỗ trợ hình học GeoJSON như `Polygon`), mặc định giới hạn tọa độ `[-180, 180]` (đổi được qua `min`/`max`), và `$near` trên `2d` mặc định trả tối đa 100 tài liệu. Nếu lưu một con đường dạng mảng điểm, `$geoWithin` sẽ khớp nếu chỉ một điểm thuộc vùng dù cả đoạn đường không nằm trọn bên trong. (Tham chiếu: Chương 6 – Mục 2d Indexes)",
+      "order_index": 7
+    },
+    {
+      "id": "192d2a9d-77e1-4c17-9c52-c95ac629efba",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Trong truy vấn `$geoWithin` trên `2d` index với `$box: [[10, 10], [100, 100]]`, hai cặp tọa độ trong mảng đại diện cho yếu tố nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tâm hình chữ nhật và kích thước chiều rộng, chiều cao"
+        },
+        {
+          "id": "b",
+          "text": "Góc trên-trái và góc dưới-phải của hình chữ nhật"
+        },
+        {
+          "id": "c",
+          "text": "Góc dưới-trái và góc trên-phải của hình chữ nhật"
+        },
+        {
+          "id": "d",
+          "text": "Hai đỉnh đối diện bất kỳ theo thứ tự ngẫu nhiên"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Toán tử `$box` nhận mảng 2 phần tử: phần tử đầu tiên là tọa độ góc dưới-trái (lower-left) và phần tử thứ hai là góc trên-phải (upper-right). Với `$polygon`, điểm cuối cùng sẽ tự động nối về điểm đầu tiên để khép kín đa giác. (Tham chiếu: Chương 6 – Mục 2d Indexes)",
+      "order_index": 8
+    },
+    {
+      "id": "50c5c7c2-d29c-4ce2-8c19-2853b2cd4d0d",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "So với tìm kiếm chuỗi bằng biểu thức chính quy (regex), MongoDB `text` index mang lại lợi thế cốt lõi nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không tốn thêm RAM và không làm chậm tốc độ ghi dữ liệu khi thêm tài liệu mới"
+        },
+        {
+          "id": "b",
+          "text": "Cho phép thay đổi trọng số (weights) của từng trường linh hoạt mà không cần tạo lại index"
+        },
+        {
+          "id": "c",
+          "text": "Tự động sử dụng nhân Apache Lucene tích hợp sẵn trong mọi phiên bản MongoDB Community"
+        },
+        {
+          "id": "d",
+          "text": "Hỗ trợ tách từ (tokenization) theo ngôn ngữ, loại bỏ stop words và rút gọn gốc từ (stemming)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`text` index hỗ trợ tokenization, stop words và stemming (ví dụ tìm \"entry\" khớp với \"entries\"). Lưu ý rằng MongoDB `text` index khác với MongoDB Atlas Full-Text Search (dùng Apache Lucene), tốn tài nguyên ghi và không cho phép sửa `weights` sau khi tạo. (Tham chiếu: Chương 6 – Mục Indexes for Full Text Search)",
+      "order_index": 9
+    },
+    {
+      "id": "d63022f5-be3d-4fa9-8f41-d92c265350ce",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Một lập trình viên đã tạo text index với `weights: {title: 3, body: 2}` trên collection `articles`. Sau đó muốn tăng trọng số `title` lên `5`, họ phải làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy lệnh `collMod` để cập nhật trực tiếp giá trị `weights` của index hiện có"
+        },
+        {
+          "id": "b",
+          "text": "Gọi lại `createIndex` với cấu hình `weights` mới để MongoDB tự ghi đè"
+        },
+        {
+          "id": "c",
+          "text": "Xóa (drop) text index hiện tại rồi tạo lại từ đầu với cấu hình `weights` mới"
+        },
+        {
+          "id": "d",
+          "text": "Truyền tham số `$weight` ngay bên trong câu truy vấn `$text`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "MongoDB không cho phép thay đổi `weights` của text index sau khi đã tạo. Muốn đổi trọng số, bạn bắt buộc phải drop index cũ và tạo lại index mới, vì vậy nên thử nghiệm `weights` trên tập dữ liệu mẫu trước khi triển khai production. (Tham chiếu: Chương 6 – Mục Creating a Text Index)",
+      "order_index": 10
+    },
+    {
+      "id": "b11304a6-7b46-4628-be60-a7228fe0d49b",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Cú pháp `db.articles.createIndex({\"$**\": \"text\"})` có tác dụng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ đánh index các trường kiểu số và chuỗi ở cấp cao nhất của tài liệu"
+        },
+        {
+          "id": "b",
+          "text": "Cho phép tìm kiếm wildcard `*` ở đầu từ trong toán tử `$search`"
+        },
+        {
+          "id": "c",
+          "text": "Tạo nhiều text index độc lập cho từng ngôn ngữ có trong collection"
+        },
+        {
+          "id": "d",
+          "text": "Đánh full-text index toàn bộ mọi trường chuỗi, bao gồm cả trong embedded documents và arrays"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khai báo `{\"$**\": \"text\"}` đánh chỉ mục toàn văn cho tất cả các trường chuỗi trong tài liệu, đồng thời quét cả các tài liệu nhúng (embedded documents) và mảng (arrays) để tìm trường chuỗi. (Tham chiếu: Chương 6 – Mục Creating a Text Index)",
+      "order_index": 11
+    },
+    {
+      "id": "f9773c28-4dd8-47b9-96f4-8639428596dd",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Truy vấn `db.articles.find({$text: {$search: \"\\\"impact crater\\\" lunar meteor\"}})` được MongoDB thực thi theo logic nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`\"impact crater\" OR \"lunar\" OR \"meteor\"`"
+        },
+        {
+          "id": "b",
+          "text": "`\"impact crater\" AND \"lunar\" AND \"meteor\"`"
+        },
+        {
+          "id": "c",
+          "text": "`\"impact crater\" AND (\"lunar\" OR \"meteor\")`"
+        },
+        {
+          "id": "d",
+          "text": "`(\"impact crater\" OR \"lunar\") AND \"meteor\"`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi có cụm từ đặt trong dấu ngoặc kép (phrase), MongoDB thực hiện phép toán logical AND giữa cụm từ đó với các từ đơn còn lại, trong khi các từ đơn tự do được nối với nhau bằng logical OR. Muốn AND cả `lunar` và `meteor`, phải bọc từng từ trong ngoặc kép. (Tham chiếu: Chương 6 – Mục Text Search)",
+      "order_index": 12
+    },
+    {
+      "id": "3772058e-188e-47a0-881b-5d671a683baa",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Để sắp xếp kết quả tìm kiếm `$text` theo mức độ liên quan giảm dần bằng `$meta: \"textScore\"`, yêu cầu bắt buộc nào sau đây phải được đáp ứng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tên trường dùng trong `.sort()` phải trùng khớp với tên trường đã chiếu `$meta: \"textScore\"` trong projection"
+        },
+        {
+          "id": "b",
+          "text": "Phải đặt `$meta: \"textScore\"` vào trường `_id` của projection"
+        },
+        {
+          "id": "c",
+          "text": "Phải truyền `sort({textScore: -1})` mà không cần bước projection"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ hoạt động khi collection có duy nhất một trường được đánh text index"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Mặc định truy vấn `$text` không sắp xếp theo độ liên quan. Để sắp xếp, bạn cần chiếu điểm số qua `{$meta: \"textScore\"}` (ví dụ đặt tên là `score`) và truyền đúng tên trường `score` đó vào `.sort({score: {$meta: \"textScore\"}})`. (Tham chiếu: Chương 6 – Mục Text Search)",
+      "order_index": 13
+    },
+    {
+      "id": "0a43c92c-e71c-4c0c-a221-bbbcc58f79da",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây ĐÚNG về hiệu năng và cách tối ưu `text` index trong MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo compound index dạng `{\"date\": 1, \"post\": \"text\"}` giúp phân vùng (partition) text index thành các cây nhỏ theo ngày"
+        },
+        {
+          "id": "b",
+          "text": "Đặt trường thường làm hậu tố (`{\"post\": \"text\", \"author\": 1}`) có thể hỗ trợ covered query nếu chỉ trả về các trường này"
+        },
+        {
+          "id": "c",
+          "text": "Thao tác ghi trên collection có text index thường nhẹ hơn so với single-field hoặc multikey index"
+        },
+        {
+          "id": "d",
+          "text": "Khi di chuyển dữ liệu giữa các shard, toàn bộ text phải được đánh index lại ở shard đích nên làm chậm quá trình migration"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Tiền tố trường thường giúp phân vùng text index, còn hậu tố trường thường giúp cover query. Tuy nhiên, mỗi lần ghi đều phải tokenize, stem và cập nhật nhiều khóa nên ghi chậm hơn hẳn các index khác, đồng thời làm chậm migration khi sharding vì phải reindex lại toàn bộ text. (Tham chiếu: Chương 6 – Mục Indexes for Full Text Search & Optimizing Full-Text Search)",
+      "order_index": 14
+    },
+    {
+      "id": "5b56c311-7944-4857-b55a-f5ca53c319b6",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Nếu một collection dùng `default_language: \"french\"` cho text index, nhưng có một vài tài liệu chứa nội dung tiếng Thụy Điển, bạn xử lý thế nào để MongoDB stem đúng các tài liệu đó?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo thêm một text index thứ hai trên cùng các trường với `default_language: \"swedish\"`"
+        },
+        {
+          "id": "b",
+          "text": "Không thể xử lý trong cùng collection; bắt buộc tách sang collection riêng"
+        },
+        {
+          "id": "c",
+          "text": "Truyền tham số `stemming: false` vào mọi câu truy vấn `$text`"
+        },
+        {
+          "id": "d",
+          "text": "Thêm trường `\"language\": \"swedish\"` vào riêng các tài liệu tiếng Thụy Điển đó"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "MongoDB cho phép ghi đè `default_language` ở cấp độ từng tài liệu bằng cách thêm trường `\"language\"` (ví dụ `\"language\": \"swedish\"`) ngay trong tài liệu đó khi chèn vào collection. (Tham chiếu: Chương 6 – Mục Searching in Other Languages)",
+      "order_index": 15
+    },
+    {
+      "id": "6811b04e-b6c3-4462-9dd1-ee5020ba9eb2",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra khi một Capped Collection đã đầy dung lượng tối đa (`size`) và ứng dụng tiếp tục chèn thêm tài liệu mới?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB báo lỗi tràn bộ nhớ và từ chối thao tác `insert` mới"
+        },
+        {
+          "id": "b",
+          "text": "Capped collection tự động mở rộng kích thước gấp đôi để chứa dữ liệu mới"
+        },
+        {
+          "id": "c",
+          "text": "Tài liệu cũ nhất trong collection tự động bị xóa/ghi đè theo cơ chế hàng đợi vòng (circular queue)"
+        },
+        {
+          "id": "d",
+          "text": "MongoDB tạm dừng ghi cho đến khi tiến trình nền TTL chạy dọn dẹp"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Capped collection có kích thước cố định và hoạt động như một hàng đợi vòng: khi hết chỗ, tài liệu cũ nhất tự động bị loại bỏ để nhường vị trí cho tài liệu mới nhất. (Tham chiếu: Chương 6 – Mục Capped Collections)",
+      "order_index": 16
+    },
+    {
+      "id": "4cdfb652-a76d-4fa3-8fb3-7e12d9cb752a",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "multi_select",
+      "prompt": "Những thao tác hoặc đặc tính nào sau đây KHÔNG ĐƯỢC PHÉP trên một Capped Collection?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa thủ công từng tài liệu riêng lẻ bằng lệnh xóa thông thường"
+        },
+        {
+          "id": "b",
+          "text": "Cập nhật hoặc thay thế làm tăng kích thước của tài liệu hiện có"
+        },
+        {
+          "id": "c",
+          "text": "Phân mảnh (sharding) capped collection trên nhiều shard"
+        },
+        {
+          "id": "d",
+          "text": "Đọc các tài liệu theo đúng thứ tự chèn vào (insertion order)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Để đảm bảo thứ tự chèn và ghi tuần tự mà không cần free list, capped collection cấm xóa tài liệu thủ công, cấm update/replace làm thay đổi/tăng kích thước tài liệu, và không hỗ trợ sharding. Việc đọc theo thứ tự chèn hoàn toàn được hỗ trợ. (Tham chiếu: Chương 6 – Mục Capped Collections)",
+      "order_index": 17
+    },
+    {
+      "id": "ad83cb48-2206-41e7-85fe-0fb3c42469db",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Khi tạo một capped collection có giới hạn số lượng tài liệu qua tùy chọn `max: 100`, quy tắc nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không cần khai báo `size` nếu đã có `max`, và có thể thay đổi `max` bất cứ lúc nào"
+        },
+        {
+          "id": "b",
+          "text": "Vẫn bắt buộc phải khai báo `size`; dữ liệu sẽ bị loại bỏ theo ngưỡng nào (`size` hoặc `max`) chạm trước"
+        },
+        {
+          "id": "c",
+          "text": "Có thể chuyển một capped collection về normal collection bằng lệnh `uncapCollection`"
+        },
+        {
+          "id": "d",
+          "text": "Lệnh `convertToCapped` tự động bảo toàn toàn bộ index cũ và mở rộng `size` khi cần"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi dùng `max` cho capped collection, bạn vẫn bắt buộc chỉ định `size` (tính bằng byte); tài liệu cũ sẽ bị đẩy ra theo giới hạn nào đạt tới trước. Ngoài ra, không thể sửa thông số hay \"uncap\" một capped collection sau khi tạo mà chỉ có thể drop. (Tham chiếu: Chương 6 – Mục Creating Capped Collections)",
+      "order_index": 18
+    },
+    {
+      "id": "e1823138-a6ec-4913-b84d-ed60d23cfaa6",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Vì sao tailable cursor chỉ hoạt động trên capped collection và cần cơ chế truy vấn lại (requery) trong code ứng dụng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì chỉ capped collection mới theo dõi thứ tự chèn, và tailable cursor sẽ timeout sau 10 phút không có dữ liệu mới"
+        },
+        {
+          "id": "b",
+          "text": "Vì tailable cursor chỉ chạy được trong `mongo` shell và tự ngắt mỗi khi có 100 tài liệu mới"
+        },
+        {
+          "id": "c",
+          "text": "Vì capped collection không có index `_id` nên cursor phải quét lại từ đầu sau mỗi 60 giây"
+        },
+        {
+          "id": "d",
+          "text": "Vì tailable cursor tự động xóa tài liệu ngay sau khi đọc nên kết nối bị đóng liên tục"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Tailable cursor hoạt động tương tự `tail -f`, đòi hỏi collection phải lưu thứ tự chèn (chỉ có ở capped collection) và sẽ timeout sau 10 phút nếu không có kết quả mới. Lưu ý rằng tailable cursor không chạy được trong `mongo` shell, và Change Streams thường được khuyến nghị thay thế cho nó. (Tham chiếu: Chương 6 – Mục Tailable Cursors)",
+      "order_index": 19
+    },
+    {
+      "id": "6850694d-b5e5-4a27-aaf3-1f40e7b1e524",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Với storage engine WiredTiger, vì sao tài liệu chính thức khuyến nghị dùng TTL index thay cho capped collection cho nhiều bài toán dữ liệu hết hạn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TTL index xóa tài liệu chính xác đến từng mili-giây ngay khi hết hạn"
+        },
+        {
+          "id": "b",
+          "text": "TTL index có hiệu năng tốt hơn trên WiredTiger và cho phép kiểm soát thời gian hết hạn theo giá trị Date của từng tài liệu"
+        },
+        {
+          "id": "c",
+          "text": "TTL index cho phép đánh chỉ mục hỗn hợp (compound index) trên nhiều trường ngày tháng cùng lúc"
+        },
+        {
+          "id": "d",
+          "text": "TTL index tự động nén dữ liệu thành file nhị phân tương tự GridFS"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "TTL index hoạt động hiệu quả hơn capped collection trên WiredTiger và linh hoạt hơn nhờ dựa vào trường kiểu `Date` kết hợp `expireAfterSeconds` (ví dụ làm cache hoặc session storage). Tuy nhiên, TTL index không chính xác từng giây (quét mỗi phút một lần) và không thể là compound index. (Tham chiếu: Chương 6 – Mục Capped Collections & Time-To-Live Indexes)",
+      "order_index": 20
+    },
+    {
+      "id": "31a23c1c-dd52-4ff3-9b68-017a0e63562f",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "multi_select",
+      "prompt": "Những đặc điểm nào sau đây ĐÚNG khi vận hành TTL index trong MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB quét TTL index một lần mỗi phút, nên không đảm bảo độ chính xác xóa dữ liệu đến từng giây"
+        },
+        {
+          "id": "b",
+          "text": "Có thể thay đổi giá trị `expireAfterSeconds` đang chạy bằng lệnh `collMod` mà không cần xóa index"
+        },
+        {
+          "id": "c",
+          "text": "Một collection có thể sở hữu nhiều TTL index khác nhau, nhưng mỗi TTL index không được là compound index"
+        },
+        {
+          "id": "d",
+          "text": "TTL index chỉ dùng để tự động xóa dữ liệu, không thể hỗ trợ sắp xếp hoặc tối ưu truy vấn thông thường"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "TTL index quét theo chu kỳ 1 phút/lần, cho phép chỉnh `expireAfterSeconds` qua `collMod`, và hỗ trợ nhiều TTL index đơn trường trên cùng collection. Dù không thể làm compound index, TTL index vẫn hoạt động như index bình thường để phục vụ sắp xếp và tối ưu truy vấn. (Tham chiếu: Chương 6 – Mục Time-To-Live Indexes)",
+      "order_index": 21
+    },
+    {
+      "id": "4315d00b-1fe5-4859-b3d5-8223af42390f",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Trong hệ thống lưu phiên đăng nhập (`sessions`) dùng TTL index trên trường `lastUpdated` với `expireAfterSeconds: 86400`, làm thế nào để giữ cho một phiên đang hoạt động không bị xóa sau 24 giờ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển trường `lastUpdated` từ kiểu `Date` sang kiểu chuỗi ISO 8601"
+        },
+        {
+          "id": "b",
+          "text": "Cập nhật giá trị `lastUpdated` thành thời gian hiện tại mỗi khi người dùng có tương tác"
+        },
+        {
+          "id": "c",
+          "text": "Tạo thêm một capped collection song song để sao lưu phiên hoạt động"
+        },
+        {
+          "id": "d",
+          "text": "Đặt `expireAfterSeconds` thành `-1` riêng cho tài liệu phiên đó"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "MongoDB chỉ xóa tài liệu khi thời gian server vượt quá `lastUpdated + expireAfterSeconds`. Do đó, chỉ cần cập nhật trường `Date` `lastUpdated` về thời điểm hiện tại mỗi khi có hoạt động thì mốc hết hạn sẽ tiếp tục được gia hạn. (Tham chiếu: Chương 6 – Mục Time-To-Live Indexes)",
+      "order_index": 22
+    },
+    {
+      "id": "838b8d3f-59ea-46b1-901b-da6357c534b3",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "multi_select",
+      "prompt": "Khi cân nhắc sử dụng GridFS để lưu trữ tệp nhị phân lớn trong MongoDB, đâu là những đánh đổi (trade-offs) thực tế bạn cần nắm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tận dụng được sẵn cơ chế replication và autosharding của MongoDB cho khả năng chịu lỗi và mở rộng"
+        },
+        {
+          "id": "b",
+          "text": "Tránh được vấn đề giới hạn của hệ thống tệp khi lưu số lượng quá lớn file trong cùng một thư mục"
+        },
+        {
+          "id": "c",
+          "text": "Tốc độ đọc ghi tệp qua GridFS nhanh hơn đáng kể so với truy xuất trực tiếp từ filesystem"
+        },
+        {
+          "id": "d",
+          "text": "Không thể sửa đổi một phần nội dung file tại chỗ; muốn sửa phải xóa và lưu lại toàn bộ file"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "GridFS giúp đơn giản hóa kiến trúc, tận dụng replication/autosharding và khắc phục nhược điểm của filesystem khi chứa quá nhiều file. Tuy nhiên, hiệu năng của GridFS chậm hơn filesystem trực tiếp và không hỗ trợ sửa đổi cục bộ (do không thể lock đồng thời mọi chunk). (Tham chiếu: Chương 6 – Mục Storing Files with GridFS)",
+      "order_index": 23
+    },
+    {
+      "id": "6fe59cb0-ea14-4b56-9502-8d57d0693357",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Ở tầng kiến trúc bên dưới (under the hood), thành phần nào chịu trách nhiệm chia nhỏ file thành các chunk và ghép lại khi làm việc với GridFS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhân xử lý đặc biệt của MongoDB server (`mongod`) tự động cắt file khi nhận lệnh lưu"
+        },
+        {
+          "id": "b",
+          "text": "Các client-side drivers và công cụ (như PyMongo, `mongofiles`) thực hiện trên nền các collection thông thường"
+        },
+        {
+          "id": "c",
+          "text": "Tiến trình `mongos` router chuyên biệt chỉ chạy khi hệ thống bật sharding"
+        },
+        {
+          "id": "d",
+          "text": "Storage engine WiredTiger thông qua plugin nén nhị phân tích hợp"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "GridFS chỉ là một đặc tả (specification) gọn nhẹ xây dựng trên các tài liệu MongoDB thông thường. Server `mongod` hầu như không có xử lý đặc biệt nào cho GridFS; toàn bộ việc chia chunk và đọc/ghi metadata đều do client-side drivers và công cụ đảm nhiệm. (Tham chiếu: Chương 6 – Mục Under the Hood)",
+      "order_index": 24
+    },
+    {
+      "id": "3bbcd12a-8ea2-4c24-82fb-cb02b3e4e722",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Trong đặc tả mặc định của GridFS, kích thước mặc định của mỗi chunk (`chunkSize`) là bao nhiêu và trường nào trong `fs.chunks` liên kết chunk về tài liệu metadata ở `fs.files`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`chunkSize` mặc định là 255 KB; trường liên kết là `files_id`"
+        },
+        {
+          "id": "b",
+          "text": "`chunkSize` mặc định là 16 MB; trường liên kết là `parent_id`"
+        },
+        {
+          "id": "c",
+          "text": "`chunkSize` mặc định là 255 KB; trường liên kết là `n`"
+        },
+        {
+          "id": "d",
+          "text": "`chunkSize` mặc định là 1 MB; trường liên kết là `md5`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Mỗi tài liệu trong `fs.files` có `chunkSize` mặc định là 255 KB (có thể điều chỉnh). Trong `fs.chunks`, trường `files_id` lưu `_id` của tài liệu tương ứng ở `fs.files`, trường `n` lưu số thứ tự vị trí của chunk, và `data` chứa dữ liệu nhị phân `BinData`. (Tham chiếu: Chương 6 – Mục Under the Hood)",
+      "order_index": 25
+    },
+    {
+      "id": "fc0a646b-021d-4e62-9bff-58b7fed77f5c",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "question_type": "single_choice",
+      "prompt": "Trường `md5` trong tài liệu thuộc collection `fs.files` được tạo ra như thế nào và dùng để làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Do client tính trước khi upload để mã hóa dữ liệu nhị phân trong `fs.chunks`"
+        },
+        {
+          "id": "b",
+          "text": "Do MongoDB server tính bằng lệnh `filemd5` trên các chunk đã tải lên để kiểm tra tính toàn vẹn file"
+        },
+        {
+          "id": "c",
+          "text": "Là khóa chính bắt buộc thay thế cho `_id` khi truy vấn bằng `mongofiles get`"
+        },
+        {
+          "id": "d",
+          "text": "Là trường tùy chọn chỉ xuất hiện khi chạy lệnh `mongofiles search`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Giá trị `md5` được MongoDB server sinh ra thông qua lệnh `filemd5` nhằm tính checksum của toàn bộ các chunk đã upload, giúp người dùng đối chiếu để xác minh file đã được tải lên chính xác, không bị lỗi. (Tham chiếu: Chương 6 – Mục Under the Hood)",
+      "order_index": 26
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "874a2c93-3f03-4db4-9c53-61177cb11e28",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "`2dsphere` index vs `2d` index",
+      "back_text": "`2dsphere` dùng hình học cầu theo chuẩn WGS84 datum (chính xác cho bản đồ Trái Đất, hỗ trợ GeoJSON Point/LineString/Polygon). `2d` dùng mặt phẳng 2D phẳng (hợp bản đồ game, time series, chỉ index Point).",
+      "hint": "Hình cầu WGS84 vs mặt phẳng",
+      "order_index": 1
+    },
+    {
+      "id": "d47ad4af-1e49-4612-bc99-5a1f5b6f594b",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Thứ tự tọa độ trong GeoJSON `Point` của MongoDB",
+      "back_text": "`[longitude, latitude]` — Kinh độ viết trước, vĩ độ viết sau. Tên trường chứa GeoJSON đặt tùy ý, nhưng `type` và `coordinates` bên trong là cố định.",
+      "hint": "Kinh độ hay vĩ độ trước?",
+      "order_index": 2
+    },
+    {
+      "id": "7e688464-79e3-4529-8542-067aa9a36268",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Phân biệt `$geoIntersects` và `$geoWithin`",
+      "back_text": "`$geoIntersects` tìm mọi đối tượng có phần giao cắt với vùng truy vấn (kể cả đi xuyên qua). `$geoWithin` chỉ khớp khi đối tượng nằm hoàn toàn bên trong vùng.",
+      "hint": "Giao cắt vs nằm trọn",
+      "order_index": 3
+    },
+    {
+      "id": "8760eeac-8d0a-4fad-a6ee-9c557b34ed93",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Đặc tính sắp xếp đặc biệt của toán tử `$near`",
+      "back_text": "`$near` là toán tử truy vấn geospatial duy nhất ngầm định sắp xếp kết quả từ gần đến xa. Lưu ý: `$near` không hoạt động trên sharded collections.",
+      "hint": "Sắp xếp ngầm định & sharding",
+      "order_index": 4
+    },
+    {
+      "id": "904af09f-5546-4f8a-b736-2509d3178af1",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Tại sao `$geoNear` giới hạn số lượng index trên mỗi collection?",
+      "back_text": "Lệnh `geoNear` và aggregation `$geoNear` không chỉ định tên trường vị trí trong cú pháp nên chỉ cho phép tối đa 1 `2dsphere` và 1 `2d` index để tránh chọn nhầm index.",
+      "hint": "Tối đa 1 index mỗi loại",
+      "order_index": 5
+    },
+    {
+      "id": "202ca601-1ead-409c-841a-aef6d4284dc8",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "`$centerSphere` vs `$nearSphere` (`$maxDistance`)",
+      "back_text": "`$geoWithin` + `$centerSphere` dùng bán kính tính bằng **radians** (chia cho `3963.2` dặm) và không sắp xếp kết quả. `$nearSphere` + `$maxDistance` dùng đơn vị **meters** và trả kết quả đã sắp xếp.",
+      "hint": "Radians vs meters & sắp xếp",
+      "order_index": 6
+    },
+    {
+      "id": "1a06155c-5c8e-45f1-9407-2ad2d414de94",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Nguyên tắc sắp xếp thứ tự trong Compound Geospatial Index",
+      "back_text": "Có thể đặt trường thường trước hoặc sau `2dsphere`. Chọn trường có tính chọn lọc cao hơn (more selective — lọc bỏ được nhiều bản ghi hơn) đứng trước.",
+      "hint": "Chọn trường lọc mạnh hơn",
+      "order_index": 7
+    },
+    {
+      "id": "c83cfb6f-2cf4-4615-8921-2fc0a50813d3",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Phạm vi tọa độ mặc định của `2d` index và cách mở rộng",
+      "back_text": "Mặc định `[-180, 180]`. Có thể tùy chỉnh bằng tùy chọn `min` và `max` trong `createIndex`, ví dụ `{\"min\": -1000, \"max\": 1000}`.",
+      "hint": "Giới hạn [-180, 180] mặc định",
+      "order_index": 8
+    },
+    {
+      "id": "3f2d0bd9-a554-4bc3-b56e-56084e9ae7c3",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Bẫy khi lưu mảng nhiều điểm (ví dụ con đường) với `2d` index",
+      "back_text": "`2d` chỉ index từng điểm riêng lẻ, không hiểu đường thẳng. Truy vấn `$geoWithin` sẽ khớp nếu chỉ một điểm trong mảng nằm trong vùng, dù cả đoạn đường không nằm trọn.",
+      "hint": "Chỉ một điểm lọt vào vùng",
+      "order_index": 9
+    },
+    {
+      "id": "0118c729-41b2-4623-b204-6274c1f29dab",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Các toán tử hình học phẳng của `$geoWithin` trên `2d` index",
+      "back_text": "`$box: [[x1, y1], [x2, y2]]` (góc dưới-trái, trên-phải), `$center: [[x, y], r]`, và `$polygon: [[x1, y1], ...]` (điểm cuối tự nối về điểm đầu).",
+      "hint": "$box, $center, $polygon",
+      "order_index": 10
+    },
+    {
+      "id": "db7f6bbb-5994-4625-9809-737f5b4398bb",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Giới hạn mặc định của `$near` trên `2d` index",
+      "back_text": "Mặc định trả về tối đa 100 tài liệu gần nhất nếu không gọi `.limit()`. Nên đặt `.limit()` cụ thể để tiết kiệm tài nguyên server.",
+      "hint": "Mặc định 100 tài liệu",
+      "order_index": 11
+    },
+    {
+      "id": "0ce41dbe-559a-40c4-992c-3dc4b12f34fc",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "MongoDB `text` index vs MongoDB Atlas Full-Text Search",
+      "back_text": "`text` index tích hợp sẵn trong MongoDB (hỗ trợ tokenization, stop words, stemming cơ bản). Atlas Full-Text Search dùng Apache Lucene với nhiều tính năng tìm kiếm nâng cao hơn.",
+      "hint": "Tích hợp sẵn vs Apache Lucene",
+      "order_index": 12
+    },
+    {
+      "id": "5ca15c21-70a6-4412-833b-6b2ecb8be145",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Chi phí hiệu năng của `text` index khi ghi và sharding",
+      "back_text": "Ghi chậm hơn index thường vì phải tokenize, stem và cập nhật nhiều khóa; làm chậm shard migration vì phải reindex lại toàn bộ text ở shard mới. Cần đảm bảo index vừa RAM.",
+      "hint": "Tốn RAM, ghi & migrate chậm",
+      "order_index": 13
+    },
+    {
+      "id": "f404b0ba-10e1-4d40-88ac-1235585850e3",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Thay đổi `weights` của `text` index sau khi tạo",
+      "back_text": "Không thể sửa `weights` trực tiếp. Bắt buộc phải drop `text` index cũ và tạo lại index mới với cấu hình `weights` mong muốn.",
+      "hint": "Phải drop và tạo lại",
+      "order_index": 14
+    },
+    {
+      "id": "bc7dc5eb-ecc6-4c43-8edc-2011dba965a9",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Cú pháp tạo `text` index trên mọi trường chuỗi",
+      "back_text": "`db.collection.createIndex({\"$**\": \"text\"})`. Đánh chỉ mục toàn bộ trường chuỗi ở cấp gốc lẫn bên trong embedded documents và arrays.",
+      "hint": "Wildcard $**",
+      "order_index": 15
+    },
+    {
+      "id": "64f75491-4573-4fd6-bacb-01fdc73202ae",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Logic AND/OR của toán tử `$text` với `$search`",
+      "back_text": "Các từ đơn tự do nối với nhau bằng **OR**. Cụm từ trong dấu ngoặc kép được **AND** với phần còn lại, ví dụ `\"impact crater\" lunar meteor` = `\"impact crater\" AND (lunar OR meteor)`.",
+      "hint": "Từ đơn OR, cụm từ AND",
+      "order_index": 16
+    },
+    {
+      "id": "d001a029-1166-4958-bedd-0d552b9ff1d5",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Cách chiếu và sắp xếp theo độ liên quan trong `$text`",
+      "back_text": "Dùng `{$meta: \"textScore\"}` trong cả projection và `.sort()`, với tên trường phải trùng khớp hoàn toàn (ví dụ `{score: {$meta: \"textScore\"}}`).",
+      "hint": "$meta textScore ở cả 2 nơi",
+      "order_index": 17
+    },
+    {
+      "id": "bb1cb0f4-d2b9-44f1-ab05-97724c3d44e7",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Tối ưu `text` index bằng Compound Index (Prefix & Postfix)",
+      "back_text": "Prefix (`{date: 1, post: \"text\"}`) phân vùng index thành các cây nhỏ. Postfix (`{post: \"text\", author: 1}`) hỗ trợ covered query nếu chỉ trả về các trường này.",
+      "hint": "Prefix phân vùng, postfix cover",
+      "order_index": 18
+    },
+    {
+      "id": "eab87044-59bf-4568-8df1-6cee0bfd8cf2",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Ghi đè ngôn ngữ stemming trên từng tài liệu",
+      "back_text": "Mặc định `default_language` của `text` index là `\"english\"`. Có thể ghi đè cho từng tài liệu bằng cách thêm trường `\"language\"` (ví dụ `language: \"swedish\"`).",
+      "hint": "Trường language trong document",
+      "order_index": 19
+    },
+    {
+      "id": "72560a58-cacc-472f-9b9e-1bcb5d05cf79",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Cơ chế hoạt động của Capped Collection",
+      "back_text": "Collection có kích thước cố định, hoạt động như hàng đợi vòng (circular queue): khi đầy, tài liệu cũ nhất tự động bị xóa/ghi đè nhường chỗ cho tài liệu mới.",
+      "hint": "Hàng đợi vòng cố định",
+      "order_index": 20
+    },
+    {
+      "id": "9f5644dc-32d2-4eaa-a846-057ee7ef64b6",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "3 ràng buộc lớn của Capped Collection",
+      "back_text": "1) Không thể xóa tài liệu thủ công; 2) Không thể update/replace làm tăng kích thước tài liệu; 3) Không thể shard. Ngoài ra không thể sửa size hay \"uncap\" sau khi tạo.",
+      "hint": "Cấm xóa, phình size, sharding",
+      "order_index": 21
+    },
+    {
+      "id": "0bb00e3e-b5af-4bd7-91a8-8b751bdf7751",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Tùy chọn `size` và `max` khi tạo Capped Collection",
+      "back_text": "Dùng `db.createCollection(name, {capped: true, size: ..., max: ...})`. Khi dùng `max`, vẫn bắt buộc khai báo `size`; age-out xảy ra theo ngưỡng nào đạt trước.",
+      "hint": "Ngưỡng nào chạm trước",
+      "order_index": 22
+    },
+    {
+      "id": "aa5b0d6b-7d97-418b-884c-9128057c9b01",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Tailable Cursor là gì và hạn chế của nó?",
+      "back_text": "Cursor không tự đóng khi hết dữ liệu mà tiếp tục chờ bản ghi mới (giống `tail -f`). Chỉ chạy trên capped collection, timeout sau 10 phút im lặng, không chạy trong `mongo` shell (nên ưu tiên Change Streams).",
+      "hint": "Giống tail -f, timeout 10 phút",
+      "order_index": 23
+    },
+    {
+      "id": "60d69607-ed58-4ed8-9c59-f263f0ec8fa7",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Cách hoạt động và tần suất quét của TTL Index",
+      "back_text": "Dựa vào trường kiểu `Date` và `expireAfterSeconds` để tự xóa tài liệu hết hạn. MongoDB quét TTL index **mỗi phút một lần**, nên không đảm bảo độ chính xác từng giây.",
+      "hint": "Quét 1 phút/lần, cần kiểu Date",
+      "order_index": 24
+    },
+    {
+      "id": "676e3a86-f7b5-4a54-91ba-a20ae5ecf3fc",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Ràng buộc và cách chỉnh sửa TTL Index",
+      "back_text": "Một collection có thể có nhiều TTL index, nhưng TTL index không thể là compound index. Có thể sửa `expireAfterSeconds` bằng lệnh `collMod` mà không cần drop index.",
+      "hint": "Không compound, sửa bằng collMod",
+      "order_index": 25
+    },
+    {
+      "id": "62fa27be-b550-4da9-94cf-ddd7d928fa9c",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Ưu điểm và nhược điểm của GridFS",
+      "back_text": "Ưu: dùng chung replication/autosharding, tránh giới hạn nhiều file trong 1 thư mục. Nhược: chậm hơn filesystem trực tiếp và không sửa cục bộ được (phải xóa lưu lại toàn bộ).",
+      "hint": "Replication vs không sửa lẻ",
+      "order_index": 26
+    },
+    {
+      "id": "8b720c6d-88f3-4a06-bf84-9958c7bb9eeb",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "Cấu trúc hai collection của GridFS: `fs.files` và `fs.chunks`",
+      "back_text": "`fs.files` lưu metadata (`_id`, `length`, `chunkSize` mặc định 255 KB, `uploadDate`, `md5`). `fs.chunks` lưu từng mảnh nhị phân (`_id`, `files_id`, `n`, `data`). Toàn bộ logic do client driver xử lý.",
+      "hint": "Metadata vs mảnh 255 KB",
+      "order_index": 27
+    },
+    {
+      "id": "bca750b1-8e04-4c9d-8cf1-803f2fcad044",
+      "chapter_id": "038f9562-8b85-45e1-93af-95c58f98f91e",
+      "front_text": "5 thao tác cơ bản của công cụ dòng lệnh `mongofiles`",
+      "back_text": "`put` (tải file lên GridFS), `list` (liệt kê file), `get` (tải file xuống), `search` (tìm theo tên file), và `delete` (xóa file khỏi GridFS).",
+      "hint": "put, list, get, search, delete",
+      "order_index": 28
+    }
+  ],
+  "reading": {
+    "id": "60fd7e5b-60b0-407d-bcfb-27f53434f8b3",
+    "title": "Specialized Indexing and Storage Architectures in MongoDB",
+    "word_count": 606,
+    "estimated_minutes": 9,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "summary_completion"
+    ],
+    "selection_rationale": "Chọn `tfng` để kiểm tra độ chính xác về các bẫy kỹ thuật (2d vs 2dsphere, giới hạn TTL và sharding), `matching_features` để đối chiếu đặc tính giữa 5 cơ chế lưu trữ/chỉ mục riêng biệt, và `summary_completion` để củng cố các đơn vị đo và tên trường cốt lõi.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "While standard B-tree indexes accelerate routine queries, modern applications often require specialized structures for spatial coordinates, text, streaming logs, and large binary assets. For location-aware workloads, MongoDB separates spherical and planar geometries into two index types. A 2dsphere index models Earth as an oblate spheroid using the WGS84 datum, yielding accurate distances across continents for GeoJSON Point, LineString, and Polygon shapes—provided coordinates list longitude before latitude. Conversely, a 2d index assumes a flat plane suited to game maps or abstract grids. Although 2d indexes default to bounds of -180 to 180 and accept custom min and max options, they index only discrete points; storing a street as an array of coordinates on a 2d index does not represent a continuous line."
+      },
+      {
+        "label": "B",
+        "text": "Geospatial queries address intersection, containment, and proximity. The $geoIntersects operator finds any geometry sharing space with a target shape, whereas $geoWithin matches only objects fully enclosed inside a boundary. Unlike these two, $near implicitly sorts results from closest to farthest, though it caps 2d queries at 100 results by default and cannot run on sharded collections. Sharded workloads must instead use the $geoNear aggregation stage or geoNear command, both of which restrict a collection to at most one 2dsphere index and one 2d index because their syntax omits the target field name. Distance units also differ: $geoWithin paired with $centerSphere expects a radius in radians without sorting results, whereas $nearSphere paired with $maxDistance accepts meters and returns sorted output."
+      },
+      {
+        "label": "C",
+        "text": "For keyword matching, MongoDB provides native text indexes that go beyond slow regular expressions by applying language-specific tokenization, stop-word removal, and word stemming. Developers can assign relative field weights—though weights cannot be modified without dropping and rebuilding the index—or use a \"$**\" wildcard to index all string fields. In $text searches, unquoted terms use logical OR, while quoted phrases trigger logical AND against remaining tokens. Relevance sorting is off by default; callers must project the score via $meta: \"textScore\" and sort using the exact same projected field name. Because text indexes generate keys proportional to word count, they consume substantial memory, slow writes, and complicate shard migrations. Prefixing a selective scalar field partitions the index, while postfixing scalar fields enables covered queries."
+      },
+      {
+        "label": "D",
+        "text": "Managing ephemeral data relies on capped collections or Time-To-Live (TTL) indexes. A capped collection has a fixed byte size and acts as a circular queue where new inserts overwrite the oldest entries. To preserve insertion order without a free list, MongoDB prohibits manual document deletion, rejects updates that increase document size, and disallows sharding on capped collections. Tailable cursors, inspired by tail -f, stream new records exclusively from capped collections, though applications must handle a ten-minute timeout and are encouraged to use change streams instead. On WiredTiger, TTL indexes are generally preferred because they expire documents based on a Date field and expireAfterSeconds. A background thread sweeps TTL indexes once per minute, meaning deletion is not accurate to the exact second, and while a collection may host multiple single-field TTL indexes adjustable via collMod, compound TTL indexes are forbidden."
+      },
+      {
+        "label": "E",
+        "text": "When binary files exceed single-document limits or overwhelm filesystem directories, GridFS offers a client-driven specification built on ordinary MongoDB collections. Rather than relying on specialized server-side storage engines, drivers and utilities such as mongofiles split large payloads into 255 KB binary chunks stored in fs.chunks while recording file metadata—including length, uploadDate, and a server-computed filemd5 checksum—inside fs.files. Each chunk references its parent via files_id and tracks order via n. This design inherits replication and autosharding but introduces trade-offs: reading through drivers is slower than direct filesystem access, and partial in-place edits are impossible because MongoDB cannot lock all chunks simultaneously, forcing full deletion and reinsertion."
+      }
+    ],
+    "sections": [
+      {
+        "id": "50e3d75e-708b-4673-8fb7-493c378cd244",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "6c480fa9-81fb-4753-8c7d-cf5622eaf74b",
+            "order_index": 1,
+            "prompt": "A `2d` index can natively represent a continuous street line when an array of coordinate points is stored.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT_GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "storing a street as an array of coordinates on a 2d index does not represent a continuous line."
+            },
+            "explanation": "Đoạn A khẳng định rõ việc lưu một con đường dưới dạng mảng tọa độ trên `2d` index không biểu diễn một đường thẳng liên tục mà chỉ là các điểm rời rạc."
+          },
+          {
+            "id": "478ad165-fd46-43a2-85fc-88f3315b0e8f",
+            "order_index": 2,
+            "prompt": "The `$geoNear` aggregation stage requires collections to have at most one `2dsphere` index and one `2d` index because its syntax does not specify the location field.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT_GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "both of which restrict a collection to at most one 2dsphere index and one 2d index because their syntax omits the target field name."
+            },
+            "explanation": "Đoạn B nêu chính xác lý do cú pháp bỏ qua tên trường đích nên `$geoNear` và `geoNear` chỉ cho phép tối đa một `2dsphere` và một `2d` index."
+          },
+          {
+            "id": "bcd4963e-98d5-4b82-a9f6-f9ebdd472354",
+            "order_index": 3,
+            "prompt": "MongoDB native `text` indexes internally run Apache Lucene to perform word stemming and stop-word removal.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT_GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT_GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "MongoDB provides native text indexes that go beyond slow regular expressions by applying language-specific tokenization, stop-word removal, and word stemming."
+            },
+            "explanation": "Bài đọc chỉ đề cập `text` index gốc thực hiện tokenization, loại bỏ stop-word và stemming, hoàn toàn không nhắc đến Apache Lucene bên trong đoạn C."
+          },
+          {
+            "id": "dbce4ccd-7f74-419b-abc8-f9a6dc2d2c44",
+            "order_index": 4,
+            "prompt": "TTL indexes guarantee that expired documents are removed within one second of passing their `expireAfterSeconds` threshold.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT_GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "A background thread sweeps TTL indexes once per minute, meaning deletion is not accurate to the exact second"
+            },
+            "explanation": "Đoạn D nêu rõ tiến trình nền quét TTL index mỗi phút một lần nên việc xóa không chính xác đến từng giây."
+          }
+        ]
+      },
+      {
+        "id": "d7d0c384-0e10-4e9a-94a5-e8a51e88551c",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each operational constraint or architectural behavior (Questions 5–8) with the correct MongoDB feature (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "2dsphere index"
+          },
+          {
+            "id": "B",
+            "text": "Text index"
+          },
+          {
+            "id": "C",
+            "text": "Capped collection"
+          },
+          {
+            "id": "D",
+            "text": "TTL index"
+          },
+          {
+            "id": "E",
+            "text": "GridFS"
+          }
+        ],
+        "items": [
+          {
+            "id": "e400b775-fd36-48a5-8c2a-01b95f672212",
+            "order_index": 5,
+            "prompt": "Requires dropping and recreating the index if field importance ratios need to be adjusted",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "weights cannot be modified without dropping and rebuilding the index"
+            },
+            "explanation": "Đoạn C cho biết trọng số (`weights`) của `text` index không thể chỉnh sửa nếu không drop và xây dựng lại index."
+          },
+          {
+            "id": "213ad106-d6a9-43a3-acb3-4e9368684237",
+            "order_index": 6,
+            "prompt": "Forbids updates that enlarge a document and cannot be distributed across shards",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "MongoDB prohibits manual document deletion, rejects updates that increase document size, and disallows sharding on capped collections."
+            },
+            "explanation": "Đoạn D mô tả capped collection cấm xóa thủ công, từ chối update làm tăng kích thước tài liệu và không cho phép sharding."
+          },
+          {
+            "id": "ddc81fea-4add-403d-8fe7-593bdec6c369",
+            "order_index": 7,
+            "prompt": "Cannot be defined as a compound index, though its expiration period can be updated via `collMod`",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "while a collection may host multiple single-field TTL indexes adjustable via collMod, compound TTL indexes are forbidden."
+            },
+            "explanation": "Đoạn D chỉ ra TTL index có thể điều chỉnh qua `collMod` nhưng bị cấm tạo dưới dạng compound index."
+          },
+          {
+            "id": "3441affe-e649-4034-8638-7f83bad5c8a9",
+            "order_index": 8,
+            "prompt": "Relies on client-side drivers rather than special server storage engines to manage 255 KB binary segments",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Rather than relying on specialized server-side storage engines, drivers and utilities such as mongofiles split large payloads into 255 KB binary chunks"
+            },
+            "explanation": "Đoạn E giải thích GridFS dựa vào client drivers và công cụ như `mongofiles` để chia file thành các chunk 255 KB."
+          }
+        ]
+      },
+      {
+        "id": "6a397adb-5bb4-4371-9544-e66004a62460",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below using NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each gap.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "heading": "Spatial Distance, Text Ranking, and Large File Storage",
+            "body": "When filtering proximity in MongoDB, queries using $geoWithin and $centerSphere require the radius to be expressed in {{gap_1}}, whereas $nearSphere with $maxDistance measures distance in {{gap_2}}. For full-text search, results are not ranked by relevance automatically; applications must project the score using $meta: \"textScore\" and sort by the identical {{gap_3}}. Finally, to store large binary assets, GridFS splits files into chunks stored in fs.chunks while keeping metadata and a server-calculated {{gap_4}} checksum inside fs.files."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "573d3150-cc73-4b5f-9aa9-515727050cd2",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "radians"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "$geoWithin paired with $centerSphere expects a radius in radians without sorting results"
+            },
+            "explanation": "Đoạn B nêu rõ `$centerSphere` yêu cầu truyền bán kính theo đơn vị `radians`."
+          },
+          {
+            "id": "c6a930eb-dae5-471c-8755-31ce8d0f06f5",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "meters"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "whereas $nearSphere paired with $maxDistance accepts meters and returns sorted output."
+            },
+            "explanation": "Đoạn B đối chiếu rằng `$nearSphere` kết hợp `$maxDistance` sử dụng đơn vị `meters`."
+          },
+          {
+            "id": "d523b23a-e45c-4fd5-8fe6-463d0ce5a38a",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "field name"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "callers must project the score via $meta: \"textScore\" and sort using the exact same projected field name."
+            },
+            "explanation": "Đoạn C yêu cầu khi sort theo `textScore` phải dùng chính xác tên trường (`field name`) đã chiếu trong projection."
+          },
+          {
+            "id": "d1aa3a81-8cb6-40be-9ac4-df3ddfdd2638",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "filemd5"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "recording file metadata—including length, uploadDate, and a server-computed filemd5 checksum—inside fs.files."
+            },
+            "explanation": "Đoạn E nêu rõ `fs.files` lưu giá trị checksum `filemd5` do server tính toán."
+          }
+        ]
+      }
+    ]
+  }
+}

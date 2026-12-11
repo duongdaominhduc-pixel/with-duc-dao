@@ -1,0 +1,1068 @@
+{
+  "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+  "chapter_number": 14,
+  "slug": "ch-14-introduction-to-sharding",
+  "title": "Chương 14: Introduction to Sharding (Tổng quan về Sharding)",
+  "summary": "Chương 14 giới thiệu tổng quan về Sharding trong MongoDB: cách phân mảnh dữ liệu theo chiều ngang, các thành phần của cụm (shards, mongos, config server replica set), thực hành tạo cụm với ShardingTest, quy trình kích hoạt shard key/chunks/balancer và cơ chế định tuyến targeted vs scatter-gather query.",
+  "questions": [
+    {
+      "id": "6e34daa2-6231-46ff-a9df-f4307e891861",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Mục tiêu chính của kỹ thuật Sharding (partitioning) trong MongoDB là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chia nhỏ dữ liệu thành các tập con đặt trên nhiều máy khác nhau để mở rộng dung lượng lưu trữ và tải xử lý."
+        },
+        {
+          "id": "b",
+          "text": "Thay thế hoàn toàn nhu cầu đánh index trên các trường thường xuyên dùng để lọc dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Nén toàn bộ các collection trong một database thành một tệp nhị phân duy nhất trên một máy chủ lớn."
+        },
+        {
+          "id": "d",
+          "text": "Sao chép toàn bộ bản sao giống hệt nhau của dữ liệu lên mọi máy chủ để dự phòng lỗi phần cứng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Sharding (phân mảnh) chia dữ liệu thành các tập con đặt trên nhiều máy (horizontal scaling), giúp hệ thống lưu nhiều dữ liệu hơn và chịu tải cao hơn mà không cần nâng cấp lên máy chủ đơn lẻ cấu hình quá lớn. (Tham chiếu: Chương 14 – Mục What Is Sharding?)",
+      "order_index": 1
+    },
+    {
+      "id": "492a0c70-0ea3-42fe-8cf0-fb7949cd2ce7",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "multi_select",
+      "prompt": "Ngoài việc mở rộng dung lượng và chịu tải, Sharding trong MongoDB còn có thể được sử dụng cho những mục đích nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt dữ liệu thường xuyên truy cập lên phần cứng có hiệu năng cao hơn."
+        },
+        {
+          "id": "b",
+          "text": "Phân tách dữ liệu theo vị trí địa lý để đặt document gần máy chủ ứng dụng tại khu vực đó."
+        },
+        {
+          "id": "c",
+          "text": "Giúp ứng dụng giao tiếp với cụm phân tán gần như thể đang làm việc với một máy chủ đơn lẻ thông qua `mongos`."
+        },
+        {
+          "id": "d",
+          "text": "Tự động chuyển đổi mọi truy vấn NoSQL thành câu lệnh SQL chuẩn quan hệ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Sharding cho phép phân tầng phần cứng cho dữ liệu nóng, phân vùng địa lý gần người dùng, và ẩn kiến trúc phân tán khỏi ứng dụng nhờ router `mongos`. MongoDB không chuyển đổi truy vấn sang SQL. (Tham chiếu: Chương 14 – Mục What Is Sharding? & Understanding the Components of a Cluster)",
+      "order_index": 2
+    },
+    {
+      "id": "0f1a20d7-e4c1-4dd9-aea2-545919e50820",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Nhược điểm lớn nhất của cách tiếp cận **Manual Sharding** (tự phân mảnh ở tầng ứng dụng) so với **Autosharding** của MongoDB là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ứng dụng rất khó bảo trì khi thêm/bớt node trong cụm hoặc khi phân phối dữ liệu và tải thay đổi."
+        },
+        {
+          "id": "b",
+          "text": "Không thể kết nối tới nhiều máy chủ cơ sở dữ liệu độc lập cùng lúc."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ hoạt động được với dữ liệu chuỗi thời gian có kích thước cố định."
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc phải cài đặt MongoDB Ops Manager mới có thể chạy được."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Với Manual Sharding, ứng dụng tự giữ kết nối tới từng DB độc lập và tự định tuyến, nên sẽ rất phức tạp khi thêm/xóa node hoặc khi phân bố tải thay đổi; Autosharding của MongoDB tự động hóa việc cân bằng dữ liệu và quản lý cụm. (Tham chiếu: Chương 14 – Mục What Is Sharding?)",
+      "order_index": 3
+    },
+    {
+      "id": "327dcc81-6706-4e51-a4f6-b475834cd3c2",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt cơ bản nhất giữa **Replication** (sao chép) và **Sharding** (phân mảnh) trong MongoDB là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replication tạo bản sao giống hệt nhau trên nhiều máy chủ, còn mỗi shard trong Sharding chỉ chứa một tập con dữ liệu khác nhau."
+        },
+        {
+          "id": "b",
+          "text": "Sharding không sử dụng replica set bên trong các thành phần của cụm."
+        },
+        {
+          "id": "c",
+          "text": "Replication chỉ dùng cho môi trường thử nghiệm, còn Sharding chỉ dùng cho môi trường production."
+        },
+        {
+          "id": "d",
+          "text": "Replication chia nhỏ collection theo shard key, còn Sharding nhân bản nguyên vẹn collection."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Replication tạo các bản sao gương giống hệt nhau để đảm bảo dự phòng và sẵn sàng cao, trong khi Sharding chia collection thành các tập con dữ liệu khác nhau nằm trên từng shard riêng biệt. (Tham chiếu: Chương 14 – Mục Understanding the Components of a Cluster)",
+      "order_index": 4
+    },
+    {
+      "id": "da3c5d9a-d4f8-436d-9b0f-0695572e23e0",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Khi cần triển khai sharded cluster trên thực tế, công cụ nào được khuyến nghị nếu tổ chức muốn tự kiểm soát hạ tầng tính toán của mình?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB Compass"
+        },
+        {
+          "id": "b",
+          "text": "ShardingTest"
+        },
+        {
+          "id": "c",
+          "text": "MongoDB Ops Manager"
+        },
+        {
+          "id": "d",
+          "text": "MongoDB Atlas"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "MongoDB Ops Manager được khuyến nghị khi đội ngũ cần tự kiểm soát hạ tầng phần cứng/máy chủ, còn MongoDB Atlas phù hợp khi muốn giao phó việc quản trị hạ tầng cho MongoDB trên AWS, Azure hoặc GCP. `ShardingTest` chỉ dùng thử nghiệm cục bộ. (Tham chiếu: Chương 14 – Mục What Is Sharding?)",
+      "order_index": 5
+    },
+    {
+      "id": "2d915f63-20ec-4981-95e7-694494a318ff",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Trong kiến trúc Sharded Cluster của MongoDB, tiến trình **`mongos`** đóng vai trò gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy tác vụ sao lưu định kỳ toàn bộ cluster sang hệ thống tệp bên ngoài."
+        },
+        {
+          "id": "b",
+          "text": "Làm bộ định tuyến (router) giữ bảng mục lục dữ liệu, chuyển tiếp yêu cầu tới đúng shard và gộp kết quả trả về cho ứng dụng."
+        },
+        {
+          "id": "c",
+          "text": "Lưu trữ trực tiếp các document của collection người dùng trên đĩa cục bộ."
+        },
+        {
+          "id": "d",
+          "text": "Làm node bầu chọn (arbiter) chuyên biệt trong Config Server Replica Set."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`mongos` đứng trước các shard, nắm giữ \"table of contents\" (bảng định tuyến từ config servers), chuyển tiếp truy vấn đến shard phù hợp và thu thập/trộn (merge) kết quả trước khi trả về cho ứng dụng. (Tham chiếu: Chương 14 – Mục Understanding the Components of a Cluster)",
+      "order_index": 6
+    },
+    {
+      "id": "922b4084-f115-4d1d-aa82-9d807dc3b36a",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Thành phần nào trong Sharded Cluster chịu trách nhiệm lưu giữ thông tin bảng định tuyến (routing table) và metadata phân bố dữ liệu của cụm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Primary Shard"
+        },
+        {
+          "id": "b",
+          "text": "Oplog Collection"
+        },
+        {
+          "id": "c",
+          "text": "Config Server Replica Set"
+        },
+        {
+          "id": "d",
+          "text": "Balancer Thread"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Config servers (được triển khai dưới dạng một replica set) lưu trữ thông tin bảng định tuyến và trạng thái các chunk để `mongos` biết cách điều hướng truy vấn chính xác. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 7
+    },
+    {
+      "id": "7c3db1da-b6bb-4b5e-b944-4f7f8baf3aed",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Khi chạy lệnh `ShardingTest({ name: \"one-min-shards\", chunkSize: 1, shards: 2, rs: { nodes: 3, oplogSize: 10 }, other: { enableBalancer: true } })`, tổng cộng có bao nhiêu tiến trình (processes) được khởi tạo trên máy cục bộ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10 tiến trình"
+        },
+        {
+          "id": "b",
+          "text": "12 tiến trình"
+        },
+        {
+          "id": "c",
+          "text": "6 tiến trình"
+        },
+        {
+          "id": "d",
+          "text": "8 tiến trình"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Cấu hình này tạo 2 shard replica set (mỗi shard 3 node = 6 tiến trình), 1 config server replica set (3 node) và 1 tiến trình `mongos` (thường ở cổng 20009), tổng cộng 10 tiến trình. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 8
+    },
+    {
+      "id": "bbf5af0a-a5de-4a4e-9eed-a74d55e0f2ae",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "multi_select",
+      "prompt": "Những lưu ý nào sau đây là đúng khi sử dụng lớp `ShardingTest` để thực hành cục bộ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sau khi thử nghiệm xong, chạy `st.stop()` để tắt sạch sẽ toàn bộ các server trong cụm."
+        },
+        {
+          "id": "b",
+          "text": "Nên dùng `ShardingTest` để triển khai cụm production quy mô lớn vì nó tối ưu sẵn cho lưu lượng thực."
+        },
+        {
+          "id": "c",
+          "text": "Cần khởi chạy `mongo` shell với tùy chọn `--nodb --norc` trước khi gọi `ShardingTest`."
+        },
+        {
+          "id": "d",
+          "text": "`ShardingTest` là công cụ nội bộ của MongoDB Engineering (không có tài liệu chính thức bên ngoài) và giả định thư mục `/data/db` tồn tại."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "`ShardingTest` được thiết kế cho test suite nội bộ của MongoDB nên không dùng cho production; nó cần shell `--nodb --norc`, giả định có `/data/db`, và tắt cụm bằng `st.stop()`. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 9
+    },
+    {
+      "id": "3cf9de49-3e23-483b-9dda-2edfc9b4165e",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt giữa **Primary Shard** và **Primary trong một Replica Set** là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Primary Shard chỉ chấp nhận lệnh đọc, còn Replica Set Primary chỉ chấp nhận lệnh ghi."
+        },
+        {
+          "id": "b",
+          "text": "Primary Shard chỉ chứa config database, còn Replica Set Primary chứa dữ liệu người dùng."
+        },
+        {
+          "id": "c",
+          "text": "Mọi database trong cụm bắt buộc phải dùng chung một Primary Shard duy nhất."
+        },
+        {
+          "id": "d",
+          "text": "Primary Shard là cả một replica set đóng vai trò \"home base\" cho một database, còn Replica Set Primary là một node đơn lẻ nhận lệnh ghi trong replica set đó."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mỗi database được gán ngẫu nhiên một Primary Shard (là toàn bộ replica set của shard đó) để chứa các collection chưa được shard; còn Primary của replica set là một máy chủ đơn lẻ trong tập replica chịu trách nhiệm xử lý thao tác ghi. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 10
+    },
+    {
+      "id": "6873bb74-afcf-40bf-b8e1-11bfdeec0877",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Thứ tự các bước bắt buộc để phân mảnh (shard) một collection `accounts.users` theo trường `username` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo collection rỗng, chạy `sh.status()`, rồi bật `autosplit` thủ công trước khi tạo index."
+        },
+        {
+          "id": "b",
+          "text": "Chạy `sh.enableSharding(\"accounts\")`, tạo index trên `{\"username\": 1}`, rồi chạy `sh.shardCollection(\"accounts.users\", {\"username\": 1})`."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ cần gọi `sh.shardCollection(\"accounts.users\", {\"username\": 1})`, MongoDB tự động bật sharding cho database."
+        },
+        {
+          "id": "d",
+          "text": "Chạy `sh.shardCollection()`, sau đó chạy `sh.enableSharding()`, rồi tạo index trên `username`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phải bật sharding ở cấp database bằng `sh.enableSharding()`, đảm bảo đã có index trên shard key (`db.users.createIndex({\"username\": 1})`), rồi mới gọi `sh.shardCollection()`. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 11
+    },
+    {
+      "id": "1e49a9e1-857f-40a8-bfa0-5d80aa6d1c0d",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Điều kiện tiên quyết đối với trường (hoặc cặp trường) được chọn làm **Shard Key** cho một collection là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trường đó bắt buộc phải có kiểu dữ liệu là `ObjectId`."
+        },
+        {
+          "id": "b",
+          "text": "Trường đó phải chứa giá trị duy nhất (`unique: true`) trên toàn bộ cụm."
+        },
+        {
+          "id": "c",
+          "text": "Trường đó không được phép xuất hiện trong các truy vấn tìm kiếm `find()`."
+        },
+        {
+          "id": "d",
+          "text": "Trường đó bắt buộc phải được đánh index trước khi kích hoạt sharding cho collection."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Để tạo shard key, trường (hoặc các trường) được chọn bắt buộc phải có index trước; shard key đóng vai trò như thứ tự sắp xếp dữ liệu và trở thành index quan trọng nhất khi collection lớn dần. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 12
+    },
+    {
+      "id": "d449ac5a-0d74-48ad-96bc-dad7ed3bd9ea",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Trong đầu ra của lệnh `sh.status()`, cặp giá trị `{\"username\": {\"$minKey\": 1}} -->> {\"username\": {\"$maxKey\": 1}}` biểu thị điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cận dưới (âm vô cực) và cận trên (dương vô cực) nội bộ bao bọc toàn bộ dải giá trị của chunk."
+        },
+        {
+          "id": "b",
+          "text": "Hai trường dữ liệu thực tế mà lập trình viên nên chèn vào mọi document mới."
+        },
+        {
+          "id": "c",
+          "text": "Số lượng kết nối tối thiểu và tối đa mà `mongos` được phép mở tới shard."
+        },
+        {
+          "id": "d",
+          "text": "Phiên bản tương thích thấp nhất và cao nhất của giao thức sharding."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`$minKey` nhỏ hơn mọi giá trị trong MongoDB và `$maxKey` lớn hơn mọi giá trị; chúng là kiểu BSON nội bộ dùng làm hai đầu mút (caps) cho dải shard key của các chunk (dùng `MinKey`/`MaxKey` trong shell nếu cần tham chiếu). (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 13
+    },
+    {
+      "id": "1b5ad3ea-b557-4f83-ad9c-bcf202885296",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Trước khi một collection được bật sharding (hoặc ngay khi mới bắt đầu), dữ liệu của nó được xem là bao nhiêu **chunk**?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi shard tự động tạo sẵn 10 chunk rỗng."
+        },
+        {
+          "id": "b",
+          "text": "1 chunk duy nhất bao phủ từ `$minKey` đến `$maxKey`."
+        },
+        {
+          "id": "c",
+          "text": "Mỗi document tự động tạo thành 1 chunk riêng."
+        },
+        {
+          "id": "d",
+          "text": "0 chunk cho đến khi balancer chạy vòng đầu tiên."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trước khi được shard, toàn bộ collection về bản chất là một chunk duy nhất từ giá trị nhỏ nhất đến lớn nhất của shard key; sau khi shard, nó được tách thành nhiều chunk nhỏ để phân phối đều qua các shard. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 14
+    },
+    {
+      "id": "4f1bff93-245c-43ad-94a3-948db712a8b7",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Khi chạy `db.users.find({username: \"user12345\"}).explain()` trên collection `accounts.users` đã shard theo `username`, giá trị `\"stage\": \"SINGLE_SHARD\"` trong `winningPlan` cho biết điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cụm đang chỉ có 1 shard hoạt động và shard còn lại đã ngừng kết nối."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB đã bỏ qua index `username_1` và thực hiện `COLLSCAN`."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn bị lỗi vì thiếu shard key nên chỉ quét tạm một shard."
+        },
+        {
+          "id": "d",
+          "text": "`mongos` đã định tuyến truy vấn trực tiếp tới đúng 1 shard duy nhất chứa dải khóa của `user12345` (targeted query)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Vì điều kiện lọc chứa đúng shard key `username`, `mongos` xác định được chunk tương ứng và gửi truy vấn trực tiếp đến một shard duy nhất (`SINGLE_SHARD` -> `IXSCAN`), gọi là targeted query. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 15
+    },
+    {
+      "id": "fa0fa693-9616-4dbe-91e8-3a7385a4d44f",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra khi ứng dụng thực hiện một truy vấn **không** chứa shard key (ví dụ `db.users.find()`) trên một sharded collection?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`mongos` từ chối thực thi và trả về ngoại lệ thiếu shard key."
+        },
+        {
+          "id": "b",
+          "text": "`mongos` thực hiện scatter-gather (broadcast) gửi truy vấn tới TẤT CẢ các shard rồi gộp kết quả (`SHARD_MERGE`)."
+        },
+        {
+          "id": "c",
+          "text": "`mongos` tự động truy vấn trực tiếp vào Config Server Replica Set để lấy document."
+        },
+        {
+          "id": "d",
+          "text": "`mongos` chỉ gửi truy vấn đến Primary Shard của database đó."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi truy vấn không có shard key, `mongos` không thể định vị shard cụ thể nên phải phát tán (scatter/broadcast) truy vấn đến tất cả các shard rồi thu thập và gộp kết quả (`stage: \"SHARD_MERGE\"`). (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 16
+    },
+    {
+      "id": "2923a326-c3d1-4e0b-8322-61e7d5948801",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "multi_select",
+      "prompt": "Trong báo cáo của `sh.status()`, những thông tin nào được cung cấp để quản trị viên theo dõi trạng thái cụm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Danh sách các shard (`_id`, chuỗi `host` replica set, `state`)."
+        },
+        {
+          "id": "b",
+          "text": "Danh sách các database, `primary` shard tương ứng, cờ `partitioned`, cùng phân bố các `chunks` của collection đã shard."
+        },
+        {
+          "id": "c",
+          "text": "Mật khẩu đăng nhập của từng tài khoản quản trị trên mỗi máy chủ `mongod`."
+        },
+        {
+          "id": "d",
+          "text": "Trạng thái của `balancer` (đang bật hay không, có đang chạy không, số vòng lỗi và kết quả migration 24h qua)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "`sh.status()` hiển thị phiên bản sharding, danh sách shards, `active mongoses`, trạng thái `autosplit` và `balancer`, danh sách databases (`primary`, `partitioned`) và chi tiết phân bổ các `chunks`. Nó không hiển thị mật khẩu người dùng. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 17
+    },
+    {
+      "id": "958269e0-de98-4a15-8481-98524e8913a5",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "multi_select",
+      "prompt": "Khi kết nối ứng dụng hoặc mongo shell thứ hai tới cụm `ShardingTest` mặc định, những nhận định nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ứng dụng cần biết chính xác danh sách địa chỉ IP của từng shard để tự gửi lệnh `insert` tới đúng shard."
+        },
+        {
+          "id": "b",
+          "text": "Cổng thực tế của `mongos` có thể thay đổi nếu trên máy đang chạy các tiến trình khác hoặc từng gọi `ShardingTest` trước đó."
+        },
+        {
+          "id": "c",
+          "text": "Tiến trình `mongos` mặc định lắng nghe ở cổng `20009` (các tiến trình cụm bắt đầu từ cổng `20000`)."
+        },
+        {
+          "id": "d",
+          "text": "Có thể kết nối bằng `(new Mongo(\"localhost:20009\")).getDB(\"accounts\")` và thao tác như với một `mongod` độc lập."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Ứng dụng chỉ cần kết nối qua `mongos` (mặc định port `20009`) mà không cần biết có bao nhiêu shard hay địa chỉ từng shard là gì. Tuy nhiên các cổng có thể dịch chuyển nếu có tiến trình khác chiếm cổng. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 18
+    },
+    {
+      "id": "e0044396-96c3-4edf-b68a-3ee299c08b7b",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "single_choice",
+      "prompt": "Database hệ thống nào được tạo tự động trong một sharded cluster và xuất hiện trong `sh.status()` với `\"partitioned\": true` cùng collection `config.system.sessions`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`shards`"
+        },
+        {
+          "id": "b",
+          "text": "`config`"
+        },
+        {
+          "id": "c",
+          "text": "`local`"
+        },
+        {
+          "id": "d",
+          "text": "`admin`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Database `config` được khởi tạo tự động trong sharded cluster (cùng với collection `config.system.sessions` được shard theo `_id`) để lưu siêu dữ liệu cấu hình cụm. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 19
+    },
+    {
+      "id": "19837a40-ea4c-4e69-8cfa-6bb714a795a1",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "question_type": "multi_select",
+      "prompt": "So sánh giữa Targeted Query và Scatter-Gather Query trong `explain()`, những đặc điểm nào đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scatter-gather query không chứa shard key nên `mongos` phải gửi tới mọi shard rồi hợp nhất kết quả."
+        },
+        {
+          "id": "b",
+          "text": "Trong `explain()`, scatter-gather query toàn bộ collection thường xuất hiện `stage: \"SHARD_MERGE\"` kết hợp `COLLSCAN` trên từng shard."
+        },
+        {
+          "id": "c",
+          "text": "Targeted query luôn chậm hơn scatter-gather query vì `mongos` phải tra bảng định tuyến."
+        },
+        {
+          "id": "d",
+          "text": "Targeted query chứa shard key nên `mongos` chỉ gửi tới một shard hoặc một tập con shard."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Targeted query nhanh và hiệu quả hơn nhiều vì chỉ chạm đúng shard cần thiết (thể hiện qua `SINGLE_SHARD`), còn scatter-gather (`SHARD_MERGE`) phải quét toàn bộ các shard rồi gộp kết quả. (Tham chiếu: Chương 14 – Mục Sharding on a Single-Machine Cluster)",
+      "order_index": 20
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "6c99959b-aafe-4462-9cac-37edf7dcd2d3",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Sharding (partitioning) trong MongoDB là gì?",
+      "back_text": "Là quá trình chia nhỏ dữ liệu thành các tập con đặt trên nhiều máy chủ khác nhau (shards) để mở rộng lưu trữ và khả năng chịu tải theo chiều ngang.",
+      "hint": "Chia nhỏ dữ liệu đa máy",
+      "order_index": 1
+    },
+    {
+      "id": "ea7e82f5-cbd6-4934-b359-c120011138c5",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "3 lý do phổ biến để triển khai Sharding là gì?",
+      "back_text": "1) Vượt giới hạn phần cứng/chi phí của một máy đơn; 2) Đặt dữ liệu nóng lên phần cứng hiệu năng cao; 3) Phân vùng địa lý đặt dữ liệu gần máy chủ ứng dụng.",
+      "hint": "Tải, phần cứng, địa lý",
+      "order_index": 2
+    },
+    {
+      "id": "483a1b45-263c-4162-b3e2-f50599be0f70",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Manual Sharding vs. MongoDB Autosharding khác nhau thế nào?",
+      "back_text": "Manual Sharding bắt ứng dụng tự kết nối và định tuyến tới nhiều DB độc lập (khó bảo trì khi thêm/bớt node). Autosharding ẩn kiến trúc qua `mongos` và tự động cân bằng dữ liệu giữa các shard.",
+      "hint": "Tự quản vs Tự động",
+      "order_index": 3
+    },
+    {
+      "id": "015b5260-3ab5-4236-a12b-e20c67a2a40f",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Khi nào nên chọn MongoDB Ops Manager vs. MongoDB Atlas cho Sharding?",
+      "back_text": "Chọn Ops Manager nếu cần tự kiểm soát hạ tầng tính toán; chọn MongoDB Atlas nếu muốn MongoDB quản trị hạ tầng trên AWS, Azure hoặc GCP.",
+      "hint": "Tự quản vs Managed Cloud",
+      "order_index": 4
+    },
+    {
+      "id": "dff1168a-9fce-4dda-9da6-e7bc507484d4",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Phân biệt Replication và Sharding?",
+      "back_text": "Replication tạo các bản sao gương giống hệt nhau trên nhiều máy chủ; Sharding chia collection sao cho mỗi shard chỉ chứa một tập con dữ liệu khác nhau.",
+      "hint": "Bản sao gương vs Tập con",
+      "order_index": 5
+    },
+    {
+      "id": "3ee24c32-a498-4b44-b0a0-c97c7d025c24",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Vai trò của tiến trình `mongos` trong Sharded Cluster?",
+      "back_text": "Là router đứng trước các shard, giữ bảng mục lục định tuyến, chuyển tiếp truy vấn tới đúng shard, thu thập/gộp kết quả và giúp cụm trông như một `mongod` đơn lẻ đối với ứng dụng.",
+      "hint": "Router bảng mục lục",
+      "order_index": 6
+    },
+    {
+      "id": "4de36b82-3cf8-4c66-8ba4-00d027ceae24",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Config Server Replica Set (CSRS) lưu trữ gì?",
+      "back_text": "Lưu thông tin bảng định tuyến (routing table) và metadata phân bổ chunk để `mongos` biết shard nào đang giữ dải dữ liệu nào.",
+      "hint": "Lưu bảng định tuyến cụm",
+      "order_index": 7
+    },
+    {
+      "id": "f09f2e41-fdde-43a3-a1ed-2be12bf9269f",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Cần tùy chọn gì khi mở `mongo` shell để chạy `ShardingTest`?",
+      "back_text": "Chạy `mongo --nodb --norc` (không kết nối DB sẵn và bỏ qua file cấu hình rc); lưu ý `ShardingTest` giả định thư mục `/data/db` đã tồn tại.",
+      "hint": "Cờ dòng lệnh mongo shell",
+      "order_index": 8
+    },
+    {
+      "id": "97145d3e-65cf-45b5-bdcf-f76bbfe229d4",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "`ShardingTest` với `shards: 2` và `rs: { nodes: 3 }` tạo ra tổng cộng mấy tiến trình?",
+      "back_text": "10 tiến trình: 2 shard replica set (3 node × 2 = 6), 1 config server replica set (3 node) và 1 `mongos` (mặc định ở cổng `20009`).",
+      "hint": "Tổng số process cục bộ",
+      "order_index": 9
+    },
+    {
+      "id": "29827e8e-b7c6-4f1a-bb86-097b1a5f561d",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Cách tắt sạch sẽ cụm thử nghiệm đã tạo bằng `ShardingTest`?",
+      "back_text": "Quay lại shell gốc chứa biến `st` và chạy `st.stop()`.",
+      "hint": "Lệnh dừng ShardingTest",
+      "order_index": 10
+    },
+    {
+      "id": "741c1ded-b2ac-4e25-988a-a9ac34a475b0",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Lệnh `sh.status()` và `sh.help()` dùng để làm gì?",
+      "back_text": "`sh.help()` liệt kê các hàm trợ giúp sharding của đối tượng toàn cục `sh`; `sh.status()` in tổng quan về shards, mongos, balancer, databases và phân bố chunks.",
+      "hint": "Kiểm tra trạng thái cụm",
+      "order_index": 11
+    },
+    {
+      "id": "d6acf510-349c-4d36-a8a3-1e625467542b",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Primary Shard là gì và khác gì với Replica Set Primary?",
+      "back_text": "Primary Shard là toàn bộ replica set được chọn làm \"home base\" cho một database (chứa collection chưa shard). Replica Set Primary là 1 node đơn lẻ nhận lệnh ghi trong một replica set.",
+      "hint": "Cả replica set vs 1 node",
+      "order_index": 12
+    },
+    {
+      "id": "1fc64ddc-ffde-43b1-830d-80e3b4becc9a",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "3 bước lệnh chuẩn để shard collection `accounts.users` theo `username`?",
+      "back_text": "1) `sh.enableSharding(\"accounts\")`; 2) `db.users.createIndex({\"username\": 1})`; 3) `sh.shardCollection(\"accounts.users\", {\"username\": 1})`.",
+      "hint": "Enable, Index, ShardCollection",
+      "order_index": 13
+    },
+    {
+      "id": "df7d79fd-22c0-44cb-92a3-7c683e289de3",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Shard Key là gì và có điều kiện bắt buộc nào?",
+      "back_text": "Là 1 hoặc 2 trường dùng để chia và sắp xếp dữ liệu thành các chunk trên cụm; bắt buộc phải được đánh index trước khi gọi `sh.shardCollection()`.",
+      "hint": "Phải có index trước",
+      "order_index": 14
+    },
+    {
+      "id": "c64a7b27-9c84-4373-9c9a-c1306f0ff19e",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Chunk là gì trong MongoDB Sharding?",
+      "back_text": "Là một tập con dữ liệu của collection được xác định bởi một dải giá trị shard key `[minValue -->> maxValue)`. Cụm chia collection thành các chunk rồi phân phối đều qua các shard.",
+      "hint": "Đơn vị phân mảnh dải khóa",
+      "order_index": 15
+    },
+    {
+      "id": "51b72aa8-34f7-4a33-bc19-e82483161cce",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Ý nghĩa của `$minKey` và `$maxKey` trong `sh.status()`?",
+      "back_text": "Là kiểu BSON nội bộ đại diện cho âm vô cực (nhỏ hơn mọi giá trị) và dương vô cực (lớn hơn mọi giá trị), dùng làm hai đầu mút bao bọc toàn bộ dải chunk.",
+      "hint": "Âm và dương vô cực",
+      "order_index": 16
+    },
+    {
+      "id": "3fb1de3a-cac0-43e7-99da-83c413ea4a91",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Có nên dùng `$minKey` và `$maxKey` làm dữ liệu nghiệp vụ trong ứng dụng không?",
+      "back_text": "Không; chúng là kiểu BSON nội bộ của MongoDB (tham chiếu trong shell qua `MinKey` và `MaxKey`), không nên dùng trong dữ liệu ứng dụng.",
+      "hint": "Kiểu BSON nội bộ",
+      "order_index": 17
+    },
+    {
+      "id": "1658d92d-5b35-443a-bdfd-b6d6e783617d",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Targeted Query là gì và dấu hiệu nhận biết trong `explain()`?",
+      "back_text": "Là truy vấn có chứa shard key nên `mongos` định tuyến thẳng tới 1 shard (hoặc tập con shard); trong `explain()` hiển thị `winningPlan.stage: \"SINGLE_SHARD\"`.",
+      "hint": "Có shard key, SINGLE_SHARD",
+      "order_index": 18
+    },
+    {
+      "id": "1e0c7888-23e7-4136-b1d0-d5967144b7b6",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Scatter-Gather (Broadcast) Query là gì và dấu hiệu trong `explain()`?",
+      "back_text": "Là truy vấn không chứa shard key nên `mongos` phải gửi tới TẤT CẢ các shard rồi hợp nhất kết quả; `explain()` hiển thị `winningPlan.stage: \"SHARD_MERGE\"`.",
+      "hint": "Không shard key, SHARD_MERGE",
+      "order_index": 19
+    },
+    {
+      "id": "6343a79d-cfd1-4efa-afb2-d29fb1629001",
+      "chapter_id": "73e673c6-8e49-4819-8f02-5a09365afc43",
+      "front_text": "Balancer trong Sharded Cluster làm nhiệm vụ gì?",
+      "back_text": "Là tiến trình nền tự động di chuyển các chunk giữa các shard để đảm bảo dữ liệu được phân bố đồng đều trên toàn cụm.",
+      "hint": "Cân bằng chunk tự động",
+      "order_index": 20
+    }
+  ],
+  "reading": {
+    "id": "aebf44d3-0265-4815-8f9e-adc9e21b5752",
+    "title": "Architecture, Initialization, and Query Routing in MongoDB Sharded Clusters",
+    "word_count": 596,
+    "estimated_minutes": 9,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Chương 14 kết hợp các khái niệm dễ nhầm lẫn như replication vs sharding và manual vs autosharding (phù hợp tfng), nhiều thành phần kiến trúc riêng biệt như mongos/CSRS/Primary Shard (phù hợp matching_features), và quy trình tuần tự cấu hình sharding đến định tuyến truy vấn (phù hợp flow_chart_completion).",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Sharding, also known as partitioning, enables MongoDB deployments to scale horizontally by distributing subsets of a dataset across multiple machines rather than relying on a single high-capacity server. Beyond accommodating datasets that exceed standalone hardware limits, sharding allows organizations to place frequently accessed records on faster storage tiers or position geographic subsets closer to regional application servers. Although developers can implement manual sharding by maintaining independent connections to separate database servers in application code, that approach becomes brittle when nodes are added or removed or when traffic patterns shift. MongoDB's autosharding abstracts this distributed topology away from client applications and automates capacity balancing. Because sharded clusters introduce substantial operational complexity, teams should first master standalone instances and replica sets, and rely on MongoDB Ops Manager for self-managed infrastructure or MongoDB Atlas for cloud-hosted deployments."
+      },
+      {
+        "label": "B",
+        "text": "A MongoDB sharded cluster coordinates three core components so that a multi-machine deployment behaves largely like a single database server. Unlike replication, which maintains identical mirror copies of data across servers, sharding stores a distinct subset of documents on each shard, where every shard is typically deployed as a replica set for resilience. Sitting in front of the shards, one or more mongos routing processes maintain a live directory of data locations, forwarding client requests to the appropriate shards and merging any returned responses. This routing table metadata is stored persistently by a dedicated config server replica set. Administrators should also distinguish between a database's primary shard—the entire replica set designated as the home base for unsharded collections—and a replica set primary, which is the individual node within a replica set that accepts write operations."
+      },
+      {
+        "label": "C",
+        "text": "To experiment with cluster behavior locally, engineers can launch a single-machine test environment using the internal ShardingTest utility inside a mongo shell started with the --nodb and --norc flags. Designed originally for MongoDB's internal server test suites, ShardingTest assumes a /data/db directory exists and provisions a complete cluster automatically. Configuring two three-node shard replica sets alongside a three-node config server replica set and a single mongos router spawns ten local processes, with the router listening on port 20009 by default. Clients connect to mongos just as they would to a standalone mongod and inspect cluster topology via sh.status(), which reports shard hosts, active routers, balancer activity, and database partitioning state. Once experimentation concludes, invoking st.stop() cleanly terminates every server in the test cluster."
+      },
+      {
+        "label": "D",
+        "text": "Distributing a specific collection across shards follows a strict administrative sequence. First, an administrator enables sharding at the database level using sh.enableSharding(), which marks the database as partitioned. Next, because MongoDB uses a shard key—one or two fields that define data ordering—to partition documents, an index on that shard key must exist before sharding begins. Running sh.shardCollection() then activates partitioning. Initially, an unsharded collection behaves as a single chunk spanning from $minKey, representing negative infinity, to $maxKey, representing positive infinity. As data grows, MongoDB splits the collection into smaller shard-key ranges called chunks, and the balancer migrates these chunks evenly across available shards."
+      },
+      {
+        "label": "E",
+        "text": "Query performance in a sharded cluster depends heavily on whether requests include the shard key. When an application filters on the shard key—such as querying a specific username on a collection sharded by username—mongos consults its routing table and dispatches a targeted query directly to the single responsible shard. Running explain() on such a query reveals a SINGLE_SHARD stage backed by an index scan. Conversely, queries that omit the shard key force mongos to execute a scatter-gather, or broadcast, operation across every shard in the cluster and assemble the results via a SHARD_MERGE stage, often triggering collection scans on each shard."
+      }
+    ],
+    "sections": [
+      {
+        "id": "7b8d1c5a-a1df-48a9-b87d-56292a92142e",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "c9ea56d3-3799-4593-85d3-c569bcb6fd08",
+            "order_index": 1,
+            "prompt": "Manual sharding becomes difficult to manage when cluster nodes are added or removed or when workload patterns change.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Although developers can implement manual sharding by maintaining independent connections to separate database servers in application code, that approach becomes brittle when nodes are added or removed or when traffic patterns shift."
+            },
+            "explanation": "Khẳng định đúng (TRUE): đoạn A nêu rõ manual sharding trở nên mong manh/khó bảo trì khi thêm bớt node hoặc khi mẫu lưu lượng thay đổi."
+          },
+          {
+            "id": "280617b0-cdb2-470a-b283-7591ab966fa7",
+            "order_index": 2,
+            "prompt": "Unlike sharding, replication places a completely different subset of documents on each server in the cluster.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Unlike replication, which maintains identical mirror copies of data across servers, sharding stores a distinct subset of documents on each shard, where every shard is typically deployed as a replica set for resilience."
+            },
+            "explanation": "Khẳng định sai (FALSE): chính sharding mới lưu tập con dữ liệu khác nhau trên từng shard, còn replication duy trì các bản sao gương giống hệt nhau."
+          },
+          {
+            "id": "0121162b-a801-493a-affb-5eea9659c1d8",
+            "order_index": 3,
+            "prompt": "MongoDB Atlas charges a lower hourly rate than MongoDB Ops Manager for clusters with fewer than ten shards.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "rely on MongoDB Ops Manager for self-managed infrastructure or MongoDB Atlas for cloud-hosted deployments."
+            },
+            "explanation": "Không có thông tin (NOT GIVEN): bài đọc không hề đề cập đến giá cước theo giờ giữa Atlas và Ops Manager."
+          },
+          {
+            "id": "07ac8260-95fe-4ff4-a45e-4ad49807e9c3",
+            "order_index": 4,
+            "prompt": "Before calling sh.shardCollection(), an index must already exist on the chosen shard key.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "an index on that shard key must exist before sharding begins. Running sh.shardCollection() then activates partitioning."
+            },
+            "explanation": "Khẳng định đúng (TRUE): đoạn D nêu rõ index trên shard key bắt buộc phải tồn tại trước khi kích hoạt sharding bằng `sh.shardCollection()`."
+          }
+        ]
+      },
+      {
+        "id": "59c29d14-3137-44a4-b253-5ceb0adb6ef8",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each description (5–8) with the correct MongoDB cluster component or concept (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "mongos router"
+          },
+          {
+            "id": "B",
+            "text": "Config server replica set"
+          },
+          {
+            "id": "C",
+            "text": "Primary shard"
+          },
+          {
+            "id": "D",
+            "text": "Replica set primary"
+          },
+          {
+            "id": "E",
+            "text": "ShardingTest utility"
+          }
+        ],
+        "items": [
+          {
+            "id": "7588b018-8c19-4a95-9023-3a617f4623a9",
+            "order_index": 5,
+            "prompt": "Stores the persistent routing table metadata for the entire cluster",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "This routing table metadata is stored persistently by a dedicated config server replica set."
+            },
+            "explanation": "Config server replica set là thành phần lưu trữ bền vững siêu dữ liệu bảng định tuyến cho cụm."
+          },
+          {
+            "id": "9cea07db-39d7-4ab6-bc71-31f8a2a02b8b",
+            "order_index": 6,
+            "prompt": "Forwards client requests to the right shards and merges returned results",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "one or more mongos routing processes maintain a live directory of data locations, forwarding client requests to the appropriate shards and merging any returned responses."
+            },
+            "explanation": "`mongos` router giữ danh bạ vị trí dữ liệu, chuyển tiếp yêu cầu và gộp kết quả."
+          },
+          {
+            "id": "d0484888-35ef-42ac-a5af-edad72a35291",
+            "order_index": 7,
+            "prompt": "Acts as the home-base replica set holding unsharded collections for a database",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "a database's primary shard—the entire replica set designated as the home base for unsharded collections"
+            },
+            "explanation": "Primary shard là toàn bộ replica set làm nơi lưu trữ gốc cho các collection chưa được shard của một database."
+          },
+          {
+            "id": "0f9eda2b-0746-48e2-8a2e-f531e9c33a9a",
+            "order_index": 8,
+            "prompt": "Provisions a local ten-process test cluster automatically when launched with --nodb and --norc",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "engineers can launch a single-machine test environment using the internal ShardingTest utility inside a mongo shell started with the --nodb and --norc flags."
+            },
+            "explanation": "`ShardingTest` là công cụ nội bộ tự động khởi tạo cụm thử nghiệm cục bộ gồm 10 tiến trình."
+          }
+        ]
+      },
+      {
+        "id": "6af3df04-c211-4572-82a4-eee5520abbf9",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "flow_steps": [
+          {
+            "step_title": "Step 1: Database & Index Setup",
+            "body": "Enable partitioning at the database level via sh.enableSharding(), then create an index on the {{gap_1}}."
+          },
+          {
+            "step_title": "Step 2: Collection Splitting",
+            "body": "Run sh.shardCollection() to divide the initial single chunk—bounded by $minKey and $maxKey—into smaller {{gap_2}}."
+          },
+          {
+            "step_title": "Step 3: Targeted Query Routing",
+            "body": "Queries filtering on the shard key allow mongos to send a {{gap_3}} to a single shard (SINGLE_SHARD)."
+          },
+          {
+            "step_title": "Step 4: Broadcast Query Routing",
+            "body": "Queries omitting the shard key trigger a scatter-gather operation combined via a {{gap_4}} stage."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "f3c79a36-8ee4-457f-ac74-e5af52516fff",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "shard key"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "an index on that shard key must exist before sharding begins."
+            },
+            "explanation": "Đoạn D nêu rõ cần tạo index trên `shard key` trước khi bắt đầu sharding."
+          },
+          {
+            "id": "295aced4-7ba4-4ec6-bd04-9d37a02cb515",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "chunks"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "MongoDB splits the collection into smaller shard-key ranges called chunks, and the balancer migrates these chunks evenly across available shards."
+            },
+            "explanation": "Đoạn D giải thích collection được chia nhỏ thành các dải khóa gọi là `chunks`."
+          },
+          {
+            "id": "c95564d1-c448-4372-860f-e414dd6b29df",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "targeted query"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "mongos consults its routing table and dispatches a targeted query directly to the single responsible shard."
+            },
+            "explanation": "Đoạn E chỉ ra truy vấn có shard key được gửi đi dưới dạng `targeted query` tới một shard."
+          },
+          {
+            "id": "1ec942ef-bc79-418b-8922-056758817cdc",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "SHARD_MERGE"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "assemble the results via a SHARD_MERGE stage, often triggering collection scans on each shard."
+            },
+            "explanation": "Đoạn E nêu rõ các truy vấn scatter-gather được hợp nhất qua stage `SHARD_MERGE`."
+          }
+        ]
+      }
+    ]
+  }
+}

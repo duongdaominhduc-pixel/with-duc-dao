@@ -1,0 +1,1135 @@
+{
+  "chapter_id": "fb19bd1c-dcef-4157-ad3d-870b7aafc89a",
+  "chapter_number": 16,
+  "slug": "ch-16-choosing-a-shard-key",
+  "title": "Chương 16: Choosing a Shard Key (Lựa chọn Shard Key)",
+  "summary": "Chương 16 hướng dẫn cách đánh giá và lựa chọn Shard Key tối ưu trong kiến trúc Sharding của MongoDB. Nội dung bao gồm việc phân tích nhu cầu tải (quy mô shard, latency vs throughput, working set), so sánh ba mô hình phân phối dữ liệu (Ascending, Random, Location-based/Zoned Sharding), các chiến lược nâng cao (Hashed Shard Key, GridFS với hashed files_id, Firehose Strategy, Multi-Hotspot), các quy tắc về độ phân biệt (Cardinality) và giới hạn của Shard Key (mảng, geospatial, tính bất biến của _id), cũng như kỹ thuật điều phối phân phối dữ liệu qua Zone Sharding và Manual Sharding (stopBalancer, moveChunk).",
+  "questions": [
+    {
+      "id": "e69583e1-7417-4419-b22d-2269b8f1fe97",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Khi đánh giá nhu cầu sharding cho một collection, sự khác biệt chính giữa mục tiêu giảm 'latency' và tăng 'throughput' là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Latency là thời gian hoàn tất một thao tác đơn lẻ, còn throughput là tổng số yêu cầu cụm xử lý đồng thời trong một khoảng thời gian"
+        },
+        {
+          "id": "b",
+          "text": "Latency chỉ áp dụng cho thao tác đọc, còn throughput chỉ áp dụng cho thao tác ghi"
+        },
+        {
+          "id": "c",
+          "text": "Giảm latency luôn đòi hỏi tăng số lượng shard, còn tăng throughput đòi hỏi giảm số lượng shard"
+        },
+        {
+          "id": "d",
+          "text": "Latency đo bằng megabyte dữ liệu trên RAM, còn throughput đo bằng số lượng chunk tối đa"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Latency đo độ trễ của từng request (ví dụ giảm từ 20 ms xuống 10 ms bằng máy mạnh hơn hoặc gần người dùng hơn), trong khi throughput đo năng lực xử lý song song nhiều request cùng lúc (ví dụ tăng từ 1.000 lên 5.000 writes mỗi 20 ms). (Tham chiếu: Chương 16 – Mục Taking Stock of Your Usage)"
+    },
+    {
+      "id": "232355fe-372e-4510-9a44-dca0a5d9df39",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Khi cụm sharded cluster phát triển lên quy mô rất lớn (hàng trăm đến hàng nghìn shard), yêu cầu quan trọng nhất đối với các câu truy vấn là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các truy vấn phải luôn sử dụng toán tử $or thay cho $in"
+        },
+        {
+          "id": "b",
+          "text": "Mọi truy vấn bắt buộc phải tắt balancer trước khi thực thi"
+        },
+        {
+          "id": "c",
+          "text": "Hầu hết mọi truy vấn phải bao gồm shard key để tránh gửi yêu cầu phân tán tới toàn bộ các shard"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ được phép truy vấn trên các trường có kiểu dữ liệu ObjectId"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Cụm càng nhiều shard thì truy vấn thiếu shard key (scatter-gather) càng tốn kém vì phải quét tất cả shard; do đó gần như mọi truy vấn đều cần chứa shard key để định tuyến chính xác. (Tham chiếu: Chương 16 – Mục Taking Stock of Your Usage)"
+    },
+    {
+      "id": "2b8494b3-135f-4013-becc-b0f788b8cd0c",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Nhược điểm điển hình khi chọn một trường tăng dần đơn điệu (Ascending Shard Key như `_id` kiểu ObjectId hoặc `date`) làm shard key mặc định là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các shard mới thêm vào sẽ tự động bị xóa khỏi cụm sau 24 giờ"
+        },
+        {
+          "id": "b",
+          "text": "MongoDB không thể thực hiện truy vấn khoảng (range query) trên shard key tăng dần"
+        },
+        {
+          "id": "c",
+          "text": "Toàn bộ các thao tác chèn mới (insert) đều dồn vào một max chunk duy nhất trên một shard, gây nghẽn cổ chai ghi và buộc balancer phải liên tục di chuyển chunk"
+        },
+        {
+          "id": "d",
+          "text": "Dữ liệu mới chèn sẽ bị từ chối với lỗi trùng khóa E11000"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Giá trị tăng dần luôn lớn hơn các giá trị cũ nên mọi bản ghi mới đều rơi vào max chunk (khoảng đến `$maxKey`) trên một shard duy nhất, khiến chỉ shard đó chịu tải ghi và sinh chunk mới. (Tham chiếu: Chương 16 – Mục Ascending Shard Keys)"
+    },
+    {
+      "id": "14940ebf-8107-4400-860e-8311dc0c8b11",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "prompt": "Từ phiên bản MongoDB 4.2, cơ chế nào được bổ sung cùng việc chuyển autosplit về shard primary `mongod` nhằm giảm thiểu điểm nghẽn của Ascending Shard Key?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động chuyển đổi mọi trường ObjectId sang chuỗi MD5 ngẫu nhiên"
+        },
+        {
+          "id": "b",
+          "text": "Top chunk optimization, cho phép balancer chủ động quyết định đặt top chunk mới tách lên một shard khác"
+        },
+        {
+          "id": "c",
+          "text": "Giới hạn kích thước mỗi shard chỉ còn tối đa 2 chunk"
+        },
+        {
+          "id": "d",
+          "text": "Vô hiệu hóa hoàn toàn tiến trình balancer khi phát hiện khóa tăng dần"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "MongoDB 4.2 đưa autosplit về shard primary `mongod` và thêm tính năng top chunk optimization để balancer chuyển chunk đỉnh sang shard khác, tránh tình trạng mọi chunk mới đều kẹt trên một shard. (Tham chiếu: Chương 16 – Mục Ascending Shard Keys)"
+    },
+    {
+      "id": "c51e0c73-d1b2-4946-a785-901d9c8cfc68",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Đánh đổi (trade-off) lớn nhất của việc sử dụng Randomly Distributed Shard Key (như UUID, email hoặc MD5 hash) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tải ghi phân bố đều giữa các shard, nhưng MongoDB kém hiệu quả khi truy cập ngẫu nhiên tập dữ liệu vượt quá dung lượng RAM"
+        },
+        {
+          "id": "b",
+          "text": "Các shard tăng trưởng với tốc độ hoàn toàn khác nhau khiến balancer chạy liên tục"
+        },
+        {
+          "id": "c",
+          "text": "Không thể tạo thêm bất kỳ compound index nào khác trên collection"
+        },
+        {
+          "id": "d",
+          "text": "Tốc độ insert chậm hơn 10 lần so với việc dồn toàn bộ vào một shard"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khóa ngẫu nhiên giúp phân tán đều thao tác ghi và hạn chế migrate chunk, nhưng tính cục bộ dữ liệu (data locality) kém khiến truy cập ngẫu nhiên ngoài vùng RAM bị chậm do phải đọc đĩa nhiều. (Tham chiếu: Chương 16 – Mục Randomly Distributed Shard Keys)"
+    },
+    {
+      "id": "490ab221-e5d7-4324-9cc3-2135125e464e",
+      "order_index": 6,
+      "question_type": "multi_select",
+      "prompt": "Những lợi ích nào sau đây là lý do chính để lựa chọn Location-Based Shard Key kết hợp với Zoned Sharding? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ các dữ liệu liên quan gần nhau trên đĩa"
+        },
+        {
+          "id": "b",
+          "text": "Đưa dữ liệu nằm gần người dùng về mặt địa lý để giảm độ trễ"
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ hoàn toàn nhu cầu sử dụng index trên collection"
+        },
+        {
+          "id": "d",
+          "text": "Đáp ứng các yêu cầu pháp lý về lưu trữ và bảo vệ dữ liệu như GDPR"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Location-based shard key (như IP, tọa độ, khu vực) kết hợp Zoned Sharding giúp gom dữ liệu liên quan gần nhau, đặt gần người dùng và tuân thủ quy định lưu trữ dữ liệu theo vùng lãnh thổ như GDPR. (Tham chiếu: Chương 16 – Mục Location-Based Shard Keys)"
+    },
+    {
+      "id": "c4f26868-b910-4cda-8070-7b47109e079b",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Điểm cải tiến của MongoDB 4.0.3+ đối với việc thiết lập Zoned Sharding là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động gán zone dựa trên địa chỉ IP của client mà không cần cấu hình"
+        },
+        {
+          "id": "b",
+          "text": "Cho phép định nghĩa zones và zone ranges trước khi shard collection, giúp tạo sẵn chunk và phân phối khởi tạo ngay từ đầu"
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc phải tắt toàn bộ cluster trước khi chạy `sh.updateZoneKeyRange()`"
+        },
+        {
+          "id": "d",
+          "text": "Cho phép mỗi collection chỉ thuộc về tối đa một zone duy nhất"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Từ MongoDB 4.0.3+, bạn có thể khai báo zones và zone ranges trước khi gọi `sh.shardCollection()`, giúp hệ thống khởi tạo sẵn các chunk tương ứng và giảm đáng kể độ phức tạp triển khai. (Tham chiếu: Chương 16 – Mục Location-Based Shard Keys)"
+    },
+    {
+      "id": "0acf8352-1f23-4685-a4dd-583290ec127b",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "Nhược điểm cố hữu của Hashed Shard Key mà bạn phải chấp nhận khi muốn phân tán đều tốc độ nạp dữ liệu (write) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải chèn ít nhất 1 triệu document thì `shardCollection()` mới chia chunk cho các shard"
+        },
+        {
+          "id": "b",
+          "text": "Không bao giờ thực hiện được truy vấn khoảng có định hướng (targeted range query) trên shard key đó"
+        },
+        {
+          "id": "c",
+          "text": "Không thể sử dụng trên các trường có kiểu dữ liệu chuỗi (string)"
+        },
+        {
+          "id": "d",
+          "text": "Mọi thao tác ghi đều bị dồn về primary shard đầu tiên"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Hàm băm làm mất tính thứ tự tự nhiên của giá trị gốc, nên dù rất tốt cho tải ghi đều và truy vấn khớp bằng (equality), bạn không thể định tuyến range query tới một tập shard hẹp. (Tham chiếu: Chương 16 – Mục Hashed Shard Key)"
+    },
+    {
+      "id": "5f9d5ec7-d46c-44ec-a296-044d00357728",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Khi bạn chạy `sh.shardCollection(\"test.foo\", {\"username\": \"hashed\"})` trên một collection chưa tồn tại (rỗng), MongoDB sẽ làm gì ngay lập tức?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ tạo duy nhất 1 chunk trên primary shard cho đến khi đạt 64 MB dữ liệu"
+        },
+        {
+          "id": "b",
+          "text": "Tạo sẵn nhiều chunk rỗng và phân phối đều trên tất cả các shard để sẵn sàng chia tải ghi ngay từ đầu"
+        },
+        {
+          "id": "c",
+          "text": "Báo lỗi vì không thể shard một collection chưa có document nào"
+        },
+        {
+          "id": "d",
+          "text": "Tự động chuyển sang dùng `_id` làm shard key thay thế"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Với hashed shard key trên collection chưa tồn tại, MongoDB chủ động tạo sẵn các chunk rỗng (ví dụ 2 chunk mỗi shard phủ từ `$MinKey` đến `$MaxKey`) để phân tán tải ghi ngay lập tức. (Tham chiếu: Chương 16 – Mục Hashed Shard Key)"
+    },
+    {
+      "id": "a61a7235-9a9a-45d1-bd4b-8d4f4843a7c3",
+      "order_index": 10,
+      "question_type": "multi_select",
+      "prompt": "Những giới hạn nào sau đây áp dụng cho Hashed Shard Key trong MongoDB? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không thể đánh trên trường có giá trị là mảng (array)"
+        },
+        {
+          "id": "b",
+          "text": "Không thể dùng trên collection của GridFS (`fs.chunks`)"
+        },
+        {
+          "id": "c",
+          "text": "Không thể kết hợp với tùy chọn `unique: true`"
+        },
+        {
+          "id": "d",
+          "text": "Các số thực dấu phẩy động (floating-point) sẽ bị làm tròn về số nguyên trước khi băm (ví dụ 1 và 1.999999 cho cùng mã băm)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Hashed shard key không hỗ trợ `unique`, cấm trường mảng như mọi shard key khác, và đặc biệt làm tròn số thực trước khi hash nên không phù hợp nếu cần phân biệt phần thập phân. Ngược lại, nó rất phù hợp cho `fs.chunks` của GridFS. (Tham chiếu: Chương 16 – Mục Hashed Shard Key)"
+    },
+    {
+      "id": "f5c77a7e-029a-4040-9678-4203b55f1710",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Khi shard collection `fs.chunks` của GridFS bằng `{\"files_id\": \"hashed\"}`, lợi ích kép đạt được là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các file được phân tán đều giữa các shard khi ghi, đồng thời toàn bộ các mảnh của cùng một file vẫn nằm chung trên một chunk/shard khi đọc"
+        },
+        {
+          "id": "b",
+          "text": "Mỗi mảnh chunk của một file được tách ra lưu ở nhiều shard khác nhau để đọc song song"
+        },
+        {
+          "id": "c",
+          "text": "Không cần tạo thêm hashed index mới vì `mongos` có thể dùng trực tiếp tiền tố của index `{files_id: 1, n: 1}`"
+        },
+        {
+          "id": "d",
+          "text": "Tự động shard luôn cả collection `fs.files` với cùng shard key"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Vì mọi mảnh của cùng một file có chung `files_id`, băm `files_id` giúp các file khác nhau rải đều ra các shard (cân bằng ghi), nhưng các mảnh của cùng một file nằm cùng một shard (đọc chỉ cần chạm 1 shard). Lưu ý phải tạo riêng index `{\"files_id\": \"hashed\"}` vì `mongos` không dùng tập con của compound index làm shard key. (Tham chiếu: Chương 16 – Mục Hashed Shard Keys for GridFS)"
+    },
+    {
+      "id": "db23553d-f539-4071-b13c-7752cdfe55fb",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Chiến lược 'The Firehose Strategy' phù hợp nhất với hạ tầng cụm nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi có một shard có cấu hình mạnh vượt trội (ví dụ mạnh gấp 10 lần các máy khác) dùng để hứng toàn bộ tải ghi mới, rồi để balancer đẩy chunk cũ sang các shard yếu hơn"
+        },
+        {
+          "id": "b",
+          "text": "Khi toàn bộ các shard trong cụm có phần cứng giống hệt nhau và cần cân bằng tải ghi 100%"
+        },
+        {
+          "id": "c",
+          "text": "Khi muốn cấm hoàn toàn việc sử dụng Zoned Sharding trong cụm"
+        },
+        {
+          "id": "d",
+          "text": "Khi ứng dụng chỉ thực hiện truy vấn đọc và không có thao tác insert"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Firehose Strategy dùng Zone Sharding ghim dải `[ObjectId(), MaxKey]` lên shard cực mạnh (ví dụ zoned `\"10x\"`) để tối ưu độ trễ ghi, kết hợp cron job cập nhật `config.tags` hàng ngày để đẩy chunk cũ sang các shard khác. (Tham chiếu: Chương 16 – Mục The Firehose Strategy)"
+    },
+    {
+      "id": "69b8813c-18be-4ce9-890d-e5c05bf09cdd",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Trong chiến lược 'Multi-Hotspot', cấu trúc Compound Shard Key được thiết kế như thế nào để vừa phân tán tải trên cụm vừa tận dụng hiệu quả ghi tăng dần trên từng shard?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả hai khóa đều là giá trị băm MD5 hoàn toàn ngẫu nhiên"
+        },
+        {
+          "id": "b",
+          "text": "Khóa đầu tiên là trường tăng dần `_id`, khóa thứ hai là một trường boolean chỉ có 2 giá trị"
+        },
+        {
+          "id": "c",
+          "text": "Khóa đầu tiên là một giá trị ngẫu nhiên/phân nhóm thô có cardinality vừa phải, khóa thứ hai là một trường tăng dần (như `_id`)"
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng một trường mảng làm khóa đầu tiên và `ObjectId` làm khóa thứ hai"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Multi-Hotspot kết hợp `[giá trị thô/ngẫu nhiên cardinality thấp-vừa, trường tăng dần]` để tạo ra một vài 'ngăn xếp' (hotspot chunks) trên mỗi shard: tải ghi được chia đều qua các shard nhưng bên trong mỗi chunk vẫn là ghi tăng dần. (Tham chiếu: Chương 16 – Mục Multi-Hotspot)"
+    },
+    {
+      "id": "c8a2fb67-003d-4d7c-9f9a-256cfe6cc207",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Trong chiến lược Multi-Hotspot, điều gì xảy ra nếu mỗi shard có quá nhiều hotspot chunks (ví dụ 1.000 hotspots trên một shard)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB sẽ từ chối thêm shard mới vào cụm"
+        },
+        {
+          "id": "b",
+          "text": "Khi chunk tách đôi, cả hai chunk mới đều tiếp tục trở thành hotspot chunk vĩnh viễn"
+        },
+        {
+          "id": "c",
+          "text": "Cụm sẽ tự động hợp nhất 1.000 hotspots thành 1 max chunk duy nhất"
+        },
+        {
+          "id": "d",
+          "text": "Hiệu năng ghi sẽ suy biến trở lại tương đương với ghi ngẫu nhiên (random writes), mất lợi thế của ghi tăng dần"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mỗi shard chỉ nên có một vài hotspot chunks (đủ để còn dư địa chia cho shard mới thêm vào, nhưng không quá nhiều). Nếu có hàng nghìn hotspot trên mỗi shard, các thao tác ghi sẽ nhảy lung tung như random writes. (Tham chiếu: Chương 16 – Mục Multi-Hotspot)"
+    },
+    {
+      "id": "90003720-a79c-4571-a11a-4b029fcc7151",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "prompt": "Những hạn chế (Shard Key Limitations) nào sau đây ĐÚNG theo quy tắc của MongoDB được trình bày trong chương? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không thể dùng chỉ mục không gian địa lý (geospatial index) làm shard key"
+        },
+        {
+          "id": "b",
+          "text": "Sau khi đã shard collection, bạn có thể đổi sang một trường shard key khác bất cứ lúc nào bằng một lệnh duy nhất"
+        },
+        {
+          "id": "c",
+          "text": "Không thể dùng trường mảng (array) làm shard key; chèn mảng vào trường shard key sẽ bị từ chối"
+        },
+        {
+          "id": "d",
+          "text": "Từ MongoDB 4.2, giá trị shard key của một document có thể được sửa đổi, trừ khi shard key đó là trường `_id` bất biến"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Shard key không được là mảng và không được dùng các index đặc biệt như geospatial (nhưng hashed index thì được). Từ bản 4.2, giá trị shard key có thể cập nhật trừ `_id`. Tuy nhiên, một khi collection đã shard thì không thể thay đổi cấu trúc shard key của collection đó. (Tham chiếu: Chương 16 – Mục Taking Stock of Your Usage & Shard Key Limitations)"
+    },
+    {
+      "id": "bdb18469-391e-4747-84dc-4f201d3a3510",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra nếu bạn chọn một trường có cardinality cực thấp như `logLevel` (chỉ có 3 giá trị: `DEBUG`, `WARN`, `ERROR`) làm shard key đơn lẻ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi giá trị sẽ được nhân bản lên toàn bộ các shard"
+        },
+        {
+          "id": "b",
+          "text": "MongoDB tự động bổ sung thêm trường `timestamp` vào cuối shard key"
+        },
+        {
+          "id": "c",
+          "text": "MongoDB không thể chia dữ liệu thành nhiều hơn 3 chunk, khiến các chunk phình to không thể tách (jumbo chunks) và không thể phân phối lên nhiều shard"
+        },
+        {
+          "id": "d",
+          "text": "Lệnh `sh.shardCollection()` sẽ tự động băm trường `logLevel`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Số chunk tối đa không thể vượt quá số giá trị phân biệt của shard key. Với 3 giá trị, MongoDB chỉ tạo được tối đa 3 chunk; giải pháp là kết hợp thành compound shard key có độ phân biệt cao như `{\"logLevel\": 1, \"timestamp\": 1}`. (Tham chiếu: Chương 16 – Mục Shard Key Cardinality)"
+    },
+    {
+      "id": "4164f760-b03d-4333-b296-75c16d535e44",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "prompt": "Để cô lập toàn bộ collection `super.important` chỉ nằm trên `shard0000` (đã gán zone `\"high\"`), chuỗi lệnh nào sau đây thực hiện đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "sh.addShardToZone(\"shard0000\", \"high\") rồi sh.updateZoneKeyRange(\"super.important\", {\"<shardKey>\": MinKey}, {\"<shardKey>\": MaxKey}, \"high\")"
+        },
+        {
+          "id": "b",
+          "text": "sh.moveChunk(\"super.important\", {\"_id\": MinKey}, \"shard0000\") khi balancer đang bật"
+        },
+        {
+          "id": "c",
+          "text": "sh.removeShardFromZone(\"shard0000\", \"high\") rồi chạy sh.stopBalancer()"
+        },
+        {
+          "id": "d",
+          "text": "db.super.important.createIndex({zone: \"high\"})"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Gán nhãn `\"high\"` cho `shard0000` bằng `sh.addShardToZone()`, sau đó dùng `sh.updateZoneKeyRange()` phủ toàn dải từ `MinKey` đến `MaxKey` cho collection đó vào zone `\"high\"`. (Tham chiếu: Chương 16 – Mục Using a Cluster for Multiple Databases and Collections)"
+    },
+    {
+      "id": "fc313020-4390-4bc3-a0ec-94aea1df6f7a",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra nếu bạn xóa TẤT CẢ các shard ra khỏi một zone đang được tham chiếu bởi một zone key range (ví dụ gỡ `shard0000` khỏi zone `\"high\"` mà không còn shard nào khác mang nhãn `\"high\"`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB tự động chọn ngẫu nhiên một shard khác để gán nhãn `\"high\"`"
+        },
+        {
+          "id": "b",
+          "text": "Toàn bộ collection thuộc zone đó chuyển sang chế độ chỉ đọc (read-only)"
+        },
+        {
+          "id": "c",
+          "text": "Balancer tự động xóa sạch các chunk thuộc zone đó"
+        },
+        {
+          "id": "d",
+          "text": "Dữ liệu vẫn đọc và ghi bình thường, nhưng balancer sẽ không thể di chuyển (migrate) các chunk thuộc dải đó đi đâu cho đến khi bạn cập nhật lại zone"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Nếu không còn shard hợp lệ nào trong zone, các thao tác đọc và ghi dữ liệu vẫn hoạt động bình thường, chỉ có việc migrate chunk bị đình trệ vì balancer không có đích đến hợp lệ. (Tham chiếu: Chương 16 – Mục Using a Cluster for Multiple Databases and Collections)"
+    },
+    {
+      "id": "85e01b71-7509-4b1a-9ba0-60c4cef4d507",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "prompt": "Khi muốn xóa một dải khóa khỏi zone bằng `sh.removeRangeFromZone()`, yêu cầu bắt buộc đối với tham số dải khóa (`min` và `max`) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc phải truyền thêm tên shard cụ thể vào tham số thứ tư"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ cần truyền tên namespace, không cần truyền giá trị `min` và `max`"
+        },
+        {
+          "id": "c",
+          "text": "Có thể truyền một dải con nằm bên trong dải đã khai báo để cắt bớt một phần"
+        },
+        {
+          "id": "d",
+          "text": "Phải khớp chính xác 100% với dải `min` và `max` đã khai báo trước đó cho namespace tương ứng"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`sh.removeRangeFromZone(namespace, min, max)` yêu cầu dải khóa truyền vào phải khớp chính xác tuyệt đối với dải đã được định nghĩa trước đó. (Tham chiếu: Chương 16 – Mục Using a Cluster for Multiple Databases and Collections)"
+    },
+    {
+      "id": "f265cd16-2682-4329-bc27-81f6770787dd",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "prompt": "Khi thực hiện Manual Sharding (phân chia chunk thủ công), những bước nào sau đây là bắt buộc hoặc được khuyến nghị đúng quy trình? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bật lại balancer ngay sau khi tự sắp xếp phân bố bất đối xứng để giữ nguyên trạng thái thủ công"
+        },
+        {
+          "id": "b",
+          "text": "Truy vấn `config.chunks` để xác định cận dưới (`lower bound`) của chunk rồi gọi `sh.moveChunk()`"
+        },
+        {
+          "id": "c",
+          "text": "Kiểm tra `sh.isBalancerRunning()` trong database `config` để chắc chắn mọi migration đang chạy dở đã hoàn tất"
+        },
+        {
+          "id": "d",
+          "text": "Kết nối vào `mongos` và tắt balancer bằng `sh.stopBalancer()`"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Để manual sharding an toàn: tắt balancer bằng `sh.stopBalancer()`, đợi `sh.isBalancerRunning()` trả về `false`, tra `config.chunks` và dùng `sh.moveChunk(ns, lowerBound, targetShard)`. Tuyệt đối không kết hợp phân bố bất đối xứng thủ công với balancer đang bật vì balancer sẽ xáo trộn lại cho đều. (Tham chiếu: Chương 16 – Mục Manual Sharding)"
+    },
+    {
+      "id": "7fb193ae-0405-4692-b88b-a8e0af1dc4b6",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "prompt": "Tại sao bạn KHÔNG nên bật balancer khi đang duy trì một phân bố chunk không đồng đều (uneven distribution) được thiết lập thủ công?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `sh.moveChunk()` chỉ hoạt động khi balancer đang ở trạng thái chạy"
+        },
+        {
+          "id": "b",
+          "text": "Vì balancer sẽ báo lỗi nghiêm trọng và làm sập tiến trình `mongos`"
+        },
+        {
+          "id": "c",
+          "text": "Vì balancer tự động xóa bớt các chunk trên shard có nhiều dữ liệu hơn"
+        },
+        {
+          "id": "d",
+          "text": "Vì balancer khi phát hiện số lượng chunk không đều sẽ tự động di chuyển và xáo trộn lại toàn bộ dữ liệu để cân bằng đều các shard"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mục tiêu mặc định của balancer là cân bằng số lượng chunk giữa các shard. Nếu bạn muốn phân bố không đồng đều có chủ đích mà vẫn dùng balancer, hãy dùng Zone Sharding thay vì manual sharding. (Tham chiếu: Chương 16 – Mục Manual Sharding)"
+    },
+    {
+      "id": "a9a54403-4dec-4f50-af5d-5f5db0c5a952",
+      "order_index": 22,
+      "question_type": "multi_select",
+      "prompt": "Để loại trừ một collection `normal.coll` khỏi shard hiệu năng cao `shard0000` (đã gán zone `\"high\"`), bạn có thể thực hiện cách nào theo hướng dẫn trong chương? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cấu hình quy tắc tự động gán zone ngay khi một collection mới bất kỳ được tạo ra mà không cần cron job"
+        },
+        {
+          "id": "b",
+          "text": "Gán toàn dải `[MinKey, MaxKey]` của `normal.coll` vào zone `\"whatever\"` bằng `sh.updateZoneKeyRange()`"
+        },
+        {
+          "id": "c",
+          "text": "Gán một zone chung (ví dụ `\"whatever\"`) cho tất cả các shard còn lại (`shard0001`..`shard0005`) bằng `sh.addShardToZone()`"
+        },
+        {
+          "id": "d",
+          "text": "Lưu ý rằng một shard có thể thuộc nhiều zone khác nhau cùng lúc tùy nhu cầu"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Vì một shard có thể mang nhiều zone, bạn tạo một zone mới gồm toàn bộ các shard không phải `high` rồi gắn `normal.coll` vào zone đó. Lưu ý MongoDB không tự động gán zone động khi collection mới được tạo (muốn tự động phải viết cron job). (Tham chiếu: Chương 16 – Mục Using a Cluster for Multiple Databases and Collections)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "f2595cde-6256-4319-bf17-2b5a6e94a63c",
+      "order_index": 1,
+      "front_text": "Tại sao việc chọn đúng Shard Key ngay từ đầu lại cực kỳ quan trọng?",
+      "back_text": "Vì một khi collection đã được shard, bạn không thể thay đổi cấu trúc shard key của collection đó.",
+      "hint": "Tính bất biến shard key"
+    },
+    {
+      "id": "6ae3ffcb-7ac7-44e1-aac8-935d2fb7e8c1",
+      "order_index": 2,
+      "front_text": "4 câu hỏi cốt lõi cần trả lời trước khi chọn Shard Key là gì?",
+      "back_text": "(1) Quy mô dự kiến bao nhiêu shard? (2) Cần giảm read/write latency? (3) Cần tăng read/write throughput? (4) Cần tăng RAM/tài nguyên hệ thống (giữ working set nhỏ)?",
+      "hint": "Đánh giá nhu cầu tải"
+    },
+    {
+      "id": "164eb378-f763-44e3-89c8-066a7b1d8e3d",
+      "order_index": 3,
+      "front_text": "Sự khác biệt giữa Latency và Throughput trong thiết kế sharding?",
+      "back_text": "Latency là thời gian xử lý 1 request (giảm bằng máy mạnh hơn/gần hơn); Throughput là số request xử lý đồng thời (tăng bằng song song hóa và chia đều tải).",
+      "hint": "Độ trễ vs Thông lượng"
+    },
+    {
+      "id": "15ef3cac-b6bb-46c5-b397-59d8e94ba057",
+      "order_index": 4,
+      "front_text": "Tại sao cụm hàng nghìn shard yêu cầu hầu hết truy vấn phải có Shard Key?",
+      "back_text": "Để tránh scatter-gather query (bắn truy vấn lên toàn bộ hàng nghìn shard), đảm bảo định tuyến targeted query hiệu quả.",
+      "hint": "Truy vấn trên cụm lớn"
+    },
+    {
+      "id": "7ebcbe5b-a788-43f6-8833-13da63aec8e9",
+      "order_index": 5,
+      "front_text": "Max Chunk trong Ascending Shard Key là gì và vấn đề của nó?",
+      "back_text": "Là chunk chứa cận trên `$maxKey`. Mọi insert tăng dần đều đổ vào max chunk trên 1 shard duy nhất, tạo điểm nghẽn ghi và buộc balancer di chuyển chunk liên tục.",
+      "hint": "Điểm nghẽn khóa tăng dần"
+    },
+    {
+      "id": "7c3c9d2a-57ec-43d3-9cbd-a22a5a48a583",
+      "order_index": 6,
+      "front_text": "Top Chunk Optimization từ MongoDB 4.2 giải quyết vấn đề gì?",
+      "back_text": "Cùng với việc chuyển autosplit về shard primary `mongod`, balancer chọn đặt top chunk sang shard khác để tránh mọi chunk mới đều sinh ra trên cùng một shard.",
+      "hint": "Cải tiến MongoDB 4.2"
+    },
+    {
+      "id": "c97b5081-dbc3-42aa-906b-9975f6614af7",
+      "order_index": 7,
+      "front_text": "Ưu và nhược điểm của Randomly Distributed Shard Key?",
+      "back_text": "Ưu: chia đều tải ghi qua các shard, ít phải migrate chunk. Nhược: truy cập ngẫu nhiên vượt quá kích thước RAM sẽ kém hiệu quả.",
+      "hint": "Khóa phân phối ngẫu nhiên"
+    },
+    {
+      "id": "84979a66-2e9e-4976-bf25-c283b9322e3a",
+      "order_index": 8,
+      "front_text": "Location-Based Shard Key kết hợp Zoned Sharding dùng để làm gì?",
+      "back_text": "Gom dữ liệu liên quan nằm gần nhau trên đĩa, đặt dữ liệu gần người dùng địa phương và đáp ứng quy định pháp lý như GDPR.",
+      "hint": "Phân vùng theo vị trí"
+    },
+    {
+      "id": "d708aff3-ef4a-4f66-bc00-d63699bae39b",
+      "order_index": 9,
+      "front_text": "Cải tiến của MongoDB 4.0.3+ khi thiết lập Zoned Sharding?",
+      "back_text": "Cho phép định nghĩa zones và zone ranges trước khi sharding collection, giúp tạo sẵn chunk và phân phối khởi tạo ngay từ đầu.",
+      "hint": "Cài đặt zone từ 4.0.3+"
+    },
+    {
+      "id": "8d7fa927-4a95-4d25-a8ab-79be27734e61",
+      "order_index": 10,
+      "front_text": "Hai lệnh shell cơ bản để thiết lập Zoned Sharding?",
+      "back_text": "`sh.addShardToZone(shard, zone)` để gắn nhãn shard và `sh.updateZoneKeyRange(ns, min, max, zone)` để gán dải khóa vào zone.",
+      "hint": "Cú pháp Zoned Sharding"
+    },
+    {
+      "id": "dd566b45-9136-4e8d-8202-6a9d678c22ef",
+      "order_index": 11,
+      "front_text": "Ưu và nhược điểm lớn nhất của Hashed Shard Key?",
+      "back_text": "Ưu: phân tán đều tải ghi nhanh nhất, biến khóa tăng dần thành phân phối ngẫu nhiên. Nhược: không bao giờ dùng được cho targeted range queries.",
+      "hint": "Đánh đổi Hashed Shard Key"
+    },
+    {
+      "id": "24727192-bdaa-413f-9a0e-3a091572526a",
+      "order_index": 12,
+      "front_text": "Hành vi đặc biệt khi tạo Hashed Shard Key trên một collection chưa tồn tại?",
+      "back_text": "`sh.shardCollection()` lập tức tạo sẵn các chunk rỗng phủ từ `$MinKey` đến `$MaxKey` và rải đều lên tất cả các shard ngay từ đầu.",
+      "hint": "Khởi tạo chunk rỗng"
+    },
+    {
+      "id": "0a117e5e-f1d2-4dc6-951a-c6844b30c980",
+      "order_index": 13,
+      "front_text": "3 hạn chế kỹ thuật của Hashed Shard Key?",
+      "back_text": "(1) Không dùng được tùy chọn `unique`, (2) Không dùng trên trường mảng, (3) Giá trị số thực dấu phẩy động bị làm tròn về số nguyên trước khi băm.",
+      "hint": "Giới hạn khóa băm"
+    },
+    {
+      "id": "6ed92d80-0a75-4309-91b2-517e06e1ec0b",
+      "order_index": 14,
+      "front_text": "Cách shard collection `fs.chunks` của GridFS tối ưu nhất là gì?",
+      "back_text": "Tạo index `{\"files_id\": \"hashed\"}` rồi shard theo trường đó: ghi phân tán đều các file ra cụm, còn đọc một file chỉ cần chạm 1 shard.",
+      "hint": "Shard key cho GridFS"
+    },
+    {
+      "id": "0e64bf06-2534-480e-bc71-97f7a581cfc7",
+      "order_index": 15,
+      "front_text": "Tại sao phải tạo riêng index `{\"files_id\": \"hashed\"}` cho `fs.chunks`?",
+      "back_text": "Vì `mongos` không thể sử dụng một tập con của compound index (`{files_id: 1, n: 1}`) làm shard key.",
+      "hint": "Quy tắc index của mongos"
+    },
+    {
+      "id": "95e45553-3711-4f1b-bd01-ece351bce70a",
+      "order_index": 16,
+      "front_text": "Chiến lược 'The Firehose Strategy' hoạt động như thế nào?",
+      "back_text": "Dùng Zone Sharding ghim dải `[ObjectId(), MaxKey]` lên shard mạnh nhất để hứng toàn bộ tải ghi mới, rồi dùng cron job cập nhật `config.tags` hàng ngày cho balancer đẩy chunk cũ đi.",
+      "hint": "Dồn tải ghi vào shard mạnh"
+    },
+    {
+      "id": "d0449862-2ad4-499c-8efd-94e1c54109fe",
+      "order_index": 17,
+      "front_text": "Cấu trúc của Compound Shard Key trong chiến lược Multi-Hotspot?",
+      "back_text": "Gồm `[khóa đầu phân nhóm ngẫu nhiên/cardinality thấp-vừa, khóa sau tăng dần]` để tạo một vài hotspot chunk trên mỗi shard.",
+      "hint": "Cân bằng nhiều điểm nóng"
+    },
+    {
+      "id": "ab10d9fc-e6a4-415b-b913-718eaa6f73a1",
+      "order_index": 18,
+      "front_text": "Tại sao trong Multi-Hotspot không nên có quá nhiều hotspot trên một shard?",
+      "back_text": "Nếu có hàng nghìn hotspot trên mỗi shard, các thao tác ghi sẽ phân tán quá mức và trở nên kém hiệu quả tương đương random writes.",
+      "hint": "Số lượng hotspot tối ưu"
+    },
+    {
+      "id": "b384ddcf-8bf5-4831-9a7e-5e2b2a07b255",
+      "order_index": 19,
+      "front_text": "Quy tắc về mảng và geospatial index đối với Shard Key?",
+      "back_text": "Shard key tuyệt đối không được chứa mảng (array) và không thể dùng các index đặc biệt như geospatial index.",
+      "hint": "Kiểu dữ liệu bị cấm"
+    },
+    {
+      "id": "4f8fd5d6-219f-41ef-a79a-124c6745417d",
+      "order_index": 20,
+      "front_text": "Tính khả biến (mutability) của giá trị Shard Key từ MongoDB 4.2?",
+      "back_text": "Từ bản 4.2, có thể cập nhật giá trị shard key của một document đã chèn, ngoại trừ trường hợp shard key là trường `_id` bất biến.",
+      "hint": "Sửa giá trị shard key"
+    },
+    {
+      "id": "0396b0cc-d337-4ccc-a62d-165d301d4554",
+      "order_index": 21,
+      "front_text": "Hậu quả của Shard Key có Cardinality quá thấp (ví dụ chỉ có 3 giá trị)?",
+      "back_text": "MongoDB chỉ chia được tối đa 3 chunk, dẫn đến chunk phình to không tách được và không tận dụng được nhiều shard; cần ghép thêm trường biến thiên cao thành compound shard key.",
+      "hint": "Rủi ro cardinality thấp"
+    },
+    {
+      "id": "c05c7bb4-f6a8-441d-909c-080f924e00bb",
+      "order_index": 22,
+      "front_text": "Cách cô lập collection khỏi một shard cụ thể (ví dụ tránh shard `\"high\"`)?",
+      "back_text": "Gán một zone chung (như `\"whatever\"`) cho tất cả các shard còn lại rồi dùng `sh.updateZoneKeyRange()` gán toàn dải `[MinKey, MaxKey]` của collection vào zone đó.",
+      "hint": "Loại trừ shard bằng zone"
+    },
+    {
+      "id": "e42c4c59-2f61-42c0-b30a-f1a357d11b3e",
+      "order_index": 23,
+      "front_text": "Tác dụng của `sh.removeShardFromZone()` và `sh.removeRangeFromZone()`?",
+      "back_text": "`removeShardFromZone` gỡ shard khỏi zone (nếu hết shard thì chunk ngừng migrate nhưng vẫn R/W được); `removeRangeFromZone` xóa dải khóa (phải khớp chính xác dải đã tạo).",
+      "hint": "Gỡ bỏ cấu hình zone"
+    },
+    {
+      "id": "3a55e2ee-fa43-416b-ad6e-bc22693677fa",
+      "order_index": 24,
+      "front_text": "Quy trình thực hiện Manual Sharding an toàn gồm các bước nào?",
+      "back_text": "Chạy `sh.stopBalancer()` trên `mongos`, đợi `sh.isBalancerRunning()` thành `false`, kiểm tra `config.chunks`, rồi dùng `sh.moveChunk(ns, lowerBound, targetShard)`.",
+      "hint": "Di chuyển chunk thủ công"
+    }
+  ],
+  "reading": {
+    "id": "aee356cd-530a-4d5d-990c-b12849c06fb1",
+    "title": "Strategic Trade-offs in Selecting and Governing MongoDB Shard Keys",
+    "word_count": 556,
+    "estimated_minutes": 4,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Selecting a shard key is the single most consequential architectural decision when deploying a sharded MongoDB cluster, because a collection's shard key structure cannot be altered once sharding is enabled. Before evaluating candidate fields, engineers must clarify whether their primary objective is reducing single-operation latency, scaling parallel throughput across many nodes, or keeping the active working set compact enough to fit in memory. In practice, testing candidate keys against a backup dataset with representative traffic is far more reliable than relying solely on intuition. As a cluster expands to hundreds or thousands of shards, almost every application query must include the shard key; otherwise, the query router must broadcast scatter-gather requests to every shard in the fleet, eroding horizontal scalability."
+      },
+      {
+        "label": "B",
+        "text": "Data distribution patterns fall broadly into ascending, random, and location-based models, each carrying distinct operational trade-offs. Ascending keys such as ObjectIds or timestamps direct every new insert into the highest range—known as the max chunk—concentrating all write load onto a single shard and forcing the balancer to migrate chunks continuously, though MongoDB 4.2 introduced top chunk optimization to mitigate this bottleneck. Conversely, randomly distributed keys spread writes evenly across shards with minimal migrations, yet random access patterns degrade sharply once the dataset exceeds available RAM. For workloads requiring geographic proximity or regulatory compliance such as GDPR, location-based keys paired with zoned sharding pin specific key ranges to designated shards. Since MongoDB 4.0.3, administrators can define zones and key ranges prior to sharding a collection so that initial chunks are pre-populated automatically. In heterogeneous environments where one shard possesses far greater hardware capacity, the firehose strategy intentionally routes all new inserts to that powerhouse shard and relies on scheduled updates to migrate older chunks elsewhere."
+      },
+      {
+        "label": "C",
+        "text": "Several specialized strategies bridge these competing demands. A hashed shard key transforms an ascending or skewed field into a uniform random distribution, and when applied to an empty collection, MongoDB immediately pre-splits and distributes empty chunks across all shards so writes scale from the outset. However, hashed keys cannot support targeted range queries, forbid unique constraints, and round floating-point numbers to whole integers prior to hashing. An alternative known as the multi-hotspot approach pairs a coarse random prefix with an ascending suffix in a compound shard key, creating a handful of active ascending stacks per shard so writes remain both cluster-balanced and sequentially efficient. In GridFS deployments, hashing the file identifier distributes separate files evenly across shards while keeping every chunk of an individual file co-located on a single shard for fast retrieval."
+      },
+      {
+        "label": "D",
+        "text": "Strict structural rules govern which fields can serve as effective shard keys. MongoDB prohibits array fields and specialized indexes such as geospatial indexes from acting as shard keys, and while MongoDB 4.2 allows updating a document's shard key value, the immutable identifier field remains an exception. Equally critical is high cardinality: a low-cardinality field with only three distinct values restricts the cluster to at most three indivisible chunks, requiring a compound key with a more variable field to permit finer partitioning. Finally, when uneven chunk placement is intentional, administrators should rely on zoned sharding rather than combining manual chunk moves with an active balancer, which would otherwise reshuffle chunks back into uniform counts. Similarly, isolating high-priority collections on dedicated hardware or excluding them from premium shards is achieved cleanly through overlapping zone definitions rather than disabling automatic balancing permanently."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "summary_completion",
+      "multiple_choice"
+    ],
+    "selection_rationale": "Bài đọc học thuật cô đọng toàn bộ khung quyết định chọn Shard Key của Chương 16: từ mục tiêu latency/throughput, ba mô hình phân phối (ascending, random, location-based), các chiến lược hashed và multi-hotspot đến giới hạn cấu trúc và cardinality. Ba dạng bài True/False/Not Given, Summary Completion và Multiple Choice kiểm tra đồng thời độ chính xác chi tiết, từ vựng chuyên ngành và tư duy đánh đổi kiến trúc.",
+    "sections": [
+      {
+        "id": "ac9a7038-53c4-4a83-8898-2a9dad8f2a52",
+        "question_type": "tfng",
+        "items": [
+          {
+            "id": "b1b83861-fb3d-47a3-acb4-cb9ccdc2060f",
+            "order_index": 1,
+            "prompt": "Once a collection has been sharded in MongoDB, administrators can freely replace its shard key with a different field.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Đoạn A khẳng định cấu trúc shard key của một collection không thể bị thay đổi sau khi đã bật sharding.",
+            "evidence": {
+              "paragraph_label": "A",
+              "quote": "a collection's shard key structure cannot be altered once sharding is enabled."
+            },
+            "correct_option_ids": [
+              "FALSE"
+            ]
+          },
+          {
+            "id": "09e3760d-7b53-4d3c-b0a3-caed7eddf540",
+            "order_index": 2,
+            "prompt": "In MongoDB 4.2, top chunk optimization was introduced to help address the write concentration problem of ascending shard keys.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Đoạn B nêu rõ MongoDB 4.2 đã giới thiệu top chunk optimization để giảm thiểu điểm nghẽn của ascending shard keys.",
+            "evidence": {
+              "paragraph_label": "B",
+              "quote": "MongoDB 4.2 introduced top chunk optimization to mitigate this bottleneck."
+            },
+            "correct_option_ids": [
+              "TRUE"
+            ]
+          },
+          {
+            "id": "a2d6fa49-6a12-401d-9a24-188938aee70d",
+            "order_index": 3,
+            "prompt": "A hashed shard key preserves the original ordering of floating-point values so that targeted range queries remain efficient.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Đoạn C nêu rõ hashed keys không thể hỗ trợ targeted range queries và còn làm tròn số thực dấu phẩy động về số nguyên trước khi băm.",
+            "evidence": {
+              "paragraph_label": "C",
+              "quote": "hashed keys cannot support targeted range queries, forbid unique constraints, and round floating-point numbers to whole integers prior to hashing."
+            },
+            "correct_option_ids": [
+              "FALSE"
+            ]
+          },
+          {
+            "id": "d84466e3-669e-479c-b6d7-97d0e8700db4",
+            "order_index": 4,
+            "prompt": "GridFS collections require disabling the balancer permanently before any hashed index can be created.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Bài đọc không hề đề cập đến GridFS hay việc phải tắt balancer vĩnh viễn trước khi tạo hashed index.",
+            "evidence": {
+              "paragraph_label": "D",
+              "quote": "administrators should rely on zoned sharding rather than combining manual chunk moves with an active balancer"
+            },
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ]
+          }
+        ],
+        "engine": "choice",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN."
+      },
+      {
+        "id": "20e7071e-94fd-413e-88f7-ecd957d7b1c8",
+        "question_type": "summary_completion",
+        "gaps": [
+          {
+            "id": "cc32affa-011e-473b-a4e5-3542b243db25",
+            "order_index": 5,
+            "gap_key": "gap_1",
+            "accepted_answers": [
+              "scatter-gather"
+            ],
+            "explanation": "Đoạn A chỉ ra rằng nếu thiếu shard key, router phải phát tán các yêu cầu 'scatter-gather' tới toàn bộ các shard.",
+            "evidence": {
+              "paragraph_label": "A",
+              "quote": "the query router must broadcast scatter-gather requests to every shard in the fleet, eroding horizontal scalability."
+            }
+          },
+          {
+            "id": "c6f59810-6016-40c1-940f-6700e4204e14",
+            "order_index": 6,
+            "gap_key": "gap_2",
+            "accepted_answers": [
+              "max chunk"
+            ],
+            "explanation": "Đoạn B gọi khoảng cao nhất nơi mọi bản ghi tăng dần mới đổ vào là 'max chunk'.",
+            "evidence": {
+              "paragraph_label": "B",
+              "quote": "Ascending keys such as ObjectIds or timestamps direct every new insert into the highest range—known as the max chunk—concentrating all write load onto a single shard"
+            }
+          },
+          {
+            "id": "4985a2ec-ce4a-4d4b-9910-4ed81cbab738",
+            "order_index": 7,
+            "gap_key": "gap_3",
+            "accepted_answers": [
+              "zoned sharding"
+            ],
+            "explanation": "Đoạn B cho biết khóa theo vị trí kết hợp với 'zoned sharding' giúp ghim các dải khóa cụ thể vào các shard được chỉ định.",
+            "evidence": {
+              "paragraph_label": "B",
+              "quote": "location-based keys paired with zoned sharding pin specific key ranges to designated shards."
+            }
+          },
+          {
+            "id": "31f188be-be6d-4ad7-b222-75b8a4464c10",
+            "order_index": 8,
+            "gap_key": "gap_4",
+            "accepted_answers": [
+              "multi-hotspot"
+            ],
+            "explanation": "Đoạn C mô tả chiến lược 'multi-hotspot' ghép tiền tố ngẫu nhiên thô với hậu tố tăng dần trong compound shard key.",
+            "evidence": {
+              "paragraph_label": "C",
+              "quote": "An alternative known as the multi-hotspot approach pairs a coarse random prefix with an ascending suffix in a compound shard key"
+            }
+          },
+          {
+            "id": "9f21b3b8-b46f-41aa-9148-38e009506950",
+            "order_index": 9,
+            "gap_key": "gap_5",
+            "accepted_answers": [
+              "high cardinality",
+              "cardinality"
+            ],
+            "explanation": "Đoạn D nhấn mạnh tầm quan trọng của 'high cardinality' vì trường chỉ có 3 giá trị sẽ giới hạn cụm tối đa 3 chunk không thể tách.",
+            "evidence": {
+              "paragraph_label": "D",
+              "quote": "Equally critical is high cardinality: a low-cardinality field with only three distinct values restricts the cluster to at most three indivisible chunks"
+            }
+          }
+        ],
+        "engine": "text_gap",
+        "instruction": "Complete the summary below using NO MORE THAN TWO WORDS from the passage for each gap.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "body": "In large clusters, queries lacking the shard key trigger costly {{gap_1}} requests across all shards. When using an ascending key, all new inserts land in the {{gap_2}}, overloading one shard. To comply with regulations such as GDPR, teams combine location-based keys with {{gap_3}}. Meanwhile, the {{gap_4}} strategy pairs a coarse random prefix with an ascending suffix to keep writes balanced yet sequential. Finally, a shard key with only three distinct values lacks {{gap_5}}, limiting the cluster to three indivisible chunks."
+          }
+        ]
+      },
+      {
+        "id": "dfd6c7b7-554b-4c9a-93d1-46a9c9a257b5",
+        "question_type": "multiple_choice",
+        "items": [
+          {
+            "id": "a9502b70-cffa-47ed-94dc-aaa27dfd80bd",
+            "order_index": 10,
+            "prompt": "According to Paragraph B, what is the main drawback of randomly distributed shard keys?",
+            "options": [
+              {
+                "id": "A",
+                "text": "They force the balancer to migrate chunks continuously between shards."
+              },
+              {
+                "id": "B",
+                "text": "Random access performance drops significantly once the data size exceeds available RAM."
+              },
+              {
+                "id": "C",
+                "text": "They cannot be used unless zoned sharding is configured beforehand."
+              },
+              {
+                "id": "D",
+                "text": "They direct every new write operation to a single shard."
+              }
+            ],
+            "explanation": "Đoạn B nêu rõ dù khóa ngẫu nhiên chia đều tải ghi và ít migrate, hiệu năng truy cập ngẫu nhiên giảm mạnh khi tập dữ liệu vượt quá dung lượng RAM.",
+            "evidence": {
+              "paragraph_label": "B",
+              "quote": "randomly distributed keys spread writes evenly across shards with minimal migrations, yet random access patterns degrade sharply once the dataset exceeds available RAM."
+            },
+            "correct_option_ids": [
+              "B"
+            ]
+          },
+          {
+            "id": "815068af-e911-4d93-89c7-440cbd5bf022",
+            "order_index": 11,
+            "prompt": "What happens when a hashed shard key is configured on an empty collection, as explained in Paragraph C?",
+            "options": [
+              {
+                "id": "A",
+                "text": "MongoDB immediately creates and distributes empty chunks across all shards."
+              },
+              {
+                "id": "B",
+                "text": "MongoDB waits until the first million inserts before splitting any chunks."
+              },
+              {
+                "id": "C",
+                "text": "MongoDB automatically enables a unique constraint on the hashed field."
+              },
+              {
+                "id": "D",
+                "text": "MongoDB converts the collection into a single-shard deployment."
+              }
+            ],
+            "explanation": "Đoạn C cho biết khi áp dụng hashed shard key cho collection rỗng, MongoDB lập tức chia sẵn và phân phối các chunk rỗng ra toàn bộ các shard.",
+            "evidence": {
+              "paragraph_label": "C",
+              "quote": "when applied to an empty collection, MongoDB immediately pre-splits and distributes empty chunks across all shards so writes scale from the outset."
+            },
+            "correct_option_ids": [
+              "A"
+            ]
+          },
+          {
+            "id": "640c584c-f2d3-405b-ac3e-e98bef734f3e",
+            "order_index": 12,
+            "prompt": "Why does Paragraph D warn against combining manual chunk moves with an active balancer for uneven distributions?",
+            "options": [
+              {
+                "id": "A",
+                "text": "An active balancer rejects manual moves on any collection with high cardinality."
+              },
+              {
+                "id": "B",
+                "text": "The balancer will reshuffle chunks back into equal counts across shards."
+              },
+              {
+                "id": "C",
+                "text": "Manual chunk moves make the `_id` field mutable across the cluster."
+              },
+              {
+                "id": "D",
+                "text": "The balancer converts geospatial indexes into hashed indexes."
+              }
+            ],
+            "explanation": "Đoạn D cảnh báo nếu kết hợp di chuyển chunk thủ công với balancer đang bật, balancer sẽ tự động xáo trộn lại các chunk về số lượng đồng đều giữa các shard.",
+            "evidence": {
+              "paragraph_label": "D",
+              "quote": "administrators should rely on zoned sharding rather than combining manual chunk moves with an active balancer, which would otherwise reshuffle chunks back into uniform counts."
+            },
+            "correct_option_ids": [
+              "B"
+            ]
+          }
+        ],
+        "engine": "choice",
+        "instruction": "Choose the correct letter, A, B, C, or D."
+      }
+    ]
+  }
+}

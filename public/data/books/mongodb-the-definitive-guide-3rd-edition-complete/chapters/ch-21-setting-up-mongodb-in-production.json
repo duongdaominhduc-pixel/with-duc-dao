@@ -1,0 +1,795 @@
+{
+  "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+  "chapter_number": 21,
+  "slug": "ch-21-setting-up-mongodb-in-production",
+  "title": "Chương 21: Setting Up MongoDB in Production (Thiết lập MongoDB trên Production)",
+  "summary": "Chương 21 trình bày các tùy chọn và quy trình thiết yếu để vận hành MongoDB ổn định, an toàn trong môi trường production: cách cô lập tiến trình `mongod` (`--dbpath`, `--port`, `--fork`, `--logpath`, `--logappend`, `--directoryperdb`) và theo dõi `local.startup_log`; cấu hình qua file YAML (`--config`) kết hợp expansion directives (`--configExpand` với `__rest`, `__exec`); dừng server an toàn bằng `db.shutdownServer()`, `force: true`, `SIGINT`/`SIGTERM`; tăng cường bảo mật mạng (`--bind_ip`, `--nounixsocket`, `--noscripting`), mã hóa lưu trữ WiredTiger trên bản Enterprise (`--enableEncryption`, `AES256-CBC`/`AES256-GCM`, KMIP) và TLS/SSL (`--tlsMode`); cùng kỹ thuật quản lý log (`logLevel`, `logComponentVerbosity`, `setProfilingLevel` với ngưỡng `slowms`, và xoay vòng log bằng `SIGUSR1`/`logRotate`).",
+  "questions": [
+    {
+      "id": "7341c9cc-1eca-4384-94b7-5053185db574",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "single_choice",
+      "prompt": "Một kỹ sư vận hành muốn chạy 2 tiến trình `mongod` độc lập trên cùng một máy chủ Linux. Điều kiện bắt buộc nào phải được đáp ứng để tránh lỗi `DBPathInUse` và `SocketException`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cấu hình `--dbpath` và `--port` riêng biệt cho mỗi tiến trình `mongod`."
+        },
+        {
+          "id": "b",
+          "text": "Dùng chung thư mục `/data/db/` nhưng bật thêm cờ `--directoryperdb` cho cả hai tiến trình."
+        },
+        {
+          "id": "c",
+          "text": "Khởi động cả hai tiến trình với `--fork` và cùng trỏ về cổng mặc định `27017`."
+        },
+        {
+          "id": "d",
+          "text": "Xóa thủ công file `mongod.lock` trước khi khởi chạy tiến trình `mongod` thứ hai."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Mỗi tiến trình `mongod` tạo một file `mongod.lock` trong `--dbpath` để khóa quyền sở hữu thư mục dữ liệu và mở một cổng TCP qua `--port`. Nếu dùng chung `dbpath` sẽ gặp lỗi `DBPathInUse`, còn trùng port sẽ gặp `SocketException: Address already in use`. Do đó mỗi instance bắt buộc có `--dbpath` và `--port` riêng. (Tham chiếu: Chương 21 – Mục Starting from the Command Line)",
+      "order_index": 1
+    },
+    {
+      "id": "20d7da01-cadf-4382-9c80-be68285bcd3a",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "single_choice",
+      "prompt": "Khi khởi động `mongod` trên Linux với tùy chọn `--fork`, điều gì xảy ra nếu bạn quên truyền kèm `--logpath` hoặc truyền `--logpath` mà thiếu `--logappend`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thiếu `--logpath` thì `mongod` từ chối fork; thiếu `--logappend` thì log cũ trong file sẽ bị ghi đè mỗi lần khởi động lại."
+        },
+        {
+          "id": "b",
+          "text": "Thiếu `--logpath` thì log tự động gửi về `local.startup_log`; thiếu `--logappend` thì MongoDB không tạo được file log mới."
+        },
+        {
+          "id": "c",
+          "text": "Thiếu `--logpath` vẫn fork bình thường ra `stdout`; thiếu `--logappend` thì file log cũ được tự động nén thành `.gz`."
+        },
+        {
+          "id": "d",
+          "text": "Thiếu `--logpath` sẽ tắt WiredTiger; thiếu `--logappend` sẽ chuyển toàn bộ log sang chế độ `--quiet`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`--fork` chạy `mongod` dưới dạng daemon nền nên không thể in ra terminal, vì vậy MongoDB bắt buộc phải có `--logpath`. Ngoài ra, nếu không có `--logappend`, `mongod` sẽ ghi đè (overwrite) file log hiện có mỗi khi restart, làm mất lịch sử sự cố trước đó. (Tham chiếu: Chương 21 – Mục Starting from the Command Line)",
+      "order_index": 2
+    },
+    {
+      "id": "2a7bb704-2fa0-48ff-9bb4-959425bab399",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "multi_select",
+      "prompt": "Những cảnh báo quan trọng nào có thể xuất hiện trong log khởi động (startup banner) của MongoDB mà quản trị viên cần kiểm tra khi cài đặt mới hoặc nâng cấp? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Máy chủ đang chạy kiến trúc 32-bit vốn không phù hợp cho MongoDB."
+        },
+        {
+          "id": "b",
+          "text": "Tính năng NUMA đang được bật có thể làm giảm nghiêm trọng hiệu năng ứng dụng."
+        },
+        {
+          "id": "c",
+          "text": "Giới hạn số lượng open file descriptors của hệ điều hành quá thấp."
+        },
+        {
+          "id": "d",
+          "text": "Số lượng collection trong database `admin` vượt quá ngưỡng 100."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "MongoDB kiểm tra môi trường khi khởi động và cảnh báo nếu phát hiện hệ thống 32-bit, NUMA đang bật, hoặc giới hạn open file descriptors chưa đủ lớn. Database `admin` không có cảnh báo giới hạn 100 collection như phương án D. (Tham chiếu: Chương 21 – Mục Starting from the Command Line)",
+      "order_index": 3
+    },
+    {
+      "id": "b343dc38-8506-4281-9fbf-f38057fc80a6",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "single_choice",
+      "prompt": "Trong MongoDB 4.2+, tính năng `--configExpand` với hai directive `__rest` và `__exec` giải quyết vấn đề gì khi triển khai cấu hình bằng file YAML?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động chuyển đổi file cấu hình JSON cũ sang định dạng YAML trước khi khởi chạy."
+        },
+        {
+          "id": "b",
+          "text": "Mở rộng dung lượng thư mục `--dbpath` sang một ổ đĩa mạng khi đĩa cục bộ sắp đầy."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép nạp động thông tin nhạy cảm (như mật khẩu, chứng chỉ) từ REST endpoint hoặc lệnh shell thay vì lưu trực tiếp trong file config."
+        },
+        {
+          "id": "d",
+          "text": "Cho phép `mongod` thực thi các hàm JavaScript của client ngay trong file cấu hình."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Expansion directives (`__rest` nạp từ REST endpoint, `__exec` nạp từ shell/terminal command) giúp nạp một phần hoặc toàn bộ cấu hình lúc khởi động mà không phải ghi cứng mật khẩu hay security certificate vào file YAML trên đĩa. (Tham chiếu: Chương 21 – Mục File-Based Configuration)",
+      "order_index": 4
+    },
+    {
+      "id": "cc0f5c7c-6ab1-4a16-bf63-f63ad666d903",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "single_choice",
+      "prompt": "Khi chạy `db.shutdownServer()` trên node **primary** của một replica set, vì sao lệnh này có thể trả về lỗi `\"no secondaries within 10 seconds of my optime\"` (`ok: 0`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì lệnh `shutdown` mặc định chờ secondary bắt kịp dữ liệu để giảm rủi ro rollback, và sẽ hủy tắt nếu không có secondary nào theo kịp trong vài giây."
+        },
+        {
+          "id": "b",
+          "text": "Vì `db.shutdownServer()` chỉ được phép chạy trên node secondary chứ không hỗ trợ trên primary."
+        },
+        {
+          "id": "c",
+          "text": "Vì `mongod` đang chạy với cờ `--fork` nên không thể nhận lệnh dừng từ `mongo` shell."
+        },
+        {
+          "id": "d",
+          "text": "Vì user đang đứng ở database `local` thay vì `test` khi gọi lệnh dừng server."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trên primary, `shutdown` sẽ step down và đợi secondary bắt kịp optime nhằm hạn chế rollback. Nếu không có secondary nào theo kịp trong khoảng thời gian chờ, lệnh sẽ thất bại để bảo vệ an toàn dữ liệu; muốn ép tắt phải dùng `{\"shutdown\": 1, \"force\": true}` hoặc gửi `SIGINT`/`SIGTERM`. (Tham chiếu: Chương 21 – Mục Stopping MongoDB)",
+      "order_index": 5
+    },
+    {
+      "id": "c87148aa-b9c6-4cf1-9cff-f9473e0c52d1",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "single_choice",
+      "prompt": "So sánh hành vi của `db.adminCommand({\"shutdown\": 1, \"force\": true})`, `SIGINT` và `SIGTERM` đối với một tiến trình `mongod` đang chạy:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả ba đều ngắt điện đột ngột tiến trình ngay lập tức mà không flush dữ liệu từ RAM xuống đĩa."
+        },
+        {
+          "id": "b",
+          "text": "Cả ba đều thực hiện clean shutdown (chờ thao tác đang chạy, đóng kết nối, flush dữ liệu xuống đĩa), nhưng vẫn có thể còn dữ liệu chưa replicate."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ có `SIGINT` thực hiện clean shutdown, còn `SIGTERM` và `force: true` sẽ làm hỏng file dữ liệu WiredTiger."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ có `force: true` mới dùng được trên Linux, còn `SIGINT` và `SIGTERM` chỉ dành cho Windows."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Cả `force: true`, `SIGINT` (`kill -2 <PID>` hoặc `Ctrl-C`) và `SIGTERM` (`kill <PID>`) đều khiến `mongod` thực hiện clean shutdown: hoàn tất tác vụ đang chạy, đóng kết nối và flush dữ liệu xuống đĩa. Tuy nhiên vì không đợi secondary bắt kịp như `shutdown` thường, vẫn có thể tồn tại dữ liệu chưa kịp replicate. (Tham chiếu: Chương 21 – Mục Stopping MongoDB)",
+      "order_index": 6
+    },
+    {
+      "id": "ad14c8f4-3927-4d26-8204-8f96f9114bf6",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "single_choice",
+      "prompt": "Một hệ thống dùng sharded cluster cần nâng cấp bảo mật bằng cách bật `--noscripting` trong file cấu hình. Tác dụng phụ nào có thể xảy ra khi vận hành?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Toàn bộ các kết nối qua TCP port `27017` sẽ bị từ chối mặc định."
+        },
+        {
+          "id": "b",
+          "text": "Tiến trình `mongod` không thể ghi log vào collection `local.startup_log`."
+        },
+        {
+          "id": "c",
+          "text": "WiredTiger sẽ tự động tắt tính năng mã hóa dữ liệu `--enableEncryption`."
+        },
+        {
+          "id": "d",
+          "text": "Một số lệnh shell helper phụ thuộc JavaScript phía server như `sh.status()` sẽ báo lỗi khi thực thi."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`--noscripting` vô hiệu hóa việc thực thi JavaScript phía server để giảm lỗ hổng bảo mật. Tuy nhiên, một số helper trong shell như `sh.status()` giả định server có sẵn JavaScript nên sẽ phát sinh lỗi nếu chạy khi `--noscripting` đang bật. (Tham chiếu: Chương 21 – Mục Security)",
+      "order_index": 7
+    },
+    {
+      "id": "5b2fc3c3-d14a-46b3-b8d0-a5e1290829e2",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "single_choice",
+      "prompt": "Kể từ MongoDB 3.6, hành vi mặc định của `--bind_ip` trên `mongod` và `mongos` là gì, và điều này ảnh hưởng thế nào khi triển khai config server hoặc shard?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mặc định lắng nghe trên tất cả IP công khai (`0.0.0.0`), nên phải dùng `--bind_ip` để thu hẹp về `localhost`."
+        },
+        {
+          "id": "b",
+          "text": "Mặc định chỉ bind vào `localhost`; do đó config server và shard cần cấu hình `--bind_ip` / `net.bindIp` sang địa chỉ mạng nội bộ khác `localhost` để các máy khác kết nối được."
+        },
+        {
+          "id": "c",
+          "text": "Mặc định chỉ bind vào UNIX domain socket và bỏ qua hoàn toàn giao thức TCP/IP."
+        },
+        {
+          "id": "d",
+          "text": "Mặc định tự động mở cổng cho mọi IP trong cùng VLAN mà không cần cấu hình `net.bindIp`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Từ MongoDB 3.6, `mongod` và `mongos` mặc định bind vào `localhost` để tránh phơi bày instance chưa bảo mật ra ngoài. Riêng config server và các shard phải giao tiếp với các máy chủ khác trong cluster, nên bắt buộc phải cấu hình địa chỉ non-localhost (mạng nội bộ) qua `--bind_ip` hoặc `net.bindIp`. (Tham chiếu: Chương 21 – Mục Security)",
+      "order_index": 8
+    },
+    {
+      "id": "26305cda-6b01-4468-bd23-24b244c966d4",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "multi_select",
+      "prompt": "Phát biểu nào sau đây ĐÚNG về tính năng mã hóa dữ liệu lưu trữ (Encryption at Rest) và mã hóa đường truyền (TLS/SSL) trong MongoDB? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Encryption at rest trong WiredTiger (`--enableEncryption`) chỉ có trên MongoDB Enterprise, không hỗ trợ ở bản Community."
+        },
+        {
+          "id": "b",
+          "text": "Mã hóa đường truyền qua TLS/SSL (`--tlsMode`) được hỗ trợ trên tất cả các phiên bản MongoDB."
+        },
+        {
+          "id": "c",
+          "text": "Từ MongoDB 4.0, MongoDB Enterprise trên Windows không còn hỗ trợ chế độ mã hóa `AES256-GCM`."
+        },
+        {
+          "id": "d",
+          "text": "Khi bật `--enableEncryption`, dữ liệu được mã hóa cả trong bộ nhớ RAM lẫn trên hệ thống file."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Encryption at rest chỉ dành cho bản Enterprise (A đúng), TLS/SSL có trên mọi phiên bản (B đúng), và bản Enterprise trên Windows từ 4.0 bỏ hỗ trợ `AES256-GCM` (C đúng). Phương án D sai vì dữ liệu chỉ không được mã hóa khi nằm trong memory (RAM) và khi truyền (nếu chưa bật TLS/SSL). (Tham chiếu: Chương 21 – Mục Data Encryption & SSL Connections)",
+      "order_index": 9
+    },
+    {
+      "id": "e81b3c8b-9af7-4eb4-9126-c46a57557868",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "single_choice",
+      "prompt": "Vì sao không nên để `logLevel` ở mức `5` liên tục trên hệ thống production đang bận rộn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì mức `5` sẽ tự động tắt cơ chế xoay vòng log `logRotate`."
+        },
+        {
+          "id": "b",
+          "text": "Vì mức `5` chuyển toàn bộ log từ file sang `stdout` ngay cả khi đã cấu hình `--logpath`."
+        },
+        {
+          "id": "c",
+          "text": "Vì mức `5` in ra hầu hết mọi hành động kể cả nội dung từng request, gây lượng ghi I/O rất lớn và làm chậm hệ thống."
+        },
+        {
+          "id": "d",
+          "text": "Vì mức `5` buộc MongoDB phải chạy lại tiến trình preallocation thư mục `--dbpath`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Ở mức `logLevel: 5`, `mongod` ghi lại gần như mọi thao tác và nội dung từng request, tạo ra áp lực I/O khổng lồ lên ổ đĩa và làm suy giảm hiệu năng hệ thống. Nếu cần theo dõi từng thao tác, bật profiling là lựa chọn tốt hơn, và nhớ đưa `logLevel` về `0` sau khi debug xong. (Tham chiếu: Chương 21 – Mục Logging)",
+      "order_index": 10
+    },
+    {
+      "id": "e7ae604f-aadd-4740-9a8f-d535a6b43751",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "single_choice",
+      "prompt": "Một DBA chạy hai lệnh sau trong shell: `db.setProfilingLevel(1, 500)` rồi sau đó chạy `db.setProfilingLevel(0)`. Ngưỡng thời gian (slowms) để MongoDB ghi log các truy vấn chậm lúc này là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quay về mặc định `100` ms vì profiling đã bị tắt."
+        },
+        {
+          "id": "b",
+          "text": "Bằng `0` ms, nghĩa là mọi truy vấn đều bị ghi vào file log."
+        },
+        {
+          "id": "c",
+          "text": "Tăng lên `1000` ms tự động theo hệ số nhân của lệnh tắt profiling."
+        },
+        {
+          "id": "d",
+          "text": "Vẫn giữ mức `500` ms làm ngưỡng ghi log slow query cho tất cả các database."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Lệnh `db.setProfilingLevel(0)` tắt bộ profiling, nhưng giá trị ngưỡng `500` ms đã thiết lập trước đó vẫn tiếp tục được giữ nguyên làm ngưỡng ghi log các truy vấn chậm trên toàn bộ các database (tương đương tham số `--slowms`). (Tham chiếu: Chương 21 – Mục Logging)",
+      "order_index": 11
+    },
+    {
+      "id": "d3b45a89-95fb-4926-9371-f1b197a6f6ec",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "question_type": "multi_select",
+      "prompt": "Những điều kiện và phương thức nào áp dụng cho việc xoay vòng log (log rotation) trong MongoDB? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tiến trình `mongod` bắt buộc phải được khởi động kèm tùy chọn `--logpath` mới có thể xoay vòng log."
+        },
+        {
+          "id": "b",
+          "text": "Có thể gửi tín hiệu hệ điều hành `SIGUSR1` tới tiến trình `mongod` để thực hiện log rotation."
+        },
+        {
+          "id": "c",
+          "text": "Có thể chạy lệnh quản trị `db.adminCommand({\"logRotate\": 1})` từ shell."
+        },
+        {
+          "id": "d",
+          "text": "Có thể xoay vòng log ngay cả khi `mongod` đang ghi log trực tiếp ra `stdout` với cờ `--quiet`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "MongoDB hỗ trợ xoay vòng log bằng tín hiệu `SIGUSR1` hoặc lệnh `db.adminCommand({\"logRotate\": 1})`, nhưng điều kiện tiên quyết là `mongod` phải được khởi động với `--logpath` (nếu ghi ra `stdout` thì không thể rotate). (Tham chiếu: Chương 21 – Mục Logging)",
+      "order_index": 12
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "7b97ea44-34d5-4c0c-8dae-4ba3c1912326",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Hai tùy chọn bắt buộc phải tách riêng khi chạy nhiều `mongod` trên cùng một máy chủ?",
+      "back_text": "`--dbpath` (mặc định `/data/db/`) và `--port` (mặc định `27017`).\nDùng chung `dbpath` gây lỗi `DBPathInUse` do `mongod.lock`; trùng port gây `SocketException`.",
+      "hint": "Thư mục dữ liệu và cổng",
+      "order_index": 1
+    },
+    {
+      "id": "32a8eeb3-c80b-402b-8825-1cb615f744d5",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Quy tắc bắt buộc khi dùng `--fork` và lý do nên kèm `--logappend`?",
+      "back_text": "- `--fork` (chạy daemon trên Unix) **bắt buộc** đi kèm `--logpath`.\n- Nên thêm `--logappend` để nối tiếp log mới thay vì ghi đè xóa mất log cũ.",
+      "hint": "Chạy nền và nối log",
+      "order_index": 2
+    },
+    {
+      "id": "ed68585c-a5d2-4f9b-8220-ffc89e5bef7b",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Lợi ích của tùy chọn `--directoryperdb` trong vận hành production?",
+      "back_text": "Đặt mỗi database vào một thư mục riêng, cho phép mount các DB lên ổ đĩa khác nhau (vd: `local` lên đĩa riêng cho replication, DB tải cao lên đĩa nhanh hơn).",
+      "hint": "Tách thư mục từng database",
+      "order_index": 3
+    },
+    {
+      "id": "740e3515-f8ea-414c-9872-2bb060f92081",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Collection nào lưu thông tin phiên bản, hệ thống và các cờ khởi động của `mongod`?",
+      "back_text": "`local.startup_log`\nTruy vấn bản ghi mới nhất: `use local; db.startup_log.find().sort({startTime: -1}).limit(1).pretty()`",
+      "hint": "Nhật ký khởi động trong local",
+      "order_index": 4
+    },
+    {
+      "id": "04aaed78-6f14-4996-9e7e-7d0abe47e5f6",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Định dạng file cấu hình MongoDB từ bản 2.6 và cờ để nạp file cấu hình?",
+      "back_text": "Định dạng **YAML**, nạp qua cờ `-f` hoặc `--config` (vd: `mongod --config ~/.mongodb.conf`).",
+      "hint": "Định dạng YAML và cờ nạp",
+      "order_index": 5
+    },
+    {
+      "id": "99dcfe84-b8ef-4b74-81c7-e1a22f4482f3",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Hai expansion directives của `--configExpand` (MongoDB 4.2+) và công dụng?",
+      "back_text": "- `__rest`: nạp giá trị/file config từ REST endpoint.\n- `__exec`: nạp từ lệnh shell/terminal.\nGiúp không phải lưu mật khẩu/certificate trực tiếp trong file YAML.",
+      "hint": "Nạp động cấu hình bảo mật",
+      "order_index": 6
+    },
+    {
+      "id": "97ee90e1-6451-4bf8-8e36-5123a35f7fb1",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Cách tắt MongoDB sạch sẽ nhất và hành vi đặc biệt trên replica set primary?",
+      "back_text": "`use admin; db.shutdownServer()`.\nTrên primary, nó step down và chờ secondary bắt kịp để tránh rollback; nếu không kịp sẽ hủy tắt trừ khi dùng `\"force\": true`.",
+      "hint": "Lệnh dừng an toàn trên admin",
+      "order_index": 7
+    },
+    {
+      "id": "f8b09842-2eca-4e56-9d3b-b14811acd33e",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Hai tín hiệu hệ điều hành thực hiện clean shutdown tương đương `{\"shutdown\": 1, \"force\": true}`?",
+      "back_text": "`SIGINT` (`Ctrl-C` hoặc `kill -2 <PID>`) và `SIGTERM` (`kill <PID>`).\nĐều chờ tác vụ xong, đóng kết nối và flush dữ liệu xuống đĩa.",
+      "hint": "Tín hiệu ngắt tiến trình Unix",
+      "order_index": 8
+    },
+    {
+      "id": "e5f0d5a0-b690-485e-9cd1-5c90a1db2e17",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Mặc định `--bind_ip` từ MongoDB 3.6 là gì và cần chỉnh thế nào cho shard/config server?",
+      "back_text": "Mặc định bind vào `localhost` (chỉ nhận kết nối cùng máy). Config server và shard phải cấu hình IP mạng nội bộ (non-localhost) qua `--bind_ip` / `net.bindIp`.",
+      "hint": "Giới hạn giao diện mạng",
+      "order_index": 9
+    },
+    {
+      "id": "9d617f8b-3e0c-4059-ac05-ddc45bb0a583",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Tác dụng và lưu ý khi bật `--nounixsocket` và `--noscripting`?",
+      "back_text": "- `--nounixsocket`: tắt kết nối qua UNIX domain socket.\n- `--noscripting`: tắt JavaScript phía server (lưu ý: sẽ làm lỗi các helper cần JS như `sh.status()`).",
+      "hint": "Tắt socket và JavaScript server",
+      "order_index": 10
+    },
+    {
+      "id": "5645c960-fa2c-4ae5-a21f-efcc97dcd081",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Phân biệt phiên bản hỗ trợ Encryption at Rest và TLS/SSL trong MongoDB?",
+      "back_text": "- **Encryption at Rest** (`--enableEncryption`): chỉ có trên **MongoDB Enterprise**.\n- **TLS/SSL** (`--tlsMode`): có trên **tất cả** các phiên bản MongoDB.",
+      "hint": "Enterprise vs mọi phiên bản",
+      "order_index": 11
+    },
+    {
+      "id": "f641532a-af92-4d5c-a546-2b262ce1c0fc",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Hai cipher mode của WiredTiger Encryption at Rest và lưu ý trên Windows từ MongoDB 4.0?",
+      "back_text": "`AES256-CBC` và `AES256-GCM` (cấu hình qua `--encryptionCipherMode`).\nTừ MongoDB 4.0, bản Enterprise trên Windows không còn hỗ trợ `AES256-GCM`.",
+      "hint": "Chế độ mã hóa và Windows",
+      "order_index": 12
+    },
+    {
+      "id": "51c36e23-310a-4783-bb81-0309e15f1ebb",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Cách đổi mức log chi tiết (verbosity) khi đang chạy và lưu ý ở mức `5`?",
+      "back_text": "`db.adminCommand({\"setParameter\": 1, \"logLevel\": 3})` (hoặc `logComponentVerbosity` cho từng thành phần).\nMức `5` ghi mọi request gây I/O rất lớn; nhớ trả về `0` sau khi debug.",
+      "hint": "Điều chỉnh mức chi tiết log",
+      "order_index": 13
+    },
+    {
+      "id": "0406de4d-08da-448a-a912-331766728aae",
+      "chapter_id": "a3eb009c-e201-4b45-9f29-3cdbd9043bf0",
+      "front_text": "Ngưỡng slow query mặc định và hai cách xoay vòng log (`logRotate`)?",
+      "back_text": "- Ngưỡng mặc định: `100 ms` (đổi qua `db.setProfilingLevel(1, <ms>)` hoặc `--slowms`).\n- Xoay vòng log (cần `--logpath`): gửi `SIGUSR1` hoặc chạy `db.adminCommand({\"logRotate\": 1})`.",
+      "hint": "Ngưỡng truy vấn chậm và rotate",
+      "order_index": 14
+    }
+  ],
+  "reading": {
+    "id": "327dc5b5-644b-4e04-a24e-62a9b903385b",
+    "title": "Operational Hardening and Configuration Management for Production MongoDB",
+    "word_count": 506,
+    "estimated_minutes": 5,
+    "selected_types": [
+      "tfng",
+      "matching_headings",
+      "table_completion"
+    ],
+    "selection_rationale": "Bài đọc về vận hành MongoDB trên production kết hợp 3 dạng IELTS Academic Reading: (1) `tfng` kiểm tra độ chính xác khi đọc các quy tắc kỹ thuật (khóa `DBPathInUse`, hỗ trợ `AES256-GCM` trên Windows, ngưỡng slow query); (2) `matching_headings` yêu cầu nắm bắt ý chính bao trùm của từng đoạn A–D; (3) `table_completion` hệ thống hóa nhanh các cờ dòng lệnh, tín hiệu và chế độ mã hóa trong môi trường thực tế.",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Deploying MongoDB in a production environment requires moving beyond default development flags toward explicit process isolation and persistent configuration. Each mongod instance running on a shared host must be assigned its own storage directory via --dbpath and a distinct network port via --port, because starting two processes against the same data directory triggers a DBPathInUse lock conflict while port collisions raise a SocketException. On Unix-like operating systems, administrators frequently pass --fork to daemonize the server; however, this flag mandates --logpath so output is redirected to disk, and combining it with --logappend prevents older diagnostic records from being overwritten upon restart. In addition, enabling --directoryperdb places each database in its own subdirectory so high-traffic collections or replication logs can reside on faster dedicated disks. Every startup also records environment metadata, build flags, and command-line arguments inside the local.startup_log collection, providing a reliable audit trail across upgrades."
+      },
+      {
+        "label": "B",
+        "text": "For repeatable deployments, command-line arguments are typically replaced by YAML configuration files loaded through -f or --config. Beginning in MongoDB 4.2, the --configExpand flag introduced __rest and __exec expansion directives, enabling sensitive credentials or entire configuration blocks to be fetched dynamically from REST endpoints or shell commands rather than stored in plaintext files. Equally critical is graceful termination. Running db.shutdownServer() against the admin database on a replica set primary steps the node down and waits for a secondary to catch up, reducing rollback risk. If no secondary catches up within a short window, the shutdown aborts unless forced via {\"shutdown\": 1, \"force\": true} or terminated cleanly with SIGINT or SIGTERM signals, which flush pending writes to disk before halting."
+      },
+      {
+        "label": "C",
+        "text": "Hardening a production cluster demands strict network boundaries and minimal attack surfaces. MongoDB servers should sit behind firewalls on private networks rather than public IP addresses, and since version 3.6, mongod and mongos bind exclusively to localhost by default unless overridden with --bind_ip. Administrators can further disable local filesystem socket connections using --nounixsocket and block server-side JavaScript execution with --noscripting, though disabling JavaScript breaks shell helpers such as sh.status(). While transport encryption via --tlsMode is available across all MongoDB editions using native operating system libraries, encryption at rest in WiredTiger is restricted to MongoDB Enterprise. Enterprise deployments enable --enableEncryption, supply keys through --encryptionKeyFile or KMIP, and choose between AES256-CBC and AES256-GCM cipher modes—noting that MongoDB 4.0 dropped AES256-GCM support on Windows."
+      },
+      {
+        "label": "D",
+        "text": "Effective observability relies on balanced logging and proactive log rotation. Although --quiet suppresses routine messages, retaining the default verbosity preserves essential startup warnings—such as 32-bit architectures, enabled NUMA, or insufficient open file descriptor limits—without exhausting disk capacity. When diagnosing specific issues, operators can raise verbosity temporarily via db.adminCommand({\"setParameter\": 1, \"logLevel\": 3}) or target individual subsystems using logComponentVerbosity, then reset the level to zero afterward because level 5 logs every request payload and creates heavy I/O overhead. Similarly, adjusting the default 100 ms slow-query threshold with db.setProfilingLevel(1, 500) persists the new threshold in server logs even after profiling is turned off. Finally, when started with --logpath, log files can be rotated via cron jobs sending SIGUSR1 or executing the logRotate admin command."
+      }
+    ],
+    "sections": [
+      {
+        "id": "f5539e65-a399-4c01-be0b-da43a8667db3",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "67cea718-4215-4279-bd19-cae6f2471294",
+            "order_index": 1,
+            "prompt": "Using --fork on Unix-like systems requires pairing it with --logpath so server output is written to disk.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "On Unix-like operating systems, administrators frequently pass --fork to daemonize the server; however, this flag mandates --logpath so output is redirected to disk, and combining it with --logappend prevents older diagnostic records from being overwritten upon restart."
+            },
+            "explanation": "Đoạn A khẳng định cờ `--fork` bắt buộc phải đi kèm `--logpath` để chuyển hướng đầu ra xuống đĩa."
+          },
+          {
+            "id": "9839df05-73ab-457d-b084-76370be35e4c",
+            "order_index": 2,
+            "prompt": "From MongoDB 4.0 onward, Windows deployments of MongoDB Enterprise can still use AES256-GCM for encryption at rest.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Enterprise deployments enable --enableEncryption, supply keys through --encryptionKeyFile or KMIP, and choose between AES256-CBC and AES256-GCM cipher modes—noting that MongoDB 4.0 dropped AES256-GCM support on Windows."
+            },
+            "explanation": "Đoạn C nêu rõ từ MongoDB 4.0 đã ngừng hỗ trợ `AES256-GCM` trên Windows."
+          },
+          {
+            "id": "bc276b49-fd30-4e99-82a2-d0307f410775",
+            "order_index": 3,
+            "prompt": "Disabling server-side JavaScript with --noscripting causes certain shell helpers like sh.status() to fail.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Administrators can further disable local filesystem socket connections using --nounixsocket and block server-side JavaScript execution with --noscripting, though disabling JavaScript breaks shell helpers such as sh.status()."
+            },
+            "explanation": "Đoạn C xác nhận việc tắt JavaScript với `--noscripting` làm hỏng các shell helper như `sh.status()`."
+          },
+          {
+            "id": "fa37c5e2-3a71-4c9a-b538-c8276260232b",
+            "order_index": 4,
+            "prompt": "MongoDB Enterprise's KMIP integration automatically rotates database master keys every 30 days.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Enterprise deployments enable --enableEncryption, supply keys through --encryptionKeyFile or KMIP, and choose between AES256-CBC and AES256-GCM cipher modes—noting that MongoDB 4.0 dropped AES256-GCM support on Windows."
+            },
+            "explanation": "Đoạn C chỉ nhắc đến việc cấp key qua KMIP, hoàn toàn không đề cập chu kỳ xoay vòng master key 30 ngày."
+          }
+        ]
+      },
+      {
+        "id": "9b6efe22-3fe7-4094-8a52-b8b3e0cd5b12",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "The reading passage has four paragraphs, A–D. Choose the correct heading for each paragraph from the list of headings below.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "i",
+            "text": "Dynamic configuration loading and graceful server termination"
+          },
+          {
+            "id": "ii",
+            "text": "Balancing diagnostic verbosity, slow-query thresholds, and log rotation"
+          },
+          {
+            "id": "iii",
+            "text": "Process isolation, daemonization, and startup auditing"
+          },
+          {
+            "id": "iv",
+            "text": "Network binding restrictions and multi-layer encryption options"
+          },
+          {
+            "id": "v",
+            "text": "Automated shard key selection for high-throughput clusters"
+          },
+          {
+            "id": "vi",
+            "text": "Migrating legacy relational schemas to YAML documents"
+          }
+        ],
+        "items": [
+          {
+            "id": "2abc7bfe-fc2e-4763-bbd7-1ef92c7fb027",
+            "order_index": 5,
+            "prompt": "Paragraph A",
+            "correct_option_id": "iii",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Deploying MongoDB in a production environment requires moving beyond default development flags toward explicit process isolation and persistent configuration."
+            },
+            "explanation": "Đoạn A tập trung vào cô lập tiến trình (`--dbpath`, `--port`), chạy nền (`--fork`, `--logpath`) và audit khởi động (`local.startup_log`)."
+          },
+          {
+            "id": "fe11e9e7-4b1c-4d26-ae13-eb166261abf6",
+            "order_index": 6,
+            "prompt": "Paragraph B",
+            "correct_option_id": "i",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Beginning in MongoDB 4.2, the --configExpand flag introduced __rest and __exec expansion directives, enabling sensitive credentials or entire configuration blocks to be fetched dynamically from REST endpoints or shell commands rather than stored in plaintext files."
+            },
+            "explanation": "Đoạn B trình bày nạp cấu hình động qua `--configExpand` và cơ chế tắt server an toàn (`db.shutdownServer()`, `SIGINT`/`SIGTERM`)."
+          },
+          {
+            "id": "ae7a34a3-857b-45d6-be85-2b16d16ceac6",
+            "order_index": 7,
+            "prompt": "Paragraph C",
+            "correct_option_id": "iv",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Hardening a production cluster demands strict network boundaries and minimal attack surfaces."
+            },
+            "explanation": "Đoạn C bao quát giới hạn mạng (`--bind_ip`, `--nounixsocket`, `--noscripting`) và mã hóa đường truyền (`--tlsMode`) lẫn mã hóa lưu trữ (`--enableEncryption`)."
+          },
+          {
+            "id": "2d3956c3-20b6-4b44-b1c1-86c05f1a3ec9",
+            "order_index": 8,
+            "prompt": "Paragraph D",
+            "correct_option_id": "ii",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Effective observability relies on balanced logging and proactive log rotation."
+            },
+            "explanation": "Đoạn D giải thích cách cân bằng mức độ log (`logLevel`), ngưỡng truy vấn chậm (`setProfilingLevel`) và xoay vòng log (`SIGUSR1`, `logRotate`)."
+          }
+        ]
+      },
+      {
+        "id": "acf328c1-abc9-4860-9364-a2bd5c6103fa",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table below summarizing key MongoDB production options and operational behaviors. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "Operational Area",
+            "Flag / Mechanism",
+            "Key Behavior or Constraint"
+          ],
+          "rows": [
+            [
+              "Configuration Security",
+              "__rest / __exec",
+              "Enabled via {{gap_1}} to avoid storing secrets in plaintext YAML"
+            ],
+            [
+              "Network Exposure",
+              "Default binding (3.6+)",
+              "Processes bind only to {{gap_2}} unless overridden"
+            ],
+            [
+              "Slow Query Logging",
+              "Default threshold",
+              "Logs queries slower than {{gap_3}} ms even after profiling stops"
+            ],
+            [
+              "Log Maintenance",
+              "Rotation trigger",
+              "Requires --logpath and responds to {{gap_4}} or logRotate"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "e1fd5574-95f8-4ad4-8727-bda39904521c",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "--configExpand"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Beginning in MongoDB 4.2, the --configExpand flag introduced __rest and __exec expansion directives, enabling sensitive credentials or entire configuration blocks to be fetched dynamically from REST endpoints or shell commands rather than stored in plaintext files."
+            },
+            "explanation": "Đoạn B nêu rõ cờ `--configExpand` kích hoạt các directive `__rest` và `__exec`."
+          },
+          {
+            "id": "a7f7c51c-3820-429a-b57e-99b9769dc8e0",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "localhost"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "MongoDB servers should sit behind firewalls on private networks rather than public IP addresses, and since version 3.6, mongod and mongos bind exclusively to localhost by default unless overridden with --bind_ip."
+            },
+            "explanation": "Đoạn C cho biết từ bản 3.6, `mongod` và `mongos` mặc định chỉ bind vào `localhost`."
+          },
+          {
+            "id": "c2ef7868-1ec7-48fd-9665-ae0526046621",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "100"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Similarly, adjusting the default 100 ms slow-query threshold with db.setProfilingLevel(1, 500) persists the new threshold in server logs even after profiling is turned off."
+            },
+            "explanation": "Đoạn D đề cập ngưỡng truy vấn chậm mặc định là `100` ms."
+          },
+          {
+            "id": "bcf6aa0e-c05c-4c56-87fc-35904cf1c10b",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "SIGUSR1"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Finally, when started with --logpath, log files can be rotated via cron jobs sending SIGUSR1 or executing the logRotate admin command."
+            },
+            "explanation": "Đoạn D cho biết log rotation có thể thực hiện bằng cách gửi tín hiệu `SIGUSR1` hoặc lệnh `logRotate`."
+          }
+        ]
+      }
+    ]
+  }
+}

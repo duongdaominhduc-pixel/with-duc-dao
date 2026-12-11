@@ -1,0 +1,1251 @@
+{
+  "chapter_id": "56892ebe-6647-42f3-820f-db269168f0a8",
+  "chapter_number": 17,
+  "slug": "ch-17-sharding-administration",
+  "title": "Chương 17: Sharding Administration (Quản trị Sharding)",
+  "summary": "Chương 17 hướng dẫn quản trị thủ công một sharded cluster trong MongoDB: kiểm tra trạng thái cụm qua sh.status() và các collection trong database config, theo dõi kết nối mạng với connPoolStats và giới hạn --maxConns, thêm/thay đổi thành viên shard và rút shard bằng removeShard/movePrimary, điều phối balancer và kích thước chunk, xử lý jumbo chunks cũng như làm mới cache cấu hình bằng flushRouterConfig.",
+  "questions": [
+    {
+      "id": "f213d2ff-bee1-4311-aeb2-126c3de79509",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Khi cụm có nhiều chunk khiến `sh.status()` chỉ in thống kê tóm tắt số chunk trên mỗi shard, bạn cần gọi lệnh nào để buộc hiển thị chi tiết toàn bộ các chunk?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`sh.status(true)` để bật chế độ hiển thị đầy đủ (verbose)."
+        },
+        {
+          "id": "b",
+          "text": "`sh.status(\"all\")` để liệt kê toàn bộ metadata của `config.chunks`."
+        },
+        {
+          "id": "c",
+          "text": "`db.adminCommand({\"shardStatus\": 1})` trực tiếp trên node primary."
+        },
+        {
+          "id": "d",
+          "text": "`sh.getBalancerState(true)` để xuất bảng phân bố phạm vi shard key."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Theo mặc định, khi số lượng chunk lớn, `sh.status()` chỉ tóm tắt số lượng chunk trên từng shard; truyền tham số `true` (`sh.status(true)`) sẽ bật chế độ verbose để in ra chi tiết từng chunk. (Tham chiếu: Chương 17 – Mục Getting a Summary with sh.status())"
+    },
+    {
+      "id": "ed2af8f5-e411-403d-b200-1e2ac83ca077",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Vì sao tài liệu cảnh báo KHÔNG bao giờ kết nối trực tiếp vào config servers để xem hoặc chỉnh sửa dữ liệu trong database `config`, mà phải đi qua `mongos`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Config servers không hỗ trợ giao thức đọc của MongoDB shell khi truy cập trực tiếp."
+        },
+        {
+          "id": "b",
+          "text": "Kết nối qua `mongos` giúp đồng bộ các config server và ngăn chặn thao tác nguy hiểm như vô tình drop database `config`."
+        },
+        {
+          "id": "c",
+          "text": "Mọi dữ liệu trong `config` chỉ được lưu tạm trên RAM của `mongos` chứ không lưu trên đĩa của config servers."
+        },
+        {
+          "id": "d",
+          "text": "Truy cập trực tiếp config server sẽ tự động kích hoạt chế độ draining toàn bộ shard."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Kết nối tới `mongos` và chạy `use config` đảm bảo `mongos` giữ các config server đồng bộ với nhau và ngăn ngừa những thao tác rủi ro như xóa nhầm database `config`. (Tham chiếu: Chương 17 – Mục Seeing Configuration Information)"
+    },
+    {
+      "id": "76ebf9b8-7035-4f70-bf54-d1286a92128b",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Trong collection `config.shards`, giá trị trường `_id` của mỗi shard được lấy từ đâu và cần tuân thủ điều kiện gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lấy từ địa chỉ IP của node primary và có thể trùng lặp giữa các môi trường."
+        },
+        {
+          "id": "b",
+          "text": "Lấy từ tên replica set của shard đó và mỗi replica set trong cụm phải có tên duy nhất."
+        },
+        {
+          "id": "c",
+          "text": "Do `mongos` tự sinh dưới dạng UUID ngẫu nhiên mỗi lần khởi động lại cụm."
+        },
+        {
+          "id": "d",
+          "text": "Lấy từ tên database đầu tiên được chạy lệnh `enableSharding` trên shard."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trường `_id` trong `config.shards` được lấy trực tiếp từ tên replica set, vì vậy mỗi replica set trong sharded cluster bắt buộc phải có một tên riêng biệt. (Tham chiếu: Chương 17 – Mục config.shards)"
+    },
+    {
+      "id": "3af24e4a-7251-4378-a4af-f3c4c8fd3b59",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Trong `config.databases`, trường `\"primary\"` của một database sharded biểu thị vai trò gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shard đóng vai trò \"home base\", nơi mọi collection mới (không sharded) của database đó được tạo mặc định."
+        },
+        {
+          "id": "b",
+          "text": "Shard duy nhất được phép chạy lệnh `sh.splitAt()` cho database đó."
+        },
+        {
+          "id": "c",
+          "text": "Config server chính đang giữ bản sao dự phòng của database đó."
+        },
+        {
+          "id": "d",
+          "text": "Shard chứa nhiều jumbo chunk nhất của database đó."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trường `primary` chỉ định \"home base\" của database; theo mặc định, tất cả các collection mới tạo trong database đó (trước khi được shard) sẽ nằm trên primary shard này. (Tham chiếu: Chương 17 – Mục config.databases)"
+    },
+    {
+      "id": "40594b28-a50c-4f1b-9c4f-7bd4b6d5c772",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trong một document của `config.chunks`, trường `\"lastmod\"` có giá trị `Timestamp(9, 2)` mang ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chunk có kích thước 9 MB và đã trải qua 2 lần kiểm tra `dataSize`."
+        },
+        {
+          "id": "b",
+          "text": "Thành phần đầu (9) là số lần chunk được migrate sang shard mới; thành phần hai (2) là số lần split."
+        },
+        {
+          "id": "c",
+          "text": "Chunk được tạo lúc 9 giờ 2 phút theo đồng hồ logic toàn cụm."
+        },
+        {
+          "id": "d",
+          "text": "Chunk chứa 9 document và nằm trên shard có mã số 2."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trường `lastmod` theo dõi phiên bản của chunk: thành phần đầu tiên của `Timestamp` phản ánh số lần chunk được di chuyển (migrate) sang shard khác, còn thành phần thứ hai phản ánh số lần chunk bị chia nhỏ (split). (Tham chiếu: Chương 17 – Mục config.chunks)"
+    },
+    {
+      "id": "5ab5ef95-84ba-4370-970e-6ecee58bbf73",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Mục đích của trường `\"lastmodEpoch\"` trong `config.chunks` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đo tổng thời gian (mili-giây) thực hiện bước critical section khi migrate."
+        },
+        {
+          "id": "b",
+          "text": "Xác định chu kỳ tạo của collection nhằm phân biệt các yêu cầu nếu collection bị drop rồi tạo lại ngay với cùng tên."
+        },
+        {
+          "id": "c",
+          "text": "Lưu thời điểm cuối cùng `flushRouterConfig` được gọi trên `mongos`."
+        },
+        {
+          "id": "d",
+          "text": "Đánh dấu giới hạn cận trên (exclusive) của phạm vi shard key."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`lastmodEpoch` định danh kỷ nguyên (epoch) khởi tạo của collection, giúp hệ thống phân biệt chính xác các request tới cùng một tên collection trong trường hợp collection cũ bị xóa và tái tạo tức thì. (Tham chiếu: Chương 17 – Mục config.chunks)"
+    },
+    {
+      "id": "d3e502f4-1d6c-4d08-82e1-e4e3b492770c",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Khi điều tra hiệu năng di chuyển chunk qua `config.changelog`, mỗi lần migration hoàn chỉnh tạo ra bao nhiêu document trong `config.changelog` và ở bước nào dữ liệu được sao chép (\"the critical section\")?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo 2 document; quá trình sao chép dữ liệu trên shard nguồn nằm ở `step 1 of 6`."
+        },
+        {
+          "id": "b",
+          "text": "Tạo 4 document (bắt đầu, `from`, `to`, commit); trên shard nguồn, bước sao chép dữ liệu được ghi là \"the critical section\" từ khoảng bước 4 trở đi."
+        },
+        {
+          "id": "c",
+          "text": "Tạo 1 document duy nhất mang nhãn `what: \"split\"`; toàn bộ sao chép nằm ở bước 6."
+        },
+        {
+          "id": "d",
+          "text": "Tạo 6 document tương ứng 6 bước; không có bước nào ghi nhận thời gian theo mili-giây."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Mỗi lần migrate tạo 4 document trong `config.changelog` (bắt đầu, shard `from`, shard `to`, và commit). Hai document giữa ghi chi tiết thời gian từng bước (`step 1 of 6`..`step 6 of 6`), trong đó việc sao chép dữ liệu và phối hợp cuối ở bước 4+ rất nhạy cảm với mạng. (Tham chiếu: Chương 17 – Mục config.changelog)"
+    },
+    {
+      "id": "46b5af7b-5172-48f0-a801-b32ef7adeae7",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Trong lệnh `db.adminCommand({\"connPoolStats\": 1})`, vì sao số liệu giữa mục `hosts` và `pools` đôi khi có sự chênh lệch nhẹ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `connPoolStats` không khóa (does not take any locks) để tránh ảnh hưởng tới thao tác đang chạy nên số kết nối có thể thay đổi ngay lúc thu thập."
+        },
+        {
+          "id": "b",
+          "text": "Vì `connPoolStats` chỉ đếm kết nối của `NetworkInterfaceTL` mà bỏ qua hoàn toàn pool `global`."
+        },
+        {
+          "id": "c",
+          "text": "Vì `mongos` luôn làm tròn số kết nối lên bội số của 10 trước khi trả về."
+        },
+        {
+          "id": "d",
+          "text": "Vì `hosts` chỉ thống kê các node secondary ẩn (hidden members)."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Để tránh cản trở hoạt động đang diễn ra trên cụm, `connPoolStats` không lấy bất kỳ lock nào khi đọc thống kê, do đó số lượng kết nối có thể biến động nhẹ trong lúc thu thập. (Tham chiếu: Chương 17 – Mục Getting Connection Statistics)"
+    },
+    {
+      "id": "1e521fbb-ffaf-45ad-b583-1becdd9e6913",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Sau khi một lần migrate dữ liệu kết thúc, bạn thấy log của một replica set vẫn nhắc tới các thành viên của replica set khác. Nguyên nhân của hiện tượng này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quá trình `removeShard` bị treo và đang cố sao chép lại toàn bộ collection."
+        },
+        {
+          "id": "b",
+          "text": "Khi migrate, shard tạo một `ReplicaSetMonitor` để theo dõi sức khỏe shard đối tác và `mongod` không bao giờ hủy monitor này; đây là hành vi bình thường."
+        },
+        {
+          "id": "c",
+          "text": "Các `mongos` đang bị lỗi cache nên gửi nhầm truy vấn sang replica set khác."
+        },
+        {
+          "id": "d",
+          "text": "Tùy chọn `--maxConns` đã vượt quá 65.536 kết nối khiến các shard tự gộp thành một replica set."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong quá trình migrate, shard thiết lập `ReplicaSetMonitor` để giám sát replica set phía bên kia và `mongod` giữ nguyên monitor đó chứ không hủy đi. Việc thấy thông điệp log về thành viên của replica set khác là hoàn toàn bình thường. (Tham chiếu: Chương 17 – Mục Getting Connection Statistics)"
+    },
+    {
+      "id": "b6e35b0a-62af-4520-a310-12778f8a6469",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Cấu hình tùy chọn `--maxConns` trên `mongos` có tác dụng và hạn chế thực tế nào khi lượng kết nối từ ứng dụng tăng quá cao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nó tự động đóng các kết nối nhàn rỗi và chuyển hướng request sang `config` server."
+        },
+        {
+          "id": "b",
+          "text": "Nó chỉ ngăn `mongos` tạo thêm kết nối vượt ngưỡng bằng cách chặn (block) các request mới chờ kết nối được giải phóng, nên ứng dụng vẫn phải tự kiểm soát số kết nối."
+        },
+        {
+          "id": "c",
+          "text": "Nó tăng giới hạn mặc định của `mongod` từ 20.000 lên 65.536 kết nối cho mỗi shard."
+        },
+        {
+          "id": "d",
+          "text": "Nó ngăn chặn hoàn toàn hiện tượng reconnection storm khi một node `mongod` bị sập đột ngột."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`--maxConns` chỉ chặn không cho `mongos` mở vượt quá số kết nối quy định; khi chạm ngưỡng, `mongos` sẽ block các request để đợi kết nối rảnh chứ không xử lý khéo hơn, nên bản thân ứng dụng cần giới hạn số kết nối mở ra. (Tham chiếu: Chương 17 – Mục Limiting the Number of Connections)"
+    },
+    {
+      "id": "c58e3ab9-bc55-40b0-a524-e0342d456c8c",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Khi muốn thay đổi thành viên (thêm/bớt node) trong một shard đang là replica set, thao tác chuẩn là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kết nối vào `mongos` và sửa trực tiếp document tương ứng trong `config.shards`."
+        },
+        {
+          "id": "b",
+          "text": "Kết nối trực tiếp tới node primary của shard đó (không qua `mongos`) và chạy lệnh reconfig replica set; `config.shards` sẽ tự động cập nhật."
+        },
+        {
+          "id": "c",
+          "text": "Chạy `db.adminCommand({\"flushRouterConfig\": 1})` trên từng node secondary của shard."
+        },
+        {
+          "id": "d",
+          "text": "Tạm dừng balancer rồi dùng `sh.moveChunk()` chuyển hết chunk khỏi node cần thay thế."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Để thay đổi thành viên của một shard, cần kết nối trực tiếp vào primary của shard đó và thực hiện replica set reconfig; cụm sẽ tự động cập nhật trường `host` trong `config.shards` mà không được sửa tay `config.shards`. (Tham chiếu: Chương 17 – Mục Changing Servers in a Shard)"
+    },
+    {
+      "id": "dcde8753-50d6-4935-b4ea-6f3363b549c6",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Cách đơn giản và an toàn nhất được khuyến nghị để nâng cấp một shard đang chạy dưới dạng standalone server lên thành replica set trong sharded cluster là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sửa trực tiếp chuỗi `host` trong `config.shards` từ standalone thành danh sách 3 node."
+        },
+        {
+          "id": "b",
+          "text": "Thêm một shard replica set mới còn trống vào cụm, sau đó chạy `removeShard` đối với shard standalone để quá trình migration tự chuyển dữ liệu sang."
+        },
+        {
+          "id": "c",
+          "text": "Tắt `mongos`, copy thư mục dữ liệu sang 2 node mới rồi chạy `flushRouterConfig`."
+        },
+        {
+          "id": "d",
+          "text": "Chạy `movePrimary` sang `configRepl` rồi khởi động lại standalone server với cờ `--replSet`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Cách dễ nhất là thêm một replica set shard mới đang trống vào cụm rồi gỡ shard standalone bằng `removeShard`; cơ chế migration sẽ tự động di dời dữ liệu sang shard mới. (Tham chiếu: Chương 17 – Mục Changing a shard from a standalone server to a replica set)"
+    },
+    {
+      "id": "3f1bb971-c5bd-4d89-8d56-6314c81eccc0",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trong quá trình chạy `db.adminCommand({\"removeShard\": \"shard02\"})`, khi tất cả các chunk đã được rút hết nhưng output vẫn báo `dbsToMove: [ \"video\" ]`, bạn phải làm gì để hoàn tất việc gỡ shard?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy `db.adminCommand({\"movePrimary\": \"video\", \"to\": \"shard01\"})` (hoặc drop database `video`), rồi chạy lại `removeShard` để xác nhận hoàn tất."
+        },
+        {
+          "id": "b",
+          "text": "Chạy `sh.setBalancerState(false)` để kết thúc trạng thái draining ngay lập tức."
+        },
+        {
+          "id": "c",
+          "text": "Xóa document `video` khỏi `config.databases` thông qua `mongos`."
+        },
+        {
+          "id": "d",
+          "text": "Chạy `sh.splitAt(\"video.movies\", ...)` để chia nhỏ lại các chunk vừa di dời."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Nếu shard cần gỡ đang là primary shard của một số database (liệt kê trong `dbsToMove`), bạn phải chuyển primary shard bằng `movePrimary` sang shard khác hoặc drop database đó, rồi gọi lại `removeShard` lần cuối để nhận trạng thái `completed`. (Tham chiếu: Chương 17 – Mục Removing a Shard)"
+    },
+    {
+      "id": "5a2ea6f3-522b-4884-9e9c-8250f9bcab1c",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Điều gì xảy ra với tổng số chunk trong cụm khi bạn gỡ bỏ một shard bằng `removeShard` (ví dụ gỡ `test-rs3` khỏi cụm 5 shard có 52 chunk)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tổng số chunk luôn giữ nguyên bằng 52 vì `removeShard` cấm mọi thao tác split."
+        },
+        {
+          "id": "b",
+          "text": "Tổng số chunk có thể tăng lên (ví dụ từ 52 lên 60) do một số chunk cần được split trong quá trình draining trước khi chuyển đi."
+        },
+        {
+          "id": "c",
+          "text": "Tổng số chunk giảm đi một nửa vì các chunk được gộp tự động trước khi migrate."
+        },
+        {
+          "id": "d",
+          "text": "Nếu đổi ý giữa chừng, bạn chỉ cần chạy `removeShard` với tham số `abort: true` để dừng draining."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong quá trình draining, các chunk có thể phải bị split để di chuyển nên tổng số chunk toàn cụm có thể tăng lên (ví dụ 52 thành 60). Ngoài ra, lưu ý rằng một khi đã bắt đầu draining thì không có lệnh dựng sẵn nào để dừng lại. (Tham chiếu: Chương 17 – Mục Removing a Shard)"
+    },
+    {
+      "id": "4e42d006-1520-488b-a7fd-471a6e248ab4",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Sau khi chạy `sh.setBalancerState(false)`, làm thế nào để kiểm tra chắc chắn không còn vòng balancing nào đang chạy dở trên cụm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra `db.locks.find({\"_id\": \"balancer\"})[\"state\"]` trong database `config` xem đã bằng `0` hay chưa."
+        },
+        {
+          "id": "b",
+          "text": "Kiểm tra `db.settings.findOne({\"_id\": \"chunksize\"})` xem giá trị có bằng `0` hay không."
+        },
+        {
+          "id": "c",
+          "text": "Chạy `sh.status()` và xem mục `autosplit` có chuyển thành `no` không."
+        },
+        {
+          "id": "d",
+          "text": "Chạy `db.adminCommand({\"connPoolStats\": 1})` và kiểm tra `totalRefreshing == 0`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`sh.setBalancerState(false)` chỉ ngăn vòng cân bằng mới bắt đầu chứ không dừng ngay vòng đang chạy dở; cần truy vấn `config.locks` với `_id: \"balancer\"` và chờ `state` về `0`. (Tham chiếu: Chương 17 – Mục The Balancer)"
+    },
+    {
+      "id": "2f07fef6-9055-4cc8-9d7b-3f8bfe1184c5",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Giả sử `shardA` và `shardB` đều đang có 500 chunk. Bạn tắt balancer, dùng `moveChunk` chuyển 30 chunk nóng nhất từ `shardA` sang `shardB`, rồi bật lại balancer. Điều gì sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Balancer giữ nguyên trạng thái mới vì nhận biết 30 chunk đó đang có tải ghi cao."
+        },
+        {
+          "id": "b",
+          "text": "Balancer chỉ nhìn số lượng chunk hiện tại (470 vs 530) nên lập tức chuyển ngược 30 chunk từ `shardB` về `shardA`."
+        },
+        {
+          "id": "c",
+          "text": "Balancer chuyển thêm 30 chunk nữa từ `shardA` sang `shardB` để đạt 560 chunk."
+        },
+        {
+          "id": "d",
+          "text": "Balancer tự động tăng `chunksize` lên gấp đôi để cân bằng dung lượng đĩa."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Balancer chỉ dựa vào số lượng chunk hiện tại (không xét lịch sử hay kích thước dữ liệu). Khi thấy 470 vs 530 chunk, nó sẽ migrate ngược 30 chunk từ `shardB` về `shardA`. Để tránh, cần chuyển 30 chunk ít hoạt động từ `shardB` sang `shardA` hoặc split 30 chunk trên `shardA` trước khi bật lại balancer. (Tham chiếu: Chương 17 – Mục The Balancer)"
+    },
+    {
+      "id": "e4bca0bb-b9b4-4b94-9805-184ee3ada6e1",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Kích thước chunk mặc định và dải giá trị hợp lệ khi cấu hình `chunksize` trong `config.settings` của MongoDB là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mặc định 64 MB; phạm vi cho phép từ 1 MB đến 1.024 MB (bao gồm hai đầu mút)."
+        },
+        {
+          "id": "b",
+          "text": "Mặc định 32 MB; phạm vi cho phép từ 16 MB đến 512 MB."
+        },
+        {
+          "id": "c",
+          "text": "Mặc định 128 MB; có thể đặt riêng cho từng collection khác nhau."
+        },
+        {
+          "id": "d",
+          "text": "Mặc định 64 MB; phạm vi từ 1 MB đến 10.000 MB cho vận hành thông thường."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Kích thước chunk mặc định là 64 MB và giá trị hợp lệ của `chunksize` trong `config.settings` nằm trong khoảng 1 đến 1.024 MB (inclusive), áp dụng chung cho toàn bộ cluster. (Tham chiếu: Chương 17 – Mục Changing Chunk Size)"
+    },
+    {
+      "id": "340b0740-2483-4a29-b580-f953b56cadeb",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Khi gọi `sh.moveChunk(\"video.movies\", {imdbId: <giá_trị>}, \"shard02\")`, vì sao KHÔNG thể truyền giá trị cận trên (`max`) của chunk để định danh chunk cần chuyển?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì cận trên (`max`) trong định nghĩa chunk mang tính exclusive (không bao gồm), nên giá trị đó thực chất thuộc về chunk kế tiếp."
+        },
+        {
+          "id": "b",
+          "text": "Vì `sh.moveChunk` chỉ chấp nhận kiểu `ObjectId` cho tham số thứ hai."
+        },
+        {
+          "id": "c",
+          "text": "Vì cận trên luôn là `{ \"$maxKey\": 1 }` trên mọi chunk của collection."
+        },
+        {
+          "id": "d",
+          "text": "Vì truyền cận trên sẽ kích hoạt lệnh `sh.splitAt()` thay vì di chuyển chunk."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong MongoDB, phạm vi chunk gồm cận dưới `min` (inclusive) và cận trên `max` (exclusive). Do đó giá trị tại `max` không nằm trong chunk đó mà thuộc chunk kế tiếp; cách dễ nhất là truyền cận dưới hoặc bất kỳ giá trị nào nằm trong khoảng `[min, max)`. (Tham chiếu: Chương 17 – Mục Moving Chunks & config.chunks)"
+    },
+    {
+      "id": "9954af84-eeba-4187-96c5-11bbb2a6563e",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Khi một sharded cluster gặp vấn đề nghiêm trọng với `jumbo chunks`, giải pháp căn bản nhất để phòng ngừa chúng hình thành trong tương lai là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt vĩnh viễn `chunksize` bằng 10.000 MB trong `config.settings`."
+        },
+        {
+          "id": "b",
+          "text": "Tăng độ chi tiết (granularity) của shard key, chẳng hạn thêm giờ/phút/giây hoặc ghép thêm trường có độ phân giải cao như MD5 hash hoặc UUID."
+        },
+        {
+          "id": "c",
+          "text": "Tắt hẳn balancer và chạy `flushRouterConfig` mỗi ngày."
+        },
+        {
+          "id": "d",
+          "text": "Dùng `db.runCommand({\"dataSize\": ...})` định kỳ để tự động chia nhỏ các document có cùng shard key."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Jumbo chunk xảy ra khi quá nhiều dữ liệu có cùng một giá trị shard key khiến không thể split. Cách phòng ngừa bền vững là tăng độ mịn (granularity) cho shard key (như thêm giờ/phút/giây hoặc trường thứ hai dạng MD5/UUID) để luôn split được chunk. (Tham chiếu: Chương 17 – Mục Preventing jumbo chunks)"
+    },
+    {
+      "id": "7028adad-35a1-417c-b30a-b80b4513a182",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "difficulty": "easy",
+      "prompt": "Những collection nào sau đây nằm trong database `config` và lưu trữ metadata cốt lõi của sharded cluster? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "`config.shards` (danh sách các shard và thông tin host)."
+        },
+        {
+          "id": "b",
+          "text": "`config.chunks` (phạm vi min/max, vị trí shard và phiên bản của từng chunk)."
+        },
+        {
+          "id": "c",
+          "text": "`config.changelog` (nhật ký các lần split và migration)."
+        },
+        {
+          "id": "d",
+          "text": "`config.oplog.rs` (nhật ký ghi của toàn bộ ứng dụng client)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Database `config` chứa các collection như `shards`, `databases`, `collections`, `chunks`, `changelog`, `settings` và `locks`; còn `oplog.rs` nằm trong database `local` của từng replica set chứ không nằm trong `config`. (Tham chiếu: Chương 17 – Mục Seeing Configuration Information)"
+    },
+    {
+      "id": "b71ad0e5-9bae-4907-8edc-fc0c050a416b",
+      "order_index": 21,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Theo phần `Getting Connection Statistics`, những khẳng định nào sau đây ĐÚNG về kết quả của `connPoolStats`? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pool `\"global\"` đại diện cho nhóm kết nối `DBClient`-based phục vụ \"write path\"."
+        },
+        {
+          "id": "b",
+          "text": "Các pool `NetworkInterfaceTL`-based phục vụ \"read path\"."
+        },
+        {
+          "id": "c",
+          "text": "`numClientConnections` và `numAScopedConnection` là tập con của `totalAvailable`, `totalCreated` và `totalInUse`."
+        },
+        {
+          "id": "d",
+          "text": "`totalAvailable` đếm các kết nối đi vào (incoming) từ ứng dụng client tới `mongos`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "`connPoolStats` thống kê các kết nối đi ra (outgoing) từ instance hiện tại tới các thành viên khác trong cluster/replica set (không phải kết nối đi vào từ client). Nó chia hai họ pool là `DBClient`-based (`global` - write path) và `NetworkInterfaceTL`-based (read path). (Tham chiếu: Chương 17 – Mục Getting Connection Statistics)"
+    },
+    {
+      "id": "49264be8-1f7e-4c2f-9e77-22afa9762941",
+      "order_index": 22,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Những điều kiện hoặc hệ quả nào sau đây ĐÚNG khi thay đổi giá trị `chunksize` trong `config.settings`? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đây là thiết lập cấp toàn cụm (cluster-wide), ảnh hưởng tới mọi collection và database."
+        },
+        {
+          "id": "b",
+          "text": "Nếu giảm `chunksize`, các chunk hiện có sẽ không bị split ngay lập tức mà chỉ split khi có thao tác insert hoặc update."
+        },
+        {
+          "id": "c",
+          "text": "Các lần split trước đó không thể hoàn tác (cannot be undone) ngay cả khi bạn tăng lại `chunksize`."
+        },
+        {
+          "id": "d",
+          "text": "Giảm `chunksize` xuống 1 MB là lựa chọn lý tưởng cho mọi hệ thống production để giữ dung lượng các shard bằng nhau tuyệt đối."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "`chunksize` là cấu hình toàn cụm; việc hạ `chunksize` chỉ có tác dụng dần khi có insert/update và các split đã xảy ra không thể gộp ngược lại. Dùng `1 MB` trong production là không thực tế vì gây quá nhiều migration thừa thãi. (Tham chiếu: Chương 17 – Mục Changing Chunk Size)"
+    },
+    {
+      "id": "b190936f-5c4a-4108-9255-943fdd940c71",
+      "order_index": 23,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Những dấu hiệu hoặc công cụ nào giúp quản trị viên phát hiện cụm đang tồn tại `jumbo chunks`? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Số lượng chunk giữa các shard cân bằng nhưng dung lượng lưu trữ của một shard tăng nhanh hơn hẳn các shard khác."
+        },
+        {
+          "id": "b",
+          "text": "Kết quả `sh.status()` gắn nhãn `jumbo` ngay sau phạm vi chunk tương ứng."
+        },
+        {
+          "id": "c",
+          "text": "Chạy lệnh `dataSize` với `keyPattern`, `min`, `max` của chunk nghi ngờ (hoặc kiểm tra `fs.files` nếu dùng GridFS sharding theo `files_id`)."
+        },
+        {
+          "id": "d",
+          "text": "Lệnh `sh.moveChunk()` trả về lỗi `\"chunkTooBig\": true` với thông báo `\"chunk too big to move\"`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 biểu hiện đều được nêu trong Chương 17: một shard phình to bất thường dù số chunk bằng nhau, nhãn `jumbo` trong `sh.status()`, đo kích thước bằng `dataSize` (hoặc `fs.files` với GridFS), và lỗi `chunkTooBig` khi thử `moveChunk`. (Tham chiếu: Chương 17 – Mục Moving Chunks & Jumbo Chunks)"
+    },
+    {
+      "id": "52b8da94-5204-44e4-b1e9-da473c54fd61",
+      "order_index": 24,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Trong quy trình thủ công phân bổ lại `jumbo chunks` (Distributing jumbo chunks) để giảm tải cho một shard, những bước nào sau đây là BẮT BUỘC? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tắt balancer (`sh.setBalancerState(false)`) trước khi thao tác."
+        },
+        {
+          "id": "b",
+          "text": "Tạm thời tăng `chunksize` trong `config.settings` lên mức đủ lớn (ví dụ 10000 MB) để `moveChunk` được phép di chuyển jumbo chunk."
+        },
+        {
+          "id": "c",
+          "text": "Chạy `splitChunk` trên các chunk còn lại ở shard nguồn để cân bằng số lượng chunk, sau đó khôi phục `chunksize` ban đầu và bật lại balancer."
+        },
+        {
+          "id": "d",
+          "text": "Chạy `removeShard` đối với shard nguồn để MongoDB tự động bỏ qua giới hạn kích thước chunk."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Quy trình thủ công gồm: tắt balancer -> tăng tạm `chunksize` -> dùng `moveChunk` chuyển jumbo chunks -> dùng `splitChunk` cân bằng số lượng chunk trên shard nguồn -> trả `chunksize` về giá trị cũ -> bật lại balancer. Không dùng `removeShard` trong quy trình này. (Tham chiếu: Chương 17 – Mục Distributing jumbo chunks)"
+    },
+    {
+      "id": "8f9f3f56-5b51-4d79-9f06-d687b18ebc61",
+      "order_index": 25,
+      "question_type": "multi_select",
+      "difficulty": "easy",
+      "prompt": "Khi `mongos` dường như giữ cấu hình lỗi thời từ config servers hoặc không tìm thấy dữ liệu dù dữ liệu đã tồn tại, những biện pháp khắc phục nào được nêu ở cuối Chương 17? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy lệnh `db.adminCommand({\"flushRouterConfig\": 1})` để xóa thủ công các bộ nhớ đệm (cache) trên `mongos`."
+        },
+        {
+          "id": "b",
+          "text": "Nếu `flushRouterConfig` không hiệu quả, khởi động lại toàn bộ các tiến trình `mongos` hoặc `mongod` để xóa sạch dữ liệu cache."
+        },
+        {
+          "id": "c",
+          "text": "Chạy lệnh `db.chunks.drop()` trong database `config` để buộc `mongos` dựng lại bảng định tuyến."
+        },
+        {
+          "id": "d",
+          "text": "Tăng `chunksize` lên 1.024 MB để `mongos` tự động nạp lại toàn bộ metadata."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Chương 17 hướng dẫn chạy `db.adminCommand({\"flushRouterConfig\": 1})` để xóa cache của `mongos`; nếu vẫn chưa khắc phục được thì khởi động lại toàn bộ các tiến trình `mongos` hoặc `mongod`. Tuyệt đối không xóa `config.chunks`. (Tham chiếu: Chương 17 – Mục Refreshing Configurations)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "02089bae-e8fc-4b88-9eb7-ca89c3168915",
+      "order_index": 1,
+      "front_text": "Lệnh `sh.status()` và `sh.status(true)` khác nhau thế nào?",
+      "back_text": "`sh.status()` hiển thị tổng quan shard, DB, collection và tóm tắt số chunk khi cụm lớn; `sh.status(true)` (verbose) in ra chi tiết mọi chunk.",
+      "hint": "Tổng quan vs chi tiết chunk"
+    },
+    {
+      "id": "961b8911-e4ad-4211-a7ca-51f89f2a655b",
+      "order_index": 2,
+      "front_text": "Nguyên tắc vàng khi truy cập database `config` là gì?",
+      "back_text": "Không bao giờ kết nối trực tiếp tới config servers; luôn kết nối qua `mongos` và chạy `use config` để đảm bảo đồng bộ và tránh xóa nhầm.",
+      "hint": "Luôn đi qua mongos"
+    },
+    {
+      "id": "b41e02ad-4cd4-4fc5-8e27-5dcf15d5865e",
+      "order_index": 3,
+      "front_text": "Collection `config.shards` lưu gì và `_id` lấy từ đâu?",
+      "back_text": "Lưu danh sách tất cả shard trong cụm; `_id` là tên replica set (bắt buộc duy nhất), còn `host` tự cập nhật khi reconfig replica set.",
+      "hint": "Danh sách shard trong cụm"
+    },
+    {
+      "id": "54416e0e-9f39-4241-9b4d-da88128988b3",
+      "order_index": 4,
+      "front_text": "Collection `config.databases` và trường `primary` có ý nghĩa gì?",
+      "back_text": "Lưu mọi database (sharded và chưa sharded); `partitioned: true` nếu đã `enableSharding`, còn `primary` là shard gốc chứa các collection chưa shard.",
+      "hint": "Thông tin DB và primary shard"
+    },
+    {
+      "id": "334e9f1e-c619-4552-8998-cd11f3db0d66",
+      "order_index": 5,
+      "front_text": "Collection `config.collections` lưu những collection nào?",
+      "back_text": "Chỉ lưu các collection đã được shard (không hiển thị collection chưa shard), gồm `_id` (namespace), `key` (shard key) và `unique`.",
+      "hint": "Danh sách collection đã shard"
+    },
+    {
+      "id": "0bba9708-462a-434e-9579-11aaa98f73c9",
+      "order_index": 6,
+      "front_text": "Hai thành phần trong `lastmod: Timestamp(M, S)` của `config.chunks` biểu thị gì?",
+      "back_text": "`M` (thành phần đầu) là số lần chunk được migrate sang shard mới; `S` (thành phần hai) là số lần chunk được split.",
+      "hint": "Số lần migrate và split"
+    },
+    {
+      "id": "fe072a82-248b-4b76-9f32-5ea01a40a316",
+      "order_index": 7,
+      "front_text": "Trường `lastmodEpoch` trong `config.chunks` dùng để làm gì?",
+      "back_text": "Định danh kỷ nguyên khởi tạo của collection để phân biệt request nếu collection bị drop và tạo lại ngay với cùng tên.",
+      "hint": "Phân biệt collection tái tạo"
+    },
+    {
+      "id": "4ef6db9e-7892-404d-bf24-ad63f0e9f98c",
+      "order_index": 8,
+      "front_text": "Mỗi lần migration tạo mấy document trong `config.changelog`?",
+      "back_text": "Tạo 4 document: bắt đầu migrate, `moveChunk.from` (shard nguồn), `moveChunk.to` (shard đích) và commit; hai doc giữa ghi chi tiết `step 1..6 of 6`.",
+      "hint": "4 bản ghi nhật ký migrate"
+    },
+    {
+      "id": "2c547c90-c2a2-4b70-ab0e-3ba92003f0d3",
+      "order_index": 9,
+      "front_text": "Điều gì xảy ra nếu shard nguồn mất kết nối mạng chập chờn từ `step 4 of 6` khi migrate?",
+      "back_text": "Shard nguồn có thể rơi vào trạng thái không thể hoàn tác cũng không thể tiến tiếp quá trình migrate, buộc `mongod` phải tự tắt (shut down).",
+      "hint": "Lỗi mạng bước cuối migration"
+    },
+    {
+      "id": "857d0b0f-9729-46bd-bfaf-6af6baca0b6b",
+      "order_index": 10,
+      "front_text": "Lệnh `db.adminCommand({\"connPoolStats\": 1})` trả về gì và có khóa hệ thống không?",
+      "back_text": "Trả về thống kê các kết nối outgoing từ `mongod`/`mongos` hiện tại tới thành viên khác; không lấy lock nên số liệu có thể dao động nhẹ.",
+      "hint": "Thống kê outgoing connections"
+    },
+    {
+      "id": "671a9262-39b4-4f82-aba8-54119db83822",
+      "order_index": 11,
+      "front_text": "Hai họ connection pool trong `connPoolStats` là gì?",
+      "back_text": "`DBClient`-based pools (`\"global\"`, phục vụ write path) và `NetworkInterfaceTL`-based pools (phục vụ read path).",
+      "hint": "Write path và read path"
+    },
+    {
+      "id": "192de99f-651f-4d7b-8f76-bdc9ee3ad8be",
+      "order_index": 12,
+      "front_text": "Vì sao sau khi migrate vẫn thấy log về replica set khác?",
+      "back_text": "Vì khi migrate, shard tạo `ReplicaSetMonitor` để theo dõi shard đối tác và `mongod` không bao giờ hủy monitor này; đây là hành vi bình thường.",
+      "hint": "ReplicaSetMonitor không bị hủy"
+    },
+    {
+      "id": "60177ea7-fcd8-438d-bd3a-45247821a6b6",
+      "order_index": 13,
+      "front_text": "Công thức tính `--maxConns` cho mỗi `mongos` là gì?",
+      "back_text": "`maxConns = maxConnsPrimary - (numMembersPerReplicaSet * 3) - (other * 3) / numMongosProcesses` (với `maxConnsPrimary` thường là 20.000).",
+      "hint": "Công thức giới hạn kết nối"
+    },
+    {
+      "id": "20445170-ffcc-4ee0-b849-8ee72bbcda8f",
+      "order_index": 14,
+      "front_text": "Hiện tượng \"reconnection storm\" xảy ra khi nào và xử lý ra sao?",
+      "back_text": "Xảy ra khi một instance sập đột ngột (không đóng socket sạch) làm hàng nghìn kết nối cũ bị thử-lỗi-nối lại tuần tự; cách xử lý là restart tiến trình bị kẹt.",
+      "hint": "Bão kết nối lại khi sập"
+    },
+    {
+      "id": "2e7b7d86-5daa-47dc-b519-50141806cec9",
+      "order_index": 15,
+      "front_text": "Cách thay đổi thành viên (thêm/bớt node) của một shard replica set là gì?",
+      "back_text": "Kết nối trực tiếp tới primary của shard đó (không qua `mongos`) và chạy replica set reconfig; `config.shards` sẽ tự động cập nhật.",
+      "hint": "Reconfig trực tiếp trên primary"
+    },
+    {
+      "id": "e47fc161-95a9-4e42-a61f-4364c09d3f83",
+      "order_index": 16,
+      "front_text": "Cách chuyển một shard từ standalone server sang replica set là gì?",
+      "back_text": "Thêm một replica set shard mới còn trống vào cụm rồi dùng `removeShard` gỡ shard standalone để migration tự chuyển dữ liệu sang.",
+      "hint": "Thêm RS mới, gỡ standalone"
+    },
+    {
+      "id": "a6669e8d-58fa-452f-bcc5-2deb728a629a",
+      "order_index": 17,
+      "front_text": "Quy trình chuẩn khi dùng `db.adminCommand({\"removeShard\": \"shardName\"})` là gì?",
+      "back_text": "Bật balancer -> chạy `removeShard` để draining (không thể dừng ngang) -> nếu còn `dbsToMove`, chạy `movePrimary` hoặc drop DB -> chạy lại `removeShard` xác nhận `completed`.",
+      "hint": "Rút dữ liệu và movePrimary"
+    },
+    {
+      "id": "d47817ab-90a9-4301-a4c4-072ecf534d04",
+      "order_index": 18,
+      "front_text": "Làm sao biết chắc balancer đã dừng hẳn sau khi gọi `sh.setBalancerState(false)`?",
+      "back_text": "Kiểm tra `db.locks.find({\"_id\": \"balancer\"})[\"state\"]` trong database `config` cho tới khi giá trị bằng `0`.",
+      "hint": "Kiểm tra lock state về 0"
+    },
+    {
+      "id": "eb64480b-87cd-465c-8f58-55a83eb75d2f",
+      "order_index": 19,
+      "front_text": "Cấu hình khung giờ chạy balancer (balancing window) như thế nào?",
+      "back_text": "Bật balancer rồi cập nhật `config.settings` với `_id: \"balancer\"`, đặt `activeWindow: { start: \"HH:MM\", stop: \"HH:MM\" }`.",
+      "hint": "Đặt activeWindow trong config.settings"
+    },
+    {
+      "id": "868df97c-6349-4fe1-8eb3-63b3c0e3a6c2",
+      "order_index": 20,
+      "front_text": "Balancer dùng tiêu chí nào để quyết định di chuyển chunk?",
+      "back_text": "Chỉ dựa vào số lượng chunk hiện tại trên mỗi shard, không xét lịch sử di chuyển hay tổng dung lượng dữ liệu (MB/GB).",
+      "hint": "Chỉ đếm số lượng chunk"
+    },
+    {
+      "id": "80ab26ec-410f-4ee1-b22a-22fb2cd982b3",
+      "order_index": 21,
+      "front_text": "Kích thước chunk mặc định và dải hợp lệ trong `config.settings` là bao nhiêu?",
+      "back_text": "Mặc định 64 MB; hợp lệ từ 1 đến 1.024 MB (inclusive), là cấu hình áp dụng chung cho toàn bộ cluster.",
+      "hint": "Mặc định 64 MB, dải 1-1024"
+    },
+    {
+      "id": "16c0d908-1c50-4628-b47c-355f313872ae",
+      "order_index": 22,
+      "front_text": "Khi gọi `sh.moveChunk(ns, query, targetShard)`, có thể dùng giá trị cận trên `max` của chunk không?",
+      "back_text": "Không; cận trên `max` là exclusive (thuộc chunk kế tiếp). Nên dùng cận dưới `min` hoặc một giá trị bất kỳ nằm trong `[min, max)`.",
+      "hint": "Cận trên thuộc chunk sau"
+    },
+    {
+      "id": "ade455a7-1f48-4dee-b995-b4179c8f2fb3",
+      "order_index": 23,
+      "front_text": "Khi `sh.moveChunk` báo lỗi `chunkTooBig`, cần làm gì?",
+      "back_text": "Dùng `sh.splitAt(ns, {shardKey: value})` để chia nhỏ chunk trước khi di chuyển (hoặc nâng tạm `chunksize` nếu chunk không thể split).",
+      "hint": "Chia nhỏ bằng splitAt"
+    },
+    {
+      "id": "d4dcb0b3-8f42-4ead-9b9e-0a6932fd2cfa",
+      "order_index": 24,
+      "front_text": "Jumbo chunk là gì và phát hiện bằng cách nào?",
+      "back_text": "Là chunk vượt quá `chunksize` tối đa nhưng không thể split (do cùng giá trị shard key); phát hiện qua nhãn `jumbo` trong `sh.status()`, lệch dung lượng đĩa giữa các shard, hoặc lệnh `dataSize`.",
+      "hint": "Chunk quá khổ không thể split"
+    },
+    {
+      "id": "6afcc985-9d98-4f1d-820a-f592d924bebf",
+      "order_index": 25,
+      "front_text": "Làm sao để ngăn ngừa jumbo chunks hình thành về lâu dài?",
+      "back_text": "Tăng độ chi tiết (granularity) của shard key, ví dụ bổ sung giờ/phút/giây hoặc ghép thêm trường có tính phân tán cao như MD5 hash hay UUID.",
+      "hint": "Tăng độ mịn shard key"
+    },
+    {
+      "id": "b2e0f4ec-1453-470b-ac2f-fb4b0fd92931",
+      "order_index": 26,
+      "front_text": "Khi `mongos` giữ cấu hình cũ từ config servers, dùng lệnh gì để làm mới cache?",
+      "back_text": "Chạy `db.adminCommand({\"flushRouterConfig\": 1})` qua `mongos`; nếu chưa hết lỗi, restart tất cả tiến trình `mongos` hoặc `mongod`.",
+      "hint": "Xóa cache định tuyến mongos"
+    }
+  ],
+  "reading": {
+    "id": "bec8b2fb-1443-4f51-9c8c-ea1454ae0f1f",
+    "title": "Administering MongoDB Sharded Clusters: Metadata, Connections, Balancing, and Jumbo Chunks",
+    "topic": "MongoDB Sharded Cluster Administration",
+    "word_count": 554,
+    "estimated_minutes": 4,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Administering a MongoDB sharded cluster requires continuous visibility into metadata stored inside the config database. While the sh.status() shell helper summarizes shard membership, active mongoses, balancer state, and chunk distributions—and accepts a boolean true argument to print every chunk verbosely—administrators can query collections such as config.shards, config.databases, config.collections, config.chunks, and config.changelog directly. Crucially, engineers must always access the config database through a mongos router rather than connecting directly to config servers, ensuring metadata synchronization and preventing accidental destruction such as dropping the config database. Within config.chunks, each chunk's version is tracked by a lastmod Timestamp whose first component counts migrations and whose second component counts splits, paired with a lastmodEpoch field that distinguishes newly recreated collections sharing an earlier namespace."
+      },
+      {
+        "label": "B",
+        "text": "Network connection management is equally vital because each client connection to a mongos router can generate outgoing connections to one or more shards. Running connPoolStats inspects open outgoing connections across two pool families—DBClient-based global pools for the write path and NetworkInterfaceTL-based pools for the read path—without acquiring locks, meaning reported counts may fluctuate slightly during collection. Because a mongos accepts up to 65,536 connections by default, deployments with multiple routers risk overwhelming shard primaries unless administrators cap connections using --maxConns. However, --maxConns merely blocks incoming requests once the threshold is reached, so client applications must still restrain connection usage. Moreover, if a cluster member crashes without cleanly closing sockets, surviving nodes may experience a reconnection storm as thousands of stale connections fail one by one, often requiring process restarts."
+      },
+      {
+        "label": "C",
+        "text": "Cluster membership changes follow strict operational rules. When modifying nodes inside an existing replica set shard, administrators must connect directly to that shard's primary rather than through mongos and issue a replica set reconfiguration, allowing config.shards to update automatically. Removing an entire shard via removeShard requires the balancer to be enabled so data can drain to remaining shards—a process that cannot be aborted once initiated and may increase total chunk counts through draining splits. If the target shard also serves as the primary shard for any database listed in dbsToMove, administrators must run movePrimary or drop those databases before re-running removeShard to confirm completion."
+      },
+      {
+        "label": "D",
+        "text": "Data distribution relies on the automatic balancer, which evaluates only current chunk counts rather than migration history or byte volume. Turning the balancer off with sh.setBalancerState(false) prevents new rounds from starting but does not halt an in-progress migration immediately; administrators must verify config.locks for the balancer lock state reaching 0. To reduce production load, balancing can be restricted to a scheduled activeWindow in config.settings. Similarly, the cluster-wide chunksize setting defaults to 64 megabytes and accepts values between 1 and 1,024 megabytes inclusive. Lowering chunksize does not split existing chunks until inserts or updates occur, and prior splits cannot be undone."
+      },
+      {
+        "label": "E",
+        "text": "Manual intervention becomes necessary when sh.moveChunk fails with a chunkTooBig error. Normal oversized chunks can be divided using sh.splitAt before migration, whereas jumbo chunks—unsplittable chunks where all documents share an identical shard key value—are bypassed by the balancer and flagged as jumbo in sh.status(). Resolving jumbo chunks manually involves disabling the balancer, temporarily raising chunksize in config.settings, moving the jumbo chunks, running splitChunk to equalize counts, restoring the original chunksize, and re-enabling the balancer. Long-term prevention requires increasing shard key granularity, such as appending timestamps or high-cardinality hashes. Finally, if a mongos retains stale routing metadata, executing flushRouterConfig clears its caches."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "table_completion"
+    ],
+    "selection_rationale": "Bộ 3 dạng câu hỏi IELTS Academic Reading được chọn để kiểm tra toàn diện kỹ năng đọc hiểu tài liệu quản trị hệ thống phân tán: (1) tfng (True/False/Not Given) đánh giá độ chính xác khi nhận diện các quy tắc an toàn với config database, connPoolStats và removeShard; (2) matching_features kiểm tra khả năng đối chiếu từng vấn đề vận hành với lệnh hoặc cơ chế xử lý phù hợp như lastmodEpoch, --maxConns, movePrimary và flushRouterConfig; (3) table_completion giúp hệ thống hóa các ngưỡng thông số mặc định và giải pháp phòng ngừa jumbo chunks.",
+    "sections": [
+      {
+        "id": "1200f288-9585-460e-b5dd-20909a62ba04",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "104bab8d-1a6d-43ee-8837-404073bcd718",
+            "order_index": 1,
+            "prompt": "Connecting directly to config servers is recommended when administrators need to inspect config.chunks faster.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "engineers must always access the config database through a mongos router rather than connecting directly to config servers"
+            },
+            "explanation": "Đoạn A khẳng định kỹ sư luôn phải truy cập database `config` thông qua `mongos` thay vì kết nối trực tiếp tới config servers."
+          },
+          {
+            "id": "b879fd07-18d0-4d24-a1a6-b4747748b2aa",
+            "order_index": 2,
+            "prompt": "The connPoolStats command avoids locking cluster operations, which can cause minor variations in the reported connection numbers.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Running connPoolStats inspects open outgoing connections across two pool families—DBClient-based global pools for the write path and NetworkInterfaceTL-based pools for the read path—without acquiring locks, meaning reported counts may fluctuate slightly during collection."
+            },
+            "explanation": "Đoạn B nêu rõ `connPoolStats` không lấy lock nên số liệu kết nối có thể dao động nhẹ trong quá trình thu thập."
+          },
+          {
+            "id": "07c9c9e3-5a75-46a1-9524-f5203e43dce6",
+            "order_index": 3,
+            "prompt": "Once a shard draining operation has started via removeShard, MongoDB provides a built-in cancelDrain parameter to reverse it safely.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Removing an entire shard via removeShard requires the balancer to be enabled so data can drain to remaining shards—a process that cannot be aborted once initiated"
+            },
+            "explanation": "Đoạn C nêu rõ quá trình draining khi chạy `removeShard` không thể hủy bỏ (cannot be aborted) một khi đã bắt đầu."
+          },
+          {
+            "id": "89268bfe-61b0-45fe-aa66-0a552521c28a",
+            "order_index": 4,
+            "prompt": "In large production deployments, setting activeWindow to midnight hours reduces network latency across data centers by at least 40 percent.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "To reduce production load, balancing can be restricted to a scheduled activeWindow in config.settings."
+            },
+            "explanation": "Đoạn D có nhắc tới việc đặt `activeWindow` để giảm tải hệ thống production, nhưng không hề đưa ra con số cụ thể 40% về độ trễ mạng."
+          }
+        ]
+      },
+      {
+        "id": "db94b177-575b-4e6d-9a12-91e585b08ae3",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each administrative task or diagnostic behavior (Questions 5–8) with the corresponding MongoDB command or mechanism (A–E). You may use each letter only once.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "lastmodEpoch"
+          },
+          {
+            "id": "B",
+            "text": "--maxConns"
+          },
+          {
+            "id": "C",
+            "text": "movePrimary"
+          },
+          {
+            "id": "D",
+            "text": "sh.splitAt"
+          },
+          {
+            "id": "E",
+            "text": "flushRouterConfig"
+          }
+        ],
+        "items": [
+          {
+            "id": "df3aa691-ce5b-42b3-8fbf-4c2f1e41ae85",
+            "order_index": 5,
+            "prompt": "Differentiates a newly recreated collection from an earlier dropped collection that had the same name",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "paired with a lastmodEpoch field that distinguishes newly recreated collections sharing an earlier namespace."
+            },
+            "explanation": "`lastmodEpoch` giúp phân biệt các collection vừa được tạo lại trùng tên namespace cũ."
+          },
+          {
+            "id": "1da470d8-4c85-4508-8a17-808229f84266",
+            "order_index": 6,
+            "prompt": "Caps outgoing connections from a mongos router by blocking new requests when the limit is hit",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "unless administrators cap connections using --maxConns. However, --maxConns merely blocks incoming requests once the threshold is reached"
+            },
+            "explanation": "Tùy chọn `--maxConns` giới hạn kết nối trên `mongos` bằng cách chặn các request mới khi chạm ngưỡng."
+          },
+          {
+            "id": "2d66f007-1db5-4073-97e4-e59e8a25f61d",
+            "order_index": 7,
+            "prompt": "Reassigns a database's home shard listed in dbsToMove before finalizing shard removal",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "If the target shard also serves as the primary shard for any database listed in dbsToMove, administrators must run movePrimary or drop those databases before re-running removeShard to confirm completion."
+            },
+            "explanation": "`movePrimary` chuyển quyền primary shard cho các database nằm trong `dbsToMove` trước khi hoàn tất `removeShard`."
+          },
+          {
+            "id": "cabf83a2-0f74-4c31-9f55-e49f24780f89",
+            "order_index": 8,
+            "prompt": "Clears outdated routing metadata caches held by a mongos instance",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Finally, if a mongos retains stale routing metadata, executing flushRouterConfig clears its caches."
+            },
+            "explanation": "`flushRouterConfig` xóa bộ nhớ đệm định tuyến lỗi thời trên `mongos`."
+          }
+        ]
+      },
+      {
+        "id": "055a83bd-088b-4c4b-bc1a-56716a0c1b93",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table below using NO MORE THAN THREE WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 3,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "Cluster Mechanism / Setting",
+            "Key Value or Condition",
+            "Operational Effect"
+          ],
+          "rows": [
+            [
+              "Default mongos connection limit",
+              "Up to {{gap_9}}",
+              "Multiple routers can overwhelm shard primaries"
+            ],
+            [
+              "Balancer lock state in config.locks",
+              "Reaching {{gap_10}}",
+              "Confirms no migration round is still running"
+            ],
+            [
+              "Default chunksize in config.settings",
+              "{{gap_11}}",
+              "Allowed cluster-wide range is 1 to 1,024 MB"
+            ],
+            [
+              "Preventing jumbo chunks",
+              "Increasing {{gap_12}}",
+              "Avoids single-value shard keys becoming unsplittable"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "810ae549-2640-4f6c-b962-e7a876877eb1",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "65,536 connections",
+              "65536 connections"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Because a mongos accepts up to 65,536 connections by default, deployments with multiple routers risk overwhelming shard primaries"
+            },
+            "explanation": "Đoạn B nêu rõ mỗi `mongos` mặc định chấp nhận tối đa `65,536 connections`."
+          },
+          {
+            "id": "cf9a3d4d-ca11-410e-9fdf-acebb16a38d0",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "0"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "administrators must verify config.locks for the balancer lock state reaching 0."
+            },
+            "explanation": "Đoạn D ghi rõ phải kiểm tra `config.locks` cho tới khi trạng thái khóa của balancer đạt `0`."
+          },
+          {
+            "id": "ec0e9edf-431f-419b-8e25-c89dd21562cc",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "64 megabytes",
+              "64 MB"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Similarly, the cluster-wide chunksize setting defaults to 64 megabytes and accepts values between 1 and 1,024 megabytes inclusive."
+            },
+            "explanation": "Đoạn D cho biết tham số `chunksize` toàn cụm có giá trị mặc định là `64 megabytes`."
+          },
+          {
+            "id": "9a5aa9d8-d705-45c5-9063-f7d4839ecb24",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "shard key granularity"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Long-term prevention requires increasing shard key granularity, such as appending timestamps or high-cardinality hashes."
+            },
+            "explanation": "Đoạn E nêu rõ biện pháp phòng ngừa dài hạn là tăng `shard key granularity`."
+          }
+        ]
+      }
+    ]
+  }
+}

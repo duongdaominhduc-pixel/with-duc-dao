@@ -1,0 +1,1044 @@
+{
+  "chapter_id": "0321bf42-1e97-4265-b787-30402c43e699",
+  "chapter_number": 12,
+  "slug": "ch-12-connecting-to-a-replica-set-from-your-application",
+  "title": "Chương 12: Connecting to a Replica Set from Your Application (Kết nối ứng dụng tới Replica Set)",
+  "summary": "Chương 12 trình bày cách MongoDB driver kết nối và theo dõi replica set (seed list, DNS seedlist, SDAM, failover và retryable writes), cơ chế đảm bảo sao chép khi ghi với writeConcern (w: \"majority\", wtimeout, tags và getLastErrorModes), cùng các chiến lược định tuyến đọc (primary, primaryPreferred, secondary, secondaryPreferred, nearest) và lý do nên dùng Sharding để mở rộng tải thay vì đọc từ secondary.",
+  "questions": [
+    {
+      "id": "848bad6e-ce1f-4dbc-8dc3-6a20668e0b69",
+      "prompt": "Khi ứng dụng kết nối tới một MongoDB replica set bằng `MongoClient` với danh sách seed list, driver có bắt buộc phải được cung cấp địa chỉ của TẤT CẢ các thành viên trong chuỗi kết nối không?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không, chỉ cần cung cấp một seed list gồm một vài thành viên; driver sẽ tự động khám phá các thành viên còn lại."
+        },
+        {
+          "id": "b",
+          "text": "Có, nếu thiếu bất kỳ secondary nào thì driver sẽ không thể thực hiện failover."
+        },
+        {
+          "id": "c",
+          "text": "Có, trừ khi replica set chỉ có một primary duy nhất."
+        },
+        {
+          "id": "d",
+          "text": "Không, nhưng driver chỉ có thể đọc dữ liệu từ các thành viên được liệt kê trong seed list."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Bạn không cần liệt kê toàn bộ thành viên trong seed list; khi kết nối được tới các seed ban đầu, driver sẽ tự động khám phá (discover) các thành viên còn lại của replica set. (Tham chiếu: Chương 12 – Mục Client-to-Replica Set Connection Behavior)",
+      "order_index": 1
+    },
+    {
+      "id": "23293894-772c-4242-91b6-6fdb91f8c99f",
+      "prompt": "Lợi ích chính của việc sử dụng định dạng kết nối **DNS Seedlist Connection** khi kết nối ứng dụng tới replica set là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động mã hóa toàn bộ dữ liệu truyền qua mạng mà không cần TLS."
+        },
+        {
+          "id": "b",
+          "text": "Cho phép xoay vòng hoặc thay đổi các server lưu trữ thành viên replica set mà không cần cấu hình lại chuỗi kết nối trên client."
+        },
+        {
+          "id": "c",
+          "text": "Giúp ứng dụng thực hiện ghi trực tiếp vào các secondary để tăng tốc độ."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ hoàn toàn nhu cầu bầu cử primary khi có sự cố mạng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Định dạng DNS Seedlist Connection giúp tăng tính linh hoạt (resilience) vì quản trị viên có thể thay đổi/xoay vòng các server của replica set qua DNS mà không phải sửa lại connection string trên các client. (Tham chiếu: Chương 12 – Mục Client-to-Replica Set Connection Behavior)",
+      "order_index": 2
+    },
+    {
+      "id": "fee93b9a-4812-457a-aff3-56bd38b59bec",
+      "prompt": "Đặc tả **SDAM (Server Discovery and Monitoring)** mà mọi MongoDB driver tuân thủ có nhiệm vụ gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động tạo các index cần thiết cho collection khi ứng dụng khởi động."
+        },
+        {
+          "id": "b",
+          "text": "Nén dữ liệu trước khi gửi qua mạng giữa driver và server."
+        },
+        {
+          "id": "c",
+          "text": "Liên tục giám sát topology của replica set để phát hiện thay đổi kết nối và xác định thành viên nào đang là primary."
+        },
+        {
+          "id": "d",
+          "text": "Đồng bộ đồng hồ hệ thống giữa các node trong cụm replica set."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Theo đặc tả SDAM, driver liên tục theo dõi topology của replica set để phát hiện thay đổi khả năng kết nối tới các thành viên và cập nhật thông tin node nào đang giữ vai trò primary. (Tham chiếu: Chương 12 – Mục Client-to-Replica Set Connection Behavior)",
+      "order_index": 3
+    },
+    {
+      "id": "ed3bd92e-3bc0-4f84-b581-cb8d529237d4",
+      "prompt": "Vì sao không một MongoDB driver nào có thể che giấu hoàn toàn quá trình bầu cử primary (failover) khỏi ứng dụng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì driver không có quyền giao tiếp với secondary trong lúc bầu cử."
+        },
+        {
+          "id": "b",
+          "text": "Vì quá trình bầu cử luôn kéo dài ít nhất 5 phút nên kết nối TCP bị ngắt."
+        },
+        {
+          "id": "c",
+          "text": "Vì MongoDB yêu cầu người dùng xác nhận thủ công mỗi lần bầu cử primary mới."
+        },
+        {
+          "id": "d",
+          "text": "Vì driver thường phát hiện primary sập thông qua một thao tác bị lỗi nên không thể biết primary cũ đã kịp xử lý thao tác đó trước khi chết hay chưa."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Ngoài việc chỉ có thể chờ trong giới hạn thời gian nhất định, driver thường chỉ biết primary sập khi một lệnh thất bại — dẫn đến bài toán hệ phân tán là không biết lệnh đó đã kịp thực thi trên primary cũ trước khi sập hay chưa. (Tham chiếu: Chương 12 – Mục Client-to-Replica Set Connection Behavior)",
+      "order_index": 4
+    },
+    {
+      "id": "33de7f36-9629-4c93-98cc-47ba1539bcc5",
+      "prompt": "Khi bật tính năng **retryable writes** (từ MongoDB 3.6), driver và server phối hợp xử lý lỗi như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Driver tự động áp dụng chiến lược retry tối đa một lần (retry-at-most-once) đối với lỗi mạng thoáng qua."
+        },
+        {
+          "id": "b",
+          "text": "Các lỗi câu lệnh (command errors như không đủ quyền) được trả thẳng về cho ứng dụng xử lý mà không retry."
+        },
+        {
+          "id": "c",
+          "text": "Server lưu một định danh duy nhất cho mỗi thao tác ghi để nhận biết lệnh retry đã thành công trước đó và tránh ghi trùng lặp."
+        },
+        {
+          "id": "d",
+          "text": "Driver sẽ tự động chuyển hướng thao tác ghi sang secondary nếu không thấy primary."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "question_type": "multi_select",
+      "explanation": "Với retryable writes, driver retry tối đa 1 lần cho lỗi mạng (sau khoảng trễ đủ cho bầu cử), trả command error về client, và server dùng định danh duy nhất để không áp dụng lại lệnh ghi đã thành công. Secondary không bao giờ nhận lệnh ghi trực tiếp. (Tham chiếu: Chương 12 – Mục Client-to-Replica Set Connection Behavior)",
+      "order_index": 5
+    },
+    {
+      "id": "278f854c-8a3c-4341-8a92-cbad91b149ba",
+      "prompt": "Trong tình huống nào một thao tác ghi đã được xác nhận thành công có thể bị **rollback** khi primary cũ khởi động lại?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi primary cũ nhận write, xác nhận cho client, rồi crash trước khi bất kỳ secondary nào kịp replicate thao tác đó và một secondary khác được bầu làm primary mới."
+        },
+        {
+          "id": "b",
+          "text": "Khi thao tác ghi sử dụng writeConcern {w: \"majority\"}."
+        },
+        {
+          "id": "c",
+          "text": "Khi ứng dụng đặt readPreference là secondaryPreferred."
+        },
+        {
+          "id": "d",
+          "text": "Khi thao tác ghi bị timeout theo tham số wtimeout."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Nếu primary xác nhận ghi rồi sập trước khi secondary kịp sao chép, một secondary chưa có dữ liệu đó có thể lên làm primary. Khi primary cũ quay lại, nó phải hoàn tác (rollback) các write sai lệch vào rollback files. (Tham chiếu: Chương 12 – Mục Waiting for Replication on Writes)",
+      "order_index": 6
+    },
+    {
+      "id": "579f615a-c1be-4ce7-8a87-82080f2d41b7",
+      "prompt": "Tại sao thiết lập `writeConcern: { \"w\": \"majority\", \"wtimeout\": 100 }` giúp đảm bảo KHÔNG BAO GIỜ xảy ra rollback cho các thao tác ghi đã được xác nhận?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì tham số wtimeout tự động xóa các rollback files trên primary cũ."
+        },
+        {
+          "id": "b",
+          "text": "Vì giao thức bầu cử chỉ cho phép secondary có dữ liệu mới nhất được bầu làm primary, nên một write đã có mặt trên đa số thành viên chắc chắn tồn tại trên primary mới."
+        },
+        {
+          "id": "c",
+          "text": "Vì w: \"majority\" khóa toàn bộ cụm không cho bầu cử xảy ra."
+        },
+        {
+          "id": "d",
+          "text": "Vì w: \"majority\" ghi đồng thời vào cả database local lẫn admin."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Server chỉ xác nhận ghi khi dữ liệu đã nhân bản tới đa số (majority) thành viên; kết hợp với quy tắc chỉ thành viên cập nhật mới thắng bầu cử, mọi write đã xác nhận đều được bảo toàn sau failover. (Tham chiếu: Chương 12 – Mục Waiting for Replication on Writes)",
+      "order_index": 7
+    },
+    {
+      "id": "1fb0f604-ba26-4938-8c7e-6c2bf58f1902",
+      "prompt": "Nếu một thao tác ghi với `writeConcern: { \"w\": \"majority\", \"wtimeout\": 100 }` không kịp nhân bản tới đa số thành viên trong 100ms, MongoDB sẽ trả về kết quả gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về {\"acknowledged\": false} và tự động rollback dữ liệu trên primary."
+        },
+        {
+          "id": "b",
+          "text": "Tự động tăng wtimeout lên gấp đôi và chờ tiếp."
+        },
+        {
+          "id": "c",
+          "text": "Trả về thông báo lỗi WriteConcernError (code 64, wtimeout: true) để tầng ứng dụng phát hiện và xử lý."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển sang dùng w: 1 một cách âm thầm."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Khi vượt quá thời gian chờ wtimeout, server trả về WriteConcernError (mã lỗi 64, errInfo.wtimeout: true), giúp ứng dụng phát hiện các thao tác ghi bị chậm quá ngưỡng. (Tham chiếu: Chương 12 – Mục Waiting for Replication on Writes)",
+      "order_index": 8
+    },
+    {
+      "id": "8c44a3e2-c5ca-4e4b-b110-47ec9b101517",
+      "prompt": "Nếu bạn muốn đảm bảo thao tác ghi được nhân bản tới **primary và 2 secondary** (tổng cộng 3 máy) bằng cách truyền giá trị số cho `w`, bạn cần đặt `w` bằng bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "w: 2"
+        },
+        {
+          "id": "b",
+          "text": "w: 1"
+        },
+        {
+          "id": "c",
+          "text": "w: 4"
+        },
+        {
+          "id": "d",
+          "text": "w: 3"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Giá trị số của tham số w bao gồm cả primary. Do đó muốn nhân bản tới n secondary thì cần đặt w bằng n + 1 (ở đây là 2 + 1 = 3). (Tham chiếu: Chương 12 – Mục Other Options for \"w\")",
+      "order_index": 9
+    },
+    {
+      "id": "ce384a8a-2b3a-4df3-896f-c967ef8745a6",
+      "prompt": "Nhược điểm chính của việc truyền một con số cố định (ví dụ `w: 3`) thay vì `\"majority\"` trong code ứng dụng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bạn phải sửa lại mã ứng dụng mỗi khi cấu hình hoặc số lượng thành viên replica set thay đổi."
+        },
+        {
+          "id": "b",
+          "text": "w dạng số không hỗ trợ tham số wtimeout."
+        },
+        {
+          "id": "c",
+          "text": "w dạng số không tính primary vào tổng số node xác nhận."
+        },
+        {
+          "id": "d",
+          "text": "w dạng số chỉ hoạt động với các thao tác deleteOne."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Truyền giá trị số cứng (literal number) khiến ứng dụng phụ thuộc chặt vào quy mô cụm hiện tại và buộc phải sửa code nếu cấu hình replica set thay đổi. (Tham chiếu: Chương 12 – Mục Other Options for \"w\")",
+      "order_index": 10
+    },
+    {
+      "id": "de42055e-8149-4e52-aa33-d9793bdd957c",
+      "prompt": "Để tạo quy tắc sao chép tùy chỉnh (như đảm bảo ghi tới ít nhất 1 server ở mỗi data center `us-east` và `us-west`), quản trị viên cần thực hiện những bước nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gắn trường tags dạng key-value (ví dụ {\"dc\": \"us-east\"}) cho từng thành viên trong rs.config()."
+        },
+        {
+          "id": "b",
+          "text": "Định nghĩa quy tắc trong config.settings.getLastErrorModes theo dạng {\"tên_rule\": {\"tên_key_tag\": số_nhóm}}."
+        },
+        {
+          "id": "c",
+          "text": "Áp dụng cấu hình mới bằng lệnh rs.reconfig(config) và dùng tên rule làm giá trị cho w trong writeConcern."
+        },
+        {
+          "id": "d",
+          "text": "Khởi động lại toàn bộ mongod trên cả hai data center."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "question_type": "multi_select",
+      "explanation": "Quy trình tạo custom replication guarantee gồm: gắn tags phân loại cho các members, khai báo rule trong config.settings.getLastErrorModes, chạy rs.reconfig(config), sau đó ứng dụng chỉ cần truyền tên rule vào writeConcern.w. (Tham chiếu: Chương 12 – Mục Guaranteeing One Server per Data Center)",
+      "order_index": 11
+    },
+    {
+      "id": "6db8ef63-95a5-4d3f-bd86-581ad1341c1b",
+      "prompt": "Trong cấu hình `config.settings.getLastErrorModes = [{\"visibleMajority\": {\"normal\": 3}}]`, với 4 node không ẩn được gắn tag `normal` lần lượt là `\"A\"`, `\"B\"`, `\"C\"`, `\"D\"` và 1 hidden node không gắn tag, quy tắc này đảm bảo điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hidden node phải xác nhận ghi trước 3 node còn lại."
+        },
+        {
+          "id": "b",
+          "text": "Ít nhất 3 node không ẩn phải xác nhận đã ghi thành công, bỏ qua hidden node."
+        },
+        {
+          "id": "c",
+          "text": "Mỗi node không ẩn phải ghi dữ liệu 3 lần liên tiếp."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ cho phép 3 client kết nối đồng thời tới replica set."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Vì mỗi node không ẩn mang một giá trị tag khác nhau (A, B, C, D) và hidden node không có tag, con số 3 yêu cầu ít nhất 1 server từ 3 nhóm khác nhau — tức tối thiểu 3 trên 4 nonhidden members — phải nhận được write. (Tham chiếu: Chương 12 – Mục Guaranteeing a Majority of Nonhidden Members)",
+      "order_index": 12
+    },
+    {
+      "id": "642f4030-f2a3-4591-9b9e-f689e9a3e16c",
+      "prompt": "Tại sao ứng dụng yêu cầu tính nhất quán mạnh (strongly consistent reads) hoặc cần \"read your own writes\" KHÔNG nên gửi truy vấn đọc tới secondary?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì secondary không lưu trữ index nên đọc rất chậm."
+        },
+        {
+          "id": "b",
+          "text": "Vì secondary tự động từ chối mọi câu lệnh find() nếu không có quyền admin."
+        },
+        {
+          "id": "c",
+          "text": "Vì client có thể gửi truy vấn đọc nhanh hơn tốc độ replication và thư viện driver không thể biết secondary đang bị trễ (lag) bao nhiêu so với primary."
+        },
+        {
+          "id": "d",
+          "text": "Vì dữ liệu trên secondary chỉ được đồng bộ mỗi ngày một lần."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Replication diễn ra bất đồng bộ; secondary có thể bị trễ từ vài mili-giây đến hàng giờ và driver không thể biết độ trễ này, dẫn tới việc đọc ngay sau khi ghi có thể không thấy dữ liệu vừa ghi. (Tham chiếu: Chương 12 – Mục Consistency Considerations)",
+      "order_index": 13
+    },
+    {
+      "id": "0ac8c518-b578-40db-9e5e-e4a2eb591016",
+      "prompt": "Điều gì có thể xảy ra (hiệu ứng \"death spiral\") nếu bạn dùng secondary để chia tải đọc cho một hệ thống có lưu lượng vượt quá khả năng chịu tải của một node đơn lẻ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Primary sẽ tự động tắt để nhường tài nguyên cho secondary."
+        },
+        {
+          "id": "b",
+          "text": "Driver sẽ tự động xóa bớt các truy vấn đọc bị chậm."
+        },
+        {
+          "id": "c",
+          "text": "MongoDB tự động chuyển replica set sang chế độ sharding."
+        },
+        {
+          "id": "d",
+          "text": "Khi một secondary sập, các node còn lại phải gánh 100% tải và quá trình rebuild node sập sẽ làm chúng quá tải nặng hơn, khiến replication tụt hậu dây chuyền."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Nếu mỗi node đang gánh tải sát ngưỡng, việc mất 1 secondary sẽ đẩy các node còn lại lên 100% tải; khi copy dữ liệu để dựng lại node hỏng, cụm càng chậm và replication bị trễ dây chuyền (death spiral). (Tham chiếu: Chương 12 – Mục Load Considerations)",
+      "order_index": 14
+    },
+    {
+      "id": "0b5ec405-c74e-4f63-b1b2-741f709ebc79",
+      "prompt": "Theo Chương 12, giải pháp kiến trúc ĐÚNG ĐẮN để mở rộng khả năng chịu tải đọc/ghi vượt quá giới hạn một server là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sử dụng Sharding để phân tán tải."
+        },
+        {
+          "id": "b",
+          "text": "Thêm thật nhiều hidden secondary vào replica set."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển toàn bộ writeConcern về w: 0."
+        },
+        {
+          "id": "d",
+          "text": "Dùng readPreference: \"nearest\" cho mọi truy vấn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Tác giả nhấn mạnh rằng thay vì dùng secondary để gánh tải đọc (dễ gây quá tải dây chuyền), giải pháp đúng để phân tán tải là sử dụng Sharding. (Tham chiếu: Chương 12 – Mục Load Considerations)",
+      "order_index": 15
+    },
+    {
+      "id": "12d0bcdc-2b7e-4e18-b468-cf2924e76eb1",
+      "prompt": "Read preference nào phù hợp nhất khi ứng dụng muốn chuyển sang chế độ **chỉ đọc tạm thời (temporary read-only)** trên secondary trong lúc primary gặp sự cố hoặc đang bầu cử?",
+      "options": [
+        {
+          "id": "a",
+          "text": "primary"
+        },
+        {
+          "id": "b",
+          "text": "primaryPreferred"
+        },
+        {
+          "id": "c",
+          "text": "secondary"
+        },
+        {
+          "id": "d",
+          "text": "nearest"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "question_type": "single_choice",
+      "explanation": "primaryPreferred gửi truy vấn đọc tới primary khi có thể, và chỉ chuyển sang secondary khi không có primary khả dụng — phù hợp nhất cho chế độ read-only tạm thời khi mất primary. (Tham chiếu: Chương 12 – Mục Reasons to Read from Secondaries)",
+      "order_index": 16
+    },
+    {
+      "id": "b5e01226-4df6-4aca-b408-60d1f82f1bf3",
+      "prompt": "Sự khác biệt quan trọng giữa `secondary` và `secondaryPreferred` khi KHÔNG có bất kỳ secondary nào khả dụng trong replica set là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "secondary sẽ chuyển sang đọc từ primary, còn secondaryPreferred sẽ báo lỗi."
+        },
+        {
+          "id": "b",
+          "text": "Cả hai đều tạm dừng ứng dụng cho đến khi có secondary mới."
+        },
+        {
+          "id": "c",
+          "text": "secondary sẽ báo lỗi (error out), còn secondaryPreferred sẽ fallback gửi truy vấn đọc về primary."
+        },
+        {
+          "id": "d",
+          "text": "Cả hai đều tự động tạo một hidden secondary tạm thời."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "question_type": "single_choice",
+      "explanation": "secondary luôn chỉ đọc từ secondary và sẽ báo lỗi nếu không có secondary nào khả dụng; ngược lại, secondaryPreferred sẽ fallback về primary khi thiếu secondary. (Tham chiếu: Chương 12 – Mục Reasons to Read from Secondaries)",
+      "order_index": 17
+    },
+    {
+      "id": "c7a7e57e-09c7-45f1-aa3c-afc513cc77a2",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về read preference `nearest` và trường hợp ứng dụng phân tán đa trung tâm dữ liệu (multi-DC)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "nearest định tuyến truy vấn tới thành viên có độ trễ thấp nhất dựa trên thời gian ping trung bình từ driver."
+        },
+        {
+          "id": "b",
+          "text": "Nếu ứng dụng cần đọc cùng một document với độ trễ thấp ở nhiều data center, nearest là cách duy nhất trên replica set."
+        },
+        {
+          "id": "c",
+          "text": "Nếu ứng dụng cần CẢ đọc độ trễ thấp lẫn ghi độ trễ thấp ở nhiều data center, bắt buộc phải dùng Sharding vì replica set chỉ cho phép ghi tại một nơi (primary)."
+        },
+        {
+          "id": "d",
+          "text": "nearest luôn đảm bảo dữ liệu đọc được là mới nhất (strongly consistent) như đọc trên primary."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "question_type": "multi_select",
+      "explanation": "nearest chọn node có ping thấp nhất (có thể là secondary ở gần hơn, nên vẫn có nguy cơ dữ liệu cũ). Nếu dữ liệu phân theo vùng địa lý hoặc cần cả đọc và ghi độ trễ thấp ở nhiều nơi, phải dùng Sharding. (Tham chiếu: Chương 12 – Mục Reasons to Read from Secondaries)",
+      "order_index": 18
+    },
+    {
+      "id": "746a84db-a587-43f3-9c51-28dc683aded7",
+      "prompt": "Khi cần chạy các tác vụ xử lý offline (offline processing) đòi hỏi hàng chục index riêng biệt mà bạn KHÔNG muốn đặt trên primary, cách tiếp cận nào được khuyến nghị?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thiết lập một secondary riêng với bộ index phục vụ xử lý offline."
+        },
+        {
+          "id": "b",
+          "text": "Tạo kết nối trực tiếp từ driver tới secondary đó thay vì kết nối qua chuỗi replica set thông thường."
+        },
+        {
+          "id": "c",
+          "text": "Dùng readPreference: \"primary\" và tạo thêm index tạm trên primary mỗi đêm."
+        },
+        {
+          "id": "d",
+          "text": "Xóa toàn bộ secondary khác để tiết kiệm băng thông."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "question_type": "multi_select",
+      "explanation": "Khi tải đọc offline khác hẳn tải ghi và cần nhiều index riêng, bạn nên dựng một secondary có bộ index riêng đó và kết nối trực tiếp tới nó từ driver thay vì dùng replica set connection. (Tham chiếu: Chương 12 – Mục Reasons to Read from Secondaries)",
+      "order_index": 19
+    },
+    {
+      "id": "b2a81619-60d7-4372-a83f-fc0324578b81",
+      "prompt": "Những trường hợp kết hợp read preference nào sau đây hợp lý trong cùng một ứng dụng theo hướng dẫn của Chương 12?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng primary cho các truy vấn bắt buộc phải có dữ liệu mới nhất."
+        },
+        {
+          "id": "b",
+          "text": "Dùng primaryPreferred cho các truy vấn chấp nhận được dữ liệu hơi cũ khi mất primary."
+        },
+        {
+          "id": "c",
+          "text": "Dùng nearest cho các truy vấn ưu tiên độ trễ thấp hơn tính nhất quán."
+        },
+        {
+          "id": "d",
+          "text": "Dùng w: \"majority\" bên trong readPreference để ép secondary đồng bộ tức thì."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "question_type": "multi_select",
+      "explanation": "Bạn hoàn toàn có thể kết hợp nhiều read preference cho các loại truy vấn khác nhau trong cùng ứng dụng (primary, primaryPreferred, nearest tùy mức độ ưu tiên). w: \"majority\" là tùy chọn của writeConcern, không phải readPreference. (Tham chiếu: Chương 12 – Mục Reasons to Read from Secondaries)",
+      "order_index": 20
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "397cbd73-e6af-4fff-ad98-079aa1ce8308",
+      "front_text": "Seed list trong chuỗi kết nối replica set dùng để làm gì?",
+      "back_text": "Danh sách địa chỉ một số thành viên ban đầu để driver kết nối và tự khám phá (discover) toàn bộ các thành viên còn lại của replica set.",
+      "hint": "Danh sách kết nối ban đầu",
+      "order_index": 1
+    },
+    {
+      "id": "c6cb6f13-1db7-4464-ab6a-51131ceda218",
+      "front_text": "Lợi ích của định dạng DNS Seedlist Connection?",
+      "back_text": "Cho phép thay đổi/xoay vòng các server thành viên replica set qua DNS mà không cần sửa lại connection string trên các ứng dụng client.",
+      "hint": "Chuỗi kết nối linh hoạt",
+      "order_index": 2
+    },
+    {
+      "id": "d58136d2-6838-403a-be61-e7b6a5f32091",
+      "front_text": "Đặc tả SDAM (Server Discovery and Monitoring) quy định điều gì?",
+      "back_text": "Cách các MongoDB driver liên tục giám sát topology replica set để phát hiện thay đổi kết nối và nhận biết thành viên nào là primary.",
+      "hint": "Giám sát topology từ driver",
+      "order_index": 3
+    },
+    {
+      "id": "ac8fe8aa-31b0-4b94-9f52-8b156d4b43e6",
+      "front_text": "Mặc định khi replica set không có primary khả dụng (đang bầu cử), driver xử lý read và write ra sao?",
+      "back_text": "Không phục vụ cả thao tác ghi lẫn thao tác đọc (trừ khi ứng dụng cấu hình read preference cho phép đọc từ secondary).",
+      "hint": "Hành vi khi mất primary",
+      "order_index": 4
+    },
+    {
+      "id": "a26d107e-648a-446d-900c-aba53ba0c715",
+      "front_text": "3 loại lỗi có thể gặp khi ghi vào replica set là gì?",
+      "back_text": "1) Lỗi mạng thoáng qua (transient network error); 2) Sập mạng/server kéo dài (persistent outage); 3) Lỗi câu lệnh bị từ chối (command error).",
+      "hint": "Ba nhóm lỗi khi ghi",
+      "order_index": 5
+    },
+    {
+      "id": "3fd4558a-4a59-4507-9bd2-ce2aece6ee77",
+      "front_text": "Retryable writes (từ MongoDB 3.6) hoạt động theo chiến lược nào?",
+      "back_text": "Driver tự động retry tối đa 1 lần (retry-at-most-once) với lỗi mạng; server dùng unique ID cho mỗi write để tránh áp dụng lại lệnh đã thành công.",
+      "hint": "Chiến lược retry an toàn",
+      "order_index": 6
+    },
+    {
+      "id": "f1fb8f22-dbdf-4fbd-87ff-9bc1d199d91d",
+      "front_text": "Rollback xảy ra khi nào trong replica set?",
+      "back_text": "Khi primary xác nhận write rồi crash trước khi secondary kịp sao chép; khi hồi phục dưới primary mới, nó phải hoàn tác write đó ra rollback files.",
+      "hint": "Hoàn tác ghi khi crash",
+      "order_index": 7
+    },
+    {
+      "id": "2ce681fd-2572-4ce3-b2cd-cd5c171a023c",
+      "front_text": "Cơ chế ngăn chặn rollback bằng writeConcern?",
+      "back_text": "Dùng writeConcern: {w: \"majority\", wtimeout: 100}. Chỉ thành viên có dữ liệu mới nhất mới thắng bầu cử nên write đã xác nhận không bao giờ bị rollback.",
+      "hint": "Đảm bảo ghi bền vững",
+      "order_index": 8
+    },
+    {
+      "id": "2f1423c2-9ca6-41b2-a796-b44ecc1a315d",
+      "front_text": "Mã lỗi và ý nghĩa khi vượt quá wtimeout?",
+      "back_text": "WriteConcernError (code: 64, errInfo: {wtimeout: true}) — báo hiệu thao tác ghi chưa kịp nhân bản đủ số node trong thời gian quy định.",
+      "hint": "Lỗi hết thời gian chờ ghi",
+      "order_index": 9
+    },
+    {
+      "id": "4172b490-17d0-42a2-9707-ce4cfaaa022c",
+      "front_text": "Quy tắc tính giá trị số cho tham số w trong writeConcern?",
+      "back_text": "w tính cả primary; muốn nhân bản tới n secondary thì đặt w = n + 1 (w: 1 chỉ xác nhận trên primary). Nhược điểm: cứng nhắc khi đổi cấu hình cụm.",
+      "hint": "Tính số node tham số w",
+      "order_index": 10
+    },
+    {
+      "id": "f2269bdc-2007-413f-a2aa-90c01a99597d",
+      "front_text": "Hai bước tạo Custom Replication Guarantee bằng Tag Sets?",
+      "back_text": "1) Gắn trường tags (key-value) cho các members trong rs.config(); 2) Khai báo rule trong config.settings.getLastErrorModes rồi chạy rs.reconfig(config).",
+      "hint": "Tạo luật sao chép tùy chỉnh",
+      "order_index": 11
+    },
+    {
+      "id": "72f9ef20-1b9f-4564-a25a-7f564836f032",
+      "front_text": "Ý nghĩa của rule {\"eachDC\": {\"dc\": 2}} trong getLastErrorModes?",
+      "back_text": "Yêu cầu ít nhất 1 thành viên thuộc mỗi nhóm trong 2 nhóm có giá trị tag \"dc\" khác nhau (vd us-east và us-west) phải xác nhận write.",
+      "hint": "Luật ghi đa trung tâm",
+      "order_index": 12
+    },
+    {
+      "id": "712cb423-659e-47a2-b7cf-756b97a71277",
+      "front_text": "Cách cấu hình rule chỉ tính đa số các thành viên không ẩn (nonhidden)?",
+      "back_text": "Gắn tag riêng cho từng nonhidden member, không gắn tag cho hidden member, rồi đặt rule getLastErrorModes với số nhóm tương ứng đa số nonhidden.",
+      "hint": "Loại trừ hidden node khi ghi",
+      "order_index": 13
+    },
+    {
+      "id": "75102d10-6677-43d1-bd06-aad2f4d2b3d4",
+      "front_text": "Hai lý do chính khiến đọc từ secondary gây mất tính nhất quán (stale reads)?",
+      "back_text": "Replication bất đồng bộ nên secondary có thể lag từ mili-giây đến hàng giờ; driver không biết độ trễ này nên dễ bỏ lỡ dữ liệu vừa ghi (read your own writes).",
+      "hint": "Rủi ro dữ liệu cũ",
+      "order_index": 14
+    },
+    {
+      "id": "05df8a63-f992-4919-9d34-6aefaa269091",
+      "front_text": "Hiện tượng \"death spiral\" khi dùng secondary để chia tải đọc?",
+      "back_text": "Một secondary sập khiến các node còn lại gánh 100% tải; việc rebuild node sập làm cụm càng quá tải, replication tụt hậu dây chuyền.",
+      "hint": "Quá tải dây chuyền secondary",
+      "order_index": 15
+    },
+    {
+      "id": "e5484995-9d01-4d22-98a5-6f444bc14e5c",
+      "front_text": "Giải pháp đúng để mở rộng tải đọc và ghi thay vì đọc từ secondary?",
+      "back_text": "Sử dụng Sharding để phân tán tải và dữ liệu theo vùng địa lý.",
+      "hint": "Giải pháp mở rộng tải chuẩn",
+      "order_index": 16
+    },
+    {
+      "id": "a6a0b326-60de-42c3-a0d2-b34369b25df8",
+      "front_text": "Read preference `primary` (mặc định) hoạt động thế nào?",
+      "back_text": "Luôn gửi mọi truy vấn đọc tới primary; nếu không có primary khả dụng thì truy vấn báo lỗi.",
+      "hint": "Đọc nhất quán mạnh mặc định",
+      "order_index": 17
+    },
+    {
+      "id": "51aa0059-4664-415a-83aa-b38fcb2d1c18",
+      "front_text": "Read preference `primaryPreferred` dùng trong trường hợp nào?",
+      "back_text": "Đọc từ primary khi bình thường, và chuyển sang secondary làm chế độ chỉ đọc tạm thời (temporary read-only) nếu mất primary.",
+      "hint": "Dự phòng đọc khi mất primary",
+      "order_index": 18
+    },
+    {
+      "id": "0b425f6f-74b0-443f-acc8-2f629d0455ec",
+      "front_text": "Read preference `nearest` định tuyến truy vấn dựa trên tiêu chí gì?",
+      "back_text": "Chọn thành viên (primary hoặc secondary) có độ trễ mạng thấp nhất dựa trên average ping time từ driver.",
+      "hint": "Định tuyến theo ping thấp nhất",
+      "order_index": 19
+    },
+    {
+      "id": "baf491f8-6558-497d-bade-ac3dcf54cf79",
+      "front_text": "Sự khác nhau giữa `secondary` và `secondaryPreferred` khi hết secondary?",
+      "back_text": "`secondary` báo lỗi (error out) không đọc từ primary; `secondaryPreferred` fallback về primary nếu không có secondary nào khả dụng.",
+      "hint": "So sánh fallback về primary",
+      "order_index": 20
+    },
+    {
+      "id": "787732d5-7482-43a6-9f2f-28c635066987",
+      "front_text": "Khi nào cần kết nối trực tiếp tới một secondary thay vì qua replica set connection?",
+      "back_text": "Khi cần chạy xử lý offline/báo cáo với hàng chục index riêng biệt mà không muốn tạo các index đó trên primary.",
+      "hint": "Truy vấn offline nhiều index",
+      "order_index": 21
+    },
+    {
+      "id": "6d767083-b029-479d-860a-c86c4671260b",
+      "front_text": "Có thể kết hợp nhiều read preference trong cùng một ứng dụng không?",
+      "back_text": "Có. Có thể cấu hình riêng cho từng truy vấn: dùng primary khi cần dữ liệu mới nhất, primaryPreferred khi mất primary, và nearest khi ưu tiên độ trễ thấp.",
+      "hint": "Kết hợp linh hoạt read preference",
+      "order_index": 22
+    }
+  ],
+  "reading": {
+    "id": "d0e0b908-400e-4061-962e-b00179d6cd8c",
+    "title": "Application Connectivity, Write Guarantees, and Read Routing in MongoDB Replica Sets",
+    "word_count": 579,
+    "estimated_minutes": 4,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "MongoDB client libraries, known as drivers, abstract the complexity of communicating with a replica set so that applications can interact with it much like a standalone server. Using a seed list of member addresses—or more resiliently, the DNS Seedlist Connection format—the driver discovers the remaining members of the set and continuously tracks topology changes in accordance with the Server Discovery and Monitoring (SDAM) specification. By default, all read and write traffic is routed exclusively to the primary. When a primary fails, the driver automatically locates the newly elected primary, though applications cannot perform writes while an election is underway. Because a driver often detects a primary failure only after an in-flight operation fails, it cannot determine whether the old primary executed the write before crashing. To handle transient network errors without duplicating non-idempotent updates, MongoDB introduced retryable writes in version 3.6, enabling drivers to follow a retry-at-most-once strategy backed by server-side unique operation identifiers."
+      },
+      {
+        "label": "B",
+        "text": "Without replication guarantees, a primary crash immediately after acknowledging a write can trigger a rollback when the former primary rejoins the set, writing unpropagated operations to special rollback files that require manual administrative intervention. Applications can prevent rollbacks by specifying a write concern of \"majority\" alongside a wtimeout threshold. This instructs the primary to withhold acknowledgment until a majority of replica set members have replicated the write; because only up-to-date members can win an election, any acknowledged write is guaranteed to survive failover. While developers can alternatively pass an integer to w—remembering that the count includes the primary itself—hardcoding numbers makes application code fragile if the replica set membership changes."
+      },
+      {
+        "label": "C",
+        "text": "Organizations with multi-region deployments or specialized topologies can define custom replication rules instead of relying solely on majority acknowledgment. Administrators first assign descriptive key-value tags to replica set members, such as geographical data center labels, and then configure getLastErrorModes within the replica set settings. A rule such as {\"eachDC\": {\"dc\": 2}} requires at least one member from two distinct data center groups to confirm a write before returning success, protecting data if an entire facility goes offline. Similarly, tagging only visible members allows a \"visibleMajority\" rule to exclude hidden nodes from write confirmation. Because custom rules add operational complexity, standard majority write concern remains the recommended default for most workloads."
+      },
+      {
+        "label": "D",
+        "text": "Although drivers allow routing queries to secondaries via read preferences, doing so introduces significant consistency and operational hazards. Replication is asynchronous, and secondaries can lag behind the primary by milliseconds, minutes, or even hours without the client library knowing how stale a node is. Consequently, an application reading from a secondary immediately after writing to the primary may fail to observe its own writes. Furthermore, distributing read traffic across secondaries to scale capacity risks a catastrophic death spiral: if one secondary fails, the surviving members absorb 100% of the remaining load, slowing down replication and recovery when the crashed node rebuilds."
+      },
+      {
+        "label": "E",
+        "text": "Nevertheless, specific read preferences serve valid architectural needs when stale data is acceptable. Applications requiring temporary read-only availability during a primary election can use primaryPreferred, whereas nearest routes queries to the member with the lowest average ping time across distributed data centers. For workloads completely tolerant of stale reads, secondary queries only secondaries and raises an error if none exist, while secondaryPreferred falls back to the primary when no secondaries are reachable. Finally, workloads needing low-latency writes across regions or genuine horizontal read scaling should adopt sharding rather than secondary reads, while offline analytics with dedicated indexes should connect directly to an isolated secondary."
+      }
+    ],
+    "selected_types": [
+      "multiple_choice",
+      "matching_information",
+      "summary_completion"
+    ],
+    "selection_rationale": "multiple_choice: Kiểm tra khả năng đọc hiểu chi tiết các cơ chế kỹ thuật (SDAM, retryable writes, writeConcern, death spiral) qua câu hỏi trắc nghiệm 4 lựa chọn. matching_information: Đánh giá kỹ năng định vị thông tin cụ thể nằm ở đoạn văn nào (A–E) theo chuẩn IELTS Academic Reading. summary_completion: Kiểm tra khả năng tổng hợp và điền chính xác thuật ngữ kỹ thuật từ bài đọc vào đoạn tóm tắt về read preferences và sharding.",
+    "sections": [
+      {
+        "id": "d73f1e44-10ab-4fd6-a4a3-4fee150df92e",
+        "question_type": "multiple_choice",
+        "items": [
+          {
+            "id": "92c07429-4c72-48a6-b462-37f2f21f79c1",
+            "order_index": 1,
+            "prompt": "Why does a MongoDB driver require retryable writes (introduced in version 3.6) during a primary failure?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Because drivers cannot detect topology changes under the SDAM specification."
+              },
+              {
+                "id": "B",
+                "text": "Because the driver may not know whether the crashed primary executed an in-flight write before failing."
+              },
+              {
+                "id": "C",
+                "text": "Because secondaries reject all write operations during an election."
+              },
+              {
+                "id": "D",
+                "text": "Because DNS seedlists do not support automatic failover."
+              }
+            ],
+            "explanation": "Đoạn A giải thích rằng driver thường phát hiện primary sập sau khi một lệnh thất bại nên không thể biết primary cũ đã thực thi lệnh ghi trước khi chết hay chưa.",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Because a driver often detects a primary failure only after an in-flight operation fails, it cannot determine whether the old primary executed the write before crashing."
+            },
+            "correct_option_ids": [
+              "B"
+            ]
+          },
+          {
+            "id": "5ad7c5e1-c2aa-4c43-9ad2-84044d79ea33",
+            "order_index": 2,
+            "prompt": "What drawback is associated with passing a hardcoded integer to the `w` parameter in `writeConcern`?",
+            "options": [
+              {
+                "id": "A",
+                "text": "It cannot prevent rollbacks even when set to the total number of nodes."
+              },
+              {
+                "id": "B",
+                "text": "It excludes the primary from the replication acknowledgment count."
+              },
+              {
+                "id": "C",
+                "text": "It makes application code fragile if the replica set membership changes."
+              },
+              {
+                "id": "D",
+                "text": "It disables the wtimeout error-detection mechanism."
+              }
+            ],
+            "explanation": "Đoạn B nêu rõ việc truyền số cứng vào tham số w khiến mã ứng dụng trở nên mong manh (fragile) khi số lượng thành viên trong replica set thay đổi.",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "hardcoding numbers makes application code fragile if the replica set membership changes."
+            },
+            "correct_option_ids": [
+              "C"
+            ]
+          },
+          {
+            "id": "c30f0110-c4c9-4ade-89f8-2cdc03fa2eee",
+            "order_index": 3,
+            "prompt": "According to paragraph C, why does standard `majority` write concern remain recommended over custom `getLastErrorModes` rules for most workloads?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Custom rules cannot be applied across multiple data centers."
+              },
+              {
+                "id": "B",
+                "text": "Custom rules introduce additional operational complexity."
+              },
+              {
+                "id": "C",
+                "text": "Custom rules do not allow tagging visible members."
+              },
+              {
+                "id": "D",
+                "text": "Custom rules are only supported in sharded clusters."
+              }
+            ],
+            "explanation": "Đoạn C khẳng định các quy tắc tùy chỉnh làm tăng độ phức tạp vận hành nên write concern majority vẫn là lựa chọn mặc định được khuyến nghị.",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Because custom rules add operational complexity, standard majority write concern remains the recommended default for most workloads."
+            },
+            "correct_option_ids": [
+              "B"
+            ]
+          },
+          {
+            "id": "244ab973-dbbe-4ee5-bf5e-b2e08cc310af",
+            "order_index": 4,
+            "prompt": "What triggers a \"death spiral\" when scaling read capacity across secondaries?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Client libraries intentionally hiding lagging secondaries from reads."
+              },
+              {
+                "id": "B",
+                "text": "The failure of one secondary forcing surviving members to handle 100% load while rebuilding."
+              },
+              {
+                "id": "C",
+                "text": "Applications switching from primaryPreferred to secondaryPreferred."
+              },
+              {
+                "id": "D",
+                "text": "Synchronous replication blocking all write operations on the primary."
+              }
+            ],
+            "explanation": "Đoạn D mô tả khi một secondary sập, các node sống sót phải gánh 100% tải và quá trình rebuild node sập khiến replication cùng hệ thống chậm lại dây chuyền.",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "if one secondary fails, the surviving members absorb 100% of the remaining load, slowing down replication and recovery when the crashed node rebuilds."
+            },
+            "correct_option_ids": [
+              "B"
+            ]
+          }
+        ],
+        "engine": "choice",
+        "instruction": "Choose the correct letter, A, B, C, or D."
+      },
+      {
+        "id": "9df1c7da-6e76-462b-ae37-219bbe27739f",
+        "question_type": "matching_information",
+        "items": [
+          {
+            "id": "8a033d95-250e-46ab-926d-940441cab473",
+            "order_index": 5,
+            "prompt": "An explanation of how hidden nodes can be excluded from write acknowledgment using tags.",
+            "explanation": "Đoạn C đề cập việc gắn tag chỉ cho các thành viên hiển thị (visible members) để quy tắc visibleMajority loại trừ hidden nodes.",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "tagging only visible members allows a \"visibleMajority\" rule to exclude hidden nodes from write confirmation."
+            },
+            "correct_option_id": "C"
+          },
+          {
+            "id": "c635cbdb-c6a6-4f5b-bce4-00b1dc257865",
+            "order_index": 6,
+            "prompt": "Why an application might fail to read data it has just written when querying a secondary.",
+            "explanation": "Đoạn D giải thích vì replication bất đồng bộ và secondary có thể lag nên ứng dụng đọc từ secondary ngay sau khi ghi có thể không thấy dữ liệu vừa ghi.",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "an application reading from a secondary immediately after writing to the primary may fail to observe its own writes."
+            },
+            "correct_option_id": "D"
+          },
+          {
+            "id": "d64bbcc9-d92e-4da4-904a-d8850b23aa83",
+            "order_index": 7,
+            "prompt": "How manual intervention becomes necessary when unpropagated writes are undone after a primary crash.",
+            "explanation": "Đoạn B mô tả các thao tác chưa kịp nhân bản sẽ bị ghi vào rollback files và đòi hỏi quản trị viên can thiệp thủ công.",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "writing unpropagated operations to special rollback files that require manual administrative intervention."
+            },
+            "correct_option_id": "B"
+          },
+          {
+            "id": "6c2a315b-c29b-41ad-ab09-6b5bfec8c0e3",
+            "order_index": 8,
+            "prompt": "The benefit of using a DNS-based seedlist format when server hosts are rotated.",
+            "explanation": "Đoạn A nhắc đến định dạng DNS Seedlist Connection giúp tăng khả năng phục hồi khi kết nối tới replica set.",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Using a seed list of member addresses—or more resiliently, the DNS Seedlist Connection format—the driver discovers the remaining members of the set"
+            },
+            "correct_option_id": "A"
+          }
+        ],
+        "engine": "matching",
+        "instruction": "The reading passage has five paragraphs, A–E. Which paragraph contains the following information? Choose the correct letter, A–E.",
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Paragraph A"
+          },
+          {
+            "id": "B",
+            "text": "Paragraph B"
+          },
+          {
+            "id": "C",
+            "text": "Paragraph C"
+          },
+          {
+            "id": "D",
+            "text": "Paragraph D"
+          },
+          {
+            "id": "E",
+            "text": "Paragraph E"
+          }
+        ],
+        "allow_reuse": false
+      },
+      {
+        "id": "8ff8aba0-ba02-4013-ac72-df0e71f53b68",
+        "question_type": "summary_completion",
+        "gaps": [
+          {
+            "id": "10946367-c836-45a4-8a0d-2e28ffa745d4",
+            "order_index": 9,
+            "gap_key": "gap_9",
+            "explanation": "Đoạn E nêu rõ ứng dụng cần chế độ chỉ đọc tạm thời trong lúc bầu cử primary có thể dùng primaryPreferred.",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Applications requiring temporary read-only availability during a primary election can use primaryPreferred"
+            },
+            "accepted_answers": [
+              "primaryPreferred"
+            ]
+          },
+          {
+            "id": "bdca13d6-f23a-419e-a8ab-d41bd2603ae8",
+            "order_index": 10,
+            "gap_key": "gap_10",
+            "explanation": "Đoạn E cho biết nearest định tuyến truy vấn tới thành viên có thời gian ping trung bình thấp nhất.",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "whereas nearest routes queries to the member with the lowest average ping time across distributed data centers."
+            },
+            "accepted_answers": [
+              "nearest"
+            ]
+          },
+          {
+            "id": "d3dff9ec-d7ad-4039-a1c6-059a3523d37f",
+            "order_index": 11,
+            "gap_key": "gap_11",
+            "explanation": "Đoạn E khuyến nghị các workload cần mở rộng đọc theo chiều ngang hoặc ghi độ trễ thấp đa vùng nên dùng sharding.",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "workloads needing low-latency writes across regions or genuine horizontal read scaling should adopt sharding rather than secondary reads"
+            },
+            "accepted_answers": [
+              "sharding"
+            ]
+          },
+          {
+            "id": "f56f2362-21fa-4e79-a087-f1556863211d",
+            "order_index": 12,
+            "gap_key": "gap_12",
+            "explanation": "Đoạn E chỉ ra các tác vụ phân tích offline cần bộ indexes riêng nên kết nối trực tiếp tới một secondary tách biệt.",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "while offline analytics with dedicated indexes should connect directly to an isolated secondary."
+            },
+            "accepted_answers": [
+              "indexes"
+            ]
+          }
+        ],
+        "engine": "text_gap",
+        "instruction": "Complete the summary below using ONE WORD ONLY from paragraph E for each answer.",
+        "max_words": "ONE WORD ONLY",
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "body": "When stale data is acceptable, specific read preferences offer practical benefits. During a primary election, applications needing temporary read-only access can use {{gap_9}}, while distributed systems seeking minimal network latency based on average ping time can choose {{gap_10}}. If no secondaries are reachable, secondary raises an error, whereas secondaryPreferred falls back to the primary. Finally, workloads requiring horizontal read scaling or low-latency writes across regions should implement {{gap_11}}, while offline analytics needing dedicated {{gap_12}} should connect directly to an isolated secondary."
+          }
+        ]
+      }
+    ]
+  }
+}

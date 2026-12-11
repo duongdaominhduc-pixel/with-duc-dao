@@ -1,0 +1,904 @@
+{
+  "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+  "chapter_number": 24,
+  "slug": "ch-24-deploying-mongodb",
+  "title": "Chương 24: Deploying MongoDB (Triển khai hệ thống MongoDB)",
+  "summary": "Chương 24: Deploying MongoDB (Triển khai hệ thống MongoDB)",
+  "questions": [
+    {
+      "id": "cd287d4a-6761-474a-9acf-cc6763935676",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "single_choice",
+      "prompt": "Khi triển khai MongoDB với ngân sách phần cứng giới hạn và phải dùng ổ cứng cơ (spinning disk), yếu tố kiến trúc nào quan trọng nhất để duy trì hiệu năng truy vấn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kích thước working set phải nhỏ hơn dung lượng RAM khả dụng của máy chủ."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển toàn bộ dữ liệu sang hệ thống tập tin NFS để chia sẻ bộ nhớ đệm."
+        },
+        {
+          "id": "c",
+          "text": "Tăng giá trị readahead lên mức tối đa nhằm đọc trước toàn bộ collection."
+        },
+        {
+          "id": "d",
+          "text": "Cài đặt hệ điều hành 32-bit để giảm mức tiêu thụ bộ nhớ của tiến trình mongod."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Truy cập RAM nhanh hơn gấp nhiều triệu lần so với đọc từ đĩa cơ, nên giữ working set nằm gọn trong RAM giúp hạn chế tối đa thao tác đọc đĩa. NFS gây hỏng journal, readahead cao làm chậm truy cập ngẫu nhiên và kiến trúc 32-bit đã ngừng hỗ trợ từ bản 3.4. (Tham chiếu: Chương 24 – Mục Choosing a Storage Medium)",
+      "order_index": 1
+    },
+    {
+      "id": "3a358662-caaf-4901-a62e-bbba1878ce0a",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "single_choice",
+      "prompt": "Vì sao cấu hình RAID5 bị khuyến cáo tuyệt đối không sử dụng cho các máy chủ MongoDB trong môi trường production?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì RAID5 không hỗ trợ ổ cứng dung lượng lớn trên hệ điều hành Linux 64-bit."
+        },
+        {
+          "id": "b",
+          "text": "Vì RAID5 phải tính toán thông tin parity cho mỗi lần ghi, gây chậm nặng với tác vụ ghi nhỏ liên tục."
+        },
+        {
+          "id": "c",
+          "text": "Vì RAID5 chỉ cho phép đọc dữ liệu tuần tự và không tương thích với WiredTiger."
+        },
+        {
+          "id": "d",
+          "text": "Vì RAID5 tự động xóa dữ liệu trên toàn bộ mảng đĩa ngay khi một ổ bị lỗi."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Workload điển hình của MongoDB phát sinh rất nhiều thao tác ghi kích thước nhỏ; việc RAID5 phải tính toán dữ liệu parity ở mỗi lần ghi khiến hiệu năng sụt giảm nghiêm trọng. Ngược lại, RAID10 kết hợp striping và mirroring là lựa chọn được khuyến nghị. (Tham chiếu: Chương 24 – Mục Recommended RAID Configurations)",
+      "order_index": 2
+    },
+    {
+      "id": "b8fdbdc2-5bc5-4398-b136-97587c8b2726",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "single_choice",
+      "prompt": "Với storage engine WiredTiger trên Linux, hệ thống tập tin (filesystem) nào được khuyến nghị sử dụng cho phân vùng dữ liệu và vì sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ext4, vì nó tự động nén dữ liệu journal trước khi ghi xuống đĩa."
+        },
+        {
+          "id": "b",
+          "text": "NFS, vì nó cho phép nhiều node mongod ghi đồng thời vào cùng một thư mục."
+        },
+        {
+          "id": "c",
+          "text": "XFS, vì ext4 gặp lỗi treo tạm thời (stall) trong quá trình checkpoint của WiredTiger."
+        },
+        {
+          "id": "d",
+          "text": "ext3, vì nó tắt mặc định cơ chế ghi nhận thời gian truy cập tệp tin."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trên Linux, chỉ XFS được khuyến nghị cho WiredTiger vì ext4 có vấn đề hiệu năng đã biết là bị khựng (stall) khi WiredTiger thực hiện checkpoint. NFS bị nghiêm cấm vì có thể gây hỏng journal. (Tham chiếu: Chương 24 – Mục Filesystem)",
+      "order_index": 3
+    },
+    {
+      "id": "67ddb098-70e3-4324-9f19-23ca6f0c1fc8",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "single_choice",
+      "prompt": "Khi cấu hình tham số kernel `vm.overcommit_memory` trên máy chủ ảo hóa chạy MongoDB, giá trị nào được khuyến nghị và cần thao tác gì sau khi thiết lập?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt giá trị `2` và bắt buộc reboot máy chủ để kernel nhận diện."
+        },
+        {
+          "id": "b",
+          "text": "Đặt giá trị `0` và khởi động lại toàn bộ cụm replica set."
+        },
+        {
+          "id": "c",
+          "text": "Đặt giá trị `1` và xóa toàn bộ phân vùng swap."
+        },
+        {
+          "id": "d",
+          "text": "Đặt giá trị `2` và không cần khởi động lại tiến trình MongoDB."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Giá trị `2` cho `vm.overcommit_memory` ngăn kernel cấp phát quá mức bộ nhớ ảo không có thật, là lựa chọn an toàn nhất cho MongoDB; sau khi ghi vào `/proc/sys/vm/overcommit_memory`, bạn không cần restart MongoDB. (Tham chiếu: Chương 24 – Mục Memory Overcommitting)",
+      "order_index": 4
+    },
+    {
+      "id": "cd828c0c-6e69-448b-9e47-79a33253708d",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "multi_select",
+      "prompt": "Khi triển khai MongoDB trên các máy ảo AWS EC2 sử dụng ổ đĩa mạng EBS, những biện pháp tối ưu phần cứng/mạng nào được khuyến nghị thực hiện?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bật tính năng AWS Enhanced Networking nếu loại instance hỗ trợ."
+        },
+        {
+          "id": "b",
+          "text": "Tắt chế độ điều chỉnh tần số động (DVFS) và các chế độ tiết kiệm điện CPU."
+        },
+        {
+          "id": "c",
+          "text": "Tắt tính năng hyperthreading trên máy ảo chạy cơ sở dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Đưa toàn bộ tệp journal lên ephemeral drive để tăng tốc độ ghi."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Trên EC2, nên bật AWS Enhanced Networking, đồng thời tắt DVFS, CPU power-saving modes và hyperthreading để ổn định hiệu năng. Không được đặt journal lên ephemeral drive vì dữ liệu trên đĩa tạm sẽ mất sạch khi instance dừng hoặc khởi động lại sang máy vật lý khác. (Tham chiếu: Chương 24 – Mục Handling Network Disk I/O Issues & Using Non-Networked Disks)",
+      "order_index": 5
+    },
+    {
+      "id": "0d881b98-09e5-4db2-93f9-6229c719b2b0",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "single_choice",
+      "prompt": "Vì sao kiến trúc NUMA (Nonuniform Memory Architecture) mặc định lại làm giảm nghiêm trọng hiệu năng của MongoDB trên máy chủ đa CPU?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì một CPU có thể dùng hết bộ nhớ cục bộ và phải đẩy dữ liệu ra ngoài dù CPU khác vẫn còn RAM trống."
+        },
+        {
+          "id": "b",
+          "text": "Vì NUMA tự động nén các trang nhớ 4 KB thành khối 256 MB gây nghẽn ổ đĩa."
+        },
+        {
+          "id": "c",
+          "text": "Vì NUMA vô hiệu hóa hoàn toàn cơ chế khóa tệp tin của hệ điều hành."
+        },
+        {
+          "id": "d",
+          "text": "Vì NUMA buộc toàn bộ tiến trình mongod chỉ được chạy trên một nhân CPU duy nhất."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong NUMA, các tiến trình có xu hướng dồn vào bộ nhớ gắn cục bộ với một CPU; khi vùng nhớ đó đầy, hệ thống phải evict dữ liệu dù bộ nhớ gắn với CPU khác còn dư nhiều. MongoDB ưu tiên truy cập đồng đều vào lượng RAM lớn hơn thông qua chính sách memory interleave. (Tham chiếu: Chương 24 – Mục Turning Off NUMA)",
+      "order_index": 6
+    },
+    {
+      "id": "9c08bb5d-a2cb-4ae7-bb8a-24d62782d1c3",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "multi_select",
+      "prompt": "Để vô hiệu hóa hoàn toàn hành vi NUMA khi chạy MongoDB trên máy chủ Linux, quản trị viên cần thực hiện đồng thời hai bước nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tắt `zone_reclaim_mode` bằng cách đặt `vm.zone_reclaim_mode=0`."
+        },
+        {
+          "id": "b",
+          "text": "Khởi chạy `mongod`, `mongos` và config server thông qua lệnh `numactl --interleave=all`."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển filesystem từ XFS sang ext4 để đồng bộ trang nhớ giữa các socket."
+        },
+        {
+          "id": "d",
+          "text": "Giảm giới hạn `nofile` xuống 1,024 để tránh tràn bộ đệm CPU."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Để tắt hoàn toàn NUMA trên Linux, bắt buộc phải vừa đặt `vm.zone_reclaim_mode=0` trong sysctl, vừa khởi động các tiến trình MongoDB bằng `numactl --interleave=all`. Hai tùy chọn còn lại không liên quan đến cấu hình NUMA và gây hại cho hiệu năng. (Tham chiếu: Chương 24 – Mục Turning Off NUMA)",
+      "order_index": 7
+    },
+    {
+      "id": "5ea3ce0a-1632-4e00-8613-570dd782291b",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "single_choice",
+      "prompt": "Khoảng giá trị readahead tối ưu được khuyến nghị cho storage engine WiredTiger trên mọi loại thiết bị lưu trữ là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Từ 0 đến 4."
+        },
+        {
+          "id": "b",
+          "text": "Từ 8 đến 32."
+        },
+        {
+          "id": "c",
+          "text": "Từ 128 đến 256."
+        },
+        {
+          "id": "d",
+          "text": "Từ 512 đến 1,024."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Do mẫu truy cập đĩa của MongoDB mang tính ngẫu nhiên chứ không tuần tự, việc đặt readahead quá cao sẽ gây lãng phí I/O và giảm hiệu năng; khoảng 8 đến 32 là tối ưu cho WiredTiger. (Tham chiếu: Chương 24 – Mục Setting Readahead)",
+      "order_index": 8
+    },
+    {
+      "id": "5833c11f-4d00-4635-821d-d967b5a77e0f",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "single_choice",
+      "prompt": "Trong trường hợp nào quản trị viên MỚI cân nhắc giữ lại tính năng Transparent Huge Pages (THP) trên máy chủ MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi triển khai cụm sharding chạy kết hợp cả máy chủ Linux và Windows."
+        },
+        {
+          "id": "b",
+          "text": "Khi máy chủ sử dụng ổ cứng SSD gắn qua mạng ảo hóa AWS EBS."
+        },
+        {
+          "id": "c",
+          "text": "Khi toàn bộ dữ liệu nằm gọn trong RAM và không có kế hoạch phình to vượt quá RAM."
+        },
+        {
+          "id": "d",
+          "text": "Khi hệ thống thường xuyên thực hiện xây dựng index kích thước hàng trăm gigabyte."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "THP sử dụng các trang nhớ lớn (lên tới 256 MB trên IA-64) thay vì trang 4 KB, khiến việc hoán đổi và xả trang bẩn (dirty data) xuống đĩa rất chậm. Chỉ nên giữ THP nếu toàn bộ dữ liệu nằm vừa trong RAM và chắc chắn không tăng vượt ngưỡng RAM. (Tham chiếu: Chương 24 – Mục Disabling Transparent Huge Pages (THP))",
+      "order_index": 9
+    },
+    {
+      "id": "76fc86f6-b419-45c5-9de6-5ab7bdf17254",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "single_choice",
+      "prompt": "Khi lựa chọn thuật toán lập lịch đĩa (disk scheduler) qua tham số `--elevator`, cặp ánh xạ nào sau đây đúng với từng loại hạ tầng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả mọi môi trường kể cả SSD và máy vật lý đều bắt buộc dùng `cfq`."
+        },
+        {
+          "id": "b",
+          "text": "Máy chủ Windows dùng `noop`; máy chủ Linux luôn dùng `ext4` làm scheduler."
+        },
+        {
+          "id": "c",
+          "text": "Máy ảo hoặc SSD dùng `deadline`; máy vật lý không ảo hóa dùng `noop`."
+        },
+        {
+          "id": "d",
+          "text": "Máy ảo, SSD hoặc RAID có cache dùng `noop`; máy vật lý không ảo hóa dùng `deadline`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong môi trường ảo hóa, SSD hoặc RAID controller có bộ nhớ đệm, `noop` là nhanh nhất vì chuyển thẳng lệnh xuống tầng điều khiển bên dưới; còn trên máy vật lý không ảo hóa, `deadline` giúp giới hạn độ trễ tối đa cho mỗi yêu cầu. (Tham chiếu: Chương 24 – Mục Choosing a Disk Scheduling Algorithm)",
+      "order_index": 10
+    },
+    {
+      "id": "595eff97-27db-452a-a03b-f3cb7cfd389f",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "single_choice",
+      "prompt": "Để tắt cơ chế ghi nhận thời gian truy cập tệp tin (access time tracking) cho phân vùng dữ liệu MongoDB trên Linux và Windows, thao tác nào đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Linux thêm `noatime` vào `/etc/fstab` rồi remount; Windows chạy `fsutil behavior set disablelastaccess 1` rồi reboot."
+        },
+        {
+          "id": "b",
+          "text": "Linux chạy `fsutil` trong terminal; Windows chỉnh sửa tệp `/etc/fstab` và không cần reboot."
+        },
+        {
+          "id": "c",
+          "text": "Linux dùng `numactl --noatime`; Windows bật tùy chọn `Large Pages` trong BIOS."
+        },
+        {
+          "id": "d",
+          "text": "Cả Linux và Windows đều chỉ cần thêm cờ `--noatime` vào lệnh khởi động `mongod`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trên Linux, cần cấu hình tùy chọn `noatime` trong `/etc/fstab` và remount thiết bị; trên Windows, chạy `fsutil behavior set disablelastaccess 1` và khởi động lại máy để áp dụng. (Tham chiếu: Chương 24 – Mục Disabling Access Time Tracking)",
+      "order_index": 11
+    },
+    {
+      "id": "827fbdb6-09d5-46da-8d8a-12c4f4b04a58",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "multi_select",
+      "prompt": "Trong một cụm sharded cluster có 100 shard, tại sao cần tăng giới hạn `ulimit` (file descriptors và số thread/process) lên `unlimited` hoặc ít nhất 20,000?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi kết nối đến `mongod` hoặc `mongos` đều tiêu tốn một file descriptor và tạo ra thread xử lý."
+        },
+        {
+          "id": "b",
+          "text": "Một truy vấn không nhắm đích (nontargeted query) qua `mongos` có thể nhân số kết nối lên gấp 100 lần tới các shard."
+        },
+        {
+          "id": "c",
+          "text": "Mức mặc định 1,024 là quá thấp và khiến Cloud Manager cảnh báo màu vàng cho host đó."
+        },
+        {
+          "id": "d",
+          "text": "Giới hạn file descriptors cao giúp `mongod` tự động chuyển đổi ổ cứng cơ thành SSD."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Mỗi kết nối sử dụng 1 file descriptor và sinh ra thread; trong cụm 100 shard, 100 kết nối từ app server vào `mongos` có thể biến thành 10.000 kết nối tới shard. Mức mặc định 1.024 quá nhỏ và sẽ bị Cloud Manager cảnh báo màu vàng. (Tham chiếu: Chương 24 – Mục Modifying Limits)",
+      "order_index": 12
+    },
+    {
+      "id": "85633a9a-7973-49b2-96c8-8c6ad5e5ec93",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "single_choice",
+      "prompt": "Theo ma trận kết nối mạng trong cụm Sharding (Table 24-1), phát biểu nào mô tả đúng hướng kết nối của **Config server**?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Config server phải chủ động mở kết nối tới mọi `mongos`, các shard và các config server khác."
+        },
+        {
+          "id": "b",
+          "text": "Config server không chủ động mở kết nối tới bất kỳ thành phần nào, kể cả giữa các config server với nhau."
+        },
+        {
+          "id": "c",
+          "text": "Client cần kết nối trực tiếp tới config server để đọc metadata trước khi gọi `mongos`."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ có shard mới không được phép kết nối tới config server trong suốt quá trình hoạt động."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`mongos` và các shard chủ động kết nối tới config server, nhưng bản thân config server không cần mở kết nối ra ngoài tới bất kỳ thành phần nào khác. Ngoài ra, client cũng không được khuyến nghị kết nối trực tiếp tới shard hay config server. (Tham chiếu: Chương 24 – Mục Configuring Your Network)",
+      "order_index": 13
+    },
+    {
+      "id": "291b8b6a-d2b5-4cb2-afdb-aa9ede49cf9b",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "multi_select",
+      "prompt": "Trong ma trận kết nối của cụm Sharding và Replica Set, những luồng kết nối nào là **bắt buộc (Required)** để hệ thống vận hành đúng thiết kế?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Client kết nối tới `mongos`, và `mongos` kết nối tới các shard cùng config server."
+        },
+        {
+          "id": "b",
+          "text": "Các shard kết nối trực tiếp với nhau để chuyển dữ liệu khi migration."
+        },
+        {
+          "id": "c",
+          "text": "Mọi thành viên của một replica set kết nối được tới nhau và tới chính bản thân mình."
+        },
+        {
+          "id": "d",
+          "text": "Client kết nối trực tiếp tới toàn bộ các hidden member và arbiter trong replica set."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Client chỉ nên kết nối vào `mongos` (ở sharding) hoặc các thành viên nonhidden, nonarbiter (ở replica set); `mongos` và shard kết nối tới config server; các shard kết nối chéo nhau khi migrate chunk; và các node replica set cần kết nối được với nhau cũng như chính mình. (Tham chiếu: Chương 24 – Mục Configuring Your Network)",
+      "order_index": 14
+    },
+    {
+      "id": "c55d825c-38c4-40a8-8dd4-16f58bb63f97",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "question_type": "single_choice",
+      "prompt": "Một tiến trình `mongod` đột ngột biến mất mà không ghi bất kỳ thông báo lỗi nào trong MongoDB log. Quản trị viên nên kiểm tra đâu và áp dụng biện pháp phòng ngừa nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bật tính năng cập nhật tự động của trình quản lý gói để vá lỗi nhân Linux."
+        },
+        {
+          "id": "b",
+          "text": "Tăng `vm.overcommit_memory` lên `1` và gỡ bỏ hoàn toàn journaling trên đĩa."
+        },
+        {
+          "id": "c",
+          "text": "Kiểm tra `/var/log/messages` xem có `oom-killer` không, và cấp một lượng swap nhỏ để tránh kernel hoảng loạn."
+        },
+        {
+          "id": "d",
+          "text": "Kiểm tra tệp `/etc/fstab` và xóa sạch toàn bộ dữ liệu trong thư mục `/data/db`."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi hết RAM (thường gặp lúc build index), OOM killer của kernel có thể kết thúc `mongod` mà MongoDB không kịp ghi log; dấu vết nằm ở `/var/log/messages`. Cấp một lượng swap nhỏ giúp OOM killer ổn định hơn, và nếu đã bật journaling thì có thể restart `mongod` ngay. (Tham chiếu: Chương 24 – Mục The OOM Killer)",
+      "order_index": 15
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "d48b6bc4-2bab-4312-b710-a21aeaf85112",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Thứ tự ưu tiên phương tiện lưu trữ cho MongoDB từ nhanh nhất đến chậm nhất?",
+      "back_text": "RAM > SSD > Spinning disk. Nếu dùng đĩa cơ, phải giữ working set nhỏ hơn RAM.",
+      "hint": "Ba tầng lưu trữ chính",
+      "order_index": 1
+    },
+    {
+      "id": "d384a9fa-dd47-4c2b-b036-1753a1540058",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Nên chọn cấu hình RAID nào cho MongoDB và loại RAID nào phải tránh?",
+      "back_text": "Khuyến nghị RAID10 (striping + mirroring). Tuyệt đối tránh RAID5 vì tính parity làm chậm ghi nhỏ.",
+      "hint": "Cân bằng tốc độ an toàn",
+      "order_index": 2
+    },
+    {
+      "id": "0d01461c-2df9-4a9e-b403-b5dd73af51e2",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Khi chọn CPU cho WiredTiger, ưu tiên xung nhịp cao hay nhiều nhân?",
+      "back_text": "Ưu tiên tốc độ xung nhịp (clock speed) trên mỗi nhân hơn là tăng số lượng nhân song song.",
+      "hint": "Tốc độ đơn nhân quan trọng",
+      "order_index": 3
+    },
+    {
+      "id": "fb2a0935-53d1-4971-886a-f556d5eb215b",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Hệ điều hành và filesystem nào được khuyến nghị cho MongoDB production?",
+      "back_text": "Linux 64-bit với filesystem XFS cho WiredTiger (tránh ext4 vì stall checkpoint, cấm tuyệt đối NFS).",
+      "hint": "Nền tảng Linux tối ưu",
+      "order_index": 4
+    },
+    {
+      "id": "d8e56f74-68f0-4b3c-814f-dbe225a2db65",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Tại sao vẫn cần cấp một lượng swap nhỏ dù MongoDB hiếm khi dùng tới?",
+      "back_text": "Để ngăn OOM killer của nhân Linux đột ngột tiêu diệt tiến trình `mongod` khi bộ nhớ xuống thấp.",
+      "hint": "Ngăn kernel giết tiến trình",
+      "order_index": 5
+    },
+    {
+      "id": "c9297197-3e70-48d9-9a06-9eb2bec9dcd7",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Giá trị khuyến nghị cho `vm.overcommit_memory` trên Linux và cách áp dụng?",
+      "back_text": "Đặt bằng `2` (`echo 2 > /proc/sys/vm/overcommit_memory`). Không cần khởi động lại MongoDB.",
+      "hint": "Chống cấp phát bộ nhớ ảo",
+      "order_index": 6
+    },
+    {
+      "id": "f22fa782-75df-4d70-903f-1c9de657182c",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "4 chỉ số cần theo dõi khi ổ đĩa mạng ảo hóa (như EBS) bị nghẽn I/O?",
+      "back_text": "IO wait tăng vọt, page fault tăng, gói TCP bị mất tăng, và hàng đợi `qr`/`qw` trong `mongostat` tăng.",
+      "hint": "Dấu hiệu nghẽn I/O đám mây",
+      "order_index": 7
+    },
+    {
+      "id": "c632c563-3db6-4ed9-bb97-b7d1b69f3736",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Quy tắc an toàn khi dùng ephemeral drives trên máy ảo đám mây?",
+      "back_text": "Không lưu dữ liệu chưa nhân bản (unreplicated) hoặc journal lên đĩa tạm vì dữ liệu sẽ mất khi instance tắt.",
+      "hint": "Rủi ro đĩa tạm thời",
+      "order_index": 8
+    },
+    {
+      "id": "a475b20a-4077-4630-9e06-6efd5f98e6bb",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Hai lệnh bắt buộc trên Linux để vô hiệu hóa hoàn toàn hành vi NUMA?",
+      "back_text": "Đặt `vm.zone_reclaim_mode=0` trong sysctl VÀ khởi chạy qua `numactl --interleave=all <path> <options>`.",
+      "hint": "Cấu hình bộ nhớ liên socket",
+      "order_index": 9
+    },
+    {
+      "id": "48a564be-4aa6-4cd3-b31a-002e73560783",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Giá trị readahead khuyến nghị cho WiredTiger trên mọi loại ổ đĩa?",
+      "back_text": "Từ 8 đến 32. Giá trị cao hơn làm chậm các thao tác đọc ngẫu nhiên đặc trưng của MongoDB.",
+      "hint": "Tham số đọc trước đĩa",
+      "order_index": 10
+    },
+    {
+      "id": "bfed3742-dc42-460a-a40a-919b83412251",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Khi nào mới được giữ lại Transparent Huge Pages (THP) / Large Pages?",
+      "back_text": "Chỉ khi toàn bộ dữ liệu nằm gọn trong RAM và không có kế hoạch phình to vượt quá RAM; ngược lại phải tắt.",
+      "hint": "Trang nhớ lớn 256 MB",
+      "order_index": 11
+    },
+    {
+      "id": "9f4efb44-c0cd-4f6c-a195-c97660d92b80",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Khi nào chọn disk scheduler `noop` và khi nào chọn `deadline`?",
+      "back_text": "Dùng `noop` cho máy ảo, SSD hoặc RAID có cache; dùng `deadline` cho máy chủ vật lý không ảo hóa.",
+      "hint": "Thuật toán lập lịch đĩa",
+      "order_index": 12
+    },
+    {
+      "id": "efa6f213-af27-4e8a-9613-e3622c57ff67",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Lệnh tắt ghi nhận thời gian truy cập tệp (access time) trên Linux và Windows?",
+      "back_text": "Linux: thêm `noatime` vào `/etc/fstab` rồi remount. Windows: `fsutil behavior set disablelastaccess 1` rồi reboot.",
+      "hint": "Giảm ghi metadata thừa",
+      "order_index": 13
+    },
+    {
+      "id": "9ad9854b-d92e-431f-9f5d-cf0b53bfc42a",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Hai giới hạn `ulimit` cần nâng lên `unlimited` (hoặc 20,000, tối thiểu 4,096) cho MongoDB?",
+      "back_text": "Số lượng thread trên mỗi tiến trình và số lượng file descriptors (`nofile`) — sửa cả hard và soft limit.",
+      "hint": "Tránh lỗi thiếu kết nối",
+      "order_index": 14
+    },
+    {
+      "id": "e8aff584-3208-4191-8382-f0895e186976",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Quy tắc kết nối mạng cốt lõi trong cụm Sharding (Client, mongos, Shard, Config server)?",
+      "back_text": "Client -> `mongos` -> Shard/Config; Shard <-> Shard & Config. Config server không kết nối đi đâu; Client tránh nối thẳng Shard/Config.",
+      "hint": "Ma trận kết nối Sharding",
+      "order_index": 15
+    },
+    {
+      "id": "dc00e29c-44b3-4a10-958d-6d729fee5bbd",
+      "chapter_id": "9c4b7be6-29f9-4a6b-a79d-9b6d23a095e1",
+      "front_text": "Dấu hiệu nhận biết `mongod` bị OOM killer tiêu diệt và cách xử lý?",
+      "back_text": "Quá trình chết đột ngột không có log MongoDB; kiểm tra `/var/log/messages` tìm `oom-killer`. Nếu có journal, restart `mongod`.",
+      "hint": "Kiểm tra log nhân Linux",
+      "order_index": 16
+    }
+  ],
+  "reading": {
+    "id": "e8291e72-2cfc-459f-8298-63789eff0d7c",
+    "title": "Production Readiness: Hardware Architecture, Kernel Tuning, and Network Topology for MongoDB",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Deploying MongoDB into a production environment requires careful alignment of storage hardware, operating system platforms, and filesystem choices to achieve both durability and low latency. Memory access occurs in nanoseconds whereas disk seeks take milliseconds, making it essential that the active working set remains smaller than available RAM. For disk redundancy, RAID10 is recommended because it combines striping for throughput with mirroring for fault tolerance; by contrast, RAID5 is strongly discouraged since parity calculations severely penalize MongoDB's frequent small writes. On 64-bit Linux, the XFS filesystem is preferred for WiredTiger because ext4 can stall during storage checkpoints, while Network File Storage must never hold database files due to journal corruption risks."
+      },
+      {
+        "label": "B",
+        "text": "Virtualization simplifies elastic scaling but introduces unpredictable disk I/O and memory anomalies caused by multi-tenant contention. When operating virtual machines, administrators should set vm.overcommit_memory to 2 so the kernel does not promise virtual address space beyond actual physical capacity and swap limits. On cloud platforms such as Amazon EC2, enabling Enhanced Networking and disabling dynamic voltage scaling, CPU power-saving modes, and hyperthreading helps stabilize throughput. Because networked block volumes like EBS suffer from noisy neighbors, operators monitor IO wait, page faults, lost TCP packets, and mongostat queues. Ephemeral local drives offer faster I/O than networked volumes, yet they must never store unreplicated data or journals because restarts may relocate the instance."
+      },
+      {
+        "label": "C",
+        "text": "Default Linux kernel settings often conflict with MongoDB's random-access memory and storage patterns, requiring targeted system tuning before launch. On multi-socket servers using Nonuniform Memory Architecture, processes frequently exhaust memory attached to one processor while another CPU retains abundant free RAM, triggering premature page evictions. Disabling NUMA behavior requires both setting vm.zone_reclaim_mode to 0 and launching processes with numactl --interleave=all. Furthermore, WiredTiger performs optimally with a disk readahead between 8 and 32, and Transparent Huge Pages should be disabled unless the entire dataset permanently fits inside memory. Selecting the noop disk scheduler benefits virtualized hosts, SSDs, and cached RAID controllers, whereas physical servers perform best under deadline."
+      },
+      {
+        "label": "D",
+        "text": "High-concurrency clusters also demand adjustments to operating system resource limits and filesystem metadata tracking. Because each client connection spawns a thread and consumes a file descriptor, default ulimit values such as 1,024 trigger warnings in Cloud Manager and risk connection refusals during traffic spikes. In sharded deployments, a single client request to mongos can fan out across dozens of shards, multiplying open filehandles rapidly; therefore, both hard and soft limits should be raised to unlimited or at least 20,000, alongside configuring maxConns where appropriate. Disabling access time updates via noatime in /etc/fstab on Linux or disablelastaccess on Windows eliminates unnecessary disk writes on busy data volumes."
+      },
+      {
+        "label": "E",
+        "text": "Finally, production stability depends on strict network segmentation and proactive system housekeeping. In a sharded cluster, clients must communicate exclusively with mongos routers rather than connecting directly to shards or config servers; mongos and shards initiate connections to config servers, while config servers never open outbound connections to any component. Shards must also reach one another directly to execute chunk migrations, and replica set members require connectivity to all peers including themselves. Operational hygiene further dictates synchronizing server clocks within one second via ntp or w32tm, maintaining modest swap space so the kernel's OOM killer does not terminate mongod during index builds, and disabling periodic background jobs such as automatic package updates."
+      }
+    ],
+    "word_count": 547,
+    "estimated_minutes": 5,
+    "selected_types": [
+      "matching_headings",
+      "tfng",
+      "table_completion"
+    ],
+    "selection_rationale": "Kết hợp 3 dạng bài IELTS Academic chuẩn để bao quát toàn bộ Chương 24: (1) Matching Headings kiểm tra khả năng nắm ý chính từng đoạn (lưu trữ, ảo hóa, tinh chỉnh nhân Linux, giới hạn tài nguyên); (2) True/False/Not Given đánh giá độ chính xác về các quy tắc vận hành và kiến trúc mạng; (3) Table Completion hệ thống hóa các tham số cấu hình cụ thể (NUMA, readahead, disk scheduler, ulimit).",
+    "sections": [
+      {
+        "id": "62fcad89-1b10-4961-b659-e8da64aee3cd",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the correct heading for Paragraphs A–D from the list of headings below (i–vi). There are more headings than paragraphs, so you will not use them all.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "i",
+            "text": "Managing virtualized I/O contention and memory overcommitment"
+          },
+          {
+            "id": "ii",
+            "text": "Hardware storage tiers, RAID trade-offs, and filesystem selection"
+          },
+          {
+            "id": "iii",
+            "text": "Automating shard balancing across multi-region cloud clusters"
+          },
+          {
+            "id": "iv",
+            "text": "Kernel memory interleaving, readahead, and disk scheduling tuning"
+          },
+          {
+            "id": "v",
+            "text": "Expanding connection limits and suppressing file access timestamps"
+          },
+          {
+            "id": "vi",
+            "text": "Encrypting inter-node traffic with hardware security modules"
+          }
+        ],
+        "items": [
+          {
+            "id": "beb9b514-8cb6-464c-a9f1-8cb01f61e7b4",
+            "order_index": 1,
+            "prompt": "Paragraph A",
+            "correct_option_id": "ii",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Deploying MongoDB into a production environment requires careful alignment of storage hardware, operating system platforms, and filesystem choices to achieve both durability and low latency."
+            },
+            "explanation": "Đoạn A tập trung vào phân tầng lưu trữ (RAM vs disk), lựa chọn RAID10/RAID5 và filesystem XFS/ext4/NFS."
+          },
+          {
+            "id": "a5e42fd4-3637-4a7a-b8d8-d6ff236e7364",
+            "order_index": 2,
+            "prompt": "Paragraph B",
+            "correct_option_id": "i",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Virtualization simplifies elastic scaling but introduces unpredictable disk I/O and memory anomalies caused by multi-tenant contention."
+            },
+            "explanation": "Đoạn B trình bày về môi trường ảo hóa: `vm.overcommit_memory`, nghẽn I/O trên EBS và lưu ý với ephemeral drives."
+          },
+          {
+            "id": "a7d27d1e-9f90-4e67-ac4c-499b58ce818e",
+            "order_index": 3,
+            "prompt": "Paragraph C",
+            "correct_option_id": "iv",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Default Linux kernel settings often conflict with MongoDB's random-access memory and storage patterns, requiring targeted system tuning before launch."
+            },
+            "explanation": "Đoạn C đi sâu vào tinh chỉnh nhân Linux: tắt NUMA (`zone_reclaim_mode`, `numactl`), readahead, THP và disk scheduler."
+          },
+          {
+            "id": "f6cf5592-867a-4fe1-bf7b-c4f1f9debabb",
+            "order_index": 4,
+            "prompt": "Paragraph D",
+            "correct_option_id": "v",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "High-concurrency clusters also demand adjustments to operating system resource limits and filesystem metadata tracking."
+            },
+            "explanation": "Đoạn D đề cập đến việc nâng giới hạn `ulimit` (file descriptors, threads) và tắt ghi nhận access time (`noatime`/`disablelastaccess`)."
+          }
+        ]
+      },
+      {
+        "id": "3918d345-4044-43bd-9b8f-78d13d938cc7",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "a18789cf-5ba1-4515-a440-abb702526848",
+            "order_index": 5,
+            "prompt": "RAID5 is discouraged for MongoDB deployments because its parity calculations degrade performance on frequent small writes.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "RAID5 is strongly discouraged since parity calculations severely penalize MongoDB's frequent small writes."
+            },
+            "explanation": "Đoạn A khẳng định trực tiếp rằng RAID5 bị khuyến cáo tránh vì tính toán parity làm giảm nặng hiệu năng đối với các thao tác ghi nhỏ thường xuyên."
+          },
+          {
+            "id": "ad971c2b-1d9f-4dee-9355-45a69c9b1ff9",
+            "order_index": 6,
+            "prompt": "In a sharded cluster, config servers must open outbound connections to every shard to verify chunk locations.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "mongos and shards initiate connections to config servers, while config servers never open outbound connections to any component."
+            },
+            "explanation": "Phát biểu này sai vì đoạn E nêu rõ config server không bao giờ mở kết nối ra ngoài tới bất kỳ thành phần nào."
+          },
+          {
+            "id": "f75362d4-55dc-493e-aea7-b662d5ce959e",
+            "order_index": 7,
+            "prompt": "Maintaining a modest amount of swap space helps prevent the kernel's OOM killer from terminating mongod during index builds.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "maintaining modest swap space so the kernel's OOM killer does not terminate mongod during index builds"
+            },
+            "explanation": "Đoạn E xác nhận việc duy trì một lượng swap nhỏ giúp ngăn OOM killer kết thúc tiến trình `mongod` khi xây dựng index."
+          },
+          {
+            "id": "6c1d6532-0284-47ef-a98b-aa13469c9fd6",
+            "order_index": 8,
+            "prompt": "The passage states that MongoDB's wiredTigerCacheSizeGB option defaults to 50 percent of available RAM on virtualized hosts.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Furthermore, WiredTiger performs optimally with a disk readahead between 8 and 32, and Transparent Huge Pages should be disabled unless the entire dataset permanently fits inside memory."
+            },
+            "explanation": "Bài đọc đề cập đến WiredTiger với XFS, readahead và THP, nhưng không nhắc tới tham số `wiredTigerCacheSizeGB` hay tỷ lệ 50% RAM."
+          }
+        ]
+      },
+      {
+        "id": "54e0296c-67be-4a8e-bedf-833bfb4d3c2f",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the summary table below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "System Component",
+            "Recommended Setting",
+            "Key Operational Rationale"
+          ],
+          "rows": [
+            [
+              "NUMA Policy (Linux)",
+              "Disable zone reclaim and launch via {{gap_9}}",
+              "Prevents premature page evictions on a single CPU"
+            ],
+            [
+              "WiredTiger Readahead",
+              "Set between {{gap_10}}",
+              "Matches MongoDB's random-access disk pattern"
+            ],
+            [
+              "Disk Scheduler (Physical)",
+              "Use {{gap_11}} scheduler",
+              "Optimal for non-virtualized physical servers"
+            ],
+            [
+              "File Descriptors (ulimit)",
+              "Raise to unlimited or at least {{gap_12}}",
+              "Avoids Cloud Manager warnings and connection refusals"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "33fde924-53aa-4384-9512-f75f6a23a0b2",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "numactl --interleave=all",
+              "numactl"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Disabling NUMA behavior requires both setting vm.zone_reclaim_mode to 0 and launching processes with numactl --interleave=all."
+            },
+            "explanation": "Đoạn C nêu rõ cần khởi chạy tiến trình bằng `numactl --interleave=all` cùng với `vm.zone_reclaim_mode=0` để tắt NUMA."
+          },
+          {
+            "id": "f3aca9ac-7515-4d22-bf3e-f75a9d12a885",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "8 and 32"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "WiredTiger performs optimally with a disk readahead between 8 and 32"
+            },
+            "explanation": "Đoạn C chỉ định giá trị readahead tối ưu cho WiredTiger nằm trong khoảng `8 and 32`."
+          },
+          {
+            "id": "80750277-86ee-4d57-b4cd-b9d6c96b7790",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "deadline"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "whereas physical servers perform best under deadline."
+            },
+            "explanation": "Đoạn C nêu rõ máy chủ vật lý không ảo hóa hoạt động tốt nhất với thuật toán lập lịch đĩa `deadline`."
+          },
+          {
+            "id": "115dbe8f-5002-413e-aba2-1c7229e1fdb9",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "20,000"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "both hard and soft limits should be raised to unlimited or at least 20,000"
+            },
+            "explanation": "Đoạn D khuyến nghị nâng cả hard và soft limit lên `unlimited` hoặc ít nhất `20,000`."
+          }
+        ]
+      }
+    ]
+  }
+}

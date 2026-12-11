@@ -1,0 +1,1334 @@
+{
+  "chapter_id": "7c7edb82-6cc6-4a21-a3c8-1dda9805cee1",
+  "chapter_number": 7,
+  "slug": "ch-07-introduction-to-the-aggregation-framework",
+  "title": "Chương 7: Introduction to the Aggregation Framework (Tổng quan Aggregation Framework)",
+  "summary": "Chương 7 giới thiệu kiến trúc pipeline của MongoDB Aggregation Framework, bao gồm cách kết hợp các stage quen thuộc ($match, $project, $sort, $limit, $skip), xử lý mảng bằng $unwind và các array expressions ($filter, $arrayElemAt, $slice, $size), sử dụng accumulator trong $project so với $group, thiết kế khóa _id chuẩn ngữ nghĩa, cũng như lưu kết quả pipeline ra collection bằng $out và $merge.",
+  "questions": [
+    {
+      "id": "d451c931-c08b-4638-a3ed-c9d4d6d604e9",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Trong MongoDB Aggregation Framework, một aggregation pipeline được truyền vào phương thức `aggregate()` dưới dạng cấu trúc dữ liệu nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một chuỗi JSON duy nhất chứa toàn bộ biểu thức truy vấn nối tiếp nhau bằng dấu chấm phẩy."
+        },
+        {
+          "id": "b",
+          "text": "Một mảng (array) gồm các document, trong đó mỗi document định nghĩa một stage operator cụ thể."
+        },
+        {
+          "id": "c",
+          "text": "Một đối tượng BSON lồng nhau sử dụng từ khóa `stages` làm khóa gốc duy nhất."
+        },
+        {
+          "id": "d",
+          "text": "Một hàm callback JavaScript nhận vào từng document giống như cơ chế của MapReduce."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì khi gọi `db.collection.aggregate([...])`, ta truyền vào một mảng (array) chứa các document và mỗi document quy định một stage operator. Các đáp án a, c, d sai vì pipeline không phải chuỗi nối dấu chấm phẩy, không dùng khóa gốc `stages`, và không dùng hàm callback JavaScript. (Tham chiếu: Chương 7 – Mục Pipelines, Stages, and Tunables & Getting Started with Stages)"
+    },
+    {
+      "id": "f8b60142-833b-4655-ad37-73bbd2f2edb1",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Trong kiến trúc của aggregation pipeline, khái niệm \"tunables\" (knobs) dùng để chỉ thành phần nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các cấu hình phần cứng như dung lượng RAM tối đa hoặc số luồng CPU cấp phát cho MongoDB server."
+        },
+        {
+          "id": "b",
+          "text": "Các chỉ mục (index) phụ được tạo tự động trong bộ nhớ khi pipeline bắt đầu thực thi."
+        },
+        {
+          "id": "c",
+          "text": "Các tham số và operator được truyền vào một stage để tùy biến cách stage đó xử lý document của collection."
+        },
+        {
+          "id": "d",
+          "text": "Các cờ dòng lệnh dùng để xuất kết quả truy vấn ra tệp CSV hoặc JSON trên hệ điều hành."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì mỗi stage thực hiện một tác vụ tổng quát và cung cấp các tunables (thường dưới dạng operator) để tham số hóa việc sửa field, tính toán số học, định hình lại document hoặc tích lũy dữ liệu. Các đáp án a, b, d sai vì tunables không phải cấu hình phần cứng, index tự động hay cờ xuất tệp. (Tham chiếu: Chương 7 – Mục Pipelines, Stages, and Tunables)"
+    },
+    {
+      "id": "99e9d0b8-6398-4ede-8111-d2ccb550a60c",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Câu lệnh `db.companies.aggregate([{ $match: { founded_year: 2004 } }])` tương đương với thao tác `find` nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`db.companies.find({ founded_year: 2004 })`"
+        },
+        {
+          "id": "b",
+          "text": "`db.companies.find({}, { founded_year: 2004 })`"
+        },
+        {
+          "id": "c",
+          "text": "`db.companies.find({ founded_year: { $gt: 2004 } })`"
+        },
+        {
+          "id": "d",
+          "text": "`db.companies.find().limit(2004)`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì stage `$match` với điều kiện `{ founded_year: 2004 }` lọc các document có trường `founded_year` bằng 2004, tương đương trực tiếp với `find({ founded_year: 2004 })`. Đáp án b đặt điều kiện vào tham số projection, c lọc lớn hơn 2004, còn d giới hạn số lượng document. (Tham chiếu: Chương 7 – Mục Getting Started with Stages: Familiar Operations)"
+    },
+    {
+      "id": "a4ad8847-05c1-4f0d-965c-6f1a82d37af8",
+      "order_index": 4,
+      "question_type": "multi_select",
+      "prompt": "Những nhóm biểu thức (expression classes) nào sau đây được MongoDB Aggregation Framework hỗ trợ theo nội dung Chương 7?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Boolean expressions (như AND, OR, NOT) và Comparison expressions cho phép lọc theo khoảng giá trị."
+        },
+        {
+          "id": "b",
+          "text": "Set expressions cho phép thao tác trên mảng như tập hợp (giao, hợp, hiệu)."
+        },
+        {
+          "id": "c",
+          "text": "Arithmetic expressions và String expressions để tính toán toán học và xử lý chuỗi."
+        },
+        {
+          "id": "d",
+          "text": "DDL expressions dùng để tạo mới collection, phân quyền người dùng và sao lưu replica set."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng vì Chương 7 liệt kê đầy đủ 8 nhóm biểu thức: Boolean, Set, Comparison, Arithmetic, String, Array, Variable và Accumulators. Đáp án d sai vì DDL/quản trị người dùng và sao lưu không thuộc nhóm biểu thức của aggregation pipeline. (Tham chiếu: Chương 7 – Mục Expressions)"
+    },
+    {
+      "id": "f6a576dc-162e-4cb5-a087-6df23a9e572a",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Trong stage `$project`, ký tự `$` đứng trước tên trường ở phần giá trị (ví dụ `ipo: \"$ipo.pub_year\"`) có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đánh dấu trường `ipo` là khóa chính bắt buộc phải giữ lại giống như `_id`."
+        },
+        {
+          "id": "b",
+          "text": "Khai báo một biến cục bộ tạm thời chỉ tồn tại trong bộ nhớ của `$match`."
+        },
+        {
+          "id": "c",
+          "text": "Ép kiểu giá trị của `pub_year` từ số nguyên sang kiểu chuỗi ký tự (string)."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ định chuỗi `\"$ipo.pub_year\"` là một field path để trích xuất giá trị từ document đầu vào."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì dấu `$` ở phần giá trị trong `$project` báo hiệu cho MongoDB hiểu đó là một field path dùng để truy cập và thăng cấp (promote) giá trị từ trường lồng nhau. Đáp án a sai vì `_id` mới là khóa chính mặc định, c sai vì `$project` không đổi kiểu dữ liệu theo cách này, b sai vì biến biểu thức dùng `$$`. (Tham chiếu: Chương 7 – Mục $project)"
+    },
+    {
+      "id": "fc368adc-db97-48c1-8a65-ea4203730c42",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Trong cú pháp của biểu thức `$filter`, ký hiệu `$$` (hai dấu đô la, ví dụ `\"$$round.raised_amount\"`) được dùng để làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truy cập trực tiếp vào một collection khác nằm ngoài database hiện tại."
+        },
+        {
+          "id": "b",
+          "text": "Tham chiếu một biến được định nghĩa nội bộ bên trong biểu thức (thông qua mệnh đề `as`), phân biệt với field path của document."
+        },
+        {
+          "id": "c",
+          "text": "Bỏ qua toàn bộ các phần tử có giá trị `null` hoặc mảng rỗng trong quá trình lọc."
+        },
+        {
+          "id": "d",
+          "text": "Nhân đôi giá trị số học của phần tử trước khi thực hiện phép so sánh `$gte`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì `$$` dùng để tham chiếu biến cục bộ được khai báo trong mệnh đề `as` của biểu thức (như `as: \"round\"`), giúp phân biệt rõ với `$` vốn là field path của document. Các đáp án a, c, d đều không đúng chức năng của `$$`. (Tham chiếu: Chương 7 – Mục Array Expressions)"
+    },
+    {
+      "id": "6801dda3-4442-4ac0-97a1-aa856148bf33",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Biểu thức `{ $arrayElemAt: [ \"$funding_rounds\", -1 ] }` trong stage `$project` trả về giá trị nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phần tử đầu tiên của mảng `funding_rounds` (tại chỉ số 0)."
+        },
+        {
+          "id": "b",
+          "text": "Thông báo lỗi cú pháp vì chỉ số mảng trong MongoDB không chấp nhận số âm."
+        },
+        {
+          "id": "c",
+          "text": "Phần tử cuối cùng của mảng `funding_rounds`."
+        },
+        {
+          "id": "d",
+          "text": "Toàn bộ mảng `funding_rounds` đã được đảo ngược thứ tự các phần tử."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì `$arrayElemAt` hỗ trợ chỉ số âm để đếm ngược từ cuối mảng khi không biết trước độ dài, và `-1` luôn chỉ phần tử cuối cùng. Đáp án a ứng với chỉ số `0`, b sai vì số âm hợp lệ, d sai vì `$arrayElemAt` chỉ lấy một phần tử. (Tham chiếu: Chương 7 – Mục Array Expressions)"
+    },
+    {
+      "id": "586330fa-dbba-4dce-8f28-c21a8463899f",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "Trong biểu thức `{ $slice: [ \"$funding_rounds\", 1, 3 ] }`, hai tham số số nguyên `1` và `3` lần lượt biểu thị điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lấy 1 phần tử bắt đầu từ chỉ số 3 của mảng `funding_rounds`."
+        },
+        {
+          "id": "b",
+          "text": "Chia mảng `funding_rounds` thành 3 phần bằng nhau và chỉ giữ lại phần thứ 1."
+        },
+        {
+          "id": "c",
+          "text": "Lấy các phần tử từ chỉ số 1 đến hết chỉ số 3 (tổng cộng 2 phần tử)."
+        },
+        {
+          "id": "d",
+          "text": "Bắt đầu từ phần tử ở chỉ số 1 (phần tử thứ hai) và lấy tối đa 3 phần tử liên tiếp."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì cú pháp 3 tham số của `$slice` là `[ <array>, <position>, <n> ]`, nghĩa là bắt đầu tại chỉ số 1 (0-indexed) và trích xuất 3 phần tử kế tiếp nhau. Các đáp án a, c, b hiểu sai thứ tự hoặc ý nghĩa của tham số vị trí và số lượng. (Tham chiếu: Chương 7 – Mục Array Expressions)"
+    },
+    {
+      "id": "94649f94-c6a3-4782-91ef-ea3c451839db",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Bắt buộc phải khai báo trường nào bên trong document cấu hình của stage `$group` để xác định tiêu chí gom nhóm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`_id`"
+        },
+        {
+          "id": "b",
+          "text": "`groupBy`"
+        },
+        {
+          "id": "c",
+          "text": "`key`"
+        },
+        {
+          "id": "d",
+          "text": "`partition`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì trường `_id` là bắt buộc trong `$group` để quy định khóa gom nhóm các document có cùng giá trị. MongoDB không dùng `groupBy`, `key` hay `partition` trong cú pháp của `$group`. (Tham chiếu: Chương 7 – Mục Introduction to Grouping)"
+    },
+    {
+      "id": "aebec0ca-81ae-49c1-abc1-b4666a09cec7",
+      "order_index": 10,
+      "question_type": "multi_select",
+      "prompt": "Những accumulator nào sau đây giúp xây dựng một mảng giá trị từ các document đi qua stage `$group`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$push`"
+        },
+        {
+          "id": "b",
+          "text": "`$addToSet`"
+        },
+        {
+          "id": "c",
+          "text": "`$size`"
+        },
+        {
+          "id": "d",
+          "text": "`$arrayElemAt`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Đáp án a và b đúng vì `$push` thêm mọi giá trị vào mảng kết quả, còn `$addToSet` cũng tạo mảng nhưng đảm bảo không có phần tử trùng lặp. Đáp án c (`$size`) và d (`$arrayElemAt`) là các array expression dùng để đọc độ dài hoặc lấy phần tử mảng, không phải accumulator tạo mảng trong `$group`. (Tham chiếu: Chương 7 – Mục Accumulators & The _id Field in Group Stages)"
+    },
+    {
+      "id": "76da1c25-bed3-44c0-b140-265844f16be8",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Bạn cần lọc các công ty thành lập năm 2004, chỉ lấy 5 công ty bất kỳ và xuất ra duy nhất trường `name` (bỏ `_id`). Thứ tự stage nào tối ưu hiệu năng hơn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$match` -> `$project` -> `$limit`"
+        },
+        {
+          "id": "b",
+          "text": "`$project` -> `$match` -> `$limit`"
+        },
+        {
+          "id": "c",
+          "text": "`$limit` -> `$project` -> `$match`"
+        },
+        {
+          "id": "d",
+          "text": "`$match` -> `$limit` -> `$project`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì đặt `$match` đầu tiên giúp lọc sớm bằng index, sau đó `$limit: 5` cắt ngay xuống còn 5 document rồi mới đưa vào `$project`, tránh việc phải reshape hàng trăm document không cần thiết như phương án a. Phương án b và c làm mất cơ hội lọc sớm hoặc cắt sai tập dữ liệu trước khi lọc. (Tham chiếu: Chương 7 – Mục Getting Started with Stages: Familiar Operations)"
+    },
+    {
+      "id": "8c083348-518a-46c3-9457-37f559b0c3b0",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Khi cần phân trang kết quả các công ty thành lập năm 2004 theo thứ tự tên tăng dần (`name: 1`), bỏ qua 10 công ty đầu và lấy 5 công ty tiếp theo, chuỗi stage nào cho kết quả chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$match` -> `$sort: { name: 1 }` -> `$skip: 10` -> `$limit: 5` -> `$project`"
+        },
+        {
+          "id": "b",
+          "text": "`$match` -> `$limit: 5` -> `$skip: 10` -> `$sort: { name: 1 }` -> `$project`"
+        },
+        {
+          "id": "c",
+          "text": "`$match` -> `$skip: 10` -> `$limit: 5` -> `$sort: { name: 1 }` -> `$project`"
+        },
+        {
+          "id": "d",
+          "text": "`$sort: { name: 1 }` -> `$limit: 5` -> `$skip: 10` -> `$match` -> `$project`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì khi thứ tự quan trọng, ta phải lọc (`$match`), sắp xếp (`$sort`), rồi mới bỏ qua (`$skip: 10`) và giới hạn (`$limit: 5`), cuối cùng mới định hình đầu ra (`$project`). Đáp án b và d đặt `$limit: 5` trước `$skip: 10` sẽ trả về rỗng, còn c sắp xếp sau khi đã cắt trang nên sai thứ tự toàn cục. (Tham chiếu: Chương 7 – Mục Getting Started with Stages: Familiar Operations)"
+    },
+    {
+      "id": "0ff1d5a4-a5ea-4848-8779-149e5df3dc4a",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Trong collection `companies`, mỗi document có mảng `funding_rounds`, và bên trong mỗi phần tử của `funding_rounds` lại có mảng `investments`. Nếu chạy `$project` với `funders: \"$funding_rounds.investments.financial_org.permalink\"` mà không dùng `$unwind`, giá trị của `funders` sẽ có cấu trúc gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một chuỗi duy nhất nối tên tất cả nhà đầu tư cách nhau bằng dấu phẩy."
+        },
+        {
+          "id": "b",
+          "text": "Một mảng lồng mảng (array of arrays), trong đó mỗi mảng con ứng với một vòng gọi vốn."
+        },
+        {
+          "id": "c",
+          "text": "Một mảng phẳng một chiều chứa danh sách các `permalink`."
+        },
+        {
+          "id": "d",
+          "text": "Giá trị `null` vì `$project` không hỗ trợ dot notation đi qua hai cấp mảng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì đi qua hai mảng lồng nhau (`funding_rounds` và `investments`) trong `$project` sẽ tích hợp kết quả thành mảng lồng mảng (mảng ngoài là các vòng gọi vốn, mảng trong là các nhà đầu tư của từng vòng). Đáp án a, c, d đều mô tả sai hành vi của field path qua mảng lồng nhau. (Tham chiếu: Chương 7 – Mục $project)"
+    },
+    {
+      "id": "5753bd2e-8d43-40c4-9acb-ca703f8a2e96",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Một document có 1 trường mảng `key3` chứa 10 phần tử. Khi cho document này đi qua stage `{ $unwind: \"$key3\" }`, đầu ra sẽ như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 document duy nhất với `key3` chứa phần tử đầu tiên và 9 phần tử còn lại bị loại bỏ."
+        },
+        {
+          "id": "b",
+          "text": "10 document đầu ra chỉ chứa duy nhất trường `key3`, mọi trường khác của document gốc bị xóa."
+        },
+        {
+          "id": "c",
+          "text": "10 document đầu ra, mỗi document sao chép các trường còn lại và có `key3` mang một giá trị đơn lẻ từ mảng."
+        },
+        {
+          "id": "d",
+          "text": "1 document đầu ra trong đó `key3` được chuyển từ kiểu mảng sang kiểu subdocument có 10 khóa."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì `$unwind` tạo một bản sao document cho mỗi phần tử trong mảng `key3` (10 phần tử tạo ra 10 document), giữ nguyên các trường khác và thay mảng `key3` bằng từng phần tử tương ứng. Đáp án a, b, d sai với cơ chế nhân bản document của `$unwind`. (Tham chiếu: Chương 7 – Mục $unwind)"
+    },
+    {
+      "id": "e6f7bad6-9558-423c-b215-2a8c3641475c",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "prompt": "Để tính tổng số vốn huy động của từng công ty mà không cần tách mảng `funding_rounds` bằng `$unwind`, ta có thể dùng biểu thức nào ngay trong stage `$project`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`total_funding: { $size: \"$funding_rounds.raised_amount\" }`"
+        },
+        {
+          "id": "b",
+          "text": "`total_funding: { $push: \"$funding_rounds.raised_amount\" }`"
+        },
+        {
+          "id": "c",
+          "text": "`total_funding: { $first: \"$funding_rounds.raised_amount\" }`"
+        },
+        {
+          "id": "d",
+          "text": "`total_funding: { $sum: \"$funding_rounds.raised_amount\" }`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì từ MongoDB 3.2, các accumulator như `$sum` hoặc `$max` có thể dùng trong `$project` để tính toán trực tiếp trên một mảng bên trong từng document đơn lẻ. Đáp án b và c (`$push`, `$first`) chỉ dùng được trong `$group`, còn a (`$size`) chỉ đếm số phần tử chứ không cộng dồn số tiền. (Tham chiếu: Chương 7 – Mục Using Accumulators in Project Stages)"
+    },
+    {
+      "id": "78e94872-fd32-4c01-8172-bd5e307ca898",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "prompt": "Trong pipeline đếm số vòng gọi vốn và tổng tiền huy động của mỗi công ty bằng `$group`, biểu thức `num_rounds: { $sum: 1 }` có tác dụng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cộng thêm 1 USD vào tổng tiền huy động của mỗi vòng gọi vốn."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ lấy vòng gọi vốn có giá trị `id` bằng 1 để đưa vào kết quả."
+        },
+        {
+          "id": "c",
+          "text": "Đếm tổng số lượng document thuộc về mỗi nhóm công ty đi vào stage `$group`."
+        },
+        {
+          "id": "d",
+          "text": "Giới hạn mỗi nhóm công ty chỉ được giữ lại tối đa 1 document."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì truyền hằng số `1` vào `$sum` trong `$group` sẽ cộng 1 cho mỗi document thuộc nhóm đó, qua đó đếm chính xác số document trong từng nhóm. Các đáp án a, b, d hiểu sai cơ chế đếm của `{ $sum: 1 }`. (Tham chiếu: Chương 7 – Mục Group Versus Project)"
+    },
+    {
+      "id": "c32af301-1855-4d04-805c-5df93e8b4d3d",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "prompt": "Tại sao Chương 7 khuyến nghị đặt `_id` trong `$group` dưới dạng document có nhãn như `_id: { founded_year: \"$founded_year\" }` thay vì `_id: \"$founded_year\"`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để giữ ngữ nghĩa rõ ràng (explicit label) trong kết quả đầu ra, giúp biết ngay giá trị `_id` đại diện cho trường nào."
+        },
+        {
+          "id": "b",
+          "text": "Vì MongoDB không cho phép truyền giá trị vô hướng (scalar) vào trường `_id` của `$group`."
+        },
+        {
+          "id": "c",
+          "text": "Vì bọc trong document giúp tăng tốc độ chạy `$group` lên gấp đôi nhờ tự động tạo hash index."
+        },
+        {
+          "id": "d",
+          "text": "Để stage `$sort` phía sau có thể sắp xếp được mà không cần chỉ định tên trường."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì việc đặt nhãn rõ ràng trong `_id` giúp tài liệu đầu ra dễ đọc và tránh nhầm lẫn xem giá trị đó là năm thành lập, năm IPO hay một con số khác. Đáp án b sai vì scalar vẫn hợp lệ về cú pháp, c sai vì không tạo hash index tự động, d sai vì `$sort` vẫn phải chỉ rõ `_id.founded_year`. (Tham chiếu: Chương 7 – Mục The _id Field in Group Stages)"
+    },
+    {
+      "id": "649c7a6c-65c1-4b02-ac6e-8b73b8ac2fbd",
+      "order_index": 18,
+      "question_type": "multi_select",
+      "prompt": "Trong một pipeline phân tích vòng gọi vốn, khi muốn lấy `first_round` và `last_round` theo đúng trình tự thời gian bằng `$first` và `$last` trong `$group`, những bước nào là cần thiết?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `$unwind: \"$funding_rounds\"` để tách từng vòng gọi vốn thành document riêng."
+        },
+        {
+          "id": "b",
+          "text": "Đặt `$sort` theo `funded_year`, `funded_month`, `funded_day` tăng dần trước stage `$group`."
+        },
+        {
+          "id": "c",
+          "text": "Đặt `$first` và `$last` bên trong stage `$project` ngay trước `$group` để giảm dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Gom nhóm theo tên công ty trong `$group` và áp dụng `$first` cùng `$last` trên `$funding_rounds`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án a, b, d đúng: ta phải `$unwind` mảng vòng gọi vốn, `$sort` toàn cục theo năm/tháng/ngày tăng dần để đảm bảo thứ tự thời gian, rồi mới `$group` theo công ty để `$first` giữ vòng đầu và `$last` giữ vòng cuối. Đáp án c sai vì `$first` và `$last` không hoạt động trong `$project`. (Tham chiếu: Chương 7 – Mục Group Versus Project)"
+    },
+    {
+      "id": "d18f2c53-1455-4012-87e6-6c8940732319",
+      "order_index": 19,
+      "question_type": "multi_select",
+      "prompt": "Những điểm nào sau đây mô tả đúng ưu thế của stage `$merge` (từ MongoDB 4.2) so với stage `$out`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$merge` có thể ghi kết quả vào bất kỳ database và collection nào, kể cả sharded collection."
+        },
+        {
+          "id": "b",
+          "text": "`$merge` hỗ trợ tạo on-demand materialized views bằng cách cập nhật gia tăng (incremental) vào collection đích."
+        },
+        {
+          "id": "c",
+          "text": "`$merge` có thể đặt ở đầu hoặc giữa pipeline để ghi nháp dữ liệu trước khi tiếp tục lọc."
+        },
+        {
+          "id": "d",
+          "text": "`$merge` cho phép tùy chọn cách xử lý khi trùng document (insert mới, merge, giữ nguyên, báo lỗi hoặc custom update)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án a, b, d đúng theo so sánh trong Chương 7: `$merge` khắc phục hạn chế của `$out` (chỉ cùng DB, ghi đè toàn bộ, không hỗ trợ sharded collection) và cho phép cập nhật gia tăng tạo materialized views. Đáp án c sai vì cả `$merge` lẫn `$out` đều bắt buộc phải là stage cuối cùng của pipeline. (Tham chiếu: Chương 7 – Mục Writing Aggregation Pipeline Results to a Collection)"
+    },
+    {
+      "id": "f86cacc5-1fae-47a4-b471-ecc086e67a47",
+      "order_index": 20,
+      "question_type": "single_choice",
+      "prompt": "Khi muốn kiểm tra nhanh các vòng gọi vốn có số tiền huy động lớn hơn hoặc bằng 100 triệu USD bằng `$filter` trong `$project`, nếu bỏ sót mệnh đề `cond` hoặc viết `$round.raised_amount` (chỉ 1 dấu `$`) thay vì `$$round.raised_amount`, điều gì xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Biểu thức `$$` và `$` hoàn toàn tương đương trong `$filter` nên kết quả không thay đổi."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ dùng 1 dấu `$` sẽ khiến MongoDB tìm trường `round` ở cấp gốc document thay vì biến phần tử mảng trong `as`."
+        },
+        {
+          "id": "c",
+          "text": "MongoDB sẽ tự động chuyển đổi `$filter` thành stage `$unwind` ở bước tối ưu truy vấn."
+        },
+        {
+          "id": "d",
+          "text": "Biểu thức sẽ trả về toàn bộ mảng gốc chưa lọc như một giá trị mặc định an toàn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì `$` tham chiếu field path của document gốc, còn `$$` mới tham chiếu biến vòng lặp được khai báo bởi `as`. Nếu nhầm sang `$round`, MongoDB sẽ tìm trường `round` không tồn tại trên document. Các đáp án a, c, d đều sai. (Tham chiếu: Chương 7 – Mục Array Expressions)"
+    },
+    {
+      "id": "f0c55196-b316-43d9-9b17-cb76cd34820e",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "prompt": "Hạn chế nào sau đây được Chương 7 chỉ rõ khi sử dụng stage `$project` để biến đổi dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$project` không thể thực hiện các phép tính số học như cộng, trừ, nhân, chia."
+        },
+        {
+          "id": "b",
+          "text": "`$project` chỉ xuất hiện được tối đa một lần duy nhất trong mỗi pipeline."
+        },
+        {
+          "id": "c",
+          "text": "`$project` không thể loại bỏ trường `_id` khỏi kết quả đầu ra của pipeline."
+        },
+        {
+          "id": "d",
+          "text": "`$project` không thể thay đổi kiểu dữ liệu (data type) của một giá trị."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì Chương 7 nêu rõ ngoài việc biến đổi chuỗi, ngày tháng, số học và định hình lại document, điều gần như duy nhất không thể làm từ `$project` là thay đổi kiểu dữ liệu của giá trị. Đáp án a, c, b đều sai vì `$project` làm được các phép tính, ẩn được `_id: 0` và có thể lặp lại nhiều lần. (Tham chiếu: Chương 7 – Mục $project)"
+    },
+    {
+      "id": "3371f49a-1a4e-4426-9d36-a1c4a54e2cd9",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "prompt": "Bạn chạy `$match` lọc các công ty có Greylock đầu tư, rồi `$unwind: \"$funding_rounds\"`. Vì sao kết quả vẫn xuất hiện những vòng gọi vốn mà Greylock KHÔNG tham gia (như trường hợp của Farecast)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `$unwind` tự động khôi phục các document đã bị `$match` loại bỏ trước đó."
+        },
+        {
+          "id": "b",
+          "text": "Vì `$unwind` chỉ lọc được phần tử mảng nếu trường đó được đánh index dạng text."
+        },
+        {
+          "id": "c",
+          "text": "Vì `$match` ban đầu chọn toàn bộ document công ty có ít nhất một vòng chứa Greylock, nên mọi vòng khác của công ty đó vẫn đi vào `$unwind`."
+        },
+        {
+          "id": "d",
+          "text": "Vì toán tử `\"greylock\"` trong `$match` khớp theo kiểu tìm kiếm mờ (fuzzy match)."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì `$match` trước `$unwind` hoạt động ở cấp độ document công ty: chỉ cần một phần tử trong `funding_rounds` có Greylock là cả document công ty (kèm mọi vòng gọi vốn khác) sẽ đi qua. Sau khi `$unwind` tách từng vòng thành document riêng, ta cần thêm một `$match` nữa để loại bỏ các vòng không có Greylock. (Tham chiếu: Chương 7 – Mục $unwind)"
+    },
+    {
+      "id": "fde51ac7-56b2-4c11-8d53-fcb2b0f71eed",
+      "order_index": 23,
+      "question_type": "single_choice",
+      "prompt": "Để khắc phục vấn đề xuất hiện các vòng gọi vốn không liên quan sau `$unwind`, tại sao ta KHÔNG nên đảo `$unwind` lên làm stage đầu tiên trước `$match`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì đặt `$unwind` đầu tiên buộc hệ thống phải quét toàn bộ collection (full collection scan) và không tận dụng được index ở giai đoạn lọc đầu."
+        },
+        {
+          "id": "b",
+          "text": "Vì MongoDB cấm đặt `$unwind` ở vị trí stage đầu tiên trong mảng pipeline."
+        },
+        {
+          "id": "c",
+          "text": "Vì `$unwind` đứng trước `$match` sẽ xóa mất toàn bộ các trường lồng nhau bên trong mảng."
+        },
+        {
+          "id": "d",
+          "text": "Vì `$match` đứng sau `$unwind` không thể truy cập được các trường đã được tách ra."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì mục tiêu tối ưu là lọc (`$match`) càng sớm càng tốt để dùng được index và thu hẹp số lượng document trước khi `$unwind` nhân bản dữ liệu. Giải pháp chuẩn là dùng hai stage `$match`: một trước `$unwind` và một ngay sau `$unwind`. Các đáp án b, c, d đều sai về mặt kỹ thuật. (Tham chiếu: Chương 7 – Mục $unwind)"
+    },
+    {
+      "id": "c2cd363e-2751-4f64-bd18-e3e61b69f990",
+      "order_index": 24,
+      "question_type": "multi_select",
+      "prompt": "Những accumulator nào sau đây KHÔNG thể sử dụng bên trong stage `$project` mà chỉ hoạt động trong stage `$group` (theo nội dung Chương 7)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$push`"
+        },
+        {
+          "id": "b",
+          "text": "`$first`"
+        },
+        {
+          "id": "c",
+          "text": "`$last`"
+        },
+        {
+          "id": "d",
+          "text": "`$max`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án a, b, c đúng vì `$push`, `$first` và `$last` chỉ hoạt động trong `$group` (nơi xử lý dòng nhiều document liên tiếp), không dùng được trong `$project` (nơi xử lý từng document độc lập). Đáp án d (`$max`) là một trong các accumulator được hỗ trợ trong `$project` từ MongoDB 3.2 để tìm giá trị lớn nhất của một mảng trong document. (Tham chiếu: Chương 7 – Mục Accumulators & Group Versus Project)"
+    },
+    {
+      "id": "93fb0305-7142-48be-abf2-e6a61797ffc8",
+      "order_index": 25,
+      "question_type": "single_choice",
+      "prompt": "Khi chạy pipeline `$unwind: \"$relationships\"` rồi `$group: { _id: \"$relationships.person\", count: { $sum: 1 } }`, kết quả cho thấy Tim Hanlon có `count: 28`. Kết luận nào sau đây là chính xác và cẩn trọng nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tim Hanlon chắc chắn là nhà sáng lập của đúng 28 công ty khác nhau trong collection."
+        },
+        {
+          "id": "b",
+          "text": "Giá trị `28` là số lần Tim Hanlon xuất hiện ở mảng đầu tiên của mỗi công ty vì `$group` bỏ qua các phần tử trùng."
+        },
+        {
+          "id": "c",
+          "text": "Tim Hanlon đã đầu tư tổng cộng 28 triệu USD vào các công ty khởi nghiệp."
+        },
+        {
+          "id": "d",
+          "text": "Tim Hanlon xuất hiện 28 lần trong các subdocument `relationships`, nhưng ông có thể giữ nhiều chức danh khác nhau tại cùng một công ty."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì đây là bẫy ngữ nghĩa dữ liệu được Chương 7 nhấn mạnh: `$unwind` tách từng phần tử trong mảng `relationships`, nên nếu Tim Hanlon có nhiều quan hệ/chức danh ở cùng một công ty thì `count: 28` chỉ phản ánh số lần xuất hiện trong `relationships`, chưa chắc là 28 công ty duy nhất. Các đáp án a, c, b đều suy diễn sai. (Tham chiếu: Chương 7 – Mục Introduction to Grouping)"
+    },
+    {
+      "id": "0c96e9cf-7167-49cf-93fc-5ed1572730e8",
+      "order_index": 26,
+      "question_type": "single_choice",
+      "prompt": "Nếu bạn sử dụng `{ $project: { name: 1, total_rounds: { $size: \"$funding_rounds\" } } }` trên collection `companies`, điều gì xảy ra nếu có một document bị thiếu trường `funding_rounds` hoặc trường này không phải mảng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$size` tự động trả về `0` cho mọi document thiếu trường mảng."
+        },
+        {
+          "id": "b",
+          "text": "`$size` yêu cầu đầu vào phải là một mảng hợp lệ; nếu thiếu hoặc sai kiểu dữ liệu, biểu thức sẽ không thể tính độ dài bình thường (thường gây lỗi hoặc cần `$match` lọc `$exists: true` trước)."
+        },
+        {
+          "id": "c",
+          "text": "`$size` tự động chuyển đổi giá trị vô hướng thành mảng một phần tử rồi trả về `1`."
+        },
+        {
+          "id": "d",
+          "text": "`$project` sẽ bỏ qua document đó và không xuất ra kết quả giống như `$match`."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì `$size` chỉ tính số phần tử của một mảng hiện hữu; nếu gặp trường không tồn tại hoặc không phải mảng thì sẽ phát sinh lỗi thực thi trừ khi bạn lọc trước bằng `$match` (ví dụ kiểm tra `$exists` hoặc kiểu mảng). Các đáp án a, c, d mô tả sai hành vi của `$size`. (Tham chiếu: Chương 7 – Mục Array Expressions & Using Accumulators in Project Stages)"
+    },
+    {
+      "id": "b63daaa5-ca66-4395-988a-49657fea2c0c",
+      "order_index": 27,
+      "question_type": "multi_select",
+      "prompt": "Khi sử dụng stage `$out` để ghi kết quả aggregation pipeline ra collection, những hạn chế nào sau đây áp dụng cho `$out`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ có thể ghi vào một collection nằm trong cùng database với collection đầu vào."
+        },
+        {
+          "id": "b",
+          "text": "Ghi đè hoàn toàn collection đích nếu collection đó đã tồn tại từ trước."
+        },
+        {
+          "id": "c",
+          "text": "Không thể ghi kết quả vào một sharded collection."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ chạy được khi trong pipeline có ít nhất một stage `$group`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng theo danh sách hạn chế của `$out` trong Chương 7: chỉ ghi cùng database, ghi đè toàn bộ collection cũ và không hỗ trợ sharded collection. Đáp án d sai vì `$out` không bắt buộc pipeline phải có `$group`. (Tham chiếu: Chương 7 – Mục Writing Aggregation Pipeline Results to a Collection)"
+    },
+    {
+      "id": "70c74979-7e4b-4f6d-9ed9-51a0b7160d99",
+      "order_index": 28,
+      "question_type": "single_choice",
+      "prompt": "Trong một pipeline có sử dụng `$merge` ở cuối, điều gì xảy ra nếu bạn đặt thêm một stage `$sort` ngay phía sau `$merge`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB sẽ sắp xếp lại các document vừa ghi trong collection đích theo thứ tự mới."
+        },
+        {
+          "id": "b",
+          "text": "`$merge` chỉ ghi những document đã vượt qua bước `$sort` ở phía sau nó."
+        },
+        {
+          "id": "c",
+          "text": "Pipeline không hợp lệ vì `$merge` (cũng như `$out`) bắt buộc phải là stage cuối cùng của aggregation pipeline."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB tự động hoán đổi `$sort` lên trước `$merge` mà không báo lỗi."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì Chương 7 quy định rõ bạn chỉ có thể dùng một trong hai stage `$out` hoặc `$merge`, và stage đó bắt buộc phải nằm ở vị trí cuối cùng của pipeline. Các đáp án a, b, d đều sai quy tắc vị trí stage. (Tham chiếu: Chương 7 – Mục Writing Aggregation Pipeline Results to a Collection)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "e78831f0-a248-4bce-a33c-82fc1d9cd49f",
+      "order_index": 1,
+      "front_text": "Aggregation Pipeline trong MongoDB là gì?",
+      "back_text": "Là một mảng gồm các document, mỗi document định nghĩa một stage xử lý dữ liệu tuần tự: đầu ra của stage trước là đầu vào (stream of documents) của stage tiếp theo.",
+      "hint": "Luồng xử lý nhiều stage"
+    },
+    {
+      "id": "489a90ca-e67a-4b87-be90-eac4e60acfab",
+      "order_index": 2,
+      "front_text": "Phương thức nào dùng để thực thi một aggregation pipeline trên collection?",
+      "back_text": "`db.<collection>.aggregate([ <stage1>, <stage2>, ... ])`",
+      "hint": "Tên hàm gọi pipeline"
+    },
+    {
+      "id": "506b4027-fb2b-4366-b646-b2da0fdf924b",
+      "order_index": 3,
+      "front_text": "Tunables (knobs) trong một stage của pipeline là gì?",
+      "back_text": "Là các tham số và operator được truyền vào stage để tùy biến tác vụ tổng quát của stage (ví dụ sửa field, tính toán, định hình lại hoặc tích lũy dữ liệu).",
+      "hint": "Tham số hóa từng stage"
+    },
+    {
+      "id": "33173ee8-4872-4a02-adc5-89e9c124d9ec",
+      "order_index": 4,
+      "front_text": "Có thể lặp lại cùng một loại stage nhiều lần trong một pipeline không?",
+      "back_text": "Có. Ví dụ thường xuyên đặt `$match` ở đầu để lọc bằng index, rồi đặt thêm `$match` sau `$unwind` để lọc lại các phần tử vừa tách.",
+      "hint": "Tái sử dụng stage"
+    },
+    {
+      "id": "db0a1207-f883-40c9-858c-a130f7f7bed4",
+      "order_index": 5,
+      "front_text": "Vai trò của stage `$match` và vị trí tối ưu của nó?",
+      "back_text": "Dùng để lọc document (tương tự `find`). Nên đặt càng sớm càng tốt ở đầu pipeline để tận dụng index và giảm số lượng document truyền qua các stage sau.",
+      "hint": "Lọc sớm tận dụng index"
+    },
+    {
+      "id": "e091b55f-af8b-40db-a717-af64d5f32573",
+      "order_index": 6,
+      "front_text": "Vai trò của stage `$project`?",
+      "back_text": "Định hình lại (reshape) từng document: giữ/loại bỏ trường (`_id: 0`, `name: 1`), đổi tên hoặc thăng cấp (promote) trường lồng nhau, và tính toán biểu thức mới.",
+      "hint": "Định hình lại document"
+    },
+    {
+      "id": "7cb6c1ab-e3c1-4bae-8b74-6469430fda9c",
+      "order_index": 7,
+      "front_text": "Giới hạn quan trọng của `$project` đối với giá trị trường là gì?",
+      "back_text": "`$project` có thể biến đổi chuỗi, ngày, số học và cấu trúc, nhưng không thể thay đổi kiểu dữ liệu (data type) của một giá trị.",
+      "hint": "Không đổi được kiểu dữ liệu"
+    },
+    {
+      "id": "04e66e36-9087-43ea-8c93-b722dbd976f0",
+      "order_index": 8,
+      "front_text": "Khi không cần sắp xếp thứ tự, nên đặt `$limit` trước hay sau `$project`?",
+      "back_text": "Nên đặt `$limit` trước `$project` để cắt giảm số lượng document ngay lập tức, tránh lãng phí tài nguyên reshape hàng trăm document thừa.",
+      "hint": "Tối ưu thứ tự limit"
+    },
+    {
+      "id": "74ef4ab9-eb89-431b-9217-7417f015970a",
+      "order_index": 9,
+      "front_text": "Thứ tự chuẩn của các stage khi cần phân trang kết quả đã sắp xếp?",
+      "back_text": "`$match` -> `$sort` -> `$skip` -> `$limit` -> `$project`. Phải `$sort` trước `$limit` và `$skip` để đảm bảo đúng thứ tự toàn cục.",
+      "hint": "Chuỗi phân trang chuẩn"
+    },
+    {
+      "id": "6f78f921-4cb3-4de8-a5ec-945bb2ef9c47",
+      "order_index": 10,
+      "front_text": "8 nhóm biểu thức (expression classes) trong Aggregation Framework gồm những gì?",
+      "back_text": "Boolean, Set, Comparison, Arithmetic, String, Array, Variable và Accumulators.",
+      "hint": "8 lớp biểu thức"
+    },
+    {
+      "id": "14a10cc8-7e7a-4cd8-919c-54ed371d8152",
+      "order_index": 11,
+      "front_text": "Ý nghĩa của dấu `$` ở phần giá trị trong `$project` (ví dụ `\"$ipo.pub_year\"`)?",
+      "back_text": "Đánh dấu đây là một field path để trích xuất giá trị từ document đầu vào (bao gồm đi sâu vào embedded document bằng dot notation).",
+      "hint": "Ký hiệu field path"
+    },
+    {
+      "id": "40376ed6-76f9-4f4a-bf76-e157e7924e8a",
+      "order_index": 12,
+      "front_text": "Điều gì xảy ra khi `$project` truy cập một trường qua hai cấp mảng lồng nhau?",
+      "back_text": "Kết quả trả về là một mảng lồng mảng (array of arrays), trong đó mỗi mảng con tương ứng với một phần tử của mảng cấp ngoài.",
+      "hint": "Mảng lồng mảng"
+    },
+    {
+      "id": "e461175b-a26f-46cf-8dfa-b85cda9f5853",
+      "order_index": 13,
+      "front_text": "Tác dụng của stage `$unwind`?",
+      "back_text": "Tách một trường kiểu mảng thành nhiều document đầu ra — mỗi phần tử trong mảng tạo ra một bản sao document với trường đó mang giá trị đơn lẻ.",
+      "hint": "Trải phẳng phần tử mảng"
+    },
+    {
+      "id": "673a7ea5-552e-4e74-9828-cac3ffb97c74",
+      "order_index": 14,
+      "front_text": "Vì sao không nên đưa `$unwind` lên trước `$match` đầu tiên?",
+      "back_text": "Vì làm vậy buộc MongoDB phải quét toàn bộ collection (full collection scan) và không thể dùng index ở bước lọc đầu tiên.",
+      "hint": "Tránh quét toàn bộ collection"
+    },
+    {
+      "id": "f263b0ad-a64b-49df-a055-6406da1b15e3",
+      "order_index": 15,
+      "front_text": "Cú pháp 3 tham số của biểu thức `$filter` trên mảng?",
+      "back_text": "`{ $filter: { input: <array>, as: <tên_biến>, cond: <biểu_thức_điều_kiện> } }` — chọn tập con phần tử thỏa mãn `cond`.",
+      "hint": "Lọc phần tử trong mảng"
+    },
+    {
+      "id": "3b189824-a257-49a8-ae90-cb3cea08f3e7",
+      "order_index": 16,
+      "front_text": "Sự khác biệt giữa `$` và `$$` trong biểu thức aggregation?",
+      "back_text": "`$` tham chiếu field path của document đầu vào; `$$` tham chiếu biến cục bộ được định nghĩa trong biểu thức (ví dụ biến từ `as` trong `$filter`).",
+      "hint": "Field path vs biến cục bộ"
+    },
+    {
+      "id": "19274505-8a60-428c-a05e-c95ddf0d6c68",
+      "order_index": 17,
+      "front_text": "Cách lấy phần tử đầu tiên và phần tử cuối cùng của mảng bằng `$arrayElemAt`?",
+      "back_text": "Phần tử đầu tiên: `{ $arrayElemAt: [ \"$arr\", 0 ] }`. Phần tử cuối cùng: `{ $arrayElemAt: [ \"$arr\", -1 ] }` (chỉ số âm đếm từ cuối).",
+      "hint": "Chỉ số 0 và -1"
+    },
+    {
+      "id": "175f4b0f-b3b6-4b3f-af2f-b983d0b0e4df",
+      "order_index": 18,
+      "front_text": "Chức năng của biểu thức `$slice` trên mảng?",
+      "back_text": "Trích xuất một đoạn các phần tử liên tiếp từ mảng, bắt đầu tại vị trí chỉ định (ví dụ `{ $slice: [ \"$funding_rounds\", 1, 3 ] }` lấy 3 phần tử từ index 1).",
+      "hint": "Cắt lát mảng liên tiếp"
+    },
+    {
+      "id": "b7dc5cff-f9d2-4169-82ec-6608735ed5f7",
+      "order_index": 19,
+      "front_text": "Chức năng của biểu thức `$size`?",
+      "back_text": "Trả về số lượng phần tử (độ dài) của một mảng (ví dụ `total_rounds: { $size: \"$funding_rounds\" }`).",
+      "hint": "Đo độ dài mảng"
+    },
+    {
+      "id": "5065edb7-eb9d-4a53-a355-66293d1b2817",
+      "order_index": 20,
+      "front_text": "Điểm khác biệt cốt lõi khi dùng Accumulator trong `$project` so với `$group`?",
+      "back_text": "Trong `$project` (từ MongoDB 3.2), accumulator chỉ tính trên một mảng bên trong TỪNG document đơn lẻ. Trong `$group`, accumulator tính xuyên suốt NHIỀU document.",
+      "hint": "Một document vs nhiều document"
+    },
+    {
+      "id": "8930d460-b31e-4e6d-88fc-57b8c9f9ad29",
+      "order_index": 21,
+      "front_text": "Stage `$group` tương đương với mệnh đề nào trong SQL và yêu cầu trường bắt buộc gì?",
+      "back_text": "Tương đương `GROUP BY` trong SQL. Bắt buộc phải có trường `_id` để xác định khóa gom nhóm các document.",
+      "hint": "Gom nhóm tương tự SQL"
+    },
+    {
+      "id": "f1b726af-ff4c-478b-a6ba-18e04e4ae0aa",
+      "order_index": 22,
+      "front_text": "Best practice khi thiết kế giá trị cho `_id` trong stage `$group`?",
+      "back_text": "Nên bọc trong document có nhãn rõ ràng (ví dụ `_id: { founded_year: \"$founded_year\" }`) thay vì giá trị trần để đầu ra có ngữ nghĩa tường minh.",
+      "hint": "Đặt nhãn rõ cho _id"
+    },
+    {
+      "id": "8be281b9-b61d-4ce9-a602-c4af3cdaa8fc",
+      "order_index": 23,
+      "front_text": "Có thể dùng nhiều trường hoặc cả một embedded document làm `_id` trong `$group` không?",
+      "back_text": "Có. Ví dụ `_id: { founded_year: \"$founded_year\", category_code: \"$category_code\" }` hoặc `_id: \"$relationships.person\"`.",
+      "hint": "Nhóm theo nhiều trường"
+    },
+    {
+      "id": "0ceb2891-3703-444f-a6d0-533ef816106b",
+      "order_index": 24,
+      "front_text": "Cách đếm số lượng document trong mỗi nhóm bằng `$group`?",
+      "back_text": "Dùng accumulator `{ $sum: 1 }` (ví dụ `count: { $sum: 1 }`) để cộng thêm 1 cho mỗi document thuộc nhóm đi qua stage.",
+      "hint": "Đếm document mỗi nhóm"
+    },
+    {
+      "id": "79c9b976-9705-4641-afac-b0cba61dc77d",
+      "order_index": 25,
+      "front_text": "Bẫy ngữ nghĩa cần lưu ý khi đếm số lần xuất hiện sau `$unwind` (ví dụ Tim Hanlon = 28)?",
+      "back_text": "Số đếm phản ánh số phần tử mảng (số quan hệ) chứ không tự động là số thực thể cha duy nhất, vì một người có thể xuất hiện nhiều lần trong cùng một công ty.",
+      "hint": "Tránh nhầm số lần với duy nhất"
+    },
+    {
+      "id": "4d0f4a40-bcf4-4667-98a1-3b6342a43d7e",
+      "order_index": 26,
+      "front_text": "Sự khác biệt giữa accumulator `$push` và `$addToSet`?",
+      "back_text": "`$push` thêm mọi giá trị vào mảng theo thứ tự stream (cho phép trùng lặp). `$addToSet` cũng tạo mảng nhưng loại bỏ các giá trị trùng lặp.",
+      "hint": "Giữ trùng vs loại trùng"
+    },
+    {
+      "id": "d1ec0b8d-88df-4648-9ed9-611a5f622d65",
+      "order_index": 27,
+      "front_text": "Chức năng của `$first` và `$last` và vì sao không dùng được trong `$project`?",
+      "back_text": "`$first` giữ giá trị đầu tiên và `$last` giữ giá trị cuối cùng đi qua nhóm. Không dùng được trong `$project` vì `$project` chỉ xử lý từng document độc lập.",
+      "hint": "Chỉ dùng trong $group"
+    },
+    {
+      "id": "d4e984e1-b04b-4d12-bd11-798068219920",
+      "order_index": 28,
+      "front_text": "Làm sao để mảng tạo bởi `$push` hoặc giá trị từ `$first`/`$last` trong `$group` đúng thứ tự thời gian?",
+      "back_text": "Phải đặt một stage `$sort` theo trường thời gian (ví dụ năm, tháng, ngày tăng dần) ngay trước stage `$group`.",
+      "hint": "Sắp xếp trước khi nhóm"
+    },
+    {
+      "id": "57263e90-88db-4026-a11d-bb9454c99e8e",
+      "order_index": 29,
+      "front_text": "Quy tắc vị trí và số lượng của `$out` và `$merge` trong một pipeline?",
+      "back_text": "Chỉ được dùng tối đa một trong hai stage (`$out` hoặc `$merge`), và nó bắt buộc phải là stage cuối cùng của pipeline.",
+      "hint": "Luôn là stage cuối cùng"
+    },
+    {
+      "id": "18da06e1-bda5-4fdb-8fba-102bb0b8adfe",
+      "order_index": 30,
+      "front_text": "Vì sao `$merge` (MongoDB 4.2+) được ưu tiên hơn `$out` khi ghi kết quả ra collection?",
+      "back_text": "`$merge` ghi được vào bất kỳ DB/collection nào (kể cả sharded collection), hỗ trợ nhiều chế độ trộn dữ liệu và tạo được on-demand materialized views.",
+      "hint": "Linh hoạt và materialized view"
+    }
+  ],
+  "reading": {
+    "id": "1a4fc314-4e0f-4e22-954a-4576f933a51c",
+    "title": "Inside MongoDB's Aggregation Pipeline: Stages, Array Operators, and Materialized Outputs",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Modern applications frequently demand analytical capabilities directly inside the database layer rather than exporting raw records to external batch processors. MongoDB addresses this requirement through its aggregation framework, which models data transformation as a sequential pipeline passed to the aggregate method. Conceptually resembling a Unix shell pipeline, an aggregation pipeline is an array of document-processing stages, where each stage accepts a stream of documents from its predecessor, applies parameterized operators known as tunables, and emits a transformed stream to the next stage. Because stages are modular, engineers often repeat the same stage type within a single pipeline. Placing an initial match stage at the front of the pipeline is particularly critical for performance, as early filtering allows the query engine to leverage indexes and avoid scanning irrelevant documents before heavier transformations occur."
+      },
+      {
+        "label": "B",
+        "text": "Reshaping documents and flattening nested structures rely primarily on the project and unwind stages. Within a project stage, field paths prefixed with a single dollar sign promote deeply nested attributes to top-level fields, suppress unwanted identifiers, or compute derived values, although project cannot alter the underlying data type of an existing value. When dot notation traverses multiple nested arrays—such as funding rounds that each contain an array of investments—project yields a nested array of arrays. To inspect individual array items as standalone records, developers insert an unwind stage, which outputs one copy of the parent document for every element in the target array. However, filtering before unwind only selects parent documents containing at least one matching element; consequently, non-matching array elements from those selected parents still emerge after unwinding, requiring a second match stage immediately downstream rather than moving unwind ahead of the initial filter."
+      },
+      {
+        "label": "C",
+        "text": "When full document duplication via unwind is unnecessary, array expressions inside project offer lightweight alternatives. The filter expression extracts a qualifying subset of elements using three mandatory parameters: input, as, and cond. Crucially, references to the iteration variable declared in the as clause must use a double dollar sign prefix, such as $$round, to distinguish local expression variables from top-level document field paths. For positional access, arrayElemAt retrieves a single item at a zero-based index and accepts negative integers like -1 to target the final element when array length varies. Meanwhile, slice returns a contiguous sequence of elements starting from a specified position, and size reports the exact element count of an array."
+      },
+      {
+        "label": "D",
+        "text": "Aggregating metrics across multiple documents shifts the computation from project to the group stage, which parallels SQL's GROUP BY clause. While MongoDB 3.2 enabled select accumulators like sum and max inside project to operate on arrays within a single document, accumulators such as push, addToSet, first, and last remain exclusive to group because they synthesize values across a stream of distinct documents. Every group stage requires an _id field defining the grouping key, and wrapping that key inside a labeled subdocument preserves semantic clarity in the output. Furthermore, because first, last, and push depend on arrival order, pipelines must execute a sort stage prior to group whenever chronological ordering is required. Analysts must also interpret post-unwind group counts carefully, as counting unwound array entries measures relationship occurrences rather than guaranteed unique parent entities."
+      },
+      {
+        "label": "E",
+        "text": "To persist pipeline outputs for downstream consumption, MongoDB provides two terminal stages—out and merge—at most one of which may appear, and strictly as the final stage of a pipeline. Although out can save results, it is restricted to the same database, overwrites any preexisting target collection, and cannot write to sharded collections. Introduced in MongoDB 4.2, merge overcomes these constraints by writing to any database or sharded collection and offering flexible conflict-handling strategies, including inserting new records, merging fields, retaining existing documents, or failing on collisions. Most notably, merge enables on-demand materialized views that incrementally update analytical collections whenever the pipeline runs."
+      }
+    ],
+    "word_count": 625,
+    "estimated_minutes": 8,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "table_completion"
+    ],
+    "selection_rationale": "Kết hợp TFNG để kiểm tra độ chính xác về hành vi kỹ thuật và bẫy phiên bản ($project vs $group, $match trước $unwind), Matching Features để đối chiếu vai trò từng operator/stage cốt lõi, và Table Completion để hệ thống hóa cú pháp biến $$, bẫy đếm sau $unwind và giới hạn của $out/$merge.",
+    "sections": [
+      {
+        "id": "f24fec22-83be-4df0-b20e-a33c36106682",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "44ee89ed-b048-4ba1-a163-d9670cdb6b81",
+            "order_index": 1,
+            "prompt": "Placing a `$match` stage at the beginning of an aggregation pipeline helps the query engine take advantage of indexes.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Placing an initial match stage at the front of the pipeline is particularly critical for performance, as early filtering allows the query engine to leverage indexes and avoid scanning irrelevant documents before heavier transformations occur."
+            },
+            "explanation": "Đoạn A khẳng định đặt stage `$match` ở đầu pipeline giúp query engine tận dụng index và tránh quét các document không liên quan, nên phát biểu là TRUE."
+          },
+          {
+            "id": "cf4ad962-25b3-4992-8f32-2b372b58af3f",
+            "order_index": 2,
+            "prompt": "A `$project` stage can convert a numeric field into a string data type when promoting nested attributes.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Within a project stage, field paths prefixed with a single dollar sign promote deeply nested attributes to top-level fields, suppress unwanted identifiers, or compute derived values, although project cannot alter the underlying data type of an existing value."
+            },
+            "explanation": "Đoạn B nêu rõ `$project` không thể thay đổi kiểu dữ liệu gốc của một giá trị đang có (`cannot alter the underlying data type of an existing value`), nên phát biểu là FALSE."
+          },
+          {
+            "id": "05f9adea-703d-4b4e-a3fb-419e6750f41b",
+            "order_index": 3,
+            "prompt": "The `$filter` expression automatically sorts the extracted array elements in ascending order.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "The filter expression extracts a qualifying subset of elements using three mandatory parameters: input, as, and cond."
+            },
+            "explanation": "Đoạn C chỉ mô tả `$filter` trích xuất tập con phần tử thỏa mãn điều kiện dựa trên 3 tham số `input`, `as`, `cond`, hoàn toàn không đề cập việc tự động sắp xếp tăng dần, nên đáp án là NOT GIVEN."
+          },
+          {
+            "id": "4ddfab5b-eee9-42f2-a98b-3bfc76dbc48d",
+            "order_index": 4,
+            "prompt": "MongoDB 3.2 introduced support for using `$push` and `$first` directly inside a `$project` stage.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "While MongoDB 3.2 enabled select accumulators like sum and max inside project to operate on arrays within a single document, accumulators such as push, addToSet, first, and last remain exclusive to group because they synthesize values across a stream of distinct documents."
+            },
+            "explanation": "Đoạn D nói rõ từ MongoDB 3.2 chỉ một số accumulator như `$sum` và `$max` dùng được trong `$project`, còn `$push` và `$first` vẫn độc quyền cho `$group`, nên phát biểu là FALSE."
+          }
+        ]
+      },
+      {
+        "id": "c10cc370-96a9-442f-a322-c6ae4da939dd",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each technical capability or constraint (Questions 5–8) with the correct MongoDB operator or stage (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "$unwind"
+          },
+          {
+            "id": "B",
+            "text": "$arrayElemAt"
+          },
+          {
+            "id": "C",
+            "text": "$slice"
+          },
+          {
+            "id": "D",
+            "text": "$group"
+          },
+          {
+            "id": "E",
+            "text": "$merge"
+          }
+        ],
+        "items": [
+          {
+            "id": "372ae092-5d05-4933-af2a-68d858692471",
+            "order_index": 5,
+            "prompt": "Supports negative integer indexing such as -1 to retrieve the final element of a variable-length array.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "For positional access, arrayElemAt retrieves a single item at a zero-based index and accepts negative integers like -1 to target the final element when array length varies."
+            },
+            "explanation": "Đoạn C nêu `arrayElemAt` chấp nhận chỉ số nguyên âm như `-1` để lấy phần tử cuối cùng khi độ dài mảng thay đổi."
+          },
+          {
+            "id": "ada44026-a608-4b32-9d71-12b6f61831dc",
+            "order_index": 6,
+            "prompt": "Generates a separate copy of the parent document for each item inside an array field.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "To inspect individual array items as standalone records, developers insert an unwind stage, which outputs one copy of the parent document for every element in the target array."
+            },
+            "explanation": "Đoạn B mô tả stage `unwind` xuất ra một bản sao của document cha cho mỗi phần tử trong mảng mục tiêu."
+          },
+          {
+            "id": "f3167e07-bfa6-4479-a135-e911549b3511",
+            "order_index": 7,
+            "prompt": "Requires a mandatory `_id` field and relies on an upstream `$sort` stage when chronological accumulation is needed.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Every group stage requires an _id field defining the grouping key, and wrapping that key inside a labeled subdocument preserves semantic clarity in the output. Furthermore, because first, last, and push depend on arrival order, pipelines must execute a sort stage prior to group whenever chronological ordering is required."
+            },
+            "explanation": "Đoạn D nêu stage `group` bắt buộc có `_id` và cần `sort` đứng trước khi muốn tích lũy theo thứ tự thời gian."
+          },
+          {
+            "id": "9b6a2723-23bc-4bf6-ac00-29d4c1e4131e",
+            "order_index": 8,
+            "prompt": "Extracts a contiguous range of elements beginning at a designated index within an array.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Meanwhile, slice returns a contiguous sequence of elements starting from a specified position, and size reports the exact element count of an array."
+            },
+            "explanation": "Đoạn C chỉ rõ `slice` trả về một chuỗi phần tử liên tiếp bắt đầu từ vị trí được chỉ định."
+          }
+        ]
+      },
+      {
+        "id": "cae2dfa7-6ce4-413b-9822-2a7f1ed392c4",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the summary table below using NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "Pipeline Component / Stage",
+            "Key Syntax or Rule",
+            "Functional Purpose or Limitation"
+          ],
+          "rows": [
+            [
+              "Variable reference in `$filter`",
+              "Uses a {{gap_9}} prefix (e.g., `$$round`)",
+              "Separates local `as` variables from top-level field paths"
+            ],
+            [
+              "Post-`$unwind` counting in `$group`",
+              "Counts unwound entries",
+              "Reflects {{gap_10}} rather than guaranteed unique parent entities"
+            ],
+            [
+              "`$out` terminal stage",
+              "Must be the final stage",
+              "Cannot write to {{gap_11}} and overwrites existing target collections"
+            ],
+            [
+              "`$merge` (MongoDB {{gap_12}})",
+              "Flexible conflict handling",
+              "Builds on-demand materialized views with incremental updates"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "d57153d0-5e3e-46c8-9165-9c297d556b9e",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "double dollar"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Crucially, references to the iteration variable declared in the as clause must use a double dollar sign prefix, such as $$round, to distinguish local expression variables from top-level document field paths."
+            },
+            "explanation": "Đoạn C nêu rõ biến lặp khai báo trong `as` phải dùng tiền tố `double dollar` (hai dấu đô la) để phân biệt với field path."
+          },
+          {
+            "id": "e73598f4-be38-4c73-bf71-821fca348ad8",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "relationship occurrences"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Analysts must also interpret post-unwind group counts carefully, as counting unwound array entries measures relationship occurrences rather than guaranteed unique parent entities."
+            },
+            "explanation": "Đoạn D giải thích việc đếm các phần tử mảng sau `$unwind` đo lường `relationship occurrences` (số lần xuất hiện quan hệ) chứ không chắc chắn là số thực thể cha duy nhất."
+          },
+          {
+            "id": "4ef626d9-395a-4773-a427-c0eb704bab59",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "sharded collections"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Although out can save results, it is restricted to the same database, overwrites any preexisting target collection, and cannot write to sharded collections."
+            },
+            "explanation": "Đoạn E nêu rõ stage `$out` không thể ghi dữ liệu vào `sharded collections`."
+          },
+          {
+            "id": "2981b22b-2944-4e16-8af9-fb369111fccc",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "4.2"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Introduced in MongoDB 4.2, merge overcomes these constraints by writing to any database or sharded collection and offering flexible conflict-handling strategies, including inserting new records, merging fields, retaining existing documents, or failing on collisions."
+            },
+            "explanation": "Đoạn E nêu rõ `$merge` được giới thiệu từ phiên bản MongoDB `4.2`."
+          }
+        ]
+      }
+    ]
+  }
+}

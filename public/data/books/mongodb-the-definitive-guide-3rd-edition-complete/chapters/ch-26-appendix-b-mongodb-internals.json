@@ -1,0 +1,701 @@
+{
+  "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+  "chapter_number": 26,
+  "slug": "ch-26-appendix-b-mongodb-internals",
+  "title": "Chương 26 (Phụ lục B): MongoDB Internals (Kiến trúc nội bộ MongoDB)",
+  "summary": "Phụ lục B giải thích kiến trúc vận hành bên trong của MongoDB: định dạng nhị phân BSON (tối ưu hiệu suất, khả duyệt bằng tiền tố độ dài và nén), giao thức mạng TCP/IP Wire Protocol, cách quản lý tệp dữ liệu .wt trong /data/db/ qua wiredTiger.uri và $collStats, cơ chế cập nhật out-of-place kết hợp lệnh compact, lớp trừu tượng Namespaces, cùng 4 trụ cột của WiredTiger Storage Engine (Compression, Document-level Concurrency/MVCC, Checkpointing 60 giây và Journaling).",
+  "questions": [
+    {
+      "id": "e33e8433-8c53-41c8-8aa2-e292416babc4",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "question_type": "single_choice",
+      "prompt": "Trong hệ sinh thái MongoDB, vai trò cốt lõi của định dạng BSON khi ứng dụng khách (driver) giao tiếp với máy chủ cơ sở dữ liệu là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Là định dạng nhị phân thống nhất để driver mã hóa tài liệu gửi đi và giải mã dữ liệu máy chủ trả về"
+        },
+        {
+          "id": "b",
+          "text": "Là giao thức mạng thay thế hoàn toàn TCP/IP để truyền tải các truy vấn SQL giữa các node"
+        },
+        {
+          "id": "c",
+          "text": "Là tệp nhật ký văn bản thuần túy lưu trữ cấu hình khởi động của tiến trình mongod"
+        },
+        {
+          "id": "d",
+          "text": "Là công cụ nén dữ liệu mặc định giúp giảm kích thước các tệp tin chỉ mục trên hệ điều hành"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "BSON (Binary JSON) là định dạng nhị phân chuẩn chung giữa mọi driver, công cụ và máy chủ MongoDB: driver mã hóa đối tượng bản địa sang BSON trước khi gửi và giải mã BSON nhận về, đồng thời đây cũng là định dạng lưu trữ xuống đĩa. Các phương án khác nhầm lẫn BSON với TCP/IP, tệp cấu hình hoặc thuật toán nén snappy. (Tham chiếu: Chương 26 – Mục BSON)",
+      "order_index": 1
+    },
+    {
+      "id": "d1535c04-a418-45e5-ae86-2982b0d4c049",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "question_type": "single_choice",
+      "prompt": "Vì sao định dạng BSON lại đánh đổi một phần không gian lưu trữ bằng cách gắn thêm tiền tố độ dài (length prefix) trước mỗi giá trị chuỗi?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để hỗ trợ mã hóa mật khẩu người dùng trực tiếp ngay bên trong từng trường dữ liệu"
+        },
+        {
+          "id": "b",
+          "text": "Để đảm bảo kích thước BSON luôn nhỏ hơn JSON văn bản thuần trong mọi trường hợp dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "Để tự động chuyển đổi mọi kiểu dữ liệu số nguyên sang chuỗi ký tự UTF-8 khi lưu xuống đĩa"
+        },
+        {
+          "id": "d",
+          "text": "Để tăng tính khả duyệt (traversability), giúp máy chủ MongoDB đọc lướt tài liệu mà không cần tìm ký tự kết thúc"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong BSON, việc gắn tiền tố độ dài cho chuỗi thay vì phụ thuộc vào ký tự kết thúc (terminator) phục vụ mục tiêu Traversability, giúp máy chủ nhảy nhanh qua các trường khi kiểm tra cấu trúc tài liệu. Lưu ý rằng ở trường hợp tệ nhất, BSON có thể tốn nhiều dung lượng hơn JSON một chút chứ không phải luôn nhỏ hơn. (Tham chiếu: Chương 26 – Mục BSON)",
+      "order_index": 2
+    },
+    {
+      "id": "98b722d0-a6f0-4f9e-a40a-60f9f55d6e2d",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "question_type": "single_choice",
+      "prompt": "Khi một driver gửi thông điệp chèn dữ liệu (insert message) qua MongoDB Wire Protocol trên TCP/IP, phần đầu gói tin (header) có đặc điểm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chứa chuỗi JSON mô tả toàn bộ lược đồ (schema) của cơ sở dữ liệu đích"
+        },
+        {
+          "id": "b",
+          "text": "Gồm 20 byte thông tin header (mã lệnh thực thi và độ dài thông điệp) đi kèm tên collection và danh sách BSON"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ gửi duy nhất địa chỉ tệp .wt trên máy chủ mà không cần đính kèm dữ liệu BSON"
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng giao thức HTTP/2 với phần thân được nén bắt buộc bằng thuật toán zlib"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "MongoDB Wire Protocol là lớp bọc nhẹ trên TCP/IP quanh dữ liệu BSON; một thông điệp insert gồm 20 byte header (chứa mã thao tác insert và độ dài thông điệp), tên collection đích và danh sách tài liệu BSON cần chèn. (Tham chiếu: Chương 26 – Mục Wire Protocol)",
+      "order_index": 3
+    },
+    {
+      "id": "58af65b3-2083-4017-9a37-344bbc362091",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "question_type": "single_choice",
+      "prompt": "Trong thư mục dữ liệu mặc định `/data/db/`, tên tệp `.wt` của từng collection không trùng với tên logic của collection. Quản trị viên dùng lệnh nào để tra cứu tên tệp WiredTiger tương ứng của collection `orders`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra trường `ns` trong kết quả của `db.orders.findOne()`"
+        },
+        {
+          "id": "b",
+          "text": "Chạy `db.orders.validate()` và đọc mục `storageSize`"
+        },
+        {
+          "id": "c",
+          "text": "Chạy `db.orders.stats()` và xem giá trị của trường `wiredTiger.uri`"
+        },
+        {
+          "id": "d",
+          "text": "Dùng lệnh hệ điều hành `grep 'orders' /data/db/` để tìm tên tệp"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong mongo shell, lệnh `db.<collection>.stats()` trả về đối tượng thống kê chứa trường `wiredTiger.uri` (ví dụ `statistics:table:collection-14--...`), từ đó đối chiếu trực tiếp sang tên tệp `.wt` trong `/data/db/`. Các lệnh `findOne()`, `validate()` hoặc `grep` tên logic không trả về URI tệp WiredTiger. (Tham chiếu: Chương 26 – Mục Data Files)",
+      "order_index": 4
+    },
+    {
+      "id": "bc2a5253-ef45-489e-9f1b-25248ed80bb4",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "question_type": "single_choice",
+      "prompt": "Để xác định chính xác URI tệp WiredTiger của từng chỉ mục (index) thuộc một collection trong MongoDB, kỹ sư vận hành cần sử dụng cú pháp nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`db.collection.getIndexes().uri`"
+        },
+        {
+          "id": "b",
+          "text": "`db.adminCommand({ listDatabases: 1 })`"
+        },
+        {
+          "id": "c",
+          "text": "`db.collection.explain('executionStats')`"
+        },
+        {
+          "id": "d",
+          "text": "`db.collection.aggregate([{ $collStats: { storageStats: {} } }]).next().storageStats.indexDetails`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Aggregation stage `$collStats` với tùy chọn `{ storageStats: {} }` cung cấp nhánh `storageStats.indexDetails`, liệt kê từng index (như `_id_`, text index, compound index) kèm trường `uri` riêng biệt. Ba phương án còn lại không cung cấp ánh xạ URI của từng tệp index trên đĩa. (Tham chiếu: Chương 26 – Mục Data Files)",
+      "order_index": 5
+    },
+    {
+      "id": "b5c610cb-4e03-45f4-8a55-2172aeb33040",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "question_type": "single_choice",
+      "prompt": "Một collection sau khi xóa hàng loạt tài liệu vẫn chiếm dung lượng tệp `.wt` lớn trên ổ cứng. Cơ chế tái sử dụng không gian và thu hồi dung lượng về hệ điều hành của WiredTiger hoạt động như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WiredTiger ghi đè trực tiếp lên vùng nhớ cũ ngay khi cập nhật và tự động cắt nhỏ tệp sau mỗi giây"
+        },
+        {
+          "id": "b",
+          "text": "WiredTiger luôn chia nhỏ mỗi collection thành nhiều tệp 16 MB và xóa bớt tệp thừa khi rảnh"
+        },
+        {
+          "id": "c",
+          "text": "WiredTiger dồn dữ liệu về đầu tệp khi chạy lệnh `compact`, sau đó cắt bỏ phần trống ở cuối tệp để trả về hệ điều hành"
+        },
+        {
+          "id": "d",
+          "text": "Dung lượng trống trong tệp WiredTiger không bao giờ được tái sử dụng trừ khi khởi động lại toàn bộ máy chủ"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi cập nhật tài liệu, WiredTiger ghi một bản sao mới đầy đủ và đánh dấu bản cũ để tái sử dụng (thường ở checkpoint tiếp theo). Để trả dung lượng trống dư thừa ở cuối tệp về filesystem, ta chạy lệnh `compact` nhằm dồn dữ liệu về đầu tệp để WiredTiger cắt bỏ phần đuôi rỗng. (Tham chiếu: Chương 26 – Mục Data Files)",
+      "order_index": 6
+    },
+    {
+      "id": "41a5eb2a-d07a-4fcb-8975-929c1f1a1878",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "question_type": "single_choice",
+      "prompt": "Khái niệm `Namespaces` trong kiến trúc nội bộ của MongoDB đóng vai trò gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo lớp trừu tượng ánh xạ cơ sở dữ liệu tới các tệp WiredTiger, tách biệt chi tiết lưu trữ khỏi tầng truy vấn"
+        },
+        {
+          "id": "b",
+          "text": "Quy định quyền truy cập mạng của từng người dùng dựa trên tên miền DNS"
+        },
+        {
+          "id": "c",
+          "text": "Chuyển đổi dữ liệu BSON sang định dạng CSV khi xuất báo cáo từ mongo shell"
+        },
+        {
+          "id": "d",
+          "text": "Giới hạn số lượng kết nối TCP tối đa mà một replica set có thể tiếp nhận"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Mỗi cơ sở dữ liệu được tổ chức thành các namespace ánh xạ tới các tệp WiredTiger tương ứng; lớp trừu tượng này giúp tách rời chi tiết nội bộ của storage engine khỏi tầng truy vấn (query layer) của MongoDB. (Tham chiếu: Chương 26 – Mục Namespaces)",
+      "order_index": 7
+    },
+    {
+      "id": "f5d026e3-e897-43ca-9873-b020e7d306dd",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "question_type": "multi_select",
+      "prompt": "Về tính năng nén dữ liệu (Compression) trong WiredTiger Storage Engine, những nhận định nào sau đây là chính xác? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nén dữ liệu được bật mặc định cho cả collection và index với thuật toán mặc định là `snappy` của Google"
+        },
+        {
+          "id": "b",
+          "text": "Ngoài `snappy`, WiredTiger còn hỗ trợ các tùy chọn khác như `zstd` (Zstandard), `zlib` hoặc tắt nén"
+        },
+        {
+          "id": "c",
+          "text": "Việc nén giúp giảm dung lượng lưu trữ nhưng đổi lại đòi hỏi thêm tài nguyên xử lý CPU"
+        },
+        {
+          "id": "d",
+          "text": "WiredTiger chỉ cho phép nén các collection chứ hoàn toàn không hỗ trợ nén các tệp index"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "WiredTiger bật nén mặc định cho cả collection lẫn index bằng `snappy`, đồng thời cho phép cấu hình `zstd`, `zlib` hoặc không nén; sự đánh đổi cốt lõi là tiết kiệm dung lượng đĩa nhưng tiêu tốn thêm CPU. Phát biểu `d` sai vì index cũng được nén mặc định. (Tham chiếu: Chương 26 – Mục WiredTiger Storage Engine)",
+      "order_index": 8
+    },
+    {
+      "id": "7a514058-2d4b-41da-ba64-be2c3999af42",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "question_type": "single_choice",
+      "prompt": "Nhờ cơ chế nào mà WiredTiger cho phép nhiều client cập nhật đồng thời các tài liệu khác nhau trong cùng một collection mà vẫn đảm bảo góc nhìn nhất quán tại thời điểm bắt đầu thao tác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khóa độc quyền toàn bộ cơ sở dữ liệu (Database-level exclusive lock)"
+        },
+        {
+          "id": "b",
+          "text": "Kiểm soát đồng thời đa phiên bản (MultiVersion Concurrency Control – MVCC) ở mức tài liệu"
+        },
+        {
+          "id": "c",
+          "text": "Xếp hàng tuần tự mọi thao tác đọc và ghi trên một luồng duy nhất của hệ điều hành"
+        },
+        {
+          "id": "d",
+          "text": "Tạm dừng tiến trình journaling cho đến khi mọi client ngắt kết nối hoàn toàn"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "WiredTiger cung cấp đồng thời ở mức tài liệu (document-level concurrency) dựa trên MultiVersion Concurrency Control (MVCC), giúp cô lập thao tác đọc/ghi để mỗi client nhìn thấy một bản chụp nhất quán tại thời điểm thao tác bắt đầu. (Tham chiếu: Chương 26 – Mục WiredTiger Storage Engine)",
+      "order_index": 9
+    },
+    {
+      "id": "94995934-e2d8-451e-b0ed-9bc70297ba10",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "question_type": "multi_select",
+      "prompt": "Cơ chế Checkpointing và Journaling phối hợp với nhau như thế nào để bảo vệ dữ liệu khi tiến trình `mongod` gặp sự cố đột ngột? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Checkpointing tạo bản chụp (snapshot) nhất quán theo chu kỳ 60 giây, ghi dữ liệu xuống đĩa và cập nhật metadata"
+        },
+        {
+          "id": "b",
+          "text": "Journaling sử dụng nhật ký ghi trước (write-ahead log) lưu lại các thay đổi trước khi chúng được áp dụng vào dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "Sự kết hợp giữa checkpointing và journaling giúp tránh mất dữ liệu tại bất kỳ thời điểm nào nếu `mongod` sập"
+        },
+        {
+          "id": "d",
+          "text": "Checkpointing chỉ chạy thủ công khi quản trị viên gọi lệnh `compact`, không bao giờ tự chạy định kỳ"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "WiredTiger tạo checkpoint định kỳ mỗi 60 giây để ghi snapshot nhất quán xuống đĩa, đồng thời kết hợp với write-ahead log (journal) ghi nhận các thay đổi trước khi áp dụng, nhờ đó không mất dữ liệu giữa các lần checkpoint nếu `mongod` gặp sự cố. (Tham chiếu: Chương 26 – Mục WiredTiger Storage Engine)",
+      "order_index": 10
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "65ab7c40-bdc6-4647-ac40-9227ea178a12",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "BSON là gì và được sử dụng ở đâu trong MongoDB?",
+      "back_text": "Binary JSON — định dạng nhị phân nhẹ biểu diễn tài liệu dưới dạng chuỗi byte; dùng chung để giao tiếp giữa mọi driver/server và là định dạng lưu trữ trên đĩa.",
+      "hint": "Định dạng nhị phân chuẩn",
+      "order_index": 1
+    },
+    {
+      "id": "009ab5fb-5806-48dd-94df-9d430aab5b65",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "Ba mục tiêu thiết kế chính của định dạng BSON là gì?",
+      "back_text": "1) Efficiency (tiết kiệm dung lượng, nhất là với dữ liệu nhị phân/số lớn), 2) Traversability (dễ duyệt), 3) Performance (mã hóa/giải mã nhanh bằng kiểu C-style).",
+      "hint": "Ba tiêu chí thiết kế BSON",
+      "order_index": 2
+    },
+    {
+      "id": "08ebfffa-7362-4275-b26e-4c77630b8cdd",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "BSON tối ưu khả năng duyệt (Traversability) bằng kỹ thuật nào?",
+      "back_text": "Gắn tiền tố độ dài (length prefix) trước giá trị chuỗi thay vì dùng ký tự kết thúc, giúp máy chủ MongoDB đọc lướt và kiểm tra tài liệu nhanh chóng.",
+      "hint": "Tiền tố độ dài chuỗi",
+      "order_index": 3
+    },
+    {
+      "id": "a594bddd-0ea5-4de1-bb93-64497f381a9a",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "Cấu trúc một thông điệp chèn (insert) trong MongoDB Wire Protocol gồm những gì?",
+      "back_text": "Lớp bọc nhẹ trên TCP/IP gồm: 20 byte header (mã lệnh insert + độ dài thông điệp), tên collection đích và danh sách tài liệu BSON cần chèn.",
+      "hint": "Giao thức TCP/IP của MongoDB",
+      "order_index": 4
+    },
+    {
+      "id": "201d661e-c748-429d-9ec4-b460c09e7e2a",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "Thư mục dữ liệu mặc định của MongoDB là gì và tệp `.wt` được tổ chức ra sao?",
+      "back_text": "Thư mục mặc định là `/data/db/`. Mỗi collection và mỗi index được lưu trong một tệp `.wt` riêng biệt có tên dạng mã định danh, không trùng tên collection/index.",
+      "hint": "Thư mục và tệp dữ liệu",
+      "order_index": 5
+    },
+    {
+      "id": "9908676f-f97f-47ee-9a52-572905d8e3e3",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "Làm thế nào để tìm tên tệp WiredTiger tương ứng của một collection (vd `movies`)?",
+      "back_text": "Chạy `db.movies.stats()` trong mongo shell và kiểm tra trường `wiredTiger.uri` (vd `statistics:table:collection-14--...` -> tệp `.wt`).",
+      "hint": "Tra cứu URI của collection",
+      "order_index": 6
+    },
+    {
+      "id": "a406b92b-a5ab-49d5-a370-a23ac5a810ee",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "Cú pháp tìm URI tệp WiredTiger của từng index trong một collection?",
+      "back_text": "Dùng `db.movies.aggregate([{ $collStats: { storageStats: {} } }]).next().storageStats.indexDetails` để xem `uri` của `_id_` và các index khác.",
+      "hint": "Tra cứu URI của index",
+      "order_index": 7
+    },
+    {
+      "id": "225f3e20-d50a-478b-aa3a-393a336e9d9c",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "WiredTiger xử lý cập nhật tài liệu và thu hồi dung lượng trống bằng lệnh `compact` như thế nào?",
+      "back_text": "Khi update, WiredTiger ghi bản sao mới toàn bộ document và đánh dấu bản cũ để tái sử dụng (ở checkpoint). Lệnh `compact` dồn dữ liệu về đầu tệp để cắt bỏ phần rỗng cuối tệp trả về OS.",
+      "hint": "Cập nhật và nén tệp",
+      "order_index": 8
+    },
+    {
+      "id": "3588dffe-ffca-41ff-a2f2-b2ed5ddbcc7d",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "Vai trò của `Namespaces` trong kiến trúc MongoDB là gì?",
+      "back_text": "Mỗi database được chia thành các namespace ánh xạ tới tệp WiredTiger, đóng vai trò lớp trừu tượng tách biệt chi tiết storage engine khỏi tầng truy vấn (query layer).",
+      "hint": "Lớp trừu tượng lưu trữ",
+      "order_index": 9
+    },
+    {
+      "id": "4179b590-3c6e-4f6c-9668-69e74f37f887",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "WiredTiger hỗ trợ những thuật toán nén nào và đánh đổi điều gì?",
+      "back_text": "Bật mặc định cho cả collection và index với `snappy` (Google); có thể chọn `zstd` (Facebook), `zlib` hoặc tắt nén. Giảm dung lượng đĩa nhưng tốn thêm CPU.",
+      "hint": "Thuật toán nén WiredTiger",
+      "order_index": 10
+    },
+    {
+      "id": "0369f2a4-c823-46e5-9dd4-cf4acc9068b9",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "WiredTiger đạt được đồng thời ở mức tài liệu (Document-level concurrency) bằng cơ chế nào?",
+      "back_text": "Sử dụng MultiVersion Concurrency Control (MVCC) để cô lập thao tác đọc/ghi, cho phép cập nhật đồng thời nhiều document khác nhau và giữ góc nhìn nhất quán theo thời điểm.",
+      "hint": "Đồng thời mức tài liệu",
+      "order_index": 11
+    },
+    {
+      "id": "54ef78c3-42ad-4f30-bd97-fc314ba46845",
+      "chapter_id": "ea4bc8bf-5d0a-4245-a28d-60907cb3c233",
+      "front_text": "Checkpointing và Journaling trong WiredTiger hoạt động phối hợp ra sao?",
+      "back_text": "Checkpointing ghi snapshot nhất quán xuống đĩa mỗi 60 giây; Journaling dùng write-ahead log lưu biến động trước khi áp dụng, đảm bảo không mất dữ liệu nếu `mongod` sập.",
+      "hint": "Cơ chế chống mất dữ liệu",
+      "order_index": 12
+    }
+  ],
+  "reading": {
+    "id": "7c01981d-ef3d-406f-8c6f-08cacfba045b",
+    "title": "Under the Hood of MongoDB: BSON Serialization, Wire Protocol, and WiredTiger Storage",
+    "topic": "MongoDB Internal Architecture and Storage Engine Mechanics",
+    "word_count": 527,
+    "estimated_minutes": 5,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Although application developers interact with MongoDB through high-level language drivers, the database relies on a unified internal architecture to serialize, transmit, and persist records. At the center of this ecosystem lies Binary JSON, commonly known as BSON, a compact byte-stream format shared across all drivers, administrative utilities, and server processes. Whenever a client submits an insertion or query, the driver encodes native programming objects into BSON; conversely, results returned from the server are decoded from BSON back into native structures. BSON is engineered around three core objectives: storage efficiency, particularly for binary payloads and large numeric values; traversability, achieved by prefixing strings with explicit byte lengths rather than scanning for terminators; and fast encoding or decoding performance via C-style data representations."
+      },
+      {
+        "label": "B",
+        "text": "To move these serialized payloads across the network, drivers communicate with the database server over a lightweight TCP/IP wire protocol that acts as a minimal wrapper around BSON documents. An insert transmission, for example, begins with a 20-byte header specifying the operation code and total message length, followed by the target collection identifier and the sequence of BSON documents to be written. Once requests reach the server, MongoDB relies on logical namespaces to organize each database and map collections or indexes to underlying storage files. This namespace abstraction decouples the query execution layer from low-level storage mechanics, allowing the server to process queries consistently regardless of how bytes are arranged on disk."
+      },
+      {
+        "label": "C",
+        "text": "Within the default data directory, typically located at /data/db/, MongoDB's default WiredTiger storage engine maintains a dedicated file for every individual collection and every index. Because these physical filenames do not mirror logical collection or index names, administrators must inspect runtime metadata to locate them. Running the stats command on a collection reveals a wiredTiger.uri attribute pointing to the exact table file on disk, while executing an aggregation pipeline with the $collStats stage exposes storageStats.indexDetails containing the unique URI for each index. Individual WiredTiger files can grow arbitrarily large, constrained only by the capacity limits of the host filesystem."
+      },
+      {
+        "label": "D",
+        "text": "WiredTiger handles document modifications through an out-of-place update strategy rather than overwriting bytes directly. Whenever an existing document changes, the engine writes a complete new copy and marks the superseded version for eventual reuse, typically during a subsequent checkpoint. Over time, frequent deletions or updates can leave fragmented free space inside a file. To reclaim disk capacity for the operating system, administrators can invoke the compact command, which relocates active data toward the beginning of the file so that WiredTiger can periodically truncate empty trailing blocks and return that space to the filesystem."
+      },
+      {
+        "label": "E",
+        "text": "Beyond file layout, WiredTiger provides four foundational capabilities that balance throughput, storage footprint, and crash safety. First, compression is enabled by default for both collections and indexes using Google's snappy algorithm, with zstd, zlib, or uncompressed modes available as alternatives that trade CPU cycles for disk savings. Second, document-level concurrency leverages MultiVersion Concurrency Control (MVCC) so multiple clients can update distinct documents simultaneously while observing consistent point-in-time snapshots. Third, checkpointing flushes a consistent snapshot and updated metadata to disk every 60 seconds. Finally, write-ahead journaling records pending modifications before they are applied, ensuring zero data loss if a mongod process terminates unexpectedly."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_headings",
+      "summary_completion"
+    ],
+    "selection_rationale": "Bài đọc trình bày 5 lớp kiến trúc nội bộ của MongoDB (BSON, Wire Protocol/Namespaces, Data Files, Cập nhật/Compact và Thuộc tính WiredTiger), rất phù hợp để kiểm tra độ chính xác chi tiết kỹ thuật qua `tfng`, tư duy khái quát ý chính từng đoạn qua `matching_headings`, và tổng hợp cơ chế lưu trữ qua `summary_completion`.",
+    "sections": [
+      {
+        "id": "de345f09-0c1a-4e93-9830-7dca0e44cd46",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "d1c2e6ce-42e4-4ce0-af8c-8a08f8f695a6",
+            "order_index": 1,
+            "prompt": "BSON prefixes string values with their explicit byte lengths to make document traversal easier.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "traversability, achieved by prefixing strings with explicit byte lengths rather than scanning for terminators;"
+            },
+            "explanation": "Đoạn A nêu rõ tính khả duyệt (traversability) đạt được bằng cách gắn tiền tố độ dài byte rõ ràng cho chuỗi thay vì quét ký tự kết thúc."
+          },
+          {
+            "id": "eaa0927c-bf4e-41b3-8a35-b34ba713ae48",
+            "order_index": 2,
+            "prompt": "Physical WiredTiger filenames in the /data/db/ directory match the logical names of their collections.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Because these physical filenames do not mirror logical collection or index names, administrators must inspect runtime metadata to locate them."
+            },
+            "explanation": "Thông tin này sai (FALSE) vì đoạn C khẳng định tên tệp vật lý không phản ánh tên logic của collection hay index."
+          },
+          {
+            "id": "7c8aea60-43a5-4b36-bec1-14e4e81e9ab9",
+            "order_index": 3,
+            "prompt": "Running the compact command automatically locks the entire MongoDB cluster until truncation finishes.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "administrators can invoke the compact command, which relocates active data toward the beginning of the file so that WiredTiger can periodically truncate empty trailing blocks and return that space to the filesystem."
+            },
+            "explanation": "Đoạn D chỉ mô tả cơ chế dồn dữ liệu và cắt phần trống cuối tệp của lệnh `compact`, không đề cập đến việc khóa toàn bộ cluster (NOT GIVEN)."
+          },
+          {
+            "id": "3778adb8-8c41-4a29-9030-588a1993abd3",
+            "order_index": 4,
+            "prompt": "WiredTiger creates a consistent point-in-time snapshot on disk every 60 seconds through checkpointing.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Third, checkpointing flushes a consistent snapshot and updated metadata to disk every 60 seconds."
+            },
+            "explanation": "Đoạn E xác nhận tiến trình checkpointing ghi một snapshot nhất quán cùng metadata cập nhật xuống đĩa mỗi 60 giây."
+          }
+        ]
+      },
+      {
+        "id": "0cf6f377-ce99-4bb9-aa2d-10161b4d97fd",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the correct heading for Paragraphs B, C, D, and E from the list of headings (i–vi) below.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "i",
+            "text": "Locating physical collection and index files"
+          },
+          {
+            "id": "ii",
+            "text": "Network framing and logical database abstraction"
+          },
+          {
+            "id": "iii",
+            "text": "Out-of-place updates and space reclamation"
+          },
+          {
+            "id": "iv",
+            "text": "Core WiredTiger compression, concurrency, and durability"
+          },
+          {
+            "id": "v",
+            "text": "Comparing BSON performance against relational tables"
+          },
+          {
+            "id": "vi",
+            "text": "Configuring replica set elections across data centers"
+          }
+        ],
+        "items": [
+          {
+            "id": "b81ac335-348d-4205-be8e-5cc74d26a9c8",
+            "order_index": 5,
+            "prompt": "Paragraph B",
+            "correct_option_id": "ii",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "drivers communicate with the database server over a lightweight TCP/IP wire protocol that acts as a minimal wrapper around BSON documents."
+            },
+            "explanation": "Đoạn B trình bày cách đóng gói thông điệp qua Wire Protocol trên TCP/IP và lớp trừu tượng namespace tách biệt tầng truy vấn khỏi lưu trữ."
+          },
+          {
+            "id": "64c36e43-a78a-489c-b631-10e99472e24b",
+            "order_index": 6,
+            "prompt": "Paragraph C",
+            "correct_option_id": "i",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Running the stats command on a collection reveals a wiredTiger.uri attribute pointing to the exact table file on disk, while executing an aggregation pipeline with the $collStats stage exposes storageStats.indexDetails containing the unique URI for each index."
+            },
+            "explanation": "Đoạn C hướng dẫn cách xác định vị trí tệp vật lý của từng collection và index trong `/data/db/` bằng `stats` và `$collStats`."
+          },
+          {
+            "id": "0643bbe5-457e-492c-b4b0-35846fb68e44",
+            "order_index": 7,
+            "prompt": "Paragraph D",
+            "correct_option_id": "iii",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "WiredTiger handles document modifications through an out-of-place update strategy rather than overwriting bytes directly."
+            },
+            "explanation": "Đoạn D giải thích chiến lược cập nhật ghi bản sao mới (out-of-place update) và lệnh `compact` để thu hồi dung lượng trống."
+          },
+          {
+            "id": "23cac7e7-68e5-4b5a-9a42-92e5e50b0b6b",
+            "order_index": 8,
+            "prompt": "Paragraph E",
+            "correct_option_id": "iv",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "WiredTiger provides four foundational capabilities that balance throughput, storage footprint, and crash safety."
+            },
+            "explanation": "Đoạn E tổng hợp 4 tính năng cốt lõi của WiredTiger: nén dữ liệu, đồng thời mức tài liệu (MVCC), checkpointing và journaling."
+          }
+        ]
+      },
+      {
+        "id": "20cf3f27-e93a-4ba5-889e-96fd353d5deb",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "heading": "WiredTiger Storage and Recovery Mechanics",
+            "body": "When sending an insert request, the MongoDB wire protocol attaches a {{gap_9}} header containing the operation code and message length. Inside the storage layer, WiredTiger enables compression by default using Google's {{gap_10}} algorithm, trading CPU usage for reduced disk footprint. To support simultaneous updates on separate documents, the engine relies on {{gap_11}} to maintain consistent point-in-time views. Finally, combining 60-second checkpoints with write-ahead {{gap_12}} protects data integrity if the database process crashes."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "9b376e49-bb7c-407e-a647-416261c57116",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "20-byte"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "An insert transmission, for example, begins with a 20-byte header specifying the operation code and total message length"
+            },
+            "explanation": "Đoạn B nêu rõ thông điệp insert bắt đầu bằng một `20-byte` header."
+          },
+          {
+            "id": "58c0a955-b87a-41da-bc56-04baaf63678f",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "snappy"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "compression is enabled by default for both collections and indexes using Google's snappy algorithm"
+            },
+            "explanation": "Đoạn E cho biết thuật toán nén mặc định của WiredTiger là `snappy` của Google."
+          },
+          {
+            "id": "c9c94aee-86f9-4360-9b0a-f6f5ff660b56",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "MVCC"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "document-level concurrency leverages MultiVersion Concurrency Control (MVCC) so multiple clients can update distinct documents simultaneously while observing consistent point-in-time snapshots."
+            },
+            "explanation": "Đoạn E chỉ rõ cơ chế đồng thời mức tài liệu dựa trên MultiVersion Concurrency Control (`MVCC`)."
+          },
+          {
+            "id": "b9bbe45c-e15b-49f4-93d8-d96003618467",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "journaling"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Finally, write-ahead journaling records pending modifications before they are applied, ensuring zero data loss if a mongod process terminates unexpectedly."
+            },
+            "explanation": "Đoạn E nêu rõ `journaling` ghi trước (write-ahead) các biến động trước khi áp dụng để tránh mất dữ liệu khi `mongod` sập."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1586 @@
+{
+  "chapter_id": "590f34b0-3689-4239-9311-925d57d21150",
+  "chapter_number": 5,
+  "slug": "ch-05-indexes",
+  "title": "Chương 5: Indexes (Chỉ mục & Tối ưu truy vấn)",
+  "summary": "Chương 5 trình bày toàn diện về cơ chế Index trong MongoDB nhằm tối ưu hiệu năng truy vấn và tránh quét toàn bộ collection (COLLSCAN). Nội dung bao gồm chỉ mục đơn (single-field), chỉ mục kết hợp (compound index) theo quy tắc ESR (Equality - Sort - Range), cơ chế chọn kế hoạch truy vấn (Query Planner & Plan Cache), truy vấn bao phủ (covered queries), chỉ mục ngầm định (implicit prefix), hành vi của các toán tử ($ne, $not, $nin, $or, $in), chỉ mục trên embedded document và mảng (multikey index), độ phân biệt dữ liệu (cardinality), phân tích explain('executionStats'), các loại chỉ mục đặc biệt (unique, compound unique, partial index) và quản trị vòng đời chỉ mục (createIndex, getIndexes, dropIndex, hybrid build).",
+  "questions": [
+    {
+      "id": "8604c15d-c566-410d-9515-adf446d2bd75",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Khi một truy vấn trong MongoDB không sử dụng bất kỳ index nào và phải duyệt qua từng document từ đầu đến cuối collection, trạng thái này được gọi là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Index Scan (IXSCAN)"
+        },
+        {
+          "id": "b",
+          "text": "Covered Query Scan"
+        },
+        {
+          "id": "c",
+          "text": "Collection Scan (COLLSCAN)"
+        },
+        {
+          "id": "d",
+          "text": "Sequential Fetch Plan"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Collection Scan (COLLSCAN) xảy ra khi MongoDB không có index phù hợp cho truy vấn, buộc server phải đọc qua mọi document trong collection tương tự việc đọc từng trang sách từ đầu đến cuối. (Tham chiếu: Chương 5 – Mục Introduction to Indexes)"
+    },
+    {
+      "id": "941a0b95-afab-4626-b8ed-e5d5bd5e93b7",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Chi phí đánh đổi chính (trade-off) khi tạo thêm nhiều index trên một collection là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các thao tác ghi (insert, update, delete) tác động đến trường được đánh index sẽ chậm hơn"
+        },
+        {
+          "id": "b",
+          "text": "Các truy vấn find() thông thường sẽ không thể trả về trường _id"
+        },
+        {
+          "id": "c",
+          "text": "MongoDB sẽ tự động khóa toàn bộ các truy vấn đọc trên collection đó"
+        },
+        {
+          "id": "d",
+          "text": "Kích thước tối đa của mỗi document bị giới hạn xuống còn 1.024 bytes"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Mỗi khi dữ liệu thay đổi trên các trường có index, MongoDB không chỉ cập nhật document mà còn phải cập nhật toàn bộ cấu trúc index liên quan, làm tăng độ trễ của các thao tác ghi. (Tham chiếu: Chương 5 – Mục Creating an Index)"
+    },
+    {
+      "id": "2813e4a6-3f12-4963-aebe-bd5dd98910be",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Lệnh nào sau đây tạo một single-field index tăng dần trên trường `username` của collection `users`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "db.users.addIndex({\"username\": \"asc\"})"
+        },
+        {
+          "id": "b",
+          "text": "db.users.buildIndex({\"username\": true})"
+        },
+        {
+          "id": "c",
+          "text": "db.users.createIndex({\"username\": 1})"
+        },
+        {
+          "id": "d",
+          "text": "db.users.makeIndex(\"username\", 1)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương thức chuẩn để tạo index trong MongoDB là `createIndex()`, với giá trị `1` biểu thị thứ tự tăng dần (ascending) và `-1` biểu thị thứ tự giảm dần (descending). (Tham chiếu: Chương 5 – Mục Creating an Index)"
+    },
+    {
+      "id": "96a33b6d-644e-4289-839c-7178c68d76d2",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "prompt": "Trong output của `.explain(\"executionStats\")`, chỉ số nào cho biết tổng số document mà MongoDB đã phải đọc từ đĩa/bộ nhớ để kiểm tra nhằm đáp ứng truy vấn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "totalKeysExamined"
+        },
+        {
+          "id": "b",
+          "text": "totalDocsExamined"
+        },
+        {
+          "id": "c",
+          "text": "nReturned"
+        },
+        {
+          "id": "d",
+          "text": "executionTimeMillis"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`totalDocsExamined` phản ánh số lượng document thực tế mà MongoDB phải truy xuất thông qua con trỏ hoặc quét tuần tự để kiểm tra điều kiện truy vấn, trong khi `totalKeysExamined` đếm số mục khóa trong index đã duyệt. (Tham chiếu: Chương 5 – Mục Introduction to Indexes & explain Output)"
+    },
+    {
+      "id": "8dd80ac4-7806-4bb5-9d9c-e6140030ac83",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Nếu lệnh `createIndex()` mất nhiều thời gian để hoàn tất, DBA có thể dùng lệnh nào trong một shell khác để theo dõi tiến trình build index đang chạy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "db.getIndexes()"
+        },
+        {
+          "id": "b",
+          "text": "db.serverStatus().explain()"
+        },
+        {
+          "id": "c",
+          "text": "db.planCacheStats()"
+        },
+        {
+          "id": "d",
+          "text": "db.currentOp()"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi quá trình tạo index trên collection lớn kéo dài, có thể mở một MongoDB shell khác và chạy `db.currentOp()` (hoặc xem log của `mongod`) để theo dõi tiến độ build index. (Tham chiếu: Chương 5 – Mục Creating an Index)"
+    },
+    {
+      "id": "106798b4-171b-4bc3-80a0-1408a56a101a",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Theo giới hạn mặc định của MongoDB, nếu một thao tác sắp xếp trong bộ nhớ (in-memory sort) không có index hỗ trợ vượt quá bao nhiêu RAM thì truy vấn sẽ báo lỗi OperationFailed (code 96)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "16 MB"
+        },
+        {
+          "id": "b",
+          "text": "64 MB"
+        },
+        {
+          "id": "c",
+          "text": "32 MB"
+        },
+        {
+          "id": "d",
+          "text": "128 MB"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "MongoDB giới hạn bộ nhớ cho một thao tác sort trên RAM ở mức 32 MB (33.554.432 bytes). Nếu tập kết quả cần sắp xếp vượt ngưỡng này mà không có index hỗ trợ hoặc `limit()`, server sẽ từ chối thực thi với mã lỗi 96. (Tham chiếu: Chương 5 – Mục Introduction to Compound Indexes)"
+    },
+    {
+      "id": "e2796630-c5a7-4221-8410-8912c346d380",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Trong ngữ cảnh thiết kế compound index, 'Query Shape' dùng để xác định bộ kế hoạch truy vấn bao gồm những thành phần nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tên collection, kích thước document và phiên bản storage engine"
+        },
+        {
+          "id": "b",
+          "text": "Các trường được tìm kiếm (filter), đặc tả sắp xếp (sort) và phép chiếu (projection)"
+        },
+        {
+          "id": "c",
+          "text": "Số lượng shard, độ trễ mạng và dung lượng RAM khả dụng"
+        },
+        {
+          "id": "d",
+          "text": "Tên người dùng thực thi truy vấn và thời gian timeout"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Query shape là tổ hợp gồm điều kiện truy vấn (các trường tìm kiếm), quy tắc sắp xếp (`sort`) và danh sách trường trả về (`projection`), giúp Query Planner nhận diện và cache winning plan cho các truy vấn cùng dạng. (Tham chiếu: Chương 5 – Mục How MongoDB Selects an Index & Using Compound Indexes)"
+    },
+    {
+      "id": "78adf651-c68a-481a-8ec3-64cfc202b3fd",
+      "order_index": 8,
+      "question_type": "multi_select",
+      "prompt": "Những sự kiện nào sau đây sẽ khiến một query plan bị loại khỏi Query Plan Cache của MongoDB? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rebuild lại một index hiện có"
+        },
+        {
+          "id": "b",
+          "text": "Thực thi một truy vấn read-only có gắn .explain()"
+        },
+        {
+          "id": "c",
+          "text": "Thêm mới hoặc xóa bỏ một index trên collection"
+        },
+        {
+          "id": "d",
+          "text": "Khởi động lại tiến trình mongod"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Query Plan Cache sẽ bị xóa hoặc loại bỏ plan khi dữ liệu collection thay đổi đáng kể, khi thêm/xóa/rebuild index, khi xóa cache thủ công, và toàn bộ cache cũng không tồn tại qua lần restart tiến trình `mongod`. (Tham chiếu: Chương 5 – Mục How MongoDB Selects an Index)"
+    },
+    {
+      "id": "95e5e2bd-0be2-4163-96f6-036be2f83102",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Trong một compound index, thứ tự các trường tối ưu theo quy tắc chuẩn (ESR Rule) nên được sắp xếp như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Range (đa trị) -> Sort -> Equality (so khớp bằng)"
+        },
+        {
+          "id": "b",
+          "text": "Sort -> Equality (so khớp bằng) -> Range (đa trị)"
+        },
+        {
+          "id": "c",
+          "text": "Equality (so khớp bằng) -> Range (đa trị) -> Sort"
+        },
+        {
+          "id": "d",
+          "text": "Equality (so khớp bằng) -> Sort -> Range (đa trị)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Quy tắc thiết kế compound index tối ưu là đặt các trường lọc bằng (Equality) lên đầu để thu hẹp nhanh tập khóa, tiếp theo là các trường sắp xếp (Sort) để tránh in-memory sort, và cuối cùng là các trường lọc khoảng/đa trị (Range). (Tham chiếu: Chương 5 – Mục Using Compound Indexes)"
+    },
+    {
+      "id": "9616dfdf-aab8-4c74-8f39-3a593a50dabd",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Khái niệm 'Index Cardinality' (độ phân biệt của index) đề cập đến điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Số lượng index tối đa được phép tạo trên một collection"
+        },
+        {
+          "id": "b",
+          "text": "Tổng dung lượng bộ nhớ RAM mà một index chiếm dụng"
+        },
+        {
+          "id": "c",
+          "text": "Số lượng giá trị phân biệt (distinct values) tồn tại cho một trường trong collection"
+        },
+        {
+          "id": "d",
+          "text": "Tốc độ ghi dữ liệu tính theo số thao tác mỗi giây"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Cardinality đo lường số lượng giá trị khác nhau của một trường (ví dụ: `gender` có cardinality rất thấp, còn `email` hoặc `username` có cardinality cao). Trường có cardinality càng cao thì index càng thu hẹp không gian tìm kiếm hiệu quả. (Tham chiếu: Chương 5 – Mục Index Cardinality)"
+    },
+    {
+      "id": "a732232e-b9ff-4cbf-bdbf-23f4c13d3632",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Cho collection `students` có index `{student_id: 1, class_id: 1}` và `{class_id: 1}`. Với truy vấn `db.students.find({student_id: {$gt: 500000}, class_id: 54}).sort({student_id: 1})`, tại sao Query Planner lại chọn `{student_id: 1, class_id: 1}` dù nó phải quét tới ~850.000 keys?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì index đầu tiên được tạo luôn được ưu tiên tuyệt đối"
+        },
+        {
+          "id": "b",
+          "text": "Vì index đó trả về dữ liệu đã sắp xếp sẵn theo `student_id`, giúp nó về đích sớm trong giai đoạn thử nghiệm (trial period) mà không cần sort trên RAM"
+        },
+        {
+          "id": "c",
+          "text": "Vì MongoDB không thể sử dụng single-field index cho truy vấn có nhiều hơn một điều kiện"
+        },
+        {
+          "id": "d",
+          "text": "Vì điều kiện `$gt` luôn có độ chọn lọc cao hơn điều kiện so khớp bằng"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong cuộc đua giữa các query plan, một luồng thắng cuộc khi trả về đủ số lượng tài liệu thử nghiệm theo đúng thứ tự sort. Kế hoạch dùng `{student_id: 1, class_id: 1}` đạt trạng thái này trước vì không phải chờ gom toàn bộ ~10.000 bản ghi để sort trên RAM như `{class_id: 1}`, dù tổng chi phí quét thực tế cao hơn. (Tham chiếu: Chương 5 – Mục Using Compound Indexes)"
+    },
+    {
+      "id": "c2a79ee5-48ce-4401-bb70-962b0aa2cfd3",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Để tối ưu triệt để truy vấn `db.students.find({student_id: {$gt: 500000}, class_id: 54}).sort({final_grade: 1})` mà vừa thu hẹp nhanh tập dữ liệu vừa loại bỏ giai đoạn `SORT` trên RAM, bạn nên tạo compound index nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "{class_id: 1, final_grade: 1, student_id: 1}"
+        },
+        {
+          "id": "b",
+          "text": "{final_grade: 1, class_id: 1, student_id: 1}"
+        },
+        {
+          "id": "c",
+          "text": "{class_id: 1, student_id: 1, final_grade: 1}"
+        },
+        {
+          "id": "d",
+          "text": "{student_id: 1, final_grade: 1, class_id: 1}"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Áp dụng quy tắc Equality - Sort - Range: đặt `class_id` (Equality) đầu tiên để khoanh vùng đúng lớp 54, tiếp theo là `final_grade` (Sort) để kết quả duyệt từ index đã được sắp xếp sẵn, và cuối cùng là `student_id` (Range). (Tham chiếu: Chương 5 – Mục Using Compound Indexes)"
+    },
+    {
+      "id": "79fe4b4f-056b-4005-a296-45f757497be5",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Nếu collection `users` đã có sẵn index `{age: 1, username: -1}`, câu lệnh sort nào sau đây có thể tận dụng trực tiếp index này mà KHÔNG cần sắp xếp lại trong bộ nhớ?",
+      "options": [
+        {
+          "id": "a",
+          "text": ".sort({age: -1, username: 1})"
+        },
+        {
+          "id": "b",
+          "text": ".sort({age: 1, username: 1})"
+        },
+        {
+          "id": "c",
+          "text": ".sort({age: -1, username: -1})"
+        },
+        {
+          "id": "d",
+          "text": ".sort({username: -1, age: 1})"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Một compound index và phiên bản đảo ngược dấu toàn bộ các khóa (nhân mỗi hướng với -1) là tương đương nhau. Index `{age: 1, username: -1}` có thể duyệt ngược từ cuối về đầu để phục vụ `.sort({age: -1, username: 1})` hiệu quả. (Tham chiếu: Chương 5 – Mục Choosing key directions)"
+    },
+    {
+      "id": "35978388-9c12-4a01-8a76-6aa82dfd17ea",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Khi chỉ sắp xếp theo một trường duy nhất như `.sort({age: -1})`, tại sao bạn KHÔNG cần tạo thêm index `{age: -1}` nếu đã có `{age: 1}`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì MongoDB không hỗ trợ index đơn có hướng giảm dần (-1)"
+        },
+        {
+          "id": "b",
+          "text": "Vì hai index cùng trường nhưng khác hướng sẽ tự động gộp thành một"
+        },
+        {
+          "id": "c",
+          "text": "Vì lệnh sort đơn luôn chạy trên RAM nhanh hơn dùng index"
+        },
+        {
+          "id": "d",
+          "text": "Vì MongoDB có thể duyệt một single-key index theo chiều ngược lại dễ dàng như chiều xuôi"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Hướng của khóa chỉ thực sự quan trọng khi sắp xếp theo nhiều tiêu chí (compound sort). Với sắp xếp đơn lẻ trên một khóa, MongoDB có thể đọc ngược từ cuối index `{age: 1}` để trả về thứ tự giảm dần. (Tham chiếu: Chương 5 – Mục Choosing key directions)"
+    },
+    {
+      "id": "8b2733ac-26fb-40d1-89ad-66fb547038d3",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "prompt": "Để một truy vấn trở thành 'Covered Query' (truy vấn bao phủ hoàn toàn bởi index), những điều kiện nào sau đây cần được thỏa mãn? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi trường trong điều kiện lọc (query criteria) đều nằm trong index"
+        },
+        {
+          "id": "b",
+          "text": "Trường `_id` phải được loại trừ bằng projection `{\"_id\": 0}` nếu `_id` không nằm trong index"
+        },
+        {
+          "id": "c",
+          "text": "Mọi trường trả về trong projection đều nằm trong index"
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn bắt buộc phải đi kèm phương thức `.hint()`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Covered query xảy ra khi toàn bộ dữ liệu mà truy vấn cần (cả phần lọc lẫn phần trả về) đều có sẵn trong các khóa của index. Vì `_id` mặc định luôn được trả về, cần dùng projection `{\"_id\": 0}` trừ khi `_id` cũng nằm trong index đó. (Tham chiếu: Chương 5 – Mục Using covered queries)"
+    },
+    {
+      "id": "0401a014-14dc-4226-9ec1-fde170e597a8",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "prompt": "Dấu hiệu rõ ràng nhất trong kết quả `.explain(\"executionStats\")` cho thấy truy vấn của bạn là một Covered Query là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "winningPlan có stage FETCH bao bọc IXSCAN và totalDocsExamined bằng nReturned"
+        },
+        {
+          "id": "b",
+          "text": "isMultiKey có giá trị true và needYield bằng 0"
+        },
+        {
+          "id": "c",
+          "text": "totalKeysExamined bằng 0 và stage là COLLSCAN"
+        },
+        {
+          "id": "d",
+          "text": "winningPlan có stage IXSCAN không nằm dưới stage FETCH và totalDocsExamined bằng 0"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi truy vấn được bao phủ hoàn toàn bởi index, MongoDB không cần theo con trỏ để tải document gốc, nên không có stage `FETCH` phía trên `IXSCAN` và `totalDocsExamined` đạt giá trị `0`. (Tham chiếu: Chương 5 – Mục Using covered queries)"
+    },
+    {
+      "id": "ae7641c9-effe-432d-b9fe-472ed2afa7dd",
+      "order_index": 17,
+      "question_type": "multi_select",
+      "prompt": "Giả sử collection có duy nhất một compound index là `{\"a\": 1, \"b\": 1, \"c\": 1, \"d\": 1}`. Những truy vấn lọc theo tập trường nào sau đây có thể tận dụng index này như một implicit index? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truy vấn lọc theo `{\"b\": 1, \"c\": 1}`"
+        },
+        {
+          "id": "b",
+          "text": "Truy vấn lọc theo `{\"a\": 1, \"c\": 1}`"
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn lọc theo `{\"a\": 1}`"
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn lọc theo `{\"a\": 1, \"b\": 1}`"
+        }
+      ],
+      "correct_option_ids": [
+        "c",
+        "d"
+      ],
+      "explanation": "Compound index tự động cung cấp các 'implicit index' miễn phí cho mọi tiền tố (prefix) liên tiếp tính từ khóa đầu tiên: `{a: 1}`, `{a: 1, b: 1}`, `{a: 1, b: 1, c: 1}`. Các tổ hợp không phải tiền tố như `{b, c}` hay `{a, c}` (nhảy cóc `b`) sẽ không tối ưu được toàn phần. (Tham chiếu: Chương 5 – Mục Implicit indexes)"
+    },
+    {
+      "id": "1299dd5f-915b-4fdc-a6ed-6a833b6b21fa",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "prompt": "Với truy vấn `db.users.find({\"age\": 47, \"username\": {\"$gt\": \"user5\", \"$lt\": \"user8\"}})`, index nào sẽ cho `totalKeysExamined` nhỏ nhất và hiệu năng cao nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "{\"username\": 1, \"age\": 1}"
+        },
+        {
+          "id": "b",
+          "text": "{\"age\": 1, \"username\": 1}"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ tạo một index duy nhất {\"username\": 1}"
+        },
+        {
+          "id": "d",
+          "text": "Hai index rời rạc {\"age\": 1} và {\"username\": 1}"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đặt trường so khớp bằng (`age`) trước trường lọc khoảng (`username`) giúp MongoDB nhảy thẳng đến `age: 47` rồi quét đúng đoạn `(\"user5\", \"user8\")`. Ngược lại, đặt `username` trước sẽ phải quét mọi tên trong khoảng đó rồi mới lọc tuổi. (Tham chiếu: Chương 5 – Mục Ranges)"
+    },
+    {
+      "id": "c635c30f-dff5-49aa-a013-f541ab619f86",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "prompt": "Tại sao tài liệu hướng dẫn khuyên nên ưu tiên dùng `$in` thay cho `$or` khi có thể (ví dụ khi kiểm tra nhiều giá trị trên cùng một trường)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì toán tử `$or` không bao giờ sử dụng được bất kỳ index nào"
+        },
+        {
+          "id": "b",
+          "text": "Vì `$or` phải chạy từng truy vấn riêng lẻ cho mỗi nhánh rồi gộp kết quả và khử trùng lặp, kém hiệu quả hơn một lần quét index của `$in`"
+        },
+        {
+          "id": "c",
+          "text": "Vì `$in` tự động sắp xếp kết quả trả về đúng theo thứ tự các phần tử trong mảng đầu vào"
+        },
+        {
+          "id": "d",
+          "text": "Vì `$or` giới hạn tối đa 2 điều kiện con trong mỗi truy vấn"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Toán tử `$or` là ngoại lệ có thể dùng 1 index cho mỗi nhánh, nhưng MongoDB phải thực hiện nhiều truy vấn riêng biệt rồi hợp nhất và loại bỏ document trùng lặp. Do đó, dùng `$in` cho một truy vấn đơn luôn hiệu quả hơn. (Tham chiếu: Chương 5 – Mục OR queries)"
+    },
+    {
+      "id": "24312c5b-d1b4-460a-9b22-5674b3f99dde",
+      "order_index": 20,
+      "question_type": "single_choice",
+      "prompt": "Cho một document user chứa subdocument `loc: {ip: \"1.2.3.4\", city: \"Springfield\", state: \"NY\"}`. Nếu bạn tạo index `db.users.createIndex({\"loc\": 1})`, truy vấn nào sau đây có thể sử dụng index này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "db.users.find({\"loc.city\": \"Springfield\"})"
+        },
+        {
+          "id": "b",
+          "text": "db.users.find({\"loc\": {\"ip\": \"1.2.3.4\", \"city\": \"Springfield\", \"state\": \"NY\"}})"
+        },
+        {
+          "id": "c",
+          "text": "db.users.find({\"loc.state\": \"NY\", \"loc.city\": \"Springfield\"})"
+        },
+        {
+          "id": "d",
+          "text": "db.users.find({\"loc.ip\": {\"$ne\": \"0.0.0.0\"}})"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đánh index trên toàn bộ embedded document (`{\"loc\": 1}`) chỉ phục vụ truy vấn so khớp nguyên vẹn cả subdocument đó với đúng thứ tự các trường. Để tối ưu truy vấn theo trường con, phải đánh index trực tiếp trên `\"loc.city\"`. (Tham chiếu: Chương 5 – Mục Indexing embedded docs)"
+    },
+    {
+      "id": "c316f345-8d04-4464-839c-b160cb023153",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "prompt": "Trong một compound index trên bảng `users` gồm hai trường `gender` (2 giá trị) và `name` (rất nhiều giá trị khác nhau), bạn nên sắp xếp thứ tự khóa như thế nào theo nguyên tắc Cardinality?",
+      "options": [
+        {
+          "id": "a",
+          "text": "{\"gender\": 1, \"name\": 1} vì trường ít giá trị đứng trước giúp cây B-tree cân bằng hơn"
+        },
+        {
+          "id": "b",
+          "text": "Thứ tự không ảnh hưởng vì cả hai đều là trường chuỗi"
+        },
+        {
+          "id": "c",
+          "text": "{\"name\": 1, \"gender\": 1} vì trường có cardinality cao đứng trước giúp thu hẹp không gian tìm kiếm ngay lập tức"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ nên đánh index trên `gender` để tiết kiệm dung lượng RAM"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trường có cardinality cao (`name`) giúp loại bỏ phần lớn các bản ghi không khớp ngay từ bước đầu, trong khi `gender` chỉ lọc được khoảng 50%. Vì vậy luôn ưu tiên đặt trường có cardinality cao hơn ở đầu compound index. (Tham chiếu: Chương 5 – Mục Index Cardinality)"
+    },
+    {
+      "id": "a53ef0ac-213a-4ce2-9ab1-b99f54db0ddc",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "prompt": "Theo kinh nghiệm thực tế được nêu trong chương, khi nào một Collection Scan (COLLSCAN) thường hoạt động NHANH HƠN so với việc sử dụng Index?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi truy vấn trả về dưới 1% số document trong một collection rất lớn"
+        },
+        {
+          "id": "b",
+          "text": "Khi truy vấn trả về từ 30% trở lên (có thể dao động 2%–60%) tổng số document, hoặc trên collection nhỏ/document nhỏ"
+        },
+        {
+          "id": "c",
+          "text": "Khi truy vấn có kết hợp `.sort()` trên một trường không được đánh index"
+        },
+        {
+          "id": "d",
+          "text": "Khi toàn bộ các trường được trả về đều nằm trong index"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Dùng index đòi hỏi 2 bước tra cứu (đọc mục index rồi theo con trỏ lấy document). Khi tỷ lệ document trả về lớn (khoảng >= 30% collection) hoặc collection/document rất nhỏ, quét thẳng collection chỉ tốn 1 bước tra cứu nên sẽ nhanh hơn. (Tham chiếu: Chương 5 – Mục When Not to Index)"
+    },
+    {
+      "id": "82a7c639-0038-4026-a0ca-3b5bcd2ef0d8",
+      "order_index": 23,
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra khi bạn chạy lệnh `db.users.createIndex({\"email\": 1}, {\"unique\": true, \"partialFilterExpression\": {\"email\": {\"$exists\": true}}})`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hệ thống cấm chèn mọi document không có trường `email`"
+        },
+        {
+          "id": "b",
+          "text": "Hệ thống tự động điền giá trị `null` cho các document thiếu `email` và chỉ cho phép tối đa một document thiếu `email`"
+        },
+        {
+          "id": "c",
+          "text": "Hệ thống chỉ đánh index và kiểm tra tính duy nhất cho những document thực sự có trường `email`, cho phép nhiều document thiếu `email` cùng tồn tại"
+        },
+        {
+          "id": "d",
+          "text": "Index chỉ kiểm tra tính duy nhất cho các bản ghi mới, bỏ qua các bản ghi đã tồn tại"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Kết hợp `unique: true` với `partialFilterExpression: {email: {$exists: true}}` giúp loại bỏ các document không có trường `email` khỏi index, tránh lỗi trùng khóa `null` mà vẫn đảm bảo mọi email được cung cấp phải là duy nhất. (Tham chiếu: Chương 5 – Mục Partial Indexes)"
+    },
+    {
+      "id": "d0978cbd-babb-4b94-ac4d-97ad7e923695",
+      "order_index": 24,
+      "question_type": "single_choice",
+      "prompt": "Để xóa một index có tên là `x_1_y_1` trên collection `people`, bạn sử dụng câu lệnh nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "db.people.dropIndex(\"x_1_y_1\")"
+        },
+        {
+          "id": "b",
+          "text": "db.people.removeIndex(\"x_1_y_1\")"
+        },
+        {
+          "id": "c",
+          "text": "db.system.indexes.deleteOne({name: \"x_1_y_1\"})"
+        },
+        {
+          "id": "d",
+          "text": "db.people.deleteIndex({x: 1, y: 1})"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Sử dụng `db.collection.dropIndex(\"index_name\")` với tên định danh lấy từ trường `name` trong `getIndexes()`. Không thể sửa hoặc xóa trực tiếp trên `system.indexes`. (Tham chiếu: Chương 5 – Mục Index Administration & Changing Indexes)"
+    },
+    {
+      "id": "b218347f-9968-4cef-805d-803a1533e037",
+      "order_index": 25,
+      "question_type": "single_choice",
+      "prompt": "Nếu bạn có một compound index rất dài gồm 10 trường và muốn tránh tên mặc định quá dài vượt giới hạn ký tự của MongoDB, bạn cần làm gì khi gọi `createIndex()`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Truyền thêm tùy chọn `{\"shortName\": true}`"
+        },
+        {
+          "id": "b",
+          "text": "Đặt tên ngắn hơn cho các trường trong collection"
+        },
+        {
+          "id": "c",
+          "text": "Truyền thêm tùy chọn `{\"name\": \"ten_tuy_chinh\"}`"
+        },
+        {
+          "id": "d",
+          "text": "Tách thành 10 single-field index rồi dùng `hint()`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Tên index mặc định nối tất cả `keyname_dir`, dễ vượt quá giới hạn ký tự với index nhiều trường. Bạn có thể truyền tùy chọn `{\"name\": \"...\"}` vào `createIndex()` để đặt tên tùy chỉnh ngắn gọn. (Tham chiếu: Chương 5 – Mục Identifying Indexes)"
+    },
+    {
+      "id": "74abb828-4df9-46af-9ab6-7d65a98cec4c",
+      "order_index": 26,
+      "question_type": "multi_select",
+      "prompt": "Phát biểu nào sau đây ĐÚNG về cách các toán tử phủ định (`$ne`, `$not`, `$nin`) tương tác với index trong MongoDB? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$not` có thể đảo ngược một số khoảng cơ bản hoặc biểu thức chính quy để dùng index, nhưng phần lớn các trường hợp khác sẽ rơi về table scan"
+        },
+        {
+          "id": "b",
+          "text": "`$nin` luôn luôn sử dụng collection scan (table scan)"
+        },
+        {
+          "id": "c",
+          "text": "`$ne` là toán tử có độ chọn lọc cao nhất và luôn đạt hiệu năng tương đương `$eq`"
+        },
+        {
+          "id": "d",
+          "text": "`$ne` có thể dùng index nhưng thường phải quét gần như toàn bộ index (cả phần nhỏ hơn và lớn hơn giá trị loại trừ)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các toán tử phủ định thường kém hiệu quả với index: `$ne` quét hai dải `[$minElement, val)` và `(val, $maxElement]`; `$nin` luôn quét toàn bộ collection; `$not` chỉ tối ưu được các phép đảo khoảng đơn giản (`$lt` -> `$gte`) hoặc regex. (Tham chiếu: Chương 5 – Mục Inefficient operators)"
+    },
+    {
+      "id": "62b13022-d275-42e3-9a23-99ced796aa1f",
+      "order_index": 27,
+      "question_type": "single_choice",
+      "prompt": "Khi dùng truy vấn `db.foo.find({\"x\": {\"$in\": [3, 2, 1]}})`, thứ tự các document trả về sẽ như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về các document có x=3 trước, rồi đến x=2, rồi đến x=1"
+        },
+        {
+          "id": "b",
+          "text": "MongoDB báo lỗi nếu mảng `$in` không được sắp xếp sẵn"
+        },
+        {
+          "id": "c",
+          "text": "Luôn trả về theo thứ tự tăng dần của `_id`"
+        },
+        {
+          "id": "d",
+          "text": "Không thể kiểm soát thứ tự dựa trên thứ tự phần tử trong mảng `$in`; nếu muốn thứ tự cụ thể, bắt buộc phải dùng `.sort()`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Truy vấn `{\"x\": {\"$in\": [1, 2, 3]}}` và `{\"x\": {\"$in\": [3, 2, 1]}}` trả về cùng một thứ tự document. Không có cách nào ngoài `.sort()` để kiểm soát thứ tự kết quả của `$in`. (Tham chiếu: Chương 5 – Mục OR queries)"
+    },
+    {
+      "id": "8d01f0eb-6932-4846-a54e-16e0e26490a5",
+      "order_index": 28,
+      "question_type": "single_choice",
+      "prompt": "Giả sử collection `multi` có compound index `{\"x\": 1, \"y\": 1}`. Điều gì sẽ xảy ra khi bạn chạy lệnh `db.multi.insert({\"x\": [1, 2, 3], \"y\": [4, 5, 6]})`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lệnh chèn thất bại với lỗi `cannot index parallel arrays`"
+        },
+        {
+          "id": "b",
+          "text": "MongoDB tạo 9 cặp mục index theo tích Đề-các và chèn thành công"
+        },
+        {
+          "id": "c",
+          "text": "MongoDB tạo 6 mục index (3 cho x và 3 cho y) và chèn thành công"
+        },
+        {
+          "id": "d",
+          "text": "MongoDB chỉ đánh index cho trường `x` và bỏ qua trường `y`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong một compound index, tại bất kỳ thời điểm nào chỉ tối đa MỘT trường trong một document được phép là mảng. Nếu cả hai trường đều là mảng, MongoDB sẽ từ chối với lỗi `cannot index parallel arrays` để tránh bùng nổ số lượng mục index theo cấp số nhân ($n \\times m$). (Tham chiếu: Chương 5 – Mục Indexing arrays)"
+    },
+    {
+      "id": "cbf2e5a8-14b8-4e69-b6c0-089d8c188016",
+      "order_index": 29,
+      "question_type": "multi_select",
+      "prompt": "Những đặc điểm nào sau đây ĐÚNG về Multikey Index (index trên trường mảng)? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Multikey index có thể chậm hơn index thường do phải khử trùng lặp vì nhiều mục index trỏ về cùng một document"
+        },
+        {
+          "id": "b",
+          "text": "Lệnh `db.collection.getIndexes()` luôn hiển thị trường `isMultiKey: true` trong metadata trả về"
+        },
+        {
+          "id": "c",
+          "text": "Ngay cả khi bạn xóa toàn bộ document chứa mảng đó, index vẫn giữ trạng thái multikey và chỉ có thể bỏ cờ bằng cách drop và tạo lại"
+        },
+        {
+          "id": "d",
+          "text": "Khi một document có mảng ở trường được đánh index, index lập tức bị gắn cờ `isMultiKey: true`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Một khi index đã chuyển sang trạng thái multikey (`isMultiKey: true` trong `explain()`), trạng thái này là vĩnh viễn cho đến khi drop và tạo lại. Nó cũng cần bước deduplication vì nhiều phần tử mảng trỏ về cùng một document. Tuy nhiên, `getIndexes()` không hiển thị thuộc tính multikey trong spec của nó. (Tham chiếu: Chương 5 – Mục Multikey index implications & Index Administration)"
+    },
+    {
+      "id": "8efc1b7a-169d-4e90-9c13-8434d6140234",
+      "order_index": 30,
+      "question_type": "single_choice",
+      "prompt": "Với index `db.blog.createIndex({\"comments.date\": 1})` trên mảng `comments`, phát biểu nào sau đây đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Index này giúp tối ưu trực tiếp truy vấn tìm phần tử thứ 5 như `{\"comments.4.date\": ...}`"
+        },
+        {
+          "id": "b",
+          "text": "Không thể đánh index trên một vị trí mảng cụ thể như `comments.10.votes`"
+        },
+        {
+          "id": "c",
+          "text": "Index này coi toàn bộ mảng `comments` như một thực thể đơn duy nhất"
+        },
+        {
+          "id": "d",
+          "text": "Index tạo một mục riêng cho từng phần tử trong mảng `comments`, nhưng không lưu vị trí phần tử trong mảng"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đánh index trên trường mảng sẽ lập chỉ mục từng phần tử của mảng nhưng không lưu thông tin vị trí (do đó không tối ưu cho `comments.4`). Nếu cần, bạn có thể tạo riêng một index cho đúng vị trí cụ thể như `{\"comments.10.votes\": 1}`. (Tham chiếu: Chương 5 – Mục Indexing arrays)"
+    },
+    {
+      "id": "90cdfe52-a0e2-471c-888e-cb3c1b451473",
+      "order_index": 31,
+      "question_type": "single_choice",
+      "prompt": "Nếu một query shape đang có cả Index Filter (tạo bởi `planCacheSetFilter`) VÀ bạn gọi `.hint()` trong câu truy vấn, MongoDB sẽ xử lý thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB bỏ qua `.hint()` và chỉ xem xét các index nằm trong Index Filter"
+        },
+        {
+          "id": "b",
+          "text": "MongoDB ưu tiên `.hint()` và bỏ qua Index Filter"
+        },
+        {
+          "id": "c",
+          "text": "MongoDB báo lỗi xung đột kế hoạch thực thi"
+        },
+        {
+          "id": "d",
+          "text": "MongoDB lưu Index Filter vĩnh viễn xuống đĩa để dùng sau khi restart"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Nếu một Index Filter tồn tại cho một query shape, MongoDB sẽ bỏ qua `.hint()`. Ngoài ra, Index Filter chỉ tồn tại trong bộ nhớ suốt vòng đời tiến trình `mongod` và mất đi khi tắt server. (Tham chiếu: Chương 5 – Mục Using Compound Indexes)"
+    },
+    {
+      "id": "bf8f5dfe-89de-4652-bb5a-9078627309d4",
+      "order_index": 32,
+      "question_type": "single_choice",
+      "prompt": "Khi chạy `.explain(\"executionStats\")`, nếu Query Planner đã phải chạy đua thử nghiệm nhiều query plan khác nhau, giá trị `executionTimeMillis` phản ánh điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ thời gian thực thi của riêng kế hoạch thắng cuộc (winning plan)"
+        },
+        {
+          "id": "b",
+          "text": "Thời gian trung bình của 100 lần chạy gần nhất trong cache"
+        },
+        {
+          "id": "c",
+          "text": "Thời gian truyền dữ liệu qua mạng từ server về client"
+        },
+        {
+          "id": "d",
+          "text": "Tổng thời gian để chạy thử nghiệm tất cả các kế hoạch đó, không chỉ riêng kế hoạch được chọn là tốt nhất"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Một lưu ý quan trọng khi đọc `explain`: nếu MongoDB phải thử nhiều query plan trong lần chạy đó, `executionTimeMillis` sẽ bao gồm thời gian thực thi của tất cả các plan đã chạy thử, chứ không chỉ riêng winning plan. (Tham chiếu: Chương 5 – Mục explain Output)"
+    },
+    {
+      "id": "ec1028b4-4b86-4b7a-83c2-eaf050c7d523",
+      "order_index": 33,
+      "question_type": "multi_select",
+      "prompt": "Những điều nào sau đây ĐÚNG về Unique Index trong MongoDB? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi tạo unique index trên collection đã có dữ liệu trùng lặp, MongoDB tự động xóa các bản ghi trùng để build thành công"
+        },
+        {
+          "id": "b",
+          "text": "Nếu hai document đều thiếu trường được đánh unique index (không dùng partial/sparse), document thứ hai sẽ bị từ chối vì trùng giá trị `null`"
+        },
+        {
+          "id": "c",
+          "text": "Index mặc định trên `_id` là một unique index và không thể bị xóa (drop)"
+        },
+        {
+          "id": "d",
+          "text": "Trong một compound unique index `{username: 1, age: 1}`, `username` vẫn có thể lặp lại miễn là cặp `(username, age)` là duy nhất"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Index `_id` là unique và không thể drop; unique index lưu giá trị `null` cho document thiếu khóa nên chỉ cho phép tối đa 1 document thiếu khóa; compound unique kiểm tra tính duy nhất trên tổ hợp toàn bộ các khóa. Nếu dữ liệu đang có trùng lặp, `createIndex(..., {unique: true})` sẽ thất bại với lỗi `E11000`. (Tham chiếu: Chương 5 – Mục Unique Indexes)"
+    },
+    {
+      "id": "f63713e0-a6f0-4b88-83c9-d92b962f73eb",
+      "order_index": 34,
+      "question_type": "single_choice",
+      "prompt": "Giả sử collection `foo` có 4 document: `{_id: 0}`, `{_id: 1, x: 1}`, `{_id: 2, x: 2}`, `{_id: 3, x: 3}` và một Partial Index trên `x` (chỉ index các document có `x`). Khi chạy `db.foo.find({x: {$ne: 2}})` sử dụng partial index này, kết quả trả về sẽ là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ trả về `{_id: 1, x: 1}` và `{_id: 3, x: 3}`, bỏ sót `{_id: 0}`"
+        },
+        {
+          "id": "b",
+          "text": "Trả về cả `{_id: 0}`, `{_id: 1, x: 1}` và `{_id: 3, x: 3}`"
+        },
+        {
+          "id": "c",
+          "text": "Trả về rỗng vì `$ne` không dùng được partial index"
+        },
+        {
+          "id": "d",
+          "text": "MongoDB tự động từ chối dùng partial index và chuyển sang COLLSCAN"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Một bẫy quan trọng của partial index là cùng một truy vấn có thể trả về kết quả khác nhau tùy thuộc việc nó có dùng index hay không: `{_id: 0}` không nằm trong partial index nên khi truy vấn dùng index này, `{_id: 0}` sẽ không được trả về. (Tham chiếu: Chương 5 – Mục Partial Indexes)"
+    },
+    {
+      "id": "8b4f470a-61f2-4fdf-bc27-9397ae42b736",
+      "order_index": 35,
+      "question_type": "multi_select",
+      "prompt": "Về mặt quản trị xây dựng index (Index Building) theo phiên bản MongoDB được đề cập trong chương, những khẳng định nào sau đây ĐÚNG? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB 4.2 giới thiệu cơ chế hybrid index build thay thế cho cả foreground và background, chỉ giữ exclusive lock ở đầu và cuối quá trình"
+        },
+        {
+          "id": "b",
+          "text": "Tạo index trước rồi mới insert hàng triệu document luôn nhanh hơn việc insert dữ liệu trước rồi mới tạo index"
+        },
+        {
+          "id": "c",
+          "text": "Chế độ `background: true` trước 4.2 chậm hơn foreground nhưng cho phép nhường (yield) định kỳ cho các thao tác khác"
+        },
+        {
+          "id": "d",
+          "text": "Trước MongoDB 4.2, build index ở chế độ foreground mặc định sẽ khóa toàn bộ đọc và ghi trên database cho đến khi xong"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Trước bản 4.2 có sự phân chia foreground (nhanh nhưng block toàn bộ R/W) và background (chậm hơn nhưng có yield). Từ MongoDB 4.2, hybrid index build thay thế cả hai, chỉ giữ exclusive lock ở đầu và cuối. Ngoài ra, tạo index trên dữ liệu có sẵn hơi nhanh hơn so với tạo index trước rồi mới insert toàn bộ document. (Tham chiếu: Chương 5 – Mục Changing Indexes)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "37a16c17-9c96-4b5b-8451-646f9944ef6b",
+      "order_index": 1,
+      "front_text": "Collection Scan (COLLSCAN) là gì và tại sao cần tránh?",
+      "back_text": "Là quá trình MongoDB phải duyệt qua mọi document trong collection vì không có index phù hợp. Rất chậm trên các collection lớn.",
+      "hint": "Quét toàn bộ collection"
+    },
+    {
+      "id": "47597078-eac0-471f-a2f8-c410d02564c4",
+      "order_index": 2,
+      "front_text": "Đánh đổi (trade-off) lớn nhất của việc tạo thêm index là gì?",
+      "back_text": "Truy vấn đọc nhanh hơn gấp nhiều lần, nhưng các thao tác ghi (insert, update, delete) trên trường có index sẽ chậm hơn do phải cập nhật cả index.",
+      "hint": "Chi phí thao tác ghi"
+    },
+    {
+      "id": "145b44ad-c8d6-4ad1-8d35-636103474ac1",
+      "order_index": 3,
+      "front_text": "Cú pháp tạo một single-field index tăng dần trên trường `username`?",
+      "back_text": "db.users.createIndex({\"username\": 1}) (trong đó 1 là tăng dần, -1 là giảm dần).",
+      "hint": "Lệnh createIndex cơ bản"
+    },
+    {
+      "id": "ceeb2a17-24dc-4106-a4a0-d482de868e8c",
+      "order_index": 4,
+      "front_text": "Cách kiểm tra chi tiết việc sử dụng index và thống kê thực thi của một truy vấn?",
+      "back_text": "Nối `.explain(\"executionStats\")` vào cuối câu truy vấn (ví dụ: `db.users.find(...).explain(\"executionStats\")`).",
+      "hint": "Chẩn đoán truy vấn"
+    },
+    {
+      "id": "4c2f6244-c503-42d8-a73f-1720994049a0",
+      "order_index": 5,
+      "front_text": "Sự khác biệt giữa `totalKeysExamined` và `totalDocsExamined` trong explain?",
+      "back_text": "`totalKeysExamined` là số mục khóa trong index đã quét; `totalDocsExamined` là số document thực tế đã phải đọc từ dữ liệu.",
+      "hint": "Chỉ số explainStats"
+    },
+    {
+      "id": "9c9946a1-85b3-4014-9ddf-98c9cc6294d0",
+      "order_index": 6,
+      "front_text": "Nếu `createIndex()` chạy lâu trên collection lớn, làm sao theo dõi tiến trình?",
+      "back_text": "Mở shell khác chạy `db.currentOp()` hoặc kiểm tra file log của `mongod`.",
+      "hint": "Theo dõi build index"
+    },
+    {
+      "id": "a0e9669f-1b16-4efe-9a1c-869141a3d461",
+      "order_index": 7,
+      "front_text": "Compound Index là gì?",
+      "back_text": "Là một index được xây dựng trên hai hay nhiều trường (key) kết hợp, trong đó dữ liệu được sắp xếp theo trường đầu tiên rồi đến các trường tiếp theo bên trong mỗi nhóm.",
+      "hint": "Index nhiều trường"
+    },
+    {
+      "id": "3ef00385-e73b-4b84-8122-592be8fbba72",
+      "order_index": 8,
+      "front_text": "Record identifier trong cấu trúc index dùng để làm gì?",
+      "back_text": "Là con trỏ nội bộ mà storage engine dùng để định vị dữ liệu thực tế của document tương ứng với mục khóa trong index.",
+      "hint": "Con trỏ trỏ tới document"
+    },
+    {
+      "id": "41f6d5df-3a68-4ba8-8bb6-7e73cdfa5ff0",
+      "order_index": 9,
+      "front_text": "Giới hạn RAM mặc định cho thao tác in-memory sort (không có index hỗ trợ) là bao nhiêu?",
+      "back_text": "32 MB (33.554.432 bytes). Vượt quá mức này sẽ gặp lỗi OperationFailed (mã lỗi 96).",
+      "hint": "Ngưỡng lỗi code 96"
+    },
+    {
+      "id": "bc2c817e-ed41-4b72-af60-89ade5915ec0",
+      "order_index": 10,
+      "front_text": "Làm thế nào để tránh lỗi vượt quá 32 MB RAM khi sort?",
+      "back_text": "Tạo index hỗ trợ đúng thứ tự sắp xếp, hoặc dùng `.sort()` kết hợp với `.limit()` để giảm kích thước tập kết quả xuống dưới 32 MB.",
+      "hint": "Khắc phục lỗi sort"
+    },
+    {
+      "id": "ba1bc383-72eb-4c82-976d-4cdabe3e1d58",
+      "order_index": 11,
+      "front_text": "Query Shape bao gồm những thành phần nào?",
+      "back_text": "Tổ hợp gồm điều kiện lọc (filter), đặc tả sắp xếp (sort) và phép chiếu (projection) của một truy vấn.",
+      "hint": "Hình dạng truy vấn"
+    },
+    {
+      "id": "57232e06-b689-4e9c-ad50-9115219e4f6f",
+      "order_index": 12,
+      "front_text": "MongoDB Query Planner chọn winning plan như thế nào?",
+      "back_text": "Tạo các query plan cho từng index ứng viên và cho chúng chạy đua song song trong một trial period; plan nào trả về hết kết quả hoặc đủ số kết quả thử nghiệm đúng thứ tự sort trước sẽ thắng và được cache lại.",
+      "hint": "Cơ chế chạy đua plan"
+    },
+    {
+      "id": "3b54c413-5920-471a-9d74-0a30065a5b0d",
+      "order_index": 13,
+      "front_text": "Những sự kiện nào làm Query Plan bị xóa khỏi Plan Cache?",
+      "back_text": "Dữ liệu collection thay đổi đáng kể, thêm/xóa/rebuild index, xóa plan cache thủ công, hoặc khởi động lại tiến trình `mongod`.",
+      "hint": "Vòng đời Plan Cache"
+    },
+    {
+      "id": "7250a6dd-9412-4deb-8863-acffb8e2babd",
+      "order_index": 14,
+      "front_text": "Quy tắc ESR trong thiết kế Compound Index là viết tắt của gì?",
+      "back_text": "Equality (so khớp bằng) -> Sort (sắp xếp) -> Range (lọc khoảng/đa trị). Đây là thứ tự tối ưu cho các khóa trong compound index.",
+      "hint": "Thứ tự khóa tối ưu"
+    },
+    {
+      "id": "83fdfebb-44cf-4c7e-9819-5a799e9fab3a",
+      "order_index": 15,
+      "front_text": "Selectivity (độ chọn lọc) của một index thể hiện điều gì?",
+      "back_text": "Mức độ mà index giúp thu hẹp số bản ghi cần quét, lý tưởng nhất là `totalKeysExamined` gần bằng hoặc bằng `nReturned`.",
+      "hint": "Hiệu quả thu hẹp bản ghi"
+    },
+    {
+      "id": "0bb044eb-1e40-4fc3-9075-dd55b4e4e6a8",
+      "order_index": 16,
+      "front_text": "Điểm khác biệt về độ ưu tiên giữa `planCacheSetFilter` (index filter) và `.hint()`?",
+      "back_text": "Nếu tồn tại index filter cho một query shape, MongoDB sẽ bỏ qua `.hint()`. Cả hai đều không nên lạm dụng trong production, và index filter mất đi khi `mongod` tắt.",
+      "hint": "Ghi đè Query Planner"
+    },
+    {
+      "id": "a3ad47f7-6ec4-4f88-a30d-e4c3e4710769",
+      "order_index": 17,
+      "front_text": "Khi nào hướng (direction: 1 hay -1) của khóa trong index thực sự quan trọng?",
+      "back_text": "Chỉ quan trọng khi sắp xếp theo nhiều trường (compound sort) với các hướng khác nhau. Với sort đơn 1 trường, MongoDB có thể duyệt ngược index dễ dàng.",
+      "hint": "Hướng khóa tăng/giảm"
+    },
+    {
+      "id": "c5062753-6dcb-4b17-9797-aa3fd8ef7814",
+      "order_index": 18,
+      "front_text": "Hai compound index nào được coi là tương đương (inverse indexes)?",
+      "back_text": "Hai index có toàn bộ các hướng bị đảo dấu so với nhau (nhân -1), ví dụ `{age: 1, username: -1}` tương đương với `{age: -1, username: 1}`.",
+      "hint": "Index đảo dấu"
+    },
+    {
+      "id": "eb884391-60dd-4736-9695-b24ff6b10468",
+      "order_index": 19,
+      "front_text": "Covered Query là gì và dấu hiệu nhận biết trong `explain()`?",
+      "back_text": "Là truy vấn mà mọi trường lọc và trả về đều nằm trong index nên không cần đọc document. Trong `explain()`, không có stage `FETCH` phía trên `IXSCAN` và `totalDocsExamined` bằng 0.",
+      "hint": "Truy vấn chỉ đọc index"
+    },
+    {
+      "id": "90693505-5918-473e-b10d-d7055f4b117b",
+      "order_index": 20,
+      "front_text": "Tại sao phải dùng `{\"_id\": 0}` khi muốn thực hiện Covered Query?",
+      "back_text": "Vì `_id` mặc định luôn được trả về; nếu `_id` không nằm trong index đang dùng, MongoDB buộc phải `FETCH` document gốc để lấy `_id`.",
+      "hint": "Điều kiện projection bao phủ"
+    },
+    {
+      "id": "3fe66287-b17c-4c92-84b5-d5f817ac1426",
+      "order_index": 21,
+      "front_text": "Implicit Index (Index tiền tố) hoạt động ra sao?",
+      "back_text": "Một compound index `{a: 1, b: 1, c: 1}` tự động đóng vai trò như các index `{a: 1}` và `{a: 1, b: 1}` (các tiền tố liên tiếp), nhưng không hỗ trợ các tập con nhảy cóc như `{b: 1}` hay `{a: 1, c: 1}`.",
+      "hint": "Tái sử dụng tiền tố"
+    },
+    {
+      "id": "55903cf0-4675-4140-aff5-e73ad22ea47f",
+      "order_index": 22,
+      "front_text": "Các toán tử phủ định `$ne`, `$not`, `$nin` sử dụng index như thế nào?",
+      "back_text": "`$ne` phải quét hầu hết index; `$nin` luôn dùng COLLSCAN; `$not` chỉ dùng được index cho phép đảo khoảng đơn giản hoặc regex, còn lại rơi về COLLSCAN.",
+      "hint": "Toán tử kém hiệu quả"
+    },
+    {
+      "id": "5df6903b-ffef-4036-906b-c6ce9359ccfc",
+      "order_index": 23,
+      "front_text": "Sự khác biệt khi dùng index cho `$or` và `$in`?",
+      "back_text": "MongoDB thường chỉ dùng 1 index mỗi truy vấn, trừ `$or` dùng 1 index cho mỗi nhánh rồi gộp và khử trùng lặp. Nên ưu tiên `$in` hơn `$or` khi lọc trên cùng một trường.",
+      "hint": "So sánh $or và $in"
+    },
+    {
+      "id": "6c04aff8-61d5-4a86-bc00-6edf8c8a6c02",
+      "order_index": 24,
+      "front_text": "Có thể kiểm soát thứ tự kết quả trả về bằng thứ tự phần tử trong mảng `$in` không?",
+      "back_text": "Không. `{$in: [1, 2, 3]}` và `{$in: [3, 2, 1]}` trả về cùng một thứ tự; muốn sắp xếp phải dùng `.sort()`.",
+      "hint": "Thứ tự kết quả $in"
+    },
+    {
+      "id": "8f615120-1e9a-4a04-b421-4eb413a9583a",
+      "order_index": 25,
+      "front_text": "Sự khác biệt giữa index trên `\"loc\"` và index trên `\"loc.city\"`?",
+      "back_text": "Index `{\"loc\": 1}` chỉ dùng cho truy vấn khớp nguyên vẹn cả subdocument `loc` đúng thứ tự trường; còn `{\"loc.city\": 1}` tối ưu truy vấn trực tiếp vào trường con `city`.",
+      "hint": "Index embedded document"
+    },
+    {
+      "id": "b8485555-7088-484b-ba4d-42bb9169125c",
+      "order_index": 26,
+      "front_text": "Quy tắc 'Parallel Arrays' khi tạo compound index trên mảng là gì?",
+      "back_text": "Chỉ tối đa MỘT trường trong một index được phép chứa mảng trong cùng một document. Nếu hai trường cùng là mảng, lệnh ghi sẽ lỗi `cannot index parallel arrays`.",
+      "hint": "Giới hạn mảng song song"
+    },
+    {
+      "id": "5dedf863-8ee6-4ee1-9be9-993d55135f24",
+      "order_index": 27,
+      "front_text": "Tại sao nói trạng thái Multikey Index là không thể đảo ngược?",
+      "back_text": "Khi có bất kỳ document nào chứa mảng ở trường index, cờ `isMultiKey` bật lên `true` vĩnh viễn ngay cả khi xóa hết document mảng đó; chỉ có thể bỏ bằng cách drop và tạo lại index.",
+      "hint": "Tính chất cờ isMultiKey"
+    },
+    {
+      "id": "82d0ae42-add6-48fc-83ac-50364ddc1766",
+      "order_index": 28,
+      "front_text": "Cardinality là gì và quy tắc đặt thứ tự theo Cardinality?",
+      "back_text": "Là số lượng giá trị phân biệt của một trường. Luôn ưu tiên index các trường có cardinality cao, hoặc đặt chúng đứng trước các trường cardinality thấp trong compound index.",
+      "hint": "Độ phân biệt dữ liệu"
+    },
+    {
+      "id": "3abceb79-e325-43a2-95de-f8e29b8d5872",
+      "order_index": 29,
+      "front_text": "Tại sao `executionTimeMillis` trong `explain` đôi khi lớn hơn thời gian chạy thực tế của winning plan?",
+      "back_text": "Vì nếu Query Planner phải chạy đua thử nghiệm nhiều query plan khác nhau trong lần gọi đó, `executionTimeMillis` phản ánh tổng thời gian của tất cả các plan đã chạy thử.",
+      "hint": "Lưu ý đọc thời gian explain"
+    },
+    {
+      "id": "03687745-432a-4635-bf03-d32e39d04cac",
+      "order_index": 30,
+      "front_text": "Ngưỡng tỷ lệ dữ liệu trả về mà tại đó Collection Scan thường nhanh hơn Index?",
+      "back_text": "Theo kinh nghiệm, khi truy vấn trả về từ 30% tổng số document trở lên (dao động 2%–60%), hoặc trên collection nhỏ và document nhỏ.",
+      "hint": "Khi không nên dùng index"
+    },
+    {
+      "id": "b83316c7-b087-444e-b416-dd90c6a87976",
+      "order_index": 31,
+      "front_text": "Điều gì xảy ra với document thiếu khóa khi dùng Unique Index thông thường?",
+      "back_text": "MongoDB lưu giá trị `null` cho khóa bị thiếu trong unique index, nên nếu chèn document thứ hai cũng thiếu khóa đó sẽ bị lỗi trùng khóa `E11000`.",
+      "hint": "Bẫy null trong Unique Index"
+    },
+    {
+      "id": "d1bdd21a-0ca2-425d-9d43-46316c8869e1",
+      "order_index": 32,
+      "front_text": "Index trên `_id` có đặc điểm gì đặc biệt?",
+      "back_text": "Tự động được tạo làm unique index cho mọi collection khi khởi tạo và không thể bị drop.",
+      "hint": "Index mặc định của collection"
+    },
+    {
+      "id": "39634a10-aa09-4f76-8d20-efa7fdb9cfd6",
+      "order_index": 33,
+      "front_text": "Partial Index (`partialFilterExpression`) giải quyết vấn đề gì và có rủi ro gì?",
+      "back_text": "Chỉ lập chỉ mục cho tập con document thỏa mãn biểu thức lọc (ví dụ `{$exists: true}` cho email tùy chọn). Rủi ro là cùng một truy vấn (như `$ne`) có thể trả về kết quả khác nhau tùy có dùng partial index hay không.",
+      "hint": "Index một phần dữ liệu"
+    },
+    {
+      "id": "2353c3fe-3df6-468f-b1b2-877d34ffc077",
+      "order_index": 34,
+      "front_text": "Metadata của toàn bộ index được lưu ở đâu và xem bằng lệnh nào?",
+      "back_text": "Lưu trong collection hệ thống `system.indexes` (chỉ đọc) và xem qua lệnh `db.collection.getIndexes()` (hiển thị `v`, `key`, `name`, `ns`).",
+      "hint": "Xem danh sách index"
+    },
+    {
+      "id": "d949275e-8032-443c-8d6f-d4b1ab0c3ca1",
+      "order_index": 35,
+      "front_text": "Cú pháp đặt tên tùy chỉnh khi tạo index và cách xóa index?",
+      "back_text": "Truyền `{\"name\": \"custom_name\"}` làm tham số tùy chọn thứ 2 cho `createIndex()`; xóa bằng `db.collection.dropIndex(\"custom_name\")`.",
+      "hint": "Đặt tên và xóa index"
+    },
+    {
+      "id": "2d570a0d-dff9-441e-8b37-cf21cecc1b52",
+      "order_index": 36,
+      "front_text": "Cơ chế Hybrid Index Build từ MongoDB 4.2 khác gì so với trước 4.2?",
+      "back_text": "Thay thế cả foreground (khóa toàn bộ R/W) và background (chậm hơn, có yield); hybrid build chỉ giữ exclusive lock ở thời điểm bắt đầu và kết thúc, còn lại nhường cho các thao tác đọc/ghi xen kẽ.",
+      "hint": "Xây dựng index từ 4.2+"
+    }
+  ],
+  "reading": {
+    "id": "235e2c10-8ec5-456a-8aba-c36568238fe3",
+    "title": "Architectural Trade-offs in MongoDB Indexing and Query Optimization",
+    "word_count": 500,
+    "estimated_minutes": 4,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "In document-oriented databases such as MongoDB, an index functions much like the index at the back of a printed volume, providing an ordered structure of field values paired with internal record identifiers that point directly to stored documents. Without an appropriate index, the database engine must execute a collection scan, inspecting every document sequentially from start to finish. While acceptable for tiny datasets, collection scans degrade response times dramatically as collections scale to millions of records. However, indexing is never free: every insert, update, or delete operation that modifies an indexed field forces the engine to update the index alongside the document, creating a fundamental trade-off between read acceleration and write overhead."
+      },
+      {
+        "label": "B",
+        "text": "Designing effective compound indexes requires balancing selectivity, sorting requirements, and multi-value range filters. When multiple candidate indexes exist for a given query shape—defined by its filter predicates, sort specification, and projection—the query planner races competing execution plans in parallel during a brief trial period. The first plan to return all results or a trial batch in sorted order wins and is stored in the query plan cache for subsequent queries of the same shape. Because in-memory sorting is capped at 32 megabytes of RAM and triggers an operation failure once exceeded, the planner strongly favors plans that satisfy sort order directly from the index. To avoid scanning excessive keys while still eliminating in-memory sorts, practitioners follow the Equality-Sort-Range ordering rule: place equality filter fields first, sort fields second, and range filter fields last."
+      },
+      {
+        "label": "C",
+        "text": "Beyond basic ordering, two structural properties govern how efficiently indexes serve queries. First, a compound index automatically provides implicit prefix indexes for any contiguous subset of its leading keys, though non-prefix subsets cannot leverage that ordering. Second, when every field required by both the query filter and the projection resides inside the index itself—and the default identifier field is explicitly excluded if not indexed—the engine executes a covered query. In diagnostic explain output, a covered query exhibits an index scan stage with no parent fetch stage and reports zero documents examined. Conversely, negation operators such as inequality or exclusion checks often force broad index traversals or full collection scans, and returning more than roughly thirty percent of a collection can make a direct scan faster than following index pointers."
+      },
+      {
+        "label": "D",
+        "text": "Specialized data structures and constraints introduce further nuances. Indexing an array field creates a multikey index with a separate entry for every element, increasing write amplification and requiring deduplication during reads. To prevent a Cartesian explosion of index entries, MongoDB prohibits indexing parallel arrays within the same compound index, and once an index becomes multikey, it remains flagged as such until dropped and rebuilt. Meanwhile, unique indexes reject duplicate values—including multiple documents missing an indexed field, which are treated as null—unless combined with a partial filter expression that indexes only documents where the field exists. Finally, modern MongoDB releases employ hybrid index builds that hold an exclusive lock only at the beginning and end of construction, allowing concurrent reads and writes to proceed smoothly in between."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "summary_completion",
+      "multiple_choice"
+    ],
+    "selection_rationale": "Bài đọc tổng hợp các nguyên lý cốt lõi của Chương 5 (cấu trúc index, cuộc đua Query Planner, quy tắc ESR, covered query, multikey/partial index và hybrid build) bằng văn phong học thuật. Ba dạng câu hỏi True/False/Not Given, Summary Completion và Multiple Choice giúp kiểm tra toàn diện từ khả năng xác thực chi tiết, điền thuật ngữ chính xác theo ngữ cảnh cho đến phân tích cơ chế đánh đổi kỹ thuật.",
+    "sections": [
+      {
+        "id": "e2cc7bcb-6ad7-4d91-b004-0b775ac0bafe",
+        "question_type": "tfng",
+        "items": [
+          {
+            "id": "00f1d6bd-4cc4-448a-800d-828f070e0d77",
+            "order_index": 1,
+            "prompt": "Modifying a document field that is part of an index adds extra work for the database engine during write operations.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Đoạn A nêu rõ mọi thao tác insert, update hoặc delete làm thay đổi trường được đánh index đều buộc engine phải cập nhật index song song với document, tạo ra chi phí ghi.",
+            "evidence": {
+              "paragraph_label": "A",
+              "quote": "every insert, update, or delete operation that modifies an indexed field forces the engine to update the index alongside the document, creating a fundamental trade-off between read acceleration and write overhead."
+            },
+            "correct_option_ids": [
+              "TRUE"
+            ]
+          },
+          {
+            "id": "345cb4c6-6fdf-48be-b698-6aaabb154713",
+            "order_index": 2,
+            "prompt": "A compound index on fields A, B, and C can be used effectively as an implicit index for a query filtering only on field B.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Đoạn C khẳng định compound index chỉ cung cấp implicit prefix index cho các tập con liên tiếp tính từ các khóa đầu tiên (leading keys), còn tập con không phải tiền tố như chỉ riêng B không tận dụng được thứ tự đó.",
+            "evidence": {
+              "paragraph_label": "C",
+              "quote": "a compound index automatically provides implicit prefix indexes for any contiguous subset of its leading keys, though non-prefix subsets cannot leverage that ordering."
+            },
+            "correct_option_ids": [
+              "FALSE"
+            ]
+          },
+          {
+            "id": "9fd994e5-3e15-4372-8be3-8aae909480fc",
+            "order_index": 3,
+            "prompt": "Once all documents containing arrays are deleted from a collection, MongoDB automatically converts the multikey index back into a standard single-key index.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Đoạn D chỉ rõ một khi index đã trở thành multikey, nó vẫn giữ cờ đó cho đến khi được xóa (drop) và xây dựng lại (rebuilt).",
+            "evidence": {
+              "paragraph_label": "D",
+              "quote": "once an index becomes multikey, it remains flagged as such until dropped and rebuilt."
+            },
+            "correct_option_ids": [
+              "FALSE"
+            ]
+          },
+          {
+            "id": "433f1e7f-b0b9-4c69-b0a9-4d8be5cfc9f3",
+            "order_index": 4,
+            "prompt": "In-memory sorting limits can be increased by modifying a global configuration parameter in the MongoDB server file.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Đoạn B chỉ đề cập giới hạn in-memory sorting là 32 MB RAM và sẽ báo lỗi nếu vượt quá, hoàn toàn không nhắc đến việc có thể thay đổi giới hạn này qua file cấu hình hay không.",
+            "evidence": {
+              "paragraph_label": "B",
+              "quote": "Because in-memory sorting is capped at 32 megabytes of RAM and triggers an operation failure once exceeded, the planner strongly favors plans that satisfy sort order directly from the index."
+            },
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ]
+          }
+        ],
+        "engine": "choice",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN."
+      },
+      {
+        "id": "e44bb63c-ac1e-46b1-bc22-4d7b8a39ca33",
+        "question_type": "summary_completion",
+        "gaps": [
+          {
+            "id": "bcdd2660-769c-45af-b357-9b7a50d314f9",
+            "order_index": 5,
+            "gap_key": "gap_1",
+            "accepted_answers": [
+              "query shape"
+            ],
+            "explanation": "Đoạn B định nghĩa 'query shape' là tổ hợp filter, sort và projection mà query planner dùng để chạy đua các index ứng viên.",
+            "evidence": {
+              "paragraph_label": "B",
+              "quote": "When multiple candidate indexes exist for a given query shape—defined by its filter predicates, sort specification, and projection—the query planner races competing execution plans in parallel during a brief trial period."
+            }
+          },
+          {
+            "id": "99ab11a0-c1c4-4d8a-992d-0685e36a3acf",
+            "order_index": 6,
+            "gap_key": "gap_2",
+            "accepted_answers": [
+              "cache"
+            ],
+            "explanation": "Kế hoạch thắng cuộc được lưu trong 'query plan cache' để tái sử dụng cho các truy vấn cùng dạng tiếp theo.",
+            "evidence": {
+              "paragraph_label": "B",
+              "quote": "The first plan to return all results or a trial batch in sorted order wins and is stored in the query plan cache for subsequent queries of the same shape."
+            }
+          },
+          {
+            "id": "484c0763-5127-4158-8a4a-3e8bd8f5379a",
+            "order_index": 7,
+            "gap_key": "gap_3",
+            "accepted_answers": [
+              "covered query"
+            ],
+            "explanation": "Đoạn C mô tả khi mọi trường lọc và projection nằm trong index (và loại trừ `_id` nếu không được index), engine thực thi một 'covered query'.",
+            "evidence": {
+              "paragraph_label": "C",
+              "quote": "the engine executes a covered query. In diagnostic explain output, a covered query exhibits an index scan stage with no parent fetch stage and reports zero documents examined."
+            }
+          },
+          {
+            "id": "b8d38632-fc7e-417e-90fb-05b675fcbfa1",
+            "order_index": 8,
+            "gap_key": "gap_4",
+            "accepted_answers": [
+              "parallel arrays"
+            ],
+            "explanation": "Đoạn D nêu MongoDB cấm đánh index cho 'parallel arrays' trong cùng một compound index để tránh bùng nổ số mục index theo tích Đề-các.",
+            "evidence": {
+              "paragraph_label": "D",
+              "quote": "To prevent a Cartesian explosion of index entries, MongoDB prohibits indexing parallel arrays within the same compound index"
+            }
+          },
+          {
+            "id": "dc1fbc85-7427-4b30-8495-cd63159ca224",
+            "order_index": 9,
+            "gap_key": "gap_5",
+            "accepted_answers": [
+              "hybrid index",
+              "hybrid"
+            ],
+            "explanation": "Đoạn D cho biết các phiên bản MongoDB hiện đại sử dụng 'hybrid index builds', chỉ giữ exclusive lock ở đầu và cuối quá trình.",
+            "evidence": {
+              "paragraph_label": "D",
+              "quote": "modern MongoDB releases employ hybrid index builds that hold an exclusive lock only at the beginning and end of construction"
+            }
+          }
+        ],
+        "engine": "text_gap",
+        "instruction": "Complete the summary below using NO MORE THAN TWO WORDS from the passage for each gap.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "body": "When evaluating multiple candidate indexes for a specific {{gap_1}}, MongoDB runs competing plans in parallel during a trial phase and saves the winner in the query plan {{gap_2}}. To design compound indexes that prevent costly RAM sorting, developers follow the Equality-Sort-Range rule. Additionally, if an index contains all fields needed for filtering and projection—and excludes the default identifier—the database performs a {{gap_3}} with zero documents examined. For array fields, MongoDB forbids indexing {{gap_4}} in the same compound index to avoid an explosion of entries. Finally, modern releases rely on {{gap_5}} builds that only lock exclusively at the start and end."
+          }
+        ]
+      },
+      {
+        "id": "7b28fb2a-d792-4d8d-8e68-f616334c7112",
+        "question_type": "multiple_choice",
+        "items": [
+          {
+            "id": "12cc5696-2ace-4093-8ab3-52129c47c72d",
+            "order_index": 10,
+            "prompt": "According to Paragraph B, why does the query planner strongly prefer plans that satisfy sort order via an index?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Index-based sorts eliminate the need to store any plans in the query plan cache."
+              },
+              {
+                "id": "B",
+                "text": "In-memory sorting is restricted to 32 megabytes of RAM and fails if that limit is surpassed."
+              },
+              {
+                "id": "C",
+                "text": "In-memory sorting cannot be combined with equality filter predicates."
+              },
+              {
+                "id": "D",
+                "text": "Index-based sorts automatically reduce the size of stored documents on disk."
+              }
+            ],
+            "explanation": "Đoạn B giải thích rằng vì sắp xếp trên RAM bị giới hạn ở 32 MB và gây lỗi khi vượt quá, query planner ưu tiên mạnh các kế hoạch đáp ứng thứ tự sort trực tiếp từ index.",
+            "evidence": {
+              "paragraph_label": "B",
+              "quote": "Because in-memory sorting is capped at 32 megabytes of RAM and triggers an operation failure once exceeded, the planner strongly favors plans that satisfy sort order directly from the index."
+            },
+            "correct_option_ids": [
+              "B"
+            ]
+          },
+          {
+            "id": "77f4e5b2-0807-43c2-9b9d-859b628efb44",
+            "order_index": 11,
+            "prompt": "When can a direct collection scan outperform an indexed query, as described in Paragraph C?",
+            "options": [
+              {
+                "id": "A",
+                "text": "When the query projection explicitly excludes the default identifier field."
+              },
+              {
+                "id": "B",
+                "text": "When the query returns a large proportion of the collection, roughly exceeding thirty percent."
+              },
+              {
+                "id": "C",
+                "text": "When the query uses a compound index on leading prefix keys."
+              },
+              {
+                "id": "D",
+                "text": "When the database is executing a hybrid index build simultaneously."
+              }
+            ],
+            "explanation": "Đoạn C nêu rõ khi truy vấn trả về hơn khoảng 30% tổng số document trong collection, việc quét trực tiếp có thể nhanh hơn việc đi theo các con trỏ index.",
+            "evidence": {
+              "paragraph_label": "C",
+              "quote": "returning more than roughly thirty percent of a collection can make a direct scan faster than following index pointers."
+            },
+            "correct_option_ids": [
+              "B"
+            ]
+          },
+          {
+            "id": "9592741e-3586-4021-a12e-0d9aa16e8d52",
+            "order_index": 12,
+            "prompt": "How does MongoDB handle documents missing an indexed field under a standard unique index?",
+            "options": [
+              {
+                "id": "A",
+                "text": "It skips those documents silently unless a partial filter expression is omitted."
+              },
+              {
+                "id": "B",
+                "text": "It treats the missing field as null, rejecting subsequent documents that also omit the field."
+              },
+              {
+                "id": "C",
+                "text": "It converts the unique index into a multikey index automatically."
+              },
+              {
+                "id": "D",
+                "text": "It assigns each missing field a unique internal record identifier."
+              }
+            ],
+            "explanation": "Đoạn D giải thích unique index sẽ coi các document thiếu trường được đánh index là có giá trị null, dẫn đến việc từ chối các document tiếp theo cũng thiếu trường đó trừ khi kết hợp với partial filter expression.",
+            "evidence": {
+              "paragraph_label": "D",
+              "quote": "unique indexes reject duplicate values—including multiple documents missing an indexed field, which are treated as null—unless combined with a partial filter expression that indexes only documents where the field exists."
+            },
+            "correct_option_ids": [
+              "B"
+            ]
+          }
+        ],
+        "engine": "choice",
+        "instruction": "Choose the correct letter, A, B, C, or D."
+      }
+    ]
+  }
+}

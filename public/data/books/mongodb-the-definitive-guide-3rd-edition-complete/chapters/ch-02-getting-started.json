@@ -1,0 +1,1208 @@
+{
+  "chapter_id": "2f9fff21-bcdd-4772-b9c9-9d05f425f5df",
+  "chapter_number": 2,
+  "slug": "ch-02-getting-started",
+  "title": "Chương 2: Getting Started (Bắt đầu với MongoDB)",
+  "summary": "Chương 2 giới thiệu các khái niệm nền tảng của MongoDB gồm document, collection với dynamic schema, database, namespace và quy tắc đặt tên. Chương cũng trình bày cách khởi chạy mongod, thao tác CRUD cơ bản và nâng cao qua mongo shell (chạy script, .mongorc.js, tùy biến prompt, xử lý tên collection đặc biệt), hệ thống kiểu dữ liệu BSON mở rộng từ JSON, cùng cấu trúc 12-byte của ObjectId.",
+  "questions": [
+    {
+      "id": "4bd053c8-1b4d-4a77-bff4-92e8146ddd37",
+      "prompt": "Trong MongoDB, đơn vị dữ liệu cơ bản nhất (tương đương một hàng trong cơ sở dữ liệu quan hệ) được gọi là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Document"
+        },
+        {
+          "id": "b",
+          "text": "Collection"
+        },
+        {
+          "id": "c",
+          "text": "Namespace"
+        },
+        {
+          "id": "d",
+          "text": "Embedded Table"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Document là đơn vị dữ liệu cơ bản trong MongoDB, gồm tập hợp có thứ tự các cặp key-value, tương đương với một row trong RDBMS nhưng linh hoạt hơn nhiều. (Tham chiếu: Chương 2 – Mục Documents)",
+      "order_index": 1
+    },
+    {
+      "id": "a7700820-8496-4eee-b698-9029c7d67ed2",
+      "prompt": "Ký tự nào bị CẤM tuyệt đối trong tên key của một document MongoDB vì được dùng để đánh dấu kết thúc key?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ký tự gạch dưới (_)"
+        },
+        {
+          "id": "b",
+          "text": "Ký tự null (\\0)"
+        },
+        {
+          "id": "c",
+          "text": "Ký tự dấu chấm (.)"
+        },
+        {
+          "id": "d",
+          "text": "Ký tự đô la ($)"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Key của document có thể chứa bất kỳ ký tự UTF-8 nào ngoại trừ ký tự null (\\0) vì ký tự này đánh dấu sự kết thúc của key. Dấu chấm (.) và đô la ($) là ký tự dành riêng (reserved) nhưng không phải ký tự kết thúc chuỗi. (Tham chiếu: Chương 2 – Mục Documents)",
+      "order_index": 2
+    },
+    {
+      "id": "592a54a2-77b3-40ed-a242-845683f9aa12",
+      "prompt": "Nhận định nào sau đây ĐÚNG về hai document {\"count\": 5} và {\"count\": \"5\"} trong MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Document thứ hai không hợp lệ vì giá trị số bắt buộc không được đặt trong dấu ngoặc kép."
+        },
+        {
+          "id": "b",
+          "text": "Chúng được coi là giống hệt nhau vì MongoDB tự động ép kiểu chuỗi số sang số nguyên."
+        },
+        {
+          "id": "c",
+          "text": "Chúng là hai document hoàn toàn khác nhau vì MongoDB phân biệt kiểu dữ liệu (type-sensitive)."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB chỉ phân biệt khi chạy trong chế độ strict mode của mongo shell."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "question_type": "single_choice",
+      "explanation": "MongoDB phân biệt cả kiểu dữ liệu (type-sensitive) lẫn chữ hoa/thường (case-sensitive), nên số 5 và chuỗi \"5\" là hai giá trị khác nhau. (Tham chiếu: Chương 2 – Mục Documents)",
+      "order_index": 3
+    },
+    {
+      "id": "4b263bc1-ecf3-414e-b244-4cb3e61f7a69",
+      "prompt": "Điều gì xảy ra với document {\"greeting\": \"Hello, world!\", \"greeting\": \"Hello, MongoDB!\"}?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB tự động nối hai chuỗi lại thành một giá trị mảng."
+        },
+        {
+          "id": "b",
+          "text": "Document chỉ hợp lệ nếu đặt trong một collection có dynamic schema."
+        },
+        {
+          "id": "c",
+          "text": "MongoDB giữ lại cả hai cặp key-value theo thứ tự chèn vào."
+        },
+        {
+          "id": "d",
+          "text": "Document này không hợp lệ vì một document không được chứa các key trùng lặp."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Trong MongoDB, các document không được phép chứa các key trùng tên ở cùng một cấp. (Tham chiếu: Chương 2 – Mục Documents)",
+      "order_index": 4
+    },
+    {
+      "id": "899ae6d3-d920-4302-884d-357f156d34f4",
+      "prompt": "Mặc dù một collection có dynamic schema cho phép lưu nhiều dạng document khác nhau, tại sao kiến trúc sư hệ thống vẫn nên tách các loại thực thể khác nhau ra thành các collection riêng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giúp lập trình viên và quản trị viên tránh phải lọc thủ công nhiều cấu trúc dữ liệu lẫn lộn."
+        },
+        {
+          "id": "b",
+          "text": "Tăng tính cục bộ dữ liệu (data locality) trên đĩa, giảm số lần tìm kiếm đĩa (disk seeks) khi truy vấn."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép tạo các index (đặc biệt là unique index) hiệu quả hơn cho từng loại document."
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc để MongoDB có thể tự động sinh khóa _id cho mỗi document."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "question_type": "multi_select",
+      "explanation": "Việc tách riêng collection giúp đơn giản hóa mã truy vấn, tăng data locality trên đĩa, liệt kê loại dữ liệu nhanh hơn và tối ưu việc đánh index. Khóa _id vẫn được sinh bình thường dù collection chứa nhiều shape khác nhau. (Tham chiếu: Chương 2 – Mục Dynamic Schemas)",
+      "order_index": 5
+    },
+    {
+      "id": "3b975c74-41ec-401f-9795-cbd463363bf7",
+      "prompt": "Tiền tố tên collection nào được MongoDB dành riêng cho các collection nội bộ (như chứa thông tin user hoặc namespace)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "system."
+        },
+        {
+          "id": "b",
+          "text": "admin."
+        },
+        {
+          "id": "c",
+          "text": "internal."
+        },
+        {
+          "id": "d",
+          "text": "config."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Người dùng không nên tạo collection bắt đầu bằng tiền tố system. (ví dụ system.users, system.namespaces) vì đây là không gian tên dành riêng cho hệ thống. (Tham chiếu: Chương 2 – Mục Naming)",
+      "order_index": 6
+    },
+    {
+      "id": "85fd4c40-b269-48ac-a420-fb75c2ec8295",
+      "prompt": "Khi tổ chức subcollection theo quy ước dấu chấm như blog.posts và blog.authors, mối quan hệ thực tế giữa collection blog và blog.posts là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Collection blog bắt buộc phải được tạo trước khi tạo blog.posts."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ là quy ước đặt tên để tổ chức; giữa chúng không có quan hệ phụ thuộc nào và blog không cần tồn tại."
+        },
+        {
+          "id": "c",
+          "text": "Xóa collection blog sẽ tự động xóa toàn bộ dữ liệu trong blog.posts."
+        },
+        {
+          "id": "d",
+          "text": "Mọi index trên blog sẽ tự động được kế thừa xuống blog.posts."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Subcollection hoàn toàn chỉ mang tính quy ước tổ chức (như GridFS hay syntactic sugar db.blog.posts); collection cha (blog) thậm chí không cần phải tồn tại. (Tham chiếu: Chương 2 – Mục Subcollections)",
+      "order_index": 7
+    },
+    {
+      "id": "a3dff82d-6f98-4113-ad6d-ccaf7cbeb9cd",
+      "prompt": "Những quy tắc nào sau đây áp dụng cho tên Database trong MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không phân biệt chữ hoa và chữ thường (case-insensitive)."
+        },
+        {
+          "id": "b",
+          "text": "Độ dài tối đa là 64 bytes."
+        },
+        {
+          "id": "c",
+          "text": "Không được chứa khoảng trắng và các ký tự như /, \\, ., \", *, <, >, :, |, ?, $."
+        },
+        {
+          "id": "d",
+          "text": "Có thể sử dụng chuỗi rỗng (\"\") nếu chỉ chạy trên máy cục bộ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "question_type": "multi_select",
+      "explanation": "Tên database phân biệt không hoa/thường (case-insensitive), giới hạn tối đa 64 bytes, không được là chuỗi rỗng \"\" và cấm nhiều ký tự đặc biệt (do lịch sử ánh xạ thành tên file trên đĩa). (Tham chiếu: Chương 2 – Mục Databases)",
+      "order_index": 8
+    },
+    {
+      "id": "ca23782c-1222-403f-b19e-f6513ea7e138",
+      "prompt": "Trong 3 database dành riêng của MongoDB (admin, local, config), đặc điểm nổi bật của database local là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chứa dữ liệu xác thực và phân quyền người dùng toàn cụm."
+        },
+        {
+          "id": "b",
+          "text": "Lưu thông tin định tuyến của các shard trong sharded cluster."
+        },
+        {
+          "id": "c",
+          "text": "Lưu dữ liệu riêng của từng server (như dữ liệu replication) và không bao giờ được replicate sang node khác."
+        },
+        {
+          "id": "d",
+          "text": "Là database mặc định mà mongo shell kết nối tới khi khởi động."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Database local lưu dữ liệu cục bộ của một server đơn lẻ (bao gồm dữ liệu phục vụ quá trình replication trong replica set) và bản thân database local không bao giờ được replicate. (Tham chiếu: Chương 2 – Mục Databases)",
+      "order_index": 9
+    },
+    {
+      "id": "c1e86adb-878f-46ac-8097-0238d91eb7b1",
+      "prompt": "Nếu bạn dùng collection blog.posts bên trong database cms, namespace đầy đủ của nó là gì và giới hạn độ dài tối đa của namespace là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "cms/blog.posts — tối đa 64 bytes."
+        },
+        {
+          "id": "b",
+          "text": "cms:blog.posts — tối đa 128 bytes."
+        },
+        {
+          "id": "c",
+          "text": "blog.posts@cms — tối đa 255 bytes."
+        },
+        {
+          "id": "d",
+          "text": "cms.blog.posts — tối đa 120 bytes (thực tế nên dưới 100 bytes)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Namespace được tạo bằng cách ghép <tên database>.<tên collection>, ví dụ cms.blog.posts, và có giới hạn tối đa 120 bytes (khuyến nghị thực tế dưới 100 bytes). (Tham chiếu: Chương 2 – Mục Databases)",
+      "order_index": 10
+    },
+    {
+      "id": "4b71f115-43e8-4881-bd9b-d7acb36998d7",
+      "prompt": "Khi chạy lệnh mongod không kèm tham số trên hệ thống Unix/Linux, server sẽ sử dụng thư mục dữ liệu và cổng mặc định nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thư mục /data/db/ và cổng 27017."
+        },
+        {
+          "id": "b",
+          "text": "Thư mục /var/lib/mongodb và cổng 27018."
+        },
+        {
+          "id": "c",
+          "text": "Thư mục ~/mongodb/data và cổng 30000."
+        },
+        {
+          "id": "d",
+          "text": "Thư mục /etc/mongo/db và cổng 27017."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Mặc định mongod lưu dữ liệu tại /data/db/ (hoặc \\data\\db\\ trên Windows) và lắng nghe kết nối socket trên cổng 27017. Nếu thư mục chưa tồn tại hoặc không có quyền ghi, mongod sẽ báo lỗi. (Tham chiếu: Chương 2 – Mục Getting and Starting MongoDB)",
+      "order_index": 11
+    },
+    {
+      "id": "dcd3d164-67d5-4b89-b6c1-4dc217bfe661",
+      "prompt": "Khi khởi động mongo shell không kèm tham số, biến toàn cục db mặc định trỏ tới database nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "admin"
+        },
+        {
+          "id": "b",
+          "text": "test"
+        },
+        {
+          "id": "c",
+          "text": "default"
+        },
+        {
+          "id": "d",
+          "text": "local"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Khi khởi động, mongo shell tự động kết nối tới mongod cục bộ và gán kết nối tới database test vào biến toàn cục db. (Tham chiếu: Chương 2 – Mục A MongoDB Client)",
+      "order_index": 12
+    },
+    {
+      "id": "398b3e41-54a6-4baa-88d7-ccff97a6cd09",
+      "prompt": "Trong mongo shell, khi bạn đang gõ một câu lệnh JavaScript nhiều dòng bị lỗi hoặc viết dở và muốn hủy để quay về dấu nhắc > ngay lập tức, bạn cần làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gõ exit; rồi nhấn Enter."
+        },
+        {
+          "id": "b",
+          "text": "Gõ lệnh cancel()."
+        },
+        {
+          "id": "c",
+          "text": "Nhấn phím Enter ba lần liên tiếp."
+        },
+        {
+          "id": "d",
+          "text": "Nhấn tổ hợp phím Ctrl-Z."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Trong mongo shell, nhấn Enter ba lần liên tiếp sẽ hủy câu lệnh nhiều dòng đang viết dở và đưa bạn trở lại dấu nhắc >. (Tham chiếu: Chương 2 – Mục Running the Shell)",
+      "order_index": 13
+    },
+    {
+      "id": "b8b8fc45-c999-4646-88d8-bc61b1b8ab79",
+      "prompt": "Câu lệnh nào sau đây cập nhật đúng cách bằng cách thêm trường reviews là mảng rỗng cho bộ phim có title tương ứng trong collection movies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "db.movies.updateOne({title: \"Star Wars: Episode IV - A New Hope\"}, {reviews: []})"
+        },
+        {
+          "id": "b",
+          "text": "db.movies.modify({title: \"Star Wars: Episode IV - A New Hope\"}, {reviews: []})"
+        },
+        {
+          "id": "c",
+          "text": "db.movies.insertOne({title: \"Star Wars: Episode IV - A New Hope\"}, {$set: {reviews: []}})"
+        },
+        {
+          "id": "d",
+          "text": "db.movies.updateOne({title: \"Star Wars: Episode IV - A New Hope\"}, {$set: {reviews: []}})"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Phương thức updateOne yêu cầu truyền vào các update operator (như $set) trong tham số thứ hai để chỉ định thay đổi cần thực hiện mà không ghi đè sai cú pháp. (Tham chiếu: Chương 2 – Mục Update)",
+      "order_index": 14
+    },
+    {
+      "id": "384f219d-71fb-4db5-b35b-0218a8015291",
+      "prompt": "Trong mongo shell, nếu bạn gõ {\"x\": 3} mà không dùng wrapper đặc biệt, MongoDB shell sẽ lưu giá trị 3 dưới kiểu dữ liệu nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Số thực dấu phẩy động 64-bit (64-bit floating-point)."
+        },
+        {
+          "id": "b",
+          "text": "Số nguyên có dấu 64-bit (8-byte integer)."
+        },
+        {
+          "id": "c",
+          "text": "Số nguyên có dấu 32-bit (4-byte integer)."
+        },
+        {
+          "id": "d",
+          "text": "Số thập phân chính xác cao (Decimal128)."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "question_type": "single_choice",
+      "explanation": "mongo shell mặc định biểu diễn mọi số thông thường dưới dạng 64-bit floating-point. Muốn lưu số nguyên 4-byte hoặc 8-byte trong shell, cần dùng NumberInt(\"3\") hoặc NumberLong(\"3\"). (Tham chiếu: Chương 2 – Mục Basic Data Types)",
+      "order_index": 15
+    },
+    {
+      "id": "ede542b9-2b25-4b1f-8917-b3c394fe20a9",
+      "prompt": "Một lập trình viên gọi Date() (thiếu từ khóa new) khi chèn document vào MongoDB qua mongo shell. Hậu quả nào sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shell ném ra lỗi SyntaxError ngay lập tức."
+        },
+        {
+          "id": "b",
+          "text": "Giá trị được lưu dưới dạng chuỗi (string) thay vì kiểu Date, gây lỗi không khớp khi truy vấn hoặc cập nhật theo ngày."
+        },
+        {
+          "id": "c",
+          "text": "MongoDB tự động chuyển đổi sang đối tượng ISODate kèm múi giờ địa phương."
+        },
+        {
+          "id": "d",
+          "text": "Giá trị bị lưu thành null vì thiếu hàm khởi tạo."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Theo quy tắc JavaScript, gọi Date() không có new sẽ trả về một chuỗi ký tự biểu diễn ngày giờ chứ không phải đối tượng Date. Do MongoDB phân biệt kiểu dữ liệu, chuỗi này sẽ không khớp với dữ liệu kiểu Date thật. (Tham chiếu: Chương 2 – Mục Dates)",
+      "order_index": 16
+    },
+    {
+      "id": "e22e09e4-205f-446a-a5b3-1373212dead4",
+      "prompt": "MongoDB lưu trữ dữ liệu kiểu Date bên trong cơ sở dữ liệu như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuỗi ISO-8601 kèm thông tin múi giờ của server."
+        },
+        {
+          "id": "b",
+          "text": "Số nguyên 32-bit biểu diễn số giây tính từ Unix epoch kèm offset múi giờ UTC."
+        },
+        {
+          "id": "c",
+          "text": "Số nguyên 64-bit biểu diễn số mili-giây tính từ Unix epoch (1/1/1970), không lưu thông tin múi giờ."
+        },
+        {
+          "id": "d",
+          "text": "Embedded document gồm các trường year, month, day, timezone."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "question_type": "single_choice",
+      "explanation": "MongoDB lưu Date dưới dạng số nguyên 64-bit (milliseconds từ 1/1/1970) và không lưu múi giờ. Shell chỉ hiển thị ngày giờ theo thiết lập múi giờ cục bộ của máy. (Tham chiếu: Chương 2 – Mục Dates)",
+      "order_index": 17
+    },
+    {
+      "id": "cc8fc3a7-275c-43eb-bb1b-cde628e8ffbf",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về kiểu dữ liệu Array và Embedded Document trong MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một mảng có thể chứa các phần tử thuộc nhiều kiểu dữ liệu khác nhau, kể cả mảng lồng nhau."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB hiểu cấu trúc bên trong của cả array và embedded document để truy vấn, đánh index và cập nhật nguyên tử."
+        },
+        {
+          "id": "c",
+          "text": "Sử dụng embedded document giúp mô hình hóa tự nhiên và tránh join, nhưng có thể gây lặp dữ liệu khi thông tin dùng chung thay đổi."
+        },
+        {
+          "id": "d",
+          "text": "Các phần tử trong một array bắt buộc phải có cùng một kiểu dữ liệu đồng nhất."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "question_type": "multi_select",
+      "explanation": "Mảng trong MongoDB có thể chứa đa dạng kiểu dữ liệu và hỗ trợ truy vấn/index/cập nhật sâu bên trong giống như embedded document. Tuy nhiên, nhúng document có thể dẫn đến trùng lặp dữ liệu (ví dụ khi sửa lỗi chính tả địa chỉ dùng chung). (Tham chiếu: Chương 2 – Mục Arrays & Embedded Documents)",
+      "order_index": 18
+    },
+    {
+      "id": "9768b745-fcd4-45db-a5d1-d95de35e98bf",
+      "prompt": "Kiểu dữ liệu nào trong MongoDB là cách duy nhất để lưu trữ một chuỗi byte không phải UTF-8?",
+      "options": [
+        {
+          "id": "a",
+          "text": "String"
+        },
+        {
+          "id": "b",
+          "text": "Code"
+        },
+        {
+          "id": "c",
+          "text": "Regular expression"
+        },
+        {
+          "id": "d",
+          "text": "Binary data"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Binary data là chuỗi các byte tùy ý (không thể thao tác trực tiếp từ shell) và là cách duy nhất để lưu các chuỗi không phải UTF-8 vào MongoDB. (Tham chiếu: Chương 2 – Mục Basic Data Types)",
+      "order_index": 19
+    },
+    {
+      "id": "af69f828-2bda-4662-8ce9-b1da2a1c12d9",
+      "prompt": "Một ObjectId mặc định của MongoDB chiếm bao nhiêu byte lưu trữ và được biểu diễn dưới dạng chuỗi thập lục phân (hex) dài bao nhiêu ký tự?",
+      "options": [
+        {
+          "id": "a",
+          "text": "12 bytes — 24 ký tự hex."
+        },
+        {
+          "id": "b",
+          "text": "8 bytes — 16 ký tự hex."
+        },
+        {
+          "id": "c",
+          "text": "16 bytes — 32 ký tự hex."
+        },
+        {
+          "id": "d",
+          "text": "24 bytes — 48 ký tự hex."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "question_type": "single_choice",
+      "explanation": "ObjectId sử dụng 12 bytes lưu trữ; vì mỗi byte tương ứng 2 chữ số hệ thập lục phân nên chuỗi biểu diễn có độ dài 24 ký tự hex. (Tham chiếu: Chương 2 – Mục ObjectIds)",
+      "order_index": 20
+    },
+    {
+      "id": "b9beff31-a298-46f1-a29f-32dd77c28fd9",
+      "prompt": "Trong cấu trúc 12 bytes của ObjectId (4 bytes Timestamp + 5 bytes Random + 3 bytes Counter), những khẳng định nào sau đây là CHÍNH XÁC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4 bytes đầu lưu timestamp tính bằng giây từ Unix epoch, giúp ObjectId sắp xếp gần đúng theo thứ tự chèn."
+        },
+        {
+          "id": "b",
+          "text": "3 bytes cuối là bộ đếm tăng dần bắt đầu từ giá trị ngẫu nhiên, cho phép sinh tối đa 16.777.216 ObjectId mỗi process trong 1 giây."
+        },
+        {
+          "id": "c",
+          "text": "Các server bắt buộc phải đồng bộ đồng hồ chính xác đến từng mili-giây thì ObjectId mới đảm bảo tính duy nhất."
+        },
+        {
+          "id": "d",
+          "text": "Hầu hết các driver đều cung cấp phương thức trích xuất thời điểm tạo từ 4 bytes đầu của ObjectId."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "question_type": "multi_select",
+      "explanation": "4 bytes đầu là timestamp theo giây (có thể trích xuất thời điểm tạo và giúp sắp xếp gần đúng theo thứ tự chèn), 5 bytes giữa là giá trị ngẫu nhiên, và 3 bytes cuối là counter (256^3 = 16.777.216 giá trị/giây/process). ObjectId không đòi hỏi đồng bộ đồng hồ chính xác giữa các server. (Tham chiếu: Chương 2 – Mục ObjectIds)",
+      "order_index": 21
+    },
+    {
+      "id": "8ea94c4f-7c2b-48fb-82a2-b15f36df6bff",
+      "prompt": "Cách nào giúp bạn xem nhanh mã nguồn JavaScript của một hàm trong mongo shell (ví dụ db.movies.updateOne) để kiểm tra thứ tự tham số?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gõ tên hàm kèm cặp ngoặc đơn và tham số --source."
+        },
+        {
+          "id": "b",
+          "text": "Gõ tên hàm KHÔNG có cặp ngoặc đơn (), ví dụ: db.movies.updateOne."
+        },
+        {
+          "id": "c",
+          "text": "Gõ lệnh show source db.movies.updateOne."
+        },
+        {
+          "id": "d",
+          "text": "Chạy lệnh db.movies.updateOne.help()."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Vì mongo shell là trình thông dịch JavaScript, việc gõ tên hàm mà không kèm dấu ngoặc đơn () sẽ in ra toàn bộ mã nguồn JavaScript của hàm đó. (Tham chiếu: Chương 2 – Mục Tips for Using the Shell)",
+      "order_index": 22
+    },
+    {
+      "id": "bc41beff-4d6b-41f3-bd58-2d50a5d735b7",
+      "prompt": "Khi viết file script JavaScript chạy bằng lệnh `mongo script.js` hoặc hàm `load()`, các helper như `use video` hay `show collections` không hoạt động. Bạn cần dùng các hàm JavaScript tương đương nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "db.getSisterDB(\"video\") thay cho use video"
+        },
+        {
+          "id": "b",
+          "text": "db.getCollectionNames() thay cho show collections"
+        },
+        {
+          "id": "c",
+          "text": "db.getMongo().getDBs() thay cho show dbs"
+        },
+        {
+          "id": "d",
+          "text": "db.switchDatabase(\"video\") thay cho use video"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "question_type": "multi_select",
+      "explanation": "Theo Bảng 2-1, các hàm JavaScript tương đương trong script là db.getSisterDB(\"video\") (cho use video), db.getMongo().getDBs() (cho show dbs), và db.getCollectionNames() (cho show collections). (Tham chiếu: Chương 2 – Mục Running Scripts with the Shell)",
+      "order_index": 23
+    },
+    {
+      "id": "41cc4b01-3b8a-49f6-877e-54a5576a229c",
+      "prompt": "Tập tin `.mongorc.js` trong thư mục home có vai trò gì và làm sao để bỏ qua việc nạp tập tin này khi mở shell?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu mật khẩu mã hóa của user; bỏ qua bằng tham số --nodb."
+        },
+        {
+          "id": "b",
+          "text": "Lưu cấu hình cổng và thư mục /data/db cho mongod; bỏ qua bằng tham số --quiet."
+        },
+        {
+          "id": "c",
+          "text": "Tự động chạy mỗi khi khởi động shell (dùng để thiết lập prompt hoặc vô hiệu hóa hàm nguy hiểm); bỏ qua bằng tham số --norc."
+        },
+        {
+          "id": "d",
+          "text": "Chứa lịch sử các câu lệnh đã gõ; bỏ qua bằng hàm run(\"clear\")."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "question_type": "single_choice",
+      "explanation": "Tập tin .mongorc.js tự động chạy khi khởi động mongo shell, thường dùng để thiết lập biến toàn cục, tùy biến prompt hoặc vô hiệu hóa các hàm nguy hiểm như dropDatabase (tránh gõ nhầm). Có thể tắt bằng cờ --norc. (Tham chiếu: Chương 2 – Mục Creating a .mongorc.js)",
+      "order_index": 24
+    },
+    {
+      "id": "8af3f5f4-c7e1-48f0-b07b-058d28d2cc6b",
+      "prompt": "Nếu một collection có tên là `version` (trùng với tên method `db.version` của shell) hoặc chứa ký tự đặc biệt như `@#&!`, những cách nào cho phép truy cập đúng collection đó trong mongo shell?",
+      "options": [
+        {
+          "id": "a",
+          "text": "db.getCollection(\"version\")"
+        },
+        {
+          "id": "b",
+          "text": "db[\"@#&!\"]"
+        },
+        {
+          "id": "c",
+          "text": "db.version.find()"
+        },
+        {
+          "id": "d",
+          "text": "db.@#&!.find()"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "question_type": "multi_select",
+      "explanation": "Khi tên collection trùng với thuộc tính/phương thức có sẵn của db (như version) hoặc chứa ký tự không hợp lệ cho tên thuộc tính JavaScript, bạn phải dùng db.getCollection(\"tên\") hoặc cú pháp truy cập mảng db[\"tên\"]. (Tham chiếu: Chương 2 – Mục Inconvenient Collection Names)",
+      "order_index": 25
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "a43dcc80-31c7-419c-9b85-ece903e0dee2",
+      "front_text": "Document trong MongoDB là gì?",
+      "back_text": "Đơn vị dữ liệu cơ bản gồm tập hợp có thứ tự các cặp key-value, tương đương một hàng (row) trong RDBMS nhưng linh hoạt hơn.",
+      "hint": "Đơn vị dữ liệu cơ bản",
+      "order_index": 1
+    },
+    {
+      "id": "35aedbd0-397c-4fdd-b95d-675b498decfd",
+      "front_text": "Hai ký tự/nhóm ký tự nào bị hạn chế trong tên key của document?",
+      "back_text": "Ký tự null (\\0) bị cấm tuyệt đối vì đánh dấu kết thúc key; dấu chấm (.) và đô la ($) là ký tự dành riêng (reserved).",
+      "hint": "Quy tắc đặt tên key",
+      "order_index": 2
+    },
+    {
+      "id": "6513067b-fc0d-407f-972a-083f29d498b3",
+      "front_text": "MongoDB xử lý phân biệt kiểu dữ liệu và chữ hoa/thường như thế nào?",
+      "back_text": "MongoDB vừa type-sensitive (5 khác \"5\") vừa case-sensitive (\"count\" khác \"Count\"), và cấm trùng key trong cùng một document.",
+      "hint": "Phân biệt kiểu và chữ",
+      "order_index": 3
+    },
+    {
+      "id": "d9a83dc1-cec9-43e7-a0e8-133d67a00a5c",
+      "front_text": "Dynamic schema của collection có nghĩa là gì?",
+      "back_text": "Các document trong cùng một collection có thể có cấu trúc (shape), số lượng key và kiểu dữ liệu hoàn toàn khác nhau.",
+      "hint": "Cấu trúc linh hoạt collection",
+      "order_index": 4
+    },
+    {
+      "id": "9e757910-ca17-4174-ba5e-ec15f4921ec4",
+      "front_text": "4 lý do nên tách các loại document khác nhau ra thành các collection riêng?",
+      "back_text": "1) Dễ quản lý/truy vấn cho dev; 2) Liệt kê loại dữ liệu nhanh hơn; 3) Tăng data locality (ít disk seeks); 4) Đánh index hiệu quả hơn.",
+      "hint": "Lợi ích tách collection",
+      "order_index": 5
+    },
+    {
+      "id": "ebb2787b-b07f-4482-954f-663d94ed57fc",
+      "front_text": "4 quy tắc đặt tên collection trong MongoDB?",
+      "back_text": "1) Không được là chuỗi rỗng \"\"; 2) Không chứa \\0; 3) Không bắt đầu bằng tiền tố system.; 4) Tránh dùng ký tự $ trong tên do người dùng tạo.",
+      "hint": "Giới hạn tên collection",
+      "order_index": 6
+    },
+    {
+      "id": "d206c896-4ac9-453a-b5be-d9cba56d8114",
+      "front_text": "Subcollection (ví dụ blog.posts) có mối quan hệ đặc biệt nào với collection cha (blog)?",
+      "back_text": "Không có quan hệ phụ thuộc nào (blog không cần tồn tại); dấu chấm chỉ là quy ước tổ chức logic (được GridFS và shell tận dụng).",
+      "hint": "Quy ước dấu chấm",
+      "order_index": 7
+    },
+    {
+      "id": "b500c4e1-7d9e-4706-bfcd-fe87f31591a9",
+      "front_text": "Các giới hạn đặt tên Database trong MongoDB?",
+      "back_text": "Không được là \"\", tối đa 64 bytes, case-insensitive, và không chứa /, \\, ., \", *, <, >, :, |, ?, $, khoảng trắng, hoặc \\0.",
+      "hint": "Quy tắc tên database",
+      "order_index": 8
+    },
+    {
+      "id": "6f464e17-110c-458e-a4a4-90c6ab84223a",
+      "front_text": "Vai trò của 3 database dành riêng: admin, local và config?",
+      "back_text": "admin: xác thực/phân quyền & quản trị; local: dữ liệu riêng từng node, không bao giờ replicate; config: lưu thông tin các shard.",
+      "hint": "Ba database hệ thống",
+      "order_index": 9
+    },
+    {
+      "id": "1abe558b-bafd-455b-b0db-8f1990ae3d22",
+      "front_text": "Namespace trong MongoDB là gì và giới hạn độ dài bao nhiêu?",
+      "back_text": "Tên đầy đủ dạng <database>.<collection> (vd: cms.blog.posts); giới hạn tối đa 120 bytes (thực tế nên dưới 100 bytes).",
+      "hint": "Định danh đầy đủ collection",
+      "order_index": 10
+    },
+    {
+      "id": "37265afd-c78d-4c38-9dbc-4d26e60582fb",
+      "front_text": "Thư mục dữ liệu và cổng mặc định của mongod khi chạy không tham số?",
+      "back_text": "Thư mục /data/db/ (hoặc \\data\\db\\ trên Windows) và cổng 27017.",
+      "hint": "Cấu hình mặc định mongod",
+      "order_index": 11
+    },
+    {
+      "id": "fa6c7058-9015-4c7a-ac45-130e8a8e128d",
+      "front_text": "Các thao tác CRUD cơ bản trong mongo shell gồm những hàm nào?",
+      "back_text": "Create: insertOne; Read: find / findOne; Update: updateOne (với $set); Delete: deleteOne / deleteMany.",
+      "hint": "Bốn thao tác CRUD",
+      "order_index": 12
+    },
+    {
+      "id": "f7598ab5-8c54-4e66-b0f4-5dd05776af85",
+      "front_text": "6 kiểu dữ liệu của JSON và điểm hạn chế của nó so với BSON trong MongoDB?",
+      "back_text": "JSON chỉ có null, boolean, numeric, string, array, object; thiếu date, phân biệt int/float 32/64-bit, regex và code.",
+      "hint": "Hạn chế của JSON",
+      "order_index": 13
+    },
+    {
+      "id": "6e379389-09b8-4c8d-81fc-af9e937a9727",
+      "front_text": "Cách mongo shell biểu diễn số mặc định và cách tạo số nguyên 32-bit / 64-bit?",
+      "back_text": "Shell mặc định dùng 64-bit floating-point; dùng NumberInt(\"3\") cho số nguyên 4-byte và NumberLong(\"3\") cho số nguyên 8-byte.",
+      "hint": "Kiểu số trong shell",
+      "order_index": 14
+    },
+    {
+      "id": "b3690ba1-1572-40b3-aa31-7e8bf433641c",
+      "front_text": "Sự khác biệt chết người giữa new Date() và Date() trong mongo shell?",
+      "back_text": "new Date() tạo đối tượng Date (lưu dạng 64-bit ms từ Unix epoch); Date() thiếu new trả về chuỗi (string), gây lỗi không khớp khi truy vấn.",
+      "hint": "Bẫy hàm tạo Date",
+      "order_index": 15
+    },
+    {
+      "id": "086b8a97-fefb-4bd8-b451-549ee28a1ae5",
+      "front_text": "MongoDB có lưu thông tin múi giờ (time zone) trong kiểu Date không?",
+      "back_text": "Không. Database chỉ lưu số mili-giây từ 1/1/1970; mongo shell tự chuyển đổi để hiển thị theo múi giờ cục bộ.",
+      "hint": "Lưu trữ ngày và múi giờ",
+      "order_index": 16
+    },
+    {
+      "id": "fb10f43e-c2af-4425-8346-78554cfe0b7f",
+      "front_text": "Ưu và nhược điểm của Embedded Document so với mô hình tách bảng RDBMS?",
+      "back_text": "Ưu: tự nhiên, tránh join, MongoDB query/index/update sâu được. Nhược: có thể lặp dữ liệu khi thông tin dùng chung thay đổi.",
+      "hint": "Đánh đổi khi nhúng document",
+      "order_index": 17
+    },
+    {
+      "id": "72ff0be7-188c-41b7-b16e-36f49e29174c",
+      "front_text": "Công dụng của kiểu dữ liệu Binary data và Code trong MongoDB?",
+      "back_text": "Binary data lưu chuỗi byte tùy ý (cách duy nhất lưu chuỗi non-UTF-8); Code lưu mã JavaScript tùy ý trong query và document.",
+      "hint": "Kiểu nhị phân và mã",
+      "order_index": 18
+    },
+    {
+      "id": "b4e55735-6ce9-40c1-b463-f3e737d43be5",
+      "front_text": "Quy tắc của khóa _id trong một collection?",
+      "back_text": "Mọi document bắt buộc có _id duy nhất trong phạm vi collection đó (mặc định là ObjectId, nhưng có thể là bất kỳ kiểu gì).",
+      "hint": "Khóa định danh bắt buộc",
+      "order_index": 19
+    },
+    {
+      "id": "86a2d23a-fbe8-4938-be4c-4683d9664d64",
+      "front_text": "Kích thước lưu trữ và độ dài chuỗi hex của một ObjectId?",
+      "back_text": "12 bytes lưu trữ, tương ứng 24 ký tự thập lục phân (hex) khi hiển thị dạng chuỗi.",
+      "hint": "Kích thước ObjectId",
+      "order_index": 20
+    },
+    {
+      "id": "b82c5fc7-27c2-40f0-adef-bc914a9bb857",
+      "front_text": "Ý nghĩa 3 thành phần (4 + 5 + 3 bytes) của ObjectId?",
+      "back_text": "4 bytes đầu: timestamp (giây từ epoch); 5 bytes giữa: giá trị ngẫu nhiên; 3 bytes cuối: bộ đếm tăng dần khởi đầu ngẫu nhiên.",
+      "hint": "Cấu trúc 12 byte ObjectId",
+      "order_index": 21
+    },
+    {
+      "id": "0f2f7967-4f6f-4c1b-8fde-cffab3e5b98c",
+      "front_text": "Vì sao MongoDB dùng ObjectId thay vì khóa chính tự tăng (auto-increment)?",
+      "back_text": "Vì đồng bộ khóa tự tăng qua nhiều server trong hệ thống phân tán rất chậm và khó; ObjectId sinh độc lập không cần khóa trung tâm.",
+      "hint": "Lý do thiết kế phân tán",
+      "order_index": 22
+    },
+    {
+      "id": "b771f663-b8f7-4bcf-a8f2-77304967082f",
+      "front_text": "Cờ --nodb khi khởi động mongo shell dùng để làm gì?",
+      "back_text": "Khởi động shell mà không kết nối ngay tới mongod; sau đó kết nối thủ công bằng new Mongo(\"host:port\") và conn.getDB(\"db\").",
+      "hint": "Khởi động shell ngoại tuyến",
+      "order_index": 23
+    },
+    {
+      "id": "e579ac58-f7d0-49da-80e5-50fdd725b184",
+      "front_text": "Làm sao xem mã nguồn JavaScript của một hàm trong mongo shell?",
+      "back_text": "Gõ tên hàm không có dấu ngoặc đơn (), ví dụ: db.movies.updateOne.",
+      "hint": "Xem mã nguồn hàm shell",
+      "order_index": 24
+    },
+    {
+      "id": "6862cae8-69a6-4026-9b53-e2942b44e961",
+      "front_text": "Các hàm JS tương đương trong file script cho use, show dbs, show collections?",
+      "back_text": "db.getSisterDB(\"tên\"), db.getMongo().getDBs(), và db.getCollectionNames().",
+      "hint": "Thay thế helper trong script",
+      "order_index": 25
+    },
+    {
+      "id": "037b0dae-5e4c-4617-84a0-d2059c283d51",
+      "front_text": "Vai trò của file .mongorc.js và cờ --norc?",
+      "back_text": ".mongorc.js tự chạy mỗi khi mở shell (dùng tạo prompt, alias hoặc vô hiệu hóa hàm nguy hiểm như dropDatabase); --norc để bỏ qua file này.",
+      "hint": "Tệp khởi tạo shell",
+      "order_index": 26
+    },
+    {
+      "id": "a0e63d9d-df56-4795-8663-69f07731a620",
+      "front_text": "Cách thiết lập trình soạn thảo ngoài để sửa biến lớn trong mongo shell?",
+      "back_text": "Gán biến EDITOR=\"/path/to/editor\" (có thể đặt trong .mongorc.js) rồi gõ lệnh edit <tên_biến>.",
+      "hint": "Sửa biến bằng editor ngoài",
+      "order_index": 27
+    },
+    {
+      "id": "87df06fc-08c0-4907-bb3f-c23002448c97",
+      "front_text": "Cách truy cập collection có tên trùng hàm (như version) hoặc chứa ký tự lạ (như @#&!)?",
+      "back_text": "Dùng db.getCollection(\"version\") hoặc cú pháp truy cập mảng db[\"@#&!\"] (hoặc db.blog[varName]).",
+      "hint": "Truy cập tên collection đặc biệt",
+      "order_index": 28
+    }
+  ],
+  "reading": {
+    "id": "0d26f155-3c1e-4ad4-bb4c-5f27369f4d04",
+    "title": "Foundations of MongoDB Architecture: Documents, BSON Types, and Shell Operations",
+    "word_count": 623,
+    "estimated_minutes": 4,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "At the core of MongoDB's data model lies the document, an ordered collection of key-value pairs conceptually analogous to a row in a relational database management system, yet substantially more expressive. While keys must be valid UTF-8 strings, MongoDB enforces strict naming rules: the null character (\\0) is prohibited because it marks the termination of a key, and the dot (.) and dollar sign ($) are reserved for special operations. Furthermore, MongoDB is both type-sensitive and case-sensitive, meaning that an integer value of 5 is treated as distinct from the string \"5\", and a field named \"count\" differs from \"Count\". Documents also forbid duplicate keys within the same object. Rather than flat rows, documents can nest arrays and embedded subdocuments, allowing developers to model hierarchical relationships naturally without cross-table joins, though this convenience can introduce data duplication when shared attributes must be updated across multiple records."
+      },
+      {
+        "label": "B",
+        "text": "Documents are organized into collections, which operate with dynamic schemas that permit records of widely varying structures to coexist within a single grouping. Despite this flexibility, software architects generally separate distinct entity types into dedicated collections to simplify application logic, improve disk data locality, and build efficient collection-level indexes, particularly unique indexes. Collections themselves are grouped inside independent databases on a MongoDB server instance, forming a fully qualified namespace when concatenated as database.collection. Both collections and databases observe naming constraints: neither may use an empty string, collection names must avoid the reserved system. prefix, and database names are case-insensitive, capped at 64 bytes, and stripped of special characters—a legacy of earlier storage engines that mapped database names directly to filesystem directories. Three special databases carry predefined roles: admin handles authentication and administrative tasks, local stores node-specific replication metadata that is never replicated, and config maintains routing metadata for sharded clusters."
+      },
+      {
+        "label": "C",
+        "text": "To extend JSON's limited six-type specification, MongoDB's BSON format introduces specialized data types essential for database workloads. Numeric values in the mongo shell default to 64-bit floating-point numbers, requiring explicit wrappers such as NumberInt for 4-byte signed integers and NumberLong for 8-byte signed integers. Temporal values are stored as 64-bit integers counting milliseconds since the Unix epoch without retaining time zone metadata. Crucially, developers must invoke the new Date() constructor rather than calling Date() as a plain function, since the latter returns a text string that will fail to match genuine Date objects during queries or updates. Additional BSON types include regular expressions, binary data for non-UTF-8 byte sequences, and executable JavaScript code."
+      },
+      {
+        "label": "D",
+        "text": "Every document in a collection must contain a unique _id field, which defaults to a 12-byte ObjectId if omitted during insertion. Unlike traditional auto-incrementing integers that require costly cross-server coordination, ObjectIds are engineered for distributed generation without central locking. The 12 bytes—commonly displayed as 24 hexadecimal characters—consist of a 4-byte timestamp in seconds since the epoch, a 5-byte random value, and a 3-byte incrementing counter initialized to a random starting point. Because the timestamp occupies the leading bytes, ObjectIds sort in approximate insertion order and embed an implicit creation time, while the trailing counter permits a single process to generate over 16.7 million unique identifiers per second."
+      },
+      {
+        "label": "E",
+        "text": "Administrators interact with MongoDB through the mongo shell, a full-featured JavaScript interpreter that connects to the test database on a local mongod process listening on port 27017 by default. Beyond interactive CRUD methods like insertOne, find, updateOne, and deleteOne, the shell executes external JavaScript files via command-line arguments or the load() function. Because interactive shortcuts such as use and show collections are invalid JavaScript inside script files, scripts rely on programmatic equivalents like db.getSisterDB() and db.getCollectionNames(). Power users frequently customize their environment using a .mongorc.js startup file to define custom prompts or disable destructive helpers like dropDatabase, and access awkwardly named collections via db.getCollection() or bracket notation."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "summary_completion"
+    ],
+    "selection_rationale": "tfng: Kiểm tra khả năng phân biệt thông tin đúng, sai hoặc không được đề cập về quy tắc đặt tên, kiểu dữ liệu và cấu trúc cơ bản trong đoạn A, B và C. matching_features: Đánh giá năng lực đối chiếu các thành phần kiến trúc cụ thể (database hệ thống, thành phần ObjectId, và công cụ shell) với chức năng tương ứng. summary_completion: Kiểm tra khả năng đọc hiểu chi tiết và điền từ khóa kỹ thuật chính xác (ObjectId và quản trị mongo shell) từ đoạn D và E.",
+    "sections": [
+      {
+        "id": "2351d6e4-dd6b-4596-86db-f0f5a3b4823c",
+        "question_type": "tfng",
+        "items": [
+          {
+            "id": "9eff6a22-a12c-44a9-962d-5c200ead0dd9",
+            "order_index": 1,
+            "prompt": "MongoDB treats an integer field value and a string containing the same digits as identical.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Đoạn A nêu rõ MongoDB phân biệt kiểu dữ liệu (type-sensitive), vì vậy giá trị số nguyên 5 được xử lý tách biệt với chuỗi \"5\".",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "MongoDB is both type-sensitive and case-sensitive, meaning that an integer value of 5 is treated as distinct from the string \"5\""
+            },
+            "correct_option_ids": [
+              "FALSE"
+            ]
+          },
+          {
+            "id": "92992eea-75f6-476b-b3cd-de28be90eb3b",
+            "order_index": 2,
+            "prompt": "Because collections use dynamic schemas, MongoDB forbids creating unique indexes on them.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Đoạn B chỉ ra rằng các kiến trúc sư phần mềm tách riêng từng loại thực thể vào các collection chuyên biệt chính là để xây dựng các index cấp collection hiệu quả, đặc biệt là unique index.",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "separate distinct entity types into dedicated collections to simplify application logic, improve disk data locality, and build efficient collection-level indexes, particularly unique indexes."
+            },
+            "correct_option_ids": [
+              "FALSE"
+            ]
+          },
+          {
+            "id": "60e574bb-4dbb-4d73-9aa9-34ce29b6a2ae",
+            "order_index": 3,
+            "prompt": "MongoDB's BSON specification limits the maximum size of a single document to 16 megabytes.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Bài đọc đề cập đến định dạng BSON và các kiểu dữ liệu bổ sung ở đoạn C, nhưng hoàn toàn không nhắc đến giới hạn kích thước 16 megabytes của một document.",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "To extend JSON's limited six-type specification, MongoDB's BSON format introduces specialized data types essential for database workloads."
+            },
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "id": "4802a2f4-73a1-48e9-ba85-7d18449d04da",
+            "order_index": 4,
+            "prompt": "Invoking Date() without the new keyword in the mongo shell produces a text string instead of a genuine Date object.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "explanation": "Đoạn C khẳng định việc gọi Date() như một hàm thông thường (thiếu new) sẽ trả về chuỗi văn bản, không khớp với đối tượng Date thật khi truy vấn hoặc cập nhật.",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "developers must invoke the new Date() constructor rather than calling Date() as a plain function, since the latter returns a text string that will fail to match genuine Date objects during queries or updates."
+            },
+            "correct_option_ids": [
+              "TRUE"
+            ]
+          }
+        ],
+        "engine": "choice",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, or NOT GIVEN if there is no information on this."
+      },
+      {
+        "id": "b8eb8449-1dc3-46d1-9028-f55af6369e70",
+        "question_type": "matching_features",
+        "items": [
+          {
+            "id": "9d007cce-5a9e-417e-8dc0-5da66be4942c",
+            "order_index": 5,
+            "prompt": "Stores node-specific replication metadata that is excluded from replication to other servers.",
+            "explanation": "Đoạn B mô tả database local lưu siêu dữ liệu replication riêng của từng node và không bao giờ được replicate.",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "local stores node-specific replication metadata that is never replicated"
+            },
+            "correct_option_id": "B"
+          },
+          {
+            "id": "0e49e2fb-fb5d-4549-af3f-d469cec8d6f8",
+            "order_index": 6,
+            "prompt": "Explicitly represents an 8-byte signed integer inside the mongo shell.",
+            "explanation": "Đoạn C nêu rõ NumberLong được dùng để biểu diễn số nguyên có dấu 8-byte trong mongo shell.",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "requiring explicit wrappers such as NumberInt for 4-byte signed integers and NumberLong for 8-byte signed integers."
+            },
+            "correct_option_id": "D"
+          },
+          {
+            "id": "b102623b-3df7-4d3a-a762-b5e6a0634ea8",
+            "order_index": 7,
+            "prompt": "Manages user authentication and privileged server administration operations.",
+            "explanation": "Đoạn B cho biết database admin đảm nhiệm việc xác thực và các tác vụ quản trị.",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "admin handles authentication and administrative tasks"
+            },
+            "correct_option_id": "A"
+          },
+          {
+            "id": "c8c73b75-4291-4e70-ad30-874bdf02d664",
+            "order_index": 8,
+            "prompt": "Maintains routing information for distributed sharded clusters.",
+            "explanation": "Đoạn B xác nhận database config lưu trữ siêu dữ liệu định tuyến cho các sharded cluster.",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "config maintains routing metadata for sharded clusters."
+            },
+            "correct_option_id": "C"
+          }
+        ],
+        "engine": "matching",
+        "instruction": "Match each description (5–8) with the correct MongoDB database or BSON wrapper (A–D) from the list below.",
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "admin"
+          },
+          {
+            "id": "B",
+            "text": "local"
+          },
+          {
+            "id": "C",
+            "text": "config"
+          },
+          {
+            "id": "D",
+            "text": "NumberLong"
+          }
+        ],
+        "allow_reuse": false
+      },
+      {
+        "id": "1db3b0ac-0ef5-42e8-91e6-d5ced9635487",
+        "question_type": "summary_completion",
+        "gaps": [
+          {
+            "id": "46ab6102-1f18-413e-873e-13608c815ad3",
+            "order_index": 9,
+            "gap_key": "gap_9",
+            "explanation": "4 bytes đầu của ObjectId chứa một timestamp tính bằng giây kể từ Unix epoch.",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "consist of a 4-byte timestamp in seconds since the epoch, a 5-byte random value, and a 3-byte incrementing counter"
+            },
+            "accepted_answers": [
+              "timestamp"
+            ]
+          },
+          {
+            "id": "6c5a8c56-3254-46ed-8979-341a9f4def1d",
+            "order_index": 10,
+            "gap_key": "gap_10",
+            "explanation": "3 bytes cuối cùng của ObjectId là một bộ đếm tăng dần (incrementing counter).",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "a 3-byte incrementing counter initialized to a random starting point."
+            },
+            "accepted_answers": [
+              "counter"
+            ]
+          },
+          {
+            "id": "e7f4ef6d-b50e-4056-86e5-a16360a2bdc6",
+            "order_index": 11,
+            "gap_key": "gap_11",
+            "explanation": "Đoạn E đề cập tệp khởi động .mongorc.js giúp tùy chỉnh prompt hoặc vô hiệu hóa các lệnh nguy hiểm.",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Power users frequently customize their environment using a .mongorc.js startup file to define custom prompts or disable destructive helpers like dropDatabase"
+            },
+            "accepted_answers": [
+              ".mongorc.js"
+            ]
+          },
+          {
+            "id": "c7cbd6fd-f9f7-4e72-bd8b-e7e92ffc5eb6",
+            "order_index": 12,
+            "gap_key": "gap_12",
+            "explanation": "Đoạn E nêu rõ người dùng có thể truy cập các collection có tên bất tiện bằng db.getCollection() hoặc ký pháp dấu ngoặc vuông (bracket notation).",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "and access awkwardly named collections via db.getCollection() or bracket notation."
+            },
+            "accepted_answers": [
+              "bracket"
+            ]
+          }
+        ],
+        "engine": "text_gap",
+        "instruction": "Complete the summary below using ONE WORD ONLY from paragraphs D and E for each answer.",
+        "max_words": "ONE WORD ONLY",
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "body": "When a document is inserted without an _id key, MongoDB assigns a 12-byte ObjectId that avoids cross-server locking. Its leading four bytes store a {{gap_9}} in seconds, allowing documents to sort roughly by creation order, while the final three bytes hold an incrementing {{gap_10}}. To interact with the database, developers use the mongo shell, which connects to port 27017 on a local mongod server. Because interactive shortcuts fail inside external scripts, scripts invoke JavaScript methods such as db.getSisterDB() instead. Additionally, users can configure a {{gap_11}} startup script to customize prompts or block dangerous commands, and rely on {{gap_12}} notation or db.getCollection() to query collections with awkward names."
+          }
+        ]
+      }
+    ]
+  }
+}

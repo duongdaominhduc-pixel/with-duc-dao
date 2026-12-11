@@ -1,0 +1,810 @@
+{
+  "chapter_id": "07e44631-0ac2-4583-8b2b-52bc58bb2750",
+  "chapter_number": 1,
+  "slug": "ch-01-introduction",
+  "title": "Chương 1: Introduction (Giới thiệu về MongoDB)",
+  "summary": "Chương 1 giới thiệu những quyết định thiết kế cốt lõi tạo nên MongoDB: cơ sở dữ liệu hướng tài liệu (document-oriented) với schema linh hoạt thay thế hàng bằng document chứa embedded documents và arrays; kiến trúc hướng tới mở rộng ngang (scale out) qua sharding tự động với topology trong suốt; hệ tính năng phong phú gồm secondary/partial indexes, aggregation pipelines, TTL và capped collections, lưu trữ file lớn; cùng đánh đổi hạn chế complex joins ($lookup) và tối ưu tốc độ qua WiredTiger opportunistic locking, RAM cache và client-side offloading theo triết lý scalable, flexible, fast.",
+  "questions": [
+    {
+      "id": "443d0927-7a2d-43c3-8ca4-16abdffbfea1",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Lý do cốt lõi nhất khiến MongoDB lựa chọn mô hình hướng tài liệu (document-oriented) thay vì mô hình quan hệ (relational) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để loại bỏ hoàn toàn nhu cầu sử dụng chỉ mục (index) khi truy vấn dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "Để giúp việc mở rộng theo chiều ngang (scale out) trên nhiều máy chủ trở nên dễ dàng hơn."
+        },
+        {
+          "id": "c",
+          "text": "Để thay thế ngôn ngữ lập trình hướng đối tượng bằng truy vấn SQL chuẩn."
+        },
+        {
+          "id": "d",
+          "text": "Để ép buộc mọi bản ghi phải có cùng cấu trúc cột và kích thước cố định."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì động lực chính đằng sau việc chuyển từ mô hình quan hệ sang mô hình document-oriented là tạo thuận lợi cho khả năng scale out (phân tách dữ liệu qua nhiều máy chủ). Phương án A sai vì MongoDB vẫn hỗ trợ mạnh mẽ các secondary indexes. Phương án C sai vì mô hình document giúp tương thích tự nhiên với ngôn ngữ hướng đối tượng chứ không thay thế chúng bằng SQL. Phương án D sai vì MongoDB không áp đặt schema cố định như bảng quan hệ. (Tham chiếu: Chương 1 – Mục Ease of Use)"
+    },
+    {
+      "id": "087ebfc5-975b-4818-aa55-7d70634ea3eb",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Cấu trúc dữ liệu nào trong MongoDB cho phép biểu diễn các mối quan hệ phân cấp phức tạp (complex hierarchical relationships) chỉ trong một bản ghi duy nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Embedded documents và arrays (tài liệu nhúng và mảng)."
+        },
+        {
+          "id": "b",
+          "text": "Bảng trung gian (junction tables) và khóa ngoại (foreign keys)."
+        },
+        {
+          "id": "c",
+          "text": "Các hàng (rows) có độ dài cố định liên kết qua view."
+        },
+        {
+          "id": "d",
+          "text": "Các trigger tự động đồng bộ giữa nhiều collection độc lập."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng vì MongoDB thay thế 'row' bằng 'document', cho phép lồng ghép embedded documents và arrays để lưu toàn bộ cấu trúc phân cấp trong một document duy nhất. Phương án B mô tả cách tiếp cận của cơ sở dữ liệu quan hệ. Phương án C và D không phải cơ chế biểu diễn dữ liệu phân cấp trong một bản ghi của MongoDB. (Tham chiếu: Chương 1 – Mục Ease of Use)"
+    },
+    {
+      "id": "b6767377-f762-41b6-b9d0-934c9c1af4a6",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Việc không yêu cầu schema định nghĩa trước (no predefined schemas) mang lại lợi ích trực tiếp nào cho đội ngũ phát triển phần mềm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ngăn chặn lập trình viên thay đổi kiểu dữ liệu của trường sau khi đã tạo collection."
+        },
+        {
+          "id": "b",
+          "text": "Giảm dung lượng RAM cần thiết cho bộ đệm của storage engine xuống mức tối thiểu."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép thêm hoặc xóa trường linh hoạt, giúp lặp nhanh (quickly iterate) và thử nghiệm nhiều mô hình dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Tự động chuyển đổi mọi truy vấn phức tạp thành phép nối nhiều bảng không tốn chi phí."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì khi key và value không bị khóa chặt vào kiểu hay kích thước cố định, lập trình viên dễ dàng thêm/bớt field, đẩy nhanh tốc độ phát triển và thử nghiệm hàng chục mô hình dữ liệu trước khi chọn phương án tối ưu. Phương án A trái ngược với tính linh hoạt của schema-less. Phương án B và D không liên quan đến lợi ích của việc không có schema cố định. (Tham chiếu: Chương 1 – Mục Ease of Use)"
+    },
+    {
+      "id": "b5533822-5ecd-4de6-af28-ad0a3896beb5",
+      "order_index": 4,
+      "question_type": "multi_select",
+      "prompt": "Khi so sánh giữa mở rộng dọc (scaling up) và mở rộng ngang (scaling out) cho cơ sở dữ liệu, những nhận định nào sau đây là CHÍNH XÁC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scaling up cuối cùng sẽ chạm tới giới hạn vật lý mà tại đó không thể mua máy mạnh hơn dù với bất kỳ giá nào."
+        },
+        {
+          "id": "b",
+          "text": "Scaling out giúp tăng dung lượng lưu trữ và thông lượng đọc/ghi bằng cách bổ sung thêm server vào cluster."
+        },
+        {
+          "id": "c",
+          "text": "Việc quản trị một cluster gồm hàng nghìn máy chủ luôn đơn giản hơn quản trị một máy chủ duy nhất."
+        },
+        {
+          "id": "d",
+          "text": "Scaling up thường đòi hỏi chi phí phần cứng cao khi cần các máy chủ cấu hình rất lớn."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án A, B và D đều chính xác: nâng cấp một máy đơn lẻ (scaling up) vừa tốn kém vừa bị chặn bởi giới hạn vật lý, trong khi mở rộng ngang (scaling out) bổ sung server vào cluster để tăng dung lượng và thông lượng đọc/ghi với chi phí hợp lý hơn. Phương án C sai vì quản trị hàng nghìn máy chủ khó khăn hơn nhiều so với chăm sóc một máy đơn lẻ. (Tham chiếu: Chương 1 – Mục Designed to Scale)"
+    },
+    {
+      "id": "b0dd79cc-b205-40ad-b681-00acb82870d9",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Một hệ thống thương mại điện tử đang chạy MongoDB trên một node đơn lẻ và cần nâng cấp lên cluster nhiều shard để chịu tải dịp cao điểm. Điều gì xảy ra với mã nguồn nghiệp vụ của ứng dụng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải viết lại toàn bộ câu lệnh truy vấn để chỉ định rõ địa chỉ IP của từng shard."
+        },
+        {
+          "id": "b",
+          "text": "Phải tách toàn bộ embedded documents thành các bảng phẳng trước khi phân mảnh."
+        },
+        {
+          "id": "c",
+          "text": "Phải tắt tính năng định tuyến tự động để ứng dụng tự cân bằng tải thủ công."
+        },
+        {
+          "id": "d",
+          "text": "Logic ứng dụng có thể giữ nguyên vì cấu trúc liên kết (topology) của cluster là trong suốt với ứng dụng."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng vì topology của MongoDB (dù là single node hay cluster) hoàn toàn trong suốt (transparent) đối với ứng dụng; MongoDB tự động cân bằng dữ liệu, phân phối lại document và định tuyến đọc/ghi đến đúng máy. Các phương án A, B và C đều sai vì chúng phủ nhận tính trong suốt và khả năng tự động điều phối cluster của MongoDB. (Tham chiếu: Chương 1 – Mục Designed to Scale)"
+    },
+    {
+      "id": "c32802d2-e4b2-45e5-a017-f3db254fb7d8",
+      "order_index": 6,
+      "question_type": "multi_select",
+      "prompt": "Hệ thống lập chỉ mục (Indexing) của MongoDB hỗ trợ những khả năng nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các loại chỉ mục như unique, compound, geospatial và full-text."
+        },
+        {
+          "id": "b",
+          "text": "Secondary indexes trên các cấu trúc phân cấp như nested documents và arrays."
+        },
+        {
+          "id": "c",
+          "text": "Partial indexes chỉ lập chỉ mục cho các document thỏa mãn điều kiện lọc cụ thể."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ mục bắt buộc sử dụng khóa ngoại liên kết giữa hai cluster vật lý khác nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án A, B và C đúng vì MongoDB hỗ trợ generic secondary indexes, unique, compound, geospatial, full-text, lập chỉ mục trên nested documents/arrays, cũng như partial indexes để tăng hiệu quả và tiết kiệm dung lượng. Phương án D sai vì MongoDB không sử dụng mô hình khóa ngoại (foreign key) truyền thống của RDBMS. (Tham chiếu: Chương 1 – Mục Rich with Features…)"
+    },
+    {
+      "id": "8c43dc57-2eef-4488-a194-8bcfff974332",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Một nhóm phân tích dữ liệu muốn tính tổng doanh thu theo từng khu vực và lọc top sản phẩm ngay trên máy chủ database thay vì kéo toàn bộ dữ liệu thô về ứng dụng. Tính năng nào của MongoDB phù hợp nhất cho bài toán này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Aggregation framework hoạt động theo mô hình đường ống xử lý dữ liệu (data processing pipelines)."
+        },
+        {
+          "id": "b",
+          "text": "Capped collections giới hạn kích thước cố định cho dữ liệu nhật ký."
+        },
+        {
+          "id": "c",
+          "text": "Time-to-live (TTL) collections dùng để tự động xóa phiên đăng nhập hết hạn."
+        },
+        {
+          "id": "d",
+          "text": "Giao thức lưu trữ file lớn và siêu dữ liệu đi kèm (file metadata)."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng vì aggregation framework dựa trên data processing pipelines, cho phép xây dựng các bộ xử lý phân tích phức tạp qua chuỗi các stage đơn giản ngay phía server để tận dụng tối ưu hóa của database. Phương án B, C và D phục vụ các mục đích khác (log gần đây, dữ liệu tự hết hạn, và lưu file lớn). (Tham chiếu: Chương 1 – Mục Rich with Features…)"
+    },
+    {
+      "id": "058ef5db-4309-488d-afd0-de1b24358184",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "Để lưu trữ dữ liệu phiên đăng nhập (sessions) của người dùng và tự động loại bỏ chúng khi quá hạn nhằm tiết kiệm bộ nhớ, bạn nên sử dụng loại collection đặc biệt nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Capped collection."
+        },
+        {
+          "id": "b",
+          "text": "Time-to-live (TTL) collection."
+        },
+        {
+          "id": "c",
+          "text": "Sharded file collection."
+        },
+        {
+          "id": "d",
+          "text": "Static schema collection."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì TTL (time-to-live) collections được thiết kế chuyên biệt cho dữ liệu cần hết hạn tại một thời điểm nhất định, điển hình là session. Phương án A (capped collection) dùng cho dữ liệu kích thước cố định như log gần đây, không dựa trên thời gian hết hạn. Phương án C và D không phải tên loại collection đặc biệt được đề cập cho bài toán này. (Tham chiếu: Chương 1 – Mục Rich with Features…)"
+    },
+    {
+      "id": "630493e0-3941-4548-894f-6e2a9c08db34",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Một hệ thống giám sát chỉ cần giữ lại các bản ghi nhật ký (logs) gần nhất trong một vùng lưu trữ có dung lượng cố định. Loại collection nào đáp ứng đúng yêu cầu này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Partial collection."
+        },
+        {
+          "id": "b",
+          "text": "Geospatial collection."
+        },
+        {
+          "id": "c",
+          "text": "Capped (fixed-size) collection."
+        },
+        {
+          "id": "d",
+          "text": "Relational join collection."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì fixed-size (capped) collections được thiết kế để lưu trữ dữ liệu gần đây (recent data) như logs trong một kích thước cố định. Phương án A nhầm lẫn với partial indexes (chỉ mục có điều kiện lọc). Phương án B dùng cho dữ liệu không gian địa lý, còn phương án D không tồn tại trong MongoDB. (Tham chiếu: Chương 1 – Mục Rich with Features…)"
+    },
+    {
+      "id": "8650af82-948d-48b3-8a80-97e75b4f9c26",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Một bảng đơn hàng có hàng triệu bản ghi, nhưng ứng dụng chỉ thường xuyên tra cứu các đơn hàng đang ở trạng thái 'pending'. Để tăng hiệu quả truy vấn mà vẫn giảm dung lượng lưu trữ chỉ mục, giải pháp nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo full-text index trên toàn bộ mọi trường của collection."
+        },
+        {
+          "id": "b",
+          "text": "Tạo partial index giới hạn chỉ lập chỉ mục cho các document thỏa mãn bộ lọc điều kiện."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển toàn bộ collection sang dạng capped collection."
+        },
+        {
+          "id": "d",
+          "text": "Tắt hoàn toàn RAM cache trên WiredTiger storage engine."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì partial indexes chỉ lập chỉ mục cho những document khớp với criteria filter, giúp tăng hiệu quả và giảm đáng kể dung lượng lưu trữ cần thiết cho index. Phương án A làm phình kích thước index không cần thiết. Phương án C sẽ giới hạn kích thước collection và làm mất đơn hàng cũ. Phương án D làm giảm nghiêm trọng hiệu năng đọc ghi. (Tham chiếu: Chương 1 – Mục Rich with Features…)"
+    },
+    {
+      "id": "ffa8aa47-35f5-42d5-9a49-6e4017ca66c9",
+      "order_index": 11,
+      "question_type": "multi_select",
+      "prompt": "Phát biểu nào sau đây mô tả ĐÚNG về cách MongoDB xử lý phép nối (joins) và lý do kiến trúc đằng sau nó?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB hỗ trợ join ở mức hạn chế thông qua toán tử aggregation $lookup được giới thiệu từ phiên bản 3.2."
+        },
+        {
+          "id": "b",
+          "text": "Từ phiên bản 3.6, MongoDB cho phép join phức tạp hơn với nhiều điều kiện join và các unrelated subqueries."
+        },
+        {
+          "id": "c",
+          "text": "Việc hạn chế complex joins là quyết định kiến trúc nhằm ưu tiên khả năng mở rộng (scalability) trong hệ thống phân tán."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB không hỗ trợ bất kỳ hình thức kết hợp dữ liệu nào giữa các collection kể cả trong aggregation pipeline."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án A, B và C đúng: MongoDB không cung cấp complex joins truyền thống như RDBMS mà hỗ trợ hạn chế qua $lookup (từ bản 3.2) và mở rộng thêm nhiều điều kiện join cùng unrelated subqueries (từ bản 3.6), do các tính năng join phức tạp rất khó đạt hiệu năng cao trong hệ thống phân tán. Phương án D sai vì MongoDB vẫn hỗ trợ join hạn chế thông qua $lookup. (Tham chiếu: Chương 1 – Mục Rich with Features…)"
+    },
+    {
+      "id": "40e0ee2b-18d1-4021-ad08-3eb792341d06",
+      "order_index": 12,
+      "question_type": "multi_select",
+      "prompt": "Những cơ chế nào sau đây được MongoDB sử dụng để duy trì tốc độ cao và thông lượng lớn (high performance & throughput)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Áp dụng opportunistic locking trong WiredTiger storage engine để tối đa hóa concurrency."
+        },
+        {
+          "id": "b",
+          "text": "Tận dụng lượng RAM lớn nhất có thể làm bộ nhớ đệm (cache)."
+        },
+        {
+          "id": "c",
+          "text": "Cố gắng tự động lựa chọn chỉ mục phù hợp cho các truy vấn."
+        },
+        {
+          "id": "d",
+          "text": "Khóa toàn bộ database mỗi khi có một thao tác ghi để đảm bảo tuần tự tuyệt đối."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án A, B và C đúng vì MongoDB sử dụng opportunistic locking trong WiredTiger để tối đa hóa đồng thời và thông lượng, dùng tối đa RAM làm cache, và tự động chọn index phù hợp. Phương án D sai vì khóa toàn cục sẽ triệt tiêu khả năng xử lý đồng thời (concurrency). (Tham chiếu: Chương 1 – Mục …Without Sacrificing Speed)"
+    },
+    {
+      "id": "92680428-ae04-4bdc-8a6e-e8e3684150bb",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Vì sao MongoDB chủ động đẩy một số phần xử lý và logic về phía client (drivers hoặc mã ứng dụng) thay vì tích hợp mọi tính năng của RDBMS lên máy chủ database?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì máy chủ MongoDB không có khả năng thực thi bất kỳ phép tính hay aggregation nào."
+        },
+        {
+          "id": "b",
+          "text": "Để buộc lập trình viên phải nâng cấp phần cứng máy khách thay vì nâng cấp server."
+        },
+        {
+          "id": "c",
+          "text": "Vì ngôn ngữ lập trình phía client không thể đọc định dạng document nếu không tự xử lý."
+        },
+        {
+          "id": "d",
+          "text": "Để duy trì thiết kế tinh gọn (streamlined design), giúp database đạt được hiệu năng cao."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng vì việc offload một số xử lý và logic sang client (drivers hoặc application code) giúp MongoDB giữ được kiến trúc tinh gọn (streamlined design) — một trong những lý do cốt lõi mang lại tốc độ cao. Phương án A sai vì MongoDB vẫn có aggregation pipeline chạy ở server side. Phương án B và C đều sai lệch so với mục tiêu thiết kế tinh gọn của MongoDB. (Tham chiếu: Chương 1 – Mục …Without Sacrificing Speed)"
+    },
+    {
+      "id": "86f9f1a3-8d7d-4ebd-98ac-fa06abf6d67a",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Ba trụ cột mô tả chính xác nhất triết lý cốt lõi xuyên suốt dự án MongoDB là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tuân thủ chuẩn SQL tuyệt đối, schema cố định và mở rộng dọc."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ lưu trữ file nhị phân, không hỗ trợ index và chạy đơn máy."
+        },
+        {
+          "id": "c",
+          "text": "Dễ mở rộng (scalable), linh hoạt (flexible) và nhanh (fast)."
+        },
+        {
+          "id": "d",
+          "text": "Thay thế hoàn toàn ngôn ngữ ứng dụng bằng thủ tục lưu trữ phía server."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì mục tiêu trọng tâm của dự án MongoDB là xây dựng một kho dữ liệu đầy đủ tính năng (full-featured data store) đảm bảo ba yếu tố: scalable, flexible và fast. Các phương án A, B và D đều đi ngược lại bản chất hướng tài liệu, mở rộng ngang và thiết kế tinh gọn của MongoDB. (Tham chiếu: Chương 1 – Mục The Philosophy)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "e97bb763-a69f-4e4c-ac9e-465b9c8b6e80",
+      "order_index": 1,
+      "front_text": "Document-oriented database là gì và thay thế khái niệm nào của RDBMS?",
+      "back_text": "Là CSDL lưu trữ dữ liệu dưới dạng 'document' thay cho 'row' (hàng) trong CSDL quan hệ, giúp mô hình hóa dữ liệu linh hoạt và dễ scale out hơn.\nVí dụ: Một document user chứa luôn mảng địa chỉ thay vì tách bảng.",
+      "hint": "Thay thế khái niệm hàng"
+    },
+    {
+      "id": "5a48d1ce-ea37-48cd-855e-2cfb3d36a7d8",
+      "order_index": 2,
+      "front_text": "MongoDB biểu diễn các mối quan hệ phân cấp phức tạp trong một bản ghi bằng cách nào?",
+      "back_text": "Sử dụng embedded documents (tài liệu nhúng) và arrays (mảng) bên trong một document duy nhất, khớp tự nhiên với tư duy lập trình hướng đối tượng (OOP).\nQuy tắc nhớ: Nhúng để gom dữ liệu phân cấp vào 1 record.",
+      "hint": "Hai cấu trúc lồng nhau"
+    },
+    {
+      "id": "985dd889-9e00-48ec-8fd1-071688554c84",
+      "order_index": 3,
+      "front_text": "Ý nghĩa của 'no predefined schemas' (không có schema định nghĩa trước) trong MongoDB?",
+      "back_text": "Các key và value trong document không bị cố định kiểu dữ liệu hay kích thước. Lập trình viên có thể thêm/xóa field dễ dàng, lặp nhanh (iterate) và thử nghiệm nhiều mô hình dữ liệu.",
+      "hint": "Linh hoạt key và value"
+    },
+    {
+      "id": "26fe6a10-b9e7-4ca1-8a2a-53dd9d50ec83",
+      "order_index": 4,
+      "front_text": "Phân biệt Scaling up và Scaling out?",
+      "back_text": "- Scaling up: Mua máy lớn/mạnh hơn (đắt đỏ và sớm chạm giới hạn vật lý).\n- Scaling out: Phân vùng dữ liệu qua nhiều server thêm vào cluster (rẻ hơn, mở rộng tốt hơn, nhưng khó quản trị hàng nghìn máy).",
+      "hint": "Một máy lớn vs nhiều máy"
+    },
+    {
+      "id": "888486fa-33e1-4a0d-a7fc-fc6c313a2e5f",
+      "order_index": 5,
+      "front_text": "Sharding trong MongoDB tự động đảm nhận những công việc gì khi mở rộng cluster?",
+      "back_text": "MongoDB tự động cân bằng dữ liệu và tải (balancing data and load) trên toàn cluster, tự phân phối lại documents và định tuyến (routing) thao tác đọc/ghi tới đúng máy chủ.",
+      "hint": "Cân bằng và định tuyến"
+    },
+    {
+      "id": "5fb64c5f-7f7e-4c93-a2d7-4d89662bb3f4",
+      "order_index": 6,
+      "front_text": "Tính trong suốt của topology (Topology Transparency) có lợi ích gì cho lập trình viên?",
+      "back_text": "Ứng dụng không cần biết phía sau kết nối là 1 node hay cả cluster. Khi thay đổi topology để chịu tải cao hơn, logic ứng dụng (application logic) vẫn giữ nguyên.",
+      "hint": "Đổi cụm máy, giữ nguyên code"
+    },
+    {
+      "id": "09bc57c0-7e44-460b-83c5-7a689afbbba1",
+      "order_index": 7,
+      "front_text": "Ngoài CRUD, MongoDB hỗ trợ những loại chỉ mục (Indexing) nào?",
+      "back_text": "Hỗ trợ generic secondary indexes, unique, compound, geospatial, và full-text indexing; đặc biệt hỗ trợ lập chỉ mục trên nested documents và arrays.",
+      "hint": "Từ unique đến mảng lồng"
+    },
+    {
+      "id": "754c8cde-3c6d-4265-8bef-01fa838b692e",
+      "order_index": 8,
+      "front_text": "Aggregation framework của MongoDB hoạt động theo nguyên lý nào?",
+      "back_text": "Dựa trên khái niệm data processing pipelines (đường ống xử lý dữ liệu): dữ liệu đi qua chuỗi các stage đơn giản ngay phía server để tận dụng tối ưu hóa của database.",
+      "hint": "Đường ống xử lý phía server"
+    },
+    {
+      "id": "e18b5f1b-8948-4ae4-b5c5-44c72023eff2",
+      "order_index": 9,
+      "front_text": "Time-to-live (TTL) collections dùng để làm gì?",
+      "back_text": "Dùng cho dữ liệu cần tự động hết hạn tại một thời điểm xác định.\nVí dụ: Lưu trữ phiên đăng nhập (sessions) tự xóa sau khi hết phiên.",
+      "hint": "Dữ liệu tự hết hạn"
+    },
+    {
+      "id": "1a893696-19e2-4539-9f01-bfb1376d340c",
+      "order_index": 10,
+      "front_text": "Capped collections là gì và thường dùng trong trường hợp nào?",
+      "back_text": "Là các collection có kích thước cố định (fixed-size), chuyên dùng để lưu giữ dữ liệu gần đây (recent data).\nVí dụ: Lưu nhật ký hệ thống (logs).",
+      "hint": "Kích thước cố định cho log"
+    },
+    {
+      "id": "bf7a6556-fd12-4ab9-a320-ac4224bf4897",
+      "order_index": 11,
+      "front_text": "Partial indexes hoạt động như thế nào và mang lại lợi ích gì?",
+      "back_text": "Chỉ lập chỉ mục cho những document thỏa mãn một bộ lọc điều kiện (criteria filter), giúp tăng hiệu quả truy vấn và giảm dung lượng lưu trữ index.",
+      "hint": "Chỉ mục theo điều kiện lọc"
+    },
+    {
+      "id": "0b81c970-0ca9-48ed-a294-b04f0ff5fe92",
+      "order_index": 12,
+      "front_text": "MongoDB giải quyết nhu cầu lưu trữ tệp tin kích thước lớn bằng cách nào?",
+      "back_text": "Hỗ trợ một giao thức dễ sử dụng chuyên cho việc lưu trữ các tệp lớn (large files) cùng siêu dữ liệu (file metadata) đi kèm.",
+      "hint": "Giao thức lưu file và metadata"
+    },
+    {
+      "id": "eb634947-f3d4-45e9-b3b7-a55580d777ef",
+      "order_index": 13,
+      "front_text": "Cách MongoDB hỗ trợ phép nối (joins) qua các phiên bản 3.2 và 3.6?",
+      "back_text": "- Bản 3.2: Hỗ trợ join hạn chế qua toán tử aggregation $lookup.\n- Bản 3.6: Mở rộng hỗ trợ nhiều điều kiện join và các unrelated subqueries.",
+      "hint": "Toán tử $lookup qua hai bản"
+    },
+    {
+      "id": "5d7748a3-f2e6-485a-a5f7-f4b9e466bfcb",
+      "order_index": 14,
+      "front_text": "Tại sao MongoDB không hỗ trợ đầy đủ complex joins truyền thống như RDBMS?",
+      "back_text": "Đây là quyết định kiến trúc (architectural decision) để ưu tiên khả năng mở rộng (scalability), vì join phức tạp rất khó thực hiện hiệu quả trên hệ thống phân tán.",
+      "hint": "Đánh đổi hệ thống phân tán"
+    },
+    {
+      "id": "9ed24e51-7118-46d1-9adb-42b1259cb05b",
+      "order_index": 15,
+      "front_text": "WiredTiger storage engine và bộ nhớ RAM giúp MongoDB đạt tốc độ cao như thế nào?",
+      "back_text": "WiredTiger dùng opportunistic locking để tối đa hóa concurrency và throughput; đồng thời MongoDB dùng tối đa RAM làm cache và tự động chọn index phù hợp cho truy vấn.",
+      "hint": "Khóa lạc quan, RAM cache"
+    },
+    {
+      "id": "9620e4d4-306b-46f0-b066-17854e8ac2e8",
+      "order_index": 16,
+      "front_text": "Client-side offloading là gì và triết lý cốt lõi của MongoDB gồm 3 tính chất nào?",
+      "back_text": "- Client-side offloading: Đẩy một phần xử lý/logic sang drivers hoặc code ứng dụng để giữ server tinh gọn, đạt hiệu năng cao.\n- Triết lý 3 từ: Scalable (dễ mở rộng), Flexible (linh hoạt), Fast (nhanh).",
+      "hint": "Ba trụ cột thiết kế"
+    }
+  ],
+  "reading": {
+    "id": "c8fe567e-a1b0-470e-b8c7-6095288521f6",
+    "title": "Architectural Foundations of Scalable Document Databases",
+    "word_count": 520,
+    "estimated_minutes": 9,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Modern software applications increasingly generate vast, structurally varied datasets that strain the rigid architecture of traditional relational databases, where data must be normalized across separate tables. To address this architectural shift, document-oriented databases replace the conventional table row with a self-contained, richly structured unit known as a document. By permitting embedded documents and arrays within a single record, this model captures complex hierarchical relationships directly, mirroring how objects are structured in modern object-oriented programming languages. Equally important is the absence of a predefined schema: keys and values are not bound to fixed types or lengths, allowing engineers to add or remove fields rapidly, iterate on product features, and experiment with alternative data representations before committing to a final design."
+      },
+      {
+        "label": "B",
+        "text": "As network bandwidth expands and storage costs decline, even modest applications routinely accumulate terabytes of information, forcing engineering teams to confront how their data tier will grow without degrading responsiveness. Vertical scaling—upgrading to a larger, more powerful server—offers initial convenience but quickly becomes prohibitively expensive and eventually hits an absolute physical limit. Horizontal scaling, commonly referred to as scaling out, resolves this bottleneck by partitioning data across multiple commodity machines added to a cluster, thereby increasing both storage capacity and read-write throughput at a lower hardware cost. Although administering thousands of distributed nodes is inherently more complex than maintaining a single server, document databases simplify data splitting. Through automatic sharding, the cluster redistributes documents, balances workloads, and routes requests to the appropriate nodes, keeping the underlying topology completely transparent so application logic remains unchanged as deployments expand."
+      },
+      {
+        "label": "C",
+        "text": "Beyond basic create, read, update, and delete operations, a general-purpose data store must support sophisticated querying, sorting, range scans, and specialized data lifecycles to serve diverse workloads effectively. Comprehensive indexing capabilities—spanning generic secondary, unique, compound, geospatial, and full-text indexes—extend even to nested documents and arrays, ensuring fast retrieval across hierarchical structures without sacrificing modeling flexibility. For server-side analytics, an expressive aggregation framework processes records sequentially through modular pipeline stages that leverage internal database optimizations rather than transferring raw records over the network. Specialized structures further refine resource usage: time-to-live collections automatically purge expiring records such as user sessions, capped collections preserve recent entries like logs within a fixed size, and partial indexes restrict indexing to documents matching a criteria filter to conserve storage space. In addition, a dedicated protocol handles large binary files alongside their metadata."
+      },
+      {
+        "label": "D",
+        "text": "Sustaining high throughput under heavy concurrent workloads requires deliberate architectural trade-offs rather than blindly replicating every relational database feature. Complex multi-table joins, for instance, are notoriously difficult to execute efficiently across distributed nodes; consequently, document systems limit join operations to targeted mechanisms such as aggregation lookup stages, prioritizing horizontal scalability instead. At the storage layer, engines like WiredTiger employ opportunistic locking to maximize concurrency, while allocating as much available RAM as possible for caching and automatically selecting optimal query indexes. Furthermore, offloading certain processing tasks to client drivers or application code keeps the database server streamlined. By avoiding monolithic server-side complexity and emphasizing distributed resilience, these design choices converge on a unified engineering philosophy: delivering a full-featured data store that remains scalable, flexible, and fast across evolving workloads."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_information",
+      "summary_completion"
+    ],
+    "selection_rationale": "Bộ 3 dạng câu hỏi tfng, matching_information và summary_completion được lựa chọn để kiểm tra toàn diện các kỹ năng đọc hiểu học thuật theo chuẩn IELTS: (1) tfng đánh giá khả năng phân biệt chính xác khẳng định đúng, sai lệch và thông tin không được đề cập về schema linh hoạt, giới hạn phần cứng và storage engine; (2) matching_information rèn luyện kỹ năng định vị nhanh các luận điểm kiến trúc cụ thể (như đánh đổi join, OOP, TTL/capped collections) rải rác ở các đoạn văn; (3) summary_completion kiểm tra khả năng tổng hợp thuật ngữ kỹ thuật cốt lõi (aggregation framework, metadata, opportunistic locking, client drivers) đúng giới hạn số từ.",
+    "sections": [
+      {
+        "id": "70d24388-202e-46d1-ac03-d2079a5ee792",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Select TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "dbe552bf-d794-4962-8fb9-03b48d71d0d4",
+            "order_index": 1,
+            "prompt": "Document-oriented databases require every field within a collection to share identical data types and fixed lengths.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Equally important is the absence of a predefined schema: keys and values are not bound to fixed types or lengths, allowing engineers to add or remove fields rapidly, iterate on product features, and experiment with alternative data representations before committing to a final design."
+            },
+            "explanation": "Đoạn A nêu rõ sự vắng mặt của schema định nghĩa trước giúp keys và values không bị ràng buộc vào kiểu hoặc độ dài cố định, trái ngược hoàn toàn với phát biểu trong câu hỏi."
+          },
+          {
+            "id": "d2623592-9e4f-4e35-be03-fba8def072cb",
+            "order_index": 2,
+            "prompt": "Upgrading a single server to handle growing data eventually encounters a hardware ceiling that money cannot overcome.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Vertical scaling—upgrading to a larger, more powerful server—offers initial convenience but quickly becomes prohibitively expensive and eventually hits an absolute physical limit."
+            },
+            "explanation": "Đoạn B khẳng định vertical scaling (nâng cấp một server lớn hơn) nhanh chóng trở nên đắt đỏ và cuối cùng chạm tới một giới hạn vật lý tuyệt đối (absolute physical limit)."
+          },
+          {
+            "id": "76266e63-e822-4b7a-a9a6-723aac6658b2",
+            "order_index": 3,
+            "prompt": "Developers must rewrite their application logic whenever a database deployment transitions from a single server to a multi-node cluster.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Through automatic sharding, the cluster redistributes documents, balances workloads, and routes requests to the appropriate nodes, keeping the underlying topology completely transparent so application logic remains unchanged as deployments expand."
+            },
+            "explanation": "Đoạn B chỉ ra rằng cấu trúc liên kết (topology) hoàn toàn trong suốt nhờ automatic sharding nên logic ứng dụng (application logic) vẫn giữ nguyên không đổi."
+          },
+          {
+            "id": "54860b37-7c9b-4b1f-b22e-d43bdc83b573",
+            "order_index": 4,
+            "prompt": "The WiredTiger storage engine is licensed under an open-source agreement that prohibits commercial cloud hosting.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "At the storage layer, engines like WiredTiger employ opportunistic locking to maximize concurrency, while allocating as much available RAM as possible for caching and automatically selecting optimal query indexes."
+            },
+            "explanation": "Đoạn D chỉ đề cập WiredTiger sử dụng opportunistic locking để tối đa hóa đồng thời, không hề nhắc đến điều khoản bản quyền hay việc cấm lưu trữ đám mây thương mại."
+          }
+        ]
+      },
+      {
+        "id": "dc60c62c-4d5f-47d5-bc7c-47a582d0d0b9",
+        "engine": "matching",
+        "question_type": "matching_information",
+        "instruction": "The reading passage has four paragraphs, A–D. Which paragraph contains the following information? You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Paragraph A"
+          },
+          {
+            "id": "B",
+            "text": "Paragraph B"
+          },
+          {
+            "id": "C",
+            "text": "Paragraph C"
+          },
+          {
+            "id": "D",
+            "text": "Paragraph D"
+          }
+        ],
+        "items": [
+          {
+            "id": "b60f0d3d-3723-4d56-bb22-1a3ea0719445",
+            "order_index": 5,
+            "prompt": "An explanation of why complex multi-table joins are deliberately restricted in distributed document stores.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Complex multi-table joins, for instance, are notoriously difficult to execute efficiently across distributed nodes; consequently, document systems limit join operations to targeted mechanisms such as aggregation lookup stages, prioritizing horizontal scalability instead."
+            },
+            "explanation": "Đoạn D giải thích lý do các phép join phức tạp bị giới hạn là vì chúng rất khó thực thi hiệu quả trên các node phân tán, nhường chỗ cho ưu tiên mở rộng ngang."
+          },
+          {
+            "id": "ebd47418-47b0-43d9-b7aa-10086900f72d",
+            "order_index": 6,
+            "prompt": "A comparison between how hierarchical records are stored in document databases and how objects are structured in programming.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "By permitting embedded documents and arrays within a single record, this model captures complex hierarchical relationships directly, mirroring how objects are structured in modern object-oriented programming languages."
+            },
+            "explanation": "Đoạn A mô tả cách embedded documents và arrays phản ánh cấu trúc đối tượng trong các ngôn ngữ lập trình hướng đối tượng hiện đại."
+          },
+          {
+            "id": "9f54add8-7211-4e70-8d1b-84f87854af08",
+            "order_index": 7,
+            "prompt": "Details on specialized storage structures used for expiring session data and fixed-size log retention.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Specialized structures further refine resource usage: time-to-live collections automatically purge expiring records such as user sessions, capped collections preserve recent entries like logs within a fixed size, and partial indexes restrict indexing to documents matching a criteria filter to conserve storage space."
+            },
+            "explanation": "Đoạn C liệt kê cụ thể time-to-live collections cho session tự hết hạn và capped collections cho log có kích thước cố định."
+          },
+          {
+            "id": "b4a05600-060a-41e7-8115-fdb40841a2c4",
+            "order_index": 8,
+            "prompt": "Mention of the operational difficulty involved in managing a large fleet of distributed servers.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Although administering thousands of distributed nodes is inherently more complex than maintaining a single server, document databases simplify data splitting."
+            },
+            "explanation": "Đoạn B đề cập rằng việc quản trị hàng nghìn node phân tán vốn phức tạp hơn so với duy trì một máy chủ đơn lẻ."
+          }
+        ]
+      },
+      {
+        "id": "570d159a-790d-4457-a700-80a27d122def",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "blocks": [
+          {
+            "heading": "Features and Performance Design of Document Databases",
+            "body": "To support efficient queries over nested structures, document databases provide comprehensive indexing alongside an {{gap_1}} that processes analytics sequentially on the server. When storing large binary assets, a dedicated protocol manages both the files and their {{gap_2}}. To maintain high speed, the WiredTiger engine uses {{gap_3}} to boost concurrency and relies heavily on RAM for caching. Finally, delegating certain logic to {{gap_4}} or application code keeps the database server streamlined."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "054d2597-fe5e-409a-a37e-b6ad478917eb",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "aggregation framework"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "For server-side analytics, an expressive aggregation framework processes records sequentially through modular pipeline stages that leverage internal database optimizations rather than transferring raw records over the network."
+            },
+            "explanation": "Đoạn C nêu rõ 'aggregation framework' xử lý các bản ghi tuần tự qua các stage của pipeline ở phía server."
+          },
+          {
+            "id": "2f9b635a-f123-47ec-a973-c5e316e66bc2",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "metadata"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "In addition, a dedicated protocol handles large binary files alongside their metadata."
+            },
+            "explanation": "Đoạn C cho biết giao thức chuyên dụng xử lý các tệp nhị phân lớn cùng với 'metadata' của chúng."
+          },
+          {
+            "id": "d0d984fc-f2d0-45c8-b80a-328ff7fc4498",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "opportunistic locking"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "At the storage layer, engines like WiredTiger employ opportunistic locking to maximize concurrency, while allocating as much available RAM as possible for caching and automatically selecting optimal query indexes."
+            },
+            "explanation": "Đoạn D nêu WiredTiger sử dụng 'opportunistic locking' (2 từ) để tối đa hóa khả năng xử lý đồng thời."
+          },
+          {
+            "id": "a78691a6-5ed1-4c9f-81f1-36b5c04d8b2c",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "client drivers"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Furthermore, offloading certain processing tasks to client drivers or application code keeps the database server streamlined."
+            },
+            "explanation": "Đoạn D nói việc đẩy một số tác vụ xử lý sang 'client drivers' hoặc mã ứng dụng giúp máy chủ cơ sở dữ liệu luôn tinh gọn."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,751 @@
+{
+  "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+  "chapter_number": 20,
+  "slug": "ch-20-durability",
+  "title": "Chương 20: Durability (Tính bền vững dữ liệu & Journaling)",
+  "summary": "Chương 20 giải thích cách MongoDB đảm bảo tính bền vững dữ liệu (durability) ở cấp thành viên qua cơ chế journaling (WAL, checkpoint, WiredTigerLog), ở cấp cụm qua writeConcern (w, wtimeout, j: true) và readConcern (local, majority, linearizable), thiết lập writeConcern cho transaction, giới hạn trước lỗi phần cứng và kiểm tra hỏng dữ liệu bằng validate.",
+  "questions": [
+    {
+      "id": "b5ab898c-f28a-401a-ae0c-9ad3aa169af5",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "single_choice",
+      "prompt": "Trong kiến trúc lưu trữ mặc định của MongoDB (WiredTiger), chu kỳ ghi (flush) mặc định của **journal** và **checkpoint** (dữ liệu data files) xuống đĩa lần lượt là bao lâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Journal mỗi 100 ms; checkpoint mỗi 500 ms."
+        },
+        {
+          "id": "b",
+          "text": "Journal mỗi 50 ms; checkpoint mỗi 60 giây."
+        },
+        {
+          "id": "c",
+          "text": "Cả journal và checkpoint đều được ghi đồng thời mỗi 1 giây."
+        },
+        {
+          "id": "d",
+          "text": "Journal mỗi 60 giây; checkpoint mỗi 50 ms."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Mặc định MongoDB ghi các mục journal xuống đĩa mỗi 50 ms và ghi các file dữ liệu xuống đĩa (checkpoint) mỗi 60 giây. Journal giúp khôi phục các thay đổi phát sinh sau lần checkpoint gần nhất khi xảy ra sự cố. (Tham chiếu: Chương 20 – Mục Durability at the Member Level Through Journaling)",
+      "order_index": 1
+    },
+    {
+      "id": "d6cc739c-e1b7-42b3-b5df-4cfde99138ca",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "single_choice",
+      "prompt": "Kể từ MongoDB 4.0, định dạng của các bản ghi journal đối với các collection được sao chép (replicated collections) có đặc điểm gì nổi bật?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu dưới dạng văn bản JSON không nén để con người đọc trực tiếp."
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng chung định dạng với `oplog` (statement-based và có tính idempotent)."
+        },
+        {
+          "id": "c",
+          "text": "Dùng chung một định dạng duy nhất cho cả dữ liệu nghiệp vụ lẫn database `local`."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ ghi lại địa chỉ con trỏ bộ nhớ RAM thay vì các thay đổi dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Từ MongoDB 4.0, journal cho các collection được sao chép dùng chung định dạng với `oplog` — các câu lệnh statement-based mang tính idempotent, giúp áp dụng lại nhiều lần vẫn cho cùng một kết quả. Database `local` dùng định dạng riêng. (Tham chiếu: Chương 20 – Mục Durability at the Member Level Through Journaling)",
+      "order_index": 2
+    },
+    {
+      "id": "a6fd1bb0-bb9a-4a92-a962-e23934ba8017",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây là chính xác về tệp journal (`WiredTigerLog.<sequence>`) trong thư mục `dbPath/journal`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi bật `--journalCommitInterval`, giá trị hợp lệ nằm trong khoảng từ 1 ms đến 10.000 ms."
+        },
+        {
+          "id": "b",
+          "text": "Các tệp journal cũ được ghi trước lần checkpoint gần nhất sẽ được tự động xóa sau khi checkpoint mới hoàn tất."
+        },
+        {
+          "id": "c",
+          "text": "MongoDB nén dữ liệu ghi vào journal (trừ các bản ghi log rất nhỏ)."
+        },
+        {
+          "id": "d",
+          "text": "Mỗi tệp journal có kích thước tối đa xấp xỉ 100 MB trước khi MongoDB tạo tệp mới."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Tệp journal được nén, giới hạn ~100 MB mỗi tệp và tự động dọn dẹp sau khi checkpoint mới ghi xong. Giá trị hợp lệ của `--journalCommitInterval` chỉ từ 1 đến 500 ms (không phải 10.000 ms). (Tham chiếu: Chương 20 – Mục Durability at the Member Level Through Journaling)",
+      "order_index": 3
+    },
+    {
+      "id": "63a31074-bc9b-4f74-9e4c-c6a3a531be0f",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "single_choice",
+      "prompt": "Một ứng dụng thương mại điện tử gọi `insertOne` với `{ writeConcern: { w: \"majority\", wtimeout: 100 } }`. Nếu quá 100 ms mà dữ liệu chưa kịp sao chép tới đa số node trong replica set và lệnh trả về lỗi timeout, điều gì xảy ra với bản ghi trên node primary?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB KHÔNG hoàn tác các thay đổi dữ liệu đã thực hiện thành công trước khi hết thời gian `wtimeout`."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB tự động chuyển collection sang chế độ chỉ đọc trong 60 giây."
+        },
+        {
+          "id": "c",
+          "text": "Bản ghi bị xóa khỏi oplog nhưng vẫn giữ trong journal file."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB tự động hoàn tác (undo) bản ghi vừa chèn trên node primary."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đây là bẫy thường gặp với `wtimeout`: khi vượt quá `wtimeout`, MongoDB trả về lỗi nhưng KHÔNG tự động hủy bỏ dữ liệu đã ghi thành công trên primary; ứng dụng phải tự xử lý trạng thái và kiểm tra nguyên nhân timeout. (Tham chiếu: Chương 20 – Mục The w and wtimeout Options for writeConcern)",
+      "order_index": 4
+    },
+    {
+      "id": "bc50f232-92b8-4962-853c-8020b04ab145",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "single_choice",
+      "prompt": "Ý nghĩa của tùy chọn `j: true` trong `{ writeConcern: { w: \"majority\", j: true } }` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ xác nhận ghi thành công sau khi đa số thành viên replica set đã ghi thao tác xuống journal trên đĩa."
+        },
+        {
+          "id": "b",
+          "text": "Cho phép lệnh ghi thành công ngay cả khi toàn bộ node trong cụm đều mất kết nối."
+        },
+        {
+          "id": "c",
+          "text": "Bỏ qua quá trình ghi journal trên đĩa để giảm độ trễ xuống 0 ms."
+        },
+        {
+          "id": "d",
+          "text": "Ép buộc toàn bộ các node secondary thực hiện checkpoint ngay lập tức."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khi `j: true`, MongoDB chỉ trả về xác nhận thành công sau khi số lượng thành viên tương ứng với `w` (ở đây là `\"majority\"`) đã ghi thao tác vào on-disk journal, loại bỏ cửa sổ rủi ro ~100 ms mặc định nhưng có đánh đổi hiệu năng. (Tham chiếu: Chương 20 – Mục The j (Journaling) Option for writeConcern)",
+      "order_index": 5
+    },
+    {
+      "id": "3ad23933-3b9b-440b-8c64-fca27a27373b",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "single_choice",
+      "prompt": "Giá trị nào của tham số `w` trong `writeConcern` cho phép đảm bảo dữ liệu chỉ được xác nhận khi đã ghi tới ít nhất một thành viên replica set có gắn nhãn phần cứng cụ thể (ví dụ nhóm máy dùng ổ SSD)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một tag set (bộ nhãn) đã cấu hình cho các thành viên replica set"
+        },
+        {
+          "id": "b",
+          "text": "`w: \"local\"`"
+        },
+        {
+          "id": "c",
+          "text": "`w: 0`"
+        },
+        {
+          "id": "d",
+          "text": "`w: \"linearizable\"`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Ngoài `\"majority\"` hoặc một số nguyên từ 0 đến số thành viên trong replica set, ta có thể truyền một tag set vào `w` để đảm bảo ghi được xác nhận khi ít nhất một node khớp tag set đó đã lưu dữ liệu. (Tham chiếu: Chương 20 – Mục The w and wtimeout Options for writeConcern)",
+      "order_index": 6
+    },
+    {
+      "id": "10549e6e-7b5b-4ad5-90d3-f5b3b6bb919f",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt giữa **Read Preference** và **Read Concern** trong MongoDB là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Read Preference quyết định đọc dữ liệu từ thành viên nào (where), còn Read Concern quyết định mức độ nhất quán và cô lập của dữ liệu được đọc (when/what)."
+        },
+        {
+          "id": "b",
+          "text": "Read Preference chỉ dùng cho sharded cluster, còn Read Concern chỉ dùng cho standalone server."
+        },
+        {
+          "id": "c",
+          "text": "Hai khái niệm này là tên gọi khác nhau của cùng một tham số cấu hình."
+        },
+        {
+          "id": "d",
+          "text": "Read Concern mặc định là đọc từ secondary, còn Read Preference mặc định là `majority`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Read Preference xác định *nơi* đọc dữ liệu (mặc định là `primary`), trong khi Read Concern kiểm soát tính nhất quán và cô lập của dữ liệu trả về (ví dụ `local`, `majority`, `linearizable`). (Tham chiếu: Chương 20 – Mục Durability at a Cluster Level Using Read Concern)",
+      "order_index": 7
+    },
+    {
+      "id": "cb3497a8-fb18-4f06-8fa7-66aba4eb4aa7",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "single_choice",
+      "prompt": "Khi cần đọc dữ liệu từ replica set sao cho kết quả phản ánh đầy đủ mọi thao tác ghi đã được `majority` xác nhận hoàn tất trước khi lệnh đọc bắt đầu (và không bị rollback), nên chọn mức `readConcern` nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`w: 1`"
+        },
+        {
+          "id": "b",
+          "text": "`local`"
+        },
+        {
+          "id": "c",
+          "text": "`available`"
+        },
+        {
+          "id": "d",
+          "text": "`linearizable`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mức `local` (mặc định) có thể trả về dữ liệu chưa được đa số xác nhận nên có nguy cơ bị rollback. Mức `linearizable` (từ MongoDB 3.4) đảm bảo phản ánh mọi ghi nhận `majority` đã hoàn tất trước thời điểm lệnh đọc bắt đầu và có thể chờ ghi song song hoàn tất. (Tham chiếu: Chương 20 – Mục Durability at a Cluster Level Using Read Concern)",
+      "order_index": 8
+    },
+    {
+      "id": "29105c86-dcb0-4d0f-81c4-b2ec30309c14",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "multi_select",
+      "prompt": "Khi cấu hình `writeConcern` cho **multi-document transaction** trong replica set, những quy tắc nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu dùng `w: 1` cho transaction, dữ liệu vẫn có thể bị rollback nếu xảy ra failover trên replica set; nên dùng `w: \"majority\"` để đảm bảo bền vững."
+        },
+        {
+          "id": "b",
+          "text": "`writeConcern` phải được thiết lập ở cấp độ transaction (ví dụ trong `session.startTransaction()`), các `writeConcern` đặt riêng lẻ ở từng lệnh bên trong transaction sẽ bị bỏ qua."
+        },
+        {
+          "id": "c",
+          "text": "Không hỗ trợ thiết lập `writeConcern` bằng `0` (`w: 0`) cho transaction."
+        },
+        {
+          "id": "d",
+          "text": "Nếu một thao tác bên trong transaction bị lỗi, MongoDB tự động commit các thao tác đã chạy trước đó và chỉ bỏ qua thao tác lỗi."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Transaction hoạt động theo nguyên tắc toàn bộ cùng thành công hoặc cùng hủy bỏ (abort). `writeConcern` được áp dụng ở cấp transaction khi commit, không hỗ trợ `w: 0`, và nên dùng `w: \"majority\"` để tránh rollback khi failover. (Tham chiếu: Chương 20 – Mục Durability of Transactions Using a Write Concern)",
+      "order_index": 9
+    },
+    {
+      "id": "ca6ea68e-52d4-4303-9112-69694efb2ab7",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "single_choice",
+      "prompt": "Trong trường hợp ổ cứng giá rẻ báo cáo sai rằng dữ liệu đã ghi xong trong khi thực tế vẫn nằm trong hàng đợi bộ đệm (cache) rồi máy chủ bị sập, MongoDB xử lý ra sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lệnh `validate()` sẽ tự động khôi phục lại toàn bộ dữ liệu đã mất trên ổ đĩa hỏng."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB có cơ chế phần mềm tự động chống lại hoàn toàn việc ổ cứng báo cáo sai trạng thái ghi."
+        },
+        {
+          "id": "c",
+          "text": "Tùy chọn `j: true` luôn ép mọi loại ổ đĩa vật lý tắt hoàn toàn bộ nhớ đệm phần cứng."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB không thể bảo vệ khỏi lỗi phần cứng/filesystem hoặc việc đĩa báo sai; cần dùng replication để phòng vệ ở cấp hệ thống."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "MongoDB chỉ an toàn ngang mức hệ thống nền tảng bên dưới; nếu phần cứng hỏng hoặc ổ đĩa báo cáo sai trạng thái ghi, dữ liệu vẫn có thể mất. Do đó, cần triển khai replication trên nhiều máy độc lập để phòng ngừa. (Tham chiếu: Chương 20 – Mục What MongoDB Does Not Guarantee)",
+      "order_index": 10
+    },
+    {
+      "id": "0992469c-aad7-49da-a5b7-0a8784079afd",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "single_choice",
+      "prompt": "Để kiểm tra xem một collection (ví dụ `movies`) và toàn bộ các **index** đi kèm có bị hỏng dữ liệu (corruption) hay không, quản trị viên cần chạy lệnh nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`db.movies.validate({ full: true })` và kiểm tra trường `\"valid\"` cùng `indexDetails`."
+        },
+        {
+          "id": "b",
+          "text": "`db.movies.stats({ journal: true })`."
+        },
+        {
+          "id": "c",
+          "text": "`sh.status({ validate: true })`."
+        },
+        {
+          "id": "d",
+          "text": "`db.validate({ full: true })` ở cấp database."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Lệnh `validate` chỉ chạy được trên từng collection (không chạy toàn database). Để kiểm tra đầy đủ cả phần `indexDetails` (ngoài trường `\"valid\"` và `nInvalidDocuments`), bắt buộc phải truyền tùy chọn `{ full: true }`. (Tham chiếu: Chương 20 – Mục Checking for Corruption)",
+      "order_index": 11
+    },
+    {
+      "id": "e8c956dc-e082-4cb1-9889-ebb8cebdc775",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "question_type": "multi_select",
+      "prompt": "Khi kiểm tra kết quả trả về của lệnh `db.movies.validate({ full: true })`, những trường nào giúp quản trị viên phát hiện trực tiếp dấu hiệu hỏng dữ liệu hoặc lệch index?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`\"extraIndexEntries\"` và `\"missingIndexEntries\"`."
+        },
+        {
+          "id": "b",
+          "text": "`\"nInvalidDocuments\"`, `\"errors\"`, và `\"warnings\"`."
+        },
+        {
+          "id": "c",
+          "text": "`\"oplogReplayDurationMs\"`."
+        },
+        {
+          "id": "d",
+          "text": "`\"valid\"` (giá trị `false` cho biết có lỗi hỏng dữ liệu)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đầu ra của `validate({ full: true })` cung cấp trường `\"valid\"`, `nInvalidDocuments`, `errors`, `warnings`, `extraIndexEntries`, `missingIndexEntries` và `indexDetails` để xác định lỗi trên document hoặc index. (Tham chiếu: Chương 20 – Mục Checking for Corruption)",
+      "order_index": 12
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "bb928efb-9bae-4229-9bd5-242024feb448",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Durability trong cơ sở dữ liệu là gì?",
+      "back_text": "Là tính chất đảm bảo các thao tác ghi đã được commit vào cơ sở dữ liệu sẽ tồn tại vĩnh viễn, không bị mất ngay cả khi hệ thống gặp sự cố crash.",
+      "hint": "Ghi commit tồn tại vĩnh viễn",
+      "order_index": 1
+    },
+    {
+      "id": "8dec2516-60c8-4ecb-83fb-af25977ba14d",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Journal trong MongoDB là gì và nó có đảm bảo atomicity không?",
+      "back_text": "Journal là write-ahead log (WAL) ghi các thay đổi ra đĩa trước khi áp dụng vào dữ liệu chính để đảm bảo durability. MongoDB dùng cơ chế khác cho atomicity, không dùng WAL.",
+      "hint": "WAL đảm bảo durability",
+      "order_index": 2
+    },
+    {
+      "id": "15f12fe7-432d-406c-9c9f-3698921bb133",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Chu kỳ flush mặc định của Journal và Checkpoint trong WiredTiger?",
+      "back_text": "Journal được flush xuống đĩa mỗi 50 ms; dữ liệu chính (data files) được flush mỗi 60 giây (gọi là checkpoint).",
+      "hint": "50 ms vs 60 giây",
+      "order_index": 3
+    },
+    {
+      "id": "e1f05c16-8a01-41b8-8486-0b6623918938",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Khi server bị crash (`kill -9`), cửa sổ mất dữ liệu tối đa mặc định với journal là bao lâu?",
+      "back_text": "Tối đa khoảng 100 ms cuối cùng cộng thêm thời gian flush các bản ghi journal xuống đĩa.",
+      "hint": "Khoảng 100 ms mặc định",
+      "order_index": 4
+    },
+    {
+      "id": "9e90fe52-4959-4032-a6d4-554c454dc6d8",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Cách thức lưu trữ và dọn dẹp tệp `WiredTigerLog.<sequence>`?",
+      "back_text": "Lưu trong `dbPath/journal`, dữ liệu được nén (trừ bản ghi rất nhỏ), mỗi tệp tối đa ~100 MB. Các tệp journal cũ trước lần checkpoint gần nhất sẽ tự động bị xóa.",
+      "hint": "100 MB, tự xóa sau checkpoint",
+      "order_index": 5
+    },
+    {
+      "id": "9c384b01-941d-4366-b6b0-aee09132d472",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "2 cách giảm cửa sổ mất dữ liệu của journal nếu 100 ms là quá dài?",
+      "back_text": "1) Dùng cờ `--journalCommitInterval` (1–500 ms) khi khởi động `mongod`; 2) Đặt `j: true` trong `writeConcern` của thao tác ghi (cả hai đều giảm hiệu năng).",
+      "hint": "journalCommitInterval hoặc j: true",
+      "order_index": 6
+    },
+    {
+      "id": "998320f9-1116-4963-ad4e-acadedfc9ad0",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Cửa sổ định dạng journal từ MongoDB 4.0 có gì đặc biệt?",
+      "back_text": "Đối với các collection được sao chép, bản ghi journal dùng chung định dạng với `oplog` (statement-based và có tính idempotent).",
+      "hint": "Giống định dạng oplog",
+      "order_index": 7
+    },
+    {
+      "id": "b750f1cd-6836-4703-8a15-6cfc3f151f01",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Các giá trị hợp lệ của tham số `w` trong `writeConcern`?",
+      "back_text": "`\"majority\"` (đa số thành viên replica set), một số nguyên từ `0` đến tổng số thành viên, hoặc một `tag set` khớp cấu hình nhãn thành viên.",
+      "hint": "majority, số nguyên, tag set",
+      "order_index": 8
+    },
+    {
+      "id": "76a8fecd-6bed-4676-95a1-6b11ec56ee2c",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Điều gì xảy ra nếu lệnh ghi vượt quá `wtimeout`?",
+      "back_text": "MongoDB trả về lỗi timeout cho client, nhưng KHÔNG hoàn tác (undo) các thay đổi đã ghi thành công trước khi hết thời gian; ứng dụng phải tự kiểm tra và xử lý.",
+      "hint": "Không tự undo dữ liệu",
+      "order_index": 9
+    },
+    {
+      "id": "1dc0028b-2d39-4ecb-96e9-4b2fd9ccc3ce",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Tùy chọn `j: true` trong `writeConcern` làm gì?",
+      "back_text": "Yêu cầu MongoDB chỉ xác nhận ghi thành công sau khi số lượng thành viên theo `w` đã ghi thao tác xuống journal trên đĩa.",
+      "hint": "Đợi ghi journal trên đĩa",
+      "order_index": 10
+    },
+    {
+      "id": "ee328158-cd82-4883-bd73-794c8a47fa41",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Phân biệt `readPreference` và `readConcern`?",
+      "back_text": "`readPreference` chọn *nơi* đọc dữ liệu (mặc định là `primary`); `readConcern` quy định tính nhất quán và cô lập của dữ liệu được trả về (`local`, `majority`, `linearizable`).",
+      "hint": "Where vs When/Consistency",
+      "order_index": 11
+    },
+    {
+      "id": "0b6e440e-d2df-47bf-87c8-367df0b6b1af",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "So sánh 3 mức `readConcern`: `local`, `majority`, và `linearizable`?",
+      "back_text": "`local` (mặc định): có thể bị rollback; `majority`: chỉ trả dữ liệu bền vững đã được đa số xác nhận; `linearizable`: phản ánh mọi ghi `majority` đã xong trước khi đọc (có thể đợi ghi song song).",
+      "hint": "Ba mức độ nhất quán đọc",
+      "order_index": 12
+    },
+    {
+      "id": "c61b8041-b204-4ed7-9071-c0e0afe7f920",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Quy tắc đặt `writeConcern` cho Multi-Document Transaction?",
+      "back_text": "Phải đặt ở cấp transaction (`session.startTransaction({ writeConcern: ... })`); `writeConcern` trên từng lệnh con bị bỏ qua. Không hỗ trợ `w: 0`; nên dùng `w: \"majority\"` để tránh rollback khi failover.",
+      "hint": "Đặt ở cấp transaction",
+      "order_index": 13
+    },
+    {
+      "id": "e85df413-9545-4380-a272-2cb67299dcf4",
+      "chapter_id": "06e18d81-a863-498c-a187-90da7c1bf0c0",
+      "front_text": "Lệnh kiểm tra hỏng dữ liệu (corruption) trên collection và index?",
+      "back_text": "`db.<collection>.validate({ full: true })` — kiểm tra trường `\"valid\"`, `nInvalidDocuments`, `errors`, `extraIndexEntries`, `missingIndexEntries` và `indexDetails`.",
+      "hint": "validate với full: true",
+      "order_index": 14
+    }
+  ],
+  "reading": {
+    "id": "354af3db-a382-4b21-937e-8e8f2f33109a",
+    "title": "Journaling, Replication Concerns, and Fault Boundaries in MongoDB Durability",
+    "word_count": 513,
+    "estimated_minutes": 5,
+    "selected_types": [
+      "matching_headings",
+      "tfng",
+      "summary_completion"
+    ],
+    "selection_rationale": "Bài đọc Chương 20 được chia thành 5 đoạn theo mạch logic rõ ràng từ member đến cluster và giới hạn phần cứng (phù hợp matching_headings), chứa nhiều quy tắc dễ nhầm lẫn về wtimeout/transaction/hardware (phù hợp tfng), và có nhiều thông số kỹ thuật chuẩn xác về journaling (phù hợp summary_completion).",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Database durability guarantees that once a write operation is committed, the modified data will survive server crashes or unexpected shutdowns. In MongoDB deployments—typically built around a three-member replica set or larger sharded clusters—durability must be engineered at both the individual member level and the cluster level. On each member, MongoDB relies on a write-ahead log known as the journal to record impending changes to disk before applying them to database data files. Beginning in MongoDB 4.0, journal entries for replicated collections share the idempotent, statement-based format of the replication oplog. While WiredTiger flushes data files to disk every 60 seconds during a checkpoint, it flushes journal entries every 50 milliseconds by default, capping potential crash losses at roughly 100 milliseconds plus flush latency."
+      },
+      {
+        "label": "B",
+        "text": "Journal files reside in a journal subdirectory under dbPath using sequentially numbered names such as WiredTigerLog.0000000001. Except for tiny log records, MongoDB compresses journal entries and rotates to a new file once the current file reaches approximately 100 MB. Because the journal is only needed to replay operations executed after the most recent checkpoint, MongoDB automatically deletes older journal files whenever a new checkpoint completes. Administrators seeking tighter durability can lower the flush interval from 50 milliseconds using the --journalCommitInterval option (accepting 1 to 500 milliseconds) or require immediate journaling per operation via write concern, though both choices impose a measurable performance penalty."
+      },
+      {
+        "label": "C",
+        "text": "At the cluster level, network partitions or data center outages can prevent writes from reaching a majority of replica set members, causing unacknowledged writes to roll back once the cluster heals. Applications control this risk through writeConcern parameters specified on insert and update methods. Setting w to \"majority\", an integer, or a replica set tag set defines how many or which members must acknowledge a write, while j: true requires those members to persist the operation to their on-disk journals before replying. When wtimeout is configured, exceeding the time limit returns an error to the client, yet MongoDB does not undo modifications already applied prior to the timeout."
+      },
+      {
+        "label": "D",
+        "text": "Durability guarantees also depend on how applications read data and coordinate multi-document transactions. Unlike read preferences, which select which replica set member serves a query, readConcern governs data consistency and isolation. The default \"local\" readConcern may expose uncommitted writes subject to rollback, whereas \"majority\" returns only durable majority-acknowledged data and \"linearizable\" ensures visibility of all majority-acknowledged writes completed before the read began. For multi-document transactions, write concern must be declared at transaction startup rather than on individual inner operations; w: 0 is unsupported, w: 1 risks rollback during failover, and w: \"majority\" preserves durability across failovers."
+      },
+      {
+        "label": "E",
+        "text": "Nevertheless, database software cannot overcome faulty hardware or filesystem bugs. If a disk corrupts blocks or prematurely reports a write as complete while it remains buffered in volatile cache, MongoDB cannot prevent data loss; maintaining replica sets across independent machines remains the essential defense. When corruption is suspected, administrators can inspect an individual collection—though not an entire database at once—by executing validate({ full: true }), which verifies both document records and indexDetails and reports anomalies through fields such as valid, errors, and missingIndexEntries."
+      }
+    ],
+    "sections": [
+      {
+        "id": "753a0939-3714-4907-84d4-0f6008811413",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "The passage has five paragraphs, A–E. Choose the correct heading for each paragraph from the list of headings below (i–vii).",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "i",
+            "text": "Cluster-wide write acknowledgments and timeout behavior"
+          },
+          {
+            "id": "ii",
+            "text": "Journal file lifecycle, compression, and flush tuning"
+          },
+          {
+            "id": "iii",
+            "text": "Hardware limitations and collection corruption diagnostics"
+          },
+          {
+            "id": "iv",
+            "text": "Foundations of durability and member-level write-ahead logging"
+          },
+          {
+            "id": "v",
+            "text": "Read isolation levels and transactional write concerns"
+          },
+          {
+            "id": "vi",
+            "text": "Configuring sharded collection chunk sizes during failover"
+          },
+          {
+            "id": "vii",
+            "text": "Replacing WiredTiger checkpoints with in-memory storage"
+          }
+        ],
+        "items": [
+          {
+            "id": "08ec6d0b-48c0-4fde-89e4-211d483cd3d1",
+            "order_index": 1,
+            "prompt": "Paragraph A",
+            "correct_option_id": "iv",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "On each member, MongoDB relies on a write-ahead log known as the journal to record impending changes to disk before applying them to database data files."
+            },
+            "explanation": "Đoạn A trình bày khái niệm durability và cơ chế write-ahead log (journal) ở cấp độ từng thành viên."
+          },
+          {
+            "id": "3c9c5ddb-2547-4826-a4c4-d970d1cfcda6",
+            "order_index": 2,
+            "prompt": "Paragraph B",
+            "correct_option_id": "ii",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "MongoDB automatically deletes older journal files whenever a new checkpoint completes."
+            },
+            "explanation": "Đoạn B mô tả vòng đời tệp journal (nén, xoay vòng 100 MB, tự xóa sau checkpoint) và cách tinh chỉnh chu kỳ flush."
+          },
+          {
+            "id": "9f878c76-4c7b-4bb0-9f8f-a388997d1607",
+            "order_index": 3,
+            "prompt": "Paragraph C",
+            "correct_option_id": "i",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Applications control this risk through writeConcern parameters specified on insert and update methods."
+            },
+            "explanation": "Đoạn C giải thích cơ chế `writeConcern` (`w`, `j: true`) ở cấp độ cụm và hành vi khi vượt quá `wtimeout`."
+          },
+          {
+            "id": "7c8a3357-ea21-4d32-9f6a-72bc42559729",
+            "order_index": 4,
+            "prompt": "Paragraph D",
+            "correct_option_id": "v",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Durability guarantees also depend on how applications read data and coordinate multi-document transactions."
+            },
+            "explanation": "Đoạn D phân tích các mức cô lập khi đọc (`readConcern`) và cách đặt `writeConcern` cho multi-document transactions."
+          },
+          {
+            "id": "fbf7f885-222c-4eac-aad6-4de0e87e2075",
+            "order_index": 5,
+            "prompt": "Paragraph E",
+            "correct_option_id": "iii",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Nevertheless, database software cannot overcome faulty hardware or filesystem bugs."
+            },
+            "explanation": "Đoạn E nêu rõ giới hạn trước lỗi phần cứng/filesystem và cách dùng lệnh `validate({ full: true })` kiểm tra hỏng dữ liệu."
+          }
+        ]
+      },
+      {
+        "id": "89c0d7e6-fb5a-475a-9858-3dfbfbe90a17",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "3169a730-e8a7-41c2-bcaa-4ac79eb3584e",
+            "order_index": 6,
+            "prompt": "If a write operation exceeds its wtimeout limit, MongoDB automatically rolls back any modifications it already applied prior to the timeout.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "exceeding the time limit returns an error to the client, yet MongoDB does not undo modifications already applied prior to the timeout."
+            },
+            "explanation": "Khẳng định sai (FALSE): đoạn C nêu rõ MongoDB không tự hoàn tác (does not undo) các thay đổi đã thực hiện trước khi hết `wtimeout`."
+          },
+          {
+            "id": "ff49a297-3677-4a65-bce8-7ef5224837b3",
+            "order_index": 7,
+            "prompt": "Inside a multi-document transaction, any write concern specified on an individual inner operation overrides the transaction-level setting.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "For multi-document transactions, write concern must be declared at transaction startup rather than on individual inner operations"
+            },
+            "explanation": "Khẳng định sai (FALSE): `writeConcern` phải khai báo ở mức bắt đầu transaction, không phải trên từng thao tác con bên trong."
+          },
+          {
+            "id": "e9d0baa6-b04b-4a1f-8167-e95f305429a2",
+            "order_index": 8,
+            "prompt": "The validate({ full: true }) command can be executed on a single collection to inspect both its documents and its indexes.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "administrators can inspect an individual collection—though not an entire database at once—by executing validate({ full: true }), which verifies both document records and indexDetails"
+            },
+            "explanation": "Khẳng định đúng (TRUE): đoạn E xác nhận `validate({ full: true })` chạy trên từng collection và kiểm tra cả document lẫn `indexDetails`."
+          }
+        ]
+      },
+      {
+        "id": "179d5ce5-e5d9-41b2-9df2-5feddb50ab97",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "heading": "MongoDB Member-Level Journaling",
+            "body": "WiredTiger writes data files to disk every 60 seconds during a {{gap_1}}, whereas journal entries are flushed every 50 milliseconds by default. Each journal file is stored under dbPath and rotates after reaching about {{gap_2}}. To reduce the flush interval below the default, administrators can adjust the {{gap_3}} startup parameter between 1 and 500 milliseconds."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "79c5b328-f837-47d4-834f-a0b58b588db3",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "checkpoint"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "While WiredTiger flushes data files to disk every 60 seconds during a checkpoint"
+            },
+            "explanation": "Đoạn A cho biết chu kỳ 60 giây ghi file dữ liệu xuống đĩa được gọi là `checkpoint`."
+          },
+          {
+            "id": "f7d873f5-d896-4460-8762-6ee8f3b918bb",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "100 MB"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "rotates to a new file once the current file reaches approximately 100 MB."
+            },
+            "explanation": "Đoạn B nêu rõ tệp journal sẽ xoay vòng sang tệp mới khi đạt xấp xỉ `100 MB`."
+          },
+          {
+            "id": "9982e1c1-afd1-4db0-bf85-510aff710517",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "--journalCommitInterval"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Administrators seeking tighter durability can lower the flush interval from 50 milliseconds using the --journalCommitInterval option"
+            },
+            "explanation": "Đoạn B chỉ ra tùy chọn dòng lệnh `--journalCommitInterval` dùng để giảm chu kỳ ghi journal."
+          }
+        ]
+      }
+    ]
+  }
+}

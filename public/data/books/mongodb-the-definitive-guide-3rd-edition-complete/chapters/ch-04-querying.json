@@ -1,0 +1,1246 @@
+{
+  "chapter_id": "6979a131-d489-42d5-bddd-31af6ea522da",
+  "chapter_number": 4,
+  "slug": "ch-04-querying",
+  "title": "Chương 4: Querying (Truy vấn dữ liệu)",
+  "summary": "Chương 4 trình bày toàn diện cơ chế truy vấn dữ liệu trong MongoDB thông qua `find()` và `findOne()`, từ khớp điều kiện cơ bản, projection, giới hạn hằng số của query document đến các toán tử so sánh, logic (`$in`, `$nin`, `$or`, `$not`), xử lý `null` và `$regex`. Chương học cũng đi sâu vào các kỹ thuật và bẫy thường gặp khi truy vấn mảng (`$all`, `$size`, `$slice`, `$`, `$elemMatch`, `min`/`max`), embedded document (dot notation), `$where` so với `$expr`, cùng cơ chế vận hành của cursor (`limit`, `skip`, `sort`, thứ tự so sánh kiểu BSON, phân trang tránh `skip` lớn, lấy mẫu ngẫu nhiên và vòng đời `immortal` cursor).",
+  "questions": [
+    {
+      "id": "e40b09a2-bbdf-4bd6-a701-be2c373f695f",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Khi gọi `db.users.find()` mà không truyền bất kỳ đối số nào, MongoDB sẽ xử lý truy vấn như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mặc định dùng tiêu chí `{}` để khớp toàn bộ document trong collection và trả về theo từng batch"
+        },
+        {
+          "id": "b",
+          "text": "Trả về duy nhất document đầu tiên được chèn vào collection dưới dạng JSON object"
+        },
+        {
+          "id": "c",
+          "text": "Ném ra lỗi cú pháp vì phương thức `find()` bắt buộc phải có ít nhất một điều kiện lọc"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ trả về trường `_id` của tất cả document nhằm tiết kiệm băng thông mạng"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khi không truyền query document cho `find()`, MongoDB mặc định sử dụng `{}` (empty query document), khớp mọi document trong collection và trả về kết quả thông qua cursor theo từng batch. Trả về một document duy nhất là hành vi của `findOne()`, còn chỉ lấy `_id` đòi hỏi phải truyền projection ở đối số thứ hai. (Tham chiếu: Chương 4 – Mục Introduction to find)"
+    },
+    {
+      "id": "24f8a781-9e56-4663-af8b-d9c6e8281e0d",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Trong projection (đối số thứ hai của `find`), câu lệnh nào trả về CHỈ trường `username` và loại bỏ hoàn toàn trường `_id`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`db.users.find({}, {\"username\": 1})`"
+        },
+        {
+          "id": "b",
+          "text": "`db.users.find({}, {\"username\": 1, \"_id\": 0})`"
+        },
+        {
+          "id": "c",
+          "text": "`db.users.find({\"_id\": 0}, {\"username\": 1})`"
+        },
+        {
+          "id": "d",
+          "text": "`db.users.find({}, {\"username\": 1, \"email\": 0})`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trường `_id` luôn được trả về theo mặc định ngay cả khi không được yêu cầu trong projection. Để ẩn `_id` và chỉ giữ lại `username`, bạn phải tường minh đặt `\"_id\": 0` bên cạnh `\"username\": 1`. Lưu ý đặt `\"_id\": 0` ở đối số thứ nhất sẽ biến nó thành điều kiện lọc chứ không phải projection. (Tham chiếu: Chương 4 – Mục Specifying Which Keys to Return)"
+    },
+    {
+      "id": "e842c840-929e-4c1f-aa01-7f04e84270ac",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Một hệ thống kho hàng lưu mỗi sản phẩm với hai trường `in_stock` và `num_sold`. Để kiểm tra sản phẩm nào có `in_stock` bằng với `num_sold`, tại sao `db.stock.find({\"in_stock\": \"this.num_sold\"})` KHÔNG hoạt động như mong đợi?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì MongoDB không hỗ trợ dấu gạch dưới `_` trong tên trường khi dùng ở vế phải của biểu thức lọc"
+        },
+        {
+          "id": "b",
+          "text": "Vì từ khóa `this` chỉ khả dụng trong `findOne()`, không dùng được trong `find()`"
+        },
+        {
+          "id": "c",
+          "text": "Vì giá trị trong query document thông thường phải là hằng số đối với database, không thể tham chiếu giá trị của một key khác trong cùng document"
+        },
+        {
+          "id": "d",
+          "text": "Vì so sánh hai trường số học bắt buộc phải dùng toán tử `$eq` thay vì dấu hai chấm `:`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong truy vấn `find()` thông thường, giá trị của query document phải là hằng số ở phía database (có thể là biến trong code ứng dụng, nhưng không thể tham chiếu tới trường khác trong chính document đó). Giải pháp hiệu năng tốt hơn là tái cấu trúc schema (ví dụ dùng `initial_stock` và giảm dần `in_stock` về `0`), hoặc dùng `$expr` / `$where` khi thực sự cần. (Tham chiếu: Chương 4 – Mục Limitations)"
+    },
+    {
+      "id": "92aa93b7-c464-4dd1-ae3e-0280eafecfbb",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Khi cần tìm các người dùng đăng ký tài khoản trước ngày 01/01/2007 trong MongoDB, vì sao nên dùng toán tử phạm vi (`$lt`) với `new Date(\"01/01/2007\")` thay vì khớp chính xác (`exact match`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì toán tử `=` không hỗ trợ kiểu dữ liệu `Date` trong BSON"
+        },
+        {
+          "id": "b",
+          "text": "Vì `new Date()` luôn trả về chuỗi ký tự nên không thể so sánh trực tiếp"
+        },
+        {
+          "id": "c",
+          "text": "Vì truy vấn khớp chính xác trên `Date` sẽ tự động bỏ qua các bản ghi có trường `_id`"
+        },
+        {
+          "id": "d",
+          "text": "Vì kiểu `Date` được lưu với độ chính xác đến từng millisecond nên khớp chính xác hiếm khi khớp đúng cả ngày/tuần/tháng mong muốn"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "MongoDB lưu trữ dữ liệu `Date` với độ chính xác tới millisecond. Do đó, việc tìm kiếm theo một mốc thời gian hoặc khoảng thời gian (như trước một ngày, trong một tuần hay một tháng) cần sử dụng các toán tử phạm vi như `$lt`, `$lte`, `$gt`, `$gte` thay vì khớp chính xác. (Tham chiếu: Chương 4 – Mục Query Conditionals)"
+    },
+    {
+      "id": "6d548de2-7aac-42ee-a3e0-afc8f6848e88",
+      "order_index": 5,
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG khi so sánh hai toán tử `$in` và `$or` trong MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$in` dùng để khớp nhiều giá trị (có thể khác kiểu dữ liệu) trên cùng một key, còn `$or` hỗ trợ điều kiện trên nhiều key khác nhau"
+        },
+        {
+          "id": "b",
+          "text": "`$or` luôn chạy nhanh hơn `$in` vì trình tối ưu truy vấn ưu tiên xử lý mảng điều kiện tách biệt"
+        },
+        {
+          "id": "c",
+          "text": "Nên ưu tiên dùng `$in` thay cho `$or` bất cứ khi nào có thể vì query optimizer xử lý `$in` hiệu quả hơn"
+        },
+        {
+          "id": "d",
+          "text": "`$in` chỉ chấp nhận các phần tử cùng kiểu dữ liệu trong mảng tiêu chí"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "`$in` cho phép kiểm tra một key có khớp với bất kỳ giá trị nào trong mảng (thậm chí khác kiểu dữ liệu, rất hữu ích khi migrate schema), và được query optimizer tối ưu tốt hơn `$or`. Ngược lại, `$or` tổng quát hơn vì kết hợp được điều kiện trên nhiều key khác nhau. (Tham chiếu: Chương 4 – Mục OR Queries)"
+    },
+    {
+      "id": "66f07f2d-16b5-43fa-ad0d-74b3f374eed4",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Truy vấn `db.users.find({\"id_num\": {\"$not\": {\"$mod\": [5, 1]}}})` sẽ trả về các document có giá trị `id_num` như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các số chia hết cho 5 (số dư bằng 0)"
+        },
+        {
+          "id": "b",
+          "text": "Các số không có số dư là 1 khi chia cho 5 (như 2, 3, 4, 5, 7, 8...)"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ các số có giá trị nhỏ hơn 5 và khác 1"
+        },
+        {
+          "id": "d",
+          "text": "Tất cả document ngoại trừ các document có `id_num` bằng 5 hoặc bằng 1"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`$mod: [5, 1]` khớp các giá trị chia cho 5 dư 1 (1, 6, 11, 16...). Toán tử meta `$not` phủ định tiêu chí đứng sau nó, nên truy vấn sẽ trả về tất cả các document có `id_num` không thuộc nhóm chia 5 dư 1 (bao gồm cả 2, 3, 4, 5, 7...). (Tham chiếu: Chương 4 – Mục $not)"
+    },
+    {
+      "id": "90dcf122-47d4-47a2-a5a6-c50222646e91",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Nếu một collection chứa 3 document `{y: null}`, `{y: 1}`, `{y: 2}`, kết quả của truy vấn `db.c.find({\"z\": null})` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không trả về document nào vì không có document nào chứa trường `z`"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ trả về `{y: null}` vì MongoDB ánh xạ mọi trường `null` về cùng một bucket"
+        },
+        {
+          "id": "c",
+          "text": "Báo lỗi vì trường `z` chưa được khai báo trong schema của collection"
+        },
+        {
+          "id": "d",
+          "text": "Trả về cả 3 document vì giá trị `null` trong truy vấn cũng khớp với trạng thái 'không tồn tại key đó'"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong MongoDB, truy vấn `{\"z\": null}` không chỉ khớp document có `z` mang giá trị `null` mà còn khớp mọi document không hề có trường `z` (does not exist). Để chỉ lấy document thực sự có trường `z` bằng `null`, cần viết `{\"z\": {\"$eq\": null, \"$exists\": true}}`. (Tham chiếu: Chương 4 – Mục null)"
+    },
+    {
+      "id": "67983ca2-5e1e-42ae-b641-1c6fb9428138",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Trong trường hợp nào MongoDB có thể tận dụng index (chỉ mục) trên trường chuỗi khi thực hiện truy vấn bằng `$regex`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi biểu thức là prefix regex phân biệt hoa thường bắt đầu bằng `^` hoặc `\\A` (ví dụ `/^joey/`)"
+        },
+        {
+          "id": "b",
+          "text": "Khi biểu thức có cờ không phân biệt hoa thường `i` kết hợp neo đầu dòng (ví dụ `/^joey/i`)"
+        },
+        {
+          "id": "c",
+          "text": "Khi biểu thức tìm kiếm chuỗi con ở bất kỳ vị trí nào (ví dụ `/joey/`)"
+        },
+        {
+          "id": "d",
+          "text": "MongoDB không bao giờ sử dụng được index cho bất kỳ truy vấn `$regex` nào"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "MongoDB dùng thư viện PCRE cho regex. Nếu biểu thức là prefix expression (bắt đầu bằng `^` hoặc `\\A`) và phân biệt chữ hoa/thường (case-sensitive), MongoDB có thể dùng index để thu hẹp phạm vi tìm kiếm theo tiền tố. Nếu thêm cờ `/i` (case-insensitive), index sẽ không được sử dụng. (Tham chiếu: Chương 4 – Mục Regular Expressions)"
+    },
+    {
+      "id": "1052d865-ba75-4ff6-a550-e171bc958d42",
+      "order_index": 9,
+      "question_type": "multi_select",
+      "difficulty": "concept",
+      "prompt": "Cho document `{\"_id\": 1, \"fruit\": [\"apple\", \"banana\", \"peach\"]}` trong collection `food`. Những truy vấn nào sau đây SẼ khớp với document này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`db.food.find({\"fruit\": [\"banana\", \"apple\", \"peach\"]})`"
+        },
+        {
+          "id": "b",
+          "text": "`db.food.find({\"fruit\": \"banana\"})`"
+        },
+        {
+          "id": "c",
+          "text": "`db.food.find({\"fruit.2\": \"peach\"})`"
+        },
+        {
+          "id": "d",
+          "text": "`db.food.find({\"fruit\": {\"$all\": [\"peach\", \"apple\"]}})`"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Truy vấn mảng theo giá trị đơn (`\"fruit\": \"banana\"`), theo chỉ mục 0-based (`\"fruit.2\": \"peach\"` ứng với phần tử thứ 3), hoặc bằng `$all` (không quan tâm thứ tự) đều khớp. Phương án a sai vì khớp chính xác toàn bộ mảng yêu cầu đúng cả số lượng phần tử lẫn thứ tự xuất hiện. (Tham chiếu: Chương 4 – Mục Querying Arrays)"
+    },
+    {
+      "id": "62f2955a-72df-4911-b847-a073330fd13f",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Điều nào sau đây mô tả chính xác hành vi của toán tử `$all` khi truy vấn mảng trong MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc mảng trong document chỉ được chứa đúng các phần tử liệt kê và theo đúng thứ tự"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ trả về document nếu mảng có độ dài bằng đúng số phần tử truyền vào `$all`"
+        },
+        {
+          "id": "c",
+          "text": "Khớp các document có mảng chứa tất cả phần tử được liệt kê, không phụ thuộc thứ tự và cho phép mảng có thêm phần tử khác"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ hoạt động khi truyền vào từ hai phần tử trở lên, nếu truyền một phần tử sẽ báo lỗi"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`$all` kiểm tra xem mảng có chứa đầy đủ các phần tử chỉ định hay không, bất kể thứ tự sắp xếp hay sự hiện diện của các phần tử dư thừa khác. Nếu truyền mảng một phần tử `{fruit: {$all: ['apple']}}`, kết quả tương đương hoàn toàn với `{fruit: 'apple'}`. (Tham chiếu: Chương 4 – Mục “$all”)"
+    },
+    {
+      "id": "9d6bde28-11bf-45c2-9ccd-2fa32f842711",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Vì `$size` không thể kết hợp trực tiếp với `$gt` (như tìm mảng có hơn 3 phần tử), cách khắc phục hiệu năng cao được khuyến nghị là gì và nó có hạn chế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu thêm trường `size` trong document và dùng `$inc` mỗi khi `$push`; hạn chế là cách này không phối hợp tốt với `$addToSet`"
+        },
+        {
+          "id": "b",
+          "text": "Dùng `$size: {\"$gt\": 3}` trong projection; hạn chế là chỉ trả về tối đa 100 phần tử"
+        },
+        {
+          "id": "c",
+          "text": "Chuyển mảng thành embedded document đánh số thứ tự; hạn chế là không thể dùng dot notation"
+        },
+        {
+          "id": "d",
+          "text": "Dùng `$slice: 3` kết hợp `$exists`; hạn chế là làm vô hiệu hóa trường `_id`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "MongoDB không cho phép lồng toán tử phạm vi vào `$size`. Giải pháp chuẩn là duy trì một trường đếm `size` riêng và cập nhật đồng thời bằng `$inc: {size: 1}` mỗi khi `$push` phần tử mới. Tuy nhiên, kỹ thuật này không tương thích tốt với `$addToSet` vì `$addToSet` chỉ thêm nếu phần tử chưa tồn tại. (Tham chiếu: Chương 4 – Mục “$size”)"
+    },
+    {
+      "id": "79be79b1-c105-400e-95e1-a1cf20bd0d79",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi dùng `db.blog.posts.findOne(criteria, {\"comments\": {\"$slice\": -1}})` trên một bài viết có các trường `_id`, `title`, `content`, và `comments`, những trường nào sẽ xuất hiện trong kết quả trả về?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ trả về `_id` và phần tử cuối cùng của mảng `comments`"
+        },
+        {
+          "id": "b",
+          "text": "Trả về toàn bộ các trường (`_id`, `title`, `content`) cùng phần tử cuối cùng của `comments`"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ trả về mảng `comments` với tất cả phần tử trừ phần tử cuối cùng"
+        },
+        {
+          "id": "d",
+          "text": "Trả về lỗi vì `$slice` không chấp nhận giá trị âm"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khác với các projection thông thường (ẩn đi các trường không được liệt kê), khi sử dụng `$slice` trên một trường mảng, MongoDB mặc định VẪN trả về tất cả các trường khác của document trừ khi bạn chủ động loại trừ chúng (đặt giá trị `0`). Tham số `-1` lấy 1 phần tử cuối cùng của mảng. (Tham chiếu: Chương 4 – Mục “$slice”)"
+    },
+    {
+      "id": "10122533-a1e9-4f96-af78-b6c27941a988",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Nếu một bài blog có 3 bình luận của tác giả `bob` trong mảng `comments`, câu lệnh `db.blog.posts.find({\"comments.name\": \"bob\"}, {\"comments.$\": 1})` sẽ trả về bao nhiêu bình luận trong mảng `comments`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả 3 bình luận của `bob` theo thứ tự xuất hiện trong mảng"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ bình luận cuối cùng của `bob` trong mảng"
+        },
+        {
+          "id": "c",
+          "text": "Không trả về bình luận nào nếu có nhiều hơn 1 bình luận khớp"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ trả về duy nhất bình luận đầu tiên của `bob` khớp tiêu chí trong mỗi document"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Toán tử vị trí `$` trong projection (`\"comments.$\": 1`) chỉ trả về phần tử ĐẦU TIÊN trong mảng khớp với điều kiện truy vấn của từng document, ngay cả khi mảng đó chứa nhiều phần tử thỏa mãn điều kiện. (Tham chiếu: Chương 4 – Mục Returning a matching array element)"
+    },
+    {
+      "id": "96d97fc2-a266-4dd3-9223-d3bec81cb9ac",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Collection `test` có document `{\"x\": [5, 25]}`. Điều gì xảy ra khi chạy `db.test.find({\"x\": {\"$gt\": 10, \"$lt\": 20}})`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Document không khớp vì cả 5 và 25 đều nằm ngoài khoảng từ 10 đến 20"
+        },
+        {
+          "id": "b",
+          "text": "MongoDB báo lỗi vì không thể áp dụng hai điều kiện bất đẳng thức trên trường mảng"
+        },
+        {
+          "id": "c",
+          "text": "Document VẪN được trả về vì 25 thỏa mãn `$gt: 10` và 5 thỏa mãn `$lt: 20` trên hai phần tử khác nhau"
+        },
+        {
+          "id": "d",
+          "text": "Document chỉ được trả về nếu có thêm một phần tử thứ ba nằm giữa 10 và 20"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Với trường kiểu mảng, MongoDB cho phép từng mệnh đề trong điều kiện truy vấn khớp với các phần tử KHÁC NHAU của mảng đó: `25 > 10` thỏa `$gt: 10`, còn `5 < 20` thỏa `$lt: 20`. Do vậy truy vấn phạm vi thông thường sẽ khớp nhầm các mảng đa phần tử như `[5, 25]`. (Tham chiếu: Chương 4 – Mục Array and range query interactions)"
+    },
+    {
+      "id": "49fdf238-d16d-4a69-b602-875cb3beb157",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "difficulty": "edge_case",
+      "prompt": "Trong collection `test` chứa cả document dạng scalar `{\"x\": 15}` và dạng mảng `{\"x\": [5, 25]}`, những nhận định nào sau đây ĐÚNG khi xử lý truy vấn phạm vi `(10, 20)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `$elemMatch` sẽ buộc cả `$gt: 10` và `$lt: 20` phải cùng đúng trên một phần tử mảng, nhưng nó sẽ KHÔNG khớp document scalar `{\"x\": 15}`"
+        },
+        {
+          "id": "b",
+          "text": "Dùng `$elemMatch` luôn khớp được cả giá trị scalar lẫn phần tử mảng nằm trong khoảng `(10, 20)`"
+        },
+        {
+          "id": "c",
+          "text": "Có thể dùng `.min({\"x\": 10}).max({\"x\": 20})` ngay cả khi trường `x` chưa được đánh index"
+        },
+        {
+          "id": "d",
+          "text": "Khi có index trên `x`, kết hợp `.min({\"x\": 10}).max({\"x\": 20})` giúp giới hạn phạm vi duyệt index và tránh trả về `[5, 25]`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "d"
+      ],
+      "explanation": "`$elemMatch` chỉ áp dụng cho trường mảng nên sẽ bỏ qua document có `x` là số đơn (`15`). Trong khi đó, nếu `x` đã có index, sử dụng `.min()` và `.max()` (truyền đủ các trường của index) sẽ khóa phạm vi duyệt chỉ mục từ 10 đến 20, vừa tối ưu hiệu năng vừa tránh quét các mục `5` và `25`. (Tham chiếu: Chương 4 – Mục Array and range query interactions)"
+    },
+    {
+      "id": "da12f016-9cdd-493f-8154-0329bb0073e3",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Document người dùng có dạng `{\"name\": {\"first\": \"Joe\", \"last\": \"Schmoe\"}}`. Vì sao nên truy vấn bằng `{\"name.first\": \"Joe\", \"name.last\": \"Schmoe\"}` thay vì `{\"name\": {\"first\": \"Joe\", \"last\": \"Schmoe\"}}`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì truy vấn toàn bộ subdocument không thể sử dụng chung với projection"
+        },
+        {
+          "id": "b",
+          "text": "Vì truy vấn toàn bộ subdocument phụ thuộc vào thứ tự key và sẽ gãy nếu sau này document có thêm key mới như `middle`"
+        },
+        {
+          "id": "c",
+          "text": "Vì MongoDB không cho phép lồng object JSON quá 1 cấp trong điều kiện `find()`"
+        },
+        {
+          "id": "d",
+          "text": "Vì dot notation tự động tạo một index ngầm định trên mọi trường con"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Truy vấn khớp toàn bộ embedded document yêu cầu khớp chính xác cả tập key lẫn thứ tự key; chỉ cần đổi thứ tự (`last` trước `first`) hoặc thêm trường `middle`, truy vấn sẽ không còn khớp. Dot notation (`name.first`, `name.last`) giúp tách rời điều kiện theo từng trường con, an toàn khi schema mở rộng. (Tham chiếu: Chương 4 – Mục Querying on Embedded Documents)"
+    },
+    {
+      "id": "9566adf0-6e11-488f-a835-4f16d94fd9a0",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Tại sao MongoDB không cho phép tên key trong document được chèn vào chứa ký tự dấu chấm (`.`) — ví dụ lưu trực tiếp một URL làm tên key?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì dấu chấm bị trình phân tích JSON nhầm với dấu kết thúc câu lệnh trong mongo shell"
+        },
+        {
+          "id": "b",
+          "text": "Vì chuẩn BSON chỉ mã hóa được các ký tự chữ cái và số trong tên trường"
+        },
+        {
+          "id": "c",
+          "text": "Vì dấu chấm được dành riêng cho cú pháp dot notation dùng để truy cập vào bên trong embedded document khi truy vấn"
+        },
+        {
+          "id": "d",
+          "text": "Vì dấu chấm là ký tự đại diện (wildcard) trong mọi biểu thức `$regex`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong query document, dấu chấm mang ý nghĩa 'đi sâu vào embedded document' (dot notation). Để tránh xung đột ngữ nghĩa, document chèn vào database không được chứa ký tự `.` trong tên key; nếu cần lưu URL làm key, ứng dụng phải thay thế `.` bằng một ký tự không hợp lệ trong URL trước khi lưu. (Tham chiếu: Chương 4 – Mục Querying on Embedded Documents)"
+    },
+    {
+      "id": "0e7aad75-b77b-42aa-88fb-bea6ec66b3e3",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Một bài blog có mảng `comments` gồm nhiều object `{author, score, comment}`. Truy vấn nào tìm ĐÚNG các bài viết có ít nhất một bình luận của `joe` đạt `score >= 5` mà không cần nêu trường `comment`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`db.blog.find({\"comments\": {\"author\": \"joe\", \"score\": {\"$gte\": 5}}})`"
+        },
+        {
+          "id": "b",
+          "text": "`db.blog.find({\"comments.author\": \"joe\", \"comments.score\": {\"$gte\": 5}})`"
+        },
+        {
+          "id": "c",
+          "text": "`db.blog.find({\"comments\": {\"$all\": [{\"author\": \"joe\"}, {\"score\": {\"$gte\": 5}}]}})`"
+        },
+        {
+          "id": "d",
+          "text": "`db.blog.find({\"comments\": {\"$elemMatch\": {\"author\": \"joe\", \"score\": {\"$gte\": 5}}}})`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án a sai vì thiếu trường `comment` nên không khớp toàn bộ subdocument. Phương án b sai vì `author: \"joe\"` có thể khớp bình luận thứ nhất còn `score >= 5` lại khớp bình luận thứ hai của người khác. Chỉ `$elemMatch` mới gom nhiều điều kiện lên cùng một phần tử embedded document trong mảng. (Tham chiếu: Chương 4 – Mục Querying on Embedded Documents)"
+    },
+    {
+      "id": "59c2f1c2-b2c2-419c-b315-a3d8b58e0ed3",
+      "order_index": 19,
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "Khi cân nhắc sử dụng toán tử `$where` để so sánh hai trường trong cùng một document, những điều nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$where` rất chậm vì mỗi document phải được chuyển đổi từ BSON sang JavaScript object và không thể dùng index"
+        },
+        {
+          "id": "b",
+          "text": "Nên cho phép người dùng cuối truyền trực tiếp biểu thức `$where` để tối ưu tính linh hoạt của API tìm kiếm"
+        },
+        {
+          "id": "c",
+          "text": "Từ MongoDB 3.6, nên ưu tiên thay `$where` bằng `$expr` vì `$expr` dùng aggregation expression và không thực thi JavaScript"
+        },
+        {
+          "id": "d",
+          "text": "Không thể kết hợp các bộ lọc thông thường (có index) chung với `$where` trong cùng một câu lệnh `find()`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "`$where` thực thi JavaScript tùy ý trên từng document sau khi chuyển từ BSON sang JS object, gây chậm đáng kể, không dùng được index và tiềm ẩn rủi ro bảo mật nghiêm trọng nếu cho phép end-user nhập vào. Có thể giảm tải bằng cách kết hợp thêm bộ lọc có index hoặc thay bằng `$expr` (từ MongoDB 3.6) hay Aggregation Framework. (Tham chiếu: Chương 4 – Mục $where Queries)"
+    },
+    {
+      "id": "f916ab89-926b-401d-9b2f-95f2ccda1439",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "difficulty": "concept",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về cơ chế hoạt động của `cursor` khi gọi `var cursor = db.foo.find().sort({\"x\": 1}).limit(1).skip(10);` trong mongo shell?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Câu lệnh truy vấn được gửi ngay tới server tại thời điểm gọi `db.foo.find()`"
+        },
+        {
+          "id": "b",
+          "text": "Thứ tự nối chuỗi `.sort()`, `.limit()`, `.skip()` có thể hoán đổi cho nhau mà vẫn cho kết quả tương đương"
+        },
+        {
+          "id": "c",
+          "text": "Nếu không dùng từ khóa `var` khi gán, mongo shell sẽ không bao giờ tự động duyệt kết quả"
+        },
+        {
+          "id": "d",
+          "text": "Truy vấn chỉ thực sự được gửi lên database server khi bắt đầu yêu cầu dữ liệu (như gọi `cursor.hasNext()` hoặc `cursor.next()`)"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "d"
+      ],
+      "explanation": "Gọi `find()` chỉ khởi tạo cấu trúc truy vấn trên client; các phương thức như `sort()`, `limit()`, `skip()` đều trả về chính cursor đó nên có thể nối chuỗi theo mọi thứ tự trước khi thực thi. Truy vấn chỉ được gửi đến server khi gọi `hasNext()`/`next()`. Ngược lại, nếu gán biến toàn cục hoặc không gán biến, shell sẽ tự động iterate vài document đầu. (Tham chiếu: Chương 4 – Mục Cursors)"
+    },
+    {
+      "id": "8580058e-0335-47c9-bd9d-471c292295c2",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Khi một cursor bắt đầu lấy kết quả từ MongoDB server, kích thước batch đầu tiên mà mongo shell tải về một lần là bao nhiêu và cơ chế lấy tiếp hoạt động ra sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lấy 100 document đầu tiên hoặc 4 MB dữ liệu (tùy giá trị nào nhỏ hơn), sau đó dùng yêu cầu `getMore` kèm ID cursor để lấy các batch tiếp theo"
+        },
+        {
+          "id": "b",
+          "text": "Luôn tải toàn bộ 100% kết quả khớp về RAM client trong một gói tin duy nhất"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ lấy đúng 1 document cho mỗi lần gọi `next()` nhằm tránh tốn bộ nhớ"
+        },
+        {
+          "id": "d",
+          "text": "Lấy cố định 16 MB mỗi lần và tự động đóng cursor ngay sau batch đầu tiên"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khi thực thi, mongo shell lấy về 100 kết quả đầu hoặc 4 MB dữ liệu (tùy điều kiện nào đạt trước) để giảm số lần khứ hồi mạng. Khi client duyệt hết batch hiện tại, shell gửi yêu cầu `getMore` chứa định danh của cursor để server trả về batch tiếp theo cho đến khi hết dữ liệu. (Tham chiếu: Chương 4 – Mục Cursors)"
+    },
+    {
+      "id": "6138870b-1ad0-456a-9bab-fc7f5bc5a287",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Phát biểu nào mô tả ĐÚNG hành vi của `.limit(3)` và `.skip(3)` khi collection chỉ có 2 document khớp điều kiện truy vấn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`.limit(3)` báo lỗi thiếu dữ liệu, còn `.skip(3)` trả về cả 2 document"
+        },
+        {
+          "id": "b",
+          "text": "`.limit(3)` đệm thêm 1 giá trị `null`, còn `.skip(3)` quay vòng từ đầu collection"
+        },
+        {
+          "id": "c",
+          "text": "`.limit(3)` trả về cả 2 document (vì limit là cận trên), còn `.skip(3)` không trả về document nào"
+        },
+        {
+          "id": "d",
+          "text": "Cả `.limit(3)` và `.skip(3)` đều trả về đúng 2 document hiện có"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`limit(n)` đặt giới hạn tối đa (upper limit), không phải tối thiểu, nên nếu chỉ có 2 document khớp thì sẽ trả về cả 2. Trong khi đó, `skip(3)` bỏ qua 3 document đầu tiên; vì tổng số document ít hơn 3 nên kết quả trả về sẽ rỗng. (Tham chiếu: Chương 4 – Mục Limits, Skips, and Sorts)"
+    },
+    {
+      "id": "bf05ed9f-5b03-451c-b137-3dcab492181d",
+      "order_index": 23,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi chạy `.sort({\"val\": 1})` (tăng dần) trên một trường `val` chứa hỗn hợp nhiều kiểu dữ liệu gồm `\"hello\"`, `null`, `42`, `true`, và `new Date()`, thứ tự sắp xếp từ nhỏ đến lớn nào sau đây là ĐÚNG theo quy tắc của MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`null` -> `true` -> `42` -> `\"hello\"` -> `Date`"
+        },
+        {
+          "id": "b",
+          "text": "`null` -> `42` -> `\"hello\"` -> `true` -> `Date`"
+        },
+        {
+          "id": "c",
+          "text": "`42` -> `\"hello\"` -> `null` -> `Date` -> `true`"
+        },
+        {
+          "id": "d",
+          "text": "`true` -> `null` -> `42` -> `\"hello\"` -> `Date`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "MongoDB định nghĩa thứ tự so sánh giữa các kiểu dữ liệu (từ nhỏ đến lớn): Minimum value < Null < Numbers < Strings < Object/document < Array < Binary data < Object ID < Boolean < Date < Timestamp < Regular expression < Maximum value. Do đó `null` đứng trước số (`42`), tiếp theo là chuỗi (`\"hello\"`), rồi mới đến `Boolean` (`true`) và `Date`. (Tham chiếu: Chương 4 – Mục Comparison order)"
+    },
+    {
+      "id": "f6ae9728-b3a6-4228-8aa6-a04a9fad75c1",
+      "order_index": 24,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Để phân trang hiệu quả hoặc lấy một document ngẫu nhiên trên collection lớn mà KHÔNG dùng `skip()` có offset lớn, hai chiến lược tương ứng nào được khuyến nghị?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `$where` để lọc theo chỉ số hàng, và dùng `count()` kết hợp `limit(1)` cho document ngẫu nhiên"
+        },
+        {
+          "id": "b",
+          "text": "Tải toàn bộ collection về client qua `immortal` cursor rồi cắt mảng bằng JavaScript"
+        },
+        {
+          "id": "c",
+          "text": "Dùng `$slice` trên `_id` để phân trang, và dùng `$regex` để chọn ngẫu nhiên"
+        },
+        {
+          "id": "d",
+          "text": "Dùng giá trị khóa sắp xếp cuối cùng của trang trước làm mốc lọc (như `date < latest.date`), và lưu thêm trường `random` (0–1) có đánh index kèm fallback `$lte`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`skip()` lớn rất chậm vì MongoDB phải tìm và loại bỏ toàn bộ các document bị bỏ qua. Với phân trang, nên lưu giá trị trường sắp xếp duy nhất của bản ghi cuối trang trước để truy vấn trang sau (`$lt` hoặc `$gt`). Với lấy mẫu ngẫu nhiên, nên thêm trường `random: Math.random()` (có index), tìm `findOne({random: {$gt: r}})` và dự phòng bằng `$lte` nếu trả về `null`. (Tham chiếu: Chương 4 – Mục Avoiding Large Skips)"
+    },
+    {
+      "id": "00778e91-5116-4252-b90c-65e9db6d417a",
+      "order_index": 25,
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "Về vòng đời của cursor ở phía database server và tùy chọn `immortal`, những nhận định nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cursor trên server tự động bị hủy sau 10 phút không hoạt động (inactivity) nếu client chưa duyệt hết và cursor vẫn còn trong scope"
+        },
+        {
+          "id": "b",
+          "text": "Cursor cũng được giải phóng khi đã duyệt hết toàn bộ kết quả hoặc khi biến cursor trên client ra khỏi scope (driver gửi lệnh kill)"
+        },
+        {
+          "id": "c",
+          "text": "Khi tắt timeout bằng `immortal`, ứng dụng bắt buộc phải duyệt hết kết quả hoặc chủ động đóng cursor, nếu không sẽ chiếm tài nguyên server đến khi khởi động lại"
+        },
+        {
+          "id": "d",
+          "text": "MongoDB luôn đặt mặc định mọi cursor ở chế độ `immortal` để tránh gián đoạn kết nối mạng"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Server-side cursor chiếm bộ nhớ nên MongoDB tự động dọn dẹp trong 3 trường hợp: (1) duyệt hết kết quả, (2) client cursor ra khỏi scope và driver gửi thông báo hủy, (3) hết 10 phút không hoạt động. Khi bật `immortal` cho tác vụ chạy lâu, bạn phải tự chịu trách nhiệm duyệt hết hoặc đóng cursor để tránh rò rỉ tài nguyên. (Tham chiếu: Chương 4 – Mục Immortal Cursors)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "50c8c499-379a-46a7-aee6-057044cd2463",
+      "order_index": 1,
+      "front_text": "Khi gọi `db.collection.find()` không truyền đối số, MongoDB sử dụng tiêu chí gì?",
+      "back_text": "Mặc định dùng query document rỗng `{}`, khớp mọi document trong collection và trả về theo từng batch thông qua cursor.",
+      "hint": "Query rỗng mặc định"
+    },
+    {
+      "id": "cefcf82e-2ac4-4027-9fc5-bf2c85d6d365",
+      "order_index": 2,
+      "front_text": "Truyền nhiều cặp key/value vào cùng một query document của `find()` có ý nghĩa logic là gì?",
+      "back_text": "Được hiểu là phép kết hợp logic `AND` (`condition1 AND condition2 AND ...`), yêu cầu document phải thỏa mãn tất cả điều kiện.",
+      "hint": "Phép kết hợp nhiều điều kiện"
+    },
+    {
+      "id": "3603494e-cf44-4049-a7a5-58f46f6d8061",
+      "order_index": 3,
+      "front_text": "Quy tắc mặc định của trường `_id` trong projection (đối số thứ 2 của `find`) là gì?",
+      "back_text": "`_id` luôn được trả về theo mặc định ngay cả khi không liệt kê. Muốn ẩn `_id` phải tường minh ghi `\"_id\": 0`.",
+      "hint": "Ẩn _id trong projection"
+    },
+    {
+      "id": "d4793757-87a1-49a0-9e89-fe22c12737e8",
+      "order_index": 4,
+      "front_text": "Tại sao `db.stock.find({\"in_stock\": \"this.num_sold\"})` không thể so sánh hai trường trong cùng document?",
+      "back_text": "Giá trị trong query document thông thường phải là hằng số phía database, không thể tham chiếu giá trị của một key khác trong cùng document.",
+      "hint": "Giới hạn giá trị truy vấn"
+    },
+    {
+      "id": "fdda2a92-b2e1-447e-8f96-7645ddd97489",
+      "order_index": 5,
+      "front_text": "Liệt kê 5 toán tử so sánh cơ bản trong MongoDB và ý nghĩa tương ứng.",
+      "back_text": "`$lt` (`<`), `$lte` (`<=`), `$gt` (`>`), `$gte` (`>=`), và `$ne` (không bằng / `!=`, dùng được cho mọi kiểu dữ liệu).",
+      "hint": "Toán tử phạm vi và khác"
+    },
+    {
+      "id": "4a0f89fc-6967-4316-8e1b-6e2500704804",
+      "order_index": 6,
+      "front_text": "Tại sao nên dùng toán tử phạm vi (`$lt`, `$gte`) thay vì khớp chính xác khi truy vấn trường `Date`?",
+      "back_text": "Vì `Date` được lưu với độ chính xác đến từng millisecond, nên khớp chính xác hiếm khi tìm đúng theo ngày, tuần hoặc tháng.",
+      "hint": "Độ chính xác kiểu Date"
+    },
+    {
+      "id": "bd78d77b-afa7-4d50-923a-643f7c2ba40b",
+      "order_index": 7,
+      "front_text": "Phân biệt phạm vi áp dụng của `$in`, `$nin` và `$or`.",
+      "back_text": "`$in` khớp bất kỳ giá trị nào trong mảng cho **một key** (có thể khác kiểu); `$nin` trả về các document không khớp giá trị nào trong mảng; `$or` dùng cho điều kiện OR trên **nhiều key** khác nhau.",
+      "hint": "OR một key vs nhiều key"
+    },
+    {
+      "id": "1ff076a3-1bae-4cad-bf83-065bbcdd1ae4",
+      "order_index": 8,
+      "front_text": "Về hiệu năng, nên chọn `$in` hay `$or` khi truy vấn nhiều giá trị trên cùng một key, và thứ tự điều kiện trong `$or` nên sắp xếp ra sao?",
+      "back_text": "Nên ưu tiên `$in` vì query optimizer xử lý hiệu quả hơn `$or`. Với truy vấn `OR`, đặt điều kiện khớp nhiều document nhất lên đầu (ngược với `AND`).",
+      "hint": "Tối ưu truy vấn OR"
+    },
+    {
+      "id": "6bafdb9e-b9d7-467a-9bce-992518158605",
+      "order_index": 9,
+      "front_text": "Vai trò của toán tử meta `$not` và ví dụ kết hợp với `$mod`?",
+      "back_text": "`$not` phủ định bất kỳ tiêu chí nào đứng sau nó. Ví dụ: `{\"id_num\": {\"$not\": {\"$mod\": [5, 1]}}}` trả về các số không chia 5 dư 1.",
+      "hint": "Metaconditional phủ định tiêu chí"
+    },
+    {
+      "id": "a5d50b8a-5546-4456-8db0-db4193a2e6ea",
+      "order_index": 10,
+      "front_text": "Bẫy khi truy vấn `{\"key\": null}` là gì và cách chỉ lọc đúng các document có key mang giá trị `null`?",
+      "back_text": "`{\"key\": null}` khớp cả document có `key: null` lẫn document **không tồn tại** `key`. Cần viết `{\"key\": {\"$eq\": null, \"$exists\": true}}`.",
+      "hint": "Phân biệt null và thiếu key"
+    },
+    {
+      "id": "cee598b9-1e6c-4be1-a43f-48ca32428db8",
+      "order_index": 11,
+      "front_text": "Khi nào truy vấn `$regex` có thể tận dụng index trong MongoDB?",
+      "back_text": "Chỉ khi đó là **prefix expression** (bắt đầu bằng `^` hoặc `\\A`) và **phân biệt hoa thường** (ví dụ `/^joey/`). Cờ `/i` không dùng được index.",
+      "hint": "Điều kiện index cho $regex"
+    },
+    {
+      "id": "c56c0d1c-c364-4474-b6e9-aeb5fc960aa9",
+      "order_index": 12,
+      "front_text": "Sự khác biệt giữa khớp mảng trực tiếp (`exact match`), `$all`, và `key.index`?",
+      "back_text": "Khớp trực tiếp yêu cầu đúng đủ phần tử và đúng thứ tự; `$all` kiểm tra chứa đủ các phần tử bất kể thứ tự; `key.index` (0-indexed) khớp phần tử ở vị trí cụ thể.",
+      "hint": "Ba cách khớp phần tử mảng"
+    },
+    {
+      "id": "7ced9b3c-1761-4e55-a497-53a21fc2d546",
+      "order_index": 13,
+      "front_text": "Hạn chế của `$size` khi truy vấn độ dài mảng và cách khắc phục khi cần tìm theo khoảng kích thước?",
+      "back_text": "`$size` không kết hợp được với `$gt`/`$lt`. Khắc phục bằng cách thêm trường đếm `size` và dùng `$inc` mỗi khi `$push` (lưu ý kém tương thích với `$addToSet`).",
+      "hint": "Truy vấn khoảng kích thước mảng"
+    },
+    {
+      "id": "a3b8c055-d987-43f5-84f6-361000041a3e",
+      "order_index": 14,
+      "front_text": "Cú pháp `$slice` trong projection gồm 3 dạng nào và điểm khác biệt về các trường còn lại?",
+      "back_text": "`10` (10 phần tử đầu), `-10` (10 phần tử cuối), `[23, 10]` (bỏ 23, lấy 10). Khác projection thường, `$slice` mặc định trả về mọi trường khác của document.",
+      "hint": "Cắt mảng trong projection"
+    },
+    {
+      "id": "f9bd69f3-fd47-4cde-9da7-2422769864c4",
+      "order_index": 15,
+      "front_text": "Toán tử vị trí `$` trong projection (như `{\"comments.$\": 1}`) trả về kết quả gì?",
+      "back_text": "Trả về **duy nhất phần tử đầu tiên** trong mảng khớp với tiêu chí truy vấn của từng document.",
+      "hint": "Projection phần tử mảng khớp"
+    },
+    {
+      "id": "aed6d954-2d24-4bbf-aec8-5dd52a4092b7",
+      "order_index": 16,
+      "front_text": "Tại sao `{\"x\": {\"$gt\": 10, \"$lt\": 20}}` lại khớp nhầm document `{\"x\": [5, 25]}`?",
+      "back_text": "Vì với mảng, mỗi mệnh đề truy vấn có thể khớp với một phần tử **khác nhau** (`25 > 10` và `5 < 20`), khiến truy vấn phạm vi thông thường mất tác dụng.",
+      "hint": "Bẫy range query trên mảng"
+    },
+    {
+      "id": "4529ca69-0b94-43fd-8945-e503273e7475",
+      "order_index": 17,
+      "front_text": "Ưu và nhược điểm của `$elemMatch` so với `.min()` / `.max()` khi xử lý truy vấn phạm vi trên mảng?",
+      "back_text": "`$elemMatch` ép các điều kiện cùng khớp một phần tử mảng nhưng sẽ bỏ qua giá trị scalar. `.min()`/`.max()` dùng index để giới hạn khoảng duyệt (kể cả scalar) nhưng bắt buộc phải có index.",
+      "hint": "Khắc phục range query mảng"
+    },
+    {
+      "id": "bb4ec28a-93e1-42b0-b5b7-17e210258989",
+      "order_index": 18,
+      "front_text": "So sánh khớp toàn bộ embedded document với truy vấn bằng dot notation (`name.first`).",
+      "back_text": "Khớp toàn bộ subdocument phụ thuộc thứ tự key và dễ hỏng khi thêm trường mới; dot notation chỉ truy cập các key cần thiết nên bền vững trước thay đổi schema.",
+      "hint": "Truy vấn embedded document"
+    },
+    {
+      "id": "bf309bf4-577d-44a2-86b0-4206aa0af992",
+      "order_index": 19,
+      "front_text": "Tại sao tên key khi chèn document vào MongoDB không được chứa dấu chấm (`.`)?",
+      "back_text": "Vì dấu chấm được dành cho cú pháp dot notation để truy cập vào embedded document khi truy vấn. Nếu lưu URL làm key, cần thay `.` bằng ký tự khác trước khi insert.",
+      "hint": "Cấm dấu chấm trong key"
+    },
+    {
+      "id": "4829ca67-29f3-471c-81f8-afdca2707234",
+      "order_index": 20,
+      "front_text": "Khi nào bắt buộc dùng `$elemMatch` trên mảng các embedded document?",
+      "back_text": "Khi cần khớp **từ 2 key trở lên** trên **cùng một** embedded document trong mảng (tránh trường hợp mỗi điều kiện khớp một phần tử khác nhau).",
+      "hint": "Gom điều kiện trên subdocument"
+    },
+    {
+      "id": "23a8f4d3-ea07-497b-a99d-0eab61713411",
+      "order_index": 21,
+      "front_text": "Vì sao nên hạn chế tối đa `$where` và nên thay thế bằng công cụ nào từ MongoDB 3.6?",
+      "back_text": "`$where` chuyển từng document từ BSON sang JS object, rất chậm, không dùng được index và rủi ro bảo mật. Nên thay bằng `$expr` hoặc Aggregation Framework.",
+      "hint": "Nhược điểm $where và thay thế"
+    },
+    {
+      "id": "2d337378-a8da-48f7-9b35-a44f60385099",
+      "order_index": 22,
+      "front_text": "Trình tự thực thi của `cursor`, thứ tự nối chuỗi `sort`/`limit`/`skip`, và cơ chế `getMore`?",
+      "back_text": "`find()` không chạy ngay mà đợi đến khi gọi `hasNext()`/`next()`; `sort`/`limit`/`skip` nối theo thứ tự nào cũng được. Shell tải batch đầu (100 docs hoặc 4 MB) rồi dùng `getMore` lấy tiếp.",
+      "hint": "Lazy cursor và getMore"
+    },
+    {
+      "id": "68584db8-a3e5-4b3c-bc1f-e756ffc38769",
+      "order_index": 23,
+      "front_text": "Liệt kê thứ tự so sánh kiểu dữ liệu (comparison order) từ nhỏ đến lớn khi `sort()` trường hỗn hợp kiểu.",
+      "back_text": "Minimum value < Null < Numbers < Strings < Object/document < Array < Binary data < Object ID < Boolean < Date < Timestamp < Regular expression < Maximum value.",
+      "hint": "Thứ tự sort hỗn hợp kiểu"
+    },
+    {
+      "id": "80224910-e9fc-4359-b0f4-d8de6678fe66",
+      "order_index": 24,
+      "front_text": "Tại sao `skip()` lớn lại chậm và cách phân trang thay thế không dùng `skip()`?",
+      "back_text": "`skip()` lớn phải tìm và loại bỏ toàn bộ các document bị bỏ qua. Thay thế bằng cách dùng giá trị trường sắp xếp duy nhất của bản ghi cuối trang trước (ví dụ `{\"date\": {\"$lt\": latest.date}}`).",
+      "hint": "Tránh skip lớn khi phân trang"
+    },
+    {
+      "id": "3297a7c1-4b2d-4e2a-9f2e-04b3775afa78",
+      "order_index": 25,
+      "front_text": "Kỹ thuật lấy 1 document ngẫu nhiên hiệu năng cao trong MongoDB mà không dùng `count()` + `skip()`?",
+      "back_text": "Thêm trường `\"random\": Math.random()` (0–1) có đánh index khi insert; truy vấn `findOne({\"random\": {\"$gt\": r}})`, nếu trả về `null` thì fallback sang `$lte: r`.",
+      "hint": "Lấy document ngẫu nhiên nhanh"
+    },
+    {
+      "id": "4c37a7c7-dcea-462a-902c-7452ab1b1795",
+      "order_index": 26,
+      "front_text": "3 nguyên nhân làm database cursor phía server bị hủy và lưu ý khi dùng `immortal`?",
+      "back_text": "Cursor chết khi: (1) duyệt hết kết quả, (2) biến client ra khỏi scope, (3) quá **10 phút** không hoạt động. Nếu bật `immortal` (tắt timeout), bắt buộc phải duyệt hết hoặc tự đóng cursor để tránh rò rỉ tài nguyên.",
+      "hint": "Vòng đời cursor và immortal"
+    }
+  ],
+  "reading": {
+    "id": "42af98bc-a090-4e56-acae-648cb0111bb9",
+    "title": "Querying Document Databases at Scale: Operators, Array Semantics, and Cursor Mechanics in MongoDB",
+    "topic": "MongoDB Query Language, Array & Embedded Document Matching, and Cursor Optimization",
+    "word_count": 641,
+    "estimated_minutes": 9,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Retrieving data in MongoDB centers on the find method, which accepts a query document specifying selection criteria and an optional projection document controlling which fields return over the wire. When invoked without arguments, find defaults to an empty query document that matches every record in the collection. Adding multiple key-value pairs creates an implicit logical conjunction, while projections reduce network payload and client-side decoding overhead. Notably, the _id field is included by default unless explicitly suppressed with zero, and mixing inclusions with exclusions is restricted outside of _id. A fundamental design constraint is that standard query values must remain constants from the database engine's perspective; expressions cannot directly reference another field within the same document, making schema restructuring or aggregation expressions preferable to client-side workarounds."
+      },
+      {
+        "label": "B",
+        "text": "Beyond exact equality, MongoDB provides rich conditional operators for ranges, negation, and pattern matching. Comparison operators such as $lt, $lte, $gt, and $gte support numeric and temporal bounds, which is essential because timestamps are stored with millisecond precision and rarely match exact equality queries. For disjunctive logic, $in evaluates multiple candidate values—even across mixed data types—against a single field, whereas $or spans distinct fields; developers are advised to favor $in whenever possible because the query optimizer processes it more efficiently. Type-specific behavior also demands caution: querying for null matches not only fields explicitly set to null but also documents lacking that field entirely, requiring $exists alongside $eq for strict null filtering. Similarly, $regex relies on PCRE syntax, yet indexes can accelerate only case-sensitive prefix patterns anchored at the start."
+      },
+      {
+        "label": "C",
+        "text": "Array fields introduce specialized semantics that blend scalar convenience with structural controls. A simple scalar filter matches any document whose array contains that value, while $all verifies that every specified element appears regardless of order or extra items. Exact array matching remains order-sensitive and length-sensitive, whereas zero-based dot notation targets a specific positional index. Although $size filters arrays by exact length, it cannot be combined with range operators; teams needing size ranges typically maintain a separate counter field incremented via $inc during $push updates, though this pattern integrates poorly with $addToSet. In projections, $slice extracts leading, trailing, or offset subsets of an array and uniquely retains all unmentioned document fields by default, while the positional $ operator returns only the first matching array element per document."
+      },
+      {
+        "label": "D",
+        "text": "Subtle pitfalls emerge when range clauses or nested objects intersect with arrays. Because each clause of a compound filter can independently match different elements inside an array, a range query seeking values between ten and twenty will erroneously match an array containing both five and twenty-five. Wrapping the criteria in $elemMatch forces a single array element to satisfy every clause simultaneously, yet $elemMatch fails to match non-array scalar values. When an index exists, chaining min and max bounds constrains index traversal without excluding scalars. For embedded documents, matching the entire subobject is fragile because it depends on key ordering and exact field parity; dot notation isolates individual nested keys instead. When querying arrays of embedded documents across multiple attributes, $elemMatch prevents cross-element false positives without enumerating every subdocument field."
+      },
+      {
+        "label": "E",
+        "text": "Query execution in MongoDB is lazy: calling find constructs a client-side cursor without immediately contacting the server. Modifiers such as sort, limit, and skip return the cursor itself and may be chained in any order before iteration begins. Once results are requested, the shell retrieves an initial batch of 100 documents or 4 megabytes—whichever is smaller—and issues subsequent getMore requests until exhausted. When sorting mixed-type fields, MongoDB follows a deterministic hierarchy ranging from minimum value and null through numbers, strings, objects, arrays, and dates. Because large skip offsets force the server to scan and discard intermediate records, keyset pagination using the last seen sort key—or an indexed random number field for random sampling—scales far better. Finally, server cursors expire after 10 minutes of inactivity unless marked immortal, which requires explicit client cleanup."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "table_completion"
+    ],
+    "selection_rationale": "Bộ 3 dạng câu hỏi IELTS Academic Reading được thiết kế để đánh giá toàn diện kỹ năng đọc hiểu tài liệu kỹ thuật MongoDB: (1) tfng (True/False/Not Given) kiểm tra khả năng phân biệt chính xác các quy tắc mặc định, hành vi index và giới hạn của toán tử; (2) matching_features đối chiếu đúng chức năng và đặc tính riêng của từng toán tử truy vấn mảng và embedded document; (3) table_completion hệ thống hóa các cơ chế tối ưu thực thi, phân trang và vòng đời cursor trên server.",
+    "sections": [
+      {
+        "id": "53adfca0-1098-4c5a-805f-6801c67767eb",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "692608f8-698c-4ed6-89f6-6d05e471ac01",
+            "order_index": 1,
+            "prompt": "In a standard MongoDB projection, the _id field is omitted automatically unless the query explicitly asks for it.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Notably, the _id field is included by default unless explicitly suppressed with zero, and mixing inclusions with exclusions is restricted outside of _id."
+            },
+            "explanation": "Đoạn A nêu rõ trường `_id` được bao gồm theo mặc định trừ khi bị ẩn một cách tường minh bằng giá trị `0`, trái ngược với phát biểu rằng nó tự động bị bỏ qua."
+          },
+          {
+            "id": "f0b7be7b-c176-4ec0-ae21-3c94d955cce8",
+            "order_index": 2,
+            "prompt": "The MongoDB query optimizer executes $in queries more efficiently than equivalent $or queries on a single field.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "developers are advised to favor $in whenever possible because the query optimizer processes it more efficiently."
+            },
+            "explanation": "Đoạn B khẳng định lập trình viên được khuyên ưu tiên dùng `$in` bất cứ khi nào có thể vì query optimizer xử lý `$in` hiệu quả hơn."
+          },
+          {
+            "id": "8eaf52ce-f079-49d5-8520-671b7cc081cc",
+            "order_index": 3,
+            "prompt": "Case-insensitive prefix regular expressions can still leverage a MongoDB index as long as they start with a caret.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Similarly, $regex relies on PCRE syntax, yet indexes can accelerate only case-sensitive prefix patterns anchored at the start."
+            },
+            "explanation": "Đoạn B chỉ ra rằng index chỉ tăng tốc được các prefix pattern phân biệt chữ hoa/thường (case-sensitive), không áp dụng cho case-insensitive."
+          },
+          {
+            "id": "a9bf3327-4860-462f-8182-74710d524ed1",
+            "order_index": 4,
+            "prompt": "MongoDB drivers automatically retry failed getMore cursor requests three times before throwing a network exception.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Once results are requested, the shell retrieves an initial batch of 100 documents or 4 megabytes—whichever is smaller—and issues subsequent getMore requests until exhausted."
+            },
+            "explanation": "Đoạn E chỉ đề cập shell gửi các yêu cầu `getMore` tiếp theo cho đến khi hết kết quả, hoàn toàn không nhắc đến số lần retry tự động khi gặp lỗi mạng."
+          }
+        ]
+      },
+      {
+        "id": "08a195f9-2d03-4253-884f-7e58705ff8c8",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each query behavior or limitation (Questions 5–8) with the correct MongoDB operator or mechanism (A–E). You may use any letter once.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "$all"
+          },
+          {
+            "id": "B",
+            "text": "$slice"
+          },
+          {
+            "id": "C",
+            "text": "Positional $ operator"
+          },
+          {
+            "id": "D",
+            "text": "$elemMatch"
+          },
+          {
+            "id": "E",
+            "text": "$size"
+          }
+        ],
+        "items": [
+          {
+            "id": "280271a0-166c-4dbb-ad62-f2583cb10951",
+            "order_index": 5,
+            "prompt": "Matches an array containing all target elements regardless of their sequence or additional items",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "while $all verifies that every specified element appears regardless of order or extra items."
+            },
+            "explanation": "Đoạn C mô tả `$all` kiểm tra mọi phần tử chỉ định đều xuất hiện trong mảng bất kể thứ tự hay các phần tử thừa khác."
+          },
+          {
+            "id": "8b4c5b85-3edc-4b23-8288-1d3997ff31bd",
+            "order_index": 6,
+            "prompt": "Extracts a portion of an array in projections while preserving unmentioned fields by default",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "In projections, $slice extracts leading, trailing, or offset subsets of an array and uniquely retains all unmentioned document fields by default"
+            },
+            "explanation": "Đoạn C nêu `$slice` cắt một phần mảng trong projection và mặc định giữ nguyên tất cả các trường không được nhắc tới của document."
+          },
+          {
+            "id": "ed512b33-c203-40e4-8e64-b8bca8848cea",
+            "order_index": 7,
+            "prompt": "Outputs only the first array element that satisfies the query criteria for each document",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "while the positional $ operator returns only the first matching array element per document."
+            },
+            "explanation": "Đoạn C ghi rõ toán tử vị trí `$` chỉ trả về phần tử mảng khớp đầu tiên cho mỗi document."
+          },
+          {
+            "id": "06993113-64fe-4437-8943-26be29c29b2a",
+            "order_index": 8,
+            "prompt": "Binds multiple criteria to a single array element or subdocument, though it ignores scalar fields",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Wrapping the criteria in $elemMatch forces a single array element to satisfy every clause simultaneously, yet $elemMatch fails to match non-array scalar values."
+            },
+            "explanation": "Đoạn D giải thích `$elemMatch` ép một phần tử mảng thỏa mãn đồng thời mọi mệnh đề nhưng không khớp các giá trị scalar."
+          }
+        ]
+      },
+      {
+        "id": "0a116c70-4bb9-427e-b455-3f162a329fc9",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the summary table below using NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "Execution Aspect",
+            "MongoDB Mechanism",
+            "Key Threshold or Strategy"
+          ],
+          "rows": [
+            [
+              "Initial result batching",
+              "Client-side cursor",
+              "Fetches 100 documents or {{gap_9}}, whichever is smaller"
+            ],
+            [
+              "Large-offset pagination",
+              "Alternative to skip",
+              "Uses {{gap_10}} anchored on the last seen sort key"
+            ],
+            [
+              "Random document lookup",
+              "Avoids count plus skip",
+              "Queries an indexed {{gap_11}} field"
+            ],
+            [
+              "Server cursor lifecycle",
+              "Automatic timeout",
+              "Expires after {{gap_12}} of inactivity unless marked immortal"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "21df21fb-09e2-4280-aa50-04b1fcef7413",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "4 megabytes",
+              "4 MB"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "the shell retrieves an initial batch of 100 documents or 4 megabytes—whichever is smaller"
+            },
+            "explanation": "Đoạn E nêu batch đầu tiên tải về 100 document hoặc `4 megabytes`, tùy giá trị nào nhỏ hơn."
+          },
+          {
+            "id": "3a3f03ec-f498-4ae8-8fe9-31d14c569401",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "keyset pagination"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Because large skip offsets force the server to scan and discard intermediate records, keyset pagination using the last seen sort key"
+            },
+            "explanation": "Đoạn E chỉ ra `keyset pagination` dựa trên khóa sắp xếp cuối cùng đã thấy giúp tránh phải duyệt và bỏ qua bản ghi khi `skip` lớn."
+          },
+          {
+            "id": "34a26d53-30f3-4286-b874-fb5ef63a3130",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "random number"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "or an indexed random number field for random sampling—scales far better."
+            },
+            "explanation": "Đoạn E đề cập việc dùng trường `random number` được đánh index để lấy mẫu ngẫu nhiên hiệu quả."
+          },
+          {
+            "id": "b1cf5fe7-2e20-478c-9c1b-e9b36532a9c6",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "10 minutes"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Finally, server cursors expire after 10 minutes of inactivity unless marked immortal"
+            },
+            "explanation": "Đoạn E cho biết cursor phía server tự động hết hạn sau `10 minutes` không hoạt động trừ khi được đánh dấu `immortal`."
+          }
+        ]
+      }
+    ]
+  }
+}

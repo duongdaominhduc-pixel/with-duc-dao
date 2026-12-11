@@ -1,0 +1,1249 @@
+{
+  "chapter_id": "187f5959-2e17-41e7-bd8f-7ea0933dc4bb",
+  "chapter_number": 10,
+  "slug": "ch-10-setting-up-a-replica-set",
+  "title": "Chương 10: Setting Up a Replica Set (Thiết lập Replica Set)",
+  "summary": "Chương 10 giới thiệu hệ thống high availability của MongoDB là replica set, bao gồm kiến trúc một primary và nhiều secondaries, quy trình khởi tạo và kiểm tra trạng thái bằng rs.initiate(), rs.status(), rs.config(), rs.reconfig(), cơ chế đọc/ghi và failover tự động, nguyên tắc majority trong thiết kế cụm và phân mảnh mạng, thuật toán bầu chọn dựa trên RAFT (protocol version 1), cũng như các tùy chọn cấu hình thành viên như priority, hidden, arbiter và buildIndexes.",
+  "questions": [
+    {
+      "id": "dc7913db-a1b6-48da-8e79-1a27f20a1339",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ có một primary nhận thao tác ghi từ client, còn các secondary sao chép dữ liệu từ primary"
+        },
+        {
+          "id": "b",
+          "text": "Cả primary và secondary đều nhận thao tác ghi trực tiếp từ client rồi đồng bộ hai chiều"
+        },
+        {
+          "id": "c",
+          "text": "Primary chỉ xử lý truy vấn đọc, còn các secondary đảm nhận toàn bộ thao tác ghi mới"
+        },
+        {
+          "id": "d",
+          "text": "Mỗi replica set có hai primary hoạt động song song để cân bằng tải ghi dữ liệu"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Một replica set chỉ có duy nhất một primary tiếp nhận thao tác ghi từ client và nhiều secondary giữ bản sao dữ liệu từ primary để đảm bảo dự phòng và bầu chọn primary mới khi có sự cố. (Tham chiếu: Chương 10 – Mục Introduction to Replication)",
+      "prompt": "Trong kiến trúc replica set của MongoDB, vai trò mặc định của primary và các secondary được phân chia như thế nào?"
+    },
+    {
+      "id": "21e241b2-f075-473e-94f6-e441093a8ba0",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB Compass cho cloud và mongos cho hạ tầng tự quản lý"
+        },
+        {
+          "id": "b",
+          "text": "MongoDB Atlas cho môi trường cloud và Ops Manager cho hạ tầng riêng"
+        },
+        {
+          "id": "c",
+          "text": "MongoDB Compass cho cả thử nghiệm lẫn quản trị cụm production"
+        },
+        {
+          "id": "d",
+          "text": "MongoDB Shell (mongo) kết hợp Vagrant cho mọi cụm production"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "MongoDB Atlas là giải pháp cloud (có gói free-tier để thử nghiệm), còn Ops Manager được dùng để quản lý các cụm MongoDB trong hạ tầng riêng của tổ chức. (Tham chiếu: Chương 10 – Mục Introduction to Replication)",
+      "prompt": "Khi cần triển khai nhanh replica set trên cloud hoặc tự quản lý cụm trong hạ tầng riêng mà không muốn cấu hình thủ công từng bước, MongoDB đề xuất sử dụng công cụ nào?"
+    },
+    {
+      "id": "67d54c65-0ae4-4ab3-ba8f-79ce57b1754b",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để tự động mã hóa toàn bộ dữ liệu trên đĩa cứng của các thành viên"
+        },
+        {
+          "id": "b",
+          "text": "Để cho phép client gửi lệnh ghi trực tiếp vào các secondary khi tải cao"
+        },
+        {
+          "id": "c",
+          "text": "Để có thể thay thế luân phiên các server thành viên mà không cần cấu hình lại connection string trên client"
+        },
+        {
+          "id": "d",
+          "text": "Để bỏ qua yêu cầu mỗi thành viên phải kết nối mạng được tới tất cả thành viên khác"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Định dạng DNS Seedlist Connection giúp danh sách server host các thành viên replica set có thể thay đổi luân phiên mà không phải sửa lại connection string ở phía ứng dụng client. (Tham chiếu: Chương 10 – Mục Setting Up a Replica Set, Part 1)",
+      "prompt": "Vì sao trong môi trường production, ứng dụng nên kết nối tới replica set bằng định dạng DNS Seedlist Connection?"
+    },
+    {
+      "id": "796de319-c198-4c73-ab4a-25e80b9cf778",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ định --replSet kèm danh sách IP của tất cả thành viên khi khởi động"
+        },
+        {
+          "id": "b",
+          "text": "Dùng tham số --oplogSize để mở rộng giới hạn kết nối mạng liên server"
+        },
+        {
+          "id": "c",
+          "text": "Đặt slaveOk=true trên từng tiến trình mongod trước khi khởi tạo cụm"
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng --bind_ip (hoặc bind_ip trong file cấu hình) để lắng nghe thêm địa chỉ IP mà các thành viên khác truy cập được"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mỗi thành viên phải kết nối được tới mọi thành viên khác (và chính nó). Vì MongoDB 3.6+ mặc định chỉ bind vào localhost, cần dùng --bind_ip (ví dụ --bind_ip localhost,192.51.100.1) hoặc bind_ip trong file cấu hình. (Tham chiếu: Chương 10 – Mục Networking Considerations)",
+      "prompt": "Từ MongoDB 3.6 trở đi, mongod mặc định chỉ bind vào địa chỉ localhost (127.0.0.1). Để các thành viên trên nhiều server khác nhau giao tiếp được với nhau, cần cấu hình tham số nào?"
+    },
+    {
+      "id": "33bbd5f3-06cb-42dc-ade0-f497d37751d5",
+      "order_index": 5,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bật kiểm soát phân quyền (authorization controls)"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ định cơ chế xác thực (authentication mechanism)"
+        },
+        {
+          "id": "c",
+          "text": "Mã hóa dữ liệu trên đĩa và mã hóa giao tiếp giữa các thành viên cũng như với client"
+        },
+        {
+          "id": "d",
+          "text": "Tắt hoàn toàn heartbeat giữa các thành viên để tránh rò rỉ gói tin"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Trước khi bind ra IP ngoài localhost, cần bật authorization controls, chỉ định cơ chế xác thực, đồng thời mã hóa dữ liệu trên đĩa và đường truyền giữa các node với nhau cũng như với client. (Tham chiếu: Chương 10 – Mục Security Considerations)",
+      "prompt": "Trước khi bind mongod ra các địa chỉ IP khác ngoài localhost trong một replica set, những biện pháp bảo mật nào được khuyến nghị thực hiện?"
+    },
+    {
+      "id": "360a13ee-008d-4dfb-95e7-318847662c25",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB sẽ từ chối và báo lỗi vì không cho phép trộn lẫn localhost với non-localhost trong cấu hình"
+        },
+        {
+          "id": "b",
+          "text": "MongoDB tự động chuyển đổi toàn bộ thành viên về địa chỉ 127.0.0.1 khi khởi tạo"
+        },
+        {
+          "id": "c",
+          "text": "Các thành viên localhost trở thành hidden member còn non-localhost làm primary"
+        },
+        {
+          "id": "d",
+          "text": "Cấu hình vẫn chạy bình thường nhưng các thành viên non-localhost không được bầu chọn"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "MongoDB cho phép cụm toàn bộ là localhost để thử nghiệm cục bộ, nhưng sẽ phản đối (báo lỗi) nếu bạn cố tình trộn lẫn các server localhost và non-localhost trong cùng một cấu hình replica set. (Tham chiếu: Chương 10 – Mục Setting Up a Replica Set, Part 2)",
+      "prompt": "Điều gì xảy ra nếu bạn khai báo lẫn lộn cả hostname dạng localhost và địa chỉ IP/hostname không phải localhost trong cùng một tài liệu cấu hình rs.initiate()?"
+    },
+    {
+      "id": "5fac94c8-aee3-4859-8cd2-aae5b2a5531d",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy ở chế độ standalone rồi dùng lệnh rs.add() chuyển đổi trực tiếp khi có thêm server"
+        },
+        {
+          "id": "b",
+          "text": "Cấu hình server đó ngay từ đầu thành một replica set gồm một thành viên (one-member replica set)"
+        },
+        {
+          "id": "c",
+          "text": "Khởi động server với tham số --arbiterOnly rồi bổ sung dữ liệu sau"
+        },
+        {
+          "id": "d",
+          "text": "Chạy ba tiến trình mongod trên cùng một dbpath để mô phỏng sẵn cấu hình"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Không thể chuyển từ standalone server sang replica set mà không có downtime để khởi động lại và khởi tạo. Do đó, cấu hình sẵn thành một replica set 1 thành viên giúp thêm các thành viên mới sau này mà không cần downtime. (Tham chiếu: Chương 10 – Mục Setting Up a Replica Set, Part 2)",
+      "prompt": "Nếu bạn chỉ có một server duy nhất ở thời điểm hiện tại nhưng dự kiến sẽ mở rộng thêm các node thành viên trong tương lai mà không muốn bị downtime, giải pháp nào là phù hợp nhất?"
+    },
+    {
+      "id": "d317a3dc-4717-4ae3-b4bb-3c1ec4e545c6",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gửi tới bất kỳ thành viên trống nào để nó kéo cấu hình về trước"
+        },
+        {
+          "id": "b",
+          "text": "Gửi tới tất cả các thành viên cùng lúc, kể cả khi nhiều thành viên đều có dữ liệu sẵn"
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc gửi cấu hình tới đúng thành viên đang có sẵn dữ liệu, và không được có quá một thành viên chứa dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "Xóa toàn bộ dữ liệu trên thành viên đó vì rs.initiate() chỉ hoạt động trên các node rỗng"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Nếu cụm mới hoàn toàn thì có thể gửi cấu hình tới bất kỳ thành viên nào; nhưng nếu có dữ liệu sẵn trên một thành viên, bạn phải gửi cấu hình tới đúng thành viên có dữ liệu đó, và không thể khởi tạo replica set khi có từ hai thành viên trở lên đã có dữ liệu sẵn. (Tham chiếu: Chương 10 – Mục Setting Up a Replica Set, Part 2)",
+      "prompt": "Khi khởi tạo một replica set mới mà một trong các thành viên đã chứa sẵn dữ liệu, bạn phải gửi lệnh rs.initiate(rsconf) tới đâu?"
+    },
+    {
+      "id": "550c79e0-557e-41bc-b339-a87ab9aacd55",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "db.runCommand({\"replSetStatus\": config})"
+        },
+        {
+          "id": "b",
+          "text": "db.adminCommand({\"isMaster\": config})"
+        },
+        {
+          "id": "c",
+          "text": "db.adminCommand({\"replSetReconfig\": config})"
+        },
+        {
+          "id": "d",
+          "text": "db.adminCommand({\"replSetInitiate\": config})"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Các hàm trong biến toàn cục rs hầu hết chỉ là lớp bọc (wrapper) cho các database command; cụ thể rs.initiate(config) tương ứng với db.adminCommand({\"replSetInitiate\": config}). (Tham chiếu: Chương 10 – Mục rs Helper Functions)",
+      "prompt": "Hàm trợ giúp rs.initiate(config) trong mongo shell tương đương với lệnh database command nào dưới đây?"
+    },
+    {
+      "id": "a8ff2d0e-0b51-4ca7-8b74-471341df0b12",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gọi setSlaveOk() trên đối tượng kết nối (ví dụ secondaryConn.setSlaveOk())"
+        },
+        {
+          "id": "b",
+          "text": "Gọi setSlaveOk() trực tiếp trên đối tượng database (ví dụ secondaryDB.setSlaveOk())"
+        },
+        {
+          "id": "c",
+          "text": "Chạy db.isMaster() để chuyển quyền đọc sang cho secondary"
+        },
+        {
+          "id": "d",
+          "text": "Đặt priority của secondary đó lên 0 bằng rs.reconfig()"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Secondary mặc định từ chối truy vấn đọc để tránh đọc nhầm dữ liệu cũ (stale data). Để cho phép đọc trên secondary, cần gọi setSlaveOk() trên đối tượng kết nối (Mongo connection), không phải trên đối tượng database. (Tham chiếu: Chương 10 – Mục Observing Replication)",
+      "prompt": "Khi kết nối trực tiếp tới một secondary trong mongo shell và thực hiện truy vấn find(), bạn gặp lỗi \"not master and slaveOk=false\" (code 13435). Cách khắc phục đúng là gì?"
+    },
+    {
+      "id": "387b8beb-437b-4dfb-a1ed-c999aa9c30ae",
+      "order_index": 11,
+      "question_type": "multi_select",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Client có thể gửi mọi thao tác (đọc, ghi, lệnh quản trị, tạo index) tới primary tương tự standalone server"
+        },
+        {
+          "id": "b",
+          "text": "Secondary từ chối lệnh ghi từ client (lỗi not master) và chỉ thực hiện ghi nhận qua quá trình replication"
+        },
+        {
+          "id": "c",
+          "text": "Lệnh db.isMaster() trả về thông tin trạng thái cụm ngắn gọn hơn rs.status() và cho biết node nào đang là primary"
+        },
+        {
+          "id": "d",
+          "text": "Sau khi chạy db.adminCommand({\"shutdown\": 1}) trên primary, toàn bộ cụm dừng hoạt động và không tự bầu chọn primary mới"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Primary nhận mọi thao tác như standalone; secondary không nhận ghi từ client và chỉ áp dụng ghi qua replication; db.isMaster() hiển thị tóm tắt trạng thái cụm. Khi primary bị shutdown, các secondary sẽ tự động failover và bầu primary mới. (Tham chiếu: Chương 10 – Mục Observing Replication)",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về hành vi đọc, ghi và kiểm tra trạng thái trong một replica set?"
+    },
+    {
+      "id": "bea7516a-063a-4c5c-9b59-e7ae3e80442f",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sửa trực tiếp trong kết quả trả về của rs.status() rồi lưu lại"
+        },
+        {
+          "id": "b",
+          "text": "Lấy cấu hình qua var config = rs.config(), cập nhật trường host trong members, rồi gọi rs.reconfig(config)"
+        },
+        {
+          "id": "c",
+          "text": "Chạy lại rs.initiate() với tài liệu cấu hình mới mà không cần xóa cấu hình cũ"
+        },
+        {
+          "id": "d",
+          "text": "Gọi db.isMaster() với tham số host mới để ghi đè cấu hình cụm"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Để chỉnh sửa cấu hình thành viên hiện có hoặc thay đổi nhiều thành viên cùng lúc, ta lấy document từ rs.config(), chỉnh sửa các trường mong muốn rồi áp dụng lại bằng rs.reconfig(config). Mỗi lần thay đổi, trường version của cấu hình sẽ tăng lên. (Tham chiếu: Chương 10 – Mục Changing Your Replica Set Configuration)",
+      "prompt": "Khi một thành viên bị thêm nhầm bằng địa chỉ IP thay vì hostname trong cấu hình replica set, cách chuẩn xác để sửa lại thông tin này là gì?"
+    },
+    {
+      "id": "16d8670f-dd15-4d66-b01f-d969a4c3f859",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 thành viên (quá bán của 4 thành viên đang hoạt động)"
+        },
+        {
+          "id": "b",
+          "text": "3 thành viên (một nửa số thành viên được cấu hình)"
+        },
+        {
+          "id": "c",
+          "text": "4 thành viên (hơn một nửa tổng số 6 thành viên trong cấu hình)"
+        },
+        {
+          "id": "d",
+          "text": "5 thành viên (tổng số thành viên trừ đi 1)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Majority được định nghĩa là \"hơn một nửa tổng số thành viên trong cấu hình của replica set\" (với 6 thành viên thì majority là 4), bất kể hiện tại có bao nhiêu thành viên đang bị sập hoặc không thể kết nối. (Tham chiếu: Chương 10 – Mục How to Design a Set)",
+      "prompt": "Trong một replica set được cấu hình có 6 thành viên bỏ phiếu (trong đó hiện tại có 2 thành viên đang tạm ngưng hoạt động), cần tối thiểu bao nhiêu thành viên để đạt được majority?"
+    },
+    {
+      "id": "6c212299-e9b6-4ba9-adee-538eb799b9aa",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả nhóm A và nhóm B đều giữ/bầu primary riêng để tránh gián đoạn dịch vụ"
+        },
+        {
+          "id": "b",
+          "text": "Nhóm A vẫn giữ primary cũ vì nó có sẵn quyền, còn nhóm B chuyển sang read-only"
+        },
+        {
+          "id": "c",
+          "text": "Toàn bộ 5 thành viên ở cả hai nhóm đều chuyển sang trạng thái secondary cho đến khi mạng nối lại"
+        },
+        {
+          "id": "d",
+          "text": "Primary ở nhóm A tự động step down thành secondary vì mất majority, còn nhóm B (3/5) bầu chọn primary mới"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Primary chỉ tiếp tục làm primary khi còn kết nối được tới majority. Khi bị chia cắt, nhóm A chỉ có 2/5 (thiếu số) nên primary phải step down; nhóm B có 3/5 (đa số) sẽ bầu primary mới, giúp tránh tình trạng hai primary cùng ghi gây phân kỳ dữ liệu. (Tham chiếu: Chương 10 – Mục How to Design a Set)",
+      "prompt": "Một replica set gồm 5 thành viên bị đứt kết nối mạng (network partition) chia thành hai nhóm: nhóm A có 2 thành viên (gồm cả primary cũ) và nhóm B có 3 thành viên. Điều gì sẽ xảy ra?"
+    },
+    {
+      "id": "5f6997df-8ebe-4322-ba26-91ca43f520e7",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt phần lớn thành viên (majority) tại một DC chính để đảm bảo luôn có primary khi DC chính khỏe mạnh"
+        },
+        {
+          "id": "b",
+          "text": "Đặt số lượng server bằng nhau ở hai DC và thêm một server phân xử (tie-breaking) tại vị trí thứ ba"
+        },
+        {
+          "id": "c",
+          "text": "Đặt số lượng server bằng nhau ở đúng hai DC mà không có vị trí thứ ba để hai bên luôn bầu primary độc lập"
+        },
+        {
+          "id": "d",
+          "text": "Cho phép cả hai DC cùng chạy một primary riêng rồi hợp nhất xung đột thủ công sau"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Hai mô hình được khuyến nghị là: (1) đặt majority ở một DC chính (nhược điểm là mất DC chính thì DC phụ không bầu được primary), hoặc (2) đặt số lượng server ngang nhau ở 2 DC cộng thêm 1 server tie-breaker ở vị trí thứ ba. (Tham chiếu: Chương 10 – Mục How to Design a Set)",
+      "prompt": "Những mô hình thiết kế replica set nhiều data center (DC) nào được khuyến nghị trong Chương 10 để quản lý khả năng đạt majority?"
+    },
+    {
+      "id": "a3d02dbe-f0cc-4da3-a9f7-b70d7560f9a8",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dựa trên thuật toán RAFT-like và sử dụng term IDs để ngăn double voting"
+        },
+        {
+          "id": "b",
+          "text": "Dựa trên thuật toán Paxos thuần túy và dùng địa chỉ IP tĩnh để khóa phiếu bầu"
+        },
+        {
+          "id": "c",
+          "text": "Dựa trên cơ chế master-slave cổ điển và dùng file lock trên hệ điều hành"
+        },
+        {
+          "id": "d",
+          "text": "Dựa trên vòng lặp round-robin và dùng chỉ số priority để chặn bỏ phiếu trùng"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Replication protocol version 1 của MongoDB được thiết kế theo hướng RAFT-like (tùy biến thêm arbiter, priority, nonvoting member, write concern...), giúp rút ngắn thời gian failover và ngăn double voting nhờ sử dụng term IDs. (Tham chiếu: Chương 10 – Mục How Elections Work)",
+      "prompt": "Giao thức replication protocol version 1 (từ MongoDB 3.2) được xây dựng dựa trên thuật toán đồng thuận nào và dùng cơ chế gì để ngăn việc bỏ phiếu hai lần (double voting)?"
+    },
+    {
+      "id": "6927d54e-0607-4084-94a0-b581d5e6f046",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gửi heartbeat mỗi 1 giây và đánh dấu inaccessible sau 5 giây"
+        },
+        {
+          "id": "b",
+          "text": "Gửi heartbeat mỗi 2 giây và đánh dấu inaccessible sau 10 giây"
+        },
+        {
+          "id": "c",
+          "text": "Gửi heartbeat mỗi 5 giây và đánh dấu inaccessible sau 30 giây"
+        },
+        {
+          "id": "d",
+          "text": "Gửi heartbeat mỗi 10 giây và đánh dấu inaccessible sau 60 giây"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Các thành viên trong replica set gửi heartbeat cho nhau mỗi 2 giây (heartbeatIntervalMillis: 2000). Nếu không nhận được phản hồi trong vòng 10 giây (heartbeatTimeoutSecs: 10), các thành viên khác sẽ đánh dấu node đó là inaccessible. (Tham chiếu: Chương 10 – Mục How Elections Work & Changing Your Replica Set Configuration)",
+      "prompt": "Theo mặc định trong replica set, chu kỳ gửi heartbeat giữa các thành viên và ngưỡng thời gian tối đa trước khi một thành viên không phản hồi bị đánh dấu là inaccessible lần lượt là bao nhiêu?"
+    },
+    {
+      "id": "406a4276-3696-4d78-9abe-2b27f57a1212",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Primary hiện tại lập tức step down và server-4 lên làm primary dù chưa đồng bộ xong"
+        },
+        {
+          "id": "b",
+          "text": "Toàn bộ replica set tạm thời không có primary cho tới khi server-4 đồng bộ xong"
+        },
+        {
+          "id": "c",
+          "text": "Primary hiện tại vẫn tiếp tục giữ vai trò primary; nó chỉ step down để server-4 tự bầu khi server-4 đã bắt kịp dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "MongoDB tự động hạ priority của server-4 về 0 vĩnh viễn để tránh mất dữ liệu"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Việc cấu hình priority không bao giờ làm cụm bị mất primary hoặc khiến một thành viên đang tụt hậu dữ liệu trở thành primary. Chỉ khi server-4 bắt kịp dữ liệu với cụm, primary hiện tại mới tự step down để server-4 đắc cử. (Tham chiếu: Chương 10 – Mục Priority)",
+      "prompt": "Giả sử các thành viên hiện tại trong cụm đều có priority là 1. Bạn thêm thành viên server-4 với priority là 1.5, nhưng server-4 đang bị trễ dữ liệu (replication lag) và chưa bắt kịp cụm. Điều gì sẽ xảy ra?"
+    },
+    {
+      "id": "4ecc7220-7cdf-4c69-a8fd-0b48e6a432ae",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cụm (100, 1, 1) bầu chọn nhanh gấp 50 lần cụm (2, 1, 1)"
+        },
+        {
+          "id": "b",
+          "text": "Thành viên có priority 100 được cấp 100 phiếu bầu thay vì 2 phiếu"
+        },
+        {
+          "id": "c",
+          "text": "Cụm (2, 1, 1) không cho phép thành viên priority 1 làm nguồn sao chép dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "Không có sự khác biệt nào vì chỉ giá trị tương đối lớn hơn hay nhỏ hơn giữa các thành viên mới có ý nghĩa"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Giá trị tuyệt đối của priority (trong khoảng 0–100, mặc định 1) không quan trọng; chỉ thứ tự tương đối so với các thành viên khác mới quyết định mức độ ưu tiên trở thành primary. (Tham chiếu: Chương 10 – Mục Priority)",
+      "prompt": "Sự khác biệt về hành vi bầu chọn giữa hai cụm có bộ priority lần lượt là (100, 1, 1) và (2, 1, 1) là gì?"
+    },
+    {
+      "id": "30bd5d7d-31a3-4a81-b89d-0a79e3dc6ad8",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc phải đặt priority của thành viên đó bằng 0"
+        },
+        {
+          "id": "b",
+          "text": "Thành viên đó biến mất khỏi danh sách hosts trong kết quả của isMaster() nên client không gửi read request tới nó"
+        },
+        {
+          "id": "c",
+          "text": "Thành viên đó vẫn hiển thị bình thường trong kết quả của rs.status() và rs.config()"
+        },
+        {
+          "id": "d",
+          "text": "Thành viên đó bị xóa khỏi kết quả của rs.status() và không còn nhận dữ liệu replication từ primary"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Hidden member bắt buộc có priority: 0 (không thể có hidden primary), không xuất hiện trong danh sách hosts của isMaster() (nên client không định tuyến read tới và cũng không được ưu tiên làm nguồn replicate), nhưng vẫn hiển thị trong rs.status() và rs.config(). (Tham chiếu: Chương 10 – Mục Hidden Members)",
+      "prompt": "Khi cấu hình một thành viên thành hidden member (hidden: true), những điều nào sau đây là ĐÚNG?"
+    },
+    {
+      "id": "bad8f8ef-bda3-4047-8408-b02e4429d053",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "rs.addArb(\"server-5:27017\") hoặc rs.add({\"_id\": 4, \"host\": \"server-5:27017\", \"arbiterOnly\": true})"
+        },
+        {
+          "id": "b",
+          "text": "rs.add({\"host\": \"server-5:27017\", \"priority\": 0, \"hidden\": true})"
+        },
+        {
+          "id": "c",
+          "text": "rs.initiate({\"arbiter\": \"server-5:27017\"})"
+        },
+        {
+          "id": "d",
+          "text": "rs.reconfig({\"buildIndexes\": false, \"arbiterOnly\": true})"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Có thể thêm arbiter bằng hàm trợ giúp rs.addArb(\"server-5:27017\") hoặc dùng rs.add() với tùy chọn \"arbiterOnly\": true sau khi khởi động mongod với --replSet và thư mục dữ liệu rỗng. (Tham chiếu: Chương 10 – Mục Election Arbiters)",
+      "prompt": "Lệnh nào sau đây dùng để thêm một arbiter (chỉ tham gia bỏ phiếu bầu chọn, không lưu trữ dữ liệu) vào replica set?"
+    },
+    {
+      "id": "86667d23-672f-47d1-8db7-b5c78772bc95",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tốc độ bầu chọn tăng gấp đôi và độ an toàn dữ liệu tăng lên"
+        },
+        {
+          "id": "b",
+          "text": "Ngưỡng majority tăng từ 2/3 (67%) lên 3/4 (75%), làm cụm kém ổn định hơn và dễ phát sinh hòa phiếu"
+        },
+        {
+          "id": "c",
+          "text": "Arbiter tự động sao chép dữ liệu dự phòng để giảm tải cho primary"
+        },
+        {
+          "id": "d",
+          "text": "Số lượng thành viên cần để bầu primary vẫn giữ nguyên là 2 vì arbiter không tính vào tổng số"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Cần dùng tối đa một arbiter và không nên thêm arbiter vào cụm có số node lẻ. Việc thêm arbiter vào cụm 3 node tạo thành cụm 4 node, đẩy yêu cầu majority từ 2/3 (67%) lên 3/4 (75%), làm giảm tính ổn định và có thể gây hòa phiếu. (Tham chiếu: Chương 10 – Mục Use at most one arbiter)",
+      "prompt": "Nếu bạn thêm một arbiter vào replica set vốn đã có 3 thành viên dữ liệu (biến cụm 3 node thành cụm 4 node), tác động thực tế nào sẽ xảy ra?"
+    },
+    {
+      "id": "688d54cc-c011-4be7-b976-57d0e8bdd89c",
+      "order_index": 23,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Arbiter sẽ tự động nâng cấp lên thành primary tạm thời"
+        },
+        {
+          "id": "b",
+          "text": "Client vẫn ghi bình thường nhưng toàn bộ index trên primary bị xóa"
+        },
+        {
+          "id": "c",
+          "text": "Áp lực bộ nhớ đệm (storage cache pressure) tăng cao trên node dữ liệu còn lại"
+        },
+        {
+          "id": "d",
+          "text": "Arbiter ngừng tham gia bỏ phiếu cho đến khi node dữ liệu kia khôi phục"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Với kiến trúc 3 thành viên PSA khi bật \"majority\" read concern, nếu một trong hai node chứa dữ liệu bị down sẽ làm tăng cache pressure. Giải pháp lý tưởng là thay arbiter bằng node dữ liệu hoặc tắt \"majority\" read concern. (Tham chiếu: Chương 10 – Mục The downside to using an arbiter)",
+      "prompt": "Trong kiến trúc 3 thành viên dạng Primary-Secondary-Arbiter (PSA) có bật \"majority\" read concern, rủi ro nào có thể xảy ra nếu một trong hai node chứa dữ liệu bị ngưng hoạt động?"
+    },
+    {
+      "id": "db26993e-0815-4f87-8f56-d3e6cf30fa13",
+      "order_index": 24,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thiết lập thành viên là arbiter (arbiterOnly: true)"
+        },
+        {
+          "id": "b",
+          "text": "Thiết lập thành viên không tạo chỉ mục (buildIndexes: false)"
+        },
+        {
+          "id": "c",
+          "text": "Thiết lập thành viên ở trạng thái ẩn (hidden: true)"
+        },
+        {
+          "id": "d",
+          "text": "Thiết lập giá trị priority của thành viên lớn hơn 1"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Một arbiter khi đã thêm vào cụm sẽ mãi là arbiter (không thể reconfig thành non-arbiter và ngược lại); tương tự, thành viên đặt buildIndexes: false không thể reconfig lại thành member tạo index bình thường mà phải xóa khỏi cụm, xóa dữ liệu, thêm lại và resync từ đầu. Ngược lại, hidden và priority có thể thay đổi linh hoạt qua rs.reconfig(). (Tham chiếu: Chương 10 – Mục Election Arbiters & Building Indexes)",
+      "prompt": "Những cấu hình thành viên nào trong replica set có tính chất vĩnh viễn (không thể dùng rs.reconfig() để đổi ngược lại trạng thái ban đầu sau khi đã thiết lập)?"
+    },
+    {
+      "id": "f772f125-5358-4383-af61-df1aea0c361d",
+      "order_index": 25,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải đặt arbiterOnly: true để node không nhận kết nối từ client"
+        },
+        {
+          "id": "b",
+          "text": "Phải đặt slaveDelay tối thiểu 3600 giây để giảm tải cho primary"
+        },
+        {
+          "id": "c",
+          "text": "Phải bỏ qua trường _id trong tài liệu thành viên của rs.config()"
+        },
+        {
+          "id": "d",
+          "text": "Phải đặt priority của thành viên đó bằng 0"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Giống như hidden member, một thành viên đặt buildIndexes: false bắt buộc phải có priority bằng 0 để không bao giờ có thể được bầu làm primary (vì primary không thể thiếu index). (Tham chiếu: Chương 10 – Mục Building Indexes)",
+      "prompt": "Khi muốn cấu hình một secondary chuyên dùng cho backup hoặc chạy batch job ngoại tuyến không tạo index (buildIndexes: false), điều kiện bắt buộc đi kèm trong cấu hình thành viên là gì?"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "1fd94c51-9ef7-42f0-bebb-860961c898fe",
+      "order_index": 1,
+      "front_text": "Replica Set trong MongoDB là gì?",
+      "back_text": "Là một nhóm các server mongod gồm duy nhất một primary (nhận thao tác ghi) và nhiều secondaries (giữ bản sao dữ liệu từ primary) để đảm bảo high availability và dự phòng sự cố.",
+      "hint": "Kiến trúc cụm dự phòng"
+    },
+    {
+      "id": "6b6e96fa-43b7-403b-9a61-7e24907d5415",
+      "order_index": 2,
+      "front_text": "MongoDB Atlas vs. Ops Manager khác nhau thế nào?",
+      "back_text": "MongoDB Atlas là dịch vụ cloud được quản lý sẵn (có gói free-tier), còn Ops Manager dùng để quản lý các cụm MongoDB trong hạ tầng riêng (on-premises).",
+      "hint": "Cloud vs. Hạ tầng riêng"
+    },
+    {
+      "id": "db576976-9b1e-4df7-bab5-b9d3a878ea85",
+      "order_index": 3,
+      "front_text": "Lợi ích của DNS Seedlist Connection format trong production?",
+      "back_text": "Cho phép thay đổi luân phiên các server thành viên replica set mà không cần cấu hình lại connection string trên các ứng dụng client.",
+      "hint": "Kết nối linh hoạt qua DNS"
+    },
+    {
+      "id": "5365f77b-e2e2-4dfb-bc07-390b60bd733d",
+      "order_index": 4,
+      "front_text": "Tại sao phải dùng --bind_ip khi triển khai replica set trên nhiều server?",
+      "back_text": "Vì từ MongoDB 3.6, mongod mặc định chỉ bind vào localhost (127.0.0.1); cần chỉ định thêm IP mạng nội bộ/công cộng để các thành viên kết nối được với nhau.",
+      "hint": "Mở kết nối liên server"
+    },
+    {
+      "id": "7da43c26-4e74-44a7-97db-b7be1cb1d747",
+      "order_index": 5,
+      "front_text": "Các yêu cầu bảo mật trước khi bind mongod ra IP ngoài localhost?",
+      "back_text": "Bật authorization controls, chọn cơ chế authentication, và mã hóa dữ liệu trên đĩa cũng như đường truyền giữa các node và với client.",
+      "hint": "Bảo mật trước khi mở IP"
+    },
+    {
+      "id": "8c96ed5e-a07f-4618-af2b-a50deada27a7",
+      "order_index": 6,
+      "front_text": "Sự khác biệt khi khởi tạo cụm với dữ liệu sẵn vs. cụm rỗng?",
+      "back_text": "Cụm rỗng có thể gửi rs.initiate() tới bất kỳ thành viên nào; nếu có sẵn dữ liệu trên một node thì phải gửi tới đúng node đó, và không được có dữ liệu sẵn trên từ hai node trở lên.",
+      "hint": "Quy tắc rs.initiate() có dữ liệu"
+    },
+    {
+      "id": "c278bc77-18f7-4d02-a847-843425e07fa7",
+      "order_index": 7,
+      "front_text": "Mẹo tránh downtime khi chỉ mới có một server ban đầu?",
+      "back_text": "Cấu hình server đó thành một one-member replica set ngay từ đầu thay vì chạy standalone, giúp thêm thành viên sau này mà không phải khởi động lại gây downtime.",
+      "hint": "One-member replica set"
+    },
+    {
+      "id": "d7c60c9d-c56c-4b93-9721-601179c0d95e",
+      "order_index": 8,
+      "front_text": "Quy tắc về localhost trong cấu hình rs.initiate()?",
+      "back_text": "MongoDB cho phép cụm toàn bộ là localhost để thử nghiệm cục bộ, nhưng sẽ báo lỗi nếu trộn lẫn localhost và non-localhost trong cùng một cấu hình.",
+      "hint": "Không trộn localhost và IP"
+    },
+    {
+      "id": "f8928b3e-8311-4bef-be35-cbca86c680a0",
+      "order_index": 9,
+      "front_text": "Biến toàn cục rs và lệnh database command tương ứng với rs.initiate(config)?",
+      "back_text": "rs chứa các hàm shell helper bọc quanh database command (xem qua rs.help()); rs.initiate(config) tương đương db.adminCommand({\"replSetInitiate\": config}).",
+      "hint": "Shell helper vs. Command"
+    },
+    {
+      "id": "a57405a5-d721-49ed-80a8-19bd179ad038",
+      "order_index": 10,
+      "front_text": "Lệnh rs.status() và db.isMaster() khác nhau thế nào?",
+      "back_text": "rs.status() trả về thông tin chi tiết toàn bộ cụm và từng thành viên (stateStr, optime, syncingTo...); db.isMaster() trả về tóm tắt ngắn gọn hơn, tiện xác định primary hiện tại.",
+      "hint": "Giám sát trạng thái cụm"
+    },
+    {
+      "id": "1e147119-264f-4bb3-84f5-660156abb1a3",
+      "order_index": 11,
+      "front_text": "Tại sao truy vấn find() trên secondary bị lỗi \"not master and slaveOk=false\"?",
+      "back_text": "Vì secondary có thể bị trễ (lag) so với primary, nên MongoDB mặc định chặn đọc trên secondary để bảo vệ ứng dụng khỏi đọc nhầm dữ liệu cũ.",
+      "hint": "Chống đọc dữ liệu cũ"
+    },
+    {
+      "id": "aa7ff6f1-3a03-498e-9698-51dc79acbd2a",
+      "order_index": 12,
+      "front_text": "Cách cho phép đọc trên secondary trong mongo shell?",
+      "back_text": "Gọi secondaryConn.setSlaveOk() trên đối tượng kết nối Mongo (connection), không phải trên đối tượng database (DB).",
+      "hint": "Bật cờ đọc trên connection"
+    },
+    {
+      "id": "d0e6b114-d844-4d86-b852-b54c24580534",
+      "order_index": 13,
+      "front_text": "Hành vi của secondary khi nhận lệnh ghi từ client?",
+      "back_text": "Secondary từ chối với lỗi \"not master\" (code 10107); nó chỉ thực hiện các thao tác ghi nhận được qua quá trình replication từ primary.",
+      "hint": "Secondary chỉ ghi qua replication"
+    },
+    {
+      "id": "0a069fe9-8108-4616-8e5c-694fe7555b04",
+      "order_index": 14,
+      "front_text": "Điều gì xảy ra khi chạy db.adminCommand({\"shutdown\": 1}) trên primary?",
+      "back_text": "Primary ngừng hoạt động và kết nối shell bị ngắt; các secondary phát hiện mất primary sẽ tự động failover và bầu một primary mới.",
+      "hint": "Kiểm thử automatic failover"
+    },
+    {
+      "id": "0a31de30-3d33-4b55-a13e-317cd8c9722d",
+      "order_index": 15,
+      "front_text": "Cách thêm, xóa và cập nhật cấu hình thành viên replica set?",
+      "back_text": "Dùng rs.add() để thêm, rs.remove() để xóa, và tải rs.config() sửa đổi rồi áp dụng lại bằng rs.reconfig(config) cho các thay đổi phức tạp. Trường version tự tăng mỗi lần đổi.",
+      "hint": "Thay đổi cấu hình cụm"
+    },
+    {
+      "id": "a3c79e2c-c5d9-4ba9-80f3-9c71d83a0410",
+      "order_index": 16,
+      "front_text": "Majority trong replica set được tính như thế nào?",
+      "back_text": "Majority là hơn một nửa tổng số thành viên trong cấu hình của cụm (ví dụ 3->2, 4->3, 5->3, 6->4), không phụ thuộc số node đang sống hay chết.",
+      "hint": "Công thức tính quá bán"
+    },
+    {
+      "id": "b2e1d84d-abde-4b8e-bc92-252d85df9e6d",
+      "order_index": 17,
+      "front_text": "Điều gì xảy ra với một primary nếu nó không còn kết nối được tới majority?",
+      "back_text": "Primary đó sẽ tự động hạ cấp (step down) thành secondary sau vài giây để tránh xuất hiện hai primary cùng ghi khi xảy ra network partition (split-brain).",
+      "hint": "Ngăn split-brain khi mất mạng"
+    },
+    {
+      "id": "a94a0f4e-37cd-4111-a725-0ba472633032",
+      "order_index": 18,
+      "front_text": "Hai mô hình thiết kế replica set cho nhiều data center?",
+      "back_text": "(1) Đặt majority ở một DC chính; hoặc (2) Đặt số node bằng nhau ở hai DC cộng thêm một node tie-breaker ở vị trí thứ ba.",
+      "hint": "Thiết kế nhiều data center"
+    },
+    {
+      "id": "816da0c4-2060-4a93-bf2a-b12652763a7e",
+      "order_index": 19,
+      "front_text": "Tại sao MongoDB chỉ hỗ trợ duy nhất một primary trong replica set?",
+      "back_text": "Để tránh xung đột ghi (write conflicts) đòi hỏi hòa giải thủ công hoặc chọn ngẫu nhiên kẻ thắng, giúp mô hình lập trình đơn giản và nhất quán hơn.",
+      "hint": "Lý do mô hình Single Primary"
+    },
+    {
+      "id": "5fe2f026-f1d4-47b4-97d7-e4bd290d1ef6",
+      "order_index": 20,
+      "front_text": "Đặc điểm của replication protocol version 1 trong MongoDB?",
+      "back_text": "Dựa trên thuật toán đồng thuận RAFT-like, tích hợp các khái niệm riêng của MongoDB (arbiter, priority, nonvoting...), rút ngắn failover và dùng term IDs chống double voting.",
+      "hint": "Giao thức đồng thuận RAFT-like"
+    },
+    {
+      "id": "bb9dea7f-b878-4fa9-b2eb-189ede7ea281",
+      "order_index": 21,
+      "front_text": "Chu kỳ heartbeat và ngưỡng timeout mặc định của replica set?",
+      "back_text": "Các thành viên gửi heartbeat mỗi 2 giây (heartbeatIntervalMillis: 2000) và đánh dấu thành viên là inaccessible nếu không phản hồi trong 10 giây (heartbeatTimeoutSecs: 10).",
+      "hint": "Thông số phát hiện sự cố"
+    },
+    {
+      "id": "96ad656f-5de0-4211-b1a4-23f24d6dd327",
+      "order_index": 22,
+      "front_text": "Ý nghĩa của priority và passive member (priority: 0)?",
+      "back_text": "Priority (0–100, mặc định 1) thể hiện mức độ ưu tiên làm primary dựa trên giá trị tương đối. Thành viên có priority: 0 gọi là passive member và không bao giờ trở thành primary.",
+      "hint": "Độ ưu tiên bầu chọn"
+    },
+    {
+      "id": "a7e3802e-35be-479e-929d-030aa1343c32",
+      "order_index": 23,
+      "front_text": "Khi nào hidden: true được sử dụng và điều kiện bắt buộc đi kèm?",
+      "back_text": "Dùng để ẩn các node yếu hoặc node backup khỏi danh sách hosts của isMaster() để client không gửi read tới. Bắt buộc phải đặt priority: 0 (nhưng vẫn hiện trong rs.status() và rs.config()).",
+      "hint": "Ẩn thành viên khỏi client"
+    },
+    {
+      "id": "ff1a06e0-b01e-4221-b1eb-29e5eef36432",
+      "order_index": 24,
+      "front_text": "Arbiter là gì và quy tắc số lượng khi sử dụng?",
+      "back_text": "Arbiter là thành viên không chứa dữ liệu, chỉ tham gia bỏ phiếu bầu chọn để tạo majority cho cụm 2 node hoặc phá thế hòa. Chỉ nên dùng tối đa 1 arbiter và tránh thêm vào cụm có số node lẻ.",
+      "hint": "Thành viên chỉ bỏ phiếu"
+    },
+    {
+      "id": "634fcbc1-b20e-40b1-be96-1fd59b983b63",
+      "order_index": 25,
+      "front_text": "Nhược điểm của kiến trúc PSA (2 data node + 1 arbiter) khi gặp sự cố?",
+      "back_text": "Nếu 1 node dữ liệu hỏng hoàn toàn, primary duy nhất vừa phải phục vụ ứng dụng vừa phải copy toàn bộ dữ liệu sang node mới; ngoài ra bật \"majority\" read concern dễ gây tăng cache pressure.",
+      "hint": "Rủi ro kiến trúc PSA"
+    },
+    {
+      "id": "83f6da9f-9ce0-4db8-bf37-15ebe7d46c1b",
+      "order_index": 26,
+      "front_text": "Tính chất vĩnh viễn của arbiterOnly: true và buildIndexes: false?",
+      "back_text": "Cả hai đều không thể reconfig ngược lại sau khi đã thiết lập. Riêng buildIndexes: false (cũng yêu cầu priority: 0) nếu muốn bật lại index thì phải xóa node, xóa data, thêm lại và resync từ đầu.",
+      "hint": "Cấu hình không thể đảo ngược"
+    }
+  ],
+  "reading": {
+    "id": "41111b18-70ee-488d-b19d-24e9dbe29196",
+    "title": "Architecting High Availability with MongoDB Replica Sets",
+    "topic": "MongoDB Replica Set Architecture, Elections, and Member Configurations",
+    "word_count": 646,
+    "estimated_minutes": 5,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Running a single standalone mongod instance is convenient for local experimentation, yet it exposes production workloads to severe downtime and potential data loss whenever hardware or network failures occur. MongoDB addresses this vulnerability through replica sets, which maintain identical copies of data across multiple servers. Within a replica set, a single primary server handles all client write operations, while multiple secondary servers continuously replicate the primary's data. If the primary becomes unreachable, the remaining secondaries can automatically elect a new primary among themselves. When deploying across separate hosts, administrators must also account for networking rules: since MongoDB 3.6, mongod binds exclusively to localhost by default, so operators must specify reachable interface addresses via the --bind_ip option and enable authentication and encryption before exposing nodes beyond local loopback."
+      },
+      {
+        "label": "B",
+        "text": "Initializing a three-node replica set begins with launching each mongod process under the same replica set name and sending a configuration document to rs.initiate(). Each member entry requires a unique integer identifier and a host string, and MongoDB strictly prohibits mixing localhost with non-localhost addresses in the same configuration. If one member already holds pre-existing data, the initialization command must be directed to that specific node, and a set cannot be initialized if more than one member already contains data. Because converting a standalone server into a replica set requires downtime for restarting, even a single-server deployment should start as a one-member replica set so additional nodes can join seamlessly later. Once active, administrators inspect cluster health through rs.status() or the more concise db.isMaster() command, while client connections to secondaries require calling setSlaveOk() on the connection object before read queries succeed."
+      },
+      {
+        "label": "C",
+        "text": "Resilient replica set topology revolves around achieving a strict majority, defined as more than half of all configured members regardless of how many servers are currently offline. A majority is required to elect a primary, to allow an existing primary to retain its role, and to confirm durable writes. During a network partition, a minority group of servers—even if it still contains the former primary—cannot sustain a primary, forcing that node to step down into a secondary state within seconds. This single-primary constraint prevents split-brain scenarios in which two disconnected primaries accept conflicting writes and cause datasets to diverge. For multi-datacenter deployments, architects typically place a majority of members in a primary datacenter or distribute equal numbers across two datacenters alongside a tie-breaking server in a third location."
+      },
+      {
+        "label": "D",
+        "text": "Since MongoDB 3.2, replication protocol version 1 has governed elections using a RAFT-like consensus algorithm tailored for MongoDB features such as priorities and nonvoting members. Using term IDs to prevent double voting, this protocol shortens failover times and accelerates detection of false primaries. Members exchange heartbeat pings every two seconds and mark a peer as inaccessible if no response arrives within ten seconds. To trigger an election, a secondary must hold replicated operations at least as recent as any reachable peer. Administrators can influence election outcomes using the priority setting, which ranges from 0 to 100 and defaults to 1; only relative values matter, and setting priority to 0 creates a passive member that can never become primary."
+      },
+      {
+        "label": "E",
+        "text": "Beyond standard secondaries, replica sets support specialized member roles configured via rs.reconfig(). Hidden members are omitted from the hosts list returned by isMaster(), ensuring clients never route read requests to backup or lower-capacity hardware, though they must carry a priority of 0 and remain visible in rs.status(). Similarly, setting buildIndexes to false prevents dedicated backup secondaries from maintaining indexes, a permanent choice requiring priority 0 that can only be reversed by removing the node, wiping its data, and resyncing from scratch. Finally, an arbiter participates solely in elections without storing data, useful for breaking ties in two-member sets; however, deploying an arbiter is permanent and generally less desirable than adding a third data-bearing node, as three-member primary-secondary-arbiter topologies risk elevated storage cache pressure when a data node fails under majority read concern."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "table_completion"
+    ],
+    "selection_rationale": "Bộ 3 dạng câu hỏi IELTS Academic Reading được chọn để đánh giá toàn diện kỹ năng đọc hiểu tài liệu kỹ thuật: TRUE/FALSE/NOT GIVEN kiểm tra khả năng đối chiếu chính xác các quy tắc khởi tạo và ràng buộc cấu hình; Matching Features kiểm tra khả năng phân biệt vai trò và tính chất của các tham số/lệnh cấu hình thành viên; Table Completion kiểm tra khả năng trích xuất chính xác thuật ngữ và thông số kỹ thuật từ văn bản.",
+    "sections": [
+      {
+        "id": "526b0b63-bc38-406b-ac96-ec2b42d1fa1c",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "5c2285bc-a23a-4081-b9d8-dea5bddb62ee",
+            "order_index": 1,
+            "prompt": "A replica set can be initialized even if two of its member servers already store pre-existing data.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "a set cannot be initialized if more than one member already contains data."
+            },
+            "explanation": "Đoạn B khẳng định rõ một replica set không thể được khởi tạo nếu có nhiều hơn một thành viên đã chứa sẵn dữ liệu."
+          },
+          {
+            "id": "fda60caa-cf69-4ebf-b57c-f83b136f1d4c",
+            "order_index": 2,
+            "prompt": "Calling setSlaveOk() on the database object instead of the connection object is sufficient to enable reads on a secondary.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "client connections to secondaries require calling setSlaveOk() on the connection object before read queries succeed."
+            },
+            "explanation": "Đoạn B nêu rõ setSlaveOk() phải được gọi trên connection object trước khi các truy vấn đọc trên secondary thành công."
+          },
+          {
+            "id": "fd8ba4ef-b477-4eae-9630-435e19a4f263",
+            "order_index": 3,
+            "prompt": "Using the DNS Seedlist Connection format eliminates the need to update client connection strings when replica set hosts rotate.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "MongoDB addresses this vulnerability through replica sets, which maintain identical copies of data across multiple servers."
+            },
+            "explanation": "Bài đọc không đề cập đến định dạng DNS Seedlist Connection hay việc xoay vòng host trong connection string của client, do đó thông tin này là NOT GIVEN."
+          },
+          {
+            "id": "b3da7741-71ba-4df6-9bb1-0f22273aa20a",
+            "order_index": 4,
+            "prompt": "A secondary server whose replicated operations lag behind reachable peers cannot win an election to become primary.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "To trigger an election, a secondary must hold replicated operations at least as recent as any reachable peer."
+            },
+            "explanation": "Đoạn D nêu rõ để kích hoạt bầu chọn, secondary phải có các thao tác được sao chép mới ít nhất bằng bất kỳ node nào khác mà nó liên lạc được."
+          }
+        ]
+      },
+      {
+        "id": "c017df45-1067-4ac7-8fa3-2ab06264fb37",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each operational behavior or constraint (Questions 5–8) with the correct MongoDB feature or option (A–E). You may use any letter once.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "--bind_ip"
+          },
+          {
+            "id": "B",
+            "text": "term IDs"
+          },
+          {
+            "id": "C",
+            "text": "Hidden members"
+          },
+          {
+            "id": "D",
+            "text": "buildIndexes: false"
+          },
+          {
+            "id": "E",
+            "text": "Arbiter"
+          }
+        ],
+        "items": [
+          {
+            "id": "99d650fa-212f-4d17-afe5-b27a7969ebf3",
+            "order_index": 5,
+            "prompt": "Exposes mongod on reachable network interfaces beyond localhost since MongoDB 3.6",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "since MongoDB 3.6, mongod binds exclusively to localhost by default, so operators must specify reachable interface addresses via the --bind_ip option"
+            },
+            "explanation": "Đoạn A cho biết từ MongoDB 3.6, người vận hành phải dùng tùy chọn --bind_ip để chỉ định địa chỉ giao diện mạng cho các node khác truy cập."
+          },
+          {
+            "id": "ec9c5c93-5d7c-4a9e-a4f8-8e43f4e06db8",
+            "order_index": 6,
+            "prompt": "Prevents members from casting duplicate votes during replica set elections",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Using term IDs to prevent double voting, this protocol shortens failover times and accelerates detection of false primaries."
+            },
+            "explanation": "Đoạn D giải thích rằng giao thức version 1 sử dụng term IDs để ngăn chặn việc bỏ phiếu hai lần (double voting)."
+          },
+          {
+            "id": "5a68d67a-c24a-4d99-aea3-5433ec62b58d",
+            "order_index": 7,
+            "prompt": "Excluded from the hosts array of isMaster() while still appearing in rs.status()",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Hidden members are omitted from the hosts list returned by isMaster(), ensuring clients never route read requests to backup or lower-capacity hardware, though they must carry a priority of 0 and remain visible in rs.status()."
+            },
+            "explanation": "Đoạn E mô tả các hidden member bị lược bỏ khỏi danh sách hosts của isMaster() nhưng vẫn hiển thị trong rs.status()."
+          },
+          {
+            "id": "3a8debb5-6c32-449a-91a5-58b490ccbc4c",
+            "order_index": 8,
+            "prompt": "Cannot be reversed via reconfiguration and requires wiping data and resyncing to restore indexes",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "setting buildIndexes to false prevents dedicated backup secondaries from maintaining indexes, a permanent choice requiring priority 0 that can only be reversed by removing the node, wiping its data, and resyncing from scratch."
+            },
+            "explanation": "Đoạn E nêu buildIndexes: false là lựa chọn vĩnh viễn, muốn đảo ngược phải gỡ node, xóa dữ liệu và resync lại từ đầu."
+          }
+        ]
+      },
+      {
+        "id": "967bb834-7632-45f7-b945-e46948a079d3",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the summary table below using NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "Mechanism / Aspect",
+            "Configured Value or Rule",
+            "Operational Purpose"
+          ],
+          "rows": [
+            [
+              "Network partition handling",
+              "Minority primary becomes {{gap_9}}",
+              "Prevents split-brain and diverging datasets"
+            ],
+            [
+              "Heartbeat failure detection",
+              "Sent every 2s; timeout after {{gap_10}}",
+              "Marks unresponsive peers as inaccessible"
+            ],
+            [
+              "Passive member priority",
+              "Priority set to {{gap_11}}",
+              "Prevents the node from ever becoming primary"
+            ],
+            [
+              "PSA topology limitation",
+              "Risk of storage {{gap_12}}",
+              "Occurs when a data node fails under majority read concern"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "5da18401-4d37-446f-bddb-311100dd5988",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "secondary",
+              "a secondary"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "a minority group of servers—even if it still contains the former primary—cannot sustain a primary, forcing that node to step down into a secondary state within seconds."
+            },
+            "explanation": "Đoạn C nêu rõ khi rơi vào nhóm thiểu số do network partition, primary cũ buộc phải hạ cấp xuống trạng thái secondary (hoặc a secondary)."
+          },
+          {
+            "id": "e1f52104-473d-4644-b8fb-66098d604cc4",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "ten seconds",
+              "10 seconds",
+              "10s"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Members exchange heartbeat pings every two seconds and mark a peer as inaccessible if no response arrives within ten seconds."
+            },
+            "explanation": "Đoạn D ghi nhận một thành viên bị đánh dấu là inaccessible nếu không có phản hồi heartbeat trong vòng ten seconds (10 giây)."
+          },
+          {
+            "id": "f6dbd0b1-9566-4f07-ab40-8785b9f7ed77",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "0",
+              "zero"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "setting priority to 0 creates a passive member that can never become primary."
+            },
+            "explanation": "Đoạn D chỉ rõ việc đặt priority bằng 0 tạo ra một passive member không bao giờ có thể trở thành primary."
+          },
+          {
+            "id": "a2d069e5-f093-4f88-9039-a1999262f94a",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "cache pressure"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "three-member primary-secondary-arbiter topologies risk elevated storage cache pressure when a data node fails under majority read concern."
+            },
+            "explanation": "Đoạn E cảnh báo kiến trúc PSA 3 thành viên có nguy cơ tăng storage cache pressure khi một node dữ liệu gặp sự cố dưới chế độ majority read concern."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1289 @@
+{
+  "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+  "chapter_number": 9,
+  "slug": "ch-09-application-design",
+  "title": "Chương 9: Application Design (Thiết kế lược đồ & Ứng dụng)",
+  "summary": "Chương 9 hướng dẫn thiết kế lược đồ và ứng dụng hiệu quả trên MongoDB dựa trên mẫu truy cập đọc/ghi, các schema design patterns, đánh đổi giữa normalization và denormalization, quản lý tính nhất quán, tiến hóa lược đồ và nhận diện giới hạn khi không nên dùng MongoDB.",
+  "questions": [
+    {
+      "id": "bc88af59-399c-49ee-b7b9-c8d74968075f",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt cốt lõi trong tư duy thiết kế schema của MongoDB so với cơ sở dữ liệu quan hệ (RDBMS) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi thực thể logic bắt buộc phải nằm trong một collection riêng để tránh trùng lặp."
+        },
+        {
+          "id": "b",
+          "text": "Phải phân tích các truy vấn và mẫu truy cập dữ liệu (access patterns) trước khi mô hình hóa schema."
+        },
+        {
+          "id": "c",
+          "text": "Không được phép thay đổi cấu trúc trường dữ liệu sau khi đã tạo collection."
+        },
+        {
+          "id": "d",
+          "text": "Phải chuẩn hóa dữ liệu đến dạng chuẩn 3NF trước khi viết bất kỳ truy vấn nào."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong MongoDB, dữ liệu nên được biểu diễn theo cách ứng dụng muốn đọc và sử dụng. Do đó, cần xác định rõ các truy vấn phổ biến và mẫu truy cập đọc/ghi trước khi thiết kế schema. Các lựa chọn còn lại mang tư duy cứng nhắc của RDBMS hoặc hiểu sai về tính linh hoạt schema của MongoDB. (Tham chiếu: Chương 9 – Mục Schema Design Considerations)",
+      "order_index": 1
+    },
+    {
+      "id": "7cc7af73-66b4-4d02-b40a-f89f71b9fa5f",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "multi_select",
+      "prompt": "Những ràng buộc kiến trúc nào của MongoDB cần được cân nhắc trực tiếp khi thiết kế kích thước và cấu trúc document?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Toàn bộ document được đọc từ đĩa và ghi xuống đĩa khi truy xuất hoặc cập nhật."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB tự động tách một document lớn hơn 16 MB thành nhiều document con."
+        },
+        {
+          "id": "c",
+          "text": "Kích thước tối đa của một document là 16 MB."
+        },
+        {
+          "id": "d",
+          "text": "Thao tác cập nhật sẽ ghi lại toàn bộ document và tính nguyên tử (atomicity) chỉ đảm bảo ở mức document."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "MongoDB giới hạn mỗi document tối đa 16 MB, đọc/ghi trọn vẹn document trên đĩa, ghi đè toàn bộ document khi cập nhật và chỉ đảm bảo atomic update ở cấp độ từng document đơn lẻ. MongoDB không tự động chia nhỏ document vượt ngưỡng 16 MB. (Tham chiếu: Chương 9 – Mục Constraints)",
+      "order_index": 2
+    },
+    {
+      "id": "6db51e43-d3ad-4357-af2f-a5ced8327d71",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Một collection lưu thông tin sản phẩm thương mại điện tử, trong đó các sản phẩm thuộc nhiều loại khác nhau (sách, laptop, áo sơ mi) có chung một số trường cơ bản nhưng khác nhau ở các thuộc tính chi tiết. Schema design pattern nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Polymorphic pattern"
+        },
+        {
+          "id": "b",
+          "text": "Approximation pattern"
+        },
+        {
+          "id": "c",
+          "text": "Preallocation pattern"
+        },
+        {
+          "id": "d",
+          "text": "Bucket pattern"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Polymorphic pattern được dùng khi các document trong cùng một collection có cấu trúc tương tự nhưng không giống hệt nhau, giúp gom chung vào một collection để chạy truy vấn đơn giản trên các trường chung. Bucket dùng cho dữ liệu chuỗi thời gian, Preallocation tạo cấu trúc rỗng trước, còn Approximation dùng cho bộ đếm xấp xỉ. (Tham chiếu: Chương 9 – Mục Schema Design Patterns)",
+      "order_index": 3
+    },
+    {
+      "id": "98dda114-487e-48bd-aefa-60adb44d43ad",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Khi một document chứa hàng chục trường thông số kỹ thuật chỉ xuất hiện ở một nhóm nhỏ sản phẩm nhưng người dùng thường xuyên lọc hoặc sắp xếp trên chúng, nên áp dụng pattern nào để giảm số lượng index cần tạo?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Computed pattern"
+        },
+        {
+          "id": "b",
+          "text": "Subset pattern"
+        },
+        {
+          "id": "c",
+          "text": "Attribute pattern"
+        },
+        {
+          "id": "d",
+          "text": "Document Versioning pattern"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Attribute pattern chuyển đổi nhóm trường có đặc điểm tương đồng thành một mảng các cặp key/value (có thể kèm qualifier), giúp chỉ cần đánh index trên mảng đó thay vì tạo hàng loạt index riêng lẻ cho từng trường. (Tham chiếu: Chương 9 – Mục Schema Design Patterns)",
+      "order_index": 4
+    },
+    {
+      "id": "ded70885-b6cd-4bd4-b157-2580275ba78d",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Một hệ thống IoT thu thập dữ liệu cảm biến nhiệt độ mỗi giây từ hàng nghìn thiết bị. Để tối ưu lưu trữ và truy vấn theo khoảng thời gian trong MongoDB, nên thiết kế theo mẫu nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng Tree pattern để lưu các giá trị đo theo cấu trúc phân cấp."
+        },
+        {
+          "id": "b",
+          "text": "Dùng Bucket pattern để gom các điểm đo theo từng khung thời gian (ví dụ 1 giờ) vào một document."
+        },
+        {
+          "id": "c",
+          "text": "Dùng Extended Reference pattern để nhân bản tên thiết bị vào mọi bản ghi."
+        },
+        {
+          "id": "d",
+          "text": "Lưu mỗi điểm đo thành một document độc lập theo chuẩn 3NF."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Bucket pattern rất hiệu quả cho dữ liệu chuỗi thời gian (time series): thay vì tạo hàng triệu document nhỏ lẻ cho từng giây, các điểm đo trong một khoảng thời gian (như 1 giờ) được gom vào một mảng kèm thời gian bắt đầu và kết thúc. (Tham chiếu: Chương 9 – Mục Schema Design Patterns)",
+      "order_index": 5
+    },
+    {
+      "id": "888b112c-3b22-4609-9b18-14008a7edb55",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Trang web tin tức có lưu lượng đọc cực lớn cần hiển thị tổng số lượt xem và lượt thích bài viết nhưng không yêu cầu chính xác đến từng đơn vị ở mọi thời điểm. Pattern nào giúp giảm mạnh số thao tác ghi (write)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Approximation pattern"
+        },
+        {
+          "id": "b",
+          "text": "Document Versioning pattern"
+        },
+        {
+          "id": "c",
+          "text": "Polymorphic pattern"
+        },
+        {
+          "id": "d",
+          "text": "Outlier pattern"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Approximation pattern phù hợp khi phép tính tốn tài nguyên nhưng không đòi hỏi độ chính xác tuyệt đối, ví dụ chỉ cập nhật bộ đếm lượt xem sau mỗi 100 lượt thay vì cập nhật ở mọi lượt truy cập. (Tham chiếu: Chương 9 – Mục Schema Design Patterns)",
+      "order_index": 6
+    },
+    {
+      "id": "7e3ab6c0-5101-4264-bf2d-2e9ebf8b04c3",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Trong hệ thống thương mại điện tử, Working Set vượt quá dung lượng RAM vì mỗi document sản phẩm chứa toàn bộ hàng nghìn bài đánh giá (reviews), dù giao diện mặc định chỉ hiển thị 10 đánh giá mới nhất. Giải pháp tối ưu nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Áp dụng Tree pattern để lồng các đánh giá thành cây danh mục."
+        },
+        {
+          "id": "b",
+          "text": "Áp dụng Preallocation pattern để cấp phát sẵn mảng 10.000 phần tử cho mỗi sản phẩm."
+        },
+        {
+          "id": "c",
+          "text": "Áp dụng Subset pattern: giữ 10 đánh giá mới nhất trong collection chính, chuyển phần cũ sang collection phụ."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển toàn bộ đánh giá sang hệ quản trị cơ sở dữ liệu quan hệ."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Subset pattern tách dữ liệu hay dùng và ít dùng thành hai collection riêng, giúp kích thước document trong collection chính nhỏ gọn để Working Set nằm vừa trong RAM, chỉ truy vấn collection phụ khi người dùng xem thêm đánh giá cũ. (Tham chiếu: Chương 9 – Mục Schema Design Patterns)",
+      "order_index": 7
+    },
+    {
+      "id": "c6b6873a-5f3c-4de2-8101-41b8f0ff0831",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "multi_select",
+      "prompt": "Những giả định nào sau đây cần thỏa mãn khi áp dụng Document Versioning pattern theo cách tiêu chuẩn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Số lượng document cần lưu lịch sử phiên bản không quá khổng lồ."
+        },
+        {
+          "id": "b",
+          "text": "Mọi truy vấn đều phải quét qua toàn bộ lịch sử các phiên bản cũ."
+        },
+        {
+          "id": "c",
+          "text": "Số lượng phiên bản (revisions) của mỗi document là có giới hạn."
+        },
+        {
+          "id": "d",
+          "text": "Phần lớn truy vấn chỉ nhắm vào phiên bản hiện hành của document."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Document Versioning pattern dựa trên ba giả định: mỗi document chỉ có số lượng phiên bản hạn chế, không có quá nhiều document cần quản lý phiên bản, và các truy vấn chủ yếu nhắm vào phiên bản hiện tại trong collection chính. (Tham chiếu: Chương 9 – Mục Schema Design Patterns)",
+      "order_index": 8
+    },
+    {
+      "id": "4c345f92-6a06-48ce-a9c7-cf38100656f2",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Ưu điểm chính của việc sử dụng Tree pattern bằng cách lưu toàn bộ đường dẫn phân cấp danh mục (ví dụ: Electronics -> Computer Parts -> Storage -> Hard Drive) trong một mảng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ hoàn toàn nhu cầu tạo index trên collection sản phẩm."
+        },
+        {
+          "id": "b",
+          "text": "Đảm bảo không bao giờ phải cập nhật lại document khi đổi tên danh mục."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép tạo multikey index trên mảng phân cấp để tìm nhanh mọi sản phẩm thuộc bất kỳ nhánh cha nào."
+        },
+        {
+          "id": "d",
+          "text": "Giúp tự động nén kích thước document xuống dưới giới hạn của MMAP."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi lưu cả mảng đường dẫn phân cấp cùng một trường danh mục trực tiếp, ta có thể gắn multikey index lên mảng đó để tìm nhanh tất cả sản phẩm thuộc một danh mục bất kỳ trong cây phân cấp chỉ với một truy vấn. (Tham chiếu: Chương 9 – Mục Schema Design Patterns)",
+      "order_index": 9
+    },
+    {
+      "id": "73c0b731-615f-4159-affc-368574dda8e6",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Một collection `orders` cần hiển thị tên và địa chỉ giao hàng của khách hàng mỗi lần tải trang chi tiết đơn hàng, dù thông tin đầy đủ khách hàng nằm ở collection `customers`. Pattern nào dung hòa giữa việc giảm số truy vấn và tránh nhúng toàn bộ hồ sơ khách hàng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Outlier pattern"
+        },
+        {
+          "id": "b",
+          "text": "Computed pattern"
+        },
+        {
+          "id": "c",
+          "text": "Extended Reference pattern"
+        },
+        {
+          "id": "d",
+          "text": "Bucket pattern"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Extended Reference pattern là mô hình lai giữa embedding và referencing: giữ `_id` tham chiếu đến document gốc ở collection `customers`, đồng thời nhân bản các trường hay đọc (như tên và địa chỉ) ngay trong document `orders` để giảm số lần truy vấn. (Tham chiếu: Chương 9 – Mục Schema Design Patterns & Normalization Versus Denormalization)",
+      "order_index": 10
+    },
+    {
+      "id": "57b4c944-627e-4b40-b629-75046aa8d753",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Trong Aggregation Framework của MongoDB, stage `$lookup` thực hiện thao tác tương đương với phép nối (join) nào của cơ sở dữ liệu quan hệ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FULL OUTER JOIN tạo ra tích Đề-các giữa hai collection."
+        },
+        {
+          "id": "b",
+          "text": "LEFT OUTER JOIN bằng cách thêm một trường mảng chứa các document khớp từ collection nguồn."
+        },
+        {
+          "id": "c",
+          "text": "CROSS JOIN không cần điều kiện đối chiếu trường dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "INNER JOIN chỉ giữ lại các bản ghi khớp ở cả hai phía."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`$lookup` thực hiện phép nối left outer join: với mỗi document ở collection đang xử lý, nó thêm một trường mảng mới chứa các document khớp từ collection được nối để chuyển sang các stage tiếp theo. (Tham chiếu: Chương 9 – Mục Normalization Versus Denormalization)",
+      "order_index": 11
+    },
+    {
+      "id": "5a80f5ec-9f6e-4d27-9ec6-49fae9bd480c",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Khi mô hình hóa quan hệ nhiều-nhiều giữa sinh viên và lớp học, vì sao việc dùng thêm collection trung gian `studentClasses` chứa mảng `classes` thường bị coi là kém hiệu quả trong MongoDB nếu ứng dụng ưu tiên tốc độ đọc?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì không thể đánh index lên trường `studentId` trong collection trung gian."
+        },
+        {
+          "id": "b",
+          "text": "Vì collection trung gian luôn bị giới hạn dung lượng như capped collection."
+        },
+        {
+          "id": "c",
+          "text": "Vì để lấy thông tin lớp học của một sinh viên, ứng dụng phải thực hiện tới 3 lượt truy vấn tới server."
+        },
+        {
+          "id": "d",
+          "text": "Vì MongoDB không cho phép lưu ObjectId bên trong mảng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Nếu tách thành 3 collection (`students`, `studentClasses`, `classes`), ứng dụng phải truy vấn `students`, rồi `studentClasses`, rồi `classes` — mất 3 chuyến đi tới server. Thông thường chỉ nên dùng cách này khi dữ liệu thay đổi liên tục và không yêu cầu đọc nhanh. (Tham chiếu: Chương 9 – Mục Examples of Data Representations)",
+      "order_index": 12
+    },
+    {
+      "id": "ae5364e5-14a0-4eb6-b4de-9fb8bd98d2c9",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Toán tử cập nhật nào có tính chất idempotent (thực thi lại nhiều lần vẫn cho kết quả như một lần) và xử lý ra sao với toán tử không idempotent khi mạng lỗi?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`$set` chỉ idempotent khi đi kèm `writeConcern: \"majority\"`."
+        },
+        {
+          "id": "b",
+          "text": "Cả `$set` và `$inc` đều là idempotent ở cấp độ single document."
+        },
+        {
+          "id": "c",
+          "text": "`$inc` là idempotent; còn `$set` không idempotent nên phải dùng cron job."
+        },
+        {
+          "id": "d",
+          "text": "`$set` là idempotent; còn `$inc` không idempotent nên cần tách thành hai thao tác dùng unique pending token kết hợp unique key."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`$set` luôn gán cùng một giá trị nên an toàn khi thử lại (idempotent). Ngược lại, `$inc` cộng dồn mỗi lần chạy nên nếu thử lại do lỗi mạng sẽ làm sai lệch số liệu; cách khắc phục là tách thành hai bước có gắn pending token duy nhất để mỗi lệnh `updateOne` trở nên idempotent. (Tham chiếu: Chương 9 – Mục Examples of Data Representations)",
+      "order_index": 13
+    },
+    {
+      "id": "ec4f4380-adf0-427b-8942-c5b966a0f4f5",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "multi_select",
+      "prompt": "Theo bảng so sánh giữa Embedding và Referencing (Table 9-1), trường hợp nào phù hợp với việc **tham chiếu (Referencing)** hơn là nhúng (Embedding)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu thường xuyên bị loại trừ (excluded) khỏi kết quả truy vấn chính."
+        },
+        {
+          "id": "b",
+          "text": "Thông tin tùy chọn tài khoản (account preferences) kích thước nhỏ, ít thay đổi."
+        },
+        {
+          "id": "c",
+          "text": "Dữ liệu biến động thường xuyên (volatile data) và yêu cầu tính nhất quán tức thời."
+        },
+        {
+          "id": "d",
+          "text": "Các subdocument có kích thước lớn hoặc tăng trưởng không giới hạn."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Referencing phù hợp cho subdocument lớn, tăng trưởng mạnh, dữ liệu biến động cao cần nhất quán ngay lập tức, tối ưu tốc độ ghi hoặc dữ liệu thường xuyên bị bỏ qua khi truy vấn document chính. Account preferences nhỏ và ít đổi nên được nhúng (embed). (Tham chiếu: Chương 9 – Mục Examples of Data Representations)",
+      "order_index": 14
+    },
+    {
+      "id": "89618cec-289b-4ecd-bcfc-df7f7546e01c",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Trong thiết kế mạng xã hội, khi gặp hiện tượng \"Wil Wheaton effect\" (một người nổi tiếng có hàng triệu người theo dõi làm phình to mảng `followers`), giải pháp được khuyến nghị trong chương 9 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Áp dụng Outlier pattern với trường mảng `\"tbc\"` trỏ tới các document tiếp nối (continuation documents)."
+        },
+        {
+          "id": "b",
+          "text": "Tăng giới hạn kích thước document của MongoDB từ 16 MB lên 128 MB."
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc xóa bớt người theo dõi cũ bằng TTL index."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển mảng `followers` sang dạng chuỗi văn bản nén bằng Base64."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khi một số ít người dùng nổi tiếng vượt quá ngưỡng lưu trữ thông thường, Outlier pattern sử dụng các document tiếp nối chứa phần tràn và lưu danh sách `_id` của chúng trong trường như `\"tbc\"` (to be continued) để code ứng dụng truy xuất thêm khi cần. (Tham chiếu: Chương 9 – Mục Dealing with the Wil Wheaton effect)",
+      "order_index": 15
+    },
+    {
+      "id": "310384b9-b055-4503-9400-1f06569d66db",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Một hệ thống có tỷ lệ 1.000 lượt đọc cho mỗi 1 lượt ghi, nhưng đội ngũ lại đánh giá tốc độ ghi rất quan trọng. Cách tiếp cận tối ưu hóa hợp lý nhất theo chương 9 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn chuyển mọi truy vấn đọc sang node secondary để giảm tải cho primary."
+        },
+        {
+          "id": "b",
+          "text": "Xóa toàn bộ index trên collection để tăng tốc độ ghi tối đa."
+        },
+        {
+          "id": "c",
+          "text": "Tách mỗi trường của document thành một collection riêng biệt."
+        },
+        {
+          "id": "d",
+          "text": "Cân nhắc cả tầm quan trọng lẫn tỷ lệ thực tế: với 1.000 đọc trên 1 ghi, vẫn nên ưu tiên tối ưu đọc trước."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi cân đối giữa tối ưu đọc và tối ưu ghi, không chỉ xét mức độ quan trọng mà còn phải xét tỷ lệ (proportions). Nếu có tới 1.000 lượt đọc trên mỗi lượt ghi, chi phí tích lũy của thao tác đọc vẫn áp đảo nên cần ưu tiên tối ưu đọc trước. (Tham chiếu: Chương 9 – Mục Optimizations for Data Manipulation)",
+      "order_index": 16
+    },
+    {
+      "id": "2348f148-e56c-479a-8b9f-7ff6110055ff",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "So sánh 3 phương án xóa dữ liệu cũ (Capped collections, TTL collections, Multiple collections theo thời gian), nhược điểm lớn nhất của **TTL collections** khi lưu lượng ghi (write volume) cực cao là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cơ chế dọn dẹp duyệt qua TTL index tương tự lệnh remove thông thường nên có thể không theo kịp tốc độ ghi quá lớn."
+        },
+        {
+          "id": "b",
+          "text": "Không cho phép cập nhật kích thước document sau khi chèn."
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc phải đặt tên collection động theo từng tháng."
+        },
+        {
+          "id": "d",
+          "text": "Không thể xóa dữ liệu theo mốc thời gian linh hoạt."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "TTL index cho phép kiểm soát thời điểm xóa chi tiết hơn capped collection, nhưng vì quá trình xóa nền quét qua TTL index giống thao tác remove thông thường nên dễ bị hụt hơi trước tải ghi cực cao; khi đó mô hình chia collection theo tháng rồi `drop()` sẽ hiệu quả hơn. (Tham chiếu: Chương 9 – Mục Removing Old Data)",
+      "order_index": 17
+    },
+    {
+      "id": "d599d947-c1c6-4339-935d-ae52db333a90",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "multi_select",
+      "prompt": "Khi lập kế hoạch tổ chức database và collection, những nhận định nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tùy chọn `--directoryperdb` cho phép gắn các database khác nhau vào các ổ đĩa vật lý khác nhau (ví dụ SSD/RAID10 cho `users`, RAID0 cho `logs`)."
+        },
+        {
+          "id": "b",
+          "text": "Stage `$merge` (từ MongoDB 4.2) cho phép ghi kết quả aggregation sang một collection ở database khác."
+        },
+        {
+          "id": "c",
+          "text": "Các document cần truy vấn hoặc aggregate chung với nhau nên nằm trong cùng một collection."
+        },
+        {
+          "id": "d",
+          "text": "Lệnh `renameCollection` khi chuyển collection sang một database khác chạy rất nhanh vì chỉ đổi con trỏ metadata."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Dữ liệu cần aggregate chung nên ở cùng collection (hoặc dùng `$merge` từ 4.2 để xuất sang DB khác). `--directoryperdb` giúp tách thư mục vật lý theo DB để tối ưu phần cứng lưu trữ. Ngược lại, `renameCollection` sang DB khác rất chậm vì phải sao chép toàn bộ document. (Tham chiếu: Chương 9 – Mục Planning Out Databases and Collections)",
+      "order_index": 18
+    },
+    {
+      "id": "39b66f02-94ec-4fb9-828c-f0a2fbfab0d8",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Một lập trình viên Python dùng connection pool chèn một document mới ở luồng A và ngay lập tức truy vấn document đó ở luồng B nhưng không thấy dữ liệu. Nguyên nhân gốc rễ là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Connection pool tự động bật `readConcern: \"linearizable\"` làm ẩn dữ liệu mới."
+        },
+        {
+          "id": "b",
+          "text": "Mọi thao tác chèn trong MongoDB đều bị trì hoãn 5 giây mới hiển thị."
+        },
+        {
+          "id": "c",
+          "text": "Python driver mặc định gửi tất cả lệnh ghi xuống secondary thay vì primary."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB chỉ đảm bảo thứ tự thực thi và khả năng đọc dữ liệu vừa ghi (read-your-own-writes) trên từng kết nối riêng lẻ."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "MongoDB duy trì hàng đợi yêu cầu theo từng kết nối (per-connection queue). Khi dùng connection pool, luồng A và luồng B có thể dùng hai kết nối khác nhau nên truy vấn ở luồng B có thể chạy trước khi lệnh ghi ở luồng A hoàn tất; các driver đều có cơ chế gắn chuỗi lệnh vào cùng một kết nối khi cần. (Tham chiếu: Chương 9 – Mục Managing Consistency)",
+      "order_index": 19
+    },
+    {
+      "id": "59696e4a-0656-4aac-811c-91ba1a6b884e",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt giữa `readConcern` mức `\"majority\"` và mức `\"linearizable\"` trong MongoDB là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`\"majority\"` đọc từ secondary bất kỳ, còn `\"linearizable\"` chỉ đọc từ arbiter."
+        },
+        {
+          "id": "b",
+          "text": "`\"majority\"` trả về dữ liệu bền vững đã được đa số node xác nhận (không bị rollback), còn `\"linearizable\"` có thể chờ các thao tác ghi đồng thời hoàn tất để phản ánh mọi ghi nhận đa số trước khi lệnh đọc bắt đầu."
+        },
+        {
+          "id": "c",
+          "text": "`\"linearizable\"` nhanh hơn `\"majority\"` vì bỏ qua kiểm tra đồng thuận trên replica set."
+        },
+        {
+          "id": "d",
+          "text": "Hai mức này hoàn toàn giống nhau và chỉ khác tên gọi từ phiên bản MongoDB 4.2."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`\"majority\"` đảm bảo dữ liệu trả về đã được đa số thành viên replica set xác nhận và không bị rollback. `\"linearizable\"` còn mạnh hơn: đảm bảo phản ánh tất cả các lệnh ghi majority-acknowledged đã hoàn tất trước khi lệnh đọc bắt đầu, nên có thể phải đợi các lệnh ghi đang chạy song song. (Tham chiếu: Chương 9 – Mục Managing Consistency)",
+      "order_index": 20
+    },
+    {
+      "id": "bfc812bc-d602-4c12-9089-69568655167a",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Khi cần di chuyển (migrate) schema theo hướng có cấu trúc nhưng tránh gây áp lực cập nhật hàng loạt lên toàn bộ hệ thống ngay lập tức, giải pháp nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thêm trường `\"version\"` (hoặc `\"v\"`) vào từng document để ứng dụng nhận diện và kiểm tra hợp lệ theo từng phiên bản schema."
+        },
+        {
+          "id": "b",
+          "text": "Xóa bỏ hoàn toàn hỗ trợ các phiên bản schema cũ trong mã nguồn ứng dụng."
+        },
+        {
+          "id": "c",
+          "text": "Tạo lại toàn bộ cluster mới và sao chép thủ công từng document."
+        },
+        {
+          "id": "d",
+          "text": "Chạy lệnh cập nhật toàn bộ collection trong một vòng lặp không dùng transaction."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Gắn trường `\"version\"` (hoặc `\"v\"`) giúp document tuân thủ cấu trúc của một phiên bản xác định, tránh tình trạng code \"spaghetti\" khi các phiên bản xung đột nhau, đồng thời tránh áp lực của việc migrate toàn bộ dữ liệu cùng lúc. (Tham chiếu: Chương 9 – Mục Migrating Schemas)",
+      "order_index": 21
+    },
+    {
+      "id": "c9fdc150-8dc0-4494-b86f-6e6e6eec69c2",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "multi_select",
+      "prompt": "Về tính năng Schema Validation (`$jsonSchema`) trong MongoDB, những phát biểu nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB 3.6 giới thiệu `$jsonSchema` và đây là phương thức kiểm tra lược đồ được khuyến nghị."
+        },
+        {
+          "id": "b",
+          "text": "Tùy chọn `validationLevel` quyết định mức độ nghiêm ngặt khi áp dụng quy tắc cho document cũ trong lúc cập nhật, còn `validationAction` chọn báo lỗi từ chối hay chỉ cảnh báo."
+        },
+        {
+          "id": "c",
+          "text": "Có thể thêm validation cho collection đã tồn tại bằng lệnh `collMod` với tùy chọn `validator`."
+        },
+        {
+          "id": "d",
+          "text": "Khi mới bật validation trên collection có sẵn, MongoDB ngay lập tức từ chối đọc toàn bộ document cũ không hợp lệ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Validation được cấu hình theo từng collection (qua `db.createCollection()` hoặc `collMod`) và KHÔNG kiểm tra các document có sẵn cho đến khi chúng bị sửa đổi. `$jsonSchema` (hỗ trợ draft 4) cùng `validationLevel` và `validationAction` giúp kiểm soát chi tiết hành vi kiểm tra. (Tham chiếu: Chương 9 – Mục Managing Schemas)",
+      "order_index": 22
+    },
+    {
+      "id": "9484dbab-33c1-4bb1-ba1a-00fe37177d3d",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Nếu quyết định dùng transaction để migrate toàn bộ dữ liệu khi thay đổi schema và MongoDB gặp sự cố crash giữa chừng, điều gì sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Transaction bị hủy bỏ nên dữ liệu vẫn giữ nguyên schema cũ."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB tự động tạo một bản sao lưu mới mang tên `collection_v2`."
+        },
+        {
+          "id": "c",
+          "text": "Collection tự động chuyển sang chế độ chỉ đọc (read-only)."
+        },
+        {
+          "id": "d",
+          "text": "Một nửa collection mang schema mới và nửa còn lại giữ schema cũ vĩnh viễn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Transaction trong MongoDB đảm bảo tính toàn vẹn cho quá trình migration hàng loạt: nếu hệ thống gặp sự cố crash trước khi transaction commit hoàn tất, toàn bộ thay đổi sẽ không được áp dụng và schema cũ được giữ nguyên. (Tham chiếu: Chương 9 – Mục Migrating Schemas)",
+      "order_index": 23
+    },
+    {
+      "id": "068d2970-8209-4417-a743-77b32b70c908",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "single_choice",
+      "prompt": "Trong hệ thống blog, tác giả chỉ viết vài bài viết (`one-to-few`), mỗi bài có rất nhiều bình luận (`one-to-many`), và bài viết gắn một số thẻ (`many-to-few` với số thẻ ít hơn nhiều so với số bài). Theo quy tắc phân biệt `few` và `many`, hướng mô hình hóa nào hợp lý nhất cho bình luận của bài viết?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhúng toàn bộ bài viết và bình luận vào trong một document duy nhất của tác giả."
+        },
+        {
+          "id": "b",
+          "text": "Tạo một collection riêng cho mỗi bình luận mới được đăng."
+        },
+        {
+          "id": "c",
+          "text": "Nhúng toàn bộ bình luận vào document bài viết vì bình luận thuộc về bài viết."
+        },
+        {
+          "id": "d",
+          "text": "Lưu bình luận thành các document riêng có tham chiếu tới bài viết (hoặc kết hợp Subset pattern cho bình luận mới nhất)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Trong MongoDB, quan hệ `few` phù hợp để nhúng, còn `many` (đặc biệt là danh sách tăng trưởng không giới hạn như bình luận) nên dùng tham chiếu sang collection riêng, hoặc dùng Subset pattern nếu cần giữ một phần bình luận mới nhất. (Tham chiếu: Chương 9 – Mục Cardinality)",
+      "order_index": 24
+    },
+    {
+      "id": "5d60cd95-ec24-49ca-9a7f-361c519ce7e5",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "question_type": "multi_select",
+      "prompt": "Những tình huống nào sau đây là dấu hiệu cho thấy MongoDB **không phải** lựa chọn cơ sở dữ liệu phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ứng dụng cần lưu trữ dữ liệu chuỗi thời gian từ cảm biến IoT theo từng khung giờ."
+        },
+        {
+          "id": "b",
+          "text": "Ứng dụng cần liên tục join nhiều loại dữ liệu khác nhau qua nhiều chiều quan hệ phức tạp."
+        },
+        {
+          "id": "c",
+          "text": "Hệ sinh thái công cụ bắt buộc của dự án (như WordPress hoặc SQLAlchemy) vốn không hỗ trợ MongoDB."
+        },
+        {
+          "id": "d",
+          "text": "Ứng dụng thương mại điện tử có các danh mục sản phẩm mang thuộc tính đa hình."
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c"
+      ],
+      "explanation": "Cơ sở dữ liệu quan hệ vượt trội khi phải join nhiều loại dữ liệu theo nhiều chiều phức tạp, và hàng nghìn công cụ phổ biến (như SQLAlchemy, WordPress) chỉ hỗ trợ RDBMS. Ngược lại, dữ liệu chuỗi thời gian (Bucket) và sản phẩm đa hình (Polymorphic) lại là thế mạnh của MongoDB. (Tham chiếu: Chương 9 – Mục When Not to Use MongoDB)",
+      "order_index": 25
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "cead3675-0d0e-4c8d-aecd-7a91da654f51",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Nguyên tắc tiên quyết khi thiết kế schema trong MongoDB là gì?",
+      "back_text": "Phải phân tích các truy vấn phổ biến và mẫu truy cập (read/write access patterns) trước, rồi mô hình hóa dữ liệu theo cách ứng dụng muốn đọc — dữ liệu hay truy vấn cùng nhau nên nằm trong cùng một document.",
+      "hint": "Access patterns trước",
+      "order_index": 1
+    },
+    {
+      "id": "7cb64330-32ee-49d0-8161-64178dbeb6e1",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "4 ràng buộc vật lý/kiến trúc cốt lõi của document trong MongoDB?",
+      "back_text": "1) Kích thước tối đa 16 MB; 2) Đọc/ghi trọn vẹn cả document từ đĩa; 3) Update sẽ ghi lại toàn bộ document; 4) Tính nguyên tử (atomicity) mặc định ở mức từng document.",
+      "hint": "16 MB và atomicity",
+      "order_index": 2
+    },
+    {
+      "id": "eb4176a5-daa7-4ec1-96d4-25e8e2891f45",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Polymorphic pattern dùng khi nào?",
+      "back_text": "Khi các document trong cùng một collection có cấu trúc tương tự nhưng không giống hệt nhau; dùng các trường chung để truy vấn đơn giản trên 1 collection và trường phân biệt để rẽ nhánh trong code.",
+      "hint": "Tương tự nhưng khác biệt",
+      "order_index": 3
+    },
+    {
+      "id": "924c81de-8d34-4082-8ea3-516bcc9b46a2",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Attribute pattern giải quyết vấn đề gì?",
+      "back_text": "Khi cần lọc/sắp xếp trên nhiều trường tương đồng hoặc trường chỉ có ở một phần document. Gom chúng thành mảng cặp key/value (kèm qualifier) để giảm mạnh số lượng index cần tạo.",
+      "hint": "Mảng key/value giảm index",
+      "order_index": 4
+    },
+    {
+      "id": "40deca28-e85f-4fb7-ba3e-db1a75a46650",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Bucket pattern là gì và áp dụng cho loại dữ liệu nào?",
+      "back_text": "Gom luồng dữ liệu chuỗi thời gian (time series / IoT) theo từng khung thời gian (ví dụ 1 giờ) vào một mảng trong 1 document có `start` và `end`, thay vì tạo 1 document cho mỗi điểm đo.",
+      "hint": "Dữ liệu chuỗi thời gian",
+      "order_index": 5
+    },
+    {
+      "id": "ba999244-4e96-4e3a-a2df-5e007d72ddd0",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Outlier pattern hoạt động như thế nào?",
+      "back_text": "Dùng cho các trường hợp ngoại lệ cực đoan (như người nổi tiếng có hàng triệu followers): gắn cờ outlier trên document chính và lưu phần tràn ở các document phụ tham chiếu qua `_id` (ví dụ mảng `\"tbc\"`).",
+      "hint": "Xử lý ngoại lệ tràn mảng",
+      "order_index": 6
+    },
+    {
+      "id": "c7a0ab86-017e-4252-b7b9-be99d53a6f74",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Computed pattern giúp tối ưu bài toán nào?",
+      "back_text": "Bài toán đọc nhiều (read-intensive) cần tính toán lặp lại tốn CPU: thực hiện tính toán dưới nền và cập nhật định kỳ giá trị tính sẵn vào document chính.",
+      "hint": "Tính sẵn dưới nền",
+      "order_index": 7
+    },
+    {
+      "id": "2d79997e-56b0-4380-810b-89969c9eabd8",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Subset pattern giải quyết vấn đề gì về bộ nhớ?",
+      "back_text": "Khi Working Set vượt quá RAM vì document quá lớn: giữ phần hay dùng (ví dụ 10 đánh giá mới nhất) ở collection chính và chuyển dữ liệu cũ/ít dùng sang collection thứ hai.",
+      "hint": "Working set vượt RAM",
+      "order_index": 8
+    },
+    {
+      "id": "5367c07d-b974-424e-a064-3e1594fbcf63",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Extended Reference pattern là gì?",
+      "back_text": "Mô hình lai giữa embed và reference: lưu `_id` tham chiếu đến document gốc đồng thời nhân bản một số trường hay đọc nhất (như tên, địa chỉ khách hàng trong đơn hàng) để giảm số lượt truy vấn.",
+      "hint": "Nhân bản trường hay đọc",
+      "order_index": 9
+    },
+    {
+      "id": "75a9a144-4197-4a86-8bea-af77f37e6e26",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Approximation pattern dùng trong tình huống nào?",
+      "back_text": "Khi phép đếm/tính toán tốn tài nguyên nhưng không cần chính xác tuyệt đối (như lượt xem trang, lượt thích), chỉ cập nhật sau mỗi N lần (ví dụ 100 lượt) để giảm mạnh số lần ghi.",
+      "hint": "Giảm ghi khi đếm xấp xỉ",
+      "order_index": 10
+    },
+    {
+      "id": "57aacbf0-9759-46ce-b828-d977e38845c7",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Tree pattern mô hình hóa cây danh mục như thế nào?",
+      "back_text": "Lưu toàn bộ đường dẫn phân cấp tổ tiên vào một mảng (để đánh multikey index tìm nhanh cả nhánh) kết hợp thêm một trường lưu danh mục trực tiếp hiện tại.",
+      "hint": "Mảng phân cấp + multikey",
+      "order_index": 11
+    },
+    {
+      "id": "c3fcc68f-7e7d-4a5f-8adf-89247465f8f5",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Preallocation pattern là gì?",
+      "back_text": "Tạo sẵn cấu trúc document rỗng ban đầu (như ma trận 2 chiều tài nguyên x ngày cho hệ thống đặt chỗ) để điền dữ liệu dần về sau; từng phổ biến ở MMAP nhưng vẫn hữu ích cho bài toán đặt lịch.",
+      "hint": "Tạo khung rỗng trước",
+      "order_index": 12
+    },
+    {
+      "id": "a18493ed-60df-4e2a-9909-1a3e2ea57747",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "3 giả định của Document Versioning pattern?",
+      "back_text": "1) Mỗi document có số lượng phiên bản hạn chế; 2) Không có quá nhiều document cần lưu lịch sử; 3) Phần lớn truy vấn chỉ đọc phiên bản hiện hành trong collection chính.",
+      "hint": "Ba giả định lưu phiên bản",
+      "order_index": 13
+    },
+    {
+      "id": "40e91def-a697-431e-89f3-9ed09b95540a",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Normalization vs Denormalization: Đánh đổi cốt lõi về tốc độ đọc/ghi?",
+      "back_text": "Normalization (tách collection + reference) giữ một bản gốc duy nhất nên **ghi nhanh hơn**; Denormalization (nhúng toàn bộ) lấy dữ liệu trong 1 truy vấn nên **đọc nhanh hơn** nhưng tốn chỗ và khó đồng bộ.",
+      "hint": "Đọc nhanh vs Ghi nhanh",
+      "order_index": 14
+    },
+    {
+      "id": "6ba0cb32-ce55-4284-9b16-8c1d00f7bf0f",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Stage `$lookup` trong Aggregation Framework làm gì?",
+      "back_text": "Thực hiện phép nối left outer join giữa collection hiện tại và collection nguồn, gắn thêm một trường mảng chứa các document khớp vào từng document đầu ra.",
+      "hint": "Left outer join",
+      "order_index": 15
+    },
+    {
+      "id": "b2276afa-5c21-4eda-bb4b-007df7e3a7eb",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Khi nào nên dùng Cron job cho dữ liệu nhúng (embedded)?",
+      "back_text": "Khi cần cập nhật đồng loạt dữ liệu đã nhân bản trên nhiều document nhúng: cron job giúp phát hiện các lệnh multi-update bị gián đoạn do crash và chạy lại để đảm bảo đồng bộ.",
+      "hint": "Phát hiện crash khi multi-update",
+      "order_index": 16
+    },
+    {
+      "id": "2df9a904-0c70-40e4-8271-95dc47f8daee",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "`$set` vs `$inc`: Khác biệt về tính Idempotent?",
+      "back_text": "`$set` là idempotent (thử lại khi lỗi mạng vẫn ra đúng 1 kết quả). `$inc` KHÔNG idempotent; cần tách thành 2 lệnh `updateOne` có unique pending token + unique key để an toàn khi retry.",
+      "hint": "An toàn khi retry mạng",
+      "order_index": 17
+    },
+    {
+      "id": "00b790dc-e42c-4339-b9d2-2263f1ed3614",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Quy tắc phân biệt `few` và `many` trong Cardinality của MongoDB?",
+      "back_text": "Chia quan hệ `many` thành `few` (vài phần tử, ít tăng trưởng) và `many` (hàng nghìn/triệu, tăng trưởng không giới hạn). `few` nên embed; `many` nên reference.",
+      "hint": "Embed few, reference many",
+      "order_index": 18
+    },
+    {
+      "id": "af45e020-8a3c-4088-976f-672f8233e938",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "3 cách mô hình hóa hệ thống `following`/`followers` trong mạng xã hội?",
+      "back_text": "1) Lưu `following` trong user đọc (dễ lấy feed, khó tìm người nhận thông báo); 2) Lưu `followers` trong user đăng (ngược lại); 3) Tách collection `subscriptions` riêng để giữ user doc gọn nhẹ.",
+      "hint": "Pub/sub 3 phương án",
+      "order_index": 19
+    },
+    {
+      "id": "7c045341-c107-40e8-867a-d8614c02d35a",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Wil Wheaton effect là gì?",
+      "back_text": "Tình huống người dùng nổi tiếng có quá nhiều followers khiến document bị phình to vượt ngưỡng; khắc phục bằng Outlier pattern dùng các continuation documents và mảng `\"tbc\"`.",
+      "hint": "Celebrity overflow + tbc",
+      "order_index": 20
+    },
+    {
+      "id": "81ca068b-5cbd-41d5-bfd0-e178e97178d4",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Ưu nhược điểm của 3 cách xóa dữ liệu cũ trong MongoDB?",
+      "back_text": "1) Capped collection: dễ nhất nhưng ít linh hoạt và nhạy cảm với spike traffic; 2) TTL collection: kiểm soát chi tiết nhưng chậm nếu write volume cực cao; 3) Collection theo tháng (`drop()`): chịu tải cao nhất nhưng code phức tạp.",
+      "hint": "Capped vs TTL vs Drop",
+      "order_index": 21
+    },
+    {
+      "id": "0dcf8458-dbc7-4483-a7f0-f1244b5bbca5",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Tác dụng của tùy chọn `--directoryperdb` và lưu ý với `renameCollection`?",
+      "back_text": "`--directoryperdb` lưu mỗi database trong thư mục riêng để mount lên ổ đĩa vật lý khác nhau (SSD cho `users`, RAID0 cho `logs`). Lưu ý `renameCollection` chuyển sang DB khác rất chậm vì phải copy toàn bộ document.",
+      "hint": "Tách ổ đĩa theo DB",
+      "order_index": 22
+    },
+    {
+      "id": "f29322b2-e23a-4c4d-ac47-ece3e8526f42",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Vì sao cùng một ứng dụng dùng connection pool đôi khi không đọc được dữ liệu vừa ghi?",
+      "back_text": "MongoDB xếp hàng yêu cầu theo từng kết nối (per-connection queue). Nếu lệnh ghi và đọc đi qua 2 kết nối khác nhau trong pool, lệnh đọc có thể chạy trước. Cần dùng cơ chế ghim cùng 1 kết nối của driver.",
+      "hint": "Per-connection request queue",
+      "order_index": 23
+    },
+    {
+      "id": "f5bc8140-2dfd-4fef-9307-12c31eb5b260",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Phân biệt `readConcern: \"majority\"` và `readConcern: \"linearizable\"`?",
+      "back_text": "`\"majority\"` trả về dữ liệu bền vững đã được đa số replica set xác nhận (không bị rollback). `\"linearizable\"` đảm bảo phản ánh mọi ghi majority-acknowledged đã xong trước khi đọc và có thể chờ ghi đồng thời hoàn tất.",
+      "hint": "5 mức readConcern",
+      "order_index": 24
+    },
+    {
+      "id": "a18d17a5-decd-4f32-82f7-3227b2284767",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "3 phương pháp Migrate Schema trong MongoDB?",
+      "back_text": "1) Hỗ trợ nhiều phiên bản trong code (dễ thành code spaghetti); 2) Thêm trường `\"version\"` / `\"v\"` vào document để kiểm soát theo từng phiên bản; 3) Migrate toàn bộ dữ liệu bằng transaction (áp lực hệ thống lớn, chỉ dùng khi bắt buộc).",
+      "hint": "Code vs v field vs Transaction",
+      "order_index": 25
+    },
+    {
+      "id": "26254af4-40c6-4224-b865-7f6a08401472",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Cách cấu hình `$jsonSchema` validation và 2 tùy chọn `validationLevel`, `validationAction`?",
+      "back_text": "Cấu hình per-collection qua `db.createCollection()` hoặc `collMod` với `validator` (không kiểm tra doc cũ tới khi bị sửa). `validationLevel` chỉnh độ gắt khi update doc cũ; `validationAction` chọn báo lỗi (error) hay cảnh báo (warn).",
+      "hint": "collMod và validator",
+      "order_index": 26
+    },
+    {
+      "id": "60a700d7-f02c-45e0-9d93-52bfd177e7b0",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Khi nào không nên chọn MongoDB?",
+      "back_text": "1) Khi bài toán đòi hỏi join liên tục nhiều loại dữ liệu qua nhiều chiều phức tạp (thế mạnh của RDBMS); 2) Khi dự án phụ thuộc vào công cụ/hệ sinh thái không hỗ trợ MongoDB (như SQLAlchemy, WordPress).",
+      "hint": "Join đa chiều và tooling",
+      "order_index": 27
+    },
+    {
+      "id": "3cd3db53-446f-4962-8b62-86088e98893b",
+      "chapter_id": "cc3fe493-1f49-4107-bbca-59f1ff5b8dff",
+      "front_text": "Nếu một trường dữ liệu hầu như luôn bị loại bỏ (exclude) khỏi kết quả truy vấn chính thì nên xử lý thế nào?",
+      "back_text": "Đó là dấu hiệu rõ ràng rằng trường đó không gắn chặt với dữ liệu cốt lõi và nên được tách ra một collection riêng (hoặc áp dụng Subset pattern).",
+      "hint": "Tách trường ít dùng",
+      "order_index": 28
+    }
+  ],
+  "reading": {
+    "id": "249bfadc-4fe4-43e7-a352-233ef15b9958",
+    "title": "Query-Driven Schema Architecture and Operational Consistency in MongoDB",
+    "word_count": 550,
+    "estimated_minutes": 8,
+    "selected_types": [
+      "matching_headings",
+      "tfng",
+      "table_completion"
+    ],
+    "selection_rationale": "Chương 9 bao gồm các nguyên lý nền tảng theo từng mảng kiến thức rõ rệt (phù hợp matching_headings cho 5 đoạn A–E), các khẳng định dễ nhầm lẫn về tính nhất quán/idempotency/validation (phù hợp tfng), và bảng so sánh trực tiếp 3 cơ chế xóa dữ liệu cũ (phù hợp table_completion).",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Designing an effective MongoDB schema differs fundamentally from relational modeling because data should be structured around how an application queries and updates it rather than abstract normalization rules. Architects must first identify dominant read and write access patterns while respecting physical constraints: documents cannot exceed 16 MB, disk operations read and write entire documents, updates rewrite the full record, and atomicity is guaranteed only at the single-document level. Relationship cardinality further guides structure. By splitting traditional \"many\" relationships into \"few\" and \"many,\" teams generally embed bounded \"one-to-few\" entities inside parent documents while referencing unbounded \"one-to-many\" collections separately."
+      },
+      {
+        "label": "B",
+        "text": "Choosing between normalization and denormalization involves balancing read latency against write simplicity. Normalization isolates data into separate collections, ensuring updates modify only a single authoritative document, while the Aggregation Framework's $lookup stage performs a left outer join when cross-collection assembly is required. Conversely, denormalization embeds related data so a single query retrieves everything, though duplicated fields complicate synchronization and require background cron jobs if updates fail mid-flight. A pragmatic middle ground is the Extended Reference pattern, which stores a reference alongside frequently accessed fields. Developers must also manage update idempotency: whereas $set is safe to retry after network errors, $inc is non-idempotent and must be split into two updateOne operations linked by a unique pending token."
+      },
+      {
+        "label": "C",
+        "text": "Recurring modeling challenges are routinely solved by combining established schema design patterns. Polymorphic collections unify similar but non-identical entities under shared queryable fields, while the Attribute pattern converts sparse, sortable properties into indexed key-value arrays to avoid index sprawl. Time-series streams benefit from the Bucket pattern, which aggregates readings over fixed intervals into single documents. To keep working sets within RAM, the Subset pattern isolates hot items—such as recent product reviews—from archival records. For high-read workloads, the Computed pattern precalculates metrics in the background, whereas the Approximation pattern reduces write pressure by updating counters only periodically. Meanwhile, the Outlier pattern uses continuation references such as a \"tbc\" array to handle extreme popularity spikes without breaching document size limits."
+      },
+      {
+        "label": "D",
+        "text": "Operational performance depends equally on data lifecycle management and physical storage layout. To purge expiring records, teams typically choose among three mechanisms: capped collections that overwrite the oldest entries automatically, TTL indexes that delete expired documents in the background, or time-partitioned collections that can be dropped cleanly once obsolete. At the infrastructure level, documents queried or aggregated together should reside in the same collection, unless cross-database results are routed via the $merge stage. Using the --directoryperdb startup option places each database in its own directory, enabling administrators to mount high-value user collections on fast SSD or RAID10 volumes while relegating high-volume logs to cheaper RAID0 storage."
+      },
+      {
+        "label": "E",
+        "text": "Finally, production applications must govern read consistency, schema evolution, and architectural boundaries. MongoDB enforces a per-connection request queue, meaning a single connection always reads its own writes, but multi-threaded drivers using connection pools may observe stale reads unless requests are pinned to one connection or routed to the primary. Tunable readConcern levels—particularly \"majority\" for rollback-safe durable data and \"linearizable\" for strict real-time visibility—address replica set lag. As requirements evolve, embedding a \"version\" field avoids brittle spaghetti code and heavy full-database migrations, while $jsonSchema validation configured via collMod enforces rules on new writes using validationLevel and validationAction. Nevertheless, MongoDB remains ill-suited for workloads requiring complex multi-dimensional joins or ecosystems tied exclusively to relational tools."
+      }
+    ],
+    "sections": [
+      {
+        "id": "35c8d83f-c5d7-4504-8a3b-67d78c1a3c4f",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "The passage has five paragraphs, A–E. Choose the correct heading for each paragraph from the list of headings below (i–vii).",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "i",
+            "text": "Balancing update simplicity, query speed, and retry safety"
+          },
+          {
+            "id": "ii",
+            "text": "Constraints, access patterns, and relationship granularity"
+          },
+          {
+            "id": "iii",
+            "text": "Hardware partitioning and strategies for retiring aged records"
+          },
+          {
+            "id": "iv",
+            "text": "Consistency guarantees, schema governance, and database limits"
+          },
+          {
+            "id": "v",
+            "text": "Reusable structural blueprints for scale and memory efficiency"
+          },
+          {
+            "id": "vi",
+            "text": "Replacing relational joins with multi-database transactions"
+          },
+          {
+            "id": "vii",
+            "text": "Configuring sharded clusters for global geographical distribution"
+          }
+        ],
+        "items": [
+          {
+            "id": "353c683e-05c2-46f2-9803-4bee93ec4a79",
+            "order_index": 1,
+            "prompt": "Paragraph A",
+            "correct_option_id": "ii",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Architects must first identify dominant read and write access patterns while respecting physical constraints: documents cannot exceed 16 MB, disk operations read and write entire documents, updates rewrite the full record, and atomicity is guaranteed only at the single-document level."
+            },
+            "explanation": "Đoạn A tập trung vào các ràng buộc vật lý (16 MB, atomicity), mẫu truy cập đọc/ghi và mức độ chi tiết của quan hệ (`few` vs `many`)."
+          },
+          {
+            "id": "7547b244-733c-48d8-ad96-ca963701e2d9",
+            "order_index": 2,
+            "prompt": "Paragraph B",
+            "correct_option_id": "i",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Choosing between normalization and denormalization involves balancing read latency against write simplicity."
+            },
+            "explanation": "Đoạn B phân tích sự đánh đổi giữa tốc độ đọc và sự đơn giản khi ghi (normalization vs denormalization), mô hình lai Extended Reference và an toàn khi retry (`$set` vs `$inc`)."
+          },
+          {
+            "id": "a40fdcbb-d1b3-49e9-92a4-e8133e3570f3",
+            "order_index": 3,
+            "prompt": "Paragraph C",
+            "correct_option_id": "v",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Recurring modeling challenges are routinely solved by combining established schema design patterns."
+            },
+            "explanation": "Đoạn C trình bày các mẫu thiết kế lược đồ tái sử dụng được (Polymorphic, Attribute, Bucket, Subset, Computed, Approximation, Outlier) để tối ưu quy mô và bộ nhớ RAM."
+          },
+          {
+            "id": "d48cdac3-31d2-4490-b99d-24d8da49f368",
+            "order_index": 4,
+            "prompt": "Paragraph D",
+            "correct_option_id": "iii",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Operational performance depends equally on data lifecycle management and physical storage layout."
+            },
+            "explanation": "Đoạn D giải thích 3 cơ chế dọn dữ liệu cũ và cách phân vùng ổ đĩa vật lý theo database bằng `--directoryperdb`."
+          },
+          {
+            "id": "7577f710-a0d9-4f2e-9a96-21f16a1de3f3",
+            "order_index": 5,
+            "prompt": "Paragraph E",
+            "correct_option_id": "iv",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Finally, production applications must govern read consistency, schema evolution, and architectural boundaries."
+            },
+            "explanation": "Đoạn E đề cập đến tính nhất quán (`readConcern`, per-connection queue), quản trị tiến hóa schema (`version`, `$jsonSchema`) và giới hạn khi không nên dùng MongoDB."
+          }
+        ]
+      },
+      {
+        "id": "429e448a-1ac4-4724-bc58-7503beced1cd",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "1d26da99-d12a-41d7-a375-7562a41b905c",
+            "order_index": 6,
+            "prompt": "Retrying a failed $inc operation directly over an unreliable network can produce an inaccurate final value unless additional safeguards are implemented.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "whereas $set is safe to retry after network errors, $inc is non-idempotent and must be split into two updateOne operations linked by a unique pending token."
+            },
+            "explanation": "Khẳng định đúng (TRUE) vì đoạn B nêu rõ `$inc` không có tính idempotent nên phải tách thành hai thao tác `updateOne` gắn pending token duy nhất."
+          },
+          {
+            "id": "2115d176-2d2f-46ce-beb7-c5e57eee9ab7",
+            "order_index": 7,
+            "prompt": "The Subset pattern is designed to increase the maximum 16 MB document size limit so that all historical reviews can stay in one document.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "To keep working sets within RAM, the Subset pattern isolates hot items—such as recent product reviews—from archival records."
+            },
+            "explanation": "Khẳng định sai (FALSE) vì Subset pattern tách dữ liệu nóng ra khỏi dữ liệu lưu trữ cũ để giữ Working Set nằm trong RAM, chứ không làm tăng giới hạn 16 MB."
+          },
+          {
+            "id": "22352682-b959-439c-a2eb-5a08f18f61ed",
+            "order_index": 8,
+            "prompt": "When using --directoryperdb, MongoDB automatically encrypts user collections stored on RAID10 volumes.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Using the --directoryperdb startup option places each database in its own directory, enabling administrators to mount high-value user collections on fast SSD or RAID10 volumes while relegating high-volume logs to cheaper RAID0 storage."
+            },
+            "explanation": "Không có thông tin (NOT GIVEN) trong bài về việc MongoDB tự động mã hóa dữ liệu khi dùng `--directoryperdb` trên RAID10."
+          },
+          {
+            "id": "b947b08b-3e21-4c90-9c3a-21ef5fd05360",
+            "order_index": 9,
+            "prompt": "By using a \"linearizable\" readConcern, applications ensure that reads reflect all majority-acknowledged writes completed before the read began.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Tunable readConcern levels—particularly \"majority\" for rollback-safe durable data and \"linearizable\" for strict real-time visibility—address replica set lag."
+            },
+            "explanation": "Khẳng định đúng (TRUE): mức `\"linearizable\"` cung cấp khả năng hiển thị dữ liệu thời gian thực nghiêm ngặt đối với các ghi nhận đa số đã hoàn tất trước khi đọc."
+          }
+        ]
+      },
+      {
+        "id": "c597ccec-6733-4152-ab2f-23a32790cbd3",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "Topic / Mechanism",
+            "Key Detail from Passage"
+          ],
+          "rows": [
+            [
+              "Outlier handling",
+              "Stores overflow references using a {{gap_1}} array"
+            ],
+            [
+              "Purging aged data",
+              "Uses {{gap_2}} that remove expired records in the background"
+            ],
+            [
+              "Storage isolation",
+              "Mounts high-volume logs onto cheaper {{gap_3}} volumes"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "52a11a6c-bb42-4a0d-a92b-39e8b0d7730b",
+            "gap_key": "gap_1",
+            "order_index": 10,
+            "accepted_answers": [
+              "\"tbc\"",
+              "tbc"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Meanwhile, the Outlier pattern uses continuation references such as a \"tbc\" array to handle extreme popularity spikes without breaching document size limits."
+            },
+            "explanation": "Đoạn C nêu rõ Outlier pattern sử dụng các tham chiếu tiếp nối như mảng `\"tbc\"`."
+          },
+          {
+            "id": "b2046e4d-fe6e-4415-a8e8-5fe0f5d12718",
+            "gap_key": "gap_2",
+            "order_index": 11,
+            "accepted_answers": [
+              "TTL indexes",
+              "ttl indexes"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "TTL indexes that delete expired documents in the background"
+            },
+            "explanation": "Đoạn D chỉ ra `TTL indexes` là cơ chế xóa các document hết hạn ở chế độ nền."
+          },
+          {
+            "id": "ff56e3a7-1bfd-48e3-af68-bcc4a1deb5b7",
+            "gap_key": "gap_3",
+            "order_index": 12,
+            "accepted_answers": [
+              "RAID0",
+              "raid0"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "while relegating high-volume logs to cheaper RAID0 storage."
+            },
+            "explanation": "Đoạn D mô tả việc chuyển logs dung lượng lớn sang ổ lưu trữ `RAID0` chi phí thấp hơn."
+          }
+        ]
+      }
+    ]
+  }
+}

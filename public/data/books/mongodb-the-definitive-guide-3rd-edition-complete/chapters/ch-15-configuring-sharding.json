@@ -1,0 +1,1111 @@
+{
+  "chapter_id": "c5debb22-2ff9-4a40-97bf-f9af6e9e76e7",
+  "chapter_number": 15,
+  "slug": "ch-15-configuring-sharding",
+  "title": "Chương 15: Configuring Sharding (Cấu hình Sharding)",
+  "summary": "Chương 15 hướng dẫn cách thiết kế và cấu hình một cụm Sharded Cluster hoàn chỉnh trong MongoDB: xác định thời điểm shard hợp lý, khởi tạo Config Server Replica Set (`--configsvr`, `majority` concern), triển khai nhóm router `mongos` (`--configdb`), chuyển đổi Replica Set sẵn có thành Shard (`--shardsvr`, `rs.stepDown()`, `sh.addShard()`), mở rộng dung lượng với nhiều shard, kích hoạt phân mảnh dữ liệu (`enableSharding`, `shardCollection`, presplitting), cơ chế chia chunk/split point/split storm, tiến trình Balancer từ MongoDB 3.4+, cùng yêu cầu đối với Collations và Change Streams trên cụm phân mảnh.",
+  "questions": [
+    {
+      "id": "4f4a5a0a-8f37-47bc-8e50-d6d0e0ba9fd6",
+      "order_index": 1,
+      "question_type": "multi_select",
+      "prompt": "Những lý do kỹ thuật chính nào sau đây thúc đẩy một hệ thống cần triển khai Sharding trong MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tăng tổng dung lượng RAM khả dụng cho tập dữ liệu đang hoạt động."
+        },
+        {
+          "id": "b",
+          "text": "Mở rộng tổng dung lượng lưu trữ đĩa vượt giới hạn một máy chủ."
+        },
+        {
+          "id": "c",
+          "text": "Thay thế hoàn toàn nhu cầu sử dụng Replica Set để dự phòng lỗi."
+        },
+        {
+          "id": "d",
+          "text": "Đạt thông lượng (throughput) đọc và ghi cao hơn mức một `mongod` đơn lẻ xử lý được."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Sharding giúp tăng RAM, tăng dung lượng đĩa, giảm tải trên từng máy chủ và nâng cao throughput đọc/ghi vượt giới hạn một `mongod`. Tuy nhiên, sharding không thay thế Replica Set mà mỗi shard bản thân nó phải là một Replica Set. (Tham chiếu: Chương 15 – Mục When to Shard)"
+    },
+    {
+      "id": "925e2edc-3d89-41b6-ab92-f4bd8552f00e",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Vì sao tài liệu khuyến cáo không nên triển khai Sharding quá sớm khi hệ thống chưa thực sự cần?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Sharding làm tăng độ phức tạp vận hành và buộc đưa ra các quyết định thiết kế khó thay đổi về sau."
+        },
+        {
+          "id": "b",
+          "text": "Vì MongoDB không hỗ trợ thêm shard mới sau khi cụm đã được khởi tạo ban đầu."
+        },
+        {
+          "id": "c",
+          "text": "Vì `mongos` chỉ cho phép định tuyến truy vấn khi kích thước collection vượt quá 1 TB."
+        },
+        {
+          "id": "d",
+          "text": "Vì bật Sharding sớm sẽ vô hiệu hóa tính năng journaling trên toàn bộ các máy chủ."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Quyết định thời điểm shard là sự cân bằng: shard quá sớm sẽ gánh thêm độ phức tạp vận hành và các lựa chọn shard key/kiến trúc khó sửa sau này, trong khi chờ quá muộn khiến hệ thống quá tải khó chuyển đổi không downtime. (Tham chiếu: Chương 15 – Mục When to Shard)"
+    },
+    {
+      "id": "470592d8-0697-4f52-96c2-86d6112d7e3a",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Thành phần nào trong một Sharded Cluster đóng vai trò lưu trữ toàn bộ metadata về việc shard nào giữ dữ liệu nào, và phải được khởi động trước `mongos`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Config Servers (Config Server Replica Set)"
+        },
+        {
+          "id": "b",
+          "text": "Shard Primary `mongod`"
+        },
+        {
+          "id": "c",
+          "text": "Arbiter Nodes"
+        },
+        {
+          "id": "d",
+          "text": "Change Stream Coordinator"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Config servers là \"bộ não\" của cụm, lưu toàn bộ metadata (danh sách shard, collection được shard, vị trí từng chunk), nên phải được khởi động trước để `mongos` tải cấu hình khi khởi chạy. (Tham chiếu: Chương 15 – Mục Config Servers)"
+    },
+    {
+      "id": "f378d353-534c-4fb2-9446-f84e539f0e17",
+      "order_index": 4,
+      "question_type": "multi_select",
+      "prompt": "Những yêu cầu và đặc điểm cấu hình nào sau đây ĐÚNG đối với Config Server Replica Set (CSRS) trong môi trường production?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nên có tối thiểu 3 thành viên đặt trên các máy vật lý riêng biệt."
+        },
+        {
+          "id": "b",
+          "text": "Phải bật journaling và lưu dữ liệu trên ổ đĩa bền vững (nonephemeral drives)."
+        },
+        {
+          "id": "c",
+          "text": "Sử dụng `writeConcern` và `readConcern` mức `\"majority\"` để đảm bảo góc nhìn nhất quán cho mọi `mongos`."
+        },
+        {
+          "id": "d",
+          "text": "Cho phép ứng dụng ghi trực tiếp dữ liệu nghiệp vụ vào bất kỳ database nào trên config server."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "CSRS production cần ít nhất 3 thành viên trên phần cứng riêng, bật journaling trên ổ nonephemeral, dùng `majority` cho cả đọc và ghi metadata. Khi chạy với `--configsvr`, client không thể ghi vào database nào khác ngoài `config` và `admin`. (Tham chiếu: Chương 15 – Mục Config Servers)"
+    },
+    {
+      "id": "b4b6253e-328e-48da-8196-ed3745979f98",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Khi khởi động một tiến trình `mongos`, tùy chọn dòng lệnh nào bắt buộc phải truyền để router biết địa chỉ các config server?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`--configdb`"
+        },
+        {
+          "id": "b",
+          "text": "`--dbpath`"
+        },
+        {
+          "id": "c",
+          "text": "`--shardsvr`"
+        },
+        {
+          "id": "d",
+          "text": "`--configsvr`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`mongos` không lưu trữ dữ liệu trên đĩa (không cần `--dbpath`) mà nạp cấu hình cụm từ config servers thông qua tham số bắt buộc `--configdb <replSetName>/<host1>,<host2>,...`. (Tham chiếu: Chương 15 – Mục The mongos Processes)"
+    },
+    {
+      "id": "77083a0c-223f-4a9c-a52d-9d383ac87bbe",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Khuyến nghị đúng về số lượng và vị trí đặt các tiến trình `mongos` trong một cụm phân mảnh (sharded cluster) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy một nhóm nhỏ `mongos` (tối thiểu 2 để đảm bảo High Availability) và đặt gần các shard nhất có thể."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ chạy duy nhất một tiến trình `mongos` để tránh xung đột phiên bản metadata."
+        },
+        {
+          "id": "c",
+          "text": "Chạy hàng trăm tiến trình `mongos` trên mọi client để tối đa hóa khả năng định tuyến song song."
+        },
+        {
+          "id": "d",
+          "text": "Cài đặt `mongos` trên cùng ổ đĩa với config server để bỏ qua bước kết nối mạng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Cần tối thiểu 2 `mongos` để dự phòng (HA) và đặt gần các shard để tăng tốc truy vấn scatter/gather. Chạy quá nhiều (hàng chục/hàng trăm) `mongos` sẽ gây tranh chấp tài nguyên trên config servers. (Tham chiếu: Chương 15 – Mục The mongos Processes)"
+    },
+    {
+      "id": "127b7fb4-4952-404b-887f-2232f5a8fe4a",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Theo trình tự chuẩn khi chuyển đổi một Replica Set đang chạy thành Shard (từ MongoDB 3.4+), bước nào phải thực hiện TRƯỚC khi chạy `rs.stepDown()` trên Primary?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tắt và khởi động lại lần lượt từng thành viên Secondary với tùy chọn `--shardsvr`."
+        },
+        {
+          "id": "b",
+          "text": "Chạy lệnh `sh.addShard()` trên `mongos` để đăng ký tên replica set."
+        },
+        {
+          "id": "c",
+          "text": "Xóa toàn bộ database trên Primary rồi bật `sh.enableSharding()`."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển hướng toàn bộ kết nối ứng dụng trực tiếp tới các Secondary."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Để chuyển đổi an toàn không gián đoạn, bạn cần tắt và khởi động lại từng Secondary với `--shardsvr` trước, sau đó mới `rs.stepDown()` Primary để bầu Primary mới và khởi động lại Primary cũ với `--shardsvr`. (Tham chiếu: Chương 15 – Mục Adding a Shard from a Replica Set)"
+    },
+    {
+      "id": "562bfc9e-d358-4b96-9a3a-355c639bf927",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "Sau khi chạy `sh.addShard()` để thêm một Replica Set vào cụm, hành động bắt buộc nào cần thực hiện ngay đối với các ứng dụng client?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ nguyên kết nối trực tiếp từ client tới Primary của shard cho đến khi chunk đầu tiên được tách."
+        },
+        {
+          "id": "b",
+          "text": "Cấu hình mọi client kết nối qua `mongos` và thiết lập firewall chặn kết nối trực tiếp tới shard."
+        },
+        {
+          "id": "c",
+          "text": "Trỏ chuỗi kết nối của client trực tiếp tới cổng `27019` của Config Server Primary."
+        },
+        {
+          "id": "d",
+          "text": "Tắt chế độ Replica Set trên shard để `mongos` quản lý failover độc lập."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Sharding sẽ không hoạt động đúng nếu một số client vẫn ghi/đọc trực tiếp vào replica set mà không qua `mongos`. Mọi client phải chuyển ngay sang `mongos` và dùng firewall chặn truy cập thẳng vào shard. (Tham chiếu: Chương 15 – Mục Adding a Shard from a Replica Set)"
+    },
+    {
+      "id": "8d9ab395-7440-4a7e-b1a6-0b2e8de1b091",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Điều kiện gì khiến `mongos` TỪ CHỐI thêm một Replica Set sẵn có làm shard mới vào cụm đã có sẵn dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replica Set mới có số lượng thành viên ít hơn các shard đang chạy trong cụm."
+        },
+        {
+          "id": "b",
+          "text": "Replica Set mới chứa một database có tên trùng với database đã tồn tại trên một shard khác trong cụm."
+        },
+        {
+          "id": "c",
+          "text": "Replica Set mới sử dụng phiên bản hệ điều hành khác với Config Server Replica Set."
+        },
+        {
+          "id": "d",
+          "text": "Replica Set mới chưa được bật `enableSharding` trên các collection của nó."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Bạn có thể thêm nhiều replica set sẵn có làm shard miễn là chúng không có tên database nào trùng nhau; nếu replica set mới chứa database trùng tên với shard đã có, `mongos` sẽ từ chối lệnh `addShard`. (Tham chiếu: Chương 15 – Mục Adding Capacity)"
+    },
+    {
+      "id": "b870c48b-c88c-42a2-a2b0-a399716da3f6",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Trước khi gọi `sh.shardCollection(\"music.artists\", {\"name\": 1})` trên một collection đã có dữ liệu, hai điều kiện tiên quyết nào phải được đáp ứng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải chạy `db.artists.drop()` để làm rỗng dữ liệu và tắt balancer tạm thời."
+        },
+        {
+          "id": "b",
+          "text": "Phải bật sharding cho database `music` và collection `artists` phải có sẵn một index bắt đầu bằng trường `name`."
+        },
+        {
+          "id": "c",
+          "text": "Phải cấu hình collation `en_US` cho database và tạo ít nhất 10 chunk thủ công."
+        },
+        {
+          "id": "d",
+          "text": "Phải dừng toàn bộ tiến trình `mongos` và chạy lệnh trực tiếp trên Config Server."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Luôn phải bật sharding ở cấp database trước (`enableSharding`). Với collection đã tồn tại, bắt buộc phải có index trên shard key trước khi gọi `shardCollection` (nếu collection chưa tồn tại, `mongos` tự tạo index này). (Tham chiếu: Chương 15 – Mục Sharding Data)"
+    },
+    {
+      "id": "e982415e-a4fb-420e-bafc-d4194deae673",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Kỹ thuật **presplitting** khi thiết lập `shardCollection` giúp giải quyết vấn đề gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ hoàn toàn nhu cầu sử dụng Config Server Replica Set khi định tuyến truy vấn."
+        },
+        {
+          "id": "b",
+          "text": "Tạo sẵn các chunk trên nhiều shard trước khi nạp dữ liệu lớn, tránh mất hàng giờ cân bằng ban đầu."
+        },
+        {
+          "id": "c",
+          "text": "Cho phép sử dụng trường kiểu mảng (array) làm shard key mà không bị trùng lặp chunk."
+        },
+        {
+          "id": "d",
+          "text": "Tự động nén dữ liệu BSON xuống dưới 16 MB trước khi gửi qua mạng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Với collection lớn, quá trình cân bằng (balancing) ban đầu sau `shardCollection` có thể mất nhiều giờ. Presplitting tạo sẵn các chunk trên các shard trước khi nạp dữ liệu để dữ liệu mới đi thẳng tới đúng shard ngay từ đầu. (Tham chiếu: Chương 15 – Mục Sharding Data)"
+    },
+    {
+      "id": "063b3b10-df40-47d0-8d17-44b2ad056f70",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Tại sao MongoDB KHÔNG cho phép sử dụng một trường kiểu mảng (array) làm shard key?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì toán tử `$minKey` và `$maxKey` không thể so sánh với dữ liệu có cấu trúc lồng nhau."
+        },
+        {
+          "id": "b",
+          "text": "Vì định dạng BSON không hỗ trợ lưu trữ mảng bên trong database `config`."
+        },
+        {
+          "id": "c",
+          "text": "Vì mảng tạo ra nhiều index entry, khiến một document có thể rơi vào nhiều chunk cùng lúc (vi phạm quy tắc 1 document – 1 chunk)."
+        },
+        {
+          "id": "d",
+          "text": "Vì mọi phần tử trong mảng đều bị `mongos` xóa bỏ khi chuyển qua bước tách chunk."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Mỗi document chỉ được thuộc về duy nhất một chunk và các khoảng chunk không được chồng lấn. Trường mảng tạo ra nhiều mục chỉ mục nên một document có thể thuộc nhiều khoảng chunk khác nhau, điều này bị cấm. (Tham chiếu: Chương 15 – Mục How MongoDB Tracks Cluster Data)"
+    },
+    {
+      "id": "1e553aea-de82-4082-af72-4896386b772a",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Xét các chunk trong `config.chunks` có ranh giới `[-100, 23)`, `[23, 100)`, `[100, 1000)` theo trường `age`. Document `{\"_id\": 456, \"age\": 100}` sẽ nằm ở chunk nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chunk thứ hai `[23, 100)` vì cận trên `max` là giá trị bao gồm (inclusive)."
+        },
+        {
+          "id": "b",
+          "text": "Nằm đồng thời ở cả chunk thứ hai và chunk thứ ba cho đến khi balancer chạy."
+        },
+        {
+          "id": "c",
+          "text": "Chunk thứ ba `[100, 1000)` vì cận dưới `min` là bao gồm (inclusive) còn cận trên `max` là loại trừ (exclusive)."
+        },
+        {
+          "id": "d",
+          "text": "Bị từ chối chèn vì nằm đúng trên điểm chia tách (split point)."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong định nghĩa khoảng chunk của MongoDB, cận dưới (`min`) là inclusive (`<=`) và cận trên (`max`) là exclusive (`<`). Do đó `age: 100` thuộc về chunk `[100, 1000)`. (Tham chiếu: Chương 15 – Mục Chunk Ranges)"
+    },
+    {
+      "id": "773b652c-05bb-4aa7-a1f5-f8f1077024be",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Với compound shard key `{\"username\": 1, \"age\": 1}`, điều gì xảy ra khi ứng dụng gửi truy vấn chỉ lọc theo trường `age` (ví dụ `{\"age\": 25}`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`mongos` định tuyến chính xác truy vấn đến duy nhất 1 chunk chứa độ tuổi 25."
+        },
+        {
+          "id": "b",
+          "text": "Truy vấn bị từ chối với lỗi thiếu trường đầu tiên của shard key."
+        },
+        {
+          "id": "c",
+          "text": "`mongos` không thể khoanh vùng một chunk cụ thể mà phải kiểm tra hầu hết hoặc toàn bộ các chunk."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB tự động đảo ngược thứ tự shard key thành `{\"age\": 1, \"username\": 1}` trong bộ nhớ."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khoảng chunk của compound shard key được sắp xếp theo trường đầu tiên (`username`) trước rồi mới tới `age`. Truy vấn chỉ dựa trên nửa sau của shard key (`age`) sẽ cắt ngang qua nhiều chunk, buộc `mongos` phải kiểm tra gần như tất cả chunk. (Tham chiếu: Chương 15 – Mục Chunk Ranges)"
+    },
+    {
+      "id": "4f3b2c8f-dc35-487a-8648-4def909804e2",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra nếu một chunk vượt quá ngưỡng kích thước nhưng TẤT CẢ các document trong chunk đó đều có cùng một giá trị shard key (ví dụ `age: 12`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Primary `mongod` tự động chia đôi số lượng document bất kể giá trị shard key giống nhau."
+        },
+        {
+          "id": "b",
+          "text": "Balancer tự động chuyển một nửa số document sang shard khác mà không cần tách chunk."
+        },
+        {
+          "id": "c",
+          "text": "Chunk đó không thể tách được (indivisible) vì mọi document có cùng giá trị shard key bắt buộc phải nằm chung một chunk."
+        },
+        {
+          "id": "d",
+          "text": "Config server tự động thay đổi shard key sang trường `_id` để tiếp tục tách."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Hai document có cùng giá trị shard key bắt buộc phải nằm trong cùng một chunk; chunk chỉ có thể tách tại điểm mà giá trị shard key thay đổi. Vì vậy shard key cần có độ đa dạng giá trị (cardinality) tốt. (Tham chiếu: Chương 15 – Mục Splitting Chunks)"
+    },
+    {
+      "id": "d2002ce2-03aa-45a9-8674-a5b6a05b5386",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "prompt": "Hiện tượng **split storm** trong Sharded Cluster xảy ra khi nào và cách phòng tránh duy nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xảy ra khi nhiều client gửi `insertMany` cùng lúc; phòng tránh bằng cách giảm batch xuống dưới 16 MB."
+        },
+        {
+          "id": "b",
+          "text": "Xảy ra khi `drop()` được gọi trên collection chưa có index; phòng tránh bằng cách tạo lại secondary index."
+        },
+        {
+          "id": "c",
+          "text": "Xảy ra khi balancer di chuyển quá nhiều chunk đồng thời; phòng tránh bằng cách tắt `mongos`."
+        },
+        {
+          "id": "d",
+          "text": "Xảy ra khi config server ngừng hoạt động/không thể truy cập lúc `mongod` cố tách chunk, khiến mỗi lượt ghi sau đó đều lặp lại nỗ lực tách thất bại; phòng tránh bằng cách giữ config servers luôn khỏe mạnh."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi config server không truy cập được, `mongod` không thể cập nhật metadata tách chunk nên chunk vẫn vượt ngưỡng, khiến mọi lệnh ghi kế tiếp liên tục kích hoạt thử tách và thất bại (split storm), làm chậm shard. (Tham chiếu: Chương 15 – Mục Splitting Chunks)"
+    },
+    {
+      "id": "a93a03ff-a325-4166-a721-3612b891afd7",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "prompt": "Từ phiên bản MongoDB 3.4 trở đi, tiến trình **Balancer** được đặt ở đâu và giới hạn số lượng di chuyển chunk đồng thời (concurrent migrations) như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy trên các `mongos` router; chỉ cho phép tối đa 1 migration trên toàn cụm tại một thời điểm."
+        },
+        {
+          "id": "b",
+          "text": "Chạy độc lập bên ngoài cụm MongoDB thông qua công cụ `mongodump`."
+        },
+        {
+          "id": "c",
+          "text": "Chạy trên Secondary của mỗi shard; không giới hạn số lượng migration đồng thời."
+        },
+        {
+          "id": "d",
+          "text": "Chạy như tiến trình nền trên Primary của Config Server Replica Set; hỗ trợ tối đa 1 migration mỗi shard (tối đa bằng một nửa tổng số shard)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Từ MongoDB 3.4+, balancer chạy trên Primary của CSRS (thay vì luân phiên trên các `mongos`) và tăng mức migration đồng thời lên 1 migration/shard với trần bằng một nửa tổng số shard. (Tham chiếu: Chương 15 – Mục The Balancer)"
+    },
+    {
+      "id": "defda725-6c60-4f2e-af99-9852aef81e1b",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "prompt": "Khi `mongos` gặp lỗi `unable to setShardVersion` do một chunk vừa được balancer di chuyển sang shard mới, hành vi xử lý của `mongos` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả ngay thông báo lỗi đó về cho ứng dụng client để client tự kết nối lại."
+        },
+        {
+          "id": "b",
+          "text": "Tự động khởi động lại tiến trình `mongos` để làm mới bộ nhớ đệm cấu hình."
+        },
+        {
+          "id": "c",
+          "text": "Tạm dừng mọi thao tác ghi trên toàn bộ cụm cho đến khi balancer hoàn tất chu kỳ tiếp theo."
+        },
+        {
+          "id": "d",
+          "text": "Âm thầm tra cứu vị trí chunk mới từ config servers, cập nhật bảng chunk và thử lại thao tác cho client."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`mongos` ghi nhận lỗi trong log nhưng xử lý ngầm bằng cách hỏi config servers vị trí mới, cập nhật bảng chunk nội bộ và thực thi lại yêu cầu (chỉ báo lỗi cho client nếu config servers không khả dụng). (Tham chiếu: Chương 15 – Mục The Balancer)"
+    },
+    {
+      "id": "b37275b2-f2bb-4fe8-832a-84160b369b6f",
+      "order_index": 19,
+      "question_type": "multi_select",
+      "prompt": "Để shard một collection có thiết lập **default collation**, hai điều kiện bắt buộc nào sau đây phải được thỏa mãn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Collection phải có một index mà phần tiền tố (prefix) là shard key."
+        },
+        {
+          "id": "b",
+          "text": "Index dùng cho shard key đó phải có collation `{ locale: \"simple\" }`."
+        },
+        {
+          "id": "c",
+          "text": "Shard key bắt buộc phải là trường `_id` kiểu `ObjectId`."
+        },
+        {
+          "id": "d",
+          "text": "Phải chạy `rs.stepDown()` trên Config Server Primary trước khi tạo index."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "MongoDB cho phép shard collection có default collation với 2 điều kiện: có index bắt đầu bằng shard key (prefix) và index này phải mang collation `{ locale: \"simple\" }`. (Tham chiếu: Chương 15 – Mục Collations)"
+    },
+    {
+      "id": "78c5d7f1-41a8-4457-892b-69144f7f9d3e",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về **Change Streams** trong một Sharded Cluster?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi thao tác mở và đọc Change Stream trong cụm phân mảnh đều phải được gửi tới `mongos`."
+        },
+        {
+          "id": "b",
+          "text": "Thứ tự các thay đổi trên toàn cụm được đảm bảo thông qua một đồng hồ logic toàn cục (global logical clock)."
+        },
+        {
+          "id": "c",
+          "text": "Thao tác update với `multi: true` trên sharded collection có thể phát sinh thông báo cho các orphaned document."
+        },
+        {
+          "id": "d",
+          "text": "Việc xóa bỏ một shard sẽ không ảnh hưởng gì đến các Change Stream cursor đang mở."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Change Streams chạy qua `mongos` và dùng global logical clock để giữ đúng thứ tự. Tuy nhiên, update `multi: true` có thể tạo thông báo cho orphaned document, và việc xóa shard có thể làm đóng cursor đang mở khiến nó không thể resume đầy đủ. (Tham chiếu: Chương 15 – Mục Change Streams)"
+    },
+    {
+      "id": "9e9ca378-8372-4aad-b33f-847b49b0bcc6",
+      "order_index": 21,
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây ĐÚNG về cách lưu trữ và định danh dữ liệu trong Sharded Cluster?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chunk chỉ là khái niệm logic; nó không làm thay đổi cách `mongod` sắp xếp dữ liệu vật lý trên đĩa."
+        },
+        {
+          "id": "b",
+          "text": "Một collection mới được shard luôn khởi đầu với một chunk duy nhất có biên từ `$minKey` tới `$maxKey`."
+        },
+        {
+          "id": "c",
+          "text": "Tên của Replica Set (ví dụ `rs0`) được dùng làm định danh cho shard khi cần gỡ bỏ shard hoặc di chuyển dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Các phiên bản MongoDB sau 3.6 vẫn khuyến khích dùng `mongod` đơn lẻ (standalone) làm shard để tiết kiệm phần cứng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Chunk không ảnh hưởng cấu trúc lưu trữ vật lý trên đĩa của `mongod`; collection mới shard bắt đầu với 1 chunk `[$minKey, $maxKey]`; tên replica set là định danh ổn định của shard. Sau MongoDB 3.6, mọi shard bắt buộc phải là Replica Set. (Tham chiếu: Chương 15 – Mục Adding a Shard from a Replica Set, How MongoDB Tracks Cluster Data & Chunk Ranges)"
+    },
+    {
+      "id": "78405003-4340-4025-8b93-1b3faba943b6",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "prompt": "Nếu tất cả các Config Servers bị mất hoàn toàn và không có bản sao lưu (backup), hậu quả nào xảy ra đối với cụm Sharded Cluster?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Toàn bộ dữ liệu trên các shard bị xóa sạch ngay lập tức bởi tiến trình `mongos`."
+        },
+        {
+          "id": "b",
+          "text": "Dữ liệu trên các shard tự động được hợp nhất lại thành một Replica Set duy nhất."
+        },
+        {
+          "id": "c",
+          "text": "Một trong các shard tự động thăng cấp thành Config Server mới mà không cần can thiệp thủ công."
+        },
+        {
+          "id": "d",
+          "text": "Quản trị viên vẫn có thể lần tìm dữ liệu trực tiếp trên các shard để xác định vị trí từng phần, nhưng quá trình này rất chậm và phức tạp."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Nếu mất toàn bộ config servers, dữ liệu thực tế vẫn nằm trên các shard nhưng bản đồ phân bố bị mất; việc tự dò tìm dữ liệu trên từng shard là khả thi nhưng rất chậm và khó khăn. Do đó cần sao lưu config servers thường xuyên, nhất là trước khi bảo trì. (Tham chiếu: Chương 15 – Mục Config Servers)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "f560ea69-ec14-4428-ba90-8a1bf06b8b59",
+      "order_index": 1,
+      "front_text": "Bốn mục đích chính khi triển khai Sharding trong MongoDB là gì?",
+      "back_text": "Tăng RAM khả dụng, tăng dung lượng đĩa lưu trữ, giảm tải trên một máy chủ, và đạt throughput đọc/ghi cao hơn một `mongod` đơn lẻ.",
+      "hint": "Mục tiêu mở rộng cụm"
+    },
+    {
+      "id": "d238b4c4-ce6b-4c81-a651-d94acdc73873",
+      "order_index": 2,
+      "front_text": "Tại sao quyết định thời điểm shard (When to Shard) được xem là một bài toán cân bằng?",
+      "back_text": "Shard quá sớm gây phức tạp vận hành và ràng buộc thiết kế khó đổi; shard quá muộn khiến hệ thống quá tải khó chuyển đổi mà không downtime.",
+      "hint": "Cân bằng thời điểm shard"
+    },
+    {
+      "id": "f2dd9959-9418-4e0a-87dc-e0c7ebb05377",
+      "order_index": 3,
+      "front_text": "Ba thành phần cốt lõi cần khởi chạy trong một Sharded Cluster là gì?",
+      "back_text": "Config Servers (dạng Replica Set), các Shard (dạng Replica Set bật `--shardsvr`), và các tiến trình router `mongos`.",
+      "hint": "Kiến trúc 3 thành phần"
+    },
+    {
+      "id": "a4544a87-98c4-43c3-9712-ff33cbe187b3",
+      "order_index": 4,
+      "front_text": "Tại sao Config Servers phải được khởi động trước `mongos`, và yêu cầu tối thiểu cho production là gì?",
+      "back_text": "Vì `mongos` tải cấu hình cụm từ Config Servers khi khởi động. Production cần Config Server Replica Set ít nhất 3 thành viên trên máy vật lý riêng, bật journaling và ổ đĩa nonephemeral.",
+      "hint": "Yêu cầu Config Server"
+    },
+    {
+      "id": "d5ac672d-e890-4025-a778-54c51cae6353",
+      "order_index": 5,
+      "front_text": "Khi một `mongod` chạy với tùy chọn `--configsvr`, client chỉ được phép ghi vào những database nào?",
+      "back_text": "Chỉ được ghi vào database `config` (chứa metadata cụm như `config.chunks`) và `admin` (chứa xác thực và `system.*`).",
+      "hint": "Giới hạn ghi configsvr"
+    },
+    {
+      "id": "2ee47b82-3885-472c-a975-6cef60cb1ac4",
+      "order_index": 6,
+      "front_text": "Mức `writeConcern` và `readConcern` nào được MongoDB sử dụng cho Config Servers và vì sao?",
+      "back_text": "Mức `\"majority\"` cho cả đọc và ghi, nhằm đảm bảo metadata không bị rollback và mọi `mongos` luôn thấy góc nhìn nhất quán về tổ chức dữ liệu.",
+      "hint": "Nhất quán metadata CSRS"
+    },
+    {
+      "id": "bcc37103-86cf-47b1-a4c6-e697187fa1a0",
+      "order_index": 7,
+      "front_text": "Tiến trình `mongos` chạy ở cổng mặc định nào, có cần thư mục dữ liệu (`--dbpath`) không và cần cờ gì khi khởi động?",
+      "back_text": "Cổng mặc định `27017`, KHÔNG cần `--dbpath` (không tự lưu dữ liệu), bắt buộc có `--configdb` trỏ tới CSRS và nên đặt `--logpath`.",
+      "hint": "Đặc điểm router mongos"
+    },
+    {
+      "id": "6710ad41-33ec-4a53-bd76-cfe9fbf49f78",
+      "order_index": 8,
+      "front_text": "Số lượng tiến trình `mongos` được khuyến nghị trong production là bao nhiêu?",
+      "back_text": "Một nhóm nhỏ (tối thiểu 2 để High Availability) đặt gần các shard nhất có thể; tránh chạy hàng chục/hàng trăm `mongos` gây tranh chấp tài nguyên trên config servers.",
+      "hint": "Quy mô nhóm mongos"
+    },
+    {
+      "id": "0ed1fd5c-2a62-4ad8-bab1-ec69b4568c89",
+      "order_index": 9,
+      "front_text": "Quy trình rolling restart để chuyển một Replica Set sẵn có thành Shard (từ MongoDB 3.4+)?",
+      "back_text": "Kiểm tra `rs.status()`, tắt và khởi động lại từng Secondary với `--shardsvr`, gọi `rs.stepDown()` trên Primary rồi khởi động lại Primary cũ với `--shardsvr`.",
+      "hint": "Chuyển Replica Set thành Shard"
+    },
+    {
+      "id": "a0b6010f-34df-4b80-b481-03924b981bb7",
+      "order_index": 10,
+      "front_text": "Lệnh thêm shard vào cụm qua `mongos` (database `admin`) là gì và tại sao nên dùng tên Replica Set để định danh shard?",
+      "back_text": "Dùng `sh.addShard(\"rsName/host1,host2,...\")`. Tên replica set ổn định theo thời gian, trong khi danh sách host thành viên có thể thay đổi.",
+      "hint": "Thêm và định danh shard"
+    },
+    {
+      "id": "4ddf1a85-ceba-41db-b633-c5517a7877b6",
+      "order_index": 11,
+      "front_text": "Sau khi `sh.addShard()` thành công, cần thay đổi gì về kết nối client và bảo mật mạng?",
+      "back_text": "Chuyển toàn bộ client sang kết nối qua `mongos` ngay lập tức và đặt firewall chặn mọi kết nối trực tiếp tới các shard.",
+      "hint": "Định tuyến client sau addShard"
+    },
+    {
+      "id": "73dbb235-408a-4b27-990c-93c69423970a",
+      "order_index": 12,
+      "front_text": "Điều kiện để thêm nhiều Replica Set sẵn có làm các shard mới trong cùng một cụm là gì?",
+      "back_text": "Các Replica Set đó KHÔNG được có tên database nào trùng nhau; nếu có database trùng tên, `mongos` sẽ từ chối thêm shard.",
+      "hint": "Điều kiện gộp nhiều Replica Set"
+    },
+    {
+      "id": "18573dd8-0b0b-4bf5-b49a-4b69a55f49eb",
+      "order_index": 13,
+      "front_text": "Hai bước lệnh bắt buộc để phân mảnh một collection cụ thể (ví dụ `music.artists` theo `name`)?",
+      "back_text": "1) Bật sharding cho database: `db.enableSharding(\"music\")` (hoặc `sh.enableSharding`). 2) Shard collection: `sh.shardCollection(\"music.artists\", {\"name\": 1})`.",
+      "hint": "Kích hoạt sharding collection"
+    },
+    {
+      "id": "e4d094b3-33bd-440c-8083-b205f1201d21",
+      "order_index": 14,
+      "front_text": "Điều gì xảy ra nếu gọi `sh.shardCollection()` trên một collection ĐÃ TỒN TẠI nhưng chưa có index trên shard key?",
+      "back_text": "`shardCollection` sẽ báo lỗi (kèm gợi ý index cần tạo). Bạn phải tạo index trước rồi chạy lại lệnh (chỉ collection chưa tồn tại mới được tự tạo index).",
+      "hint": "Yêu cầu index khi shard"
+    },
+    {
+      "id": "ada55fb3-2034-4d8e-a213-1b8b3e892ce4",
+      "order_index": 15,
+      "front_text": "Presplitting là gì và được dùng khi nào?",
+      "back_text": "Là kỹ thuật tạo sẵn các chunk trên các shard trước khi nạp dữ liệu lớn vào collection vừa shard, giúp tránh quá trình cân bằng ban đầu kéo dài hàng giờ.",
+      "hint": "Tối ưu nạp dữ liệu"
+    },
+    {
+      "id": "3a9e05fe-753f-423a-8868-8b09cf582d4c",
+      "order_index": 16,
+      "front_text": "Tại sao không thể dùng trường kiểu mảng (array) làm shard key?",
+      "back_text": "Vì mảng tạo nhiều mục index, khiến một document có thể thuộc nhiều khoảng chunk khác nhau—vi phạm quy tắc một document chỉ thuộc duy nhất một chunk.",
+      "hint": "Hạn chế của shard key"
+    },
+    {
+      "id": "da2b0566-eb71-478d-b8ce-3c4217baa0e8",
+      "order_index": 17,
+      "front_text": "Chunk có làm thay đổi cách `mongod` lưu trữ dữ liệu vật lý trên đĩa không?",
+      "back_text": "Không. Chunk chỉ là khái niệm phân vùng logic theo khoảng shard key; nó không ảnh hưởng cách `mongod` lưu collection trên đĩa.",
+      "hint": "Bản chất logic của chunk"
+    },
+    {
+      "id": "4f074875-cd52-41a9-9442-98d2106270e7",
+      "order_index": 18,
+      "front_text": "Biên dưới (`min`) và biên trên (`max`) của một khoảng chunk hoạt động theo quy tắc bao gồm/loại trừ nào?",
+      "back_text": "Biên dưới (`min`) là bao gồm (inclusive: `<=`), biên trên (`max`) là loại trừ (exclusive: `<`). Collection mới shard bắt đầu từ `$minKey` tới `$maxKey`.",
+      "hint": "Quy tắc biên khoảng chunk"
+    },
+    {
+      "id": "55821eaa-17e5-4829-8c46-7dd4ac47b8cd",
+      "order_index": 19,
+      "front_text": "Nhược điểm định tuyến của truy vấn chỉ lọc theo trường thứ hai trong compound shard key (ví dụ lọc `age` khi shard key là `{username: 1, age: 1}`)?",
+      "back_text": "Truy vấn cắt ngang qua nhiều chunk nên `mongos` không định tuyến trực tiếp được mà phải kiểm tra hầu hết hoặc toàn bộ các chunk.",
+      "hint": "Compound shard key và truy vấn"
+    },
+    {
+      "id": "2c9f5b2b-5a48-4fec-be59-0369cbe8fc48",
+      "order_index": 20,
+      "front_text": "Khi nào một chunk KHÔNG thể bị tách (split) dù kích thước đã vượt ngưỡng?",
+      "back_text": "Khi tất cả document trong chunk có cùng một giá trị shard key, vì hai document cùng shard key phải nằm chung chunk và chỉ tách được tại điểm giá trị đổi.",
+      "hint": "Điều kiện tách chunk"
+    },
+    {
+      "id": "6cc4524a-b116-4be4-8c0a-e7546dcb157f",
+      "order_index": 21,
+      "front_text": "**Split storm** là gì và phòng tránh bằng cách nào?",
+      "back_text": "Là tình trạng `mongod` liên tục thử tách chunk nhưng thất bại ở mỗi lần ghi mới do config server bị sập/không kết nối được. Cách phòng tránh duy nhất là giữ config servers luôn khỏe mạnh.",
+      "hint": "Lỗi tách chunk lặp lại"
+    },
+    {
+      "id": "5ad206f9-5d44-4c2a-8545-a334224b02d5",
+      "order_index": 22,
+      "front_text": "Từ MongoDB 3.4+, Balancer chạy ở đâu và hỗ trợ bao nhiêu migration đồng thời?",
+      "back_text": "Chạy trên Primary của Config Server Replica Set; hỗ trợ tối đa 1 migration mỗi shard với tổng số đồng thời không quá một nửa tổng số shard.",
+      "hint": "Vị trí và luồng Balancer"
+    },
+    {
+      "id": "c3fe0cc8-b5c1-4d7d-970b-74ed62f31cb1",
+      "order_index": 23,
+      "front_text": "Hai yêu cầu để shard một collection đang dùng default collation là gì?",
+      "back_text": "Collection phải có một index bắt đầu bằng shard key (prefix) và index đó phải có collation `{ locale: \"simple\" }`.",
+      "hint": "Sharding với collation"
+    },
+    {
+      "id": "2f80b443-0328-4960-a3eb-b8ebbf9a621b",
+      "order_index": 24,
+      "front_text": "Hai lưu ý rủi ro khi dùng Change Streams trên một Sharded Cluster?",
+      "back_text": "1) Lệnh update `multi: true` có thể phát sinh thông báo cho orphaned document. 2) Xóa một shard có thể làm đóng cursor đang mở và không resume đầy đủ được.",
+      "hint": "Lưu ý Change Streams phân mảnh"
+    }
+  ],
+  "reading": {
+    "id": "c79fb530-ee8c-4b0b-8ec8-c3bece4d67db",
+    "title": "Architecting and Operating MongoDB Sharded Clusters",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Deploying sharding in MongoDB requires balancing operational complexity against hardware bottlenecks. Initiating sharding prematurely locks teams into rigid schema choices, whereas delaying too long makes migrating an overloaded deployment difficult without downtime. A sharded cluster comprises three core components: shard replica sets storing data, mongos query routers, and a config server replica set (CSRS) holding cluster metadata. Because mongos processes load topology maps at startup, administrators must launch at least three journaling-enabled config servers on separate physical machines first. Config servers enforce majority read and write concerns so every router shares a consistent view of data distribution, restricting client writes strictly to the config and admin databases."
+      },
+      {
+        "label": "B",
+        "text": "Converting an existing replica set into the cluster's first shard demands a careful rolling upgrade. Beginning with MongoDB 3.4, shard nodes must start with the --shardsvr option. Engineers first inspect rs.status(), restart each secondary individually with --shardsvr, step down the primary using rs.stepDown(), and restart the former primary with the same flag. Next, connecting to the admin database on a mongos instance, they register the replica set via sh.addShard(). Immediately afterward, all application clients must be redirected to mongos, reinforced by firewall rules blocking direct shard access. Additional existing replica sets can join the cluster as capacity grows, provided none share identical database names."
+      },
+      {
+        "label": "C",
+        "text": "Data distribution remains inactive until explicitly enabled at both the database and collection levels. Administrators first invoke db.enableSharding() on the target database before running sh.shardCollection() with a chosen shard key. If the collection already contains documents, an index matching the shard key must exist beforehand, whereas mongos creates that index automatically for brand-new collections. Because initial balancing across shards can take hours for massive datasets, engineers frequently apply presplitting to establish chunk boundaries prior to bulk loading. MongoDB organizes sharded records into logical chunks—non-overlapping shard key ranges with inclusive lower bounds and exclusive upper bounds—meaning array fields cannot serve as shard keys."
+      },
+      {
+        "label": "D",
+        "text": "As writes accumulate, a shard's primary mongod monitors chunk sizes and splits oversized chunks at points where the shard key value changes, updating metadata on the config servers. If all documents inside a chunk share an identical shard key value, the chunk cannot be split further. Worse, if config servers become unreachable during a split attempt, subsequent writes repeatedly trigger failed split requests—a performance-degrading condition known as a split storm. Beginning in MongoDB 3.4, the background balancer resides on the CSRS primary, coordinating up to one concurrent migration per shard (capped at half the total shards). When stale mongos routers encounter unable to setShardVersion errors mid-migration, they silently refresh metadata from config servers and retry."
+      },
+      {
+        "label": "E",
+        "text": "Supporting specialized features in a sharded cluster introduces additional architectural constraints. Collections configured with a default collation can still be sharded, provided an index prefixed by the shard key exists and explicitly uses the simple locale collation. Similarly, applications tracking real-time mutations via Change Streams must issue all stream operations through mongos rather than directly against individual shards. Across shards, a global logical clock guarantees strict event ordering, though cross-shard verification latency can be reduced using notification filters. Operators must nonetheless account for edge cases: multi-document updates may emit notifications for orphaned documents, and removing a shard can close active cursors permanently."
+      }
+    ],
+    "word_count": 530,
+    "estimated_minutes": 4,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Bài đọc trình bày toàn diện kiến trúc và vận hành Sharding từ Chương 15 (khởi tạo CSRS/mongos, chuyển đổi replica set thành shard, cơ chế chunk/split/balancer, collation và change streams). Dạng True/False/Not Given kiểm tra các điều kiện kỹ thuật chính xác; Matching Features phân biệt vai trò và sự cố của từng thành phần; Flow Chart Completion tái hiện quy trình từng bước chuyển đổi Replica Set sẵn có thành Shard.",
+    "sections": [
+      {
+        "id": "75fa49cf-3305-4168-91c6-597259def989",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "40685af0-dc19-4c45-90f9-b091981c0c49",
+            "order_index": 1,
+            "prompt": "Config servers allow applications to write regular user collections to any database as long as journaling is enabled.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Config servers enforce majority read and write concerns so every router shares a consistent view of data distribution, restricting client writes strictly to the config and admin databases."
+            },
+            "explanation": "Đoạn A nêu rõ config servers giới hạn nghiêm ngặt thao tác ghi của client chỉ vào hai database `config` và `admin`, do đó phát biểu cho phép ghi vào bất kỳ database nào là FALSE."
+          },
+          {
+            "id": "4959863e-0955-47d8-902e-51a0c9a4489c",
+            "order_index": 2,
+            "prompt": "Running a separate mongos process on every application server is recommended to eliminate network latency.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "A sharded cluster comprises three core components: shard replica sets storing data, mongos query routers, and a config server replica set (CSRS) holding cluster metadata."
+            },
+            "explanation": "Bài đọc chỉ mô tả vai trò của `mongos` là query router và thời điểm khởi động CSRS trước `mongos`, không đề cập khuyến nghị chạy `mongos` trên từng application server nên đáp án là NOT GIVEN."
+          },
+          {
+            "id": "7bef1769-6671-40cd-9115-558dd75d6f6a",
+            "order_index": 3,
+            "prompt": "A chunk can still be split if every document inside it has the exact same shard key value.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "If all documents inside a chunk share an identical shard key value, the chunk cannot be split further."
+            },
+            "explanation": "Đoạn D khẳng định nếu mọi document trong chunk có cùng giá trị shard key thì chunk đó không thể tách thêm được nữa, nên phát biểu là FALSE."
+          },
+          {
+            "id": "e142f06e-ec9a-4e8b-a7aa-b84b74edd7bd",
+            "order_index": 4,
+            "prompt": "When sharding a collection that uses a default collation, the shard-key-prefixed index must use the simple locale collation.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Collections configured with a default collation can still be sharded, provided an index prefixed by the shard key exists and explicitly uses the simple locale collation."
+            },
+            "explanation": "Đoạn E xác nhận collection có default collation vẫn shard được nếu có index bắt đầu bằng shard key và index đó dùng collation `simple` locale."
+          }
+        ]
+      },
+      {
+        "id": "227577be-e857-40e9-9e72-3ef9797d19d1",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each operational scenario or mechanism (Questions 5–8) with the correct MongoDB concept or component (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Presplitting"
+          },
+          {
+            "id": "B",
+            "text": "Split storm"
+          },
+          {
+            "id": "C",
+            "text": "CSRS Primary (Balancer)"
+          },
+          {
+            "id": "D",
+            "text": "Global logical clock"
+          },
+          {
+            "id": "E",
+            "text": "unable to setShardVersion"
+          }
+        ],
+        "items": [
+          {
+            "id": "c2c3c4cd-7cc8-444f-9425-eaa097bd83b3",
+            "order_index": 5,
+            "prompt": "Establishes chunk boundaries ahead of time so massive bulk imports distribute evenly without hours of post-load balancing.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Because initial balancing across shards can take hours for massive datasets, engineers frequently apply presplitting to establish chunk boundaries prior to bulk loading."
+            },
+            "explanation": "Đoạn C mô tả `presplitting` tạo sẵn ranh giới chunk trước khi nạp dữ liệu lớn để tránh mất hàng giờ cân bằng sau đó."
+          },
+          {
+            "id": "e709fe4d-0173-478a-aa28-8b41e9365080",
+            "order_index": 6,
+            "prompt": "Occurs when unreachable config servers cause incoming writes to repeatedly fail chunk-splitting attempts.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Worse, if config servers become unreachable during a split attempt, subsequent writes repeatedly trigger failed split requests—a performance-degrading condition known as a split storm."
+            },
+            "explanation": "Đoạn D định nghĩa `split storm` là hiện tượng các lượt ghi liên tiếp kích hoạt nỗ lực tách chunk thất bại khi config servers không truy cập được."
+          },
+          {
+            "id": "5069d0bb-fb46-49af-8a82-dd730394ebb9",
+            "order_index": 7,
+            "prompt": "Coordinates concurrent chunk migrations across shards starting in MongoDB 3.4.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Beginning in MongoDB 3.4, the background balancer resides on the CSRS primary, coordinating up to one concurrent migration per shard (capped at half the total shards)."
+            },
+            "explanation": "Đoạn D nêu từ MongoDB 3.4, tiến trình balancer nền nằm trên `CSRS primary` để điều phối các đợt migration đồng thời."
+          },
+          {
+            "id": "fd9446cc-d790-48eb-8111-3ef50b98a157",
+            "order_index": 8,
+            "prompt": "Preserves strict chronological ordering of Change Stream events across multiple shards.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Across shards, a global logical clock guarantees strict event ordering, though cross-shard verification latency can be reduced using notification filters."
+            },
+            "explanation": "Đoạn E giải thích `global logical clock` đảm bảo thứ tự sự kiện nghiêm ngặt trên toàn bộ các shard."
+          }
+        ]
+      },
+      {
+        "id": "05d7f161-3f44-4370-a1e7-f9b041a7cdaf",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below describing how to convert an existing Replica Set into a Shard. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "flow_steps": [
+          {
+            "step_title": "Step 1: Upgrade Secondary Nodes",
+            "body": "Inspect cluster health via rs.status(), then restart each secondary node individually using the {{gap_9}} option."
+          },
+          {
+            "step_title": "Step 2: Demote & Restart Primary",
+            "body": "Run {{gap_10}} on the current primary node, then restart the former primary with the same shard flag."
+          },
+          {
+            "step_title": "Step 3: Register Shard via mongos",
+            "body": "Connect to the {{gap_11}} database on a mongos router and register the replica set using sh.addShard()."
+          },
+          {
+            "step_title": "Step 4: Isolate & Redirect Traffic",
+            "body": "Point all application clients to mongos and enforce {{gap_12}} rules that block direct access to the shard."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "6a7a9637-b6d6-4626-a502-4a23c973f381",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "--shardsvr"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Engineers first inspect rs.status(), restart each secondary individually with --shardsvr, step down the primary using rs.stepDown(), and restart the former primary with the same flag."
+            },
+            "explanation": "Đoạn B nêu các thành viên secondary được khởi động lại lần lượt với cờ `--shardsvr`."
+          },
+          {
+            "id": "d9bb759b-813a-4d78-a847-cf22e8b256e0",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "rs.stepDown()"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "step down the primary using rs.stepDown(), and restart the former primary with the same flag."
+            },
+            "explanation": "Đoạn B chỉ rõ dùng lệnh `rs.stepDown()` để hạ cấp primary hiện tại trước khi khởi động lại nó."
+          },
+          {
+            "id": "2f922e65-ac95-43bc-aa13-c3466b1c61dc",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "admin"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Next, connecting to the admin database on a mongos instance, they register the replica set via sh.addShard()."
+            },
+            "explanation": "Đoạn B nêu cần kết nối tới database `admin` trên `mongos` để chạy `sh.addShard()`."
+          },
+          {
+            "id": "1936daa4-6771-4fb8-a250-41ea38df9324",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "firewall"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Immediately afterward, all application clients must be redirected to mongos, reinforced by firewall rules blocking direct shard access."
+            },
+            "explanation": "Đoạn B nhấn mạnh thiết lập các quy tắc `firewall` để chặn truy cập trực tiếp vào shard."
+          }
+        ]
+      }
+    ]
+  }
+}

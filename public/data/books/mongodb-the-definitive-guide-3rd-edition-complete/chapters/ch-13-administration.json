@@ -1,0 +1,1102 @@
+{
+  "chapter_id": "7c8e5b29-8216-485b-a48a-aeea11a13ed5",
+  "chapter_number": 13,
+  "slug": "ch-13-administration",
+  "title": "Chương 13: Administration (Quản trị Replica Set)",
+  "summary": "Chương 13 hướng dẫn các tác vụ quản trị vận hành replica set trong MongoDB: đưa từng thành viên vào standalone mode để bảo trì, khởi tạo và tái cấu hình tập thành viên qua `local.system.replset` (bao gồm giới hạn 50/7 node và ép cấu hình `force: true`), điều khiển trạng thái bằng `rs.stepDown()` và `rs.freeze()`, giám sát trạng thái và độ trễ qua `rs.status()`, `rs.printReplicationInfo()`, `rs.printSlaveReplicationInfo()`, kiểm soát replication chaining/loops, thay đổi kích thước oplog trực tuyến trên WiredTiger, xây dựng index luân phiên (rolling index build) và tối ưu chi phí với node dự phòng thảm họa.",
+  "questions": [
+    {
+      "id": "1b6021c9-dacf-46ce-bed2-d59f6cb64f3b",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Vì sao nhiều tác vụ bảo trì trên một thành viên của replica set đòi hỏi phải khởi động lại node đó ở chế độ standalone mode?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì chế độ standalone tự động tăng kích thước oplog lên gấp đôi mà không cần lệnh quản trị"
+        },
+        {
+          "id": "b",
+          "text": "Vì nhiều tác vụ có ghi dữ liệu không thể chạy trên secondary và không nên chạy trên primary để tránh ảnh hưởng hiệu năng ứng dụng"
+        },
+        {
+          "id": "c",
+          "text": "Vì chỉ ở chế độ standalone mới có thể chạy lệnh `rs.status()` và xem file log của MongoDB"
+        },
+        {
+          "id": "d",
+          "text": "Vì secondary ở chế độ replica set không cho phép tắt tiến trình bằng `db.shutdownServer()`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Các tác vụ bảo trì có ghi dữ liệu không thể thực thi trực tiếp trên secondary (do secondary chỉ nhận ghi qua replication), còn chạy trên primary có thể làm suy giảm hiệu năng ứng dụng. Do đó, quản trị viên tạm tách node ra chạy standalone để xử lý rồi nhập lại vào set. (Tham chiếu: Chương 13 – Mục Starting Members in Standalone Mode)"
+    },
+    {
+      "id": "281acd7e-a1de-4504-818d-4c42e418a850",
+      "order_index": 2,
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "Khi khởi động lại một thành viên replica set sang chế độ standalone để bảo trì dữ liệu rồi đưa trở lại set, những thao tác nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bỏ tham số `replSet` và đổi sang một `port` khác (ví dụ `30000`) để các thành viên khác không kết nối được và tạm coi node này đang down"
+        },
+        {
+          "id": "b",
+          "text": "Thay đổi `dbpath` sang một thư mục rỗng mới hoàn toàn để tránh xung đột dữ liệu cũ"
+        },
+        {
+          "id": "c",
+          "text": "Giữ nguyên `dbpath` gốc để có thể thao tác trực tiếp trên dữ liệu hiện có của server"
+        },
+        {
+          "id": "d",
+          "text": "Sau khi bảo trì xong, tắt server và khởi động lại với các tùy chọn ban đầu để node tự động đồng bộ các thao tác bị bỏ lỡ"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Để chạy standalone bảo trì, cần kiểm tra `db.serverCmdLineOpts()`, tắt bằng `db.shutdownServer()`, rồi khởi động lại không có `replSet`, dùng cổng khác (tránh các node khác tìm thấy) nhưng giữ nguyên `dbpath`. Khi xong, khởi động lại với cấu hình gốc để node tự sync phần oplog đã lỡ. (Tham chiếu: Chương 13 – Mục Starting Members in Standalone Mode)"
+    },
+    {
+      "id": "40f0220d-ffa0-4741-b371-27926b2e8de8",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Tài liệu cấu hình của replica set được lưu trữ ở đâu và quy tắc cập nhật nào là bắt buộc?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu trong collection `local.system.replset`; tuyệt đối không sửa bằng `update` mà phải dùng các hàm `rs` hoặc lệnh `replSetReconfig`"
+        },
+        {
+          "id": "b",
+          "text": "Lưu trong collection `admin.system.users`; có thể chỉnh sửa trực tiếp bằng `updateOne()` trên primary"
+        },
+        {
+          "id": "c",
+          "text": "Lưu trong `config.settings` trên arbiter; chỉ cần sửa trên một node rồi khởi động lại toàn bộ cluster"
+        },
+        {
+          "id": "d",
+          "text": "Lưu trong bộ nhớ RAM của primary; tự động mất khi chạy `rs.stepDown()`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Cấu hình replica set luôn nằm trong một document thuộc collection `local.system.replset` và đồng nhất trên mọi thành viên. Quản trị viên không bao giờ được sửa trực tiếp bằng lệnh `update` thông thường mà phải thông qua helper `rs` (như `rs.reconfig()`) hoặc lệnh `replSetReconfig`. (Tham chiếu: Chương 13 – Mục Replica Set Configuration)"
+    },
+    {
+      "id": "7f3bf836-7a22-4324-9ad0-96299459590c",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Điều gì có thể xảy ra nếu bạn gọi `rs.initiate()` mà KHÔNG truyền đối số `config` object vào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB tự động quét toàn bộ mạng LAN và kết nạp tất cả các tiến trình `mongod` đang chạy"
+        },
+        {
+          "id": "b",
+          "text": "Lệnh bị treo vĩnh viễn cho đến khi có ít nhất 3 thành viên gửi heartbeat tới nhau"
+        },
+        {
+          "id": "c",
+          "text": "Replica set tự động tạo 7 voting member với `votes: 1` trên cùng một máy chủ"
+        },
+        {
+          "id": "d",
+          "text": "MongoDB tự sinh cấu hình cho replica set chỉ có 1 thành viên, có thể dùng sai hostname mong muốn hoặc cấu hình chưa chuẩn"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Nếu gọi `rs.initiate()` không kèm `config`, MongoDB sẽ tự tạo cấu hình mặc định cho một replica set 1 thành viên, dễ dẫn đến việc chọn sai hostname hoặc thiết lập chưa đúng ý đồ. Ngoài ra, chỉ cần gọi `rs.initiate(config)` trên một thành viên duy nhất để nó lan truyền cấu hình sang các thành viên khác. (Tham chiếu: Chương 13 – Mục Creating a Replica Set)"
+    },
+    {
+      "id": "8da0bf1a-1955-4b68-b988-49fbed051480",
+      "order_index": 5,
+      "question_type": "multi_select",
+      "difficulty": "edge_case",
+      "prompt": "Khi dùng `rs.reconfig(config)` để thay đổi thiết lập các thành viên trong replica set, những giới hạn nào sau đây KHÔNG được phép thực hiện?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thay đổi trường `host` của một thành viên (ví dụ chuyển từ IP public sang IP private)"
+        },
+        {
+          "id": "b",
+          "text": "Thay đổi giá trị `_id` của một thành viên hoặc chuyển một arbiter thành non-arbiter (và ngược lại)"
+        },
+        {
+          "id": "c",
+          "text": "Đặt `priority: 0` cho chính thành viên đang nhận lệnh reconfig (thường là primary), hoặc đổi `buildIndexes` từ `false` sang `true`"
+        },
+        {
+          "id": "d",
+          "text": "Thêm một thành viên mới với `priority: 0` và `hidden: true` thông qua `rs.add()`"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c"
+      ],
+      "explanation": "MongoDB cấm 4 thay đổi khi reconfig: (1) đổi `_id` của thành viên, (2) đặt `priority: 0` cho chính node đang nhận lệnh reconfig, (3) chuyển arbiter thành non-arbiter hoặc ngược lại, (4) đổi `buildIndexes` từ `false` thành `true`. Ngược lại, việc sửa trường `host` hay thêm node ẩn/priority 0 là hoàn toàn hợp lệ. (Tham chiếu: Chương 13 – Mục Changing Set Members)"
+    },
+    {
+      "id": "8a53ab08-87bb-4f24-8c3e-175f81d211f5",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Giới hạn số lượng thành viên của một replica set trong MongoDB là bao nhiêu và cấu hình cho các thành viên vượt ngưỡng voting như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tối đa 12 thành viên và tất cả đều có quyền bỏ phiếu bầu cử mặc định"
+        },
+        {
+          "id": "b",
+          "text": "Tối đa 50 thành viên và tối đa 15 voting member để đảm bảo bầu cử nhanh"
+        },
+        {
+          "id": "c",
+          "text": "Tối đa 50 thành viên tổng cộng và chỉ tối đa 7 voting member; mọi thành viên thêm vào sau đó phải đặt `votes: 0`"
+        },
+        {
+          "id": "d",
+          "text": "Không giới hạn tổng số thành viên nhưng chỉ cho phép tối đa 3 voting member"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Một replica set giới hạn tối đa 50 thành viên và chỉ tối đa 7 thành viên có quyền bỏ phiếu (voting members) nhằm giảm lưu lượng heartbeat giữa các node và rút ngắn thời gian bầu cử. Từ thành viên thứ 8 trở đi, bắt buộc phải cấu hình `\"votes\": 0`. (Tham chiếu: Chương 13 – Mục Creating Larger Sets)"
+    },
+    {
+      "id": "6789ac30-a17a-48fa-9e84-7f53259a151d",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Khi replica set mất vĩnh viễn đa số thành viên (majority) nên không còn primary, quản trị viên cần làm gì để tái cấu hình set trên một secondary còn sống?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kết nối vào secondary và chạy `rs.reconfig(config, {\"force\": true})` từ một thành viên vẫn giữ nguyên hostname cũ"
+        },
+        {
+          "id": "b",
+          "text": "Chạy `rs.stepDown(0)` trên secondary để ép nó tự phong làm primary rồi chạy `rs.reconfig(config)`"
+        },
+        {
+          "id": "c",
+          "text": "Chạy `rs.reconfig(config, {\"force\": true})` để bỏ qua kiểm tra tính hợp lệ của cú pháp cấu hình"
+        },
+        {
+          "id": "d",
+          "text": "Gọi `rs.initiate()` lại từ đầu trên tất cả các secondary còn lại"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khi mất majority và không có primary, có thể dùng `rs.reconfig(config, {\"force\": true})` trên một secondary (nó sẽ tăng số `version` lên rất lớn để tránh đụng độ). Lưu ý cấu hình vẫn phải hợp lệ và các node khác chỉ nhận cấu hình mới nếu nhận ra node gửi nằm trong cấu hình cũ của chúng (nếu mọi hostname đều đổi, phải sửa `local.system.replset` ở standalone mode). (Tham chiếu: Chương 13 – Mục Forcing Reconfiguration)"
+    },
+    {
+      "id": "e393dc30-7916-4d3e-b92a-4751d911a5f8",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Lệnh `rs.stepDown()` và `rs.freeze(10000)` khác nhau như thế nào trong việc điều khiển trạng thái thành viên replica set?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`rs.stepDown()` ép một secondary trở thành primary, còn `rs.freeze()` tắt hẳn tiến trình `mongod`"
+        },
+        {
+          "id": "b",
+          "text": "`rs.stepDown()` khóa vĩnh viễn một node ở trạng thái arbiter, còn `rs.freeze()` tạm dừng replication"
+        },
+        {
+          "id": "c",
+          "text": "Cả hai lệnh đều chỉ chạy được trên secondary để ngăn node đó gửi heartbeat"
+        },
+        {
+          "id": "d",
+          "text": "`rs.stepDown()` hạ bậc primary xuống secondary (mặc định 60 giây), còn `rs.freeze(10000)` giữ một secondary không tham gia tranh cử làm primary trong 10000 giây"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "`rs.stepDown()` buộc primary thoái vị xuống `SECONDARY` trong 60 giây (hoặc số giây chỉ định). Để ngăn các secondary đủ điều kiện khác lên làm primary khi đang bảo trì primary, ta chạy `rs.freeze(seconds)` trên từng secondary; khi xong việc, chạy `rs.freeze(0)` để gỡ đóng băng ngay lập tức. (Tham chiếu: Chương 13 – Mục Manipulating Member State)"
+    },
+    {
+      "id": "8a551436-ed7b-4e3e-a603-d450eb47eed6",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi đọc kết quả của `rs.status()`, nhận định nào sau đây ĐÚNG về trường `self`, `errmsg` và độ tin cậy của báo cáo?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi trường `errmsg` xuất hiện trong `rs.status()` đều báo hiệu lỗi nghiêm trọng làm dừng replication"
+        },
+        {
+          "id": "b",
+          "text": "Trường `self: true` chỉ xuất hiện ở thành viên nơi bạn chạy lệnh, `errmsg` thường chỉ mang tính thông tin (như tiến độ initial sync), và báo cáo có thể trễ hoặc lệch do sự cố mạng"
+        },
+        {
+          "id": "c",
+          "text": "`rs.status()` luôn truy vấn trực tiếp toàn bộ disk của các node khác nên dữ liệu luôn chính xác tuyệt đối theo thời gian thực"
+        },
+        {
+          "id": "d",
+          "text": "Trường `uptime` luôn biểu thị tổng số giây từ lúc khởi động server cho mọi thành viên trong danh sách"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`rs.status()` phản ánh góc nhìn từ chính thành viên đang chạy lệnh (có gắn `self: true`) dựa trên thông tin heartbeat nên có thể trễ vài giây hoặc thiếu chính xác khi mạng trục trặc. Trường `errmsg` thường là thông báo trạng thái (ví dụ timestamp hex của quá trình initial sync), còn `uptime` với các node khác là thời gian node đó có thể kết nối tới được. (Tham chiếu: Chương 13 – Mục Getting the Status)"
+    },
+    {
+      "id": "794cb679-4d40-4093-a03d-1b47816fbfa7",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "MongoDB tự động chọn nguồn đồng bộ (`syncingTo`) cho một secondary dựa trên tiêu chí nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn chọn node có `_id` nhỏ nhất trong cấu hình replica set"
+        },
+        {
+          "id": "b",
+          "text": "Luôn chọn trực tiếp primary bất kể độ trễ mạng hay vị trí data center"
+        },
+        {
+          "id": "c",
+          "text": "Dựa vào thời gian ping trung bình (`pingMs`) từ heartbeat để chọn thành viên gần nhất và có dữ liệu replication đi trước nó"
+        },
+        {
+          "id": "d",
+          "text": "Chọn ngẫu nhiên một thành viên khác sau mỗi 60 giây để cân bằng tải"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "MongoDB đo và lưu trung bình trượt thời gian heartbeat (`pingMs`). Khi chọn nguồn sync, secondary tìm thành viên gần nhất (ping thấp nhất) và đang ở trạng thái replication đi trước mình, giúp tối ưu lưu lượng WAN (ví dụ ưu tiên sync cùng data center) và tránh vòng lặp tự động. (Tham chiếu: Chương 13 – Mục Visualizing the Replication Graph)"
+    },
+    {
+      "id": "9e59bfa6-8d96-4d5c-b606-fd9f0f90aad4",
+      "order_index": 11,
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "Khi dây chuyền đồng bộ tự động (replication chaining) trở nên quá dài làm tăng độ trễ lan truyền dữ liệu, những biện pháp nào sau đây giúp kiểm soát hoặc tắt chaining?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng lệnh `replSetSyncFrom` (hoặc `rs.syncFrom()`) trên secondary để chỉ định thủ công nguồn đồng bộ mới"
+        },
+        {
+          "id": "b",
+          "text": "Đặt `votes: 0` cho toàn bộ secondary và giảm kích thước oplog xuống 10 MB"
+        },
+        {
+          "id": "c",
+          "text": "Cấu hình `config.settings.chainingAllowed = false` qua `rs.reconfig()` để ép mọi secondary đồng bộ trực tiếp từ primary"
+        },
+        {
+          "id": "d",
+          "text": "Bật `hidden: true` cho tất cả secondary để chúng ngừng gửi heartbeat"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Có thể đổi nguồn sync tạm thời cho một secondary bằng `replSetSyncFrom` / `rs.syncFrom()` (cẩn thận tránh tạo replication loop A -> B -> C -> A), hoặc tắt hoàn toàn cơ chế chaining trên toàn set bằng `config.settings.chainingAllowed = false` (mặc định là `true`) để mọi secondary đồng bộ trực tiếp từ primary khi primary khả dụng. (Tham chiếu: Chương 13 – Mục Visualizing the Replication Graph & Disabling Chaining)"
+    },
+    {
+      "id": "6b7e633c-ef6d-4c15-9b24-7b7345590bc8",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Tại sao một hệ thống có tần suất ghi cực thấp (ví dụ 1 giờ mới ghi 1 lần) đôi khi lại xuất hiện hiện tượng 'độ trễ giả' (phantom replication lag spikes) khi theo dõi?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì `rs.printSlaveReplicationInfo()` đo độ trễ theo giờ địa phương bị lệch múi giờ với UTC"
+        },
+        {
+          "id": "b",
+          "text": "Vì MongoDB tự động tạm dừng heartbeat 1 giờ nếu không có thao tác ghi mới"
+        },
+        {
+          "id": "c",
+          "text": "Vì oplog tự động thu nhỏ dung lượng khi lưu lượng ghi thấp"
+        },
+        {
+          "id": "d",
+          "text": "Vì lag được tính theo chênh lệch timestamp giữa thao tác cuối trên primary và secondary chứ không theo đồng hồ thực, nên ngay sau khi có 1 lệnh ghi mới thì lag tạm hiện là 1 giờ trước khi bắt kịp trong vài millisecond"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Replication lag được tính bằng hiệu giữa timestamp thao tác cuối trên primary và timestamp thao tác cuối đã áp dụng trên secondary. Trên hệ thống ít ghi, ngay khoảnh khắc có một lệnh ghi mới sau 1 tiếng yên ắng (và chưa kịp nhân bản), phép trừ timestamp sẽ cho thấy độ trễ 1 giờ dù secondary bắt kịp chỉ sau vài millisecond. (Tham chiếu: Chương 13 – Mục Calculating Lag)"
+    },
+    {
+      "id": "fae12742-d51d-4ece-b8b4-069c1b574d2f",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Sự khác biệt chính về thông tin đầu ra giữa `rs.printReplicationInfo()` và `rs.printSlaveReplicationInfo()` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`rs.printReplicationInfo()` chỉ hiển thị danh sách arbiter, còn `rs.printSlaveReplicationInfo()` hiển thị chỉ mục index"
+        },
+        {
+          "id": "b",
+          "text": "`rs.printReplicationInfo()` tóm tắt dung lượng và khoảng thời gian chứa dữ liệu của oplog trên primary, còn `rs.printSlaveReplicationInfo()` liệt kê mốc `syncedTo` và độ trễ của từng secondary"
+        },
+        {
+          "id": "c",
+          "text": "`rs.printReplicationInfo()` chạy trên secondary để đổi nguồn sync, còn `rs.printSlaveReplicationInfo()` chạy trên standalone để nén oplog"
+        },
+        {
+          "id": "d",
+          "text": "Cả hai hàm trả về cấu trúc JSON giống hệt `rs.status()` nhưng không có trường `pingMs`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`rs.printReplicationInfo()` cung cấp thông tin về oplog của primary (`configured oplog size`, `log length start to end`, thời điểm event đầu và cuối). Trong khi đó, `rs.printSlaveReplicationInfo()` hiển thị từng thành viên secondary, thời điểm `syncedTo` và số giây chậm hơn primary. (Tham chiếu: Chương 13 – Mục Calculating Lag)"
+    },
+    {
+      "id": "c673e8df-34f0-45b5-abfc-9b343ad76f22",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Khi dùng `rs.printReplicationInfo()` trên một server vừa mới khởi tạo chưa ghi hết một vòng oplog, chỉ số `log length start to end` thể hiện điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn hiển thị chính xác thời gian tối đa mà oplog có thể lưu trữ trong tương lai"
+        },
+        {
+          "id": "b",
+          "text": "Bằng 0 giây cho đến khi quản trị viên chạy lệnh `replSetResizeOplog`"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ số này sẽ nhỏ hơn thực tế vì nó tính hiệu thời gian giữa thao tác đầu tiên và cuối cùng hiện có, dù oplog vẫn còn nhiều dung lượng trống"
+        },
+        {
+          "id": "d",
+          "text": "Tự động báo lỗi tràn bộ nhớ vì chưa có dữ liệu lịch sử"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`log length start to end` được tính bằng chênh lệch thời gian giữa bản ghi đầu tiên và cuối cùng trong oplog. Khi server mới chạy và chưa ghi đầy oplog ít nhất một lần, khoảng thời gian này sẽ nhỏ dù không gian trống của oplog vẫn còn nhiều; chỉ số này chỉ phản ánh đúng cửa sổ bảo trì sau khi oplog đã ghi đầy ít nhất một vòng. (Tham chiếu: Chương 13 – Mục Calculating Lag)"
+    },
+    {
+      "id": "ef7addcd-84d4-4348-88a6-75ee107910de",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "Khi tăng kích thước oplog trực tuyến (online resizing) trên WiredTiger bằng `replSetResizeOplog`, những nguyên tắc nào sau đây ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải thực hiện tăng kích thước oplog trên từng secondary trước, sau đó mới thực hiện trên primary"
+        },
+        {
+          "id": "b",
+          "text": "Kiểm tra kích thước oplog hiện tại (theo MB) bằng `db.oplog.rs.stats(1024*1024).maxSize` trong database `local`"
+        },
+        {
+          "id": "c",
+          "text": "Nếu giảm kích thước oplog, cần chạy lệnh `compact` trực tiếp trên primary đang phục vụ traffic"
+        },
+        {
+          "id": "d",
+          "text": "Lệnh `db.adminCommand({replSetResizeOplog: 1, size: 16000})` đặt kích thước oplog thành 16000 MB (16 GB)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Với WiredTiger, có thể resize oplog online bằng cách làm trên các secondary trước rồi mới đến primary (để mọi node có thể lên primary đều đủ cửa sổ bảo trì). Kiểm tra qua `local.oplog.rs.stats(1024*1024).maxSize` và đổi bằng `replSetResizeOplog` (đơn vị MB). Nếu thu nhỏ oplog và cần `compact`, tuyệt đối không chạy `compact` trên primary. (Tham chiếu: Chương 13 – Mục Resizing the Oplog)"
+    },
+    {
+      "id": "435397ed-22a1-434a-8bdd-7b89a7b26816",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Vì sao không nên tạo index thông thường trực tiếp trên primary trong giờ cao điểm mà nên thực hiện rolling index build qua standalone mode?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì secondary không hỗ trợ nhân bản thao tác tạo index từ primary"
+        },
+        {
+          "id": "b",
+          "text": "Vì tạo index trực tiếp trên primary sẽ tự động xóa toàn bộ dữ liệu cũ trong oplog"
+        },
+        {
+          "id": "c",
+          "text": "Vì thao tác tạo index tiêu tốn nhiều tài nguyên và khi tất cả secondary đồng loạt tạo index cùng lúc, gần như toàn bộ replica set có thể bị gián đoạn (offline)"
+        },
+        {
+          "id": "d",
+          "text": "Vì rolling index build là cách duy nhất để giữ nguyên giá trị `_id` của các document"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Tạo index tiêu tốn rất nhiều tài nguyên; nếu chạy trên primary, mọi secondary sẽ cùng lúc nhận và thực thi lệnh tạo index đó, khiến hầu hết thành viên bị treo/offline cho đến khi xong. Rolling build (tắt từng secondary -> chạy standalone -> tạo index -> nhập lại set, nhớ bỏ `disableLogicalSessionCacheRefresh` nếu có) giúp tránh downtime toàn cụm. (Tham chiếu: Chương 13 – Mục Building Indexes)"
+    },
+    {
+      "id": "9a361305-a73a-4c12-8eea-2b4efa056907",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "difficulty": "application",
+      "prompt": "Trong quy trình rolling index build, sau khi đã tạo index xong trên tất cả các secondary, hai lựa chọn nào giúp hoàn tất việc tạo index trên primary với mức ảnh hưởng thấp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo index trên primary vào giờ thấp điểm (khi replicate xuống secondary sẽ là no-op), hoặc chạy `rs.stepDown()` rồi tạo index ở chế độ standalone"
+        },
+        {
+          "id": "b",
+          "text": "Chạy `rs.freeze(10000)` trên primary rồi tạo index trực tiếp trên primary ở chế độ read-only"
+        },
+        {
+          "id": "c",
+          "text": "Xóa primary khỏi `rs.config()` bằng `rs.remove()` rồi khởi tạo lại replica set mới"
+        },
+        {
+          "id": "d",
+          "text": "Đổi `buildIndexes: false` trên primary để nó tự động sao chép file index từ secondary"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khi mọi secondary đã có index, quản trị viên có thể: (1) tạo index trên primary vào khung giờ ít tải (các secondary đã có index sẵn nên khi nhận lệnh replicate sẽ bỏ qua như no-op), hoặc (2) `rs.stepDown()` primary để bầu primary mới hoạt động bình thường rồi tạo index trên primary cũ ở chế độ standalone. (Tham chiếu: Chương 13 – Mục Building Indexes)"
+    },
+    {
+      "id": "2e0a8cef-e6d0-458b-9cd4-ccef09c4407f",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Điều gì xảy ra nếu bạn tạo một `unique` index theo kiểu rolling trên secondary trước trong khi primary vẫn đang nhận dữ liệu ghi có bản ghi trùng lặp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Primary sẽ tự động xóa các bản ghi trùng lặp để khớp với unique index trên secondary"
+        },
+        {
+          "id": "b",
+          "text": "MongoDB tự động chuyển unique index thành non-unique index để tránh lỗi"
+        },
+        {
+          "id": "c",
+          "text": "Secondary bỏ qua các bản ghi trùng lặp và vẫn tiếp tục đồng bộ bình thường"
+        },
+        {
+          "id": "d",
+          "text": "Secondary sẽ gặp lỗi replication và tự tắt (`shut down`), buộc bạn phải bật standalone để xóa unique index đó rồi mới khởi động lại"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi tạo `unique` index, bắt buộc phải dừng mọi thao tác ghi vào collection hoặc tạo trên primary trước. Nếu primary vẫn ghi dữ liệu trùng lặp trong lúc secondary đã có unique index, secondary sẽ gặp lỗi replication và tự tắt; khi đó phải chạy standalone để gỡ bỏ unique index mới khởi động lại được. (Tham chiếu: Chương 13 – Mục Building Indexes)"
+    },
+    {
+      "id": "1e593331-fa49-4281-9bc9-8e9b72db25f2",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "difficulty": "concept",
+      "prompt": "Nếu muốn tạo một bộ index riêng trên một secondary để phục vụ xử lý phân tích offline (khác với các index trên phần còn lại của set), thiết lập bắt buộc cho secondary đó là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt `votes: 0` và `chainingAllowed: false`"
+        },
+        {
+          "id": "b",
+          "text": "Đặt `priority: 0` để đảm bảo thành viên này không bao giờ có thể trở thành primary"
+        },
+        {
+          "id": "c",
+          "text": "Đặt `buildIndexes: false` trong cấu hình thành viên"
+        },
+        {
+          "id": "d",
+          "text": "Khởi động lại nó vĩnh viễn ở chế độ standalone không kết nối vào set"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Một secondary có thể giữ bộ index khác biệt để phục vụ các truy vấn offline chuyên biệt, nhưng bắt buộc phải cấu hình `priority: 0` để nó không bao giờ được bầu làm primary (tránh làm ứng dụng thiếu index chuẩn khi failover). (Tham chiếu: Chương 13 – Mục Building Indexes)"
+    },
+    {
+      "id": "9850d70b-b6a7-43a1-bcc2-88d703ad630d",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "difficulty": "application",
+      "prompt": "Trong mô hình 'Replication on a Budget' sử dụng một máy chủ secondary cấu hình yếu chỉ để dự phòng thảm họa (disaster recovery), những thiết lập nào sau đây phù hợp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt `\"priority\": 0` để máy yếu không bao giờ trở thành primary"
+        },
+        {
+          "id": "b",
+          "text": "Đặt `\"hidden\": false` để client phân tán bớt lưu lượng đọc sang máy yếu"
+        },
+        {
+          "id": "c",
+          "text": "Đặt `\"hidden\": true` và tùy chọn `\"buildIndexes\": false` để máy yếu không nhận read traffic và giảm tải ghi"
+        },
+        {
+          "id": "d",
+          "text": "Đặt `\"votes\": 0` nếu chỉ có 2 máy (hoặc chạy arbiter trên máy thứ 3 như app server) để primary vẫn giữ được vị thế khi máy yếu gặp sự cố"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Với secondary giá rẻ chỉ dùng cho disaster recovery: `priority: 0` ngăn lên primary, `hidden: true` chặn read từ client, `buildIndexes: false` (tùy chọn) giảm tải CPU/I/O (lưu ý phải build lại index nếu cần khôi phục từ node này), và `votes: 0` (trong mô hình 2 máy) giúp primary không bị giáng cấp khi máy dự phòng mất kết nối. (Tham chiếu: Chương 13 – Mục Replication on a Budget)"
+    },
+    {
+      "id": "a8aa5361-9979-419c-a55c-8cd2d2ecea58",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "difficulty": "edge_case",
+      "prompt": "Trong một replica set có cấu hình `\"buildIndexes\": false` trên một secondary dự phòng, điều gì xảy ra nếu bạn muốn thay đổi thiết lập của node này thành `\"buildIndexes\": true` bằng `rs.reconfig()` sau này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Node sẽ tự động xây dựng lại toàn bộ index ở chế độ nền mà không cần can thiệp"
+        },
+        {
+          "id": "b",
+          "text": "Lệnh `rs.reconfig()` thành công ngay lập tức nhưng chỉ áp dụng cho các index tạo mới"
+        },
+        {
+          "id": "c",
+          "text": "MongoDB không cho phép chuyển `buildIndexes` từ `false` sang `true` thông qua reconfig"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ thực hiện được nếu đồng thời đổi `_id` của thành viên đó trong `config.members`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Một trong những ràng buộc cứng của `rs.reconfig()` là không thể thay đổi trường `buildIndexes` của một thành viên từ `false` sang `true` (cũng như không thể đổi `_id`). Vì vậy cần cân nhắc kỹ trước khi bật `buildIndexes: false` và chuẩn bị quy trình khôi phục/tạo lại node nếu cần index sau này. (Tham chiếu: Chương 13 – Mục Changing Set Members & Replication on a Budget)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "ffd9f4c9-1d62-44a6-944b-806a93daebb4",
+      "order_index": 1,
+      "front_text": "Khi nào cần khởi động một thành viên replica set ở chế độ standalone mode?",
+      "back_text": "Khi thực hiện các tác vụ bảo trì có ghi dữ liệu (không thể chạy trên secondary và không nên chạy trên primary để tránh ảnh hưởng hiệu năng ứng dụng).",
+      "hint": "Mục đích standalone mode"
+    },
+    {
+      "id": "6de6369e-6d74-4585-9ea5-b9236937ac68",
+      "order_index": 2,
+      "front_text": "Các bước chuyển một thành viên replica set sang standalone mode để bảo trì dữ liệu?",
+      "back_text": "Xem `db.serverCmdLineOpts()` -> tắt bằng `db.shutdownServer()` -> khởi động `mongod` KHÔNG có `--replSet`, đổi `--port` khác, nhưng giữ nguyên `--dbpath`.",
+      "hint": "Quy trình bật standalone"
+    },
+    {
+      "id": "63487081-dfb2-40e1-8bc3-120f13040013",
+      "order_index": 3,
+      "front_text": "Sau khi bảo trì xong ở standalone mode, làm thế nào để node đồng bộ lại với replica set?",
+      "back_text": "Tắt server standalone rồi khởi động lại với các tùy chọn replica set ban đầu (`--replSet`, cổng gốc); node sẽ tự động sync các thao tác đã bỏ lỡ.",
+      "hint": "Đưa node về lại set"
+    },
+    {
+      "id": "4230d6bf-4869-47c3-88ac-1b6994352af1",
+      "order_index": 4,
+      "front_text": "Cấu hình replica set được lưu ở đâu và tuyệt đối không được cập nhật bằng cách nào?",
+      "back_text": "Lưu trong collection `local.system.replset` (đồng nhất trên mọi thành viên). Tuyệt đối không sửa bằng `update` mà phải dùng hàm `rs` hoặc `replSetReconfig`.",
+      "hint": "Nơi lưu cấu hình set"
+    },
+    {
+      "id": "abe6dad5-8faa-42eb-818c-4dbcadc04b31",
+      "order_index": 5,
+      "front_text": "Lưu ý quan trọng khi khởi tạo replica set bằng `rs.initiate()`?",
+      "back_text": "Luôn truyền đối số `config` vào `rs.initiate(config)` và chỉ chạy trên một thành viên duy nhất (tránh việc MongoDB tự sinh cấu hình 1 node với hostname không mong muốn).",
+      "hint": "Khởi tạo bằng rs.initiate"
+    },
+    {
+      "id": "133addf5-67a9-4ad8-baa0-1565f9c4b816",
+      "order_index": 6,
+      "front_text": "4 thay đổi bị cấm khi chạy `rs.reconfig(config)` trên replica set?",
+      "back_text": "1) Đổi `_id` thành viên; 2) Đặt `priority: 0` cho chính node nhận lệnh reconfig; 3) Đổi arbiter thành non-arbiter (và ngược lại); 4) Đổi `buildIndexes` từ `false` sang `true`.",
+      "hint": "Giới hạn của rs.reconfig"
+    },
+    {
+      "id": "c7e5e9a9-a351-450c-9cac-729e5d74c233",
+      "order_index": 7,
+      "front_text": "Số lượng thành viên tối đa và số lượng voting member tối đa của một replica set?",
+      "back_text": "Tối đa 50 thành viên tổng cộng và tối đa 7 voting member (để giảm lưu lượng heartbeat và thời gian bầu cử). Thành viên từ thứ 8 trở đi phải đặt `\"votes\": 0`.",
+      "hint": "Giới hạn quy mô replica set"
+    },
+    {
+      "id": "d70bcb45-b551-4ec1-a853-251cb035bafe",
+      "order_index": 8,
+      "front_text": "Khi nào dùng `rs.reconfig(config, {\"force\": true})` và điều kiện để các node khác chấp nhận?",
+      "back_text": "Dùng trên secondary khi mất đa số thành viên (không có primary). Nó tăng mạnh số `version` và chỉ lan truyền được nếu các node khác nhận ra node gửi trong cấu hình hiện tại của chúng.",
+      "hint": "Ép tái cấu hình khẩn cấp"
+    },
+    {
+      "id": "837e4582-02f3-48d1-9484-cd02890c617d",
+      "order_index": 9,
+      "front_text": "Cách hạ bậc primary xuống secondary và thời gian mặc định của lệnh này?",
+      "back_text": "Chạy `rs.stepDown()` trên primary để chuyển nó sang trạng thái `SECONDARY` mặc định trong `60` giây (hoặc truyền số giây tùy ý, ví dụ `rs.stepDown(600)`).",
+      "hint": "Hạ bậc primary tạm thời"
+    },
+    {
+      "id": "d3d57eed-ae6c-44b8-bd8f-47c53cf3f67e",
+      "order_index": 10,
+      "front_text": "Cách ngăn các secondary tranh cử làm primary khi bảo trì primary và cách hủy bỏ ngay?",
+      "back_text": "Chạy `rs.freeze(seconds)` trên từng secondary đủ điều kiện. Khi hoàn tất bảo trì, chạy `rs.freeze(0)` để gỡ đóng băng ngay lập tức (cũng dùng được cho primary vừa `stepDown`).",
+      "hint": "Đóng băng bầu cử secondary"
+    },
+    {
+      "id": "2625f3eb-9916-4a5f-ba5b-db2c5331d5c0",
+      "order_index": 11,
+      "front_text": "Ý nghĩa các trường `self`, `uptime`, `pingMs`, `errmsg` trong kết quả `rs.status()`?",
+      "back_text": "`self: true` chỉ có trên node chạy lệnh; `uptime` là thời gian node khác kết nối được; `pingMs` là trung bình thời gian heartbeat; `errmsg` thường là thông báo trạng thái (như tiến độ initial sync).",
+      "hint": "Đọc các trường rs.status"
+    },
+    {
+      "id": "1ff268f6-f7e6-4af5-8c49-fcab6f31887d",
+      "order_index": 12,
+      "front_text": "MongoDB chọn nguồn đồng bộ (`syncingTo`) tự động bằng cơ chế nào và nhược điểm của chaining là gì?",
+      "back_text": "Dựa vào `pingMs` để chọn node gần nhất và đang có dữ liệu đi trước nó (tránh vòng lặp và tiết kiệm WAN). Nhược điểm của dây chuyền nhiều chặng là tăng độ trễ nhân bản.",
+      "hint": "Chọn nguồn sync tự động"
+    },
+    {
+      "id": "44965ca5-21d2-4459-9a5b-e13f0b6f6d89",
+      "order_index": 13,
+      "front_text": "Hai cách can thiệp khi dây chuyền replication chaining quá dài?",
+      "back_text": "1) Dùng `replSetSyncFrom` (`rs.syncFrom()`) trên secondary để chỉ định nguồn mới (tránh tạo vòng lặp); 2) Đặt `config.settings.chainingAllowed = false` để ép mọi secondary sync từ primary.",
+      "hint": "Kiểm soát replication chaining"
+    },
+    {
+      "id": "54034660-b725-4046-b361-d3f892174614",
+      "order_index": 14,
+      "front_text": "Replication loop là gì và tại sao nó có thể xảy ra?",
+      "back_text": "Là vòng lặp đồng bộ (A -> B -> C -> A) khiến không có primary và ngừng nhận thao tác mới. Không thể xảy ra tự động, nhưng có thể bị tạo nhầm khi dùng thủ công `replSetSyncFrom`.",
+      "hint": "Vòng lặp đồng bộ dữ liệu"
+    },
+    {
+      "id": "3ccf6e6b-1e79-496b-ac00-d02822929604",
+      "order_index": 15,
+      "front_text": "Phân biệt `rs.printReplicationInfo()` và `rs.printSlaveReplicationInfo()`?",
+      "back_text": "`printReplicationInfo()` báo cáo dung lượng và độ dài thời gian oplog của primary. `printSlaveReplicationInfo()` báo cáo mốc `syncedTo` và số giây trễ so với primary của từng secondary.",
+      "hint": "Hai hàm kiểm tra lag"
+    },
+    {
+      "id": "c57fa2b6-fc67-4204-aee6-eac5828ed05f",
+      "order_index": 16,
+      "front_text": "Tại sao xuất hiện 'phantom replication lag spikes' trên hệ thống ít thao tác ghi?",
+      "back_text": "Vì lag được tính bằng hiệu timestamp giữa thao tác cuối của primary và secondary (không phải wall time). Khi có 1 lệnh ghi mới sau nhiều giờ yên ắng, lag tạm hiện lớn trước khi bắt kịp trong vài ms.",
+      "hint": "Độ trễ giả khi ít ghi"
+    },
+    {
+      "id": "ad459066-14f0-442d-9f8a-ab0dfe468859",
+      "order_index": 17,
+      "front_text": "Tại sao độ dài thời gian của oplog (maintenance window) phải đủ lớn và không nên thu nhỏ tùy tiện?",
+      "back_text": "Oplog cần giữ dữ liệu ít nhất bằng thời gian full resync (thường vài ngày đến 1 tuần) để secondary không bị rớt khỏi đuôi oplog. Oplog chỉ tốn disk, không tốn RAM/CPU.",
+      "hint": "Vai trò cửa sổ oplog"
+    },
+    {
+      "id": "8a1cc07d-bb40-4b1b-8cdf-262a22f4dcc2",
+      "order_index": 18,
+      "front_text": "Thứ tự và câu lệnh thay đổi kích thước oplog trực tuyến (online) trên WiredTiger?",
+      "back_text": "Thực hiện trên từng secondary trước rồi mới đến primary: kiểm tra `local.oplog.rs.stats(1024*1024).maxSize` và đổi bằng `db.adminCommand({replSetResizeOplog: 1, size: <MB>})`.",
+      "hint": "Resize oplog trên WiredTiger"
+    },
+    {
+      "id": "9c7e4084-7e2e-4561-ac41-413be1764d23",
+      "order_index": 19,
+      "front_text": "Quy trình rolling index build trên replica set để tránh downtime toàn cụm?",
+      "back_text": "Tắt từng secondary -> bật standalone -> tạo index -> khởi động lại vào set (bỏ `disableLogicalSessionCacheRefresh` nếu có). Cuối cùng tạo trên primary vào giờ thấp điểm hoặc `stepDown()` rồi tạo standalone.",
+      "hint": "Tạo index luân phiên an toàn"
+    },
+    {
+      "id": "536f4acc-f6d9-48ca-bb9a-8676d0783cf4",
+      "order_index": 20,
+      "front_text": "Rủi ro đặc biệt khi tạo `unique` index trên replica set và cách phòng tránh?",
+      "back_text": "Nếu primary vẫn ghi dữ liệu trùng lặp trong lúc secondary đã có unique index, secondary sẽ lỗi replication và tự tắt (phải bật standalone xóa index). Cần dừng mọi ghi hoặc tạo trên primary trước.",
+      "hint": "Lưu ý với unique index"
+    },
+    {
+      "id": "8625375e-b4c6-41b3-add1-cbccb3ac56c2",
+      "order_index": 21,
+      "front_text": "Điều kiện bắt buộc nếu muốn tạo bộ index khác biệt trên một secondary cho tác vụ offline?",
+      "back_text": "Phải cấu hình `\"priority\": 0` cho secondary đó để nó không bao giờ trở thành primary.",
+      "hint": "Secondary có index riêng"
+    },
+    {
+      "id": "fd07c6b9-f027-4202-974d-b0ef45e96df7",
+      "order_index": 22,
+      "front_text": "4 cấu hình khuyến nghị cho một secondary giá rẻ chỉ dùng cho Disaster Recovery ('Replication on a Budget')?",
+      "back_text": "`\"priority\": 0` (không làm primary), `\"hidden\": true` (chặn read từ client), `\"buildIndexes\": false` (tùy chọn giảm tải), và `\"votes\": 0` (nếu chỉ có 2 máy; hoặc chạy arbiter trên máy thứ 3).",
+      "hint": "Cấu hình node DR tiết kiệm"
+    }
+  ],
+  "reading": {
+    "id": "84e959c5-736b-44f6-87ca-e7e734073e95",
+    "title": "Administering MongoDB Replica Sets: Configuration, Replication Topology, and Online Maintenance",
+    "topic": "MongoDB Replica Set Administration, Monitoring, Oplog Resizing, and Rolling Maintenance",
+    "word_count": 615,
+    "estimated_minutes": 9,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Administering a MongoDB replica set often requires temporarily isolating individual nodes because write-intensive maintenance cannot run on secondaries and should not degrade primary throughput. To enter standalone mode, an administrator inspects db.serverCmdLineOpts, shuts down the process via db.shutdownServer, and restarts mongod without the replSet flag on a different port while preserving the original dbpath. Once restarted with its original options, the member automatically replays missed operations. Set configuration resides exclusively in local.system.replset across all members and must never be modified with direct update calls; instead, operators use rs helpers or replSetReconfig. During initialization, rs.initiate should always receive an explicit configuration object from a single node. MongoDB caps replica sets at 50 total members and 7 voting members to limit heartbeat traffic and election overhead, requiring any additional nodes to carry zero votes."
+      },
+      {
+        "label": "B",
+        "text": "Modifying set membership through rs.reconfig enforces strict invariants: administrators cannot alter a member's _id, assign priority zero to the node receiving the reconfiguration, convert an arbiter into a non-arbiter, or flip buildIndexes from false to true, though updating a host field remains permitted. When permanent majority loss eliminates the primary, operators can issue rs.reconfig with force set to true against a surviving secondary, which sharply increments the configuration version to prevent split-brain collisions. However, other members accept the forced update only if they recognize the sender within their existing configuration. For planned role transitions, rs.stepDown demotes a primary to secondary for 60 seconds by default. To prevent eligible secondaries from triggering elections during primary maintenance, operators run rs.freeze with a positive duration and later pass zero seconds to unfreeze them immediately."
+      },
+      {
+        "label": "C",
+        "text": "Effective replication monitoring relies on rs.status, which reports cluster state from the perspective of the queried node and marks that node with self set to true. Because status snapshots depend on periodic heartbeats, transient network issues can render reported metrics slightly stale, and errmsg values frequently convey routine progress such as initial sync timestamps rather than critical faults. Secondaries automatically select sync sources using running averages of heartbeat latency in pingMs, choosing the nearest member that is ahead in replication—a policy that minimizes cross-datacenter traffic and prevents automatic cycles. Yet automatic chaining can lengthen propagation paths; administrators can override a node's source with replSetSyncFrom, carefully avoiding manual replication loops, or disable chaining globally by setting chainingAllowed to false so secondaries replicate directly from the primary."
+      },
+      {
+        "label": "D",
+        "text": "Tracking replication lag requires comparing primary and secondary operation timestamps through rs.printReplicationInfo and rs.printSlaveReplicationInfo. The former summarizes the primary's oplog capacity and retention window, whereas the latter lists each secondary's syncedTo timestamp and lag in seconds. Notably, lag is measured relative to the primary's latest operation rather than wall-clock time, so low-write deployments can exhibit brief phantom lag spikes right after an isolated write before catching up in milliseconds. Because the oplog defines the effective maintenance window before a lagging secondary requires a full resync, WiredTiger supports online resizing via replSetResizeOplog. Operators must resize every secondary first and modify the primary last; if shrinking an oplog, space reclamation via compact must never be executed on a primary."
+      },
+      {
+        "label": "E",
+        "text": "Resource-heavy index builds replicated from a primary can simultaneously stall secondaries and take an entire set offline. A rolling build avoids downtime by restarting each secondary in standalone mode, constructing the index locally, and rejoining the set before handling the primary during off-peak hours or after a stepDown. Creating unique indexes demands extra caution: writes must halt or the index must be built on the primary first, otherwise duplicate insertions cause secondaries to shut down upon replication error. Finally, budget-conscious deployments can pair a high-performance primary with an inexpensive disaster-recovery secondary configured with priority zero, hidden set to true, optional buildIndexes set to false, and zero votes in two-node topologies."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "table_completion"
+    ],
+    "selection_rationale": "Bộ 3 dạng câu hỏi IELTS Academic Reading kiểm tra toàn diện kiến thức quản trị Replica Set: (1) tfng đánh giá độ chính xác khi đọc các quy tắc cấu hình, giới hạn reconfig và hành vi giám sát; (2) matching_features đối chiếu đúng chức năng của từng lệnh và tham số điều khiển trạng thái hoặc topology; (3) table_completion hệ thống hóa các ngưỡng số liệu và quy trình vận hành chuẩn trong bảo trì, resize oplog và tối ưu chi phí.",
+    "sections": [
+      {
+        "id": "ffaf8d09-b653-48c6-b52d-a22526c644a9",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "6441d432-8200-42fd-855b-34600710bdb0",
+            "order_index": 1,
+            "prompt": "Administrators can safely update a member's buildIndexes setting from false to true using rs.reconfig.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "administrators cannot alter a member's _id, assign priority zero to the node receiving the reconfiguration, convert an arbiter into a non-arbiter, or flip buildIndexes from false to true"
+            },
+            "explanation": "Đoạn B nêu rõ quản trị viên KHÔNG thể đổi `buildIndexes` từ `false` sang `true` thông qua `rs.reconfig`."
+          },
+          {
+            "id": "4ef7e3d9-e06e-4654-ad7a-35972f559d36",
+            "order_index": 2,
+            "prompt": "Information returned by rs.status always reflects the exact real-time state of every member regardless of network conditions.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Because status snapshots depend on periodic heartbeats, transient network issues can render reported metrics slightly stale"
+            },
+            "explanation": "Đoạn C chỉ ra các số liệu trong `rs.status` phụ thuộc vào heartbeat định kỳ nên sự cố mạng tạm thời có thể làm thông tin bị cũ/trễ nhẹ."
+          },
+          {
+            "id": "c419ff6b-3364-4895-8e6c-76ca29c52dd8",
+            "order_index": 3,
+            "prompt": "When shrinking an oplog on WiredTiger, the compact command should not be run while the member is acting as primary.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "if shrinking an oplog, space reclamation via compact must never be executed on a primary."
+            },
+            "explanation": "Đoạn D khẳng định nếu thu nhỏ oplog, lệnh `compact` để thu hồi dung lượng đĩa tuyệt đối không được chạy trên primary."
+          },
+          {
+            "id": "09ea40f2-6de7-4443-9f8a-d47b4586c663",
+            "order_index": 4,
+            "prompt": "MongoDB recommends setting the oplog size to exactly 5 percent of the host server's available free disk space.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Because the oplog defines the effective maintenance window before a lagging secondary requires a full resync, WiredTiger supports online resizing via replSetResizeOplog."
+            },
+            "explanation": "Đoạn D chỉ giải thích vai trò cửa sổ bảo trì của oplog và việc hỗ trợ resize online, không hề đề cập tỷ lệ phần trăm cụ thể là 5% dung lượng đĩa trống."
+          }
+        ]
+      },
+      {
+        "id": "bec20a58-9828-4faa-968c-4f069ed05eb4",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each administrative action or mechanism (Questions 5–8) with the correct MongoDB command or setting (A–E). You may use any letter once.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "rs.freeze(0)"
+          },
+          {
+            "id": "B",
+            "text": "chainingAllowed: false"
+          },
+          {
+            "id": "C",
+            "text": "rs.stepDown"
+          },
+          {
+            "id": "D",
+            "text": "replSetSyncFrom"
+          },
+          {
+            "id": "E",
+            "text": "local.system.replset"
+          }
+        ],
+        "items": [
+          {
+            "id": "dddc736c-fbac-4000-9a8d-160255a1fe0e",
+            "order_index": 5,
+            "prompt": "Stores the replica set configuration document across all participating nodes",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Set configuration resides exclusively in local.system.replset across all members and must never be modified with direct update calls"
+            },
+            "explanation": "Đoạn A nêu rõ cấu hình của replica set được lưu duy nhất trong `local.system.replset` trên mọi thành viên."
+          },
+          {
+            "id": "e80f7c3d-1732-4fd0-b146-4106fe54b281",
+            "order_index": 6,
+            "prompt": "Allows frozen secondaries to participate in elections again without waiting for a timer to expire",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "operators run rs.freeze with a positive duration and later pass zero seconds to unfreeze them immediately."
+            },
+            "explanation": "Đoạn B giải thích truyền `0` giây vào `rs.freeze` sẽ gỡ đóng băng các secondary ngay lập tức."
+          },
+          {
+            "id": "8350ee93-4b06-443d-9d2a-8c1951448a6a",
+            "order_index": 7,
+            "prompt": "Forces all secondaries to replicate directly from the primary rather than from one another",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "or disable chaining globally by setting chainingAllowed to false so secondaries replicate directly from the primary."
+            },
+            "explanation": "Đoạn C mô tả đặt `chainingAllowed` thành `false` để tắt chaining trên toàn cụm và buộc secondary sync trực tiếp từ primary."
+          },
+          {
+            "id": "29217a15-e4b6-4955-b25d-3d82c331c890",
+            "order_index": 8,
+            "prompt": "Manually changes the replication source of a specific secondary member",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "administrators can override a node's source with replSetSyncFrom, carefully avoiding manual replication loops"
+            },
+            "explanation": "Đoạn C chỉ ra quản trị viên có thể ghi đè nguồn đồng bộ của một node bằng lệnh `replSetSyncFrom`."
+          }
+        ]
+      },
+      {
+        "id": "81c50e16-ccfd-466f-846c-a97c38ad958e",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the summary table below using NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "Administration Area",
+            "Operational Rule or Constraint",
+            "Specific Value or Target"
+          ],
+          "rows": [
+            [
+              "Large replica sets",
+              "Maximum members with voting rights",
+              "Up to {{gap_9}} voting members"
+            ],
+            [
+              "Primary demotion",
+              "Default duration in secondary state via rs.stepDown",
+              "Lasts {{gap_10}} by default"
+            ],
+            [
+              "Online oplog resizing",
+              "Required order of node updates on WiredTiger",
+              "Resize every {{gap_11}} first, then the primary"
+            ],
+            [
+              "Budget disaster recovery",
+              "Client read isolation setting for cheap secondary",
+              "Set {{gap_12}} to true"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "5d7cb09c-955a-4d1a-aaf9-f68847856b25",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "7",
+              "seven"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "MongoDB caps replica sets at 50 total members and 7 voting members to limit heartbeat traffic and election overhead"
+            },
+            "explanation": "Đoạn A cho biết MongoDB giới hạn replica set tối đa `7` thành viên có quyền bỏ phiếu."
+          },
+          {
+            "id": "1422db9e-0e21-415a-a851-ecbe862f21ef",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "60 seconds"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "For planned role transitions, rs.stepDown demotes a primary to secondary for 60 seconds by default."
+            },
+            "explanation": "Đoạn B nêu `rs.stepDown` mặc định hạ bậc primary xuống secondary trong `60 seconds`."
+          },
+          {
+            "id": "2c9724b0-cfa2-44e2-aed1-1201e7b991f9",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "secondary"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Operators must resize every secondary first and modify the primary last"
+            },
+            "explanation": "Đoạn D yêu cầu quản trị viên phải resize toàn bộ các `secondary` trước rồi mới thay đổi trên primary sau cùng."
+          },
+          {
+            "id": "2dbc3b22-de85-46de-8937-7444b6676610",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "hidden"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "configured with priority zero, hidden set to true, optional buildIndexes set to false, and zero votes in two-node topologies."
+            },
+            "explanation": "Đoạn E chỉ ra thuộc tính `hidden` được đặt thành `true` để tách node dự phòng khỏi lưu lượng đọc của client."
+          }
+        ]
+      }
+    ]
+  }
+}

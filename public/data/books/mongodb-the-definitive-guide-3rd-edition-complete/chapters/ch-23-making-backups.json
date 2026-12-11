@@ -1,0 +1,909 @@
+{
+  "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+  "chapter_number": 23,
+  "slug": "ch-23-making-backups",
+  "title": "Chương 23: Making Backups (Sao lưu & Phục hồi dữ liệu)",
+  "summary": "Chương 23 trình bày toàn diện các chiến lược sao lưu và phục hồi dữ liệu trong MongoDB: từ các dịch vụ quản lý tập trung như MongoDB Atlas (Continuous backups, Cloud provider snapshots), Cloud Manager và Ops Manager, đến ba kỹ thuật tự quản lý trên từng server gồm Filesystem Snapshot (LVM với copy-on-write, `db.fsyncLock()`, xử lý `mongod.lock`), Copying Data Files (`db.fsyncLock()`, `--directoryperdb`), và `mongodump`/`mongorestore` (`--oplog`, `--oplogReplay`, `--archive --gzip`, giới hạn với unique index và MongoDB 4.2+). Cuối chương đi sâu vào quy trình đặc thù cho Replica Set (sao lưu từ Secondary, tái tạo `local.oplog.rs`) và Sharded Cluster (tắt Balancer, rủi ro chunk migration khi khôi phục từng shard).",
+  "questions": [
+    {
+      "id": "daac32f1-a368-43e1-8307-e6b176737d75",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Trong các tùy chọn sao lưu chính thức do MongoDB Atlas cung cấp, giải pháp nào phù hợp nhất cho đa số kịch bản vận hành nhờ khả năng sao lưu tăng dần (incremental) chỉ trễ vài giây so với hệ thống đang chạy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cloud provider snapshots"
+        },
+        {
+          "id": "b",
+          "text": "Ops Manager on-premise"
+        },
+        {
+          "id": "c",
+          "text": "Continuous backups"
+        },
+        {
+          "id": "d",
+          "text": "mongodump thủ công qua cron"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "MongoDB Atlas cung cấp Continuous backups (sao lưu tăng dần chỉ chậm hơn vài giây) và Cloud provider snapshots (dùng tính năng snapshot của AWS/Azure/GCP). Trong đó Continuous backups được khuyến nghị là giải pháp tốt nhất cho phần lớn kịch bản. Ops Manager dành cho hạ tầng tự quản lý on-premise. (Tham chiếu: Chương 23 – Mục Backup Methods)",
+      "order_index": 1
+    },
+    {
+      "id": "96bd736d-01f3-4d47-a4c8-81f31c71cea3",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Tại sao hoạt động sao lưu dữ liệu trên một nút MongoDB thường được khuyến nghị thực hiện trên Secondary (ưu tiên hidden member) của Replica Set hoặc vào giờ thấp điểm đối với Standalone server?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì tiến trình sao lưu thường phải đọc toàn bộ dữ liệu vào RAM, gây áp lực lớn lên tài nguyên hệ thống"
+        },
+        {
+          "id": "b",
+          "text": "Vì nút Primary không cho phép bất kỳ công cụ sao lưu nào truy cập vào các file dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "Vì dữ liệu trên Primary luôn ở trạng thái chưa được giải nén nên không thể nén thành file backup"
+        },
+        {
+          "id": "d",
+          "text": "Vì chỉ có Secondary mới lưu trữ tập tin journal của storage engine WiredTiger"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Bất kể phương pháp nào, quá trình backup đều đòi hỏi đọc toàn bộ dữ liệu vào bộ nhớ (RAM) và tạo tải I/O lớn, dễ ảnh hưởng đến hiệu năng ứng dụng đang phục vụ người dùng trên Primary. Do đó nên chạy trên Secondary (nhất là hidden member không nhận read traffic) hoặc vào thời điểm ít tải. (Tham chiếu: Chương 23 – Mục Backing Up a Server)",
+      "order_index": 2
+    },
+    {
+      "id": "397b13ed-fc62-4461-8fa5-eda1d6556675",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "multi_select",
+      "prompt": "Khi triển khai Filesystem Snapshot với storage engine WiredTiger trên Linux LVM, những phát biểu nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Snapshot tạo các con trỏ kiểu copy-on-write giữa dữ liệu đang chạy và volume snapshot"
+        },
+        {
+          "id": "b",
+          "text": "Từ MongoDB 3.2, nếu data files và journal nằm trên hai volume tách biệt, bắt buộc phải khóa ghi bằng `db.fsyncLock()` khi chụp snapshot"
+        },
+        {
+          "id": "c",
+          "text": "Nếu journaling đang bật và nằm cùng volume với data files, có thể dùng công cụ snapshot ở mức filesystem mà không cần khóa"
+        },
+        {
+          "id": "d",
+          "text": "Với WiredTiger, các data files tự động phản ánh trạng thái nhất quán tại thời điểm checkpoint diễn ra mỗi 1 giờ"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Checkpoint của WiredTiger diễn ra mỗi phút (every minute), không phải mỗi giờ nên phương án d sai. Ba phát biểu a, b, c phản ánh đúng cơ chế copy-on-write của snapshot và quy tắc tách volume journal/data từ MongoDB 3.2. (Tham chiếu: Chương 23 – Mục Filesystem Snapshot)",
+      "order_index": 3
+    },
+    {
+      "id": "5bc2372f-c114-45a3-be8a-eb4253e29287",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Trong lệnh tạo LVM snapshot: `lvcreate --size 100M --snapshot --name mdb-snap01 /dev/vg0/mongodb`, tham số `--size 100M` đại diện cho điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tổng dung lượng tối đa của toàn bộ cơ sở dữ liệu MongoDB được phép sao lưu"
+        },
+        {
+          "id": "b",
+          "text": "Dung lượng tối đa dành cho phần chênh lệch (thay đổi) phát sinh trên volume gốc sau khi tạo snapshot"
+        },
+        {
+          "id": "c",
+          "text": "Kích thước bộ đệm RAM mà tiến trình `mongod` được cấp phát trong lúc sao lưu"
+        },
+        {
+          "id": "d",
+          "text": "Kích thước tối đa của file nén `.gz` sau khi chạy lệnh `dd` và `gzip`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Tham số `--size 100M` không phản ánh tổng dung lượng dữ liệu trên đĩa, mà là ngưỡng dung lượng lưu trữ sự sai khác (copy-on-write deltas) giữa trạng thái hiện tại của `/dev/vg0/mongodb` và bản snapshot `/dev/vg0/mdb-snap01`. (Tham chiếu: Chương 23 – Mục Snapshot backup and restore procedure)",
+      "order_index": 4
+    },
+    {
+      "id": "1c27f961-e601-4d0b-826a-38cb4c49674e",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Sau khi giải nén và mount một LVM snapshot để phục hồi `mongod`, khi nào bạn BẮT BUỘC phải xóa file `mongod.lock` cũ nằm trong snapshot?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi bạn nén snapshot sang máy chủ khác qua giao thức `ssh`"
+        },
+        {
+          "id": "b",
+          "text": "Khi snapshot được tạo với `storage.journal.enabled` đang bật và KHÔNG dùng `db.fsyncLock()`"
+        },
+        {
+          "id": "c",
+          "text": "Khi bạn phục hồi bằng lệnh `mongorestore --drop` trên máy chủ mới"
+        },
+        {
+          "id": "d",
+          "text": "Khi snapshot được tạo trong lúc đã chạy `db.fsyncLock()`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Nếu bạn chụp snapshot khi đang bật journaling và không dùng `db.fsyncLock()`, MongoDB không yêu cầu xóa `mongod.lock`. Ngược lại, nếu bạn có dùng `db.fsyncLock()`, file `mongod.lock` bị kẹt lại trong snapshot và phải được xóa thủ công để tránh `mongod` hiểu nhầm là tắt đột ngột (unclean shutdown). (Tham chiếu: Chương 23 – Mục Snapshot backup and restore procedure)",
+      "order_index": 5
+    },
+    {
+      "id": "49238f64-2a74-42e9-9297-2416ca502536",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "multi_select",
+      "prompt": "Khi sử dụng lệnh `db.fsyncLock()` để sao chép trực tiếp thư mục dữ liệu (Copying Data Files), những hành vi và rủi ro nào sau đây cần lưu ý?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`db.fsyncLock()` khóa thao tác ghi trên TẤT CẢ các database trong instance `mongod` chứ không riêng database đang kết nối"
+        },
+        {
+          "id": "b",
+          "text": "Các thao tác ghi đến sau khi khóa sẽ được đưa vào hàng đợi (enqueue) cho đến khi gọi `db.fsyncUnlock()`"
+        },
+        {
+          "id": "c",
+          "text": "Nếu hệ thống có bật authentication, tuyệt đối không đóng phiên mongo shell giữa lúc `fsyncLock` và `fsyncUnlock`"
+        },
+        {
+          "id": "d",
+          "text": "Trạng thái khóa của `db.fsyncLock()` vẫn được giữ nguyên sau khi khởi động lại tiến trình `mongod`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Trạng thái `fsyncLock` KHÔNG tồn tại qua các lần khởi động lại (`mongod` luôn khởi động ở trạng thái mở khóa), nên phương án d sai. Ba lưu ý a, b, c đều chính xác, đặc biệt nếu thoát shell khi có authentication thì bạn có thể không kết nối lại được để mở khóa. (Tham chiếu: Chương 23 – Mục Copying Data Files)",
+      "order_index": 6
+    },
+    {
+      "id": "7f8c847d-c118-4dde-abc3-e87ed1b4fa27",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Điều kiện bắt buộc nào cho phép bạn sao lưu hoặc phục hồi từng database đơn lẻ bằng phương pháp sao chép file thư mục dữ liệu (data directory copy)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bạn chỉ cần copy các file `.bson` từ thư mục `/data/db` ngay cả khi `mongod` vừa bị crash"
+        },
+        {
+          "id": "b",
+          "text": "`mongod` phải đang chạy với cờ `--oplogReplay` trên một Sharded Cluster"
+        },
+        {
+          "id": "c",
+          "text": "`mongod` phải được cấu hình tùy chọn `--directoryperdb` và phải ở trạng thái tắt sạch (clean shutdown) khi phục hồi"
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống phải tắt hoàn toàn journaling và xóa toàn bộ file index trước khi copy"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Sao chép từng phần (partial data directory copy) chỉ khả thi khi `mongod` dùng `--directoryperdb` (tách mỗi DB thành thư mục riêng). Khi phục hồi lẻ một DB, bạn phải xuất phát từ một lần tắt máy sạch; nếu vừa gặp sự cố crash, bắt buộc phải thay thế toàn bộ thư mục dữ liệu để journal replay hoạt động đúng. (Tham chiếu: Chương 23 – Mục Copying Data Files)",
+      "order_index": 7
+    },
+    {
+      "id": "7aff0a25-7b21-4b4c-87ae-77fb41800d40",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Điều gì có thể xảy ra nếu quản trị viên chạy `db.fsyncLock()` trước rồi mới chạy `mongodump` để sao lưu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`mongodump` sẽ chạy nhanh gấp đôi nhờ không bị ghi đè dữ liệu"
+        },
+        {
+          "id": "b",
+          "text": "`mongodump` sẽ chuyển sang định dạng LVM snapshot thay vì tạo file `.bson`"
+        },
+        {
+          "id": "c",
+          "text": "`mongodump` sẽ tự động gọi `db.fsyncUnlock()` ngay khi hoàn tất"
+        },
+        {
+          "id": "d",
+          "text": "`mongodump` có thể bị treo vĩnh viễn (hang forever) tùy vào hoạt động khác của database"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Sách cảnh báo rõ: KHÔNG BAO GIỜ dùng `db.fsyncLock()` kết hợp với `mongodump`, vì tùy thuộc vào các tác vụ khác đang chờ khóa trên database, `mongodump` có thể bị treo vô thời hạn. (Tham chiếu: Chương 23 – Mục Copying Data Files)",
+      "order_index": 8
+    },
+    {
+      "id": "ed9a4e43-7119-4b39-994b-a203445470e3",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Khi sử dụng `mongodump --dbpath /data/db` để sao lưu trực tiếp từ các tệp dữ liệu trên đĩa, quy tắc an toàn nào bắt buộc phải tuân thủ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc phải gọi `db.fsyncLock()` trong mongo shell trước khi chạy `--dbpath`"
+        },
+        {
+          "id": "b",
+          "text": "Phải chạy kèm cờ `--oplogReplay` để đọc dữ liệu từ file `.bson`"
+        },
+        {
+          "id": "c",
+          "text": "Tiến trình `mongod` không được phép đang chạy trên thư mục `/data/db` đó"
+        },
+        {
+          "id": "d",
+          "text": "Phải chuyển đổi toàn bộ file BSON sang JSON bằng `bsondump` trước khi sao lưu"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Tùy chọn `--dbpath` cho phép `mongodump` đọc thẳng vào các tệp dữ liệu mà không cần server chạy, nhưng tuyệt đối không được dùng `--dbpath` khi `mongod` đang chạy để tránh xung đột và hỏng dữ liệu. Công cụ `bsondump` dùng để kiểm tra nội dung các file `.bson` sau khi đã dump. (Tham chiếu: Chương 23 – Mục Using mongodump)",
+      "order_index": 9
+    },
+    {
+      "id": "72075634-c477-456e-8e1c-cbd17b6554b7",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Tại sao khi sao lưu một Replica Set đang hoạt động bằng `mongodump`, bạn phải dùng cờ `--oplog` và khi phục hồi phải kèm theo `--oplogReplay`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để nén các file `.bson` thành một file `.gz` duy nhất giúp tiết kiệm băng thông mạng"
+        },
+        {
+          "id": "b",
+          "text": "Để ghi lại các thao tác ghi phát sinh trong lúc dump và phát lại khi restore, tạo ra bản snapshot nhất quán tại một thời điểm (point-in-time)"
+        },
+        {
+          "id": "c",
+          "text": "Để tự động xóa sạch các collection cũ trên server đích trước khi nạp dữ liệu mới"
+        },
+        {
+          "id": "d",
+          "text": "Để ép `mongodump` đọc dữ liệu từ Primary ngay cả khi kết nối qua `mongos`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`mongodump` không phải phép chụp tức thời nên dữ liệu có thể bị sửa/xóa trong lúc đang dump. Cờ `--oplog` ghi nhận các thao tác xảy ra trong suốt quá trình dump vào `oplog.bson`, và `--oplogReplay` phát lại chúng khi `mongorestore` để đạt trạng thái nhất quán theo thời điểm. Xóa collection trước khi restore là chức năng của `--drop`. (Tham chiếu: Chương 23 – Mục Using mongodump)",
+      "order_index": 10
+    },
+    {
+      "id": "678dfd39-820b-4aa6-a0c4-762ca2a87c60",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "multi_select",
+      "prompt": "Những khẳng định nào sau đây là ĐÚNG về `mongodump` và `mongorestore`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nên sử dụng cùng phiên bản của `mongodump` và `mongorestore` để tránh lỗi tương thích"
+        },
+        {
+          "id": "b",
+          "text": "Từ MongoDB 4.2 trở lên, không thể dùng `mongodump`/`mongorestore` để sao lưu Sharded Cluster do thiếu tính nguyên tử giao dịch xuyên shard"
+        },
+        {
+          "id": "c",
+          "text": "Có thể kết hợp `--archive` và `--gzip` qua `ssh` để di chuyển dữ liệu trực tiếp sang server đích mà không tốn disk I/O trung gian"
+        },
+        {
+          "id": "d",
+          "text": "Khi truyền connection string của Replica Set cho `mongodump`, công cụ luôn mặc định chọn Secondary để giảm tải cho Primary"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Khi truyền connection string của Replica Set, `mongodump` mặc định chọn PRIMARY (nếu muốn đọc từ Secondary phải chỉ định `--readPreference` hoặc `readPreferenceTags`), nên phương án d sai. Các phương án a, b, c đều là các nguyên tắc và tính năng quan trọng của `mongodump`/`mongorestore`. (Tham chiếu: Chương 23 – Mục Using mongodump)",
+      "order_index": 11
+    },
+    {
+      "id": "ced6c721-d84c-48b9-9881-1cb32b0f3724",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Nếu một collection có chứa Unique Index (khác `_id`), tại sao phương pháp `mongodump`/`mongorestore` có thể gặp rắc rối và nên thay bằng giải pháp nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`mongorestore` không hỗ trợ khôi phục index nào ngoài `_id`; bắt buộc phải dùng Ops Manager"
+        },
+        {
+          "id": "b",
+          "text": "`mongodump` tự động xóa toàn bộ unique index trong quá trình xuất file `.bson`; nên dùng `bsondump` để tạo lại index"
+        },
+        {
+          "id": "c",
+          "text": "Unique index làm `mongodump` không thể đọc được trường `_id`; nên tắt balancer trước khi chạy"
+        },
+        {
+          "id": "d",
+          "text": "Dữ liệu biến động trong lúc dump có thể gây vi phạm ràng buộc unique khi restore; nên dùng phương pháp 'đóng băng' dữ liệu như snapshot hoặc `fsyncLock` copy"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Vì `mongodump` đọc dữ liệu không tức thời, những thay đổi xảy ra trong lúc sao lưu có thể khiến bản dump chứa trạng thái vi phạm unique index khi khôi phục. Giải pháp an toàn nhất là dùng phương pháp đóng băng dữ liệu (filesystem snapshot hoặc `fsyncLock` + copy data files). (Tham chiếu: Chương 23 – Mục Administrative complications with unique indexes)",
+      "order_index": 12
+    },
+    {
+      "id": "77072e99-e75b-40ea-8cee-2daf396b1a76",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Khi khôi phục một thành viên Replica Set từ bản sao lưu `mongodump` (đã chạy với `--oplog`), sau khi chạy `mongorestore --oplogReplay dump/` ở chế độ standalone, bước cần làm tiếp theo trước khi đưa node đó trở lại Replica Set là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy `mongorestore --drop` qua `mongos` để cấp phát lại các chunk"
+        },
+        {
+          "id": "b",
+          "text": "Chạy lệnh `db.fsyncUnlock()` hai lần để đồng bộ trạng thái với Primary"
+        },
+        {
+          "id": "c",
+          "text": "Xóa toàn bộ database `local` để Replica Set tự động tải lại dữ liệu từ đầu"
+        },
+        {
+          "id": "d",
+          "text": "Tạo capped collection `local.oplog.rs` rồi dùng `mongorestore -d local -c oplog.rs dump/oplog.bson` để nạp oplog"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Nếu không có `oplog.rs`, thành viên vừa khôi phục sẽ không biết mình đã đồng bộ đến đâu trong Replica Set. Do đó cần chuyển sang `local`, tạo capped collection `oplog.rs` bằng `db.createCollection(\"oplog.rs\", {\"capped\": true, \"size\": ...})`, rồi nạp `dump/oplog.bson` vào `local.oplog.rs` trước khi khởi động lại node như một thành viên Replica Set. (Tham chiếu: Chương 23 – Mục Specific Considerations for Replica Sets)",
+      "order_index": 13
+    },
+    {
+      "id": "0c2a007e-2ded-4401-b5a8-8d3ddc1c690b",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "multi_select",
+      "prompt": "Khi làm việc với sao lưu và phục hồi trên Sharded Cluster bằng các phương pháp thủ công trong Chương 23, những nguyên tắc nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn phải tắt Balancer trước khi thực hiện sao lưu hoặc phục hồi để tránh chunk di chuyển gây mất nhất quán"
+        },
+        {
+          "id": "b",
+          "text": "Với cụm lớn, thường sao lưu riêng lẻ các Config Servers và từng Shard Replica Set thay vì dump toàn cụm một lúc"
+        },
+        {
+          "id": "c",
+          "text": "Với cụm nhỏ hoặc môi trường dev, có thể tắt Balancer rồi chạy `mongodump` và `mongorestore` thông qua `mongos`"
+        },
+        {
+          "id": "d",
+          "text": "Sao lưu thủ công từng shard luôn đảm bảo chụp được trạng thái nguyên tử đồng thời trên toàn bộ cụm tại một thời điểm chính xác"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Không thể chụp một snapshot nguyên tử hoàn hảo tại cùng một thời điểm trên toàn bộ Sharded Cluster đang hoạt động bằng phương pháp thủ công (mỗi shard/config server sẽ lệch thời gian nhẹ), nên phương án d sai. Muốn sao lưu toàn cụm theo đúng point-in-time tự động cần dùng Cloud Manager hoặc Atlas. (Tham chiếu: Chương 23 – Mục Specific Considerations for Sharded Clusters)",
+      "order_index": 14
+    },
+    {
+      "id": "e51d1726-d25d-45e0-a6ef-5d683b384ee0",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Giả sử bạn sao lưu một Shard vào Thứ Hai, nhưng đến Thứ Năm ổ đĩa của Shard đó bị hỏng và bạn phải phục hồi từ bản sao lưu Thứ Hai. Điều gì xảy ra với các chunk mới được chuyển (migrate) sang Shard này trong khoảng Thứ Ba–Thứ Tư?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bản sao lưu Thứ Hai sẽ không chứa các chunk mới này; thông thường ta chấp nhận mất dữ liệu của các chunk đó khi khôi phục Shard"
+        },
+        {
+          "id": "b",
+          "text": "Balancer sẽ tự động khôi phục lại toàn bộ dữ liệu của các chunk đó từ RAM của `mongos`"
+        },
+        {
+          "id": "c",
+          "text": "Config Server sẽ tự động gửi bản sao dữ liệu đầy đủ của các chunk bị mất sang Shard vừa phục hồi"
+        },
+        {
+          "id": "d",
+          "text": "Dữ liệu các chunk đó tự động nằm sẵn trong file `mongod.lock` của bản sao lưu Thứ Hai"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Các chunk mới migrate đến Shard sau thời điểm backup (Thứ Hai) không có mặt trong bản sao lưu đó. Dù có thể tra cứu lịch sử vị trí chunk cũ từ backup của Config Server, việc đó rất phức tạp nên trong đa số trường hợp người ta chọn khôi phục Shard trực tiếp và chấp nhận mất dữ liệu ở các chunk mới chuyển đến. (Tham chiếu: Chương 23 – Mục Backing Up and Restoring a Single Shard)",
+      "order_index": 15
+    },
+    {
+      "id": "428415a7-7e02-47c4-b88d-0fd5466871e4",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "question_type": "single_choice",
+      "prompt": "Trong tình huống cần khôi phục một file `.bson` từ `dump/oldDB/oldColl.bson` sang một database và collection có tên hoàn toàn khác (`newDb` và `someOtherColl`), lệnh `mongorestore` nào sau đây đúng cú pháp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`mongorestore --dbpath newDb/someOtherColl dump/oldDB/oldColl.bson`"
+        },
+        {
+          "id": "b",
+          "text": "`mongorestore --oplogReplay --rename newDb.someOtherColl dump/oldDB/oldColl.bson`"
+        },
+        {
+          "id": "c",
+          "text": "`mongorestore --db newDb --collection someOtherColl dump/oldDB/oldColl.bson`"
+        },
+        {
+          "id": "d",
+          "text": "`mongorestore --directoryperdb newDb --drop someOtherColl dump/oldDB/oldColl.bson`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "`mongorestore` cho phép phục hồi dữ liệu từ file `.bson` vào một database và collection khác tên bằng cách truyền rõ `--db <tên_db_mới>` và `--collection <tên_collection_mới>` kèm đường dẫn file `.bson`, rất hữu ích khi chuyển dữ liệu giữa môi trường prod và dev. (Tham chiếu: Chương 23 – Mục Moving collections and databases with mongodump and mongorestore)",
+      "order_index": 16
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "fbf66144-3349-451c-9361-0702dea83e9d",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Phân biệt `Continuous backups` và `Cloud provider snapshots` trong MongoDB Atlas?",
+      "back_text": "- **Continuous backups:** Sao lưu tăng dần (incremental), chỉ chậm hơn dữ liệu thực vài giây (tối ưu cho đa số kịch bản).\n- **Cloud provider snapshots:** Lưu trữ cục bộ dựa trên tính năng snapshot của nhà cung cấp cloud (AWS, Azure, GCP).",
+      "hint": "Hai phương thức backup của Atlas",
+      "order_index": 1
+    },
+    {
+      "id": "888f04f9-65fb-4ba8-9e7f-60ad22f57b75",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Sự khác biệt giữa **Cloud Manager** và **Ops Manager** trong hệ sinh thái MongoDB?",
+      "back_text": "- **Cloud Manager:** Dịch vụ hosted (trên đám mây) để sao lưu, giám sát và tự động hóa MongoDB.\n- **Ops Manager:** Giải pháp cài đặt tại chỗ (**on-premise**) với các tính năng tương tự Cloud Manager.",
+      "hint": "Hosted vs On-premise",
+      "order_index": 2
+    },
+    {
+      "id": "0795da83-2081-4a79-bde3-fec3481ea992",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Tại sao nên sao lưu trên **Secondary** (ưu tiên hidden member) của Replica Set thay vì Primary?",
+      "back_text": "Vì quá trình backup đọc toàn bộ dữ liệu vào RAM và tạo tải lớn. Chạy trên Secondary (không nhận read từ app) giúp giảm tải cho Primary và có thể khóa ghi an toàn.",
+      "hint": "Giảm tải RAM và khóa ghi",
+      "order_index": 3
+    },
+    {
+      "id": "a0a74832-b111-4363-acdb-15226f7d9f1e",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Chuỗi 5 lệnh thiết lập Linux Logical Volume Manager (LVM) từ phân vùng vật lý đến mount sử dụng?",
+      "back_text": "`pvcreate` (Physical Volume) -> `vgcreate` (Volume Group) -> `lvcreate` (Logical Volume) -> `mkfs` (tạo filesystem) -> `mount` (gắn vào thư mục).",
+      "hint": "Quy trình 5 bước LVM",
+      "order_index": 4
+    },
+    {
+      "id": "cd56b586-3309-42c2-85a0-fe68d59ae151",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Trong `lvcreate --size 100M --snapshot --name mdb-snap01 /dev/vg0/mongodb`, `--size 100M` có ý nghĩa gì?",
+      "back_text": "Giới hạn dung lượng cho **phần thay đổi (delta)** phát sinh trên volume gốc sau khi chụp snapshot, KHÔNG phải tổng dung lượng của toàn bộ database.",
+      "hint": "Dung lượng thay đổi sau snapshot",
+      "order_index": 5
+    },
+    {
+      "id": "e1b3f374-5aae-404b-abd7-fbb9c29c1832",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Quy tắc xử lý file `mongod.lock` khi phục hồi từ một LVM snapshot?",
+      "back_text": "- Nếu dùng `db.fsyncLock()` khi chụp: **phải xóa** `mongod.lock` cũ trước khi khởi động.\n- Nếu bật journaling và **không** dùng `fsyncLock()`: **không cần** xóa `mongod.lock`.",
+      "hint": "Xóa lock tùy vào fsyncLock",
+      "order_index": 6
+    },
+    {
+      "id": "cb761284-4a52-4367-9203-fffb48a5eac8",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "`db.fsyncLock()` làm gì khi sao chép trực tiếp thư mục dữ liệu (Copying Data Files)?",
+      "back_text": "Đẩy toàn bộ dữ liệu bẩn (dirty data) xuống đĩa (`fsync`) và **khóa ghi trên TẤT CẢ các database** của instance `mongod` (các lệnh ghi mới bị xếp vào hàng đợi) cho đến khi gọi `db.fsyncUnlock()`.",
+      "hint": "Flush và khóa ghi toàn DB",
+      "order_index": 7
+    },
+    {
+      "id": "ef9b3cc9-75e1-45c7-999d-d59be8ad83e2",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Cảnh báo quan trọng khi dùng `db.fsyncLock()` trên hệ thống có bật Authentication?",
+      "back_text": "**Không được đóng phiên mongo shell** giữa `db.fsyncLock()` và `db.fsyncUnlock()`, vì bạn có thể không kết nối lại được để mở khóa và buộc phải restart `mongod`.",
+      "hint": "Giữ shell mở khi bật auth",
+      "order_index": 8
+    },
+    {
+      "id": "3e0b96ee-f41e-4d49-bdb4-b63bb33af393",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Điều kiện để sao lưu/phục hồi riêng lẻ một database bằng cách copy thư mục dữ liệu?",
+      "back_text": "Phải chạy `mongod` với tùy chọn `--directoryperdb`, và khi phục hồi lẻ phải bắt đầu từ một lần tắt máy sạch (**clean shutdown**, không phải sau crash).",
+      "hint": "Tách thư mục riêng từng DB",
+      "order_index": 9
+    },
+    {
+      "id": "4d404094-3ada-4917-a222-3bd7b4866fa7",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Tại sao TUYỆT ĐỐI KHÔNG kết hợp `db.fsyncLock()` với `mongodump`?",
+      "back_text": "Vì tùy vào các tác vụ khác đang chạy trên database, `mongodump` có thể bị **treo vĩnh viễn (hang forever)** khi database đang bị khóa.",
+      "hint": "Xung đột khóa gây treo dump",
+      "order_index": 10
+    },
+    {
+      "id": "bcad1c94-8d3d-4c08-8f55-716b3d6e5750",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Lưu ý khi dùng `mongodump --dbpath /data/db` và công cụ `bsondump`?",
+      "back_text": "- `--dbpath` đọc trực tiếp file dữ liệu mà không cần server chạy, nhưng **cấm dùng khi `mongod` đang chạy**.\n- `bsondump` dùng để đọc/kiểm tra nội dung các file `.bson` trong thư mục `dump/`.",
+      "hint": "Dump offline và đọc file BSON",
+      "order_index": 11
+    },
+    {
+      "id": "2741ea29-5823-4a08-a7ed-3dda1cc34e92",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Tác dụng của cặp tùy chọn `--oplog` (trong `mongodump`) và `--oplogReplay` (trong `mongorestore`)?",
+      "back_text": "Ghi lại các thao tác ghi xảy ra trong lúc dump và phát lại khi restore để tạo ra một **point-in-time snapshot** nhất quán trên Replica Set.",
+      "hint": "Snapshot nhất quán theo thời điểm",
+      "order_index": 12
+    },
+    {
+      "id": "337a1e00-55ee-4762-a4ae-934beb425fb1",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Giới hạn quan trọng của `mongodump` và `mongorestore` từ MongoDB phiên bản 4.2 trở lên?",
+      "back_text": "**Không thể dùng** để sao lưu/phục hồi Sharded Cluster, vì chúng không đảm bảo tính nguyên tử (atomicity) của các giao dịch xuyên suốt nhiều shard.",
+      "hint": "Hạn chế với Sharded Cluster 4.2+",
+      "order_index": 13
+    },
+    {
+      "id": "a0607cd3-d23c-4ef2-8b9c-8b3f8ef21098",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Cách dùng `mongodump` và `mongorestore` qua SSH để di chuyển dữ liệu không tốn disk I/O trung gian?",
+      "back_text": "Dùng kết hợp `--archive` và `--gzip` qua pipe SSH:\n`ssh ... mongodump --archive --gzip | ssh ... mongorestore --archive --gzip`",
+      "hint": "Stream nén qua SSH bằng archive",
+      "order_index": 14
+    },
+    {
+      "id": "7f5e9fe0-3dab-4cbb-84b2-5d648cdc28f5",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Cách khôi phục lại `oplog` khi phục hồi một thành viên Replica Set từ bản `mongodump`?",
+      "back_text": "1. Chạy node ở chế độ standalone, chạy `mongorestore --oplogReplay`.\n2. `use local` -> `db.createCollection(\"oplog.rs\", {\"capped\": true, \"size\": ...})`.\n3. `mongorestore -d local -c oplog.rs dump/oplog.bson` rồi khởi động lại như Replica Set member.",
+      "hint": "Tạo capped oplog.rs và nạp bson",
+      "order_index": 15
+    },
+    {
+      "id": "ded3953a-e06a-4b9a-b742-a156f5a8e1f6",
+      "chapter_id": "61094bc4-92eb-4355-a801-4fa7af26f870",
+      "front_text": "Quy tắc bắt buộc trước khi backup/restore Sharded Cluster và rủi ro khi khôi phục một Shard đơn lẻ?",
+      "back_text": "- **Quy tắc:** Luôn **tắt Balancer** trước khi backup hoặc restore.\n- **Rủi ro single shard:** Các chunk mới migrate đến Shard sau thời điểm backup sẽ bị thiếu (thường chấp nhận mất các chunk này khi restore Shard).",
+      "hint": "Tắt balancer và chunk bị thiếu",
+      "order_index": 16
+    }
+  ],
+  "reading": {
+    "id": "19f3a6d9-dab5-4269-8482-9d7222de1d86",
+    "title": "Architectural Trade-Offs in MongoDB Backup and Recovery: Volume Snapshots, Logical Dumps, and Distributed Cluster Consistency",
+    "topic": "MongoDB Backup Strategies, LVM Snapshots, mongodump, and Sharded Cluster Recovery",
+    "word_count": 576,
+    "estimated_minutes": 5,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Maintaining reliable backups is fundamental to operational resilience in MongoDB deployments, yet creating a backup typically requires reading the entire dataset into memory and imposing heavy disk I/O. Consequently, administrators usually schedule backups on secondary members of a replica set—ideally a hidden secondary that handles no client reads—or during off-peak hours for standalone servers. For managed deployments, MongoDB Atlas offers continuous incremental backups that trail live operations by only a few seconds alongside localized cloud provider snapshots, while self-managed enterprises can utilize Cloud Manager or on-premise Ops Manager. Regardless of the mechanism chosen, a backup strategy remains ineffective unless teams regularly rehearse the complete restoration workflow."
+      },
+      {
+        "label": "B",
+        "text": "Filesystem snapshots provide rapid, volume-level backups by establishing copy-on-write pointers between live data files and a dedicated snapshot volume. Under the WiredTiger storage engine, data files reflect a consistent state as of the last periodic checkpoint, which occurs every minute. When journaling is enabled on the same volume, Linux Logical Volume Manager (LVM) snapshots can capture a valid state without halting writes. However, starting in MongoDB 3.2, if WiredTiger data files and journal files reside on separate volumes, administrators must flush dirty buffers and suspend writes using db.fsyncLock() during snapshot creation, then release the lock with db.fsyncUnlock(). Importantly, the size parameter passed to lvcreate --snapshot bounds only the volume of delta changes after snapshot creation rather than the total dataset size, and snapshots should always be archived off-system via dd and gzip."
+      },
+      {
+        "label": "C",
+        "text": "An alternative single-server strategy involves copying the data directory directly, either after shutting down mongod cleanly or while holding a global write lock with db.fsyncLock(). Because fsyncLock freezes writes across every database on the instance and enqueues incoming operations, administrators using authentication must never close their mongo shell session before calling db.fsyncUnlock(), as reconnecting while locked may prove impossible. Partial copies of individual databases are feasible only when mongod is configured with the --directoryperdb option and stopped cleanly. Furthermore, restored snapshots created under fsyncLock retain a stale mongod.lock file that must be removed before startup, whereas journaling-enabled snapshots taken without fsyncLock do not require deleting that file."
+      },
+      {
+        "label": "D",
+        "text": "Logical backups via mongodump export collections as concatenated BSON files inside a dump directory, making them ideal for backing up specific databases or subsets of collections, even when streaming compressed archives directly across SSH without intermediate disk I/O. Nevertheless, mongodump is slower than volume snapshots, must never be combined with db.fsyncLock() lest it hang indefinitely, and risks constraint violations during restoration if collections carry secondary unique indexes. On replica sets, mongodump requires the --oplog flag to record concurrent writes, paired with mongorestore --oplogReplay and manual reconstruction of the capped local.oplog.rs collection during recovery. Crucially, from MongoDB 4.2 onward, mongodump and mongorestore are unsupported for sharded clusters because they cannot preserve cross-shard transaction atomicity."
+      },
+      {
+        "label": "E",
+        "text": "Backing up active sharded clusters presents unique coordination challenges because obtaining a simultaneous, cluster-wide point-in-time snapshot across independent shards and config servers is impossible with manual tools. Before executing either a backup or a restore on a sharded deployment, operators must disable the cluster balancer so migrating chunks do not produce an inconsistent state. Small clusters may be dumped through mongos, whereas large deployments typically back up config servers and individual shard replica sets separately. When restoring a single shard directly from an older backup, any chunks migrated onto that shard after the backup timestamp will be absent from the recovered node, an acceptable trade-off in most operational scenarios compared to reconstructing chunk histories from config server backups."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "summary_completion"
+    ],
+    "selection_rationale": "Ba dạng bài IELTS được kết hợp để kiểm tra độ chính xác kỹ thuật khi vận hành sao lưu MongoDB: (1) tfng giúp phân biệt các điều kiện khóa ghi, giới hạn phiên bản và quy tắc an toàn dữ liệu; (2) matching_features đối chiếu đặc điểm của từng công cụ/tùy chọn sao lưu với tình huống áp dụng; (3) summary_completion kiểm tra khả năng nắm bắt tham số, lệnh và hành vi cốt lõi trong quy trình phục hồi.",
+    "sections": [
+      {
+        "id": "4656ba8d-075c-4444-bcbc-d748932b6bb8",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "200ceacf-9957-43eb-a074-362e7b7d9887",
+            "order_index": 1,
+            "prompt": "In LVM snapshots, the size flag passed to lvcreate --snapshot must equal or exceed the entire MongoDB dataset size.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "the size parameter passed to lvcreate --snapshot bounds only the volume of delta changes after snapshot creation rather than the total dataset size"
+            },
+            "explanation": "Đoạn B khẳng định tham số size của lvcreate --snapshot chỉ giới hạn dung lượng các thay đổi phát sinh sau thời điểm tạo snapshot, không phải tổng dung lượng dữ liệu."
+          },
+          {
+            "id": "f1c1333e-a5ab-4999-b659-8dc467d2f279",
+            "order_index": 2,
+            "prompt": "Running db.fsyncLock() blocks write operations only on the specific database currently selected in the mongo shell.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Because fsyncLock freezes writes across every database on the instance and enqueues incoming operations"
+            },
+            "explanation": "Đoạn C nêu rõ fsyncLock đóng băng mọi thao tác ghi trên TẤT CẢ các database của instance, không riêng database đang chọn."
+          },
+          {
+            "id": "c6a9e0b4-de83-4e74-817a-18a08a98055d",
+            "order_index": 3,
+            "prompt": "MongoDB Ops Manager automatically encrypts all archived LVM snapshots using AES-256 before transferring them off-system.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "while self-managed enterprises can utilize Cloud Manager or on-premise Ops Manager."
+            },
+            "explanation": "Đoạn A chỉ đề cập Ops Manager là giải pháp on-premise cho doanh nghiệp tự quản lý, hoàn toàn không nhắc đến mã hóa AES-256 cho LVM snapshot."
+          },
+          {
+            "id": "21a869c0-5e6e-4d66-90d3-9c0ff17cf796",
+            "order_index": 4,
+            "prompt": "Starting with MongoDB 4.2, mongodump and mongorestore are not supported for backing up sharded clusters.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Crucially, from MongoDB 4.2 onward, mongodump and mongorestore are unsupported for sharded clusters because they cannot preserve cross-shard transaction atomicity."
+            },
+            "explanation": "Đoạn D xác nhận từ MongoDB 4.2 trở đi, mongodump và mongorestore không còn được hỗ trợ cho sharded cluster do không đảm bảo tính nguyên tử giao dịch xuyên shard."
+          }
+        ]
+      },
+      {
+        "id": "e28921a2-2676-4d86-9de8-3408bb783e98",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each operational requirement or behavior (Questions 5–8) with the corresponding MongoDB tool or option (A–E).",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "MongoDB Atlas continuous backups"
+          },
+          {
+            "id": "B",
+            "text": "--directoryperdb"
+          },
+          {
+            "id": "C",
+            "text": "--oplog and --oplogReplay"
+          },
+          {
+            "id": "D",
+            "text": "Cluster balancer"
+          },
+          {
+            "id": "E",
+            "text": "mongod.lock"
+          }
+        ],
+        "items": [
+          {
+            "id": "fc30d7bb-9bf7-456c-8f78-11ac50607be3",
+            "order_index": 5,
+            "prompt": "Enables backing up or restoring a single database by copying its dedicated subdirectory after a clean shutdown",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Partial copies of individual databases are feasible only when mongod is configured with the --directoryperdb option and stopped cleanly."
+            },
+            "explanation": "Đoạn C nêu rõ chỉ khi dùng tùy chọn --directoryperdb và tắt mongod sạch mới có thể sao chép từng database riêng lẻ."
+          },
+          {
+            "id": "30a96e78-e9fb-4994-821d-3b629f23ff71",
+            "order_index": 6,
+            "prompt": "Must be disabled prior to backing up or restoring a sharded deployment to prevent chunk movement",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Before executing either a backup or a restore on a sharded deployment, operators must disable the cluster balancer so migrating chunks do not produce an inconsistent state."
+            },
+            "explanation": "Đoạn E yêu cầu tắt cluster balancer trước khi backup hoặc restore sharded cluster để tránh chunk di chuyển gây mất nhất quán."
+          },
+          {
+            "id": "2647b051-a9cb-4ac2-8b95-4379e53f7834",
+            "order_index": 7,
+            "prompt": "Provides incremental backups lagging behind live cluster operations by just a few seconds",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "MongoDB Atlas offers continuous incremental backups that trail live operations by only a few seconds alongside localized cloud provider snapshots"
+            },
+            "explanation": "Đoạn A mô tả continuous incremental backups của MongoDB Atlas chỉ trễ vài giây so với dữ liệu đang chạy."
+          },
+          {
+            "id": "9ec4a240-4d5c-42bf-b848-b878a968da2f",
+            "order_index": 8,
+            "prompt": "Required pair of flags when taking and restoring a consistent point-in-time mongodump on a replica set",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "On replica sets, mongodump requires the --oplog flag to record concurrent writes, paired with mongorestore --oplogReplay and manual reconstruction of the capped local.oplog.rs collection during recovery."
+            },
+            "explanation": "Đoạn D nêu rõ cặp cờ --oplog (lúc dump) và --oplogReplay (lúc restore) để đảm bảo point-in-time snapshot trên replica set."
+          }
+        ]
+      },
+      {
+        "id": "d6e61c0d-92c3-443d-a83f-adc574a6d4e6",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "heading": "Operational Pitfalls in WiredTiger Snapshots and Logical Recovery",
+            "body": "Under the WiredTiger storage engine, data files reflect a consistent state at each checkpoint occurring every {{gap_9}}. If administrators use db.fsyncLock() with authentication enabled, they must keep their {{gap_10}} open until unlocking, and they must remove any stale {{gap_11}} from the restored snapshot before restarting. Finally, db.fsyncLock() must never be paired with {{gap_12}}, as doing so can cause the backup utility to hang indefinitely."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "1ee2558d-8778-4581-a420-30d1f99e99f5",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "minute"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Under the WiredTiger storage engine, data files reflect a consistent state as of the last periodic checkpoint, which occurs every minute."
+            },
+            "explanation": "Đoạn B cho biết checkpoint định kỳ của WiredTiger diễn ra mỗi phút ('every minute')."
+          },
+          {
+            "id": "f079fb35-3d17-4463-8611-9dadab47993b",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "mongo shell",
+              "shell session"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "administrators using authentication must never close their mongo shell session before calling db.fsyncUnlock(), as reconnecting while locked may prove impossible."
+            },
+            "explanation": "Đoạn C cảnh báo khi bật xác thực không được đóng phiên 'mongo shell' (hoặc 'shell session') trước khi gọi db.fsyncUnlock()."
+          },
+          {
+            "id": "0d6faae9-2b06-4ed3-b7e4-89b835c00a71",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "mongod.lock",
+              "mongod.lock file"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "restored snapshots created under fsyncLock retain a stale mongod.lock file that must be removed before startup"
+            },
+            "explanation": "Đoạn C nêu rõ snapshot tạo khi dùng fsyncLock sẽ giữ lại file 'mongod.lock' cũ cần xóa trước khi khởi động lại."
+          },
+          {
+            "id": "e958d495-8e95-410f-bd37-c16255bc9eeb",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "mongodump"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "mongodump is slower than volume snapshots, must never be combined with db.fsyncLock() lest it hang indefinitely"
+            },
+            "explanation": "Đoạn D cảnh báo tuyệt đối không kết hợp db.fsyncLock() với 'mongodump' vì có thể làm công cụ này bị treo vô thời hạn."
+          }
+        ]
+      }
+    ]
+  }
+}

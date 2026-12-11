@@ -1,0 +1,905 @@
+{
+  "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+  "chapter_number": 22,
+  "slug": "ch-22-monitoring-mongodb",
+  "title": "Chương 22: Monitoring MongoDB (Giám sát hiệu năng MongoDB)",
+  "summary": "Chương 22 trình bày phương pháp giám sát toàn diện hệ thống MongoDB thông qua Ops Manager, Atlas và dịch vụ giám sát miễn phí: theo dõi 3 loại bộ nhớ (resident, virtual, mapped trên MMAP/WiredTiger), phân tích page faults và I/O wait, tính toán và giữ working set trong RAM, chẩn đoán CPU bão hòa do thiếu index và cơ chế 128 vé đồng thời của WiredTiger, xử lý cạn kiệt dung lượng đĩa ($indexStats, compaction, directoryperdb), cùng phân tích replication lag (stuck, phantom lag) và độ dài oplog an toàn.",
+  "questions": [
+    {
+      "id": "162db916-de51-4164-a32b-a3b18d9d18ae",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Trên một cụm MongoDB sử dụng storage engine WiredTiger (từ bản 4.0 trở đi), giá trị của chỉ số `mapped memory` trong biểu đồ giám sát sẽ hiển thị như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bằng 0 vì `mapped memory` chỉ áp dụng cho storage engine MMAP cũ"
+        },
+        {
+          "id": "b",
+          "text": "Luôn lớn gấp đôi `virtual memory` khi tập dữ liệu vượt quá dung lượng RAM"
+        },
+        {
+          "id": "c",
+          "text": "Tăng tuyến tính theo số lượng kết nối đồng thời của ứng dụng client"
+        },
+        {
+          "id": "d",
+          "text": "Xấp xỉ 90% tổng dung lượng ổ đĩa trống còn lại trên máy chủ"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Chỉ số `mapped memory` phản ánh các tệp dữ liệu được ánh xạ vào không gian địa chỉ khi dùng engine MMAP cũ (trước MongoDB 4.0). Với WiredTiger, cơ chế quản lý bộ nhớ khác biệt hoàn toàn nên `mapped memory` luôn bằng 0. Các phương án b, c, d đều nhầm lẫn với `virtual memory`, connection pool hoặc disk usage. (Tham chiếu: Chương 22 – Mục Tracking Memory Usage)"
+    },
+    {
+      "id": "3c5b7b6c-7dc4-467c-8aab-5ddf48c24b32",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Dịch vụ giám sát miễn phí tích hợp sẵn của MongoDB (free monitoring service) có đặc điểm nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu trữ dữ liệu giám sát vĩnh viễn cho các cụm sharded cluster quy mô lớn"
+        },
+        {
+          "id": "b",
+          "text": "Giám sát standalone hoặc replica set và giữ dữ liệu trong 24 giờ sau khi tải lên"
+        },
+        {
+          "id": "c",
+          "text": "Tự động thêm shard mới khi dung lượng ổ đĩa đạt ngưỡng 95%"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ thu thập nhật ký lỗi ứng dụng mà không ghi nhận CPU hay bộ nhớ"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Free monitoring service của MongoDB hỗ trợ standalone và replica set, cung cấp các số liệu tổng quan về thời gian thực thi, RAM, CPU và số lượng thao tác, đồng thời lưu dữ liệu trong vòng 24 giờ kể từ lúc upload. Nó không lưu vĩnh viễn, không hỗ trợ tự động sharding và có theo dõi CPU/RAM. (Tham chiếu: Chương 22 – Mục Monitoring MongoDB)"
+    },
+    {
+      "id": "3a85e5c8-40ed-4bfc-9a81-30f84cdb94fd",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Lệnh nào trong `mongo` shell giúp kiểm tra tổng số lần MongoDB phải đọc dữ liệu từ đĩa cứng do không có sẵn trong RAM (`page_faults`) kể từ khi khởi động?",
+      "options": [
+        {
+          "id": "a",
+          "text": "db.stats().wiredTiger.pageFaults"
+        },
+        {
+          "id": "b",
+          "text": "db.adminCommand({\"compaction\": 1})[\"disk_info\"]"
+        },
+        {
+          "id": "c",
+          "text": "db.adminCommand({\"serverStatus\": 1})[\"extra_info\"]"
+        },
+        {
+          "id": "d",
+          "text": "rs.status().members[0].pageFaults"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trường `extra_info.page_faults` trong đầu ra của lệnh `db.adminCommand({\"serverStatus\": 1})` thống kê số lần xảy ra page fault kể từ lúc `mongod` khởi chạy. Các lệnh ở phương án a, b, d đều sai cú pháp hoặc không chứa bộ đếm `page_faults`. (Tham chiếu: Chương 22 – Mục Tracking Page Faults)"
+    },
+    {
+      "id": "dd7f7ee7-75ea-4acb-92fb-7a1737fc5411",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "prompt": "Một hệ thống thương mại điện tử có tổng dữ liệu 600 GB, trong đó tập dữ liệu hoạt động thường xuyên (working set) chiếm 45 GB nhưng máy chủ chỉ có 32 GB RAM. Hiện tượng gì sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB tự động nén 45 GB xuống vừa khít 32 GB RAM mà không cần đọc đĩa"
+        },
+        {
+          "id": "b",
+          "text": "Dữ liệu ít dùng bị xóa vĩnh viễn khỏi ổ đĩa để nhường chỗ cho working set"
+        },
+        {
+          "id": "c",
+          "text": "Quá trình preheating sẽ khóa toàn bộ các thao tác ghi cho đến khi nâng cấp RAM"
+        },
+        {
+          "id": "d",
+          "text": "Xảy ra hiện tượng tráo trang liên tục (constant churn) giữa RAM và đĩa, làm hiệu năng bất ổn"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi working set (45 GB) lớn hơn RAM vật lý (32 GB), mỗi lần dữ liệu ít dùng hoặc phần khác của working set được nạp vào RAM, các trang working set đang có sẽ bị đẩy ra (evicted). Sự tráo đổi qua lại liên tục này gây ra `constant churn` từ đĩa, khiến độ trễ truy vấn không còn ổn định. (Tham chiếu: Chương 22 – Mục Some Working Set Examples)"
+    },
+    {
+      "id": "3e18ce2a-334e-4613-961f-9427cf3680fc",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Sau khi triển khai bản cập nhật mới cho ứng dụng, kỹ sư vận hành thấy chỉ số CPU `user`/`system` tăng vọt tiệm cận 100% (nhân với số nhân CPU) trong khi `page_faults` vẫn thấp. Nguyên nhân phổ biến nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thiếu index cho một truy vấn được gọi thường xuyên trong phiên bản mới"
+        },
+        {
+          "id": "b",
+          "text": "Oplog trên replica set bị cấu hình dài hơn 24 giờ"
+        },
+        {
+          "id": "c",
+          "text": "Máy chủ đang bật tùy chọn `directoryperdb` cho cơ sở dữ liệu phụ"
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống đang có quá ít thao tác ghi (underloaded) gây ra nhiễu lấy mẫu"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Khi `page_faults` thấp (dữ liệu đã nằm trong RAM) nhưng CPU `user`/`system` tăng cao sát ngưỡng tối đa, MongoDB đang tốn nhiều chu kỳ CPU để quét toàn bộ collection trong RAM do thiếu index hỗ trợ cho câu truy vấn mới. Các phương án b, c, d không gây bão hòa CPU khi đọc. (Tham chiếu: Chương 22 – Mục Tracking Performance)"
+    },
+    {
+      "id": "deff6a40-8a57-4e61-a0b2-e89571060d54",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 6,
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về cơ chế điều phối luồng (ticketing system) của storage engine WiredTiger?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mặc định WiredTiger cấp phát 128 read tickets và 128 write tickets"
+        },
+        {
+          "id": "b",
+          "text": "Khi số lượng available tickets giảm về 0, các thao tác mới sẽ phải xếp hàng chờ (queue)"
+        },
+        {
+          "id": "c",
+          "text": "Có thể theo dõi qua `wiredTiger.concurrentTransactions.read.available` và `write.available` trong `serverStatus`"
+        },
+        {
+          "id": "d",
+          "text": "WiredTiger chỉ cho phép tối đa 1 thao tác ghi tại một thời điểm trên toàn bộ database"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "WiredTiger hỗ trợ document-level concurrency (cho phép nhiều thao tác ghi đồng thời trên cùng collection, nên d sai) và dùng cơ chế vé (128 read / 128 write mặc định) để tránh starvation. Khi `available` về 0, các request tiếp theo sẽ bị đưa vào hàng đợi. (Tham chiếu: Chương 22 – Mục Tracking Performance)"
+    },
+    {
+      "id": "bf0769d0-3379-4c80-891c-166b6c28b213",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Chỉ số `I/O wait` trên biểu đồ CPU tăng cao và dao động sát mức 100% phản ánh điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CPU đang xử lý tính toán Aggregation quá nặng trong RAM"
+        },
+        {
+          "id": "b",
+          "text": "Ổ đĩa cứng đang bị quá tải vì CPU phải chờ quá lâu để đọc/ghi dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "Mạng nội bộ giữa primary và secondary đang bị mất gói tin hoàn toàn"
+        },
+        {
+          "id": "d",
+          "text": "Quá trình preheating working set đã hoàn tất và hệ thống đang rảnh"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "`I/O wait` đo thời gian CPU ở trạng thái nhàn rỗi để chờ phản hồi từ ổ đĩa. Một lượng nhỏ là bình thường, nhưng nếu `I/O wait` tiến sát 100%, điều đó chứng tỏ đĩa cứng đã chạm ngưỡng quá tải (tipping point) và gây tắc nghẽn nghiêm trọng. (Tham chiếu: Chương 22 – Mục I/O Wait)"
+    },
+    {
+      "id": "c128fa09-9474-460f-a513-e9b87741d460",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 8,
+      "question_type": "multi_select",
+      "prompt": "Khi ổ đĩa của cụm MongoDB sắp hết dung lượng trống, những giải pháp nào sau đây là hợp lệ để xử lý?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng `$indexStats` để tìm và xóa bỏ các index không được sử dụng"
+        },
+        {
+          "id": "b",
+          "text": "Chạy compaction trên secondary nếu vừa xóa lượng lớn dữ liệu/index không thay thế lại"
+        },
+        {
+          "id": "c",
+          "text": "Nếu dùng `directoryperdb`, di chuyển database tăng trưởng nhanh sang ổ đĩa riêng rồi mount lại"
+        },
+        {
+          "id": "d",
+          "text": "Xóa index `_id` trên các collection lớn để giải phóng không gian lưu trữ"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Ta có thể thêm shard, xóa index thừa (kiểm tra bằng `$indexStats`), chạy compaction trên secondary, nâng cấp/thay thế ổ đĩa luân phiên từng member hoặc tách database ra ổ riêng với `directoryperdb`. Tuyệt đối không xóa index `_id` (và cũng không thể xóa trừ khi drop collection) vì replication bắt buộc phải có `_id` index. (Tham chiếu: Chương 22 – Mục Tracking Free Space)"
+    },
+    {
+      "id": "cb52ee64-b9ac-4b3c-a909-9749cd783b32",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Trên biểu đồ `Replication Lag`, đường đồ thị tăng dốc đứng với tốc độ chính xác 1 giây mỗi giây (one second per second) báo hiệu tình trạng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hệ thống đang quá ít thao tác ghi nên tạo ra độ trễ ảo (phantom lag)"
+        },
+        {
+          "id": "b",
+          "text": "Secondary vẫn đang sao chép bình thường nhưng chậm hơn primary một chút"
+        },
+        {
+          "id": "c",
+          "text": "Quá trình replication trên secondary đã bị kẹt hoàn toàn (stuck)"
+        },
+        {
+          "id": "d",
+          "text": "Oplog trên primary đã được mở rộng lên hơn 1 tháng dữ liệu"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Khi secondary ngừng áp dụng được các thao tác mới (stuck replication), timestamp thao tác cuối trên secondary đứng yên trong khi đồng hồ thực và primary vẫn trôi, làm độ trễ tăng đúng 1 giây sau mỗi giây. Nguyên nhân thường gặp là lỗi mạng hoặc thiếu index `_id` trên một collection. (Tham chiếu: Chương 22 – Mục Monitoring Replication)"
+    },
+    {
+      "id": "4ac1cf97-2e8e-47be-96e7-49edd66c3052",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Nếu phát hiện một collection trên replica set bị thiếu index `_id` làm tắc nghẽn replication, quy trình khắc phục đúng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy lệnh `createIndex({_id: 1})` trực tiếp trên primary khi đang bật replication"
+        },
+        {
+          "id": "b",
+          "text": "Tách server khỏi replica set, khởi động ở chế độ standalone rồi tạo unique index cho `_id`"
+        },
+        {
+          "id": "c",
+          "text": "Giảm kích thước oplog xuống dưới 6 giờ để secondary tự bỏ qua collection đó"
+        },
+        {
+          "id": "d",
+          "text": "Đổi write concern sang `w: 0` để primary không chờ secondary đồng bộ"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Để khôi phục index `_id` bị thiếu, cần đưa node ra khỏi replica set, khởi động lại dưới dạng standalone server và tạo index `_id` ở dạng `unique` (một khi đã tạo, index `_id` không thể bị sửa hoặc xóa nếu không drop cả collection). (Tham chiếu: Chương 22 – Mục Monitoring Replication)"
+    },
+    {
+      "id": "bc4b7e6a-bad6-4d8c-99d0-b2be542abad1",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Một môi trường staging rất ít tải (chỉ có 1 lệnh ghi mỗi vài phút) thỉnh thoảng xuất hiện các đỉnh nhọn bất thường trên biểu đồ `Replication Lag`. Nguyên nhân của hiện tượng \"phantom lag\" này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Do ổ đĩa của secondary bị phân mảnh nặng nề"
+        },
+        {
+          "id": "b",
+          "text": "Do sai lệch thời điểm lấy mẫu giữa primary và secondary khi tần suất ghi quá thưa"
+        },
+        {
+          "id": "c",
+          "text": "Do WiredTiger hết toàn bộ 128 write tickets"
+        },
+        {
+          "id": "d",
+          "text": "Do primary tự động tạm dừng replication để ưu tiên đọc"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Độ trễ replication được tính bằng hiệu số giữa timestamp thao tác cuối trên primary và secondary. Khi hệ thống quá ít lệnh ghi, việc lấy mẫu trên secondary ngay trước khi primary ghi một lệnh mới khiến độ trễ trông như tăng vọt vài phút dù thực tế không có tắc nghẽn. Tăng tần suất ghi sẽ làm biến mất các đỉnh giả này. (Tham chiếu: Chương 22 – Mục Monitoring Replication)"
+    },
+    {
+      "id": "a475a17a-038c-4a48-86e5-3760b37f03f5",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Khi một replica set đang chịu tải ghi quá cao làm secondary bị tụt hậu dần, hành vi mặc định của primary là gì và làm sao để hãm bớt tốc độ ghi?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Primary không tự động hãm tốc độ ghi; có thể dùng tham số `w` trong write concern để điều tiết"
+        },
+        {
+          "id": "b",
+          "text": "Primary tự động ngắt kết nối client cho đến khi lag trở về 0 ms"
+        },
+        {
+          "id": "c",
+          "text": "Primary luôn ưu tiên tiến trình replication hơn mọi thao tác ghi từ ứng dụng"
+        },
+        {
+          "id": "d",
+          "text": "Primary tự động chuyển toàn bộ thao tác ghi sang cho secondary xử lý"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Primary không tự hãm lệnh ghi để chờ secondary bắt kịp, thậm chí MongoDB ưu tiên ghi hơn đọc nên replication có thể bị thiếu tài nguyên trên primary. Để ép primary chậm lại một phần theo tốc độ đồng bộ của secondary, ta có thể cấu hình tham số `\"w\"` trong write concern (hoặc giảm tải đọc trên secondary). (Tham chiếu: Chương 22 – Mục Monitoring Replication)"
+    },
+    {
+      "id": "a3c217d9-4153-41f2-b3eb-9a9edd43214f",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 13,
+      "question_type": "multi_select",
+      "prompt": "Những nguyên tắc nào sau đây ĐÚNG khi đánh giá và cấu hình độ dài `oplog` (oplog length) cho các thành viên trong replica set?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi thành viên có khả năng trở thành primary nên có độ dài oplog lớn hơn 1 ngày"
+        },
+        {
+          "id": "b",
+          "text": "Thành viên đóng vai trò sync source phải có oplog dài hơn thời gian hoàn tất một lần initial sync"
+        },
+        {
+          "id": "c",
+          "text": "Oplog hầu như không tiêu tốn RAM nên có thể đặt dài nhất có thể trong giới hạn dung lượng đĩa"
+        },
+        {
+          "id": "d",
+          "text": "Oplog từ 6 đến 11 giờ là mức lý tưởng tối đa cho mọi hệ thống có lưu lượng thay đổi theo ngày"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Oplog cần dài hơn 1 ngày cho các node có thể lên primary, dài hơn thời gian initial sync cho các node làm sync source, và nên tận dụng đĩa để đặt thật dài vì oplog hầu như không tốn RAM. Mức 6–11 giờ là quá ngắn và dễ gây rủi ro khi bảo trì hoặc vào giờ cao điểm (nên d sai). (Tham chiếu: Chương 22 – Mục Monitoring Replication)"
+    },
+    {
+      "id": "bc27c787-630b-4341-bef3-cbc6f4a058f9",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Một ứng dụng tạo mới 2 GB dữ liệu mỗi tuần, nhưng thống kê cho thấy người dùng chỉ truy cập thường xuyên khoảng 800 MB dữ liệu mới mỗi tuần trong vòng 4 tuần gần nhất. Kích thước `working set` ước tính (kèm dự phòng cho index) là khoảng bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khoảng 800 MB (chỉ tính dữ liệu tuần gần nhất)"
+        },
+        {
+          "id": "b",
+          "text": "Khoảng 2 GB (tổng dữ liệu sinh ra trong 1 tuần)"
+        },
+        {
+          "id": "c",
+          "text": "Khoảng 5 GB (3.2 GB dữ liệu hoạt động trong 4 tuần cộng thêm phần dư cho index)"
+        },
+        {
+          "id": "d",
+          "text": "Khoảng 8 GB (toàn bộ 2 GB × 4 tuần chưa tính index)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Working set chỉ tính phần dữ liệu và index thực sự được truy cập thường xuyên: 800 MB/tuần × 4 tuần = 3.2 GB, cộng thêm một khoảng dự phòng (fudge factor) cho index nên rơi vào khoảng 5 GB. (Tham chiếu: Chương 22 – Mục Calculating the Working Set)"
+    },
+    {
+      "id": "948ef2ab-61c2-4c86-831b-29a4223af41e",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "prompt": "Trong thứ tự ưu tiên từ nhanh nhất đến chậm nhất về mức độ lưu trữ dữ liệu trong RAM của MongoDB, những nhận định nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đưa toàn bộ tập dữ liệu (entire dataset) vào RAM cho tốc độ nhanh nhất nhưng thường quá đắt đỏ"
+        },
+        {
+          "id": "b",
+          "text": "Đưa working set (dữ liệu và index phục vụ ~90% truy vấn) vào RAM là lựa chọn phổ biến và cân bằng nhất"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ giữ index (hoặc working set của index) trong RAM sẽ chậm hơn so với giữ cả working set dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "Không giữ tập con dữ liệu hữu ích nào trong RAM vẫn cho tốc độ tương đương khi dùng WiredTiger"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Thứ tự hiệu năng từ nhanh đến chậm là: toàn bộ dataset trong RAM -> working set trong RAM (phổ biến nhất) -> chỉ index trong RAM -> chỉ working set của index trong RAM -> không có tập con hữu ích nào trong RAM (rất chậm, cần tránh). (Tham chiếu: Chương 22 – Mục Calculating the Working Set)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "97bd225d-83cd-4f4e-97b5-1925e4fad34d",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 1,
+      "front_text": "Ba chỉ số bộ nhớ MongoDB được báo cáo trong Ops Manager là gì?",
+      "back_text": "1. Resident memory (RAM vật lý MongoDB đang giữ)\n2. Virtual memory (không gian địa chỉ ảo do OS cấp)\n3. Mapped memory (chỉ dùng cho MMAP cũ; luôn bằng 0 với WiredTiger).",
+      "hint": "Ba loại bộ nhớ"
+    },
+    {
+      "id": "164c0bc1-4f44-4f3b-8fb6-ffbc95731195",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 2,
+      "front_text": "Page fault là gì và lệnh nào kiểm tra số page fault của MongoDB?",
+      "back_text": "Page fault xảy ra khi trang dữ liệu cần đọc chưa có trong RAM nên hệ thống phải nạp từ đĩa.\nKiểm tra bằng: `db.adminCommand({\"serverStatus\": 1})[\"extra_info\"]` (trường `page_faults`).",
+      "hint": "Đọc trang từ đĩa"
+    },
+    {
+      "id": "1a47b613-1280-4aed-8c67-3da702aa1b56",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 3,
+      "front_text": "Tại sao `page_faults` tăng cao trở nên nguy hiểm khi đĩa chạm ngưỡng quá tải?",
+      "back_text": "Tải của đĩa không tăng tuyến tính: qua điểm tới hạn (tipping point), mỗi thao tác phải xếp hàng lâu hơn, tạo phản ứng dây chuyền làm hiệu năng sụt giảm nhanh chóng.",
+      "hint": "Điểm tới hạn của đĩa"
+    },
+    {
+      "id": "b7f636c6-a4d7-4501-8d3c-279838d2f743",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 4,
+      "front_text": "Chỉ số `I/O wait` tiệm cận 100% cho biết điều gì?",
+      "back_text": "CPU đang phải chờ ổ đĩa quá nhiều và ổ đĩa đã bị quá tải (disk bottleneck).",
+      "hint": "CPU chờ ổ đĩa"
+    },
+    {
+      "id": "a79c2371-8c94-4789-af5d-a7f304de4941",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 5,
+      "front_text": "Working set trong MongoDB là gì?",
+      "back_text": "Là tập hợp dữ liệu và index được ứng dụng truy cập thường xuyên (thường phục vụ khoảng 90% lượng request).",
+      "hint": "Tập dữ liệu nóng"
+    },
+    {
+      "id": "3046ee48-f704-4395-81e3-94a25ea36543",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 6,
+      "front_text": "Quá trình `preheating` và hiện tượng `constant churn` khác nhau thế nào?",
+      "back_text": "`Preheating`: nạp sẵn working set vào RAM khi ứng dụng mới chạy.\n`Constant churn`: working set > RAM nên dữ liệu nóng bị đẩy ra đĩa liên tục khi nạp dữ liệu khác.",
+      "hint": "Đủ RAM vs thiếu RAM"
+    },
+    {
+      "id": "d5102cee-1429-4e59-ab7e-a08e100512ce",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 7,
+      "front_text": "CPU `user`/`system` sát 100% (× số nhân) nhưng `page_faults` thấp thường do nguyên nhân nào?",
+      "back_text": "Do thiếu index trên một câu truy vấn thường xuyên, khiến MongoDB phải quét collection tốn CPU trong RAM.",
+      "hint": "Bão hòa CPU khi đọc"
+    },
+    {
+      "id": "8728993c-5d11-4791-86d8-159b6b8f2d4f",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 8,
+      "front_text": "Cơ chế ticketing của WiredTiger cấp mặc định bao nhiêu vé và theo dõi ở đâu?",
+      "back_text": "Mặc định 128 read tickets và 128 write tickets.\nTheo dõi qua `wiredTiger.concurrentTransactions.read.available` và `write.available` trong `serverStatus`.",
+      "hint": "Giới hạn luồng WiredTiger"
+    },
+    {
+      "id": "19dd8cb0-4c2e-4b58-9beb-5805074f78b1",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 9,
+      "front_text": "Hàng đợi (read/write queue) luôn cao và không giảm báo hiệu điều gì?",
+      "back_text": "Tiến trình `mongod` không theo kịp tải hiện tại; cần giảm tải hoặc tối ưu/mở rộng máy chủ ngay.",
+      "hint": "Hàng đợi khóa kéo dài"
+    },
+    {
+      "id": "c71e0eae-b626-4b04-bb5c-66904ad342ac",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 10,
+      "front_text": "Aggregation stage nào giúp tìm ra các index không sử dụng để xóa khi thiếu dung lượng đĩa?",
+      "back_text": "`$indexStats`\nGiúp thống kê tần suất sử dụng từng index trên một collection cụ thể.",
+      "hint": "Tìm index dư thừa"
+    },
+    {
+      "id": "56ecffd9-fc26-4aa6-8961-843f67cbe628",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 11,
+      "front_text": "Khi nào thao tác `compaction` trên secondary mới thực sự hữu ích để giải phóng dung lượng đĩa?",
+      "back_text": "Chỉ hữu ích khi một lượng lớn dữ liệu hoặc index đã bị xóa khỏi collection và sẽ không được chèn thay thế lại.",
+      "hint": "Thu hồi không gian đĩa"
+    },
+    {
+      "id": "dfb6964d-d2fc-417a-8f5f-64a54bbe6e08",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 12,
+      "front_text": "Tùy chọn `directoryperdb` giúp ích gì khi một database tăng trưởng quá nhanh?",
+      "back_text": "Cho phép di chuyển riêng database tăng trưởng nhanh sang một ổ đĩa mới rồi mount nó thành thư mục con trong data directory mà không phải dời toàn bộ dữ liệu khác.",
+      "hint": "Tách ổ đĩa theo DB"
+    },
+    {
+      "id": "9d0f82e6-49c3-488e-8573-310b3035392d",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 13,
+      "front_text": "Replication lag được tính như thế nào và tốc độ tăng 1 giây/giây có ý nghĩa gì?",
+      "back_text": "Tính bằng `(thời gian op cuối trên primary) - (thời gian op cuối trên secondary)`.\nTăng đúng 1 giây/giây nghĩa là replication đã bị kẹt hoàn toàn (stuck).",
+      "hint": "Độ trễ đồng bộ replica"
+    },
+    {
+      "id": "23379a6d-d492-4fa7-82fa-7131d2e7c3b9",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 14,
+      "front_text": "Cách xử lý khi replication bị kẹt do collection thiếu index `_id`?",
+      "back_text": "Tách node khỏi replica set, khởi động ở chế độ standalone, tạo unique index cho `_id`, sau đó đưa lại vào replica set.",
+      "hint": "Khôi phục index bắt buộc"
+    },
+    {
+      "id": "be0612c7-1489-4951-850b-4ee594865317",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 15,
+      "front_text": "Hiện tượng \"phantom lag\" trên hệ thống cực ít tải (underloaded) là gì?",
+      "back_text": "Các đỉnh lag giả trên biểu đồ do tần suất ghi quá thưa (vài phút 1 lệnh) kết hợp thời điểm lấy mẫu lệch giữa primary và secondary.",
+      "hint": "Độ trễ ảo ít tải"
+    },
+    {
+      "id": "1f5e61fe-b375-47e0-bba2-4701b2a8a3e6",
+      "chapter_id": "ef4ab846-7783-4ff1-ada5-754e908d78e4",
+      "order_index": 16,
+      "front_text": "Hai ngưỡng thời gian tối thiểu khuyến nghị cho độ dài `oplog` là gì?",
+      "back_text": "1. Lớn hơn 1 ngày đối với node có thể làm primary.\n2. Lâu hơn thời gian chạy initial sync đối với node làm sync source (oplog hầu như không tốn RAM).",
+      "hint": "Độ dài oplog an toàn"
+    }
+  ],
+  "reading": {
+    "id": "41e651ff-4192-4a9c-b7b9-838acdd5ba1f",
+    "title": "Observability, Memory Dynamics, and Replication Health in MongoDB Deployments",
+    "word_count": 517,
+    "estimated_minutes": 5,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Effective observability is an essential prerequisite before deploying MongoDB into production, enabling operators to track resource consumption and trigger alerts before anomalies escalate into outages. Platforms such as MongoDB Ops Manager and MongoDB Atlas expose fine-grained telemetry, while MongoDB's free monitoring service retains coarse-grained metrics—including CPU utilization, memory footprint, operation counts, and execution times—for 24 hours on standalone servers and replica sets. Regardless of the chosen tooling, establishing historical baselines allows teams to distinguish normal operational variance from genuine performance degradation."
+      },
+      {
+        "label": "B",
+        "text": "Because reading from RAM is orders of magnitude faster than fetching blocks from disk, memory behavior is the primary determinant of database latency. Monitoring tools typically report resident, virtual, and mapped memory; however, mapped memory is strictly an artifact of the legacy MMAP storage engine and remains zero under WiredTiger. When a requested page is absent from physical RAM, the operating system triggers a page fault to copy it from disk, tracked cumulatively via the extra_info.page_faults field in serverStatus. Occasional faults are benign, yet once disk load crosses a non-linear tipping point, queues lengthen rapidly and CPU I/O wait climbs toward 100 percent. To sustain predictable speed, the active working set—the core data and indexes serving roughly 90 percent of queries—must fit comfortably inside RAM; otherwise, frequent evictions produce constant disk churn."
+      },
+      {
+        "label": "C",
+        "text": "Memory saturation is not the sole source of query slowdowns; CPU utilization and lock contention provide equally vital diagnostic signals. Because WiredTiger is multithreaded, it harnesses multiple processor cores more aggressively than MMAP, yet user or system CPU time approaching 100 percent across all cores alongside low page faults typically points to a missing index forcing full collection scans. Concurrently, WiredTiger regulates document-level concurrency through a ticketing mechanism that allocates 128 read tickets and 128 write tickets by default to prevent thread starvation. Administrators inspect wiredTiger.concurrentTransactions.read.available and write.available in serverStatus to detect when ticket depletion forces incoming operations into read and write queues."
+      },
+      {
+        "label": "D",
+        "text": "Proactive capacity planning also requires tracking free disk space rather than reacting after storage is exhausted. When drives approach capacity, operators can add shards, prune unused indexes identified via the $indexStats aggregation stage, or run compaction on a secondary after large deletions. Additional options include rolling disk upgrades across replica set members or isolating a rapidly growing database on a dedicated volume using the directoryperdb configuration. Scheduling these interventions well in advance ensures teams have sufficient time to capture backups and rotate replica set members without service disruption."
+      },
+      {
+        "label": "E",
+        "text": "In replicated deployments, two metrics govern fault tolerance: replication lag and oplog length. Replication lag measures the timestamp gap between the latest operation applied on the primary and that on a secondary. A slope increasing at exactly one second per second indicates stuck replication, often caused by network partitions or a missing unique _id index, which must be rebuilt in standalone mode. Conversely, underloaded systems with sparse writes may exhibit phantom lag spikes due to sampling intervals. Because primaries do not throttle writes to assist lagging secondaries, operators may apply write concern \"w\" for backpressure and maintain an oplog exceeding one day—or longer than an initial sync—since oplog storage consumes virtually no RAM."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_headings",
+      "table_completion"
+    ],
+    "selection_rationale": "Bài đọc tổng hợp các trụ cột giám sát MongoDB từ bộ nhớ, CPU/hàng đợi, dung lượng đĩa đến replication. Dạng True/False/Not Given kiểm tra độ chính xác khi đọc chi tiết kỹ thuật; Matching Headings đánh giá khả năng nắm bắt chủ đề từng đoạn văn; Table Completion hệ thống hóa các chỉ số, trường lệnh `serverStatus` và ngưỡng cảnh báo.",
+    "sections": [
+      {
+        "id": "a966d24d-8932-4a4e-b90e-1d8d8390632f",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "428498d9-7cfb-4ecc-a610-074f8e29ef54",
+            "order_index": 1,
+            "prompt": "MongoDB's free monitoring service stores telemetry data for 24 hours for both standalone instances and replica sets.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "while MongoDB's free monitoring service retains coarse-grained metrics—including CPU utilization, memory footprint, operation counts, and execution times—for 24 hours on standalone servers and replica sets."
+            },
+            "explanation": "Đoạn A khẳng định dịch vụ giám sát miễn phí lưu số liệu tổng quan trong 24 giờ cho cả standalone server và replica set."
+          },
+          {
+            "id": "dd0d68d5-3da3-42b9-86de-a7231476911e",
+            "order_index": 2,
+            "prompt": "Under the WiredTiger storage engine, mapped memory typically grows to twice the size of resident memory.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "mapped memory is strictly an artifact of the legacy MMAP storage engine and remains zero under WiredTiger."
+            },
+            "explanation": "Đoạn B nêu rõ `mapped memory` chỉ thuộc về MMAP cũ và luôn bằng 0 khi dùng WiredTiger."
+          },
+          {
+            "id": "0cce677a-6d87-4e88-9df6-73e8bc9475cb",
+            "order_index": 3,
+            "prompt": "MongoDB Ops Manager automatically creates missing indexes whenever CPU usage reaches 100 percent.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "user or system CPU time approaching 100 percent across all cores alongside low page faults typically points to a missing index forcing full collection scans."
+            },
+            "explanation": "Đoạn C chỉ nêu CPU cao kèm page fault thấp là dấu hiệu thiếu index, không hề nói Ops Manager tự động tạo index."
+          },
+          {
+            "id": "f0009ee3-bc9e-49b5-8914-766542ce00ac",
+            "order_index": 4,
+            "prompt": "A missing unique _id index on a collection can be rebuilt directly while the node remains an active replica set member.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "often caused by network partitions or a missing unique _id index, which must be rebuilt in standalone mode."
+            },
+            "explanation": "Đoạn E chỉ rõ index `_id` bị thiếu phải được tạo lại ở chế độ standalone (sau khi tách khỏi replica set)."
+          }
+        ]
+      },
+      {
+        "id": "577c3a62-b09b-4020-8cf4-1dd349a8a857",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the correct heading for Paragraphs B–E from the list of headings (i–vi) below. Write the correct Roman numeral for Questions 5–8.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "h_i",
+            "text": "i. Strategies for reclaiming and expanding storage capacity"
+          },
+          {
+            "id": "h_ii",
+            "text": "ii. Diagnosing processor saturation and concurrency ticket exhaustion"
+          },
+          {
+            "id": "h_iii",
+            "text": "iii. Memory categories, page faults, and working set sizing"
+          },
+          {
+            "id": "h_iv",
+            "text": "iv. Evaluating replication lag patterns and oplog retention"
+          },
+          {
+            "id": "h_v",
+            "text": "v. Configuring automated email alerts in MongoDB Atlas"
+          },
+          {
+            "id": "h_vi",
+            "text": "vi. Migrating legacy MMAP collections to sharded clusters"
+          }
+        ],
+        "items": [
+          {
+            "id": "33b06f9e-43ba-4a03-b138-5daf1036625a",
+            "order_index": 5,
+            "prompt": "Paragraph B",
+            "correct_option_id": "h_iii",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Monitoring tools typically report resident, virtual, and mapped memory"
+            },
+            "explanation": "Đoạn B tập trung phân tích các loại bộ nhớ, page fault, I/O wait và kích thước working set."
+          },
+          {
+            "id": "c038a462-530e-4f95-a42f-375d8c91f217",
+            "order_index": 6,
+            "prompt": "Paragraph C",
+            "correct_option_id": "h_ii",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "CPU utilization and lock contention provide equally vital diagnostic signals."
+            },
+            "explanation": "Đoạn C trình bày cách chẩn đoán bão hòa CPU và cơ chế 128 read/write tickets của WiredTiger."
+          },
+          {
+            "id": "8de8c84a-081a-4611-a04c-024669e054d1",
+            "order_index": 7,
+            "prompt": "Paragraph D",
+            "correct_option_id": "h_i",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Proactive capacity planning also requires tracking free disk space rather than reacting after storage is exhausted."
+            },
+            "explanation": "Đoạn D liệt kê các chiến lược giải phóng và mở rộng dung lượng ổ đĩa như `$indexStats`, compaction, `directoryperdb`."
+          },
+          {
+            "id": "3d10bf5b-ecb8-4290-99f3-451738e87a04",
+            "order_index": 8,
+            "prompt": "Paragraph E",
+            "correct_option_id": "h_iv",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "In replicated deployments, two metrics govern fault tolerance: replication lag and oplog length."
+            },
+            "explanation": "Đoạn E phân tích các dạng replication lag (stuck, phantom) và nguyên tắc cấu hình độ dài oplog."
+          }
+        ]
+      },
+      {
+        "id": "44185f6f-0998-4b22-a316-3dc7e5ee530e",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the diagnostic reference table below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "Monitoring Area",
+            "Diagnostic Signal / Tool",
+            "Key Threshold or Action"
+          ],
+          "rows": [
+            [
+              "Memory & Disk",
+              "extra_info.page_faults in {{gap_1}}",
+              "Watch for I/O wait nearing 100%"
+            ],
+            [
+              "Working Set",
+              "Core data & indexes for {{gap_2}} of queries",
+              "Must fit in RAM to avoid constant churn"
+            ],
+            [
+              "Concurrency",
+              "WiredTiger ticketing system",
+              "Default limit of {{gap_3}} read and write tickets"
+            ],
+            [
+              "Disk Capacity",
+              "{{gap_4}} aggregation stage",
+              "Identify and prune unused indexes"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "b132f297-e9bd-4cd9-b3cd-8cea6477906b",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "serverStatus"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "tracked cumulatively via the extra_info.page_faults field in serverStatus."
+            },
+            "explanation": "Đoạn B chỉ rõ trường `extra_info.page_faults` nằm trong đầu ra của lệnh `serverStatus`."
+          },
+          {
+            "id": "e790eb34-64a7-48c9-a433-274a5da5ec4c",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "90 percent",
+              "roughly 90 percent"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "the active working set—the core data and indexes serving roughly 90 percent of queries—must fit comfortably inside RAM"
+            },
+            "explanation": "Đoạn B định nghĩa working set phục vụ khoảng '90 percent' lượng truy vấn."
+          },
+          {
+            "id": "a47c715a-310c-42e3-901f-d64ea71070bf",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "128"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "allocates 128 read tickets and 128 write tickets by default to prevent thread starvation."
+            },
+            "explanation": "Đoạn C nêu số vé mặc định của WiredTiger là `128` cho đọc và `128` cho ghi."
+          },
+          {
+            "id": "948a838f-4b4b-4cfd-8d3f-56c90db761b1",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "$indexStats"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "prune unused indexes identified via the $indexStats aggregation stage"
+            },
+            "explanation": "Đoạn D nêu stage `$indexStats` dùng để phát hiện và loại bỏ các index không dùng."
+          }
+        ]
+      }
+    ]
+  }
+}

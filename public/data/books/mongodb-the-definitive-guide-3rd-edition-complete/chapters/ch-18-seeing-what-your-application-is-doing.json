@@ -1,0 +1,1139 @@
+{
+  "chapter_id": "a66830e0-e8e7-4e7e-80ab-8c22aeeeb397",
+  "chapter_number": 18,
+  "slug": "ch-18-seeing-what-your-application-is-doing",
+  "title": "Chương 18: Seeing What Your Application Is Doing (Giám sát hoạt động ứng dụng)",
+  "summary": "Chương 18 trình bày các công cụ và kỹ thuật giám sát hoạt động MongoDB trong thực tế: theo dõi và hủy thao tác chậm bằng db.currentOp() và db.killOp() (kèm lưu ý về false positives và phantom writes), phân tích lịch sử truy vấn với System Profiler (db.setProfilingLevel(), system.profile, slowms, queryHash/planCacheKey), đo kích thước document/collection/database (Object.bsonsize(), stats()), và giám sát dòng lệnh thời gian thực bằng mongotop và mongostat.",
+  "questions": [
+    {
+      "id": "5d31ff07-6e57-4f4b-8cfa-6171585223e5",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Trong đầu ra của `db.currentOp()`, trường nào cung cấp mã định danh duy nhất để bạn truyền vào `db.killOp()` khi cần dừng một thao tác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`opid`"
+        },
+        {
+          "id": "b",
+          "text": "`connectionId`"
+        },
+        {
+          "id": "c",
+          "text": "`desc`"
+        },
+        {
+          "id": "d",
+          "text": "`lsid`"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì `opid` là mã định danh duy nhất của thao tác dùng để truyền vào `db.killOp(opid)`. Đáp án b (`connectionId`) và c (`desc`) dùng để nhận diện kết nối client (và đối chiếu với log), còn d (`lsid`) là ID phiên làm việc (logical session). (Tham chiếu: Chương 18 – Mục Seeing the Current Operations)"
+    },
+    {
+      "id": "59267e6a-0d7d-41b5-b18c-b868f00df2a2",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Trong `db.currentOp()`, trường `desc` (ví dụ `\"conn3\"`) hữu ích nhất cho tác vụ chẩn đoán nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tính toán tổng dung lượng RAM mà câu truy vấn đang tiêu thụ."
+        },
+        {
+          "id": "b",
+          "text": "Đối chiếu và tìm kiếm (`grep`) các dòng log tương ứng của kết nối đó trong tệp log của MongoDB."
+        },
+        {
+          "id": "c",
+          "text": "Xác định xem thao tác đó đã chạy được bao nhiêu micro giây."
+        },
+        {
+          "id": "d",
+          "text": "Kiểm tra xem câu truy vấn có đang sử dụng index hay đang quét toàn bộ collection."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì mọi thông điệp log liên quan đến kết nối đó đều có tiền tố `[conn3]`, giúp bạn dùng `desc` để lọc log nhanh chóng. Các đáp án a, c, d tương ứng với các thông số bộ nhớ, `microsecs_running` và `planSummary` chứ không phải `desc`. (Tham chiếu: Chương 18 – Mục Seeing the Current Operations)"
+    },
+    {
+      "id": "de8fbbd2-ad4c-4839-9a03-fdf7ddc63c16",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Để bật System Profiler ở chế độ chỉ ghi lại các thao tác chạy chậm hơn 500 mili giây trên database hiện tại, câu lệnh nào là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`db.setProfilingLevel(2, 500)`"
+        },
+        {
+          "id": "b",
+          "text": "`db.setProfilingLevel(0, 500)`"
+        },
+        {
+          "id": "c",
+          "text": "`db.setProfilingLevel(1, 500)`"
+        },
+        {
+          "id": "d",
+          "text": "`db.getProfilingLevel(500)`"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì level `1` chỉ ghi nhận các thao tác chậm vượt ngưỡng `slowms` (tham số thứ hai là `500` ms). Đáp án a (level `2`) ghi nhận mọi thao tác đọc/ghi, b (level `0`) tắt profiler, còn d (`getProfilingLevel`) chỉ dùng để đọc mức hiện tại. (Tham chiếu: Chương 18 – Mục Using the System Profiler)"
+    },
+    {
+      "id": "79f0793d-eb5f-47b6-83aa-daf6c4efb4b6",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "prompt": "Hàm `Object.bsonsize(doc)` trong MongoDB shell trả về thông tin gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tổng kích thước của toàn bộ collection chứa document đó trên đĩa sau khi nén."
+        },
+        {
+          "id": "b",
+          "text": "Tổng kích thước của document cộng với dung lượng toàn bộ các index trỏ tới nó."
+        },
+        {
+          "id": "c",
+          "text": "Số lượng trường (fields) và subdocument lồng nhau bên trong document."
+        },
+        {
+          "id": "d",
+          "text": "Kích thước thực tế tính bằng byte của một document BSON khi được lưu trữ (chưa tính padding và index)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì `Object.bsonsize()` trả về số byte BSON của một document cụ thể, không bao gồm padding hay dung lượng index. Đáp án a, b, c mô tả sai phạm vi tính toán của hàm này. (Tham chiếu: Chương 18 – Mục Calculating Sizes – Documents)"
+    },
+    {
+      "id": "dd046ba5-7bee-40bb-b134-73d8d2bfae94",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Trong kết quả của `db.collection.stats()`, trường `size` và `storageSize` khác nhau ở điểm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`size` là tổng dung lượng BSON chưa nén trong bộ nhớ, còn `storageSize` là dung lượng trên đĩa (thường nhỏ hơn nhờ nén)."
+        },
+        {
+          "id": "b",
+          "text": "`size` là kích thước index, còn `storageSize` là kích thước dữ liệu document."
+        },
+        {
+          "id": "c",
+          "text": "`size` tính theo đơn vị kilobyte, còn `storageSize` luôn tính theo đơn vị megabyte."
+        },
+        {
+          "id": "d",
+          "text": "`size` chỉ tính các document mới thêm trong 24 giờ qua, còn `storageSize` tính từ lúc tạo collection."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì `size` bằng `avgObjSize * count` (tổng BSON chưa nén), trong khi `storageSize` phản ánh dung lượng lưu trữ thực tế trên đĩa sau khi được storage engine (như WiredTiger) nén. Các đáp án b, c, d đều sai. (Tham chiếu: Chương 18 – Mục Calculating Sizes – Collections)"
+    },
+    {
+      "id": "eded1551-3834-40ee-be30-08b272a31ed0",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Công cụ dòng lệnh nào của MongoDB hoạt động tương tự tiện ích `top` trên Unix để cho biết những collection nào đang bận rộn nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`mongostat`"
+        },
+        {
+          "id": "b",
+          "text": "`mongotop`"
+        },
+        {
+          "id": "c",
+          "text": "`mongodump`"
+        },
+        {
+          "id": "d",
+          "text": "`mongos`"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì `mongotop` mô phỏng tiện ích `top` của Unix để hiển thị mức độ bận rộn theo từng collection (và hỗ trợ `--locks` theo database). Đáp án a (`mongostat`) cung cấp thống kê toàn server mỗi giây, c dùng sao lưu, d là router của sharded cluster. (Tham chiếu: Chương 18 – Mục Using mongotop and mongostat)"
+    },
+    {
+      "id": "8c873cc6-64dd-4112-becb-d28e533b5c40",
+      "order_index": 7,
+      "question_type": "multi_select",
+      "prompt": "Hai trường mới nào được bổ sung vào bản ghi profiler và log chẩn đoán từ MongoDB 4.2 để hỗ trợ nhận diện truy vấn chậm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`queryHash`"
+        },
+        {
+          "id": "b",
+          "text": "`planCacheKey`"
+        },
+        {
+          "id": "c",
+          "text": "`shardKeyHash`"
+        },
+        {
+          "id": "d",
+          "text": "`oplogTimestamp`"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Đáp án a và b đúng vì MongoDB 4.2 bổ sung `queryHash` (mã băm của query shape) và `planCacheKey` (mã băm của khóa plan cache gắn với query shape và các index hiện có). Đáp án c và d không phải hai trường được bổ sung trong tính năng này. (Tham chiếu: Chương 18 – Mục Using the System Profiler)"
+    },
+    {
+      "id": "b95ca31f-1cd5-40bb-bebf-d9edff287ccc",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "Trong đầu ra của `mongostat`, cột `idx miss %` biểu thị thông số gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phần trăm câu truy vấn hoàn toàn không khai báo trường nào cần lọc."
+        },
+        {
+          "id": "b",
+          "text": "Tỷ lệ các thao tác ghi bị thất bại do vi phạm ràng buộc unique index."
+        },
+        {
+          "id": "c",
+          "text": "Tỷ lệ phần trăm các lần truy cập index gặp page fault (index không nằm trong RAM nên `mongod` phải đọc từ đĩa)."
+        },
+        {
+          "id": "d",
+          "text": "Phần trăm dung lượng ổ cứng còn trống chưa được cấp phát cho index."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì `idx miss %` đo tỷ lệ truy cập index bị page fault do phần index cần tìm không có trong bộ nhớ, buộc `mongod` phải đọc từ đĩa (tác giả lưu ý đây là tên cột dễ gây hiểu nhầm nhất). Các đáp án a, b, d đều hiểu sai ý nghĩa của cột này. (Tham chiếu: Chương 18 – Mục Using mongotop and mongostat)"
+    },
+    {
+      "id": "4fd8e7bc-d65d-4537-9c82-a9ef5f6a77b4",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Bạn muốn dùng `db.currentOp()` để tìm tất cả thao tác đang thực sự chạy (`active: true`), mất hơn 3 giây trên các collection thuộc database `db1`. Bộ lọc nào là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`db.currentOp({ active: false, secs_running: { $lt: 3 }, ns: \"db1\" })`"
+        },
+        {
+          "id": "b",
+          "text": "`db.killOp({ active: true, secs_running: { $gt: 3 }, ns: /^db1\\./ })`"
+        },
+        {
+          "id": "c",
+          "text": "`db.currentOp({ waitingForLock: true, microsecs_running: 3, ns: /^db1\\./ })`"
+        },
+        {
+          "id": "d",
+          "text": "`db.currentOp({ active: true, secs_running: { $gt: 3 }, ns: /^db1\\./ })`"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì `db.currentOp()` nhận một query document hỗ trợ các toán tử chuẩn như `$gt` và regex `/^db1\\./` trên trường `ns`. Đáp án a sai điều kiện, c sai đơn vị thời gian và trạng thái active, b dùng nhầm `killOp` vốn chỉ nhận `opid`. (Tham chiếu: Chương 18 – Mục Seeing the Current Operations)"
+    },
+    {
+      "id": "20d316b3-874d-40f7-a99f-390ee9a9475d",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Khi phát hiện nhiều truy vấn bất thường đang làm chậm database, làm thế nào để xác định máy chủ ứng dụng (app server) nào đang gửi các truy vấn lỗi thời đó?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra trường `client` trong kết quả `db.currentOp()` hoặc `system.profile` để xem địa chỉ IP nguồn."
+        },
+        {
+          "id": "b",
+          "text": "Kiểm tra trường `nindexes` trong `db.collection.stats()`."
+        },
+        {
+          "id": "c",
+          "text": "Chạy `mongostat` và xem giá trị của cột `vsize`."
+        },
+        {
+          "id": "d",
+          "text": "Kiểm tra trường `fsTotalSize` trong `db.stats()`."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì trường `client` ghi lại địa chỉ kết nối của ứng dụng gửi thao tác, giúp truy vết chính xác app server đang chạy phiên bản code cũ hoặc lỗi. Các đáp án b, c, d chỉ cho biết thống kê lưu trữ và bộ nhớ của server MongoDB. (Tham chiếu: Chương 18 – Mục Finding Problematic Operations & Using the System Profiler)"
+    },
+    {
+      "id": "6a39c214-558c-4ce3-a2cf-36ca25f68bc2",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Hệ thống production đang chịu tải rất cao và bạn cần điều tra nguyên nhân gây chậm mà không muốn làm giảm thêm hiệu năng của `mongod`. Lựa chọn nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bật ngay `db.setProfilingLevel(2)` liên tục trong nhiều giờ để thu thập mọi câu truy vấn."
+        },
+        {
+          "id": "b",
+          "text": "Tránh bật profiler mức cao liên tục; ưu tiên dùng `db.currentOp()`, `mongotop` hoặc `mongostat` để chẩn đoán nhẹ nhàng hơn."
+        },
+        {
+          "id": "c",
+          "text": "Hạ `slowms` xuống `1` ms và tắt profiler về mức `0`."
+        },
+        {
+          "id": "d",
+          "text": "Gọi lệnh liệt kê toàn bộ các database liên tục khi tỷ lệ lock đang rất cao."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì profiler (đặc biệt mức 2) làm chậm hiệu năng `mongod` đáng kể do phải ghi thêm vào `system.profile`, nên với hệ thống đang tải nặng, Chương 18 khuyên dùng các kỹ thuật khác như `currentOp`, `mongotop`, `mongostat`. Đáp án a gây quá tải nặng hơn, c làm log tràn ngập câu lệnh >1ms, d dễ gây block thêm khi lock cao. (Tham chiếu: Chương 18 – Mục Using the System Profiler & Databases)"
+    },
+    {
+      "id": "b836dc0b-a0ce-4901-83f2-2ea12213e17d",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Bạn cần bật System Profiler trong thời gian dài nhưng capped collection `system.profile` mặc định chỉ vài MB nên bị ghi đè quá nhanh. Quy trình tăng dung lượng `system.profile` đúng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy `db.setProfilingLevel(2, { maxMB: 500 })` mà không cần tắt profiler."
+        },
+        {
+          "id": "b",
+          "text": "Chạy `db.system.profile.stats(1024)` để tự động mở rộng giới hạn byte của collection."
+        },
+        {
+          "id": "c",
+          "text": "Tắt profiling (level 0), xóa (`drop()`) collection `system.profile`, tạo lại capped collection `system.profile` với kích thước mới rồi bật lại profiling."
+        },
+        {
+          "id": "d",
+          "text": "Khởi động lại `mongod` với tham số `--slowms 0` để vô hiệu hóa giới hạn capped."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng theo đúng quy trình 4 bước trong Chương 18: tắt profiling -> drop `system.profile` -> tạo lại capped collection `system.profile` với dung lượng mong muốn -> bật lại profiling. Các đáp án a, b, d đều là cú pháp hoặc thao tác không có thật/không đúng. (Tham chiếu: Chương 18 – Mục Using the System Profiler)"
+    },
+    {
+      "id": "3c0b6110-51d2-48d0-b220-294104e6be29",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Khi kiểm tra `db.big.stats()` trên collection hàng trăm tỷ byte, các con số quá dài và khó đọc. Bạn nên làm gì để hiển thị kích thước theo đơn vị Terabyte (TB)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy `db.setProfilingLevel(1, 1024)`."
+        },
+        {
+          "id": "b",
+          "text": "Gọi `Object.bsonsize(db.big, \"TB\")`."
+        },
+        {
+          "id": "c",
+          "text": "Chạy `mongostat --discover` với đơn vị Terabyte."
+        },
+        {
+          "id": "d",
+          "text": "Truyền hệ số tỉ lệ vào hàm stats: `db.big.stats(1024*1024*1024*1024)`."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì cả `db.<coll>.stats(scale)` và `db.stats(scale)` đều nhận tham số hệ số chia (`1024` cho KB, `1024*1024` cho MB, `1024^4` cho TB). Các đáp án b, c, a dùng sai hàm hoặc công cụ. (Tham chiếu: Chương 18 – Mục Calculating Sizes – Collections)"
+    },
+    {
+      "id": "5ac2066e-a3cb-415a-9f74-3319b5239479",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Trong `mongostat`, hai cặp cột `qr|qw` và `ar|aw` cho bạn biết điều gì về tình trạng xử lý của server?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`qr|qw` là kích thước hàng đợi read/write đang bị block chờ xử lý; `ar|aw` là số lượng active client đang thực hiện read/write."
+        },
+        {
+          "id": "b",
+          "text": "`qr|qw` là số lượng index bị thiếu; `ar|aw` là dung lượng RAM còn trống."
+        },
+        {
+          "id": "c",
+          "text": "`qr|qw` là tốc độ đọc/ghi trên đĩa tính bằng MB/s; `ar|aw` là số lần flush dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "`qr|qw` là tỷ lệ nén WiredTiger; `ar|aw` là tổng số kết nối mạng đã đóng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: `qr|qw` (queue read/write) đo số thao tác đọc/ghi đang phải xếp hàng chờ, còn `ar|aw` (active read/write) đếm số client đang hoạt động đọc/ghi tại thời điểm lấy mẫu. Các đáp án b, c, d sai định nghĩa các cột của `mongostat`. (Tham chiếu: Chương 18 – Mục Using mongotop and mongostat)"
+    },
+    {
+      "id": "bd17b01c-40be-4c0c-a62c-2907ca393f04",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "prompt": "Những điểm nào sau đây mô tả đúng về các chỉ số bộ nhớ `mapped`, `vsize` và `res` trong `mongostat`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`mapped` là lượng bộ nhớ `mongod` đã ánh xạ, thường xấp xỉ kích thước thư mục dữ liệu (data directory)."
+        },
+        {
+          "id": "b",
+          "text": "`vsize` là bộ nhớ ảo, thường gấp đôi kích thước thư mục dữ liệu (một lần cho mapped files và một lần cho journaling)."
+        },
+        {
+          "id": "c",
+          "text": "`res` là lượng RAM vật lý thực sự đang được `mongod` sử dụng, lý tưởng là gần bằng toàn bộ RAM của máy."
+        },
+        {
+          "id": "d",
+          "text": "`res` luôn phải nhỏ hơn 10% tổng RAM của máy để tránh gây tràn bộ nhớ cho journaling."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng theo mô tả từng cột của `mongostat` trong Chương 18. Đáp án d sai vì `res` nên tận dụng càng gần toàn bộ dung lượng RAM của máy chủ càng tốt để giữ working set trong bộ nhớ. (Tham chiếu: Chương 18 – Mục Using mongotop and mongostat)"
+    },
+    {
+      "id": "5f85f68b-1dcc-4f32-a853-c8de9b6aa8b1",
+      "order_index": 16,
+      "question_type": "multi_select",
+      "prompt": "Khi giám sát một replica set hoặc sharded cluster bằng `mongostat --discover`, những nhận định nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`mongostat` sẽ tự động dò tìm tất cả thành viên của replica set hoặc sharded cluster từ node kết nối ban đầu."
+        },
+        {
+          "id": "b",
+          "text": "Công cụ sẽ in ra một dòng thống kê mỗi giây cho từng server thành viên."
+        },
+        {
+          "id": "c",
+          "text": "Trên một cluster quy mô rất lớn, đầu ra có thể trở nên khó theo dõi nhanh chóng; với giám sát dài hạn nên dùng MongoDB Atlas hoặc Ops Manager."
+        },
+        {
+          "id": "d",
+          "text": "`--discover` tự động kích hoạt System Profiler mức 2 trên mọi shard."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng theo phần trình bày về `--discover` và khuyến nghị sử dụng Atlas/Ops Manager cho giám sát dài hạn. Đáp án d sai vì `mongostat` chỉ đọc thống kê nhẹ, không tự bật profiler mức 2. (Tham chiếu: Chương 18 – Mục Using mongotop and mongostat)"
+    },
+    {
+      "id": "dd15acac-62e4-4a5e-812c-0254fd2b097f",
+      "order_index": 17,
+      "question_type": "multi_select",
+      "prompt": "Khi gọi `db.stats()`, những nhận định nào sau đây mô tả đúng ý nghĩa các trường dung lượng trả về?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`fsTotalSize` luôn là giá trị lớn nhất vì thể hiện tổng dung lượng ổ đĩa trên filesystem lưu dữ liệu MongoDB."
+        },
+        {
+          "id": "b",
+          "text": "`fsUsedSize` là tổng dung lượng thực tế mà toàn bộ tệp dữ liệu của MongoDB đang chiếm trên filesystem đó."
+        },
+        {
+          "id": "c",
+          "text": "`dataSize` là kích thước dữ liệu chưa nén trong database, thường khác `storageSize` do WiredTiger nén dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Nếu gọi `db.stats()` trên một database chưa tồn tại, MongoDB sẽ ném lỗi nghiêm trọng và ngắt kết nối shell."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng theo mô tả các trường của `db.stats()` trong Chương 18. Đáp án d sai vì gọi `db.stats()` trên database không tồn tại sẽ trả về các giá trị bằng 0 chứ không ngắt kết nối. (Tham chiếu: Chương 18 – Mục Calculating Sizes – Databases)"
+    },
+    {
+      "id": "8c917abe-ad21-4c53-a2bb-a451eebf9c82",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "prompt": "Bạn thấy một thao tác đọc đang chạy chậm trong `db.currentOp()` có `numYields: 0` dù nó quét rất nhiều document. Tại sao thao tác đó không hề yield?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì trong MongoDB, mọi thao tác đọc (`find`/`query`) không bao giờ được phép yield lock."
+        },
+        {
+          "id": "b",
+          "text": "Vì một thao tác chỉ yield khi có thao tác khác đang xếp hàng chờ (`waitingForLock`) để chiếm lock của nó."
+        },
+        {
+          "id": "c",
+          "text": "Vì `numYields` chỉ đếm số lần thao tác bị người dùng gọi `db.killOp()`."
+        },
+        {
+          "id": "d",
+          "text": "Vì thao tác đó đang chạy trên một database chưa bật System Profiler."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: các thao tác tìm kiếm document (`query`, `update`, `remove`) đều có thể yield, nhưng chúng chỉ thực hiện yield nếu có thao tác khác đang đợi ở trạng thái `waitingForLock`; nếu không có ai chờ, thao tác hiện tại sẽ không yield. Các đáp án a, c, d đều sai. (Tham chiếu: Chương 18 – Mục Seeing the Current Operations)"
+    },
+    {
+      "id": "4b0ad76e-2e85-499c-9935-96a890aadafb",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra ngay sau khi bạn chạy `db.killOp(123)` đối với một câu truy vấn chạy lâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thao tác bị xóa lập tức khỏi bộ nhớ ở mọi trạng thái, kể cả khi đang chờ lock."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB tự động khởi động lại tiến trình `mongod` để giải phóng toàn bộ kết nối."
+        },
+        {
+          "id": "c",
+          "text": "Thao tác xuất hiện trường `\"killed\"` trong `db.currentOp()`, nhưng nó chỉ thực sự kết thúc khi biến mất khỏi danh sách current operations (thường tại điểm yield)."
+        },
+        {
+          "id": "d",
+          "text": "Tất cả các thao tác khác trên cùng collection cũng bị hủy theo để đảm bảo toàn vẹn."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì gửi lệnh kill chỉ gắn cờ `\"killed\"` trong `db.currentOp()`, thao tác chỉ thực sự chết khi chạm điểm yield và biến mất khỏi danh sách; các thao tác đang giữ hoặc chờ lock thường không kill được ngay. Các đáp án a, b, d đều sai. (Tham chiếu: Chương 18 – Mục Killing Operations)"
+    },
+    {
+      "id": "e312348f-3ab5-40d7-9961-3e72bbabdcb8",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "prompt": "Khi kiểm tra `db.currentOp()`, bạn thấy hai thao tác nội bộ chạy rất lâu là replication thread (trên `local.oplog.rs`) và `writebacklistener`. Vì sao bạn KHÔNG nên dùng `db.killOp()` để dừng chúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đây là các thao tác nội bộ bình thường chạy liên tục (false positives), và MongoDB sẽ tự khởi động lại chúng ngay nếu bị kill."
+        },
+        {
+          "id": "b",
+          "text": "Kill replication thread sẽ làm gián đoạn quá trình đồng bộ (replication) tạm thời."
+        },
+        {
+          "id": "c",
+          "text": "Kill writeback listener có thể khiến `mongos` bỏ sót các lỗi ghi hợp lệ."
+        },
+        {
+          "id": "d",
+          "text": "Kill chúng sẽ xóa vĩnh viễn toàn bộ dữ liệu trong `local.oplog.rs`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng theo cảnh báo ở mục False Positives: MongoDB sẽ tự khởi động lại nhưng việc kill gây gián đoạn replication hoặc khiến `mongos` bỏ sót lỗi ghi hợp lệ. Đáp án d sai vì thao tác đó chỉ đọc oplog chứ không xóa dữ liệu oplog khi bị kill. (Tham chiếu: Chương 18 – Mục False Positives)"
+    },
+    {
+      "id": "9c441a55-4fa0-4213-9196-db2d8b0207fd",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "prompt": "Bạn dừng hẳn một script bulk-loading và kill toàn bộ các lệnh `update` đang chạy trong `db.currentOp()`, nhưng ngay sau đó lại thấy các lệnh `update` mới tiếp tục xuất hiện. Nguyên nhân và cách phòng tránh là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Do `mongostat` giữ bản sao lệnh ghi trong bộ nhớ đệm mạng."
+        },
+        {
+          "id": "b",
+          "text": "Do `db.killOp()` chỉ tạm dừng thao tác trong 5 giây rồi tự chạy lại; cần chạy `db.killOp()` hai lần liên tiếp."
+        },
+        {
+          "id": "c",
+          "text": "Do System Profiler mức 2 tự động phát lại (replay) các lệnh ghi để đo thời gian."
+        },
+        {
+          "id": "d",
+          "text": "Do các lệnh unacknowledged writes đã xếp hàng sẵn trong OS socket buffer của server; cần chuyển sang dùng acknowledged writes."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: với unacknowledged writes, các lệnh ghi đã gửi vào OS socket buffer sẽ được MongoDB xử lý ngay khi các lệnh trước đó bị kill (gây ra \"phantom operations\"). Dùng acknowledged writes buộc mỗi lệnh ghi phải chờ lệnh trước hoàn tất. Các đáp án b, c, a đều sai. (Tham chiếu: Chương 18 – Mục Preventing Phantom Operations)"
+    },
+    {
+      "id": "aa656b79-a9de-40f9-84ae-a672552d832e",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "prompt": "Một lập trình viên bật `db.setProfilingLevel(1, 2)` để debug, sau đó tắt profiler bằng `db.setProfilingLevel(0)` nhưng quên chỉnh lại `slowms`. Hệ quả nào xảy ra trên server?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi thao tác mất hơn 2 ms vẫn tiếp tục bị ghi vào tệp log của `mongod` vì `slowms` vẫn quyết định ngưỡng ghi log chậm ngay cả khi profiler tắt."
+        },
+        {
+          "id": "b",
+          "text": "Không có ảnh hưởng gì vì khi level bằng 0 thì giá trị `slowms` hoàn toàn bị bỏ qua."
+        },
+        {
+          "id": "c",
+          "text": "Collection `system.profile` sẽ tự động chuyển sang level 2 sau 60 giây."
+        },
+        {
+          "id": "d",
+          "text": "Tất cả thao tác đọc không thể lấy write lock để thực thi."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì ngay cả khi tắt profiler (level 0), tham số `slowms` vẫn tác động trực tiếp đến `mongod` bằng cách quy định ngưỡng in các slow operations ra file log, dễ làm log phình to nếu đặt mức 2 ms. Các đáp án b, c, d đều sai. (Tham chiếu: Chương 18 – Mục Using the System Profiler)"
+    },
+    {
+      "id": "4fcb9e1a-feeb-4095-b288-2f72397207ac",
+      "order_index": 23,
+      "question_type": "single_choice",
+      "prompt": "Khi kiểm tra `db.collection.stats()`, bạn mới tạo một index rất lớn nhưng `nindexes` vẫn chưa tăng lên. Ngoài ra, giữa một index có khóa ngẫu nhiên và một index tăng dần (right-balanced), tỷ lệ không gian trống (free space) thường khác nhau thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Index đang build vẫn được tính ngay vào `nindexes`; index ngẫu nhiên dư ~10% trống còn index tăng dần dư ~50%."
+        },
+        {
+          "id": "b",
+          "text": "Index chỉ được tính vào `nindexes` và sử dụng được sau khi build xong; index ngẫu nhiên thường dư ~50% không gian trống, còn index tăng dần chỉ ~10%."
+        },
+        {
+          "id": "c",
+          "text": "Index không bao giờ được tính vào `nindexes` nếu dùng WiredTiger; cả hai loại index đều dư đúng 25% không gian trống."
+        },
+        {
+          "id": "d",
+          "text": "`nindexes` chỉ đếm các text index; index ngẫu nhiên không tốn bất kỳ không gian trống nào."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng theo Chương 18: một index chưa build xong thì chưa được tính trong `nindexes` và chưa thể sử dụng; ngoài ra, index phân bố ngẫu nhiên thường có khoảng 50% free space trong khi index tăng dần (ascending/right-balanced) chỉ khoảng 10%. Các đáp án a, c, d đều sai. (Tham chiếu: Chương 18 – Mục Calculating Sizes – Collections)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "f3831cf4-c555-49d9-864e-1b501ee4309f",
+      "order_index": 1,
+      "front_text": "Hàm `db.currentOp()` dùng để làm gì?",
+      "back_text": "Liệt kê các thao tác đang chạy trên MongoDB (`inprog`), giúp phát hiện các câu truy vấn chậm hoặc bất thường.",
+      "hint": "Xem thao tác đang chạy"
+    },
+    {
+      "id": "1312f935-ff0e-414f-9f83-1ac850e383f7",
+      "order_index": 2,
+      "front_text": "Sự khác biệt giữa `active: true` và `active: false` trong `db.currentOp()`?",
+      "back_text": "`active: true` nghĩa là thao tác đang chạy; `active: false` nghĩa là thao tác đã yield hoặc đang phải chờ lock.",
+      "hint": "Trạng thái chạy hay chờ"
+    },
+    {
+      "id": "28d7ac7c-06a8-4da3-90aa-1a107c76f4b1",
+      "order_index": 3,
+      "front_text": "Trường `desc` (ví dụ `\"conn3\"`) trong `db.currentOp()` dùng để làm gì?",
+      "back_text": "Là mã định danh client; mọi dòng log của kết nối đó đều có tiền tố `[conn3]`, giúp `grep` log nhanh chóng.",
+      "hint": "Đối chiếu log kết nối"
+    },
+    {
+      "id": "ee964792-4b4c-4802-84ed-11efe54f67c3",
+      "order_index": 4,
+      "front_text": "Khi nào một thao tác trong MongoDB thực hiện yield (`numYields`)?",
+      "back_text": "Các thao tác tìm document (`query`, `update`, `remove`) có thể yield lock, nhưng CHỈ yield khi có thao tác khác đang đợi (`waitingForLock`).",
+      "hint": "Điều kiện để nhường lock"
+    },
+    {
+      "id": "e73288de-13ee-4430-90f0-19be36886ff6",
+      "order_index": 5,
+      "front_text": "Cách lọc `db.currentOp()` để chỉ xem thao tác chạy > 3 giây trên database `db1`?",
+      "back_text": "`db.currentOp({ active: true, secs_running: { $gt: 3 }, ns: /^db1\\./ })` — hỗ trợ mọi toán tử truy vấn chuẩn.",
+      "hint": "Lọc currentOp theo điều kiện"
+    },
+    {
+      "id": "6bd0cace-e155-4dad-b27d-6f5703e77ccf",
+      "order_index": 6,
+      "front_text": "Cách dừng một thao tác chậm và điểm lưu ý về thời điểm nó thực sự chết?",
+      "back_text": "Gọi `db.killOp(<opid>)`. Thao tác chỉ có thể kill khi yield (không phải đang giữ/chờ lock) và chỉ thực sự chết khi biến mất khỏi `currentOp()`.",
+      "hint": "Hủy thao tác qua opid"
+    },
+    {
+      "id": "c2dc64d1-6678-4164-89c0-a8f5101f7185",
+      "order_index": 7,
+      "front_text": "Cải tiến của `db.killOp()` từ MongoDB 4.0 trên sharded cluster là gì?",
+      "back_text": "Cho phép chạy `db.killOp()` trực tiếp trên `mongos` để kill các thao tác đọc chạy trên nhiều shard (trước 4.0 phải kill thủ công trên từng primary `mongod`).",
+      "hint": "Kill qua mongos từ 4.0"
+    },
+    {
+      "id": "99fa1036-23db-4643-a251-617b5d91b52a",
+      "order_index": 8,
+      "front_text": "Hai thao tác nội bộ nào là \"false positives\" trong `currentOp()` không nên kill?",
+      "back_text": "Replication thread (query lâu trên `local.oplog.rs`) và `writebacklistener` của sharding. Kill chúng sẽ làm gián đoạn replication hoặc bỏ sót lỗi ghi ở `mongos`.",
+      "hint": "Thao tác nội bộ đừng kill"
+    },
+    {
+      "id": "5486820d-1372-461d-99bb-50ce4c9d84a8",
+      "order_index": 9,
+      "front_text": "\"Phantom operations\" khi bulk-loading là gì và cách phòng tránh?",
+      "back_text": "Khi dùng unacknowledged writes, lệnh ghi dồn vào OS socket buffer; kill lệnh đang chạy khiến server xử lý tiếp lệnh trong buffer. Phòng tránh bằng acknowledged writes.",
+      "hint": "Lệnh ma trong socket buffer"
+    },
+    {
+      "id": "111d838c-6d12-4580-ac1e-dd67c4d0a5f2",
+      "order_index": 10,
+      "front_text": "3 mức độ (levels) của `db.setProfilingLevel()` trong System Profiler?",
+      "back_text": "`0`: tắt (mặc định); `1`: chỉ ghi thao tác chậm hơn `slowms` (mặc định 100 ms); `2`: ghi toàn bộ thao tác đọc và ghi vào `system.profile`.",
+      "hint": "Các mức System Profiler"
+    },
+    {
+      "id": "34f2fee0-923e-40fd-ab2e-c42bf47daa3c",
+      "order_index": 11,
+      "front_text": "Vì sao System Profiler level 2 gây suy giảm hiệu năng nặng cho `mongod`?",
+      "back_text": "Vì bật theo từng database: mọi lệnh ghi phải ghi thêm một lần và mọi lệnh đọc cũng phải lấy write lock để ghi vào `system.profile`.",
+      "hint": "Đọc cũng cần write lock"
+    },
+    {
+      "id": "fa0631e3-cdd0-4813-9e01-7c2a001678f6",
+      "order_index": 12,
+      "front_text": "Bẫy của tham số `slowms` ngay cả khi đã tắt profiler (`level = 0`)?",
+      "back_text": "`slowms` vẫn quy định ngưỡng ghi slow operations ra file log của `mongod`. Nếu hạ quá thấp khi debug (ví dụ 2 ms), cần nâng lại trước khi tắt profiler.",
+      "hint": "slowms ảnh hưởng file log"
+    },
+    {
+      "id": "ab14093c-502d-429b-8412-3a6086fda920",
+      "order_index": 13,
+      "front_text": "Mức profiling có được giữ lại sau khi khởi động lại `mongod` không?",
+      "back_text": "Không, profiling level không bền vững (not persistent) và sẽ bị reset khi restart. Để cấu hình khi khởi động dùng `--profile` và `--slowms`.",
+      "hint": "Tính bền vững của profiler"
+    },
+    {
+      "id": "ce427327-66cc-4858-ab8c-b593ec91db1a",
+      "order_index": 14,
+      "front_text": "Hai trường `queryHash` và `planCacheKey` (MongoDB 4.2+) trong profiler có tác dụng gì?",
+      "back_text": "`queryHash` băm query shape để nhóm các truy vấn cùng cấu trúc; `planCacheKey` băm khóa plan cache gồm cả query shape và các index hiện có.",
+      "hint": "Chẩn đoán query shape 4.2+"
+    },
+    {
+      "id": "b437b6d5-a9e2-49a6-a730-6f6b413a3bfe",
+      "order_index": 15,
+      "front_text": "Các bước tăng dung lượng collection `system.profile`?",
+      "back_text": "Tắt profiling (`0`) -> `drop()` `system.profile` -> tạo lại capped collection `system.profile` với kích thước mới -> bật lại profiling.",
+      "hint": "Mở rộng capped collection"
+    },
+    {
+      "id": "b4e82711-47a2-4295-b3e0-2afdec0f8d57",
+      "order_index": 16,
+      "front_text": "Công dụng và giới hạn của hàm `Object.bsonsize(doc)`?",
+      "back_text": "Trả về kích thước BSON tính bằng byte của một document cụ thể (chưa tính padding và kích thước index).",
+      "hint": "Đo byte một document"
+    },
+    {
+      "id": "1e173432-5adf-4ad2-90ee-6ab0838875f1",
+      "order_index": 17,
+      "front_text": "Phân biệt `size` và `storageSize` trong `db.<coll>.stats()`?",
+      "back_text": "`size` là tổng dung lượng BSON chưa nén (`avgObjSize * count`); `storageSize` là dung lượng trên đĩa sau khi nén (thường nhỏ hơn `size`).",
+      "hint": "Chưa nén vs đã nén"
+    },
+    {
+      "id": "198e179f-9e66-4d1d-acc6-08537013a3f6",
+      "order_index": 18,
+      "front_text": "Điều kiện để index xuất hiện trong `nindexes` và tỷ lệ free space của index?",
+      "back_text": "Index chỉ tính vào `nindexes` và dùng được sau khi build xong. Index ngẫu nhiên dư ~50% free space; index tăng dần (right-balanced) chỉ ~10%.",
+      "hint": "Số lượng và khoảng trống index"
+    },
+    {
+      "id": "534e4494-6705-427e-8667-7ee25f3190fb",
+      "order_index": 19,
+      "front_text": "Cách đổi đơn vị hiển thị của `db.<coll>.stats()` hoặc `db.stats()`?",
+      "back_text": "Truyền hệ số `scale` vào hàm: `1024` (KB), `1024*1024` (MB), `1024*1024*1024*1024` (TB). Ví dụ: `db.big.stats(1024*1024)`.",
+      "hint": "Tham số scale đổi đơn vị"
+    },
+    {
+      "id": "20e6e07b-70b2-4826-a435-159c39a46efd",
+      "order_index": 20,
+      "front_text": "Trong `db.stats()`, các trường `fsTotalSize`, `fsUsedSize`, `dataSize`, `storageSize` là gì?",
+      "back_text": "`fsTotalSize`: tổng dung lượng đĩa filesystem; `fsUsedSize`: dung lượng MongoDB đang chiếm trên đĩa; `dataSize`: dữ liệu chưa nén; `storageSize`: dữ liệu đã nén WiredTiger.",
+      "hint": "Các chỉ số dung lượng DB"
+    },
+    {
+      "id": "68d244c8-a038-49a7-ac1d-bb361755e52a",
+      "order_index": 21,
+      "front_text": "Công cụ `mongotop` và tùy chọn `--locks` dùng để làm gì?",
+      "back_text": "`mongotop` giống `top` của Unix, cho biết collection nào bận rộn nhất; `mongotop --locks` hiển thị thống kê lock theo từng database.",
+      "hint": "Theo dõi collection bận nhất"
+    },
+    {
+      "id": "4c4332cd-6ce3-49f9-8313-e2c37c3ba24f",
+      "order_index": 22,
+      "front_text": "Ý nghĩa của `mapped`, `vsize` và `res` trong `mongostat`?",
+      "back_text": "`mapped` ~ kích thước data directory; `vsize` ~ 2x data directory (mapped + journaling); `res` là RAM vật lý đang dùng (nên gần hết RAM máy).",
+      "hint": "Bộ nhớ trong mongostat"
+    },
+    {
+      "id": "55679dd4-8254-46ca-bdc0-ff2b775f20e3",
+      "order_index": 23,
+      "front_text": "Ý nghĩa của `idx miss %`, `qr|qw` và `ar|aw` trong `mongostat`?",
+      "back_text": "`idx miss %`: tỷ lệ truy cập index bị page fault phải đọc đĩa; `qr|qw`: hàng đợi read/write đang chờ; `ar|aw`: số active client đang đọc/ghi.",
+      "hint": "Page fault và hàng đợi"
+    },
+    {
+      "id": "7e0823c5-79c2-44bb-b84f-90d04512cc7d",
+      "order_index": 24,
+      "front_text": "Tùy chọn `mongostat --discover` làm gì và công cụ nào dùng cho giám sát dài hạn?",
+      "back_text": "`--discover` tự tìm mọi thành viên trong replica set hoặc sharded cluster để in thống kê mỗi giây. Giám sát dài hạn nên dùng MongoDB Atlas hoặc Ops Manager.",
+      "hint": "Dò tìm cluster và Atlas"
+    }
+  ],
+  "reading": {
+    "id": "99ccb94e-93c6-4e54-b46e-1adc636a7de0",
+    "title": "Observability in MongoDB: Live Operations, Profiling, Capacity Metrics, and CLI Monitors",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Diagnosing performance bottlenecks in a live MongoDB deployment begins with inspecting active operations via the db.currentOp() method. Its output lists running tasks alongside diagnostic fields such as opid for unique identification, secs_running for elapsed duration, and desc for correlating connection identifiers with server log entries. When isolating slow workloads, administrators can pass standard query filters—such as targeting active queries exceeding three seconds on a specific namespace—and trace unexpected traffic back to outdated application servers using the client field. Crucially, yielding behavior depends on contention: operations that search for documents only release their locks when other operations are queued in a waitingForLock state."
+      },
+      {
+        "label": "B",
+        "text": "Terminating a problematic task requires passing its opid to db.killOp(), though not every operation can be aborted immediately. Only yieldable operations such as finds, updates, and removes respond reliably to kill signals, and an operation remains alive until it vanishes from currentOp() rather than merely displaying a killed flag. Since MongoDB 4.0, db.killOp() also operates directly through mongos to stop multi-shard read queries. However, operators must avoid killing normal background tasks like replication threads on local.oplog.rs or sharding writeback listeners, as doing so disrupts synchronization or drops legitimate write errors. Furthermore, bulk-loading jobs using unacknowledged writes can trigger phantom updates that keep emerging from the operating system socket buffer even after the client stops; switching to acknowledged writes prevents this backlog."
+      },
+      {
+        "label": "C",
+        "text": "For historical query analysis, MongoDB offers the system profiler, controlled per database through db.setProfilingLevel(). While level 0 disables collection recording and level 1 captures operations exceeding the slowms threshold (100 milliseconds by default), level 2 logs every read and write into the capped system.profile collection. Because level 2 forces every read to acquire a write lock to record its entry, it imposes severe overhead on heavily loaded servers. Importantly, lowering slowms for debugging still governs what mongod writes to its diagnostic log even after profiling is reset to level 0, and profiling settings never persist across server restarts. Beginning in MongoDB 4.2, profiler records also include queryHash and planCacheKey fields to group identical query shapes and match execution plans."
+      },
+      {
+        "label": "D",
+        "text": "Capacity planning relies on measuring storage footprints across documents, collections, and databases. In the shell, Object.bsonsize() reports the exact byte length of a single BSON document, excluding padding and index overhead. At the collection level, db.collection.stats() distinguishes between size—the uncompressed BSON total—and storageSize, which reflects disk space saved through compression. It also tracks nindexes, counting only completed indexes, where randomly distributed keys typically retain fifty percent free space compared to ten percent for ascending right-balanced keys. At the database tier, db.stats() exposes fsTotalSize, fsUsedSize, dataSize, and indexSize, though administrators can pass a scale factor like 1024 to convert raw byte counts into readable units."
+      },
+      {
+        "label": "E",
+        "text": "Real-time command-line utilities complement shell diagnostics without altering database state. The mongotop tool mirrors the Unix top utility by ranking the busiest collections, and adding the --locks flag reveals per-database lock percentages. Meanwhile, mongostat prints server-wide activity every second, reporting operation counts alongside memory metrics such as mapped, vsize—typically double the data directory size due to journaling—and res, which should ideally utilize nearly all available physical RAM. Key contention indicators include qr and qw for queued reads and writes, ar and aw for active clients, and idx miss % for index page faults requiring disk reads. On small clusters, the --discover flag automatically enumerates all members, whereas long-term production monitoring is better served by MongoDB Atlas or Ops Manager."
+      }
+    ],
+    "word_count": 565,
+    "estimated_minutes": 8,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Sử dụng TFNG để kiểm tra độ chính xác về cơ chế yield lock, tác động write lock của level 2 và đếm nindexes; Matching Features để phân biệt vai trò 5 công cụ/lệnh (db.killOp, Object.bsonsize, db.stats, mongotop, mongostat); và Flow Chart Completion để hệ thống hóa quy trình xử lý thao tác chậm và phantom writes.",
+    "sections": [
+      {
+        "id": "c0871146-47f4-4693-9c6b-b5a874ddd290",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "f6da8d81-fe07-4fc1-92cf-77fb8b5cbdc4",
+            "order_index": 1,
+            "prompt": "Document-searching operations yield their locks even when no other operations are waiting for those locks.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Crucially, yielding behavior depends on contention: operations that search for documents only release their locks when other operations are queued in a waitingForLock state."
+            },
+            "explanation": "Đoạn A nêu rõ các thao tác tìm kiếm document CHỈ giải phóng lock khi có thao tác khác đang xếp hàng ở trạng thái `waitingForLock`, nên phát biểu là FALSE."
+          },
+          {
+            "id": "62acc076-932b-4646-b06d-bae031ff1e51",
+            "order_index": 2,
+            "prompt": "Profiling level 2 causes every read operation to obtain a write lock so it can log an entry to `system.profile`.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Because level 2 forces every read to acquire a write lock to record its entry, it imposes severe overhead on heavily loaded servers."
+            },
+            "explanation": "Đoạn C khẳng định level 2 buộc mọi lệnh đọc phải lấy một write lock để ghi bản ghi vào `system.profile`, nên phát biểu là TRUE."
+          },
+          {
+            "id": "8270452a-3f51-406e-b921-ed8eceef40d5",
+            "order_index": 3,
+            "prompt": "Changing the `slowms` threshold automatically increases the maximum size of the `system.profile` capped collection.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Importantly, lowering slowms for debugging still governs what mongod writes to its diagnostic log even after profiling is reset to level 0, and profiling settings never persist across server restarts."
+            },
+            "explanation": "Đoạn C chỉ đề cập `slowms` ảnh hưởng đến tệp log chẩn đoán ngay cả khi profiler tắt, không hề nói `slowms` tự động tăng kích thước capped collection `system.profile`, nên đáp án là NOT GIVEN."
+          },
+          {
+            "id": "f027f330-4369-46dd-8ce2-49661eeee5d6",
+            "order_index": 4,
+            "prompt": "In `db.collection.stats()`, `nindexes` immediately includes newly created indexes while they are still being built.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "It also tracks nindexes, counting only completed indexes, where randomly distributed keys typically retain fifty percent free space compared to ten percent for ascending right-balanced keys."
+            },
+            "explanation": "Đoạn D nêu rõ `nindexes` chỉ đếm các index đã hoàn tất (`counting only completed indexes`), nên phát biểu là FALSE."
+          }
+        ]
+      },
+      {
+        "id": "9f55e90e-1ed3-4cdb-a720-2f0f1b15f183",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each diagnostic behavior or metric (Questions 5–8) with the correct MongoDB tool or command (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "db.killOp()"
+          },
+          {
+            "id": "B",
+            "text": "Object.bsonsize()"
+          },
+          {
+            "id": "C",
+            "text": "db.stats()"
+          },
+          {
+            "id": "D",
+            "text": "mongotop"
+          },
+          {
+            "id": "E",
+            "text": "mongostat"
+          }
+        ],
+        "items": [
+          {
+            "id": "9c0d199c-1c59-407e-bb39-7f38a107d669",
+            "order_index": 5,
+            "prompt": "Reports the exact byte size of a single BSON document without counting padding or index space.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "In the shell, Object.bsonsize() reports the exact byte length of a single BSON document, excluding padding and index overhead."
+            },
+            "explanation": "Đoạn D nêu rõ `Object.bsonsize()` trả về độ dài byte chính xác của một BSON document đơn lẻ, không tính padding và index."
+          },
+          {
+            "id": "9b9605d3-5945-49c5-91a6-dab04d4749db",
+            "order_index": 6,
+            "prompt": "Can be executed directly on `mongos` since MongoDB 4.0 to terminate multi-shard read operations.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Since MongoDB 4.0, db.killOp() also operates directly through mongos to stop multi-shard read queries."
+            },
+            "explanation": "Đoạn B mô tả `db.killOp()` từ MongoDB 4.0 có thể chạy trực tiếp qua `mongos` để dừng truy vấn đọc đa shard."
+          },
+          {
+            "id": "e4ae2763-4daa-4d11-959a-30a6bc46e890",
+            "order_index": 7,
+            "prompt": "Ranks the busiest collections and accepts `--locks` to display per-database locking statistics.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "The mongotop tool mirrors the Unix top utility by ranking the busiest collections, and adding the --locks flag reveals per-database lock percentages."
+            },
+            "explanation": "Đoạn E nêu rõ `mongotop` xếp hạng các collection bận rộn nhất và hỗ trợ cờ `--locks`."
+          },
+          {
+            "id": "5f274239-4f96-4c7e-a2fd-519ca3cc0d2b",
+            "order_index": 8,
+            "prompt": "Prints per-second server metrics including `vsize`, `res`, `qr`/`qw`, and `idx miss %`.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Meanwhile, mongostat prints server-wide activity every second, reporting operation counts alongside memory metrics such as mapped, vsize—typically double the data directory size due to journaling—and res, which should ideally utilize nearly all available physical RAM."
+            },
+            "explanation": "Đoạn E mô tả `mongostat` in các chỉ số toàn server mỗi giây gồm `vsize`, `res`, `qr`/`qw` và `idx miss %`."
+          }
+        ]
+      },
+      {
+        "id": "1e0fabbc-f7c4-41d2-a2e7-4e0b8df779b0",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below describing how to diagnose and resolve slow or phantom operations. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "flow_steps": [
+          {
+            "step_title": "Step 1: Inspect Active Tasks & Logs",
+            "body": "Run `db.currentOp()` to locate slow queries via `secs_running`, and correlate `desc` values with server {{gap_9}}."
+          },
+          {
+            "step_title": "Step 2: Avoid Killing Internal Threads",
+            "body": "Skip normal background tasks such as replication threads on `local.oplog.rs` or sharding {{gap_10}}."
+          },
+          {
+            "step_title": "Step 3: Prevent Phantom Bulk Writes",
+            "body": "Eliminate queued writes in the OS {{gap_11}} by switching bulk-loading jobs to acknowledged writes."
+          },
+          {
+            "step_title": "Step 4: Analyze Query Shapes Safely",
+            "body": "For MongoDB {{gap_12}} and later, inspect `queryHash` and `planCacheKey` in profiler entries without leaving level 2 enabled permanently."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "5129c8f8-12a8-4097-9d87-00026ad59df1",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "log entries"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Its output lists running tasks alongside diagnostic fields such as opid for unique identification, secs_running for elapsed duration, and desc for correlating connection identifiers with server log entries."
+            },
+            "explanation": "Đoạn A nêu trường `desc` dùng để đối chiếu định danh kết nối với các `log entries` của server."
+          },
+          {
+            "id": "26748ceb-75e2-4d62-816a-ce1e0f8dc3c7",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "writeback listeners"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "However, operators must avoid killing normal background tasks like replication threads on local.oplog.rs or sharding writeback listeners, as doing so disrupts synchronization or drops legitimate write errors."
+            },
+            "explanation": "Đoạn B cảnh báo tránh kill replication threads hoặc sharding `writeback listeners`."
+          },
+          {
+            "id": "c4894cc2-80c0-4a2f-b40d-4cbc2d18728d",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "socket buffer"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Furthermore, bulk-loading jobs using unacknowledged writes can trigger phantom updates that keep emerging from the operating system socket buffer even after the client stops; switching to acknowledged writes prevents this backlog."
+            },
+            "explanation": "Đoạn B giải thích các thao tác ghi không xác nhận dồn vào `socket buffer` của hệ điều hành."
+          },
+          {
+            "id": "fc082b95-727f-41c3-a0ae-24ae329bfeac",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "4.2"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Beginning in MongoDB 4.2, profiler records also include queryHash and planCacheKey fields to group identical query shapes and match execution plans."
+            },
+            "explanation": "Đoạn C nêu rõ `queryHash` và `planCacheKey` được bổ sung từ MongoDB `4.2`."
+          }
+        ]
+      }
+    ]
+  }
+}

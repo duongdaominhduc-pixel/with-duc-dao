@@ -1,0 +1,1052 @@
+{
+  "chapter_id": "218d1232-0dd8-4dd0-8a33-0dcf0390cc27",
+  "chapter_number": 19,
+  "slug": "ch-19-an-introduction-to-mongodb-security",
+  "title": "Chương 19: An Introduction to MongoDB Security (Giới thiệu Bảo mật MongoDB)",
+  "summary": "Chương 19 trình bày các lớp bảo mật nền tảng trong MongoDB gồm xác thực (authentication) và phân quyền (authorization), cách phân biệt các cơ chế SCRAM, x.509, Kerberos và LDAP proxy, hệ thống vai trò RBAC tích hợp sẵn và vai trò tự định nghĩa (user-defined roles), cũng như quy trình thực hành từng bước thiết lập chứng chỉ x.509 (root CA, intermediate CA, member/client certificates), tạo người dùng quản trị trong database $external và bật mã hóa TLS/SSL cho cả replica set lẫn client.",
+  "questions": [
+    {
+      "id": "1d08df24-807d-42ab-a316-e65175c7a9b5",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Authentication xác minh danh tính người dùng, còn authorization xác định quyền truy cập tài nguyên và thao tác của người dùng đã xác minh"
+        },
+        {
+          "id": "b",
+          "text": "Authentication mã hóa dữ liệu trên đĩa, còn authorization mã hóa đường truyền mạng TLS/SSL"
+        },
+        {
+          "id": "c",
+          "text": "Authentication chỉ áp dụng cho MongoDB Enterprise, còn authorization có sẵn trên bản Community"
+        },
+        {
+          "id": "d",
+          "text": "Authentication tạo các built-in role, còn authorization cấp phát chứng chỉ số x.509 từ CA"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Authentication có nhiệm vụ xác minh danh tính (identity) của người dùng, trong khi authorization quyết định người dùng đã được xác minh đó được phép truy cập những tài nguyên và thực hiện thao tác nào. (Tham chiếu: Chương 19 – Mục MongoDB Authentication and Authorization)",
+      "prompt": "Sự khác biệt cốt lõi giữa authentication và authorization trong bảo mật MongoDB là gì?"
+    },
+    {
+      "id": "64573540-4ebc-4a59-8a3e-b762258f8c35",
+      "order_index": 2,
+      "question_type": "multi_select",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "SCRAM (Salted Challenge Response Authentication Mechanism)"
+        },
+        {
+          "id": "b",
+          "text": "x.509 certificate authentication"
+        },
+        {
+          "id": "c",
+          "text": "Kerberos authentication"
+        },
+        {
+          "id": "d",
+          "text": "LDAP proxy authentication"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "MongoDB Community hỗ trợ SCRAM và x.509 certificate authentication; trong khi đó Kerberos và LDAP proxy authentication chỉ được hỗ trợ bổ sung trên phiên bản MongoDB Enterprise. (Tham chiếu: Chương 19 – Mục Authentication Mechanisms)",
+      "prompt": "Phiên bản MongoDB Community hỗ trợ sẵn những cơ chế xác thực (authentication mechanisms) nào dưới đây?"
+    },
+    {
+      "id": "ec438114-d83e-4ce2-b6d3-0ff68801067e",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Địa chỉ IP nguồn và số hiệu cổng kết nối của client"
+        },
+        {
+          "id": "b",
+          "text": "Tên người dùng (username) kết hợp với database xác thực (authentication database) nơi tạo user đó"
+        },
+        {
+          "id": "c",
+          "text": "Tên role đầu tiên được gán cho user và tên replica set"
+        },
+        {
+          "id": "d",
+          "text": "Tên collection mục tiêu và mật khẩu đã băm của người dùng"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi tạo user trong MongoDB, bạn phải tạo trong một database cụ thể gọi là authentication database; username và authentication database tạo thành định danh duy nhất cho user đó (dù quyền của user không bị giới hạn trong database này). (Tham chiếu: Chương 19 – Mục Authorization)",
+      "prompt": "Trong MongoDB, cặp thông tin nào đóng vai trò là định danh duy nhất (unique identifier) cho một người dùng?"
+    },
+    {
+      "id": "e9b44ab4-336e-4306-8364-e169b8472199",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động bật sẵn với một tài khoản root mặc định không có mật khẩu"
+        },
+        {
+          "id": "b",
+          "text": "Tự động bật chế độ x.509 bắt buộc cho mọi kết nối từ localhost"
+        },
+        {
+          "id": "c",
+          "text": "Không được bật mặc định; phải bật tường minh bằng --auth hoặc security.authorization: \"enabled\" và tự tạo admin user"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ bật cho các thao tác ghi dữ liệu, còn thao tác đọc luôn được mở tự do"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "MongoDB không bật authentication và authorization theo mặc định, cũng không tự tạo sẵn root hay admin user khi bật bảo mật; quản trị viên phải bật tường minh qua --auth hoặc security.authorization: \"enabled\". (Tham chiếu: Chương 19 – Mục Authorization)",
+      "prompt": "Mặc định khi cài đặt và khởi chạy MongoDB, trạng thái của authentication và authorization như thế nào?"
+    },
+    {
+      "id": "88524f59-dc59-40b0-8a89-95d56cc838c6",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "clusterAdmin"
+        },
+        {
+          "id": "b",
+          "text": "userAdminAnyDatabase"
+        },
+        {
+          "id": "c",
+          "text": "dbAdminAnyDatabase"
+        },
+        {
+          "id": "d",
+          "text": "dbOwner"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Role dbOwner kết hợp các quyền được cấp bởi readWrite, dbAdmin và userAdmin trên database hiện tại. Trong khi đó clusterAdmin gộp clusterManager, clusterMonitor, hostManager và dropDatabase. (Tham chiếu: Chương 19 – Mục Authorization)",
+      "prompt": "Built-in role nào trong MongoDB kết hợp đầy đủ quyền hạn của cả ba role readWrite, dbAdmin và userAdmin trên một database?"
+    },
+    {
+      "id": "36846d56-6e75-470b-b609-04bb0431b2e8",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo mới hoặc chỉnh sửa user và role trên database sales"
+        },
+        {
+          "id": "b",
+          "text": "Tạo hoặc xóa index trên các collection thuộc database sales"
+        },
+        {
+          "id": "c",
+          "text": "Thu thập thống kê (gathering statistics) và tác vụ liên quan đến schema"
+        },
+        {
+          "id": "d",
+          "text": "Thực hiện các tác vụ quản trị schema trên database sales"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Role dbAdmin cho phép thực hiện các tác vụ quản trị schema, đánh chỉ mục và thu thập thống kê, nhưng KHÔNG cấp quyền quản lý user và role (quyền đó thuộc về userAdmin hoặc dbOwner). (Tham chiếu: Chương 19 – Mục Authorization)",
+      "prompt": "Một lập trình viên được cấp role dbAdmin trên database sales. Thao tác nào sau đây người này KHÔNG thể thực hiện?"
+    },
+    {
+      "id": "30516a50-151f-435e-987f-92799cda2ea1",
+      "order_index": 7,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các role readAnyDatabase, readWriteAnyDatabase, userAdminAnyDatabase và dbAdminAnyDatabase áp dụng trên mọi database ngoại trừ local và config"
+        },
+        {
+          "id": "b",
+          "text": "Role root kết hợp quyền của readWriteAnyDatabase, dbAdminAnyDatabase, userAdminAnyDatabase, clusterAdmin, restore và backup"
+        },
+        {
+          "id": "c",
+          "text": "Role restore cho phép khôi phục dữ liệu từ bản sao lưu bao gồm cả collection system.profile"
+        },
+        {
+          "id": "d",
+          "text": "Role userAdminAnyDatabase về bản chất đóng vai trò như một superuser role trên cụm"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các role *AnyDatabase áp dụng cho mọi database trừ local và config; userAdminAnyDatabase đóng vai trò như superuser; root tổng hợp 6 role quản trị/dữ liệu/sao lưu. Riêng role restore chỉ khôi phục các bản backup KHÔNG chứa dữ liệu collection system.profile. (Tham chiếu: Chương 19 – Mục Authorization)",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về nhóm role *AnyDatabase và role root trong MongoDB?"
+    },
+    {
+      "id": "6c022c68-76c9-4ce0-8b38-505e82b786ae",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tắt hoàn toàn security.authorization để ứng dụng tự kiểm soát quyền"
+        },
+        {
+          "id": "b",
+          "text": "Tạo user-defined roles để gom nhóm quyền thực hiện các thao tác cụ thể dưới một tên gọi và gán cho nhiều user"
+        },
+        {
+          "id": "c",
+          "text": "Dùng role clusterMonitor vì role này cho phép ghi đè mọi quyền trên collection"
+        },
+        {
+          "id": "d",
+          "text": "Gán trực tiếp chứng chỉ CA gốc vào từng collection trong database"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "MongoDB cho phép tạo user-defined roles (vai trò tự định nghĩa) nhằm nhóm các quyền thực hiện thao tác cụ thể lại dưới một tên gọi, giúp dễ dàng cấp phát bộ quyền đó cho nhiều người dùng. (Tham chiếu: Chương 19 – Mục Authorization)",
+      "prompt": "Khi các built-in role không đáp ứng đúng tổ hợp quyền hạn chi tiết mà ứng dụng yêu cầu, quản trị viên có thể sử dụng tính năng nào?"
+    },
+    {
+      "id": "792f1c80-486a-4688-880c-1e2398d13a27",
+      "order_index": 9,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả chứng chỉ thành viên trong cụm phải do cùng một Certification Authority (CA) cấp phát"
+        },
+        {
+          "id": "b",
+          "text": "Trường Subject (Distinguished Name) phải có giá trị khác rỗng cho ít nhất một thuộc tính O, OU hoặc DC"
+        },
+        {
+          "id": "c",
+          "text": "Các thuộc tính O, OU và DC phải trùng khớp giữa tất cả các thành viên trong cụm"
+        },
+        {
+          "id": "d",
+          "text": "Common Name (CN) của chứng chỉ thành viên phải trùng khớp chính xác với tên của client1"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Member certificates phải do một CA duy nhất cấp, có ít nhất một giá trị O/OU/DC khác rỗng và các giá trị O, OU, DC này phải khớp nhau giữa các thành viên cụm; đồng thời CN hoặc SAN phải khớp với hostname của server thành viên đó. (Tham chiếu: Chương 19 – Mục Using x.509 Certificates to Authenticate Both Members and Clients)",
+      "prompt": "Để sử dụng xác thực x.509 cho các thành viên trong cụm (member certificates), chứng chỉ của các server thành viên bắt buộc phải thỏa mãn những điều kiện nào?"
+    },
+    {
+      "id": "dbd864f5-53bc-4e49-b508-e578a90558ae",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì OpenSSL không cho phép ký hai chứng chỉ có cùng thuật toán RSA 4096-bit"
+        },
+        {
+          "id": "b",
+          "text": "Vì client certificate chỉ hoạt động khi được ký bởi một CA hoàn toàn khác với member certificate"
+        },
+        {
+          "id": "c",
+          "text": "Vì server certificate và client certificate bắt buộc phải khác nhau ở ít nhất một trong các giá trị tổ chức (O, OU hoặc DC) trong Distinguished Name"
+        },
+        {
+          "id": "d",
+          "text": "Vì MongoDB chỉ đọc trường OU để xác định tên database mặc định của người dùng"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "MongoDB yêu cầu server (member) certificate và client certificate phải khác nhau ở phần tổ chức của Distinguished Name — cụ thể là khác nhau ở ít nhất một trong các thuộc tính O, OU hoặc DC. (Tham chiếu: Chương 19 – Mục Generate and Sign Member Certificates & Generate and Sign Client Certificates)",
+      "prompt": "Tại sao khi tạo client certificate và member certificate trong hướng dẫn Chương 19, giá trị $ou_client (OU=MyClients) lại được tách biệt khỏi $ou_member (OU=MyServers)?"
+    },
+    {
+      "id": "b24bd385-3e64-4a0f-ba29-1ed2c475bdee",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì root CA không hỗ trợ thuật toán băm sha256WithRSAEncryption"
+        },
+        {
+          "id": "b",
+          "text": "Vì MongoDB từ chối khởi động nếu --tlsCAFile chứa chứng chỉ root CA"
+        },
+        {
+          "id": "c",
+          "text": "Vì chứng chỉ do intermediate CA ký có thời hạn vĩnh viễn và không cần gia hạn"
+        },
+        {
+          "id": "d",
+          "text": "Vì nếu intermediate CA bị lộ và cần thu hồi (revoke), chỉ một phần cây tin cậy bị ảnh hưởng thay vì toàn bộ chứng chỉ do root CA ký"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Dùng intermediate CA để ký giúp cô lập rủi ro: nếu intermediate CA bị xâm phạm và phải thu hồi chứng chỉ, chỉ nhánh chứng chỉ thuộc intermediate CA đó bị ảnh hưởng chứ không phải toàn bộ hệ thống tin cậy của root CA. (Tham chiếu: Chương 19 – Mục Create an intermediate CA for signing)",
+      "prompt": "Tại sao best practice khuyến nghị dùng intermediate CA (signing CA) để ký các chứng chỉ server và client thay vì dùng trực tiếp root CA?"
+    },
+    {
+      "id": "f1dbdbdb-4553-467b-8c38-10fee828fb06",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chứng chỉ công khai của root CA (root-ca.crt) nối tiếp với chứng chỉ công khai của signing CA (signing-ca.crt)"
+        },
+        {
+          "id": "b",
+          "text": "Khóa bí mật của root CA (root-ca.key) nối tiếp với khóa bí mật của từng server"
+        },
+        {
+          "id": "c",
+          "text": "File yêu cầu ký CSR của các client và tệp cấu hình openssl.cnf"
+        },
+        {
+          "id": "d",
+          "text": "Toàn bộ chứng chỉ client1.pem và client2.pem ghép chung thành một file"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Để thiết lập chuỗi tin cậy (trust chain) cho --tlsCAFile, ta ghép chứng chỉ công khai của root CA (root-ca.crt) và chứng chỉ công khai của intermediate signing CA (signing-ca.crt) vào cùng một file root-ca.pem. (Tham chiếu: Chương 19 – Mục Create an intermediate CA for signing)",
+      "prompt": "Trong bước tạo file root-ca.pem để truyền vào tham số --tlsCAFile của mongod và client, nội dung của file này được ghép từ những thành phần nào?"
+    },
+    {
+      "id": "1ee5efb0-a1d3-412e-b3d8-2f50f16f9061",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khởi động replica set với --tlsMode requireTLS và --clusterAuthMode x509 ngay từ đầu, sau đó mới tạo admin user"
+        },
+        {
+          "id": "b",
+          "text": "Khởi động replica set ở chế độ chưa bật auth, khởi tạo cụm, tạo admin user (trong $external), rồi mới khởi động lại cụm với TLS và x.509"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ khởi động một node standalone có bật auth để tạo user rồi copy file key sang các node còn lại"
+        },
+        {
+          "id": "d",
+          "text": "Chạy lệnh mongo --authenticationMechanism MONGODB-X509 trước khi khởi động các tiến trình mongod"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Vì MongoDB không có sẵn admin user mặc định, nếu bật auth ngay từ đầu thì sẽ không thể kết nối vào cụm để tạo user. Do đó phải dựng cụm ở chế độ non-auth trước, tạo admin user xong mới khởi động lại với auth và TLS bật. (Tham chiếu: Chương 19 – Mục Bring Up the Replica Set Without Authentication and Authorization Enabled & Restart the Replica Set)",
+      "prompt": "Khi thiết lập một replica set mới có bật xác thực x.509 từ đầu, trình tự thao tác đúng để không bị khóa quyền truy cập là gì?"
+    },
+    {
+      "id": "203afef3-6c99-404d-81a3-9ec303c927c9",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo trong database admin với tên người dùng là tên tệp .pem (ví dụ client1.pem)"
+        },
+        {
+          "id": "b",
+          "text": "Tạo trong database local với tên người dùng là địa chỉ email trong chứng chỉ"
+        },
+        {
+          "id": "c",
+          "text": "Tạo trong database $external với tên người dùng là chuỗi Subject (theo chuẩn RFC2253) trích xuất từ chứng chỉ client"
+        },
+        {
+          "id": "d",
+          "text": "Tạo trong bất kỳ database ứng dụng nào và có thể dùng chung một chứng chỉ client cho nhiều MongoDB user"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Người dùng xác thực x.509 bắt buộc phải được tạo trong database $external (authentication database là $external), với tên user là giá trị Subject trích từ chứng chỉ client; mỗi chứng chỉ client duy nhất chỉ tương ứng với một MongoDB user. (Tham chiếu: Chương 19 – Mục Create the Admin User)",
+      "prompt": "Khi tạo một người dùng xác thực bằng chứng chỉ client x.509 trong MongoDB, tên người dùng (createUser) và database lưu trữ phải được cấu hình như thế nào?"
+    },
+    {
+      "id": "a0d992a7-bfef-4037-aad9-083efcdd009b",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "options": [
+        {
+          "id": "a",
+          "text": "--tlsMode requireTLS"
+        },
+        {
+          "id": "b",
+          "text": "--clusterAuthMode x509"
+        },
+        {
+          "id": "c",
+          "text": "--tlsCAFile root-ca.pem"
+        },
+        {
+          "id": "d",
+          "text": "--tlsAllowInvalidHostnames (chỉ nên dùng cho môi trường thử nghiệm)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả bốn tùy chọn đều xuất hiện khi khởi động lại cụm bảo mật trong bài thực hành: --tlsMode requireTLS ép buộc mã hóa TLS, --clusterAuthMode x509 bật xác thực nội bộ bằng x.509, --tlsCAFile cung cấp chuỗi chứng chỉ CA, còn --tlsAllowInvalidHostnames dùng tạm trong môi trường test localhost. (Tham chiếu: Chương 19 – Mục Restart the Replica Set with Authentication and Authorization Enabled)",
+      "prompt": "Trong lệnh khởi động lại các thành viên mongod với xác thực x.509 và mã hóa TLS, những tùy chọn dòng lệnh nào sau đây được sử dụng để thiết lập chuỗi tin cậy, chế độ TLS và xác thực nội bộ cụm?"
+    },
+    {
+      "id": "f39dfe23-0605-4181-a088-f200e167f037",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "--authenticationDatabase \"admin\" --authenticationMechanism SCRAM-SHA-256"
+        },
+        {
+          "id": "b",
+          "text": "--authenticationDatabase \"local\" --authenticationMechanism X509"
+        },
+        {
+          "id": "c",
+          "text": "--authenticationDatabase \"test\" --authenticationMechanism TLS"
+        },
+        {
+          "id": "d",
+          "text": "--authenticationDatabase \"\\$external\" --authenticationMechanism MONGODB-X509"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi kết nối bằng chứng chỉ client x.509 qua mongo shell, cần chỉ định --authenticationDatabase \"\\$external\" (thoát ký tự $ trong shell) và --authenticationMechanism MONGODB-X509 kèm --tls, --tlsCertificateKeyFile và --tlsCAFile. (Tham chiếu: Chương 19 – Mục Restart the Replica Set with Authentication and Authorization Enabled)",
+      "prompt": "Tham số --authenticationDatabase và --authenticationMechanism nào phải truyền vào lệnh mongo shell khi kết nối bằng chứng chỉ client x.509?"
+    },
+    {
+      "id": "5fb4fc77-5f9d-4472-9855-ed3eafc34ad3",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kết nối thất bại với lỗi \"Could not find user ... for db '$external'\" dù chứng chỉ hợp lệ về mặt chữ ký CA"
+        },
+        {
+          "id": "b",
+          "text": "Client tự động đăng nhập thành công với quyền read mặc định trên mọi database"
+        },
+        {
+          "id": "c",
+          "text": "MongoDB tự động tạo user mới cho client2 trong $external dựa trên Subject của chứng chỉ"
+        },
+        {
+          "id": "d",
+          "text": "Kết nối thành công nhưng chỉ có thể đọc từ secondary sau khi gọi setSlaveOk()"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Chứng chỉ được CA hợp lệ ký mới chỉ đáp ứng bước kiểm tra tin cậy PKI; để đăng nhập thành công, Subject của chứng chỉ đó bắt buộc phải được khai báo làm user trong database $external, nếu không sẽ báo lỗi Could not find user for db \"$external\". (Tham chiếu: Chương 19 – Mục Restart the Replica Set with Authentication and Authorization Enabled)",
+      "prompt": "Nếu bạn dùng chứng chỉ client2.pem (đã được signing CA hợp lệ ký, nhưng CHƯA được tạo user trong database $external) để kết nối vào replica set đang bật x.509, điều gì sẽ xảy ra?"
+    },
+    {
+      "id": "e6cffbcd-fc18-4d68-b85f-4daee47fc000",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động sao lưu dữ liệu oplog giữa primary và các secondary"
+        },
+        {
+          "id": "b",
+          "text": "Đóng vai trò bên thứ ba đáng tin cậy ký chứng chỉ để xác nhận chủ sở hữu khóa công khai, giúp ngăn chặn tấn công man-in-the-middle"
+        },
+        {
+          "id": "c",
+          "text": "Thay thế hoàn toàn cơ chế Role-Based Access Control (RBAC) trong MongoDB"
+        },
+        {
+          "id": "d",
+          "text": "Cấp phát địa chỉ IP tĩnh cho các node trong replica set"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "CA ký lên chứng chỉ để chứng thực rằng chủ thể (subject) sở hữu khóa công khai tương ứng, đóng vai trò bên thứ ba đáng tin cậy nhằm phòng chống tấn công man-in-the-middle. (Tham chiếu: Chương 19 – Mục Using x.509 Certificates to Authenticate Both Members and Clients)",
+      "prompt": "Trong hệ thống chứng chỉ x.509, vai trò chính của Certification Authority (CA) là gì?"
+    },
+    {
+      "id": "f7b94ed2-4190-4d6f-818b-bc4dfde534e7",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải bỏ qua intermediate CA và chỉ dùng duy nhất một khóa công khai không ký"
+        },
+        {
+          "id": "b",
+          "text": "Phải bật --tlsAllowInvalidHostnames trên mọi server production để tránh lỗi DNS"
+        },
+        {
+          "id": "c",
+          "text": "Phải đặt mật khẩu bảo vệ cho các khóa bí mật của root CA và signing CA (ví dụ dùng -aes256) và bảo vệ thư mục/máy chủ ký chứng chỉ khỏi truy cập trái phép"
+        },
+        {
+          "id": "d",
+          "text": "Phải cấp quyền root trong $external cho toàn bộ các chứng chỉ client được tạo ra"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Bài thực hành bỏ qua mật khẩu bảo vệ khóa CA để đơn giản hóa; trong môi trường production bắt buộc phải bảo vệ private key của root CA và signing CA bằng mật khẩu (như -aes256) và bảo mật chặt chẽ máy chủ/thư mục chứa CA. (Tham chiếu: Chương 19 – Mục Generate a root CA & Kết chương)",
+      "prompt": "Điểm khác biệt quan trọng cần lưu ý khi chuyển quy trình tạo CA trong bài thực hành Chương 19 sang môi trường production là gì?"
+    },
+    {
+      "id": "8565873b-610b-48d2-aba8-765e569bb02b",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quy trình dùng x.509 để xác thực và mã hóa đường truyền trong Chương 19 cũng áp dụng được cho sharded clusters (gồm mongod và mongos)"
+        },
+        {
+          "id": "b",
+          "text": "File .pem của mỗi server hoặc client được tạo bằng cách ghép chứng chỉ đã ký (.crt) và khóa bí mật (.key) của chính node/client đó"
+        },
+        {
+          "id": "c",
+          "text": "Trong lệnh khởi động mongod, --tlsCertificateKeyFile cung cấp file .pem chứa chứng chỉ và private key của mongod đó"
+        },
+        {
+          "id": "d",
+          "text": "Một chứng chỉ client x.509 duy nhất có thể được gán cho nhiều tài khoản MongoDB user khác nhau miễn là khác role"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Quy trình x.509 này áp dụng tương tự cho sharded clusters; file .pem ghép từ .crt và .key; --tlsCertificateKeyFile trỏ tới file .pem của mongod. Tuy nhiên, mỗi chứng chỉ client x.509 duy nhất chỉ ánh xạ tới một MongoDB user duy nhất. (Tham chiếu: Chương 19 – Mục Generate and Sign Member Certificates, Create the Admin User & Kết chương)",
+      "prompt": "Những nhận định nào sau đây ĐÚNG về việc áp dụng quy trình x.509 và các tệp chứng chỉ trong MongoDB?"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "0ab0dc46-1f3b-4498-a6f2-68a8e30cbcbb",
+      "order_index": 1,
+      "front_text": "Ba lớp bảo mật chính cần áp dụng cho cụm MongoDB?",
+      "back_text": "1. Bật authorization và ép buộc authentication; 2. Mã hóa giao tiếp (transport layer encryption); 3. Mã hóa dữ liệu lưu trữ (storage layer encryption).",
+      "hint": "3 trụ cột bảo mật MongoDB"
+    },
+    {
+      "id": "8a6a9d9a-1fe0-416a-a442-0ffe211c386f",
+      "order_index": 2,
+      "front_text": "Phân biệt Authentication và Authorization?",
+      "back_text": "Authentication xác minh danh tính người dùng; Authorization xác định người dùng đã xác minh được phép truy cập tài nguyên và thực hiện thao tác nào.",
+      "hint": "Xác thực vs. Phân quyền"
+    },
+    {
+      "id": "062a1e8b-1995-4d79-a05f-8d69c9a8d0eb",
+      "order_index": 3,
+      "front_text": "Các cơ chế authentication trong Community vs. Enterprise?",
+      "back_text": "Community hỗ trợ SCRAM và x.509; Enterprise hỗ trợ thêm Kerberos và LDAP proxy authentication.",
+      "hint": "Cơ chế theo phiên bản"
+    },
+    {
+      "id": "09b16ab8-1aa9-4ac8-8664-69772d53d616",
+      "order_index": 4,
+      "front_text": "Authentication database trong MongoDB là gì?",
+      "back_text": "Là database nơi tài khoản người dùng được tạo ra; cặp (username, authentication database) định danh duy nhất một user, nhưng quyền của user có thể mở rộng sang nhiều database/cluster.",
+      "hint": "Định danh duy nhất của user"
+    },
+    {
+      "id": "b31b9238-8586-4825-9820-080c1abb422d",
+      "order_index": 5,
+      "front_text": "Sự khác biệt giữa dbAdmin, userAdmin và dbOwner?",
+      "back_text": "dbAdmin quản trị schema/index/thống kê (không quản lý user/role); userAdmin tạo/sửa user & role trên database hiện tại; dbOwner gộp quyền của readWrite, dbAdmin và userAdmin.",
+      "hint": "Nhóm role quản trị database"
+    },
+    {
+      "id": "400d1d75-0e2e-4a0b-b56a-72f61ebd9eab",
+      "order_index": 6,
+      "front_text": "Nhóm built-in role quản trị cụm (cluster roles)?",
+      "back_text": "clusterManager (quản lý/giám sát cụm), clusterMonitor (chỉ đọc cho Cloud/Ops Manager), hostManager (quản lý server), và clusterAdmin (gộp cả 3 role trên cộng thêm dropDatabase).",
+      "hint": "Nhóm role cấp độ cluster"
+    },
+    {
+      "id": "a3d41473-d01e-4944-ba34-ba5138c67354",
+      "order_index": 7,
+      "front_text": "Phạm vi của các role *AnyDatabase và role root?",
+      "back_text": "readAnyDatabase, readWriteAnyDatabase, userAdminAnyDatabase (gần như superuser), dbAdminAnyDatabase áp dụng mọi database trừ local và config. root gộp tất cả các role trên cùng clusterAdmin, backup, restore.",
+      "hint": "Role toàn cụm và superuser"
+    },
+    {
+      "id": "fcc058e8-f34c-4a6f-be0e-af1af38dbe60",
+      "order_index": 8,
+      "front_text": "Giới hạn của role restore và vai trò của user-defined roles?",
+      "back_text": "restore khôi phục backup không chứa collection system.profile. User-defined roles cho phép gom nhóm các quyền thao tác tùy chỉnh dưới một tên gọi để cấp cho nhiều user.",
+      "hint": "Restore và custom roles"
+    },
+    {
+      "id": "da93469c-3dcc-4df0-abc2-0e26d24ff38c",
+      "order_index": 9,
+      "front_text": "Authentication và authorization có bật mặc định không?",
+      "back_text": "Không. Phải bật tường minh bằng --auth hoặc security.authorization: \"enabled\" trong file cấu hình, và MongoDB không tự tạo admin/root user mặc định.",
+      "hint": "Trạng thái bảo mật mặc định"
+    },
+    {
+      "id": "f55cd4f2-35d9-4ae3-9dd6-b91255cd8886",
+      "order_index": 10,
+      "front_text": "Vai trò của Certification Authority (CA) trong x.509?",
+      "back_text": "Là bên thứ ba đáng tin cậy ký chứng chỉ để xác nhận subject sở hữu public key tương ứng, giúp ngăn chặn tấn công man-in-the-middle.",
+      "hint": "Ngăn tấn công xen giữa"
+    },
+    {
+      "id": "2454cb1d-848a-4389-8c14-ce71f0af459c",
+      "order_index": 11,
+      "front_text": "4 yêu cầu bắt buộc đối với x.509 member certificates?",
+      "back_text": "1. Do cùng một CA cấp; 2. Subject có ít nhất một thuộc tính O, OU hoặc DC khác rỗng; 3. O, OU, DC khớp giữa mọi thành viên cụm; 4. CN hoặc SAN khớp hostname server.",
+      "hint": "Quy chuẩn chứng chỉ thành viên"
+    },
+    {
+      "id": "92f8e899-a235-400f-b90c-605062e8e531",
+      "order_index": 12,
+      "front_text": "Điểm bắt buộc phải khác nhau giữa member và client certificate?",
+      "back_text": "Distinguished Name (Subject) của client certificate phải khác với member certificate ở ít nhất một trong các giá trị O, OU hoặc DC (ví dụ OU=MyClients vs. OU=MyServers).",
+      "hint": "Phân biệt chứng chỉ server/client"
+    },
+    {
+      "id": "4788cc91-d513-4659-b957-a2094097736f",
+      "order_index": 13,
+      "front_text": "Tại sao nên dùng Intermediate CA (Signing CA) thay vì Root CA để ký?",
+      "back_text": "Nếu intermediate CA bị xâm phạm và phải thu hồi, chỉ phần cây tin cậy thuộc nó bị ảnh hưởng thay vì làm vô hiệu hóa toàn bộ chứng chỉ do root CA ký.",
+      "hint": "Vai trò Intermediate CA"
+    },
+    {
+      "id": "f81f0941-3d43-448d-b585-2540e1ed66f1",
+      "order_index": 14,
+      "front_text": "Cách tạo file root-ca.pem dùng cho --tlsCAFile?",
+      "back_text": "Ghép nối chứng chỉ công khai của root CA (root-ca.crt) và chứng chỉ công khai của signing CA (signing-ca.crt) vào chung một tệp PEM để thiết lập trust chain.",
+      "hint": "Chuỗi tin cậy TLS CA"
+    },
+    {
+      "id": "54b891c4-db4d-40f0-bb4f-2e6c426ef29d",
+      "order_index": 15,
+      "front_text": "Cấu trúc của một file .pem cho server hoặc client?",
+      "back_text": "Được tạo bằng cách ghép chứng chỉ đã ký (.crt) và khóa bí mật (.key) của chính máy chủ hoặc client đó vào cùng một tệp .pem.",
+      "hint": "Đóng gói chứng chỉ và khóa"
+    },
+    {
+      "id": "3ae09988-3eee-4fe7-be16-f2be00a17380",
+      "order_index": 16,
+      "front_text": "Trình tự bật xác thực x.509 trên replica set mới?",
+      "back_text": "1. Dựng cụm ở chế độ non-auth và rs.initiate(); 2. Tạo admin user từ Subject chứng chỉ client trong $external; 3. Dừng cụm và khởi động lại với TLS và x.509.",
+      "hint": "Quy trình bootstrap cụm bảo mật"
+    },
+    {
+      "id": "934ad68d-ecf6-4ffa-bbf7-a2ae0459e184",
+      "order_index": 17,
+      "front_text": "Lệnh trích xuất chuỗi Subject chuẩn RFC2253 từ chứng chỉ client?",
+      "back_text": "Dùng openssl x509 -in client1.pem -inform PEM -subject -nameopt RFC2253 | grep subject để lấy chuỗi định danh chính xác cho lệnh createUser.",
+      "hint": "Trích xuất Subject cho createUser"
+    },
+    {
+      "id": "8c499335-e988-44bf-b8d4-e7e30adaf71b",
+      "order_index": 18,
+      "front_text": "Quy tắc tạo user cho xác thực x.509 trong MongoDB?",
+      "back_text": "Phải tạo user trong database $external với tên user là chuỗi Subject của chứng chỉ; một chứng chỉ client duy nhất chỉ ánh xạ tới một MongoDB user.",
+      "hint": "Database xác thực $external"
+    },
+    {
+      "id": "57d6a0c2-7d9a-4149-a72b-985fd550630a",
+      "order_index": 19,
+      "front_text": "Ý nghĩa của --tlsMode requireTLS và --clusterAuthMode x509?",
+      "back_text": "--tlsMode requireTLS bắt buộc mã hóa TLS cho mọi kết nối; --clusterAuthMode x509 yêu cầu các thành viên trong cụm xác thực lẫn nhau bằng chứng chỉ x.509.",
+      "hint": "Ép buộc TLS và x.509"
+    },
+    {
+      "id": "bd799109-22c4-420f-b514-27ba3df9c8a3",
+      "order_index": 20,
+      "front_text": "Ý nghĩa của --tlsCertificateKeyFile, --tlsClusterFile và --tlsAllowInvalidHostnames?",
+      "back_text": "--tlsCertificateKeyFile chỉ định file .pem của mongod; --tlsClusterFile chỉ định file .pem dùng cho xác thực nội bộ cụm; --tlsAllowInvalidHostnames bỏ qua kiểm tra hostname (chỉ dùng để test).",
+      "hint": "Tham số chứng chỉ trên mongod"
+    },
+    {
+      "id": "aeb51268-329f-49b8-a7fe-1a941f51b062",
+      "order_index": 21,
+      "front_text": "Lệnh kết nối mongo shell bằng chứng chỉ client x.509?",
+      "back_text": "mongo --norc --tls --tlsCertificateKeyFile client1.pem --tlsCAFile root-ca.pem --authenticationDatabase \"\\$external\" --authenticationMechanism MONGODB-X509.",
+      "hint": "Đăng nhập shell qua x.509"
+    },
+    {
+      "id": "57904f9a-3971-4439-b128-302db627c1f6",
+      "order_index": 22,
+      "front_text": "Lưu ý an toàn khi triển khai CA và khóa bí mật lên production?",
+      "back_text": "Phải đặt mật khẩu bảo vệ cho khóa bí mật của root CA và signing CA (như -aes256) và bảo vệ chặt chẽ thư mục lẫn máy chủ dùng để ký chứng chỉ.",
+      "hint": "Bảo vệ khóa CA trên production"
+    }
+  ],
+  "reading": {
+    "id": "e61306f5-72d2-4be1-8f06-697b2586c1a4",
+    "title": "Securing MongoDB Replica Sets with RBAC and x.509 Certificates",
+    "topic": "MongoDB Authentication, Role-Based Access Control, and x.509 TLS Deployment",
+    "word_count": 521,
+    "estimated_minutes": 5,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Securing a MongoDB deployment requires three foundational measures: enforcing authentication with authorization, encrypting network communications, and encrypting stored data. Although closely related, authentication and authorization serve distinct functions: authentication verifies a user's identity, whereas authorization governs which resources and operations that verified identity may access. MongoDB Community supports SCRAM and x.509 certificate authentication, while MongoDB Enterprise adds Kerberos and LDAP proxy authentication. Crucially, MongoDB disables authentication and authorization by default and never creates a default root or admin account automatically, meaning operators must explicitly enable --auth or security.authorization after bootstrapping an initial administrator."
+      },
+      {
+        "label": "B",
+        "text": "In MongoDB's role-based access control model, every user is created inside a specific authentication database, and the combination of username and authentication database forms a unique identifier. Built-in roles span database-level permissions—such as read, readWrite, dbAdmin for schema and indexing without user management, userAdmin for managing roles and users, and dbOwner combining all three—alongside cluster-wide roles like clusterMonitor, clusterAdmin, backup, and restore. cluster-wide all-database roles such as readWriteAnyDatabase and userAdminAnyDatabase apply across all databases except local and config, while root aggregates nearly every administrative and data privilege. When built-in roles prove too broad, administrators can define custom user-defined roles to bundle exact operation privileges."
+      },
+      {
+        "label": "C",
+        "text": "Deploying x.509 authentication across a replica set relies on a public key infrastructure in which a trusted certification authority signs certificates to prevent man-in-the-middle attacks. Best practice separates trust into a self-signed root CA and an intermediate signing CA that signs server and client certificates, ensuring that revoking a compromised intermediate CA affects only part of the trust tree. For cluster membership verification, all member certificates must be issued by a single CA, contain matching non-empty Organization, Organizational Unit, or Domain Component attributes, and match the server's hostname in either the Common Name or Subject Alternative Name. Organizations may rely on an internal OpenSSL-based PKI for isolated networks or purchase certificates from a commercial TLS vendor."
+      },
+      {
+        "label": "D",
+        "text": "Client certificates used by the mongo shell, drivers, or management utilities follow the same signing pipeline as member certificates, but MongoDB mandates that client and server certificates differ in at least one of the O, OU, or DC attributes. Before activating x.509 enforcement, administrators start the replica set without authentication, initiate the cluster, and create the administrative user inside the $external authentication database using the RFC2253 Subject string extracted from the client certificate. Each unique client certificate maps strictly to a single MongoDB user and cannot be shared across multiple database accounts. In practice, operators extract the Subject using OpenSSL with RFC2253 formatting and commit the user creation with a majority write concern so every replica set member persists the credential."
+      },
+      {
+        "label": "E",
+        "text": "Once the administrative user exists in $external, the replica set is restarted with --tlsMode requireTLS, --clusterAuthMode x509, a concatenated --tlsCAFile containing both root and signing CA certificates, and each node's combined .pem file via --tlsCertificateKeyFile and --tlsClusterFile. Clients then connect using MONGODB-X509 against the $external authentication database; any client presenting a validly signed certificate whose Subject has not been registered in $external will be rejected. Finally, while tutorial scripts omit private key passphrases for convenience, production environments must password-protect CA keys and strictly isolate the signing host."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "summary_completion"
+    ],
+    "selection_rationale": "Bộ 3 dạng câu hỏi IELTS Academic Reading được thiết kế để kiểm tra toàn diện khả năng đọc hiểu tài liệu bảo mật MongoDB: TRUE/FALSE/NOT GIVEN đánh giá khả năng đối chiếu các quy tắc mặc định và ràng buộc chứng chỉ; Matching Features kiểm tra khả năng phân biệt vai trò của từng built-in role và thành phần PKI; Summary Completion kiểm tra khả năng trích xuất chính xác tham số dòng lệnh và tên database xác thực từ văn bản.",
+    "sections": [
+      {
+        "id": "d930b253-e311-46a6-ac30-fc018f4ffb97",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "56a5bced-bb1c-4dd8-896d-1f5b7bcd7b65",
+            "order_index": 1,
+            "prompt": "MongoDB automatically generates a default root user whenever authentication is enabled.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "MongoDB disables authentication and authorization by default and never creates a default root or admin account automatically, meaning operators must explicitly enable --auth or security.authorization after bootstrapping an initial administrator."
+            },
+            "explanation": "Đoạn A khẳng định MongoDB không bao giờ tự động tạo tài khoản root hay admin mặc định khi bật xác thực."
+          },
+          {
+            "id": "cf8d818f-edf1-4945-9040-3e334ce174ab",
+            "order_index": 2,
+            "prompt": "A single x.509 client certificate can be used to authenticate multiple distinct MongoDB user accounts.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Each unique client certificate maps strictly to a single MongoDB user and cannot be shared across multiple database accounts."
+            },
+            "explanation": "Đoạn D nêu rõ mỗi chứng chỉ client duy nhất chỉ ánh xạ tới một MongoDB user và không thể dùng chung cho nhiều tài khoản."
+          },
+          {
+            "id": "f6393365-57a4-4ff0-bb11-80d386b2b8f2",
+            "order_index": 3,
+            "prompt": "MongoDB's storage-layer encryption requires Enterprise Edition and integrates with KMIP key servers.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Securing a MongoDB deployment requires three foundational measures: enforcing authentication with authorization, encrypting network communications, and encrypting stored data."
+            },
+            "explanation": "Bài đọc chỉ nhắc đến việc mã hóa dữ liệu lưu trữ như một trong ba biện pháp nền tảng chứ không đề cập đến KMIP hay yêu cầu phiên bản Enterprise cho mã hóa lưu trữ."
+          },
+          {
+            "id": "85ec6c4e-7d30-42ef-a1cb-08eefb3cd8d5",
+            "order_index": 4,
+            "prompt": "Signing server and client certificates with an intermediate CA limits the impact if that intermediate CA is compromised.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Best practice separates trust into a self-signed root CA and an intermediate signing CA that signs server and client certificates, ensuring that revoking a compromised intermediate CA affects only part of the trust tree."
+            },
+            "explanation": "Đoạn C xác nhận việc dùng intermediate signing CA giúp cô lập ảnh hưởng khi thu hồi chứng chỉ bị lộ chỉ trong một phần của cây tin cậy."
+          }
+        ]
+      },
+      {
+        "id": "27704d0c-8681-4371-a78c-b88c11ecab78",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each description or capability (Questions 5–8) with the correct MongoDB role or security mechanism (A–E). You may use any letter once.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "dbAdmin"
+          },
+          {
+            "id": "B",
+            "text": "dbOwner"
+          },
+          {
+            "id": "C",
+            "text": "readWriteAnyDatabase"
+          },
+          {
+            "id": "D",
+            "text": "User-defined roles"
+          },
+          {
+            "id": "E",
+            "text": "LDAP proxy authentication"
+          }
+        ],
+        "items": [
+          {
+            "id": "136b2fc4-ef3d-400b-90ad-1eb57ed25711",
+            "order_index": 5,
+            "prompt": "Supports schema and indexing operations without granting user management privileges",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "dbAdmin for schema and indexing without user management"
+            },
+            "explanation": "Đoạn B mô tả role dbAdmin dùng cho tác vụ schema và indexing mà không cấp quyền quản lý user."
+          },
+          {
+            "id": "08e67881-dc96-4f8f-a247-48220a2ff32e",
+            "order_index": 6,
+            "prompt": "Combines the permissions of readWrite, dbAdmin, and userAdmin on a database",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "dbOwner combining all three"
+            },
+            "explanation": "Đoạn B nêu role dbOwner kết hợp đầy đủ quyền của cả ba role readWrite, dbAdmin và userAdmin."
+          },
+          {
+            "id": "2c750563-0bd8-41f9-824a-815c89dbac55",
+            "order_index": 7,
+            "prompt": "Applies privileges across all databases with the exception of local and config",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "cluster-wide all-database roles such as readWriteAnyDatabase and userAdminAnyDatabase apply across all databases except local and config"
+            },
+            "explanation": "Đoạn B chỉ ra readWriteAnyDatabase áp dụng trên mọi database ngoại trừ local và config."
+          },
+          {
+            "id": "cb2b443b-95b6-4f18-8e16-fd8a02d94f44",
+            "order_index": 8,
+            "prompt": "Allows administrators to group exact operation privileges when built-in roles are overly broad",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "When built-in roles prove too broad, administrators can define custom user-defined roles to bundle exact operation privileges."
+            },
+            "explanation": "Đoạn B giải thích user-defined roles giúp gom nhóm chính xác các quyền thao tác khi built-in roles quá rộng."
+          }
+        ]
+      },
+      {
+        "id": "71983308-c5cd-4eb6-9b86-be0ac793631b",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below using NO MORE THAN TWO WORDS from the passage for each gap.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "blocks": [
+          {
+            "heading": "Bootstrapping and Enforcing x.509 Authentication",
+            "body": "Before enabling x.509 enforcement, administrators launch the replica set without authentication and register an admin account inside the {{gap_9}} authentication database using the client certificate's {{gap_10}} string. The cluster is then restarted with {{gap_11}} set to requireTLS and --clusterAuthMode set to x509, while supplying the concatenated trust chain via {{gap_12}}."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "e3b908a9-cc6f-4d3d-a6c5-ee733ef7c7d6",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "$external"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "create the administrative user inside the $external authentication database using the RFC2253 Subject string extracted from the client certificate."
+            },
+            "explanation": "Đoạn D nêu rõ tài khoản quản trị x.509 phải được tạo bên trong authentication database $external."
+          },
+          {
+            "id": "64108d22-30ea-4a14-85eb-ecdef7880ade",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "RFC2253 Subject",
+              "Subject"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "create the administrative user inside the $external authentication database using the RFC2253 Subject string extracted from the client certificate."
+            },
+            "explanation": "Đoạn D ghi nhận tên user được lấy từ chuỗi RFC2253 Subject (hoặc Subject) trích xuất từ chứng chỉ client."
+          },
+          {
+            "id": "f8dfc2b8-4dac-47ba-b77e-10e116ab9a03",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "--tlsMode"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "the replica set is restarted with --tlsMode requireTLS, --clusterAuthMode x509, a concatenated --tlsCAFile containing both root and signing CA certificates"
+            },
+            "explanation": "Đoạn E chỉ ra tham số --tlsMode được đặt thành requireTLS khi khởi động lại cụm bảo mật."
+          },
+          {
+            "id": "f96ff79b-68bd-4bef-b89e-4a5ac6df6b48",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "--tlsCAFile"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "a concatenated --tlsCAFile containing both root and signing CA certificates"
+            },
+            "explanation": "Đoạn E nêu rõ chuỗi chứng chỉ tin cậy ghép từ root CA và signing CA được truyền qua tham số --tlsCAFile."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1006 @@
+{
+  "chapter_id": "2fefe500-6392-40e2-917a-4b0ae5ca8a0c",
+  "chapter_number": 8,
+  "slug": "ch-08-transactions",
+  "title": "Chương 8: Transactions (Giao dịch ACID đa document)",
+  "summary": "Chương 8 trình bày toàn diện về giao dịch (transactions) đạt chuẩn ACID đa document trong MongoDB 4.2+: từ bốn tính chất Atomicity, Consistency, Isolation, Durability trên kiến trúc phân tán, so sánh Core API và Callback API (withTransaction), vai trò của logical session và causal consistency, cơ chế thử lại với nhãn lỗi TransientTransactionError và UnknownTransactionCommitResult, cho đến các giới hạn vận hành như transactionLifetimeLimitSeconds, maxTimeMS, maxTransactionLockRequestTimeoutMillis và kích thước oplog 16 MB.",
+  "questions": [
+    {
+      "id": "57bb3d2d-8c58-4156-a23b-3540ec0166f7",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Trong bộ tiêu chuẩn ACID của hệ quản trị cơ sở dữ liệu, tính chất nào đảm bảo rằng toàn bộ các thao tác bên trong một transaction hoặc được áp dụng đầy đủ, hoặc không có thao tác nào được áp dụng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Consistency — chuyển cơ sở dữ liệu từ trạng thái hợp lệ này sang trạng thái hợp lệ tiếp theo."
+        },
+        {
+          "id": "b",
+          "text": "Atomicity — đảm bảo transaction chỉ có thể commit trọn vẹn hoặc abort hoàn toàn, không bao giờ thực thi dở dang."
+        },
+        {
+          "id": "c",
+          "text": "Isolation — ngăn các transaction chạy song song nhìn thấy kết quả trung gian của nhau."
+        },
+        {
+          "id": "d",
+          "text": "Durability — đảm bảo dữ liệu đã commit vẫn tồn tại bền vững ngay cả khi hệ thống gặp sự cố mất điện."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Atomicity (tính nguyên tử) quy định mọi thao tác trong transaction là một khối thống nhất: hoặc tất cả cùng thành công khi commit, hoặc tất cả bị hủy bỏ khi abort, tuyệt đối không áp dụng một phần. (Tham chiếu: Chương 8 – Mục A Definition of ACID)"
+    },
+    {
+      "id": "0cc8cbeb-b7ba-4966-b6b3-e925fdcc576d",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Theo tài liệu Chương 8, hệ thống MongoDB và driver cần đáp ứng yêu cầu phiên bản tối thiểu nào để sử dụng đầy đủ multi-document transactions (bao gồm Callback API)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MongoDB 3.6 trở lên với tính năng retryable writes được bật mặc định trên mọi collection."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB 4.0 trở lên và không cần nâng cấp phiên bản driver hiện tại."
+        },
+        {
+          "id": "c",
+          "text": "MongoDB 4.2 trở lên cùng với MongoDB driver đã được cập nhật tương thích từ bản 4.2 trở lên."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB 4.4 trở lên khi triển khai trên mô hình sharded cluster có nhiều hơn hai shard."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Chương 8 lưu ý rõ rằng để sử dụng transactions theo hướng dẫn (đặc biệt là Callback API và hỗ trợ phân tán đầy đủ), cả cụm MongoDB lẫn MongoDB driver phải ở phiên bản 4.2 trở lên; người dùng có thể đối chiếu trang Driver Compatibility Reference để kiểm tra tính tương thích. (Tham chiếu: Chương 8 – Mục Introduction to Transactions)"
+    },
+    {
+      "id": "8c7ceb4a-7528-447a-b3fd-eb66f66093b8",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Tính chất Isolation trong ACID mang lại đảm bảo gì khi nhiều transaction chạy đồng thời trong MongoDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi transaction không thể đọc được kết quả trung gian chưa commit của transaction khác, cho kết quả tương đương chạy tuần tự."
+        },
+        {
+          "id": "b",
+          "text": "Mọi thao tác ghi trong transaction được gom thành duy nhất một bản ghi oplog nhỏ hơn 16 MB."
+        },
+        {
+          "id": "c",
+          "text": "Hệ thống tự động thử lại transaction nếu xảy ra lỗi mạng tạm thời trong quá trình ghi."
+        },
+        {
+          "id": "d",
+          "text": "Các collection mới sẽ được tự động khởi tạo ngầm bên trong transaction nếu chưa tồn tại trước đó."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Isolation (tính cô lập) cho phép nhiều transaction thực thi song song nhưng đảm bảo một transaction không nhìn thấy kết quả dở dang của transaction khác, giúp kết quả cuối cùng tương đương với việc chạy tuần tự từng transaction. (Tham chiếu: Chương 8 – Mục A Definition of ACID)"
+    },
+    {
+      "id": "424aaf87-ef0d-4610-9504-05d56064c895",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "difficulty": "easy",
+      "prompt": "Vì sao MongoDB khuyến nghị lập trình viên ưu tiên sử dụng Callback API (`with_transaction`) thay vì Core API (`start_transaction` / `commit_transaction`)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Callback API không yêu cầu truyền đối tượng logical session vào từng thao tác CRUD bên trong transaction."
+        },
+        {
+          "id": "b",
+          "text": "Callback API cho phép tạo mới collection và đánh index trực tiếp ngay trong thân hàm transaction."
+        },
+        {
+          "id": "c",
+          "text": "Callback API loại bỏ hoàn toàn giới hạn thời gian chạy tối đa 60 giây của một transaction."
+        },
+        {
+          "id": "d",
+          "text": "Callback API gói gọn việc bắt đầu, thực thi, commit/abort và tích hợp sẵn logic retry cho các lỗi transient và lỗi commit."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Callback API (được bổ sung từ MongoDB 4.2) đóng gói toàn bộ vòng đời transaction vào một hàm duy nhất và tự động xử lý retry cho `TransientTransactionError` lẫn `UnknownTransactionCommitResult`, giúp giảm đáng kể mã nguồn phức tạp so với Core API. Cả hai API vẫn bắt buộc truyền logical session. (Tham chiếu: Chương 8 – Mục How to Use Transactions)"
+    },
+    {
+      "id": "42503d1d-9b85-4c2a-878e-63cf07aec5ad",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Tính năng nền tảng nào được bổ sung từ MongoDB 3.6 để hỗ trợ retryable writes và causal consistency, làm tiền đề cho transactions ở các phiên bản sau?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Logical session (server session) kết hợp với client session và đồng hồ logic toàn cụm (cluster-wide logical clock)."
+        },
+        {
+          "id": "b",
+          "text": "Cơ chế `with_transaction` tự động bắt ngoại lệ và thử lại vô hạn khi mất kết nối mạng."
+        },
+        {
+          "id": "c",
+          "text": "Giới hạn `maxTransactionLockRequestTimeoutMillis` cho phép chờ khóa theo giá trị `maxTimeMS`."
+        },
+        {
+          "id": "d",
+          "text": "Khả năng chia nhỏ một document vượt quá 16 MB thành nhiều oplog entry độc lập."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "MongoDB 3.6 giới thiệu logical session (server session) và client session cùng đồng hồ logic toàn cụm để theo dõi thứ tự và tính nhân quả của các thao tác đọc/ghi (causal consistency) và retryable writes—những nền tảng bắt buộc trước khi hỗ trợ ACID transactions. (Tham chiếu: Chương 8 – Mục How to Use Transactions)"
+    },
+    {
+      "id": "a7a1cef9-36e4-4cda-a1eb-2f389bf9f08f",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Trong một đoạn mã Python sử dụng Callback API (`session.with_transaction(callback)`), điều gì xảy ra nếu bạn quên truyền tham số `session=my_session` vào lệnh `orders.insert_one(...)` bên trong hàm `callback(my_session)`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Driver Python tự động suy luận biến `my_session` từ ngữ cảnh hàm callback và gắn vào thao tác ghi."
+        },
+        {
+          "id": "b",
+          "text": "Thao tác `insert_one` đó sẽ chạy bên ngoài transaction và không được đảm bảo rollback nếu transaction sau đó bị abort."
+        },
+        {
+          "id": "c",
+          "text": "MongoDB lập tức ném lỗi `UnknownTransactionCommitResult` trước khi lệnh `insert_one` được gửi tới server."
+        },
+        {
+          "id": "d",
+          "text": "Lệnh `insert_one` tự động chuyển sang dùng `ReadPreference.SECONDARY` để tránh khóa ghi trên primary."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Cả Core API và Callback API đều yêu cầu lập trình viên phải truyền tường minh đối tượng session (`session=my_session`) vào từng thao tác đọc/ghi; nếu bỏ qua, thao tác đó không thuộc về transaction và sẽ thực thi độc lập bên ngoài phạm vi ACID của transaction. (Tham chiếu: Chương 8 – Mục How to Use Transactions)"
+    },
+    {
+      "id": "77c1b6b7-5d3c-4713-8f38-2bc3a2ac3972",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Khi sử dụng Core API và gặp ngoại lệ mang nhãn `TransientTransactionError`, chiến lược xử lý đúng chuẩn được minh họa trong Chương 8 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ gọi lại `session.commit_transaction()` trong vòng lặp mà không chạy lại các thao tác đọc/ghi trước đó."
+        },
+        {
+          "id": "b",
+          "text": "Gọi `session.abort_transaction()` rồi dừng hẳn ứng dụng vì dữ liệu đã bị hỏng vĩnh viễn."
+        },
+        {
+          "id": "c",
+          "text": "Chạy lại toàn bộ hàm chứa các thao tác của transaction (`txn_func`) từ đầu trong một vòng lặp retry."
+        },
+        {
+          "id": "d",
+          "text": "Tăng giá trị `maxTransactionLockRequestTimeoutMillis` lên -1 rồi thực hiện lại riêng bước `insert_one` cuối cùng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Nhãn lỗi `TransientTransactionError` cho biết đã xảy ra lỗi tạm thời trong quá trình thực thi transaction (ví dụ xung đột ghi hoặc chuyển đổi primary), do đó toàn bộ hàm transaction (`txn_func`) cần được thực thi lại từ đầu như trong hàm `run_transaction_with_retry`. (Tham chiếu: Chương 8 – Mục How to Use Transactions)"
+    },
+    {
+      "id": "8f93087d-3832-4e84-89d5-df09fdf8f67f",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Khác với `TransientTransactionError`, khi bắt được ngoại lệ có nhãn `UnknownTransactionCommitResult` ở bước `commit_transaction()` trong Core API, ứng dụng nên làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ thử lại thao tác `commit_transaction()` thay vì chạy lại toàn bộ các thao tác CRUD từ đầu."
+        },
+        {
+          "id": "b",
+          "text": "Chạy lại toàn bộ `txn_func` với một logical session mới hoàn toàn."
+        },
+        {
+          "id": "c",
+          "text": "Đổi `read_concern` từ `snapshot` sang `local` rồi mới tiếp tục commit."
+        },
+        {
+          "id": "d",
+          "text": "Bỏ qua lỗi vì nhãn này đồng nghĩa transaction chắc chắn đã được ghi xuống đĩa thành công."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "`UnknownTransactionCommitResult` xuất hiện khi quá trình commit gặp sự cố khiến client không biết commit đã thành công hay chưa; theo mẫu `commit_with_retry`, ứng dụng chỉ cần gọi lại `session.commit_transaction()` cho tới khi nhận được kết quả xác định. (Tham chiếu: Chương 8 – Mục How to Use Transactions)"
+    },
+    {
+      "id": "34fd2dfc-db92-4b17-a9df-6082d861d220",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Một ứng dụng thương mại điện tử cần chèn đơn hàng vào collection `orders` chưa từng tồn tại trước đó ngay trong bước đầu tiên của một multi-document transaction. Điều gì sẽ xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Transaction tự động tạo collection `orders` với `write_concern` mặc định rồi mới chèn document."
+        },
+        {
+          "id": "b",
+          "text": "Thao tác không hợp lệ vì multi-document transaction chỉ cho phép thao tác CRUD trên các collection và database đã tồn tại sẵn."
+        },
+        {
+          "id": "c",
+          "text": "Collection `orders` được tạo thành công nhưng mọi index mặc định trên `_id` bị hoãn lại tới khi commit."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ Callback API mới cho phép tạo collection mới bên trong transaction, còn Core API thì bị cấm."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Trong multi-document transaction của MongoDB, bạn chỉ được phép thực hiện các thao tác đọc/ghi (CRUD) trên collection hoặc database đã tồn tại. Các thao tác tạo/xóa collection (create, drop) hay tạo index không được phép chạy trong transaction và phải chuẩn bị trước ở ngoài. (Tham chiếu: Chương 8 – Mục How to Use Transactions)"
+    },
+    {
+      "id": "5128fc91-5c16-4d4d-b0e5-3425980013c5",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "difficulty": "medium",
+      "prompt": "Giá trị mặc định của thời gian chạy tối đa cho một transaction (`transactionLifetimeLimitSeconds`) và thời gian chờ khóa mặc định (`maxTransactionLockRequestTimeoutMillis`) trong MongoDB lần lượt là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "30 giây và 50 ms."
+        },
+        {
+          "id": "b",
+          "text": "120 giây và 10 ms."
+        },
+        {
+          "id": "c",
+          "text": "60 giây (1 phút) và 5 ms."
+        },
+        {
+          "id": "d",
+          "text": "60 giây (1 phút) và 100 ms."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Theo mặc định, một transaction có thời gian sống tối đa là 1 phút (60 giây) trở xuống (`transactionLifetimeLimitSeconds`) và chỉ chờ tối đa 5 ms để giành được các khóa (locks) cần thiết (`maxTransactionLockRequestTimeoutMillis`) trước khi bị abort. (Tham chiếu: Chương 8 – Mục Tuning Transaction Limits for Your Application)"
+    },
+    {
+      "id": "8ddd4946-8904-4f59-ae95-112a12cfd277",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Nếu bạn cấu hình `transactionLifetimeLimitSeconds` trên mỗi node `mongod` là 40 giây, tiến trình dọn dẹp (cleanup process) định kỳ để hủy các transaction quá hạn sẽ chạy với chu kỳ bao lâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi 60 giây một lần vì 60 giây là chu kỳ cố định của bộ dọn dẹp."
+        },
+        {
+          "id": "b",
+          "text": "Mỗi 20 giây một lần, tương ứng với giá trị nhỏ hơn giữa 60 giây và `transactionLifetimeLimitSeconds / 2`."
+        },
+        {
+          "id": "c",
+          "text": "Mỗi 40 giây một lần, trùng khớp chính xác với giá trị `transactionLifetimeLimitSeconds`."
+        },
+        {
+          "id": "d",
+          "text": "Ngay lập tức ở giây thứ 41 nhờ cơ chế ngắt thời gian thực trên từng luồng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Tiến trình dọn dẹp các transaction hết hạn chạy định kỳ theo công thức `min(60 giây, transactionLifetimeLimitSeconds / 2)`. Khi `transactionLifetimeLimitSeconds = 40`, `40 / 2 = 20` giây nhỏ hơn 60 giây nên cleanup process sẽ chạy mỗi 20 giây. (Tham chiếu: Chương 8 – Mục Timing and Oplog Size Limits)"
+    },
+    {
+      "id": "107c7fc0-7e58-4eb6-85cb-434645b1eeb1",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Giả sử `transactionLifetimeLimitSeconds` trên cụm đang là 60 giây, nhưng khi gọi `commitTransaction` bạn truyền `maxTimeMS` tương đương 90 giây (90.000 ms). Giới hạn thời gian thực tế được áp dụng cho transaction này là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "90 giây, vì tham số `maxTimeMS` cấp thao tác luôn ghi đè cấu hình cấp server."
+        },
+        {
+          "id": "b",
+          "text": "75 giây, là trung bình cộng giữa cấu hình server và tham số commit."
+        },
+        {
+          "id": "c",
+          "text": "60 giây, vì nếu `maxTimeMS` vượt quá `transactionLifetimeLimitSeconds` thì `transactionLifetimeLimitSeconds` sẽ được sử dụng."
+        },
+        {
+          "id": "d",
+          "text": "MongoDB từ chối khởi tạo transaction ngay lập tức với lỗi cấu hình xung đột."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Tham số `maxTimeMS` trên `commitTransaction` cho phép đặt ngưỡng thời gian tường minh nhỏ hơn giới hạn chung; nhưng nếu không đặt hoặc đặt `maxTimeMS` lớn hơn `transactionLifetimeLimitSeconds`, MongoDB vẫn áp dụng trần `transactionLifetimeLimitSeconds`. (Tham chiếu: Chương 8 – Mục Timing and Oplog Size Limits)"
+    },
+    {
+      "id": "f3faa858-3534-4eee-bd45-57c21b02dcae",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "difficulty": "hard",
+      "prompt": "Trong cấu hình `maxTransactionLockRequestTimeoutMillis`, ý nghĩa của việc đặt giá trị bằng `0` so với `-1` khác nhau như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`0` làm transaction abort ngay lập tức nếu không giành được khóa tức thì; `-1` sử dụng timeout `maxTimeMS` của từng thao tác."
+        },
+        {
+          "id": "b",
+          "text": "`0` cho phép transaction chờ khóa vô thời hạn; `-1` tắt hoàn toàn cơ chế khóa ở cấp document."
+        },
+        {
+          "id": "c",
+          "text": "`0` sử dụng mặc định 5 ms; `-1` buộc transaction abort ngay khi có bất kỳ xung đột khóa nào."
+        },
+        {
+          "id": "d",
+          "text": "`0` chỉ áp dụng cho `ReadPreference.PRIMARY`; `-1` chỉ áp dụng trên cụm sharded cluster."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đặt `maxTransactionLockRequestTimeoutMillis = 0` khiến transaction abort ngay nếu không thể lấy đủ khóa tức thì; đặt `-1` khiến hệ thống dùng ngưỡng timeout `maxTimeMS` của riêng thao tác đó; còn số dương quy định khoảng thời gian chờ cụ thể. (Tham chiếu: Chương 8 – Mục Timing and Oplog Size Limits)"
+    },
+    {
+      "id": "1a6f6a98-af9d-4ff3-94f2-1583fe9e1217",
+      "order_index": 14,
+      "question_type": "multi_select",
+      "difficulty": "easy",
+      "prompt": "Những điểm nào sau đây là ĐÚNG khi so sánh Core API và Callback API trong MongoDB? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Core API yêu cầu lập trình viên gọi tường minh lệnh bắt đầu và lệnh commit transaction."
+        },
+        {
+          "id": "b",
+          "text": "Callback API tự động tích hợp logic xử lý và retry cho `TransientTransactionError` và `UnknownTransactionCommitResult`."
+        },
+        {
+          "id": "c",
+          "text": "Cả Core API và Callback API đều yêu cầu truyền một logical session tường minh cho transaction."
+        },
+        {
+          "id": "d",
+          "text": "Core API tự động xử lý mọi lỗi mạng ở bước commit nên không cần hàm `commit_with_retry`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Core API đòi hỏi tự gọi `start_transaction`/`commit_transaction` và tự viết logic retry cho `TransientTransactionError` và `UnknownTransactionCommitResult`; ngược lại Callback API tự động hóa phần retry này. Điểm chung của cả hai là đều bắt buộc có logical session tường minh. (Tham chiếu: Chương 8 – Mục How to Use Transactions)"
+    },
+    {
+      "id": "7331d22d-91f3-44a7-9491-b91b61a84a21",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Theo phần phân tích kiến trúc của MongoDB (và bài báo SIGMOD 2019 được trích dẫn), những thay đổi nền tảng nào đã được thực hiện để hỗ trợ ACID transactions trên hệ thống phân tán? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thay đổi các thành phần ở tầng lưu trữ (storage layer) và bổ sung giao thức đồng thuận nhân bản mới."
+        },
+        {
+          "id": "b",
+          "text": "Chỉnh sửa kiến trúc sharding và tái cấu trúc metadata của sharded cluster."
+        },
+        {
+          "id": "c",
+          "text": "Bổ sung đồng hồ logic toàn cục (global logical clock) để theo dõi thứ tự nhân quả."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ hoàn toàn cơ chế oplog trên replica set để ghi trực tiếp không cần nhật ký."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Nhóm kỹ sư MongoDB đã thực hiện dự án nhiều năm qua nhiều tầng: cập nhật storage layer, bổ sung giao thức replication consensus mới, điều chỉnh sharding architecture, refactor sharding cluster metadata và thêm global logical clock. Oplog vẫn là thành phần cốt lõi chứ không bị loại bỏ. (Tham chiếu: Chương 8 – Mục How to Use Transactions)"
+    },
+    {
+      "id": "c27fd845-fe72-4192-bdcd-7ec4b7f38edf",
+      "order_index": 16,
+      "question_type": "multi_select",
+      "difficulty": "medium",
+      "prompt": "Trong ví dụ Python của Chương 8, những thiết lập nào có thể được truyền vào khi khởi chạy transaction (qua `start_transaction` hoặc `with_transaction`)? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "`read_concern` (ví dụ `ReadConcern(\"snapshot\")` hoặc `ReadConcern('local')`)."
+        },
+        {
+          "id": "b",
+          "text": "`write_concern` (ví dụ `WriteConcern(w=\"majority\")`)."
+        },
+        {
+          "id": "c",
+          "text": "`read_preference` (ví dụ `ReadPreference.PRIMARY`)."
+        },
+        {
+          "id": "d",
+          "text": "`oplog_max_size_mb` để nâng kích thước một bản ghi oplog lên 64 MB."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Khi khởi chạy transaction bằng Core API hay Callback API, lập trình viên có thể cấu hình `read_concern`, `write_concern` (được dùng khi commit) và `read_preference`. Không có tham số `oplog_max_size_mb` nào để vượt qua giới hạn BSON 16 MB. (Tham chiếu: Chương 8 – Mục How to Use Transactions)"
+    },
+    {
+      "id": "a4a5b582-9127-40ac-8b6a-e06439cdd7c9",
+      "order_index": 17,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Khi cần điều chỉnh giới hạn cho một cụm sharded cluster có nhiều transaction chạy lâu hoặc ghi dữ liệu lớn, quản trị viên cần lưu ý những nguyên tắc nào? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tham số `transactionLifetimeLimitSeconds` phải được cấu hình trên tất cả thành viên replica set của mọi shard."
+        },
+        {
+          "id": "b",
+          "text": "MongoDB có thể tạo nhiều bản ghi oplog cho các thao tác ghi trong một transaction, nhưng mỗi oplog entry không được vượt quá giới hạn BSON 16 MB."
+        },
+        {
+          "id": "c",
+          "text": "Nếu dữ liệu ghi trong một transaction quá lớn, toàn bộ transaction sẽ tự động gộp vào một oplog entry 128 MB duy nhất."
+        },
+        {
+          "id": "d",
+          "text": "Không nên lạm dụng transaction; nên kết hợp mô hình document giàu cấu trúc và các mẫu thiết kế schema để giảm nhu cầu dùng transaction."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Trên sharded cluster, `transactionLifetimeLimitSeconds` phải đặt trên toàn bộ shard replica set members. Một transaction có thể tạo nhiều oplog entries nhưng mỗi entry bị giới hạn bởi kích thước BSON 16 MB. Cuối cùng, MongoDB khuyến nghị dùng transaction có chừng mực (sparingly) kết hợp schema design patterns. (Tham chiếu: Chương 8 – Mục Tuning Transaction Limits for Your Application)"
+    },
+    {
+      "id": "ca48ba60-fc5d-4222-828a-4a29c6dbab59",
+      "order_index": 18,
+      "question_type": "multi_select",
+      "difficulty": "hard",
+      "prompt": "Những thao tác nào sau đây KHÔNG được phép thực hiện bên trong một multi-document transaction của MongoDB? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo mới một collection hoặc database chưa tồn tại bằng thao tác chèn trực tiếp."
+        },
+        {
+          "id": "b",
+          "text": "Chạy lệnh tạo hoặc xóa index (index operations) trên collection."
+        },
+        {
+          "id": "c",
+          "text": "Thực hiện lệnh xóa toàn bộ collection (`drop`)."
+        },
+        {
+          "id": "d",
+          "text": "Cập nhật một document đang tồn tại trong collection `inventory` thông qua `update_one` kèm `session`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Trong multi-document transaction, chỉ các thao tác đọc/ghi (CRUD) trên collection và database đã tồn tại mới hợp lệ. Mọi thao tác DDL như create collection, drop collection hay tạo/xóa index đều bị cấm và phải thực hiện bên ngoài transaction. (Tham chiếu: Chương 8 – Mục How to Use Transactions)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "f5be62f9-a933-48a3-bce4-c4ca1d72192a",
+      "order_index": 1,
+      "front_text": "Transaction trong MongoDB là gì?",
+      "back_text": "Một đơn vị xử lý logic gồm một hoặc nhiều thao tác đọc/ghi trên nhiều document, collection, database hoặc shard; luôn thực thi trọn vẹn hoặc hủy bỏ hoàn toàn.",
+      "hint": "Đơn vị xử lý nguyên tử"
+    },
+    {
+      "id": "3c16ba0b-5233-425a-95ed-4fd28f5706a0",
+      "order_index": 2,
+      "front_text": "Yêu cầu phiên bản tối thiểu để dùng multi-document transactions và Callback API là gì?",
+      "back_text": "MongoDB server phiên bản 4.2 trở lên và MongoDB driver đã cập nhật tương thích từ bản 4.2 trở lên.",
+      "hint": "Phiên bản server & driver"
+    },
+    {
+      "id": "f60a0529-fd17-4934-89d5-e7f5621e8f00",
+      "order_index": 3,
+      "front_text": "Atomicity trong ACID nghĩa là gì?",
+      "back_text": "Mọi thao tác trong transaction hoặc được áp dụng tất cả (commit), hoặc không áp dụng thao tác nào (abort), không bao giờ thực thi một phần.",
+      "hint": "Tất cả hoặc không gì cả"
+    },
+    {
+      "id": "10910576-ad2e-49b4-83f7-c5dc5cbb6f95",
+      "order_index": 4,
+      "front_text": "Consistency trong ACID đảm bảo điều gì?",
+      "back_text": "Nếu transaction thành công, cơ sở dữ liệu chuyển từ một trạng thái nhất quán hợp lệ sang một trạng thái nhất quán hợp lệ tiếp theo.",
+      "hint": "Chuyển trạng thái hợp lệ"
+    },
+    {
+      "id": "81b67e66-e901-43d8-9d85-f6dd8c582121",
+      "order_index": 5,
+      "front_text": "Isolation trong ACID hoạt động như thế nào?",
+      "back_text": "Cho phép nhiều transaction chạy đồng thời nhưng mỗi transaction không thấy kết quả trung gian của transaction khác, cho kết quả tương đương chạy tuần tự.",
+      "hint": "Cô lập thực thi song song"
+    },
+    {
+      "id": "dfb15f24-eac7-4d50-8619-aba1e2d67f55",
+      "order_index": 6,
+      "front_text": "Durability trong ACID cam kết điều gì?",
+      "back_text": "Khi một transaction đã commit thành công, toàn bộ dữ liệu thay đổi sẽ được lưu bền vững ngay cả khi xảy ra sự cố hệ thống hoặc mất điện.",
+      "hint": "Bền vững sau commit"
+    },
+    {
+      "id": "fa3d6be9-9b35-4b86-ac1d-18a9635c25f8",
+      "order_index": 7,
+      "front_text": "Core API trong MongoDB transactions có đặc điểm gì?",
+      "back_text": "Dùng cú pháp tương tự CSDL quan hệ (`start_transaction`, `commit_transaction`), cho phép tùy biến xử lý lỗi nhưng không tích hợp sẵn logic retry.",
+      "hint": "API thủ công, tự viết retry"
+    },
+    {
+      "id": "0ccfada1-6e89-4ed7-ac7e-ad0ed842f266",
+      "order_index": 8,
+      "front_text": "Callback API (`with_transaction`) là gì và vì sao được khuyến nghị?",
+      "back_text": "API bổ sung từ MongoDB 4.2 gói trọn việc mở transaction, chạy callback, commit/abort và tự động retry cho `TransientTransactionError` và `UnknownTransactionCommitResult`.",
+      "hint": "API khuyên dùng từ 4.2"
+    },
+    {
+      "id": "152f4ac7-c8ae-42b3-ba80-64c4d5a07983",
+      "order_index": 9,
+      "front_text": "Logical session (server session) và client session có vai trò gì?",
+      "back_text": "Client session do ứng dụng mở để tương tác với logical/server session nhằm theo dõi thời gian, thứ tự thao tác, hỗ trợ retryable writes và causal consistency.",
+      "hint": "Theo dõi phiên làm việc"
+    },
+    {
+      "id": "b7f515fa-6df0-4767-83d7-1f4b39559cd9",
+      "order_index": 10,
+      "front_text": "Causally consistent client session là gì?",
+      "back_text": "Một chuỗi thao tác đọc và ghi có mối quan hệ nhân quả được phản ánh qua đúng thứ tự thực thi của chúng trong phiên.",
+      "hint": "Chuỗi đọc/ghi có nhân quả"
+    },
+    {
+      "id": "d1d0018f-2285-4d56-86fd-5353364b3a01",
+      "order_index": 11,
+      "front_text": "Khi dùng Core API hoặc Callback API, thao tác CRUD bên trong transaction cần truyền tham số bắt buộc nào?",
+      "back_text": "Phải truyền tường minh đối tượng `session` (ví dụ `session=my_session`) vào mọi thao tác đọc/ghi thuộc transaction.",
+      "hint": "Tham số gắn kết transaction"
+    },
+    {
+      "id": "b61dfd57-e218-45f7-9bea-61ab7d9695aa",
+      "order_index": 12,
+      "front_text": "Ý nghĩa của nhãn lỗi `TransientTransactionError` là gì?",
+      "back_text": "Báo hiệu lỗi tạm thời trong lúc chạy transaction; ứng dụng cần retry lại toàn bộ hàm chứa các thao tác của transaction từ đầu.",
+      "hint": "Lỗi tạm thời, retry hàm"
+    },
+    {
+      "id": "2d202b4e-cdd8-4951-b4d6-4e966ac21f09",
+      "order_index": 13,
+      "front_text": "Ý nghĩa của nhãn lỗi `UnknownTransactionCommitResult` là gì?",
+      "back_text": "Báo hiệu kết quả bước commit chưa xác định (ví dụ do rớt mạng); ứng dụng chỉ cần retry lại riêng lệnh `commit_transaction()`.",
+      "hint": "Chưa rõ kết quả commit"
+    },
+    {
+      "id": "06c30aeb-86fc-4eca-8c5d-913c329d621c",
+      "order_index": 14,
+      "front_text": "Quy tắc đối với collection và database khi thực hiện CRUD trong transaction là gì?",
+      "back_text": "Chỉ được phép thao tác CRUD trên collection/database đã tồn tại sẵn; không được tạo mới, xóa (`drop`) hoặc tạo index bên trong transaction.",
+      "hint": "Cấm DDL, chỉ CRUD có sẵn"
+    },
+    {
+      "id": "e429bf57-7ba8-44e6-9463-e72c07c7daaa",
+      "order_index": 15,
+      "front_text": "Ba tùy chọn chính thường cấu hình khi bắt đầu một transaction là gì?",
+      "back_text": "`read_concern` (như `snapshot`, `local`), `write_concern` (như `majority`) và `read_preference` (`PRIMARY`).",
+      "hint": "Đọc, ghi và node ưu tiên"
+    },
+    {
+      "id": "e99f418c-dc33-4fe1-8af5-0cc6b1299120",
+      "order_index": 16,
+      "front_text": "Tham số `transactionLifetimeLimitSeconds` kiểm soát điều gì và mặc định là bao nhiêu?",
+      "back_text": "Giới hạn thời gian chạy tối đa của một transaction trên `mongod`, mặc định là 60 giây (1 phút) trở xuống.",
+      "hint": "Thời gian sống tối đa 60s"
+    },
+    {
+      "id": "99d77156-e2ef-4c9f-8ef4-46d42bb1ba97",
+      "order_index": 17,
+      "front_text": "Trên sharded cluster, `transactionLifetimeLimitSeconds` cần được cấu hình ở đâu?",
+      "back_text": "Phải được thiết lập trên tất cả các thành viên replica set của mọi shard trong cụm.",
+      "hint": "Cấu hình mọi shard member"
+    },
+    {
+      "id": "c895a3fe-c833-47dc-91fd-5c0c69f5dc33",
+      "order_index": 18,
+      "front_text": "Chu kỳ chạy của tiến trình dọn dẹp (cleanup process) hủy các transaction quá hạn là bao lâu?",
+      "back_text": "Chạy định kỳ mỗi 60 giây hoặc mỗi `transactionLifetimeLimitSeconds / 2`, tùy giá trị nào nhỏ hơn.",
+      "hint": "min(60s, lifetime / 2)"
+    },
+    {
+      "id": "55332fe5-3286-49d4-a671-d1f9716f154d",
+      "order_index": 19,
+      "front_text": "Tham số `maxTransactionLockRequestTimeoutMillis` mặc định là bao nhiêu và ý nghĩa của giá trị `0` và `-1`?",
+      "back_text": "Mặc định 5 ms; `0` nghĩa là abort ngay nếu không lấy được khóa tức thì; `-1` nghĩa là dùng timeout `maxTimeMS` của từng thao tác.",
+      "hint": "Thời gian chờ khóa 5 ms"
+    },
+    {
+      "id": "d9bbf85f-c04d-4dbc-b44e-d653d01a516a",
+      "order_index": 20,
+      "front_text": "Giới hạn kích thước oplog đối với multi-document transactions là gì và triết lý thiết kế khuyến nghị?",
+      "back_text": "MongoDB tạo nhiều oplog entry cho các lệnh ghi nhưng mỗi entry không được vượt quá 16 MB BSON; nên thiết kế schema tốt và dùng transaction có chừng mực.",
+      "hint": "16 MB/entry và dùng tiết chế"
+    }
+  ],
+  "reading": {
+    "id": "a40f5be2-cf60-4257-8f5b-c6cd226e7bb5",
+    "title": "Distributed ACID Transactions in MongoDB: Architecture, APIs, and Operational Limits",
+    "topic": "MongoDB Multi-Document ACID Transactions",
+    "word_count": 574,
+    "estimated_minutes": 4,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Modern distributed databases often face a fundamental tension between horizontal scalability and strict transactional guarantees. In MongoDB, multi-document transactions allow applications to group multiple read and write operations across documents, collections, databases, and even shards into a single logical unit that satisfies Atomicity, Consistency, Isolation, and Durability (ACID). Rather than permitting partial updates when hardware faults or network partitions occur, an ACID-compliant transaction ensures that either every modification is committed together or the entire operation is aborted without altering the database state. Supporting these guarantees across a distributed cluster required multiyear architectural changes, including storage-layer updates, a revised replication consensus protocol, refactored sharding metadata, and a cluster-wide global logical clock introduced alongside causal consistency and retryable writes in MongoDB 3.6, culminating in full distributed transaction support from version 4.2 onward."
+      },
+      {
+        "label": "B",
+        "text": "To execute a transaction, client applications must first initiate a logical session and pass that session explicitly to every operation participating in the transaction. Developers can choose between two programming interfaces: the Core API and the Callback API. The Core API mirrors traditional relational database workflows through explicit calls such as start_transaction and commit_transaction, granting fine-grained control over custom error handling while leaving retry loops to the programmer. By contrast, the Callback API—recommended for most production workloads—wraps transaction initiation, callback execution, and commit or abort handling inside a single with_transaction method. Crucially, the Callback API embeds built-in retry logic for transient failures labeled TransientTransactionError, which require re-running the entire transaction callback, as well as commit-stage uncertainties labeled UnknownTransactionCommitResult, which only require retrying the commit command itself."
+      },
+      {
+        "label": "C",
+        "text": "Regardless of which API is selected, multi-document transactions in MongoDB impose strict operational rules on the kinds of commands that can run inside them. Only read and write (CRUD) operations targeting existing collections and databases are permitted within a transaction boundary; administrative actions such as creating collections, dropping collections, or building indexes are prohibited and must be completed beforehand outside the transaction. Furthermore, transactions accept explicit configuration for read_concern, write_concern, and read_preference—commonly pairing snapshot or local read concern with a majority write concern and primary read preference—so that commit durability aligns with the replication guarantees required by the application."
+      },
+      {
+        "label": "D",
+        "text": "Because long-running transactions hold locks and consume server memory, MongoDB enforces configurable time and size boundaries to protect cluster stability. By default, a transaction cannot run longer than 60 seconds, a threshold governed by the server parameter transactionLifetimeLimitSeconds, which must be configured across all shard replica set members in a sharded deployment. A background cleanup process aborts expired transactions at intervals of 60 seconds or half of transactionLifetimeLimitSeconds, whichever is shorter. Developers may also specify maxTimeMS on commitTransaction to enforce a tighter deadline, though any value exceeding transactionLifetimeLimitSeconds is capped by the server limit. For lock contention, maxTransactionLockRequestTimeoutMillis defaults to 5 milliseconds; setting it to 0 aborts immediately when locks are unavailable, whereas -1 defers to the operation-specific maxTimeMS timeout."
+      },
+      {
+        "label": "E",
+        "text": "Storage replication imposes a second major constraint through the MongoDB oplog. Although a single transaction can generate as many oplog entries as needed to record its constituent write operations, each individual oplog entry remains strictly bounded by the 16-megabyte BSON document size limit. Consequently, while multi-document transactions provide strong consistency for complex workflows such as transferring inventory during order placement, MongoDB's document model and schema design patterns already satisfy most atomic single-document requirements without distributed coordination overhead. Engineering teams are therefore advised to treat multi-document transactions as a specialized complement to thoughtful schema design and to invoke them sparingly."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "table_completion"
+    ],
+    "selection_rationale": "Bộ 3 dạng câu hỏi IELTS Academic Reading được chọn để kiểm tra toàn diện khả năng đọc hiểu tài liệu kỹ thuật: (1) tfng (True/False/Not Given) đánh giá độ chính xác khi phân biệt các ràng buộc kiến trúc, phiên bản và giới hạn DDL của transaction; (2) matching_features kiểm tra khả năng đối chiếu giữa các API, nhãn lỗi retry và tham số kiểm soát thời gian; (3) table_completion tổng hợp chính xác các ngưỡng thông số mặc định và giới hạn oplog của MongoDB.",
+    "sections": [
+      {
+        "id": "7f6a6b5b-e25a-4c64-8890-e57fc6c0dc81",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "5f9787e0-3431-45b1-a6a0-67b236ef73b0",
+            "order_index": 1,
+            "prompt": "MongoDB 3.6 introduced the global logical clock and causal consistency before distributed transactions were fully supported in version 4.2.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "a cluster-wide global logical clock introduced alongside causal consistency and retryable writes in MongoDB 3.6, culminating in full distributed transaction support from version 4.2 onward."
+            },
+            "explanation": "Đoạn A nêu rõ đồng hồ logic toàn cụm, causal consistency và retryable writes được giới thiệu ở MongoDB 3.6, làm nền tảng dẫn tới hỗ trợ transaction phân tán đầy đủ từ bản 4.2."
+          },
+          {
+            "id": "c692789e-5816-476f-b49b-30dd5bac5ce5",
+            "order_index": 2,
+            "prompt": "When using the Callback API, developers no longer need to pass a logical session to individual CRUD operations.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "To execute a transaction, client applications must first initiate a logical session and pass that session explicitly to every operation participating in the transaction."
+            },
+            "explanation": "Đoạn B khẳng định mọi ứng dụng đều phải khởi tạo logical session và truyền tường minh session đó vào từng thao tác thuộc transaction, bất kể dùng Core API hay Callback API."
+          },
+          {
+            "id": "ba971339-8902-484d-85d5-55dea01b3808",
+            "order_index": 3,
+            "prompt": "Creating a new index on an existing collection is permitted inside a MongoDB multi-document transaction as long as write concern is set to majority.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Only read and write (CRUD) operations targeting existing collections and databases are permitted within a transaction boundary; administrative actions such as creating collections, dropping collections, or building indexes are prohibited"
+            },
+            "explanation": "Đoạn C nêu rõ chỉ các thao tác CRUD trên collection/database có sẵn mới được phép trong transaction; việc tạo/xóa collection hoặc dựng index bị nghiêm cấm."
+          },
+          {
+            "id": "83b46d29-1909-478b-b12f-8ed713ea018b",
+            "order_index": 4,
+            "prompt": "Using multi-document transactions always doubles CPU utilization on secondary replica set nodes compared to single-document writes.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "MongoDB's document model and schema design patterns already satisfy most atomic single-document requirements without distributed coordination overhead."
+            },
+            "explanation": "Đoạn E có nhắc tới chi phí điều phối phân tán (distributed coordination overhead) nhưng hoàn toàn không đề cập số liệu cụ thể về việc tăng gấp đôi mức sử dụng CPU trên node secondary."
+          }
+        ]
+      },
+      {
+        "id": "bfe15188-79b4-4d6c-ac05-ce491b691c8a",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each technical behavior or mechanism (Questions 5–8) with the correct MongoDB transaction component (A–E). You may use each letter only once.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Core API"
+          },
+          {
+            "id": "B",
+            "text": "Callback API"
+          },
+          {
+            "id": "C",
+            "text": "TransientTransactionError"
+          },
+          {
+            "id": "D",
+            "text": "UnknownTransactionCommitResult"
+          },
+          {
+            "id": "E",
+            "text": "maxTimeMS"
+          }
+        ],
+        "items": [
+          {
+            "id": "d6286557-8872-493e-9800-932af8f8716a",
+            "order_index": 5,
+            "prompt": "Gives engineers full flexibility for custom error handling by leaving retry loop implementation to the application",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "The Core API mirrors traditional relational database workflows through explicit calls such as start_transaction and commit_transaction, granting fine-grained control over custom error handling while leaving retry loops to the programmer."
+            },
+            "explanation": "Core API cho phép kiểm soát chi tiết việc xử lý lỗi tùy biến và để lập trình viên tự viết vòng lặp retry."
+          },
+          {
+            "id": "004ea65f-793b-4691-b61c-21b2a419392d",
+            "order_index": 6,
+            "prompt": "Signals an error condition where the entire transaction function must be executed again from the beginning",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "transient failures labeled TransientTransactionError, which require re-running the entire transaction callback"
+            },
+            "explanation": "Nhãn `TransientTransactionError` biểu thị lỗi tạm thời đòi hỏi chạy lại toàn bộ hàm callback của transaction."
+          },
+          {
+            "id": "2da47b8e-ecb5-4af7-bc9e-593cb00d50ad",
+            "order_index": 7,
+            "prompt": "Indicates an uncertain commit outcome that can be resolved by repeating only the commit step",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "commit-stage uncertainties labeled UnknownTransactionCommitResult, which only require retrying the commit command itself."
+            },
+            "explanation": "`UnknownTransactionCommitResult` cho biết kết quả commit chưa rõ ràng và chỉ cần thử lại chính lệnh commit."
+          },
+          {
+            "id": "c1432241-fe1e-4855-bebf-57ac611ea7b2",
+            "order_index": 8,
+            "prompt": "Allows developers to set a stricter deadline on commitTransaction unless it surpasses the server lifetime limit",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Developers may also specify maxTimeMS on commitTransaction to enforce a tighter deadline, though any value exceeding transactionLifetimeLimitSeconds is capped by the server limit."
+            },
+            "explanation": "`maxTimeMS` giúp đặt hạn chót chặt chẽ hơn trên `commitTransaction`, nhưng vẫn bị chặn trần bởi `transactionLifetimeLimitSeconds`."
+          }
+        ]
+      },
+      {
+        "id": "6457ef09-74ab-495c-ab64-c7bf52d8f80f",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table below using NO MORE THAN THREE WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 3,
+        "allow_numbers": true,
+        "table": {
+          "headers": [
+            "Operational Limit / Parameter",
+            "Default or Maximum Value",
+            "Key Behavior in MongoDB"
+          ],
+          "rows": [
+            [
+              "transactionLifetimeLimitSeconds",
+              "{{gap_9}}",
+              "Must be configured across all shard replica set members"
+            ],
+            [
+              "Background cleanup interval",
+              "60s or {{gap_10}} of lifetime limit",
+              "Whichever interval is shorter aborts expired transactions"
+            ],
+            [
+              "maxTransactionLockRequestTimeoutMillis",
+              "{{gap_11}}",
+              "Setting to 0 aborts immediately; -1 defers to maxTimeMS"
+            ],
+            [
+              "Single oplog entry size",
+              "Up to {{gap_12}}",
+              "Bounded by the BSON document limit even across multiple entries"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "7b6ba167-515c-4193-9544-eb64335593ca",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "60 seconds"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "By default, a transaction cannot run longer than 60 seconds, a threshold governed by the server parameter transactionLifetimeLimitSeconds"
+            },
+            "explanation": "Đoạn D nêu rõ giá trị mặc định giới hạn thời gian chạy transaction là `60 seconds`."
+          },
+          {
+            "id": "87247965-225d-4d6a-a93b-40a4b191af00",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "half"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "A background cleanup process aborts expired transactions at intervals of 60 seconds or half of transactionLifetimeLimitSeconds, whichever is shorter."
+            },
+            "explanation": "Đoạn D ghi rõ tiến trình dọn dẹp chạy theo chu kỳ 60 giây hoặc một nửa (`half`) của `transactionLifetimeLimitSeconds`, tùy giá trị nào ngắn hơn."
+          },
+          {
+            "id": "e466ffa8-b2cb-417d-8522-0c95a0a2866b",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "5 milliseconds",
+              "5 ms"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "For lock contention, maxTransactionLockRequestTimeoutMillis defaults to 5 milliseconds"
+            },
+            "explanation": "Đoạn D cho biết tham số `maxTransactionLockRequestTimeoutMillis` có giá trị mặc định là `5 milliseconds`."
+          },
+          {
+            "id": "5ac4b8ae-23b1-4ae0-ace7-dad0de5c56d9",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "16-megabyte",
+              "16 megabytes",
+              "16MB",
+              "16 MB"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "each individual oplog entry remains strictly bounded by the 16-megabyte BSON document size limit."
+            },
+            "explanation": "Đoạn E nhấn mạnh mỗi bản ghi oplog riêng lẻ đều bị giới hạn nghiêm ngặt bởi ngưỡng kích thước BSON `16-megabyte`."
+          }
+        ]
+      }
+    ]
+  }
+}
