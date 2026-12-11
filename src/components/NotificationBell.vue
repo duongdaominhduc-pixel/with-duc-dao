@@ -138,6 +138,10 @@ async function handleItemClick(item: BellNotificationItem) {
       <div v-else class="px-4 py-8 text-center text-sm text-[#5A6570]">
         Hiện chưa có thông báo mới nào.
       </div>
+
+      <div class="px-4 py-2.5 bg-[#FAFBF7] border-t border-[#E2E8F0] text-[11px] text-[#5A6570]">
+        Thông báo đã đọc sẽ tự ẩn sau 7 ngày.
+      </div>
     </div>
   </div>
 </template>
