@@ -10,10 +10,14 @@ import type {
 
 const STORAGE_READ_IDS = 'withducdao_read_notifs';
 const STORAGE_SEEN_VER = 'withducdao_seen_version';
+const STORAGE_READ_TIMESTAMPS = 'withducdao_read_notif_timestamps';
+
+const READ_EVENT_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 const releases = ref<ChangelogRelease[]>([]);
 const eventNotifs = ref<RawAppNotification[]>([]);
 const readIds = ref<string[]>(loadCachedReadIds());
+const readTimestamps = ref<Record<string, number>>(loadCachedReadTimestamps());
 const lastSeenVersion = ref<string>(loadCachedSeenVersion());
 const userCreatedAt = ref<string | null>(null);
 const loaded = ref(false);
@@ -35,6 +39,25 @@ function loadCachedReadIds(): string[] {
   }
 }
 
+function loadCachedReadTimestamps(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(STORAGE_READ_TIMESTAMPS);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const out: Record<string, number> = {};
+      for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+        if (typeof value === 'number' && Number.isFinite(value)) {
+          out[key] = value;
+        }
+      }
+      return out;
+    }
+    return {};
+  } catch {
+    return {};
+  }
+}
+
 function loadCachedSeenVersion(): string {
   try {
     return localStorage.getItem(STORAGE_SEEN_VER) || '';
@@ -47,6 +70,7 @@ function persistLocalCache(): void {
   try {
     localStorage.setItem(STORAGE_READ_IDS, JSON.stringify(readIds.value));
     localStorage.setItem(STORAGE_SEEN_VER, lastSeenVersion.value);
+    localStorage.setItem(STORAGE_READ_TIMESTAMPS, JSON.stringify(readTimestamps.value));
   } catch {
     // Ignore storage quota errors
   }
@@ -79,6 +103,13 @@ export async function loadNotificationsAndChangelog(force = false): Promise<void
         }
         if (Array.isArray(prof.read_notification_ids)) {
           readIds.value = Array.from(new Set([...readIds.value, ...prof.read_notification_ids]));
+          // Seed local 7-day window for cloud-synced reads that have no timestamp on this device
+          const now = Date.now();
+          const nextTs = { ...readTimestamps.value };
+          for (const id of readIds.value) {
+            if (typeof nextTs[id] !== 'number') nextTs[id] = now;
+          }
+          readTimestamps.value = nextTs;
         }
         userCreatedAt.value = prof.created_at || null;
         persistLocalCache();
@@ -120,6 +151,11 @@ export const bellNotifications = computed<BellNotificationItem[]>(() => {
         continue;
       }
     }
+    const isRead = readIds.value.includes(item.id);
+    const readTs = readTimestamps.value[item.id];
+    if (isRead && typeof readTs === 'number' && Date.now() - readTs >= READ_EVENT_TTL_MS) {
+      continue; // hide read event notifications after 7 days since they were read
+    }
     list.push({
       id: item.id,
       kind: 'event',
@@ -127,7 +163,7 @@ export const bellNotifications = computed<BellNotificationItem[]>(() => {
       title: item.title,
       body: item.body,
       timeLabel: item.created_at,
-      unread: !readIds.value.includes(item.id),
+      unread: !isRead,
       action: item.action,
     });
   }
@@ -152,6 +188,9 @@ export async function markReleaseSeen(version: string): Promise<void> {
 export async function markNotificationRead(id: string): Promise<void> {
   if (!id || readIds.value.includes(id)) return;
   readIds.value = [...readIds.value, id];
+  if (typeof readTimestamps.value[id] !== 'number') {
+    readTimestamps.value = { ...readTimestamps.value, [id]: Date.now() };
+  }
   persistLocalCache();
   await supabase.rpc('mark_notifications_read', { p_ids: [id] }).then(
     () => undefined,
@@ -173,6 +212,12 @@ export async function markAllNotificationsRead(): Promise<void> {
   const missingIds = eventIds.filter((id) => !readIds.value.includes(id));
   if (missingIds.length > 0) {
     readIds.value = Array.from(new Set([...readIds.value, ...missingIds]));
+    const now = Date.now();
+    const nextTs = { ...readTimestamps.value };
+    for (const id of missingIds) {
+      if (typeof nextTs[id] !== 'number') nextTs[id] = now;
+    }
+    readTimestamps.value = nextTs;
     tasks.push(
       Promise.resolve(supabase.rpc('mark_notifications_read', { p_ids: missingIds })).catch(() => undefined)
     );
