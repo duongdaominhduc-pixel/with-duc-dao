@@ -19,8 +19,22 @@ const showCopyright = ref(false);
         Disclaimer: All quizzes and flashcards are independently created for educational self-study. Book titles and author names are referenced solely for topical identification and remain the property of their respective copyright holders. Not affiliated with or endorsed by any author or publisher.
       </p>
 
-      <!-- Right: DMCA Trigger + Stack -->
+      <!-- Right: About Links + DMCA Trigger + Stack -->
       <div class="lg:col-span-3 flex flex-col items-center lg:items-end gap-1.5 text-center lg:text-right">
+        <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2">
+          <RouterLink
+            to="/about"
+            class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 font-mono text-[11px] font-semibold text-white no-underline transition-colors"
+          >
+            Về WithĐứcĐào
+          </RouterLink>
+          <RouterLink
+            to="/about#updates"
+            class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 font-mono text-[11px] font-semibold text-white no-underline transition-colors"
+          >
+            Có gì mới?
+          </RouterLink>
+        </div>
         <button
           type="button"
           @click="showCopyright = true"

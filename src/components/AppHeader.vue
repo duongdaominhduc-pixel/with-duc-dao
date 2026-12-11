@@ -3,10 +3,12 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { getSession, getMyProfile, signOut, profileState } from '../services/authService';
 import ProfileModal from './ProfileModal.vue';
+import NotificationBell from './NotificationBell.vue';
 
 const router = useRouter();
 const profile = computed(() => profileState.value);
 const showProfileModal = ref(false);
+const profileModalTab = ref<'profile' | 'skins' | 'stats'>('profile');
 
 onMounted(async () => {
   if (!profileState.value) {
@@ -56,10 +58,11 @@ async function handleSignOut() {
         >
           Đóng góp
         </RouterLink>
+        <NotificationBell @open-skins="profileModalTab = 'skins'; showProfileModal = true" />
         <button
           id="open-profile-btn"
           type="button"
-          @click="showProfileModal = true"
+          @click="profileModalTab = 'profile'; showProfileModal = true"
           class="inline-flex h-10 pl-1.5 pr-3.5 rounded-full items-center gap-2 text-xs font-mono bg-white/15 hover:bg-white/25 border border-white/30 text-white transition-all cursor-pointer"
           title="Mở Hồ sơ & Đổi Skin Chibi"
         >
@@ -86,6 +89,10 @@ async function handleSignOut() {
       </nav>
     </div>
 
-    <ProfileModal :open="showProfileModal" @close="showProfileModal = false" />
+    <ProfileModal
+      :open="showProfileModal"
+      :initial-tab="profileModalTab"
+      @close="showProfileModal = false"
+    />
   </header>
 </template>
