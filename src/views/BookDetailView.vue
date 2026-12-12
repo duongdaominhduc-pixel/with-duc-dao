@@ -410,7 +410,7 @@ onUnmounted(() => {
           <!-- Per-Book Review Banner: ôn tập riêng cuốn này -->
           <div
             v-if="bookReviewStats && bookReviewStats.wrongQuizCount + bookReviewStats.reviewFlashcardCount > 0"
-            class="lg:col-span-12 -mt-4 -mb-2 rounded-3xl bg-gradient-to-br from-[#FFFBEB] via-white to-[#EEF3F8] border border-[#F59E0B]/30 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            class="lg:col-span-8 -mt-4 -mb-2 rounded-3xl bg-gradient-to-br from-[#FFFBEB] via-white to-[#EEF3F8] border border-[#F59E0B]/30 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
             <p class="font-serif-display text-lg sm:text-xl font-bold text-[#1E242B]">
               Riêng cuốn này còn {{ bookReviewStats.wrongQuizCount }} câu Quiz sai · {{ bookReviewStats.reviewFlashcardCount }} Flashcard cần ôn lại
@@ -424,7 +424,7 @@ onUnmounted(() => {
           </div>
           <div
             v-else-if="bookReviewStats && bookReviewStats.studiedChapters > 0"
-            class="lg:col-span-12 -mt-4 -mb-2 rounded-3xl bg-white/90 backdrop-blur-md border border-[#4B745D]/25 p-5 sm:p-6 shadow-sm"
+            class="lg:col-span-8 -mt-4 -mb-2 rounded-3xl bg-white/90 backdrop-blur-md border border-[#4B745D]/25 p-5 sm:p-6 shadow-sm"
           >
             <p class="font-serif-display text-lg sm:text-xl font-bold text-[#4B745D]">
               Bạn đã dọn sạch toàn bộ câu sai của cuốn này ✓
