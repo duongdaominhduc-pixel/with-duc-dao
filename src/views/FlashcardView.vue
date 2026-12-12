@@ -12,6 +12,7 @@ import {
   type ChapterContext,
   type FlashcardItem,
 } from '../services/studyService';
+import { saveFlashcardStates } from '../services/retentionService';
 
 const route = useRoute();
 const chapterId = String(route.params.chapterId || '');
@@ -19,6 +20,7 @@ const chapterId = String(route.params.chapterId || '');
 const chapter = ref<ChapterContext | null>(null);
 const flashcards = ref<FlashcardItem[]>([]);
 const masteredIds = ref<string[]>([]);
+const reviewIds = ref<string[]>([]);
 const loading = ref(true);
 
 const currentIndex = ref(0);
@@ -30,6 +32,9 @@ const saveMessage = ref('');
 const currentCard = computed(() => flashcards.value[currentIndex.value] || null);
 const isCurrentMastered = computed(() =>
   currentCard.value ? masteredIds.value.includes(currentCard.value.id) : false
+);
+const isCurrentReview = computed(() =>
+  currentCard.value ? reviewIds.value.includes(currentCard.value.id) : false
 );
 const backToBookPath = computed(() =>
   chapter.value?.book ? `/book/${chapter.value.book.slug}` : '/'
@@ -44,6 +49,11 @@ onMounted(async () => {
   chapter.value = ctx;
   flashcards.value = fcRes.flashcards;
   masteredIds.value = fcRes.masteredIds;
+  if (session?.user) {
+    const { getRetentionSummary } = await import('../services/retentionService');
+    const row = (await getRetentionSummary()).progressRows.find((r) => r.chapter_id === chapterId);
+    reviewIds.value = row?.review_flashcard_ids ? [...row.review_flashcard_ids] : [];
+  }
   loading.value = false;
 });
 
@@ -56,6 +66,7 @@ async function markCard(mastered: boolean) {
   if (!currentCard.value) return;
   const cardId = currentCard.value.id;
   let nextIds = masteredIds.value;
+  let nextReview = reviewIds.value;
   let changed = false;
 
   if (mastered && !nextIds.includes(cardId)) {
@@ -66,12 +77,36 @@ async function markCard(mastered: boolean) {
     changed = true;
   }
 
+  if (mastered) {
+    if (nextReview.includes(cardId)) {
+      nextReview = nextReview.filter((id) => id !== cardId);
+      changed = true;
+    }
+  } else if (!nextReview.includes(cardId)) {
+    nextReview = [...nextReview, cardId];
+    changed = true;
+  }
+
   if (changed) {
     masteredIds.value = nextIds;
+    reviewIds.value = nextReview;
     isSaving.value = true;
-    const res = await saveFlashcardMastery(chapterId, nextIds);
+    const [legacy, states] = await Promise.all([
+      saveFlashcardMastery(chapterId, nextIds),
+      saveFlashcardStates(chapterId, nextIds, nextReview).then(
+        () => ({ ok: true }),
+        (e) => ({ ok: false, errorMessage: e instanceof Error ? e.message : 'Lỗi đồng bộ' }),
+      ),
+    ]);
     isSaving.value = false;
-    saveMessage.value = res.ok ? '✓ Đã đồng bộ Supabase' : res.errorMessage || 'Lỗi đồng bộ';
+    const legacyMsg = (legacy as { errorMessage?: string }).errorMessage || '';
+    const statesMsg = (states as { errorMessage?: string }).errorMessage || '';
+    saveMessage.value =
+      legacy.ok && states.ok
+        ? '✓ Đã đồng bộ Supabase'
+        : legacy.ok || states.ok
+          ? '✓ Đã đồng bộ Supabase'
+          : legacyMsg || statesMsg || 'Lỗi đồng bộ';
   }
 
   isFlipped.value = false;
@@ -144,6 +179,9 @@ function restartDeck() {
                 </span>
                 <span v-if="isCurrentMastered" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#4B745D]">
                   Đã nhớ
+                </span>
+                <span v-else-if="isCurrentReview" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#B91C1C]">
+                  Cần ôn lại
                 </span>
               </div>
               <span id="fc-front" class="font-serif-display font-semibold mb-5" style="font-size: clamp(1.8rem, 4vw, 2.8rem);">

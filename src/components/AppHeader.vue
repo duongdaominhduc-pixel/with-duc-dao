@@ -4,11 +4,14 @@ import { useRouter } from 'vue-router';
 import { getSession, getMyProfile, signOut, profileState } from '../services/authService';
 import ProfileModal from './ProfileModal.vue';
 import NotificationBell from './NotificationBell.vue';
+import { getRetentionSummary, retentionSummaryState } from '../services/retentionService';
 
 const router = useRouter();
 const profile = computed(() => profileState.value);
 const showProfileModal = ref(false);
 const profileModalTab = ref<'profile' | 'skins' | 'stats'>('profile');
+const retentionSummary = computed(() => retentionSummaryState.value);
+const currentStreak = computed(() => retentionSummary.value?.currentStreak ?? 0);
 
 onMounted(async () => {
   if (!profileState.value) {
@@ -17,6 +20,7 @@ onMounted(async () => {
       await getMyProfile(session.user.id);
     }
   }
+  getRetentionSummary();
 });
 
 async function handleSignOut() {
@@ -59,6 +63,17 @@ async function handleSignOut() {
           Đóng góp
         </RouterLink>
         <NotificationBell @open-skins="profileModalTab = 'skins'; showProfileModal = true" />
+        <div
+          class="inline-flex h-10 items-center gap-2 rounded-full bg-[#FEF3C7]/70 border border-[#F59E0B]/40 px-2 py-0.5 text-[#B45309] text-xs font-semibold shrink-0 whitespace-nowrap"
+          title="Chuỗi học liên tiếp"
+        >
+          <img
+            src="/assets/streak-sprout.png"
+            alt="Streak"
+            class="w-6 h-6 object-contain mix-blend-multiply"
+          />
+          <span>{{ currentStreak }} ngày</span>
+        </div>
         <button
           id="open-profile-btn"
           type="button"

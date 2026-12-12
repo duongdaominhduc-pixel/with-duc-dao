@@ -12,6 +12,7 @@ import {
   type ChapterContext,
   type QuestionItem,
 } from '../services/studyService';
+import { recordQuizWrongQuestions } from '../services/retentionService';
 
 interface QuestionAnswerState {
   selectedIds: string[];
@@ -88,6 +89,15 @@ const wrongQuestionIds = computed(() =>
     .filter((q) => {
       const a = answersMap.value[q.id];
       return a?.isChecked && !a.isCorrect;
+    })
+    .map((q) => q.id)
+);
+
+const correctQuestionIds = computed(() =>
+  activeQuestions.value
+    .filter((q) => {
+      const a = answersMap.value[q.id];
+      return a?.isChecked && a.isCorrect;
     })
     .map((q) => q.id)
 );
@@ -206,6 +216,7 @@ async function finishQuiz() {
     if (res.ok) {
       syncState.value = 'saved';
       boardRefreshKey.value += 1;
+      void recordQuizWrongQuestions(chapterId, wrongQuestionIds.value, correctQuestionIds.value);
     } else {
       syncState.value = 'error';
       syncError.value = res.errorMessage || 'Không thể đồng bộ lên Supabase.';

@@ -8,11 +8,13 @@ import { getSession, getMyProfile, profileState } from '../services/authService'
 import { getBookWithChapters, resolveBookCover, type BookItem, type ChapterItem } from '../services/catalogService';
 import { useSkinStore } from '../stores/skinStore';
 import { LANGUAGES } from '../lib/languages';
+import type { RetentionSummary } from '../types/retention';
 import {
   getBookLeaderboard,
   formatRelativeStudyDate,
   type BookLeaderboardEntry,
 } from '../services/socialService';
+import { getRetentionSummary } from '../services/retentionService';
 
 interface RoadSegment {
   d: string;
@@ -33,6 +35,7 @@ const leaderboardLoaded = ref(false);
 const pathContainerRef = ref<HTMLElement | null>(null);
 const roadSize = ref({ w: 0, h: 0 });
 const roadSegments = ref<RoadSegment[]>([]);
+const retentionSummary = ref<RetentionSummary | null>(null);
 let resizeObserver: ResizeObserver | null = null;
 
 const completedCount = computed(() => chapters.value.filter((c) => (c.progress?.attempts_count || 0) > 0).length);
@@ -45,6 +48,11 @@ const totalQuestionsCount = computed(() =>
 const totalFlashcardsCount = computed(() =>
   chapters.value.reduce((sum, ch) => sum + (ch.flashcardCount || 0), 0)
 );
+
+const bookReviewStats = computed(() => {
+  if (!book.value || !retentionSummary.value) return null;
+  return retentionSummary.value.byBook[book.value.slug] || null;
+});
 
 // First incomplete chapter becomes the highlighted "current" step on the path
 const activeChapterId = computed(() => {
@@ -184,6 +192,7 @@ onMounted(async () => {
   if (session?.user && !profileState.value) {
     await getMyProfile(session.user.id);
   }
+  retentionSummary.value = await getRetentionSummary();
   const res = await getBookWithChapters(String(route.params.slug || ''), session?.user?.id || null);
   if (res) {
     book.value = res.book;
@@ -397,6 +406,30 @@ onUnmounted(() => {
               </div>
             </div>
           </aside>
+
+          <!-- Per-Book Review Banner: ôn tập riêng cuốn này -->
+          <div
+            v-if="bookReviewStats && bookReviewStats.wrongQuizCount + bookReviewStats.reviewFlashcardCount > 0"
+            class="lg:col-span-12 -mt-4 -mb-2 rounded-3xl bg-gradient-to-br from-[#FFFBEB] via-white to-[#EEF3F8] border border-[#F59E0B]/30 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <p class="font-serif-display text-lg sm:text-xl font-bold text-[#1E242B]">
+              Riêng cuốn này còn {{ bookReviewStats.wrongQuizCount }} câu Quiz sai · {{ bookReviewStats.reviewFlashcardCount }} Flashcard cần ôn lại
+            </p>
+            <RouterLink
+              :to="`/review?book=${book.slug}`"
+              class="btn-pastel px-5 py-3 rounded-xl text-white text-sm font-semibold no-underline shrink-0 self-start sm:self-center"
+            >
+              Ôn riêng cuốn này →
+            </RouterLink>
+          </div>
+          <div
+            v-else-if="bookReviewStats && bookReviewStats.studiedChapters > 0"
+            class="lg:col-span-12 -mt-4 -mb-2 rounded-3xl bg-white/90 backdrop-blur-md border border-[#4B745D]/25 p-5 sm:p-6 shadow-sm"
+          >
+            <p class="font-serif-display text-lg sm:text-xl font-bold text-[#4B745D]">
+              Bạn đã dọn sạch toàn bộ câu sai của cuốn này ✓
+            </p>
+          </div>
 
           <!-- Cute Winding Learning Path -->
           <section aria-labelledby="chapters-title" class="lg:col-span-8">

@@ -2,6 +2,7 @@
 import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 import AppHeader from '../components/AppHeader.vue';
 import AppFooter from '../components/AppFooter.vue';
+import RetentionHub from '../components/RetentionHub.vue';
 import ParallaxSky from '../components/ParallaxSky.vue';
 import { getDomainsWithStats, resolveDomainCover, type DomainItem } from '../services/catalogService';
 import { getSession, getMyProfile, profileState } from '../services/authService';
@@ -326,6 +327,8 @@ onUnmounted(() => {
           </div>
         </div>
       </section>
+
+      <RetentionHub />
 
       <section id="domains" aria-labelledby="domains-heading" class="pt-5 pb-10 md:pt-7 md:pb-14">
         <div class="mb-2 flex flex-col md:flex-row md:items-stretch gap-3">
