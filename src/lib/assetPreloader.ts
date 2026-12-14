@@ -1,7 +1,6 @@
 import { useSkinStore } from '../stores/skinStore';
 
 const STATIC_HOME_ASSETS = [
-  './assets/cats/flying-cat.webp',
   './assets/withducdao-domain-covers/domain-sql.webp',
   './assets/withducdao-domain-covers/domain-statistics.webp',
   './assets/withducdao-domain-covers/domain-product-sense.webp',

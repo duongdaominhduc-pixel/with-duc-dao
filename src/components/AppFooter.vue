@@ -6,8 +6,8 @@ const showCopyright = ref(false);
 </script>
 
 <template>
-  <footer class="relative z-10 w-full mt-auto bg-gradient-to-r from-[#4E6E96] to-[#5C7FA8] border-t border-[#3D597D]/40">
-    <div class="fluid-wrap py-6 grid grid-cols-1 lg:grid-cols-12 items-center gap-4 text-sm text-white/85">
+  <footer class="relative z-10 w-full mt-auto bg-[#3B66A8]/95 backdrop-blur-md border-t-2 border-dashed border-white/30 shadow-sm">
+    <div class="container-fluid py-6 grid grid-cols-1 lg:grid-cols-12 items-center gap-4 text-sm text-white">
       <!-- Left: Logo -->
       <div class="lg:col-span-3 flex items-center justify-center lg:justify-start gap-2.5">
         <img src="/assets/logo.webp" alt="" class="w-7 h-7 rounded-lg object-cover border border-white/30" />

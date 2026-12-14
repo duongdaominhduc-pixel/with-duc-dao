@@ -91,7 +91,7 @@ export async function getRetentionSummary(force = false): Promise<RetentionSumma
     currentStreak: raw.current_streak ?? 0,
     longestStreak: raw.longest_streak ?? 0,
     lastActiveDate: raw.last_active_date ?? null,
-    todayDate: raw.today_date ?? new Date().toISOString().slice(0, 10),
+    todayDate: raw.today_date ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()),
     activeWeekDates: Array.isArray(raw.active_week_dates) ? raw.active_week_dates : [],
     totalWrongQuizzes,
     totalReviewFlashcards,

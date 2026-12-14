@@ -348,7 +348,7 @@ onUnmounted(() => {
 <template>
   <div class="flex flex-col items-center w-full select-none">
     <!-- Domain Switcher Bar -->
-    <div class="w-full max-w-6xl px-4 mb-6 md:mb-8 flex justify-center">
+    <div class="w-full px-4 sm:px-6 lg:px-10 mb-6 md:mb-8 flex justify-center">
       <div
         ref="tabBarRef"
         role="tablist"
@@ -394,7 +394,7 @@ onUnmounted(() => {
       ref="stageRef"
       tabindex="0"
       aria-label="Kệ sách 3D — dùng phím mũi tên trái phải hoặc kéo để chọn sách, nhấn Enter để mở"
-      class="relative w-full max-w-6xl outline-none overflow-hidden py-6 md:py-10"
+      class="relative w-full outline-none overflow-hidden py-6 md:py-10"
       :class="isFinePointer && !prefersReducedMotion && cursorInside ? 'cursor-none' : 'cursor-grab active:cursor-grabbing'"
       :style="{ height: isMobile ? '360px' : '456px' }"
       @pointerdown="onPointerDown"

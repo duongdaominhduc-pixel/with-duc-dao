@@ -134,7 +134,7 @@ function nextFlashcard() {
     <ParallaxSky variant="subpage" />
     <AppHeader />
 
-    <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <main class="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-10 py-8 space-y-6">
       <div class="rounded-3xl bg-white/90 backdrop-blur-md border border-[#3B66A8]/15 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div class="text-xs font-mono uppercase tracking-wider text-[#3B66A8] font-semibold">

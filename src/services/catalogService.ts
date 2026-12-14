@@ -1,6 +1,29 @@
 import { supabase } from '../lib/supabase';
-import { loadCatalog } from '../lib/contentLoader';
+import { loadCatalog, type BookTrackType, type RawBook } from '../lib/contentLoader';
+
+export type { BookTrackType };
+
+/**
+ * Resolve a book's track. Explicit `track_type`/`category` from the manifest
+ * wins (e.g. UEL courses); otherwise infer from the legacy slugs so existing
+ * domain/language books are unaffected.
+ */
+export function resolveBookTrack(
+  book: Pick<RawBook, 'track_type' | 'category' | 'language_slug' | 'domain_slug'>,
+): BookTrackType {
+  if (book.track_type === 'uel' || book.category === 'uel') return 'uel';
+  if (book.track_type) return book.track_type;
+  if (book.category) return book.category;
+  return book.language_slug ? 'language' : 'domain';
+}
+
+export function isUelBook(
+  book: Pick<RawBook, 'track_type' | 'category' | 'language_slug' | 'domain_slug'>,
+): boolean {
+  return resolveBookTrack(book) === 'uel';
+}
 import { LANGUAGES, type LanguageItem } from '../lib/languages';
+import type { ChapterWritingData } from '../types/writing';
 
 export interface DomainItem {
   id: string;
@@ -16,6 +39,8 @@ export interface BookItem {
   id: string;
   domain_id: string | null;
   language_slug?: string;
+  track_type?: BookTrackType;
+  category?: BookTrackType;
   slug: string;
   title: string;
   author: string;
@@ -49,6 +74,7 @@ export interface ChapterItem {
   questionCount: number;
   flashcardCount: number;
   readingCount?: number;
+  writing?: ChapterWritingData | null;
   progress: ChapterProgress | null;
 }
 
@@ -71,7 +97,11 @@ export function resolveBookCover(slug: string, cover?: string): string {
 }
 
 export function resolveDomainCover(slug: string): string {
-  return `./assets/withducdao-domain-covers/domain-${slug}.webp`;
+  const path = `./assets/withducdao-domain-covers/domain-${slug}.webp`;
+  if (slug === 'web-development') {
+    return './assets/withducdao-domain-covers/domain-sql.webp';
+  }
+  return path;
 }
 
 export async function getDomainsWithStats(): Promise<DomainItem[]> {
@@ -128,6 +158,8 @@ function enrichBooks(rawBooks: Awaited<ReturnType<typeof loadCatalog>>['books'],
       id: book.id,
       domain_id: book.domain_id,
       language_slug: book.language_slug,
+      track_type: book.track_type,
+      category: book.category,
       slug: book.slug,
       title: book.title,
       author: book.author,
@@ -160,6 +192,8 @@ export async function getBooksByDomain(domainSlug: string): Promise<{
       id: b.id,
       domain_id: b.domain_id,
       language_slug: b.language_slug,
+      track_type: b.track_type,
+      category: b.category,
       slug: b.slug,
       title: b.title,
       author: b.author,
@@ -234,6 +268,19 @@ export async function getLanguageBooksEnriched(languageSlug: string): Promise<{
   };
 }
 
+/**
+ * UEL-track books from the static catalog (track_type/category "uel").
+ * Their `title` is the full Vietnamese course title rendered verbatim on the
+ * stitched Bookplate — no abbreviations, no hardcoded semester/year labels.
+ */
+export async function getUelBooksEnriched(): Promise<EnrichedBookItem[]> {
+  const catalog = await loadCatalog();
+  const rawBooks = catalog.books
+    .filter((book) => isUelBook(book))
+    .sort((a, b) => a.order_index - b.order_index);
+  return enrichBooks(rawBooks, catalog);
+}
+
 export async function getBookWithChapters(
   bookSlug: string,
   userId: string | null
@@ -247,6 +294,8 @@ export async function getBookWithChapters(
     id: rawBook.id,
     domain_id: rawBook.domain_id,
     language_slug: rawBook.language_slug,
+    track_type: rawBook.track_type,
+    category: rawBook.category,
     slug: rawBook.slug,
     title: rawBook.title,
     author: rawBook.author,
@@ -296,6 +345,7 @@ export async function getBookWithChapters(
       questionCount: c.questionCount || 0,
       flashcardCount: c.flashcardCount || 0,
       readingCount: c.readingCount || 0,
+      writing: c.writing ?? null,
       progress: progMap.get(c.id) || null,
     })),
   };

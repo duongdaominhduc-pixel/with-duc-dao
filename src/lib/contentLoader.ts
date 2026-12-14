@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import type { ChapterReadingData } from '../types/reading';
+import type { ChapterWritingData } from '../types/writing';
 
 export interface RawDomain {
   id: string;
@@ -11,11 +12,15 @@ export interface RawDomain {
   is_active: boolean;
 }
 
+export type BookTrackType = 'domain' | 'language' | 'uel';
+
 export interface RawBook {
   id: string;
   domain_id: string | null;
   domain_slug: string | null;
   language_slug?: string;
+  track_type?: BookTrackType;
+  category?: BookTrackType;
   slug: string;
   title: string;
   author: string;
@@ -37,6 +42,7 @@ export interface RawChapter {
   questionCount: number;
   flashcardCount: number;
   readingCount?: number;
+  writing?: ChapterWritingData | null;
   content_path?: string;
 }
 
@@ -67,6 +73,7 @@ export interface ChapterContentData {
     order_index: number;
   }>;
   reading?: ChapterReadingData | null;
+  writing?: ChapterWritingData | null;
 }
 
 let catalogPromise: Promise<CatalogData> | null = null;
@@ -118,6 +125,12 @@ async function loadDatabaseCatalog(): Promise<CatalogData | null> {
     books: (booksRes.data || []).map((book) => ({
       ...book,
       domain_slug: domainSlugById.get(book.domain_id) || '',
+      // Only stamp track fields when the DB row actually carries them, so the
+      // static-catalog merge (db spread over static) never clobbers `uel`.
+      ...(() => {
+        const track = (book as RawBook).track_type ?? (book as RawBook).category;
+        return track ? { track_type: track, category: track } : {};
+      })(),
     })) as RawBook[],
     chapters: (chaptersRes.data || []).map((chapter) => {
       const chapterId = chapter.id;
@@ -189,6 +202,8 @@ export function loadCatalog(): Promise<CatalogData> {
             ...chapter,
             questionCount: staticChapter?.questionCount ?? chapter.questionCount,
             flashcardCount: staticChapter?.flashcardCount ?? chapter.flashcardCount,
+            readingCount: staticChapter?.readingCount ?? chapter.readingCount,
+            writing: staticChapter?.writing ?? chapter.writing ?? null,
             content_path: staticChapter?.content_path ?? chapter.content_path,
           };
         }),
@@ -250,6 +265,7 @@ async function loadDatabaseChapterContent(chapterId: string): Promise<ChapterCon
     questions: (questionsRes.data || []) as ChapterContentData['questions'],
     flashcards: (flashcardsRes.data || []) as ChapterContentData['flashcards'],
     reading: null,
+    writing: null,
   };
 }
 
@@ -281,7 +297,7 @@ export function loadChapterContent(chapterId: string): Promise<ChapterContentDat
     if (!databaseContent) return loadStaticChapterContent(chapterId);
 
     const staticContent = await loadStaticChapterContent(chapterId);
-    return { ...databaseContent, reading: staticContent?.reading ?? null };
+    return { ...databaseContent, reading: staticContent?.reading ?? null, writing: staticContent?.writing ?? null };
   })();
   chapterCache.set(chapterId, request);
   return request;

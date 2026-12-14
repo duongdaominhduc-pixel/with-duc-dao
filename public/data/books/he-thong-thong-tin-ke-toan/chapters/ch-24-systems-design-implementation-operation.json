@@ -1,0 +1,1562 @@
+{
+  "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc",
+  "chapter_number": 24,
+  "slug": "ch-24-systems-design-implementation-operation",
+  "title": "Chương 24: Systems Design, Implementation, and Operation (Thiết kế, Triển khai và Vận hành hệ thống)",
+  "summary": "Chương 24 hoàn thiện 4 giai đoạn còn lại của vòng đời phát triển hệ thống (SDLC) qua tình huống Shoppers Mart của Ann Christy: (1) Thiết kế khái niệm (Conceptual Systems Design) đánh giá phương án và lập đặc tả theo thứ tự Output -> Data storage -> Input -> Processing; (2) Thiết kế vật lý (Physical Systems Design) chi tiết hóa 6 bước (Output, File/DB, Input, Program với structured programming & ngân sách kiểm thử 20–30%, Procedures, Controls); (3) Triển khai và Chuyển đổi hệ thống (Implementation & Conversion) gồm chuẩn bị mặt bằng, đào tạo nhân sự (tránh chi phí ẩn), hoàn tất 3 bộ tài liệu, kiểm thử 3 cấp (walk-throughs, test data, acceptance tests) và lựa chọn giữa 4 phương pháp chuyển đổi (Direct, Parallel, Phase-in, Pilot) kèm làm sạch dữ liệu; (4) Vận hành và Bảo trì (Operation & Maintenance) với rà soát sau triển khai (Postimplementation review) và thực tế 70% công sức vòng đời nằm ở bảo trì.",
+  "questions": [
+    {
+      "id": "cd184a81-7546-4509-b187-7194eae759fa",
+      "question_type": "single_choice",
+      "prompt": "Trong giai đoạn Conceptual Systems Design, thành phần đặc tả (design specifications) nào phải được lập đầu tiên?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặc tả đầu ra (Output) vì hệ thống được thiết kế nhằm đáp ứng nhu cầu thông tin của người dùng"
+        },
+        {
+          "id": "b",
+          "text": "Đặc tả đầu vào (Input) để xác định nguồn thu thập dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "Đặc tả lưu trữ dữ liệu (Data storage) để chọn cấu trúc tệp hoặc cơ sở dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "Đặc tả quy trình xử lý (Processing procedures) để ấn định trình tự thực hiện"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì hệ thống thông tin kế toán được xây dựng để phục vụ nhu cầu thông tin của người dùng, nên đặc tả đầu ra (Output) luôn được lập đầu tiên, sau đó mới đến Data storage, Input và Processing procedures. (Tham chiếu: Chương 24 – Mục Prepare Design Specifications and Reports)",
+      "order_index": 1,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "76c9954c-2942-4252-821a-3a145d9adc33",
+      "question_type": "single_choice",
+      "prompt": "Trình tự chính xác của 6 bước trong giai đoạn Physical Systems Design (Hình 24-2) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Input design → File and database design → Output design → Controls design → Procedures design → Program design"
+        },
+        {
+          "id": "b",
+          "text": "Output design → File and database design → Input design → Program design → Procedures design → Controls design"
+        },
+        {
+          "id": "c",
+          "text": "File and database design → Output design → Input design → Procedures design → Program design → Controls design"
+        },
+        {
+          "id": "d",
+          "text": "Output design → Input design → File and database design → Procedures design → Program design → Controls design"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng theo Hình 24-2 và câu hỏi ôn tập Chương 24: Thiết kế vật lý lần lượt đi từ Output design, File and database design, Input design, Program design, Procedures design đến Controls design. (Tham chiếu: Chương 24 – Mục Physical Systems Design, Hình 24-2)",
+      "order_index": 2,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "a72d48c7-db12-47bf-b4e6-9d7b69dc3235",
+      "question_type": "multi_select",
+      "prompt": "Theo Chương 24, những tiêu chuẩn nào được sử dụng để đánh giá các phương án thiết kế khái niệm (Conceptual Design Alternatives)? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mức độ đáp ứng các mục tiêu của tổ chức và của hệ thống"
+        },
+        {
+          "id": "b",
+          "text": "Mức độ đáp ứng nhu cầu của người dùng"
+        },
+        {
+          "id": "c",
+          "text": "Tính khả thi về mặt kinh tế (economically feasible)"
+        },
+        {
+          "id": "d",
+          "text": "Mức độ tương thích tuyệt đối với phần cứng máy chủ hiện có mà không cần nâng cấp"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c là 3 trong 4 tiêu chuẩn đánh giá phương án thiết kế (cùng với việc cân nhắc ưu điểm so với nhược điểm). Đáp án d sai vì phần cứng mới có thể được đề xuất nếu khả thi về kinh tế. (Tham chiếu: Chương 24 – Mục Evaluate Design Alternatives)",
+      "order_index": 3,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "20ef99eb-c03a-4344-be14-89de314c5c65",
+      "question_type": "single_choice",
+      "prompt": "Ban giám đốc Shoppers Mart yêu cầu bộ phận kế toán lập một báo cáo đột xuất để phân tích xem trong 3 dòng sản phẩm mới, dòng nào mang lại lợi nhuận cao nhất. Báo cáo này thuộc loại nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scheduled report"
+        },
+        {
+          "id": "b",
+          "text": "Triggered exception report"
+        },
+        {
+          "id": "c",
+          "text": "Special-purpose analysis report"
+        },
+        {
+          "id": "d",
+          "text": "Demand report"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì Special-purpose analysis report không có nội dung, định dạng hay lịch trình định sẵn mà được lập theo yêu cầu quản trị để đánh giá một vấn đề cụ thể (như so sánh lợi nhuận 3 sản phẩm mới). Scheduled, Triggered exception và Demand report đều có nội dung và định dạng định sẵn. (Tham chiếu: Chương 24 – Mục Output Design)",
+      "order_index": 4,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "b2518cb6-9ba2-49f4-8746-b8ff91698880",
+      "question_type": "single_choice",
+      "prompt": "Hệ thống quản lý kho của một chuỗi siêu thị tự động xuất báo cáo ngay khi số lượng tồn kho của bất kỳ mặt hàng thiết yếu nào giảm xuống dưới mức an toàn. Đây là loại báo cáo gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Demand report"
+        },
+        {
+          "id": "b",
+          "text": "Special-purpose analysis report"
+        },
+        {
+          "id": "c",
+          "text": "Scheduled report"
+        },
+        {
+          "id": "d",
+          "text": "Triggered exception report"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì Triggered exception report có nội dung và định dạng định sẵn nhưng chỉ được tạo ra khi xuất hiện điều kiện bất thường (như thiếu hụt tồn kho, vượt chi phí hoặc vắng mặt quá mức). (Tham chiếu: Chương 24 – Mục Output Design)",
+      "order_index": 5,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "1ff15e0e-8e6e-4828-b34c-1e655297b784",
+      "question_type": "single_choice",
+      "prompt": "Trong thiết kế biểu mẫu (Form Design) và màn hình nhập liệu máy tính (Computer Screen Design), nguyên tắc nào sau đây giúp giảm thiểu thao tác nhập và sai sót của người dùng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động truy xuất dữ liệu sẵn có từ hệ thống khi người dùng nhập mã định danh (như mã khách hàng) và sắp xếp trường nhập theo trình tự từ trái sang phải, từ trên xuống dưới"
+        },
+        {
+          "id": "b",
+          "text": "Hiển thị tối đa tất cả các menu chức năng trên cùng một màn hình để không phải chuyển trang"
+        },
+        {
+          "id": "c",
+          "text": "Yêu cầu người dùng tự gõ lại toàn bộ tên, địa chỉ khách hàng mỗi lần lập đơn dù đã có mã khách hàng"
+        },
+        {
+          "id": "d",
+          "text": "Thay đổi cách hiển thị thông báo lỗi ở mỗi màn hình để người dùng chú ý hơn"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng theo nguyên tắc thiết kế màn hình nhập liệu: tự động truy xuất thông tin liên quan khi nhập mã khách hàng, nhóm dữ liệu hợp lý từ trái sang phải, trên xuống dưới, giữ thông báo lỗi nhất quán và tránh rối mắt (clutter). (Tham chiếu: Chương 24 – Mục Input Design)",
+      "order_index": 6,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "7f134729-15cf-47e8-aec1-935cdc2d573b",
+      "question_type": "single_choice",
+      "prompt": "Yếu tố nào sau đây KHÔNG phải là nội dung cần xem xét trong giai đoạn thiết kế đầu vào (Input Design – Bảng 24-4)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương tiện nhập liệu (keyboard, OCR, MICR, POS, RFID, EDI)"
+        },
+        {
+          "id": "b",
+          "text": "Tần suất hệ thống phải xuất các báo cáo quản trị"
+        },
+        {
+          "id": "c",
+          "text": "Năng lực, chức năng và nhu cầu đào tạo của nhân viên nhập liệu"
+        },
+        {
+          "id": "d",
+          "text": "Các lỗi có thể xảy ra cùng cách thức phát hiện và sửa lỗi"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng (không thuộc Input Design) vì tần suất xuất báo cáo (Timeliness) là yếu tố thuộc thiết kế đầu ra (Output Design – Bảng 24-2), không phải thiết kế đầu vào. (Tham chiếu: Chương 24 – Mục Input Design, Bảng 24-4 & Câu hỏi ôn tập số 5)",
+      "order_index": 7,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "c22d1b8d-5e4e-424f-a0ca-4a292a16beb1",
+      "question_type": "single_choice",
+      "prompt": "Mục tiêu cốt lõi của phương pháp lập trình có cấu trúc (Structured Programming) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho phép các module con gọi chéo trực tiếp lẫn nhau để tăng tốc độ thực thi"
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ hoàn toàn bước kiểm thử từng module riêng lẻ để rút ngắn thời gian lập trình"
+        },
+        {
+          "id": "c",
+          "text": "Chia chương trình thành các module nhỏ, rõ ràng, mỗi module chỉ có một điểm vào và một điểm ra, tương tác thông qua một module điều khiển (control module)"
+        },
+        {
+          "id": "d",
+          "text": "Gộp toàn bộ mã nguồn vào một tệp duy nhất để tránh phụ thuộc giữa các chương trình con"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì Structured programming chia nhỏ chương trình thành các module thực hiện chức năng cụ thể, chỉ có một điểm vào/ra và tương tác với control module thay vì gọi lẫn nhau, giúp giảm độ phức tạp, tăng độ tin cậy và khả năng bảo trì. (Tham chiếu: Chương 24 – Mục Program Design)",
+      "order_index": 8,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "3f2214c9-ac03-4ed7-be4e-b820327a8013",
+      "question_type": "single_choice",
+      "prompt": "Theo ước tính của Gartner Group và khuyến nghị trong Chương 24 về chi phí phát triển phần mềm, phát biểu nào sau đây là CHÍNH XÁC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong vòng đời hệ thống, 70% công việc nằm ở giai đoạn phát triển ban đầu và 30% nằm ở bảo trì"
+        },
+        {
+          "id": "b",
+          "text": "Lỗi phát hiện muộn tốn thêm 25% đến 30% chi phí, và chỉ nên dành 5% đến 10% ngân sách cho kiểm thử"
+        },
+        {
+          "id": "c",
+          "text": "Việc kiểm thử toàn diện có thể loại bỏ 100% lỗi phần mềm trước khi phát hành"
+        },
+        {
+          "id": "d",
+          "text": "Lỗi phát hiện muộn trong SDLC tốn thêm 80% đến 1.000% chi phí sửa chữa, và nên dành 20% đến 30% chi phí phát triển cho kiểm thử, gỡ lỗi và viết lại"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng hoàn toàn với số liệu trong Chương 24. Đáp án b sai số liệu (lấy nhầm số liệu nhiễu); đáp án c sai vì Focus 24-1 nêu không thể loại bỏ hết 100% bug; đáp án d bị đảo ngược tỷ lệ (thực tế 30% phát triển, 70% bảo trì). (Tham chiếu: Chương 24 – Mục Program Design & Operation and Maintenance)",
+      "order_index": 9,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "d0612f6d-0237-44fc-a95f-33a858690eec",
+      "question_type": "multi_select",
+      "prompt": "Ba giai đoạn kiểm thử đối với các chương trình máy tính lớn (mục Program Design) bao gồm những bước nào? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm thử từng module chương trình riêng lẻ"
+        },
+        {
+          "id": "b",
+          "text": "Kiểm thử các liên kết giữa các module với module điều khiển (control module)"
+        },
+        {
+          "id": "c",
+          "text": "Kiểm thử giao diện (interfaces) với các chương trình ứng dụng khác"
+        },
+        {
+          "id": "d",
+          "text": "Kiểm thử khả năng chịu tải vật lý của hệ thống điều hòa phòng máy"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c là đúng 3 giai đoạn kiểm thử chương trình lớn. Đáp án d thuộc công tác chuẩn bị mặt bằng (Site preparation) trong giai đoạn Implementation. (Tham chiếu: Chương 24 – Mục Program Design)",
+      "order_index": 10,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "41d67d41-7f34-4e00-a14c-7ec780ef65c4",
+      "question_type": "single_choice",
+      "prompt": "Case thất bại của Overstock.com khi triển khai gấp rút gói ERP Oracle cho thấy hậu quả trực tiếp của việc xem nhẹ giai đoạn nào trong SDLC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thiết kế khái niệm và thiết kế vật lý (Conceptual and Physical design)"
+        },
+        {
+          "id": "b",
+          "text": "Rà soát sau triển khai (Postimplementation review)"
+        },
+        {
+          "id": "c",
+          "text": "Chuẩn bị mặt bằng lắp đặt phần cứng (Site preparation)"
+        },
+        {
+          "id": "d",
+          "text": "Đào tạo nhân viên bán hàng tại cửa hàng"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì Overstock.com đã vội vàng triển khai ERP mà không dành đủ thời gian cho thiết kế khái niệm và thiết kế vật lý, khiến ERP lệch pha với phần mềm kế toán, hệ thống theo dõi đơn hàng tê liệt 1 tuần và phải điều chỉnh hồi tố 5 năm báo cáo lợi nhuận. (Tham chiếu: Chương 24 – Mục Physical Systems Design)",
+      "order_index": 11,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "2e340087-ad6a-4e22-aa4d-09329279a25e",
+      "question_type": "single_choice",
+      "prompt": "AT&T từng mất tới 5 năm để xây dựng 'một góc nhìn duy nhất' (single view) về mỗi khách hàng do 23 đơn vị kinh doanh sử dụng các định dạng dữ liệu không tương thích. Bài học này nhấn mạnh tầm quan trọng của bước nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Direct Conversion"
+        },
+        {
+          "id": "b",
+          "text": "File and Database Design"
+        },
+        {
+          "id": "c",
+          "text": "Computer Screen Design"
+        },
+        {
+          "id": "d",
+          "text": "Walk-throughs"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì trường hợp AT&T minh họa cho yêu cầu dữ liệu giữa các đơn vị trong doanh nghiệp phải được lưu trữ theo định dạng tương thích trong giai đoạn File and Database Design. (Tham chiếu: Chương 24 – Mục File and Database Design)",
+      "order_index": 12,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "ecf3131f-101f-4417-9aad-6c5983e04ef1",
+      "question_type": "multi_select",
+      "prompt": "Theo Bảng 24-6 (Controls Design Considerations), những nội dung nào sau đây thuộc trách nhiệm xem xét khi thiết kế kiểm soát hệ thống? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Numerical control (đánh số thứ tự trước các chứng từ để phát hiện mất mát hoặc lạm dụng)"
+        },
+        {
+          "id": "b",
+          "text": "Audit trail (khả năng truy vết giao dịch từ chứng từ gốc đến báo cáo đầu ra)"
+        },
+        {
+          "id": "c",
+          "text": "Maintainability (khả năng chỉnh sửa hệ thống mà không ảnh hưởng đến tính sẵn sàng, bảo mật và toàn vẹn)"
+        },
+        {
+          "id": "d",
+          "text": "Mức chiết khấu thương mại của nhà cung cấp phần mềm ERP"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đều nằm trong 9 yếu tố của Bảng 24-6 (Validity, Authorization, Accuracy, Security, Numerical control, Availability, Maintainability, Integrity, Audit trail). Đáp án d thuộc đàm phán mua sắm, không phải thiết kế kiểm soát. (Tham chiếu: Chương 24 – Mục Procedures and Controls Design, Bảng 24-6)",
+      "order_index": 13,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "86a44c35-f71a-494c-bcd5-302e31d3afd2",
+      "question_type": "single_choice",
+      "prompt": "Một dự án triển khai AIS trị giá 200 triệu USD tại Blue Cross and Blue Shield of Wisconsin đã thất bại nặng nề (chi trả thừa 60 triệu USD, mất 35.000 khách hàng). Ngoài việc giao hệ thống chưa kiểm thử, nguyên nhân tổ chức nào đã được chỉ ra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Công ty đã sử dụng phương pháp chuyển đổi song song quá lâu"
+        },
+        {
+          "id": "b",
+          "text": "Nhân viên kế toán từ chối sử dụng máy tính cá nhân"
+        },
+        {
+          "id": "c",
+          "text": "Đội ngũ kỹ thuật không hiểu nghiệp vụ và thiếu tái cấu trúc tổ chức (organizational restructuring) đi kèm"
+        },
+        {
+          "id": "d",
+          "text": "Phòng máy thiếu sàn nâng và hệ thống phòng cháy chữa cháy"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì đội ngũ kỹ thuật của Blue Cross and Blue Shield of Wisconsin không hiểu mô hình kinh doanh/tầm nhìn công ty và việc triển khai hệ thống mới lẽ ra phải đi kèm tái cấu trúc tổ chức. (Tham chiếu: Chương 24 – Mục Implementation Planning and Site Preparation)",
+      "order_index": 14,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "a180a2f7-f1a5-4c4c-9188-3694c8c8a4be",
+      "question_type": "single_choice",
+      "prompt": "Chi phí ẩn (hidden cost) phổ biến nhất khi doanh nghiệp cắt giảm ngân sách đào tạo người dùng trước khi vận hành AIS mới là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hệ thống phần cứng bị quá tải do người dùng nhập sai lệnh liên tục"
+        },
+        {
+          "id": "b",
+          "text": "Dữ liệu lịch sử trong cơ sở dữ liệu cũ bị xóa vĩnh viễn"
+        },
+        {
+          "id": "c",
+          "text": "Nhà cung cấp phần mềm tự động hủy bỏ hợp đồng bảo hành"
+        },
+        {
+          "id": "d",
+          "text": "Người dùng chưa thạo việc liên tục quay sang hỏi các đồng nghiệp đã nắm vững hệ thống, làm giảm năng suất của chính các đồng nghiệp đó và tăng chi phí chung"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng nguyên văn theo mục Selecting and Training Personnel: khi thiếu đào tạo, người dùng sẽ nhờ sự trợ giúp từ các đồng nghiệp đã thành thạo, làm sụt giảm năng suất của những nhân sự giỏi này và đội chi phí công ty. (Tham chiếu: Chương 24 – Mục Selecting and Training Personnel)",
+      "order_index": 15,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "c8ab1688-d3f3-4e16-bc44-55cd2d7d7bd3",
+      "question_type": "single_choice",
+      "prompt": "Loại tài liệu nào mô tả chi tiết cấu trúc hệ thống mới, bao gồm mô tả hệ thống, bố cục đầu vào/đầu ra/CSDL, lưu đồ chương trình, kết quả kiểm thử và biểu mẫu chấp nhận của người dùng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Development documentation"
+        },
+        {
+          "id": "b",
+          "text": "User documentation"
+        },
+        {
+          "id": "c",
+          "text": "Operations documentation"
+        },
+        {
+          "id": "d",
+          "text": "Postimplementation review report"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì Development documentation mô tả AIS mới (system description, layouts, flowcharts, test results, user acceptance forms). Operations documentation tập trung vào lịch vận hành, bảo mật và lưu giữ tệp; User documentation hướng dẫn người dùng thao tác. (Tham chiếu: Chương 24 – Mục Complete Documentation)",
+      "order_index": 16,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "37ce4296-fc46-4126-8b38-fda4e5c043d9",
+      "question_type": "single_choice",
+      "prompt": "Một kiểm toán viên nội bộ muốn biết lịch trình chạy xử lý lô (operating schedules), các tệp dữ liệu được truy cập, yêu cầu bảo mật và thời hạn lưu giữ tệp (file-retention requirements) của AIS mới. Người này cần tra cứu tài liệu nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Development documentation"
+        },
+        {
+          "id": "b",
+          "text": "Operations documentation"
+        },
+        {
+          "id": "c",
+          "text": "User documentation"
+        },
+        {
+          "id": "d",
+          "text": "Conceptual systems design report"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì Operations documentation chứa lịch vận hành, danh mục tệp/CSDL được truy cập, thiết bị, yêu cầu bảo mật và quy định lưu giữ tệp. (Tham chiếu: Chương 24 – Mục Complete Documentation)",
+      "order_index": 17,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "cf06b991-0e95-4b94-ae18-da0734727e61",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt cốt lõi giữa kiểm thử bằng dữ liệu thử nghiệm (Processing test data) và kiểm thử chấp nhận (Acceptance tests) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Processing test data chỉ kiểm tra giao dịch hợp lệ, còn Acceptance tests chỉ kiểm tra giao dịch lỗi"
+        },
+        {
+          "id": "b",
+          "text": "Acceptance tests được thực hiện trước khi viết mã chương trình, còn Processing test data thực hiện sau chuyển đổi"
+        },
+        {
+          "id": "c",
+          "text": "Processing test data dùng dữ liệu giả lập (cả hợp lệ và lỗi) đối chiếu với kết quả dự kiến đặt trước, còn Acceptance tests dùng bản sao giao dịch và tệp dữ liệu THỰC TẾ dựa trên tiêu chí do người dùng xây dựng"
+        },
+        {
+          "id": "d",
+          "text": "Processing test data do người dùng cuối tự viết, còn Acceptance tests do lập trình viên tự quyết định đạt hay không"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì Processing test data xử lý giao dịch hợp lệ và điều kiện lỗi giả lập (với kết quả đúng xác định trước), trong khi Acceptance tests sử dụng bản sao giao dịch và tệp thực tế để người dùng đánh giá theo tiêu chí chấp nhận của họ. (Tham chiếu: Chương 24 – Mục Testing the System)",
+      "order_index": 18,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "507cabcb-3ec4-4741-bc08-825112e48d41",
+      "question_type": "single_choice",
+      "prompt": "Tại dự án State Tax Accounting and Reporting System (STARS) của bang Virginia (Focus 24-2), yếu tố then chốt nào giúp Jane Bailey xây dựng thành công hệ thống nội bộ tiết kiệm 80 triệu USD dù ban đầu nhóm IT đề xuất thuê ngoài?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Áp dụng chuyển đổi trực tiếp toàn bộ hệ thống trong 1 đêm để ép người dùng thích nghi"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ tuyển lập trình viên mới ra trường nhằm giữ ngân sách cố định ở mức 3 triệu USD"
+        },
+        {
+          "id": "c",
+          "text": "Cắt giảm toàn bộ khâu lập tài liệu người dùng để tập trung viết 1.500 chương trình"
+        },
+        {
+          "id": "d",
+          "text": "Giữ quyền phát triển nội bộ để phản ứng nhanh với thay đổi luật thuế, thuê chuyên gia làm cố vấn đào tạo lại nhân sự và cử 6 quản lý từ phía người dùng tham gia toàn thời gian"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng theo Focus 24-2: Jane giữ dự án làm nội bộ để chủ động bảo trì khi luật thuế thay đổi, mời chuyên gia đào tạo nhân viên, tuyển chuyên viên phân tích viết tài liệu và đưa 6 quản lý phía người dùng tham gia toàn thời gian. (Tham chiếu: Chương 24 – Focus 24-2)",
+      "order_index": 19,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "fa2a37d4-834b-4314-86a4-8602a59806cd",
+      "question_type": "single_choice",
+      "prompt": "Chuỗi bán lẻ Shoppers Mart trong tình huống tổng hợp cuối chương đã chọn chiến lược chuyển đổi hệ thống nào cho trụ sở chính (corporate system) và cho các cửa hàng (store systems)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Parallel conversion trong 1 tháng cho trụ sở chính và Pilot conversion tại 3 cửa hàng trước cho hệ thống cửa hàng"
+        },
+        {
+          "id": "b",
+          "text": "Direct conversion cho trụ sở chính và Phase-in conversion cho các cửa hàng"
+        },
+        {
+          "id": "c",
+          "text": "Pilot conversion cho trụ sở chính và Direct conversion cho tất cả cửa hàng cùng lúc"
+        },
+        {
+          "id": "d",
+          "text": "Phase-in conversion cho cả trụ sở chính lẫn toàn bộ cửa hàng"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng theo phần Summary and Case Conclusion: Shoppers Mart chạy song song (parallel) 1 tháng ở hệ thống trụ sở chính để đối chiếu kết quả, và triển khai thí điểm (pilot) tại 3 cửa hàng để xử lý hết lỗi trước khi nhân rộng ra các cửa hàng còn lại. (Tham chiếu: Chương 24 – Mục Summary and Case Conclusion)",
+      "order_index": 20,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "1b062f3e-0935-47d5-86e7-2767bdfd6f03",
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây là ĐÚNG khi so sánh các phương pháp chuyển đổi hệ thống (Systems Conversion)? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Direct conversion phù hợp khi hệ thống mới quá khác biệt khiến việc so sánh đầu ra với hệ thống cũ trở nên vô nghĩa"
+        },
+        {
+          "id": "b",
+          "text": "Phase-in conversion và Pilot conversion đều phát sinh nhược điểm là cần xây dựng giao diện tạm thời (temporary interfaces) giữa hệ thống cũ và mới"
+        },
+        {
+          "id": "c",
+          "text": "Parallel conversion là phương pháp ít tốn kém nhất và không gây áp lực cho nhân sự vận hành"
+        },
+        {
+          "id": "d",
+          "text": "Pilot conversion giúp khoanh vùng sự cố chuyển đổi và cho phép đào tạo nhân viên trong môi trường thực tế"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án a, b, d đều chính xác theo mục Systems Conversion. Đáp án c sai vì Parallel conversion rất tốn kém và gây căng thẳng do phải xử lý trùng lặp mọi giao dịch trên cả hai hệ thống. (Tham chiếu: Chương 24 – Mục Systems Conversion)",
+      "order_index": 21,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "12cea83d-f4fb-4b27-b37a-bf4c4271a8ce",
+      "question_type": "single_choice",
+      "prompt": "Trong trường hợp chuyển đổi dữ liệu (Data Conversion) kéo dài nhiều tuần, bước bắt buộc nào phải thực hiện sau khi kiểm tra tính hợp lệ (validate) của các tệp mới trước khi đưa hệ thống vào vận hành chính thức?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa toàn bộ các giao dịch phát sinh trong thời gian chuyển đổi để làm sạch dữ liệu"
+        },
+        {
+          "id": "b",
+          "text": "Cập nhật bổ sung vào tệp mới các giao dịch đã phát sinh trong suốt thời gian chuyển đổi dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "Chuyển ngược toàn bộ dữ liệu từ đĩa từ về băng từ để lưu trữ dự phòng"
+        },
+        {
+          "id": "d",
+          "text": "Tạm dừng mọi hoạt động bán hàng và thu chi cho đến khi hoàn tất rà soát sau triển khai"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì nếu quá trình chuyển đổi dữ liệu kéo dài, các tệp mới bắt buộc phải được cập nhật thêm những giao dịch đã phát sinh trong khoảng thời gian chuyển đổi đó để đảm bảo số dư chính xác. (Tham chiếu: Chương 24 – Mục Systems Conversion)",
+      "order_index": 22,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "bc937273-2676-45e1-8a30-163d1a1cd09b",
+      "question_type": "single_choice",
+      "prompt": "Trong Comprehensive Problem về Hershey's (triển khai ERP 112 triệu USD bị rút ngắn từ 48 tháng xuống 30 tháng và 'bật công tắc' Big Bang vào tháng 7/1999), sai lầm chiến lược lớn nhất dẫn đến doanh thu giảm 19% là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lựa chọn phần mềm từ một nhà cung cấp duy nhất không có kinh nghiệm"
+        },
+        {
+          "id": "b",
+          "text": "Chạy song song hai hệ thống quá lâu khiến nhân viên kho nghỉ việc hàng loạt"
+        },
+        {
+          "id": "c",
+          "text": "Ép tiến độ và chọn chuyển đổi trực tiếp (Direct / Big Bang) đúng vào mùa cao điểm đặt hàng Halloween mà chưa kiểm thử đầy đủ quy trình tồn kho và giao vận"
+        },
+        {
+          "id": "d",
+          "text": "Không chuẩn bị máy tính cá nhân cho các đại lý phân phối"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng theo Comprehensive Problem: Hershey's rút ngắn tiến độ xuống 30 tháng, dùng Big Bang (direct conversion) ngay mùa cao điểm đặt hàng tháng 7 trước Halloween khiến hệ thống phân phối tắc nghẽn và doanh thu sụt giảm 19%. (Tham chiếu: Chương 24 – Comprehensive Problem & Solution)",
+      "order_index": 23,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "7cc1ef01-f207-4aba-b650-b9483657710d",
+      "question_type": "single_choice",
+      "prompt": "Hoạt động cuối cùng khép lại toàn bộ quy trình phát triển hệ thống (SDLC) trong Chương 24 là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bàn giao quyền kiểm soát AIS cho phòng xử lý dữ liệu (data processing department)"
+        },
+        {
+          "id": "b",
+          "text": "Ký biên bản chấp nhận các báo cáo mẫu ở giai đoạn thiết kế vật lý"
+        },
+        {
+          "id": "c",
+          "text": "Hoàn tất chuyển đổi toàn bộ tệp dữ liệu sang định dạng mới"
+        },
+        {
+          "id": "d",
+          "text": "Người dùng chấp nhận báo cáo rà soát sau triển khai (User acceptance of the postimplementation review report)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng nguyên văn theo mục Operation and Maintenance: 'User acceptance of the report [postimplementation review report] is the final activity in the systems development process.' (Tham chiếu: Chương 24 – Mục Operation and Maintenance)",
+      "order_index": 24,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "9e3bd764-4df9-4e4d-b98f-8ed07676246e",
+      "question_type": "multi_select",
+      "prompt": "Trong giai đoạn lập trình và bảo trì (Program Design – Bước 8), những yếu tố nào thường buộc doanh nghiệp phải sửa đổi chương trình hiện có (program maintenance)? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yêu cầu bổ sung báo cáo mới hoặc sửa đổi báo cáo hiện hành"
+        },
+        {
+          "id": "b",
+          "text": "Thay đổi về dữ liệu đầu vào, cấu trúc tệp hoặc các giá trị quy định như thuế suất"
+        },
+        {
+          "id": "c",
+          "text": "Phát hiện lỗi phần mềm hoặc chuyển đổi sang phần cứng mới"
+        },
+        {
+          "id": "d",
+          "text": "Thay đổi nhân sự nhập liệu nhưng giữ nguyên hoàn toàn quy trình và đầu ra"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c là 4 nhóm nguyên nhân dẫn đến program maintenance được nêu ở Bước 8 (yêu cầu báo cáo mới, thay đổi đầu vào/tệp/thuế suất, phát hiện lỗi, chuyển đổi phần cứng). Thay đổi nhân sự nhập liệu chỉ cần đào tạo, không đòi hỏi sửa mã chương trình. (Tham chiếu: Chương 24 – Mục Program Design)",
+      "order_index": 25,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "3728223a-609b-4580-83c2-aa62f7d36471",
+      "question_type": "single_choice",
+      "prompt": "Khi rà soát biểu mẫu đặt hàng và cập nhật khách hàng của Tiny Toddlers (Bài tập 24.3, Hình 24-4 & 24-5), tại sao việc thiếu trường 'Approved by / Credit Manager signature' hoặc thiếu đánh số thứ tự trước (prenumbered) lại là điểm yếu kiểm soát nghiêm trọng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vi phạm kiểm soát ủy quyền (Authorization) và kiểm soát đánh số thứ tự (Numerical control), dễ dẫn đến bán chịu vượt hạn mức hoặc thất lạc đơn hàng không bị phát hiện"
+        },
+        {
+          "id": "b",
+          "text": "Làm tăng chi phí in ấn giấy tờ hàng năm"
+        },
+        {
+          "id": "c",
+          "text": "Khiến lập trình viên không thể viết được module điều khiển theo lập trình cấu trúc"
+        },
+        {
+          "id": "d",
+          "text": "Làm cho báo cáo định kỳ biến thành báo cáo ngoại lệ"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì theo Bảng 24-5 (Principles of Good Form Design) và Bảng 24-6 (Controls Design), biểu mẫu cần được đánh số trước liên tục (Numerical control) và có chỗ ký phê duyệt/ngày duyệt (Authorization) để ngăn gian lận và sai sót. (Tham chiếu: Chương 24 – Bảng 24-5, Bảng 24-6 & Bài tập 24.3)",
+      "order_index": 26,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "f19853d3-9542-460f-a9a2-b159f9eb937f",
+      "question_type": "single_choice",
+      "prompt": "Trong bài tập 24.4 về Pickens Publishers, Mickie Louderman đã tự ý áp dụng nguyên mẫu báo cáo của công ty cũ, ấn định hạn chót phản hồi cứng nhắc cho các phòng ban, và giao luôn cho nhân viên tính lương (payroll clerk) lập bút toán nhật ký tiền lương để kịp tiến độ. Hành động giao việc cho nhân viên tính lương vi phạm nguyên tắc kiểm soát nội bộ nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm soát môi trường vật lý tại phòng máy chủ"
+        },
+        {
+          "id": "b",
+          "text": "Phân tách nhiệm vụ (Segregation of duties) giữa chức năng ghi chép/xử lý giao dịch và chức năng hạch toán kế toán tổng hợp"
+        },
+        {
+          "id": "c",
+          "text": "Nguyên tắc lập trình phân cấp từ trên xuống"
+        },
+        {
+          "id": "d",
+          "text": "Kiểm soát tính sẵn sàng theo thỏa thuận mức dịch vụ (SLA)"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì việc để nhân viên tính lương (người xử lý nghiệp vụ tiền lương) tự lập luôn bút toán nhật ký tiền lương (payroll journal entries) làm mất sự tách bạch nhiệm vụ, tạo rủi ro gian lận và che giấu sai sót. (Tham chiếu: Chương 24 – Bài tập 24.4)",
+      "order_index": 27,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "f9ec28bb-6f95-4644-b4bf-93a410e18e5f",
+      "question_type": "single_choice",
+      "prompt": "Giám đốc điều hành của Prism Glass (Câu hỏi thảo luận 24.1) đề nghị nhóm tư vấn tạm hoãn việc thiết lập các tiêu chuẩn và kiểm soát (standards and controls) cho đến khi hệ thống mới đi vào vận hành ổn định để rút ngắn tiến độ. Phản hồi nào sau đây là ĐÚNG đắn nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đồng ý hoàn toàn vì kiểm soát có thể dễ dàng gắn thêm vào phần mềm sau khi đã lập trình xong"
+        },
+        {
+          "id": "b",
+          "text": "Đồng ý tạm hoãn kiểm soát nhưng yêu cầu chạy song song trong 5 năm"
+        },
+        {
+          "id": "c",
+          "text": "Từ chối khéo và giải thích rằng việc thiết kế kiểm soát từ đầu dễ dàng và ít tốn kém hơn nhiều so với việc sửa lại hệ thống đã vận hành, đồng thời hệ thống không có kiểm soát sẽ vi phạm nguyên tắc 'garbage in, garbage out'"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển toàn bộ trách nhiệm kiểm soát sang giai đoạn chuẩn bị mặt bằng (Site preparation)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì tích hợp kiểm soát ngay trong giai đoạn thiết kế vật lý hiệu quả và rẻ hơn rất nhiều so với việc chắp vá sau khi hệ thống đã chạy; thiếu kiểm soát sẽ tạo ra dữ liệu rác ('garbage in, garbage out') và rủi ro an ninh nghiêm trọng như vụ Heartland Payment Systems. (Tham chiếu: Chương 24 – Mục Procedures and Controls Design & Thảo luận 24.1)",
+      "order_index": 28,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "e5f1a4ea-490f-48fe-82a5-cdb0ef2b0250",
+      "question_type": "multi_select",
+      "prompt": "Trong trường hợp thất bại của Reutzel Legal Services (Bài tập 24.8) khi hệ thống tiền lương mới phát hành séc mang giá trị âm, séc vượt lương cả năm và lỗi $8/giờ thành $800/giờ do thiếu dấu thập phân, những lỗ hổng triển khai nào đã xảy ra? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không kiểm tra tính tương thích với cơ sở dữ liệu tiền lương hiện có"
+        },
+        {
+          "id": "b",
+          "text": "Thiếu kiểm soát tính hợp lệ/giới hạn đầu vào và chưa xử lý dữ liệu thử nghiệm (processing test data) đầy đủ"
+        },
+        {
+          "id": "c",
+          "text": "Không chạy chuyển đổi song song (parallel conversion) để đối chiếu kết quả trước khi cắt hoàn toàn"
+        },
+        {
+          "id": "d",
+          "text": "Áp dụng lập trình có cấu trúc khiến hệ thống chạy quá chậm"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đều là các nguyên nhân trực tiếp nêu trong Bài tập 24.8 (không kiểm tra tương thích CSDL, thiếu kiểm thử lỗi biên/dấu thập phân, không chạy song song và thiếu chuyển giao chính thức). Đáp án d không liên quan. (Tham chiếu: Chương 24 – Bài tập 24.8)",
+      "order_index": 29,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "785ea47e-3eca-4fc9-b3c7-90e80b8e90e9",
+      "question_type": "single_choice",
+      "prompt": "Nhân viên vận hành máy xạ trị tuyến tính (Focus 24-1) gõ bàn phím cực nhanh từ chế độ X-quang sang chùm electron khiến phần mềm không kịp nhận diện thay đổi và gây tai nạn quá liều bức xạ. Bài học cốt lõi của sự cố này đối với kiểm thử phần mềm là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ cần kiểm thử mã nguồn trên giấy (walk-throughs) là đủ phát hiện mọi lỗi tốc độ"
+        },
+        {
+          "id": "b",
+          "text": "Lỗi phần mềm chỉ xảy ra ở các chương trình có dưới 1 triệu dòng lệnh"
+        },
+        {
+          "id": "c",
+          "text": "Nên thay thế hoàn toàn máy tính bằng quy trình thủ công trong y tế"
+        },
+        {
+          "id": "d",
+          "text": "Lập trình viên không thể dự đoán mọi tình huống thực tế như tốc độ thao tác của người dùng, nên phần mềm luôn tồn tại rủi ro lỗi tiềm ẩn và cần kiểm thử với các giả định sát thực tế nhất"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng theo Focus 24-1: ngay cả khi kiểm thử kỹ lưỡng, nhà phát triển vẫn không thể lường hết mọi tình huống thực tế (như tốc độ gõ của người vận hành), vì vậy cần phân bổ 20–30% ngân sách cho kiểm thử và thiết kế kiểm soát phòng ngừa song song. (Tham chiếu: Chương 24 – Focus 24-1)",
+      "order_index": 30,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "dd377481-03d4-4bf4-b4c0-7b57c8ff437d",
+      "front_text": "4 giai đoạn SDLC được trình bày trọng tâm trong Chương 24 là gì?",
+      "back_text": "1) Conceptual Systems Design (Thiết kế khái niệm); 2) Physical Systems Design (Thiết kế vật lý); 3) Systems Implementation and Conversion (Triển khai và Chuyển đổi); 4) Operation and Maintenance (Vận hành và Bảo trì). Mẹo nhớ: Khái niệm -> Vật lý -> Triển khai/Chuyển đổi -> Vận hành.",
+      "hint": "Bốn bước sau Phân tích",
+      "order_index": 1,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "238e4424-081a-4d92-b18a-9b106b6e3eb7",
+      "front_text": "3 hoạt động chính trong giai đoạn Conceptual Systems Design (Hình 24-1) là gì?",
+      "back_text": "1) Evaluate design alternatives (Đánh giá phương án thiết kế); 2) Prepare design specifications (Lập đặc tả thiết kế); 3) Prepare conceptual systems design report (Lập báo cáo thiết kế khái niệm).",
+      "hint": "Ba bước thiết kế khái niệm",
+      "order_index": 2,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "f25a9efd-376a-4e9c-baee-b1297ec28bf1",
+      "front_text": "4 tiêu chuẩn dùng để đánh giá các phương án thiết kế khái niệm là gì?",
+      "back_text": "1) Đáp ứng mục tiêu tổ chức và hệ thống; 2) Đáp ứng nhu cầu người dùng; 3) Khả thi về mặt kinh tế; 4) Cân đối ưu điểm so với nhược điểm. Ban chỉ đạo (steering committee) sẽ chọn phương án tối ưu.",
+      "hint": "Bốn chuẩn đánh giá",
+      "order_index": 3,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "0041824d-bb77-4441-9730-607746764b39",
+      "front_text": "Thứ tự 4 yếu tố khi lập Conceptual Design Specifications là gì và tại sao?",
+      "back_text": "1) Output (đầu tiên) -> 2) Data storage -> 3) Input -> 4) Processing procedures and operations. Lý do: hệ thống được thiết kế để đáp ứng nhu cầu thông tin của người dùng nên phải chốt đầu ra trước.",
+      "hint": "Thứ tự đặc tả khái niệm",
+      "order_index": 4,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "c3feb7c1-a164-42ca-9237-c725c39dbfb0",
+      "front_text": "Mục đích của Conceptual Systems Design Report là gì?",
+      "back_text": "Tóm tắt hoạt động thiết kế khái niệm, định hướng thiết kế vật lý, truyền đạt cách đáp ứng mọi nhu cầu thông tin và giúp Ban chỉ đạo đánh giá tính khả thi của dự án.",
+      "hint": "Vai trò báo cáo khái niệm",
+      "order_index": 5,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "312d1ebb-5c44-4bd1-8c30-16b04db35f7a",
+      "front_text": "Trình tự 6 bước của Physical Systems Design (Hình 24-2) là gì?",
+      "back_text": "1) Output design -> 2) File and database design -> 3) Input design -> 4) Program design -> 5) Procedures design -> 6) Controls design. Mẹo nhớ: Out -> File -> In -> Code -> Quy trình -> Kiểm soát.",
+      "hint": "Sáu bước thiết kế vật lý",
+      "order_index": 6,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "12ea796a-0c52-43a9-aacb-26a05fb1b39f",
+      "front_text": "Bài học từ thất bại triển khai ERP của Overstock.com là gì?",
+      "back_text": "Vội vàng triển khai ERP Oracle mà bỏ qua thiết kế khái niệm/vật lý đầy đủ khiến ERP lệch pha với phần mềm kế toán: hệ thống đơn hàng sập 1 tuần và phải điều chỉnh hồi tố 5 năm báo cáo tài chính (giảm doanh thu 12,9 triệu USD).",
+      "hint": "Rủi ro đốt cháy giai đoạn",
+      "order_index": 7,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "8027dfee-dc52-4d36-afe6-8c2382a66de3",
+      "front_text": "Phân biệt Scheduled Reports và Demand Reports?",
+      "back_text": "Cả hai đều có nội dung và định dạng định sẵn (prespecified), nhưng Scheduled reports xuất theo lịch định kỳ (bảng lương tháng, BCTC năm), còn Demand reports chỉ xuất khi có yêu cầu (on request).",
+      "hint": "Định kỳ vs Theo yêu cầu",
+      "order_index": 8,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "e3c3c02f-e401-4aaf-8923-7539954aa9a1",
+      "front_text": "Phân biệt Special-purpose Analysis Reports và Triggered Exception Reports?",
+      "back_text": "Special-purpose analysis reports KHÔNG có nội dung, định dạng hay lịch trình định sẵn (lập theo yêu cầu quản trị để phân tích vấn đề mới). Triggered exception reports CÓ nội dung/định dạng định sẵn nhưng chỉ kích hoạt khi có điều kiện bất thường (thiếu kho, vượt chi).",
+      "hint": "Phân tích vs ngoại lệ",
+      "order_index": 9,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "6a6435da-9f08-4839-ba41-70661062c75c",
+      "front_text": "Tại sao nhiều tổ chức yêu cầu người dùng ký xác nhận mẫu báo cáo (sample outputs) ở giai đoạn Output Design?",
+      "back_text": "Để xác nhận báo cáo đã đầy đủ, phù hợp và hữu ích, tránh các chỉnh sửa tốn kém và chậm trễ tiến độ ở các giai đoạn SDLC về sau.",
+      "hint": "Ký duyệt đầu ra mẫu",
+      "order_index": 10,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "2323b2ae-8a92-42d4-8606-90129b40bdde",
+      "front_text": "Bài học từ sự cố dữ liệu của AT&T ở mục File and Database Design là gì?",
+      "back_text": "23 đơn vị kinh doanh dùng định dạng dữ liệu không tương thích khiến không thể chia sẻ thông tin; AT&T mất 5 năm mới tạo được 'single view' về khách hàng. Do đó cần chuẩn hóa định dạng lưu trữ tương thích toàn công ty.",
+      "hint": "Đồng bộ định dạng dữ liệu",
+      "order_index": 11,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "c9dd5439-9746-487f-814c-3db43592a0d0",
+      "front_text": "5 yếu tố cần xem xét trong File and Database Design (Bảng 24-3) là gì?",
+      "back_text": "1) Medium (ổ cứng, đám mây, băng từ...); 2) Processing mode (thủ công, theo lô, thời gian thực); 3) Maintenance (thủ tục bảo trì); 4) Size (số bản ghi và tốc độ tăng); 5) Activity level (% bản ghi thêm/sửa/xóa mỗi năm).",
+      "hint": "Năm yếu tố thiết kế CSDL",
+      "order_index": 12,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "9a0e415f-9d2e-41bb-b844-af07ba77b791",
+      "front_text": "Các nguyên tắc vàng khi thiết kế màn hình nhập liệu (Computer Screen Design) là gì?",
+      "back_text": "Tự động truy xuất dữ liệu sẵn có từ mã (vd: nhập mã KH tự hiện tên/địa chỉ); nhập theo thứ tự giống biểu mẫu giấy; sắp xếp từ trái sang phải, trên xuống dưới; có phím tắt nhảy trường; thông báo lỗi rõ ràng nhất quán và tránh rối màn hình.",
+      "hint": "Thiết kế màn hình nhập",
+      "order_index": 13,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "626dbc91-4956-4367-9a32-1058aa0a25bc",
+      "front_text": "4 phần cấu trúc của một biểu mẫu tốt (Bảng 24-5: Principles of Good Form Design) là gì?",
+      "back_text": "1) General (giấy, khổ chuẩn, màu phân bản); 2) Introduction (tên biểu mẫu in đậm, đánh số trước liên tục, tên/địa chỉ công ty); 3) Main Body (nhóm logic, đủ chỗ ghi, khớp trình tự thu thập); 4) Conclusion (chữ ký duyệt, ngày duyệt, tổng tiền, phân phối các liên).",
+      "hint": "Bốn phần biểu mẫu chuẩn",
+      "order_index": 14,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "1e2c72aa-ab13-4e24-9d1d-27e9be7951dc",
+      "front_text": "8 bước phát triển chương trình (Program Development) gồm những gì?",
+      "back_text": "1) Xác định nhu cầu người dùng; 2) Lập kế hoạch phát triển; 3) Viết mã (code); 4) Kiểm thử (test); 5) Lập tài liệu (document); 6) Đào tạo người dùng; 7) Cài đặt hệ thống; 8) Sử dụng và sửa đổi (program maintenance).",
+      "hint": "Tám bước làm phần mềm",
+      "order_index": 15,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "3d32b731-8faf-4d06-b462-0dfc56c2976e",
+      "front_text": "Structured Programming (Lập trình có cấu trúc) và Hierarchical Program Design là gì?",
+      "back_text": "Structured programming chia chương trình thành các module nhỏ, 1 điểm vào/1 điểm ra, chỉ tương tác qua module điều khiển. Hierarchical (top-down) program design thiết kế từ mức tổng quát đến chi tiết.",
+      "hint": "Lập trình mô-đun phân cấp",
+      "order_index": 16,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "922dab09-a48c-43cc-a2ee-afd3a47e0bed",
+      "front_text": "Debugging là gì và tỷ lệ chi phí kiểm thử khuyến nghị trong phát triển phần mềm là bao nhiêu?",
+      "back_text": "Debugging là quá trình phát hiện và loại bỏ lỗi chương trình. Nên dành 20% đến 30% chi phí phát triển phần mềm cho kiểm thử, gỡ lỗi và viết lại (vì lỗi phát hiện muộn tốn hơn 80%–1.000% theo Gartner Group).",
+      "hint": "Gỡ lỗi và ngân sách test",
+      "order_index": 17,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "0c9e4635-828e-414b-86c8-5efb6ce9086c",
+      "front_text": "3 giai đoạn kiểm thử một chương trình máy tính lớn là gì?",
+      "back_text": "1) Kiểm thử từng module riêng lẻ; 2) Kiểm thử liên kết giữa các module và module điều khiển (control module); 3) Kiểm thử giao diện (interfaces) với các ứng dụng khác.",
+      "hint": "Ba tầng kiểm thử code",
+      "order_index": 18,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "c9b6e579-6e40-4f73-8b62-266a473944bf",
+      "front_text": "Ý nghĩa của câu nói 'Garbage in, garbage out' (GIGO) trong Procedures and Controls Design là gì?",
+      "back_text": "Nếu đầu vào, xử lý và lưu trữ dữ liệu không được kiểm soát chặt chẽ thì thông tin đầu ra sẽ thiếu tin cậy. Kế toán viên đóng vai trò then chốt trong thiết kế kiểm soát để ngăn ngừa, phát hiện và sửa lỗi.",
+      "hint": "Kiểm soát đầu vào - ra",
+      "order_index": 19,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "5242e4b8-db4e-4c9b-bfad-f4bcf6b9f42b",
+      "front_text": "Kể tên 9 yếu tố thiết kế kiểm soát (Controls Design Considerations – Bảng 24-6)?",
+      "back_text": "Validity (tính hợp lệ), Authorization (ủy quyền), Accuracy (chính xác), Security (bảo mật), Numerical control (đánh số trước), Availability (tính sẵn sàng), Maintainability (khả năng bảo trì), Integrity (toàn vẹn), Audit trail (dấu vết kiểm toán).",
+      "hint": "Chín yếu tố kiểm soát",
+      "order_index": 20,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "dbf2603c-97c9-45cf-9dbb-94665008376d",
+      "front_text": "Bài học từ Kaiser Kidney Transplant Center và Heartland Payment Systems là gì?",
+      "back_text": "Kaiser thiếu quản trị và quy trình chuẩn khiến hàng trăm bệnh nhân lỡ cơ hội ghép thận và trung tâm phải đóng cửa sau 2 năm. Heartland thiếu kiểm soát bảo mật khiến tin tặc đánh cắp hơn 100 triệu tài khoản thẻ tín dụng.",
+      "hint": "Hậu quả thiếu kiểm soát",
+      "order_index": 21,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "1adae6d8-ae8b-4351-b72d-55776d322112",
+      "front_text": "Physical Systems Design Report có vai trò gì?",
+      "back_text": "Tóm tắt toàn bộ kết quả giai đoạn thiết kế vật lý và là cơ sở để ban lãnh đạo quyết định có chuyển sang giai đoạn triển khai (Implementation) hay không.",
+      "hint": "Báo cáo thiết kế vật lý",
+      "order_index": 22,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "d8ca1f6c-c8e8-4b78-b4a7-a2146a57312c",
+      "front_text": "5 hoạt động chính của giai đoạn Systems Implementation (Hình 24-3) là gì?",
+      "back_text": "1) Implementation planning (Lập kế hoạch triển khai); 2) Prepare site, install & test hardware (Chuẩn bị mặt bằng, lắp phần cứng); 3) Select & train personnel (Tuyển/đào tạo nhân sự); 4) Complete documentation (Hoàn tất tài liệu); 5) Test system (Kiểm thử hệ thống).",
+      "hint": "Năm bước triển khai AIS",
+      "order_index": 23,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "5c13e40f-f79e-410a-b011-8f84bcba43a9",
+      "front_text": "Chuẩn bị mặt bằng (Site Preparation) cho hệ thống máy tính lớn cần những hạng mục gì?",
+      "back_text": "Nguồn điện bổ sung, đường truyền dữ liệu, sàn nâng (raised floors), kiểm soát độ ẩm, chiếu sáng chuyên dụng, điều hòa không khí, phòng cháy chữa cháy, nguồn điện dự phòng và không gian lưu trữ/văn phòng.",
+      "hint": "Hạ tầng phòng máy",
+      "order_index": 24,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "cd69f58a-c80e-44e1-b1c9-0b5c05d0c6a0",
+      "front_text": "Vì sao thuyên chuyển nhân sự nội bộ thường tốt hơn tuyển mới khi triển khai AIS, và thời điểm đào tạo tối ưu là khi nào?",
+      "back_text": "Nhân sự nội bộ ít tốn kém hơn vì đã hiểu nghiệp vụ công ty và giúp nâng cao tinh thần nhân viên bị ảnh hưởng. Thời điểm đào tạo tốt nhất là ngay trước giai đoạn kiểm thử hệ thống và chuyển đổi.",
+      "hint": "Nhân sự và thời điểm học",
+      "order_index": 25,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "e59466e6-2086-46ee-a5dd-3fdda684bc98",
+      "front_text": "Chi phí ẩn của việc đào tạo người dùng không đầy đủ (inadequate training) là gì?",
+      "back_text": "Người dùng chưa thạo sẽ liên tục quay sang hỏi các đồng nghiệp đã làm chủ hệ thống, làm giảm năng suất của những đồng nghiệp đó và làm tăng chi phí cho doanh nghiệp. (Ví dụ Boots the Chemists tổ chức 'tiệc thử phá POS' để nhân viên hết sợ).",
+      "hint": "Chi phí ẩn thiếu đào tạo",
+      "order_index": 26,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "f826c915-f71c-4d03-9d40-4877ec85f0b9",
+      "front_text": "Phân biệt 3 loại tài liệu hệ thống bắt buộc phải hoàn tất trước khi chuyển đổi?",
+      "back_text": "1) Development documentation (mô tả hệ thống, bố cục file/CSDL, lưu đồ, kết quả test, biên bản chấp nhận); 2) Operations documentation (lịch chạy, tệp truy cập, thiết bị, bảo mật, lưu giữ tệp); 3) User documentation (sổ tay quy trình, tài liệu đào tạo).",
+      "hint": "Ba loại tài liệu AIS",
+      "order_index": 27,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "648b507d-546d-4620-8f02-5990b6fac3b3",
+      "front_text": "Phân biệt 3 hình thức kiểm thử hệ thống (Walk-throughs, Processing test data, Acceptance tests)?",
+      "back_text": "Walk-throughs: rà soát từng bước logic/quy trình trên giấy. Processing test data: chạy dữ liệu giả lập (hợp lệ + lỗi) đối chiếu kết quả định trước. Acceptance tests: chạy bản sao giao dịch và tệp THỰC TẾ để người dùng nghiệm thu theo tiêu chí riêng.",
+      "hint": "Ba hình thức test hệ thống",
+      "order_index": 28,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "0a1d189f-b501-4849-b111-c2af6f6db4f7",
+      "front_text": "Bài học từ sự cố của Chemical Bank và Kane Carpets là gì?",
+      "back_text": "Chemical Bank không test kỹ bản nâng cấp ATM làm 150.000 lượt rút tiền (8 triệu USD) bị trừ hai lần. Kane Carpets lắp phần mềm mua từ nhà cung cấp nhưng không test kỹ khiến báo sai tồn kho và mất nhiều khách hàng. Mẹo nhớ: Phần mềm mua ngoài vẫn phải test kỹ!",
+      "hint": "Rủi ro bỏ qua kiểm thử",
+      "order_index": 29,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "30707e1c-4fed-48f3-86d0-a13efecd22f4",
+      "front_text": "Direct Conversion ('Big Bang') có ưu và nhược điểm gì? Ví dụ thất bại kinh điển?",
+      "back_text": "Ưu: rẻ, nhanh, hợp khi hệ thống mới quá khác hệ thống cũ. Nhược: KHÔNG có hệ thống dự phòng (backup), rủi ro cao nhất. Ví dụ: Sunbeam (tê liệt nhiều tháng, phá sản) và Hershey's (sự cố ERP mùa Halloween, doanh thu giảm 19%).",
+      "hint": "Chuyển đổi trực tiếp",
+      "order_index": 30,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "513d8d7e-8574-4d24-b645-fa579e7dd9a4",
+      "front_text": "Parallel Conversion là gì và tại sao nó phổ biến dù tốn kém?",
+      "back_text": "Chạy đồng thời cả hệ thống cũ và mới trong một thời gian, so sánh và đối chiếu kết quả rồi mới tắt hệ thống cũ. Dù tốn kém và áp lực do xử lý trùng lặp, nó bảo vệ doanh nghiệp an toàn trước lỗi chuyển đổi (ví dụ: hệ thống trụ sở chính Shoppers Mart chạy song song 1 tháng).",
+      "hint": "Chuyển đổi song song",
+      "order_index": 31,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "f6f58e57-4291-42b2-91e6-3c674837e1bf",
+      "front_text": "Phân biệt Phase-in Conversion và Pilot Conversion?",
+      "back_text": "Phase-in: thay thế từng phân hệ/chức năng dần dần (kho -> chi tiền -> bán hàng). Pilot: triển khai trọn gói ở một địa điểm/chi nhánh trước (vd: 3 cửa hàng của Shoppers Mart, hoặc 1 nhà máy của Owens-Corning), sửa hết lỗi rồi mới nhân rộng. Cả hai đều cần giao diện tạm thời.",
+      "hint": "Theo phân hệ vs Thí điểm",
+      "order_index": 32,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "23fea7ec-03cb-402e-a0d4-c97914181679",
+      "front_text": "3 kiểu chỉnh sửa tệp dữ liệu và quy trình các bước Data Conversion?",
+      "back_text": "3 kiểu sửa: đổi phương tiện lưu trữ (băng -> đĩa), đổi nội dung (thêm/xóa trường/bản ghi), đổi định dạng tệp/CSDL. Quy trình: chọn tệp -> làm sạch lỗi/thiếu sót -> chuyển đổi -> xác thực không mất dữ liệu -> cập nhật giao dịch phát sinh trong lúc chuyển đổi -> theo dõi -> lập tài liệu.",
+      "hint": "Chuyển đổi tệp dữ liệu",
+      "order_index": 33,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "ed65cb31-4321-4acb-943b-32d0d698846d",
+      "front_text": "Postimplementation Review (Rà soát sau triển khai) kiểm tra những gì (Bảng 24-7)?",
+      "back_text": "Thực hiện sau khi hệ thống chạy một thời gian ngắn để kiểm tra 14 yếu tố: Mục tiêu, Sự hài lòng, Lợi ích, Chi phí (thực tế vs dự toán), Độ tin cậy, Độ chính xác, Tính kịp thời, Tương thích, Kiểm soát & bảo mật, Xử lý lỗi, Đào tạo, Truyền thông, Thay đổi tổ chức và Tài liệu.",
+      "hint": "Rà soát sau triển khai",
+      "order_index": 34,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "ea3a093a-e41a-45bb-8d89-d681a17024d9",
+      "front_text": "Trong vòng đời một hệ thống AIS điển hình, tỷ lệ công sức dành cho Phát triển so với Bảo trì là bao nhiêu?",
+      "back_text": "Chỉ 30% công sức nằm ở giai đoạn phát triển ban đầu, còn tới 70% dành cho sửa đổi và cập nhật phần mềm (bảo trì). Ví dụ: Hartford Insurance Group dành 70% nhân lực để bảo trì 34.000 module (24 triệu dòng lệnh).",
+      "hint": "Tỷ lệ 30/70 vòng đời AIS",
+      "order_index": 35,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    },
+    {
+      "id": "66e5571a-cb79-4e4b-9157-fe3add7b8aec",
+      "front_text": "Tóm tắt giải pháp AIS cuối cùng của Ann Christy cho Shoppers Mart (SM)?",
+      "back_text": "Đầu ra trên màn hình; nhập liệu qua máy POS và PC; mạng cục bộ tại từng cửa hàng kết nối CSDL cửa hàng; kết nối mạng WAN về trụ sở chính tải dữ liệu tổng hợp hàng ngày; dùng EDI đặt hàng và thanh toán nhà cung cấp; chuyển đổi song song ở trụ sở chính và thí điểm ở 3 cửa hàng.",
+      "hint": "Giải pháp Shoppers Mart",
+      "order_index": 36,
+      "chapter_id": "b28ee64e-eba0-4f6c-87ca-44d01cbb2cfc"
+    }
+  ],
+  "reading": {
+    "id": "f4949689-a9bd-41dc-b8f8-e6065ee13ea0",
+    "title": "From Blueprint to Operation: Managing Risk Across the AIS Design and Implementation Lifecycle",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Moving an accounting information system (AIS) from requirements analysis to live operation requires navigating two distinct design stages before a single line of production code is deployed. During conceptual systems design, developers establish a broad framework by evaluating alternatives across hardware, software acquisition, and processing modes against organizational objectives, user needs, and economic feasibility. Crucially, conceptual design specifications always begin with system output, because every downstream decision about data storage, input capture, and processing sequences exists to deliver the information managers and staff require. Once the steering committee approves the conceptual systems design report, physical systems design translates those user-oriented requirements into technical blueprints—progressing sequentially through output, file and database, input, program, and finally procedures and controls design. Rushing these early design stages can trigger severe financial damage: when Overstock.com accelerated an enterprise resource planning rollout without aligning it with its accounting software, order tracking failed for a week and five years of earnings eventually had to be restated."
+      },
+      {
+        "label": "B",
+        "text": "Within physical design, program development and internal controls demand rigorous discipline to prevent costly failures. To keep complex software maintainable, programmers apply structured programming, breaking large applications into small, single-entry, single-exit modules coordinated by a central control module. Equally critical is early error detection: industry estimates from the Gartner Group indicate that software bugs uncovered late in the systems development life cycle cost 80% to 1,000% more to fix than defects caught early, justifying the allocation of 20% to 30% of development budgets to testing, debugging, and rewriting. Alongside code quality, accountants and auditors must embed preventive and detective controls—such as validity checks, authorization rules, prenumbered documents, and audit trails—directly into system procedures rather than postponing them until after launch. Neglecting governance and controls carries devastating consequences, as demonstrated when inadequate security controls at Heartland Payment Systems exposed more than 100 million credit card accounts to theft."
+      },
+      {
+        "label": "C",
+        "text": "Systems implementation transforms physical specifications into an operational AIS through site preparation, personnel training, documentation, and multi-layered testing. Organizations often overlook the hidden cost of insufficient user training: rather than admitting confusion, undertrained employees repeatedly interrupt skilled coworkers for assistance, eroding productivity across entire departments. Before launch, teams must also finalize three complementary documentation sets—development documentation for technical layouts and test logs, operations documentation for schedules and file-retention rules, and user documentation for daily procedures. Testing itself unfolds across three progressively realistic stages: walk-throughs that review logic step by step on paper, processing test data that mixes valid transactions with deliberate errors against predetermined outputs, and acceptance tests that run copies of real organizational transactions so users can verify whether their acceptance criteria are satisfied."
+      },
+      {
+        "label": "D",
+        "text": "Once testing succeeds, the organization executes systems conversion to retire the legacy AIS and activate the new one. Direct conversion—often called the big bang approach—terminates the old system the moment the new one goes live; while inexpensive, it leaves no fallback if flaws emerge, a vulnerability that crippled Sunbeam and contributed to a 19% revenue drop at Hershey's when an accelerated ERP launch disrupted Halloween candy shipments. By contrast, parallel conversion runs both systems simultaneously and reconciles outputs before retiring the legacy platform, offering strong protection at the expense of duplicate processing costs. Phase-in conversion replaces modules gradually, whereas pilot conversion deploys the system at a single branch or store first to localize defects and train staff in a live environment—though both require temporary interfaces between coexisting systems. Regardless of the cutover method, data conversion requires cleaning inconsistencies, transferring files, validating completeness, and capturing transactions posted during migration."
+      },
+      {
+        "label": "E",
+        "text": "Passing control to the data processing department does not mark the end of AIS work. After a brief operating period, management conducts a postimplementation review to evaluate whether the system meets its planned objectives, stays within budget, maintains adequate controls, and earns user satisfaction; formal user acceptance of the resulting report concludes the development project. From that point onward, the system enters long-term operation and maintenance, which accounts for roughly 70% of total lifecycle effort compared with just 30% spent during initial development. Ongoing regulatory shifts, evolving business strategies, new reporting requests, and hardware upgrades continuously compel programmers to modify existing modules."
+      }
+    ],
+    "word_count": 681,
+    "estimated_minutes": 6,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Kết hợp 3 dạng bài IELTS Academic thuộc 3 engine khác nhau: (1) TRUE/FALSE/NOT GIVEN (engine: choice) kiểm tra độ chính xác khi đọc hiểu các nguyên tắc thiết kế khái niệm/vật lý, chi phí sửa lỗi và tổn thất đào tạo ẩn; (2) Matching Features (engine: matching) đối chiếu các phương pháp chuyển đổi và kiểm thử hệ thống với đặc điểm hoặc rủi ro tương ứng; và (3) Flow Chart Completion (engine: structured_gap) tổng hợp quy trình khép kín từ thiết kế, kiểm soát, chuyển đổi dữ liệu đến rà soát sau triển khai.",
+    "sections": [
+      {
+        "id": "4d6be646-2bf7-4238-9207-2ae3440df2d4",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "2532368f-2273-4beb-99ef-f599abaa384f",
+            "order_index": 1,
+            "prompt": "During conceptual systems design, specifications for data storage are prepared before output specifications are determined.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Crucially, conceptual design specifications always begin with system output, because every downstream decision about data storage, input capture, and processing sequences exists to deliver the information managers and staff require."
+            },
+            "explanation": "Đoạn A khẳng định các đặc tả thiết kế khái niệm luôn bắt đầu từ đầu ra (system output) trước rồi mới đến lưu trữ dữ liệu, đầu vào và xử lý, nên phát biểu trên là FALSE."
+          },
+          {
+            "id": "60210c57-f13b-4bf4-a56f-29dad8e73459",
+            "order_index": 2,
+            "prompt": "According to the Gartner Group, fixing software defects late in the development lifecycle can cost up to ten times more than resolving them early.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Equally critical is early error detection: industry estimates from the Gartner Group indicate that software bugs uncovered late in the systems development life cycle cost 80% to 1,000% more to fix than defects caught early, justifying the allocation of 20% to 30% of development budgets to testing, debugging, and rewriting."
+            },
+            "explanation": "Đoạn B nêu ước tính của Gartner Group rằng lỗi phát hiện muộn tốn kém hơn từ 80% đến 1.000% (tức gấp tới 10 lần) so với phát hiện sớm, khớp với phát biểu TRUE."
+          },
+          {
+            "id": "4156a959-4342-4bfb-a14a-12e2f08e547a",
+            "order_index": 3,
+            "prompt": "Inadequate user training primarily increases costs because companies must pay external vendors to retrain staff after launch.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Organizations often overlook the hidden cost of insufficient user training: rather than admitting confusion, undertrained employees repeatedly interrupt skilled coworkers for assistance, eroding productivity across entire departments."
+            },
+            "explanation": "Đoạn C chỉ ra chi phí ẩn của việc thiếu đào tạo là nhân viên chưa thạo liên tục làm phiền đồng nghiệp giỏi để nhờ hỗ trợ, làm giảm năng suất toàn phòng ban chứ không phải do thuê nhà cung cấp bên ngoài đào tạo lại."
+          },
+          {
+            "id": "d0cef2fc-8056-43bc-b1e8-c155329ea539",
+            "order_index": 4,
+            "prompt": "Hartford Insurance Group devotes more than half of its IT budget to regulatory compliance updates.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Ongoing regulatory shifts, evolving business strategies, new reporting requests, and hardware upgrades continuously compel programmers to modify existing modules."
+            },
+            "explanation": "Đoạn E có đề cập đến thay đổi quy định khiến lập trình viên phải chỉnh sửa module, nhưng hoàn toàn không nhắc đến Hartford Insurance Group hay tỷ lệ ngân sách cụ thể (NOT GIVEN)."
+          }
+        ]
+      },
+      {
+        "id": "b9ce43f9-6914-412a-a9c4-29ffd846b211",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each implementation or conversion outcome (Questions 5–8) with the correct method or strategy (A–E).",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Direct conversion"
+          },
+          {
+            "id": "B",
+            "text": "Parallel conversion"
+          },
+          {
+            "id": "C",
+            "text": "Pilot conversion"
+          },
+          {
+            "id": "D",
+            "text": "Processing test data"
+          },
+          {
+            "id": "E",
+            "text": "Acceptance tests"
+          }
+        ],
+        "items": [
+          {
+            "id": "83b93ff7-312e-42b5-9e01-683264fac2ce",
+            "order_index": 5,
+            "prompt": "Leaves the enterprise with no fallback system if critical software defects appear after cutover.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Direct conversion—often called the big bang approach—terminates the old system the moment the new one goes live; while inexpensive, it leaves no fallback if flaws emerge, a vulnerability that crippled Sunbeam and contributed to a 19% revenue drop at Hershey's when an accelerated ERP launch disrupted Halloween candy shipments."
+            },
+            "explanation": "Đoạn D mô tả chuyển đổi trực tiếp (Direct conversion / big bang) chấm dứt hệ thống cũ ngay khi hệ thống mới vận hành nên không có hệ thống dự phòng nếu xảy ra lỗi."
+          },
+          {
+            "id": "9274dd8e-1b1a-4bdf-a35c-588048e0d745",
+            "order_index": 6,
+            "prompt": "Confines initial deployment issues to a single site while allowing staff to train in a live setting.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Phase-in conversion replaces modules gradually, whereas pilot conversion deploys the system at a single branch or store first to localize defects and train staff in a live environment—though both require temporary interfaces between coexisting systems."
+            },
+            "explanation": "Đoạn D nêu rõ chuyển đổi thí điểm (Pilot conversion) triển khai ở một chi nhánh hoặc cửa hàng trước để khoanh vùng lỗi và đào tạo nhân viên trong môi trường thực tế."
+          },
+          {
+            "id": "6700fb14-342c-422d-a603-863a11b8d849",
+            "order_index": 7,
+            "prompt": "Evaluates whether users' predefined criteria are met by running copies of actual business transactions.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Testing itself unfolds across three progressively realistic stages: walk-throughs that review logic step by step on paper, processing test data that mixes valid transactions with deliberate errors against predetermined outputs, and acceptance tests that run copies of real organizational transactions so users can verify whether their acceptance criteria are satisfied."
+            },
+            "explanation": "Đoạn C định nghĩa kiểm thử chấp nhận (Acceptance tests) sử dụng bản sao các giao dịch thực tế của tổ chức để người dùng kiểm chứng tiêu chí chấp nhận."
+          },
+          {
+            "id": "90363c7d-b5e3-4506-8d78-1ee07465c986",
+            "order_index": 8,
+            "prompt": "Protects the organization through output reconciliation despite imposing duplicate processing costs.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "By contrast, parallel conversion runs both systems simultaneously and reconciles outputs before retiring the legacy platform, offering strong protection at the expense of duplicate processing costs."
+            },
+            "explanation": "Đoạn D giải thích chuyển đổi song song (Parallel conversion) chạy đồng thời cả hai hệ thống và đối chiếu đầu ra nhằm bảo vệ tổ chức dù tốn chi phí xử lý trùng lặp."
+          }
+        ]
+      },
+      {
+        "id": "8fceb315-2635-4811-a9a6-28b4a6703857",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below summarizing the end-to-end AIS design, implementation, and operation workflow. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "flow_steps": [
+          {
+            "step_title": "Stage 1: Conceptual & Physical Design",
+            "body": "Begin conceptual specifications with system {{gap_1}}, then translate requirements into technical blueprints and modular code."
+          },
+          {
+            "step_title": "Stage 2: Controls & Documentation",
+            "body": "Embed validity, authorization, and {{gap_2}} directly into procedures, and prepare development, operations, and user manuals."
+          },
+          {
+            "step_title": "Stage 3: Testing & Data Conversion",
+            "body": "Execute walk-throughs, test data runs, and acceptance tests; clean inconsistencies and validate {{gap_3}} during file migration."
+          },
+          {
+            "step_title": "Stage 4: Postimplementation & Maintenance",
+            "body": "Obtain user acceptance of the {{gap_4}} report before entering long-term maintenance, which consumes roughly 70% of lifecycle effort."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "4ca7d9d7-60cc-4fe2-bd8c-ecf0bf64f36f",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "output"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Crucially, conceptual design specifications always begin with system output, because every downstream decision about data storage, input capture, and processing sequences exists to deliver the information managers and staff require."
+            },
+            "explanation": "Đoạn A khẳng định các đặc tả thiết kế khái niệm luôn bắt đầu từ đầu ra của hệ thống (system output)."
+          },
+          {
+            "id": "bd42d2ac-ca7d-4958-bf97-703df134d543",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "audit trails"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Alongside code quality, accountants and auditors must embed preventive and detective controls—such as validity checks, authorization rules, prenumbered documents, and audit trails—directly into system procedures rather than postponing them until after launch."
+            },
+            "explanation": "Đoạn B liệt kê các kiểm soát phòng ngừa và phát hiện cần tích hợp sẵn vào quy trình, trong đó có dấu vết kiểm toán (audit trails)."
+          },
+          {
+            "id": "8cc1cbf0-d513-4e29-bd21-08806311c7c3",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "completeness"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Regardless of the cutover method, data conversion requires cleaning inconsistencies, transferring files, validating completeness, and capturing transactions posted during migration."
+            },
+            "explanation": "Đoạn D nêu rõ quá trình chuyển đổi dữ liệu đòi hỏi phải kiểm tra tính đầy đủ (validating completeness)."
+          },
+          {
+            "id": "c4c05331-9faf-46c6-8f04-f71b2ed50771",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "postimplementation review"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "After a brief operating period, management conducts a postimplementation review to evaluate whether the system meets its planned objectives, stays within budget, maintains adequate controls, and earns user satisfaction; formal user acceptance of the resulting report concludes the development project."
+            },
+            "explanation": "Đoạn E chỉ ra việc người dùng chính thức chấp nhận báo cáo rà soát sau triển khai (postimplementation review) sẽ khép lại dự án phát triển."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "4d29026d-de85-4521-beea-7bf6356cc2c3",
+    "task_type": "task_2",
+    "selection_rationale": "Chọn IELTS Writing Task 2 dạng Discuss Both Views and Give Your Opinion (220–300 từ) vì Chương 24 đặt ra bài toán đánh đổi kinh điển khi chuyển đổi hệ thống AIS: chuyển đổi trực tiếp (direct / big bang conversion) tiết kiệm chi phí nhưng không có hệ thống dự phòng và rủi ro thất bại cao (như bài học Sunbeam và Hershey's), trong khi chuyển đổi song song (parallel) hoặc thí điểm (pilot) an toàn hơn nhưng tốn kém và kéo dài thời gian.",
+    "title": "Direct ('Big Bang') vs. Parallel and Pilot Conversion in Enterprise AIS",
+    "prompt_text": "When replacing a legacy accounting information system, some managers prefer direct ('big bang') conversion to minimize costs and avoid duplicate work, whereas others argue that parallel or pilot conversion is necessary despite higher expenses and longer timelines. Discuss both views and give your own opinion.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Mở bài & nêu quan điểm",
+        "hint": "Giới thiệu tầm quan trọng và rủi ro của giai đoạn chuyển đổi hệ thống (systems conversion), tóm tắt hai quan điểm (direct conversion tiết kiệm vs. parallel/pilot an toàn) và nêu rõ lập trường cá nhân ủng hộ phương pháp thận trọng cho hệ thống phức tạp."
+      },
+      {
+        "part": "Body 1",
+        "label": "Thân bài 1",
+        "hint": "Phân tích lập luận ủng hộ direct conversion: tiết kiệm chi phí vận hành song song, không cần làm giao diện tạm (temporary interfaces), giảm áp lực xử lý trùng lặp cho nhân viên và phù hợp khi hai hệ thống quá khác biệt."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Thân bài 2 & kết luận",
+        "hint": "Phản biện bằng rủi ro không có hệ thống dự phòng (backup) kèm dẫn chứng thực tế (Sunbeam, Hershey's); nêu ưu thế đối chiếu đầu ra của parallel và khoanh vùng lỗi/đào tạo thực tế của pilot. Kết luận khẳng định nên ưu tiên parallel/pilot cho AIS trọng yếu."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "direct conversion",
+        "meaning": "Chuyển đổi trực tiếp (direct cutover): dừng hệ thống cũ và chuyển sang hệ thống mới tại một thời điểm, rủi ro cao nếu hệ thống mới lỗi."
+      },
+      {
+        "term": "parallel conversion",
+        "meaning": "Chạy đồng thời cả hệ thống cũ và mới trong một thời gian, so sánh và đối chiếu kết quả rồi mới tắt hệ thống cũ."
+      },
+      {
+        "term": "pilot conversion",
+        "meaning": "Chuyển đổi thí điểm (pilot): áp dụng hệ thống mới trước ở một bộ phận/địa điểm để kiểm chứng rồi mới nhân rộng."
+      },
+      {
+        "term": "legacy system",
+        "meaning": "Hệ thống cũ (legacy): hệ thống đang vận hành lâu năm, thường khó bảo trì/tích hợp nhưng vẫn giữ vai trò nghiệp vụ quan trọng."
+      },
+      {
+        "term": "temporary interfaces",
+        "meaning": "Giao diện/cầu nối tạm thời: các liên kết tạm giữa hệ thống cũ–mới trong giai đoạn chuyển đổi để dữ liệu vận hành song song."
+      },
+      {
+        "term": "output reconciliation",
+        "meaning": "Đối chiếu đầu ra: so khớp kết quả đầu ra của hệ thống mới với hệ thống cũ/thủ công để khẳng định tính đúng đắn trước khi chuyển hẳn."
+      },
+      {
+        "term": "fallback system",
+        "meaning": "Hệ thống dự phòng (fallback): phương án quay lại hệ thống cũ/quy trình dự phòng nếu hệ thống mới gặp sự cố sau chuyển đổi."
+      },
+      {
+        "term": "systems development life cycle",
+        "meaning": "Vòng đời phát triển hệ thống (SDLC): chuỗi giai đoạn lập kế hoạch, phân tích, thiết kế, triển khai và vận hành/bảo trì một hệ thống thông tin."
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Phân tích cân bằng cả lợi ích chi phí của chuyển đổi trực tiếp lẫn giá trị kiểm soát rủi ro của chuyển đổi song song/thí điểm, đồng thời khẳng định quan điểm nhất quán.",
+      "coherence_cohesion": "Bố cục 4 đoạn mạch lạc, sử dụng từ nối tương phản và dẫn chứng hợp lý (While, Moreover, Nevertheless, Conversely, In conclusion).",
+      "lexical_resource": "Vận dụng chính xác thuật ngữ Chương 24 (direct conversion, big bang, parallel conversion, pilot conversion, temporary interfaces, fallback) cùng từ vựng học thuật C1–C2.",
+      "grammatical_range_accuracy": "Sử dụng đa dạng câu phức, mệnh đề nhượng bộ, câu điều kiện và cụm danh từ học thuật chính xác."
+    },
+    "band_85_sample": {
+      "text": "Transitioning from a legacy accounting information system (AIS) to a modern enterprise platform is one of the highest-risk milestones in the systems development life cycle. While some executives favor direct conversion—often termed the big bang approach—to cut duplicate operating expenses and accelerate deployment, I believe gradual strategies such as parallel or pilot conversion are far more prudent for complex organizations.\n\nAdvocates of direct conversion emphasize its speed and apparent cost efficiency. By terminating the old system immediately as the new one launches, companies avoid running two platforms simultaneously, eliminate the burden of maintaining temporary data interfaces, and prevent staff from facing prolonged duplicate workloads. Moreover, when a new AIS differs fundamentally from its predecessor, comparing outputs across both systems may yield little meaningful insight.\n\nNevertheless, the operational hazards of an abrupt cutover frequently outweigh those savings. Without a fallback system, even minor software bugs or data conversion errors can paralyze order fulfillment and financial reporting. Real-world failures such as Sunbeam's months-long system paralysis and Hershey's 19% revenue drop during an accelerated ERP rollout illustrate how catastrophic a flawed big bang launch can be. Conversely, parallel conversion verifies transaction accuracy through side-by-side output reconciliation before retiring the legacy system, while pilot conversion confines initial glitches to a single branch and enables live employee training. Although both methods require extra time and temporary interfaces, they protect customer trust and financial integrity.\n\nIn conclusion, direct conversion should be reserved for simple, thoroughly tested systems; for mission-critical enterprise AIS implementations, parallel or pilot conversion remains the superior safeguard against operational disruption.",
+      "word_count": 257,
+      "examiner_notes": "Bài viết đạt Band 8.5 nhờ vận dụng sắc bén các khái niệm và tình huống thực tế từ Chương 24 (direct/big bang conversion, temporary interfaces, đối chiếu đầu ra ở parallel conversion, khoanh vùng lỗi ở pilot conversion, cùng bài học Sunbeam và Hershey's). Lập luận cân bằng, lập trường cá nhân rõ ràng xuyên suốt bài và độ dài nằm chuẩn xác trong giới hạn 220–300 từ."
+    }
+  }
+}

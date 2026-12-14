@@ -129,7 +129,7 @@ function restartDeck() {
     <ParallaxSky variant="subpage" />
 
     <header class="sticky top-0 z-40 bg-gradient-to-r from-[#4E6E96]/95 to-[#5C7FA8]/95 backdrop-blur-md border-b border-[#3D597D]/40 shadow-[0_8px_22px_-12px_rgba(45,68,99,0.4)] text-white">
-      <div class="w-full max-w-[1040px] mx-auto px-[clamp(16px,4vw,48px)] h-[68px] flex items-center justify-between gap-4">
+      <div class="w-full px-4 sm:px-6 lg:px-10 h-[68px] flex items-center justify-between gap-4">
         <RouterLink :to="backToBookPath" class="text-sm font-medium text-white/85 hover:text-white no-underline">
           ← Quay lại sách
         </RouterLink>
@@ -142,7 +142,7 @@ function restartDeck() {
       </div>
     </header>
 
-    <main class="relative z-10 flex-1 w-full max-w-[820px] mx-auto px-[clamp(16px,4vw,48px)] py-10 md:py-14 space-y-12">
+    <main class="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-10 py-10 md:py-14 space-y-12">
       <div v-if="loading" class="py-12 text-center font-mono text-sm text-[#5A6570]">
         Đang tải thẻ Flashcard từ Supabase...
       </div>

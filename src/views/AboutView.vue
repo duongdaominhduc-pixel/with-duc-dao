@@ -82,7 +82,7 @@ onMounted(async () => {
     <ParallaxSky variant="subpage" />
     <AppHeader />
 
-    <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+    <main class="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-10 py-8 sm:py-12 space-y-12">
       <!-- PART 1: GIỚI THIỆU -->
       <section id="intro" class="space-y-8">
         <div class="rounded-3xl bg-white/90 backdrop-blur-md border border-[#3B66A8]/15 shadow-[0_14px_34px_-22px_rgba(30,36,43,0.25)] p-6 sm:p-10">

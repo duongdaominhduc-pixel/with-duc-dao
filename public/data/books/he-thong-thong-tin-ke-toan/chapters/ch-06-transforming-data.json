@@ -1,0 +1,987 @@
+{
+  "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a",
+  "chapter_number": 6,
+  "slug": "ch-06-transforming-data",
+  "title": "Chương 6: Transforming Data (Chuyển đổi dữ liệu)",
+  "summary": "Chương 6 trình bày quy trình 4 bước chuyển đổi dữ liệu (data transformation) nhằm đảm bảo 5 thuộc tính dữ liệu chất lượng cao (accurate, complete, consistent, timely, valid): (1) Data structuring (tổng hợp aggregate data, nối bảng data joining, xoay bảng data pivoting với nguyên tắc lưu trữ phân tách chi tiết); (2) Data standardization (tách dữ liệu data parsing, nối dữ liệu data concatenation, xử lý cryptic data values và dummy variables, sửa misfielded data values, đồng bộ định dạng và tính nhất quán dữ liệu); (3) Data cleaning (khử trùng lặp de-duplication, lọc dữ liệu và xử lý null/data imputation, khắc phục contradiction errors, threshold violations, violated attribute dependencies và data entry errors); và (4) Data validation qua 4 kỹ thuật từ đơn giản đến nâng cao (visual inspection, basic statistical tests, audit a sample và advanced testing techniques theo quy tắc kế toán).",
+  "questions": [
+    {
+      "id": "745f9c0a-c8e5-422b-a66c-833fb0b704d2",
+      "question_type": "single_choice",
+      "prompt": "Trong quy trình chuyển đổi dữ liệu (data transformation) 4 bước được trình bày ở Chương 6, bước nào có nhiệm vụ kiểm tra xem dữ liệu đã đáp ứng đủ các thuộc tính chất lượng cao (accurate, complete, consistent, timely, valid) hay chưa?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data structuring (Cấu trúc hóa dữ liệu)"
+        },
+        {
+          "id": "b",
+          "text": "Data standardization (Chuẩn hóa dữ liệu)"
+        },
+        {
+          "id": "c",
+          "text": "Data cleaning (Làm sạch dữ liệu)"
+        },
+        {
+          "id": "d",
+          "text": "Data validation (Xác thực dữ liệu)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng vì data validation là quá trình phân tích dữ liệu (trước, trong và cuối quy trình) để đảm bảo dữ liệu có đủ 5 thuộc tính chất lượng cao: accurate, complete, consistent, timely và valid. A chỉ sắp xếp lại tổ chức/mối quan hệ giữa các trường; B chuẩn hóa định dạng và ý nghĩa phần tử; C sửa chữa dữ liệu bẩn sau khi phát hiện. (Tham chiếu: Chương 6 – Mục Data Validation & Quiz 1)",
+      "order_index": 1,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "cd089bba-264a-42de-9ac5-9d6ae8fd1ba9",
+      "question_type": "single_choice",
+      "prompt": "Theo Bảng 6-1 về các thuộc tính của dữ liệu chất lượng cao, tình huống một doanh nghiệp có đúng 7 chức danh công việc nhưng dữ liệu nhân sự lại ghi nhận tới 9 chức danh khác nhau là vi phạm thuộc tính nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Valid (Tính hợp lệ)"
+        },
+        {
+          "id": "b",
+          "text": "Consistent (Tính nhất quán)"
+        },
+        {
+          "id": "c",
+          "text": "Timely (Tính kịp thời)"
+        },
+        {
+          "id": "d",
+          "text": "Complete (Tính đầy đủ)"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng vì dữ liệu hợp lệ (valid) phải đo lường đúng thứ nó dự định đo lường và tuân thủ quy tắc cú pháp/yêu cầu nghiệp vụ; việc xuất hiện 2 chức danh không tồn tại là vi phạm tính hợp lệ. B liên quan đến định dạng/đơn vị đồng nhất theo thời gian; C liên quan đến độ trễ thời gian ra quyết định; D liên quan đến việc bỏ sót dữ liệu. (Tham chiếu: Chương 6 – Mục Attributes of High-Quality Data, Table 6-1)",
+      "order_index": 2,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "a6822f67-12fa-405b-9402-50a821384f18",
+      "question_type": "single_choice",
+      "prompt": "Vì sao nguyên tắc lưu trữ dữ liệu tốt nhất (best practice) trong hệ thống thông tin kế toán là lưu ở dạng phân tách chi tiết nhất (disaggregated) rồi mới tổng hợp (aggregate) khi truy vấn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì dữ liệu tổng hợp không thể sử dụng trong các bảng tính PivotTable."
+        },
+        {
+          "id": "b",
+          "text": "Vì khi đã tổng hợp dữ liệu, thông tin chi tiết bị mất và không thể khôi phục ngược lại từ dữ liệu tổng hợp."
+        },
+        {
+          "id": "c",
+          "text": "Vì dữ liệu phân tách luôn chiếm ít dung lượng lưu trữ hơn dữ liệu tổng hợp."
+        },
+        {
+          "id": "d",
+          "text": "Vì phần mềm kế toán không cho phép thực hiện phép nối bảng (data joining) trên dữ liệu tổng hợp."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì quá trình tổng hợp (aggregation) làm mất chi tiết cấp giao dịch/sản phẩm (như ví dụ S&S tổng hợp theo nhà cung cấp sẽ không còn biết chi phí thuộc về sản phẩm nào), và muốn phân tích chi tiết chỉ có thể quay lại dữ liệu gốc chưa tổng hợp. A, C, D đều sai về mặt kỹ thuật. (Tham chiếu: Chương 6 – Mục Data Structuring – Aggregate Data)",
+      "order_index": 3,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "8c89a588-a3a9-46fa-b3fd-42d9bd896dc2",
+      "question_type": "multi_select",
+      "prompt": "Khi thực hiện cấu trúc hóa dữ liệu (data structuring) trong quy trình ETL, những kỹ thuật nào sau đây thuộc nhóm hoạt động này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Aggregating data (Tổng hợp dữ liệu ở các mức độ chi tiết khác nhau)"
+        },
+        {
+          "id": "b",
+          "text": "Data joining (Nối/gộp dữ liệu từ nhiều bảng khác nhau thành một bảng)"
+        },
+        {
+          "id": "c",
+          "text": "Data pivoting (Xoay dữ liệu từ dạng hàng sang dạng cột)"
+        },
+        {
+          "id": "d",
+          "text": "Data imputation (Thay thế giá trị null bằng giá trị ước lượng)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án A, B và C đúng vì Data Structuring bao gồm ba hoạt động chính: tổng hợp dữ liệu (aggregating data), nối dữ liệu (data joining) và xoay dữ liệu (data pivoting). Đáp án D (data imputation) thuộc bước Data Cleaning (làm sạch dữ liệu – xử lý giá trị thiếu trong Data Filtering). (Tham chiếu: Chương 6 – Mục Data Structuring)",
+      "order_index": 4,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "06a77095-f53b-4ce6-ad6c-7d3a88baf2a6",
+      "question_type": "single_choice",
+      "prompt": "Trong tập dữ liệu nhà cung cấp của S&S, cột `EarlyPayDiscount` chứa chuỗi `'2/10 N30'`. Việc tách chuỗi này thành ba cột riêng biệt (`DiscountRate`, `DiscountDays`, `BalanceDueDays`) là ví dụ điển hình của kỹ thuật nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data concatenation (Nối chuỗi dữ liệu)"
+        },
+        {
+          "id": "b",
+          "text": "Data pivoting (Xoay bảng dữ liệu)"
+        },
+        {
+          "id": "c",
+          "text": "Data parsing (Tách/phân tích cú pháp dữ liệu)"
+        },
+        {
+          "id": "d",
+          "text": "Data filtering (Lọc dữ liệu)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì data parsing là quá trình tách dữ liệu từ một trường duy nhất thành nhiều trường riêng biệt dựa trên nhận diện mẫu (pattern recognition). Ngược lại, A (concatenation) là gộp nhiều trường thành một trường; B là xoay hàng thành cột; D là loại bỏ bản ghi hoặc trường thừa. (Tham chiếu: Chương 6 – Mục Data Standardization – Data Parsing and Data Concatenation)",
+      "order_index": 5,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "02de60af-dd70-4d3e-ac3c-25d00bc858aa",
+      "question_type": "single_choice",
+      "prompt": "Trong bảng dữ liệu S&S, mã `ProdID` bị trùng lặp giữa các danh mục (ví dụ `ProdCat = 1` có `ProdID` 1, 2, 3 và `ProdCat = 2` cũng có `ProdID` 1, 2). Giải pháp nào giúp tạo ra định danh duy nhất cho từng sản phẩm trên mỗi dòng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Áp dụng data concatenation để ghép `ProdCat` và `ProdID` (ví dụ `'1-1'`, `'1-2'`) thành một trường khóa mới."
+        },
+        {
+          "id": "b",
+          "text": "Xóa bỏ cột `ProdCat` để chỉ giữ lại `ProdID` nhằm giảm trùng lặp."
+        },
+        {
+          "id": "c",
+          "text": "Thực hiện data de-duplication để xóa các dòng có `ProdID` giống nhau."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển cột `ProdID` thành biến giả (dummy variable) chỉ nhận giá trị 0 hoặc 1."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng vì ghép hai trường (data concatenation) với dấu gạch nối tạo ra mã định danh duy nhất `ProductCatID` (như `'1-1'`, `'1-2'`). B sai vì làm mất thông tin phân loại; C sai vì đó không phải bản ghi trùng lặp mà là các sản phẩm khác danh mục; D sai vì dummy variable chỉ dùng cho biến nhị phân 0/1. (Tham chiếu: Chương 6 – Mục Data Concatenation)",
+      "order_index": 6,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "241e0ecc-b98b-471f-8af3-02315f0fd10c",
+      "question_type": "single_choice",
+      "prompt": "Khi gặp vấn đề giá trị mã hóa khó hiểu (cryptic data values) như `ProdCat` nhận giá trị 1, 2, 3, vì sao tác giả khuyến nghị ưu tiên nối thêm cột mô tả (joining data) thay vì ghi đè trực tiếp bằng chữ nếu không bị giới hạn dung lượng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì chữ viết không thể sắp xếp theo thứ tự bảng chữ cái khi kiểm tra trực quan."
+        },
+        {
+          "id": "b",
+          "text": "Vì giữ lại các mã ID gốc giúp dễ dàng hợp nhất (merge) thêm dữ liệu từ các bảng khác trong tương lai."
+        },
+        {
+          "id": "c",
+          "text": "Vì từ điển dữ liệu (data dictionary) không cho phép thay đổi kiểu dữ liệu từ số sang chuỗi."
+        },
+        {
+          "id": "d",
+          "text": "Vì việc ghi đè chữ sẽ tự động biến cột đó thành dữ liệu tổng hợp (aggregate data)."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: như Ashton đã chọn ở case S&S, giữ lại cột `ProdID` và `ProdCat` gốc và thêm cột mô tả giúp bảo toàn khóa liên kết để tiếp tục merge thêm dữ liệu về sau. A, C, D đều không phải lý do được nêu trong sách. (Tham chiếu: Chương 6 – Mục Cryptic Data Values)",
+      "order_index": 7,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "00438fe3-f880-41d1-bd16-70ca23fec370",
+      "question_type": "multi_select",
+      "prompt": "Khi thiết kế và xử lý biến giả / biến nhị phân (dummy variable / dichotomous variable) và dữ liệu thời gian trong hệ thống doanh nghiệp, những nguyên tắc nào sau đây là CHUẨN XÁC theo Chương 6?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quy ước chuẩn của dummy variable là `1` biểu thị sự hiện diện (presence) và `0` biểu thị sự vắng mặt (absence) của thuộc tính."
+        },
+        {
+          "id": "b",
+          "text": "Nên đặt tên trường dummy variable mang ý nghĩa rõ ràng (như `PreferredVendor`) thay vì tên chung chung (như `VendorStatus`)."
+        },
+        {
+          "id": "c",
+          "text": "Hệ thống doanh nghiệp đa múi giờ nên lưu thời gian theo chuẩn UTC rồi mới tính toán quy đổi sang giờ địa phương khi cần."
+        },
+        {
+          "id": "d",
+          "text": "Trong cùng một trường ngày tháng, có thể lưu xen kẽ giữa Excel serial date và Unix epoch time miễn là hiển thị giống nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án A, B và C đều đúng theo hướng dẫn chuẩn hóa của Chương 6. Đáp án D sai vì tính nhất quán dữ liệu (data consistency) đòi hỏi mọi giá trị trong cùng một trường phải được lưu trữ theo một cơ chế duy nhất, không trộn lẫn serial date và Unix epoch time. (Tham chiếu: Chương 6 – Mục Cryptic Data Values & Data Formatting and Data Consistency)",
+      "order_index": 8,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "19da1806-4a84-427e-ab47-d29681b2beab",
+      "question_type": "single_choice",
+      "prompt": "Trong bảng dữ liệu S&S, cột `City` lại chứa tên bang (ví dụ `'NC'`) còn cột `State` lại chứa tên thành phố (ví dụ `'Concord'`). Đây là loại lỗi gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Violated attribute dependencies (Vi phạm phụ thuộc thuộc tính)"
+        },
+        {
+          "id": "b",
+          "text": "Misfielded data values (Giá trị dữ liệu đặt nhầm trường)"
+        },
+        {
+          "id": "c",
+          "text": "Data threshold violations (Vi phạm ngưỡng dữ liệu)"
+        },
+        {
+          "id": "d",
+          "text": "Data contradiction errors (Lỗi mâu thuẫn dữ liệu)"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì misfielded data values xảy ra khi giá trị có định dạng đúng nhưng bị nhập vào sai trường/cột (cột City chứa State và ngược lại). A là lỗi thuộc tính phụ không khớp thuộc tính chính (như sai mã Zip so với City/State); C là giá trị vượt giới hạn cho phép; D là cùng một thực thể bị mô tả mâu thuẫn. (Tham chiếu: Chương 6 – Mục Misfielded Data Values)",
+      "order_index": 9,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "879850ac-2917-48c9-a4de-616bc8a80fdf",
+      "question_type": "single_choice",
+      "prompt": "Một bản ghi khách hàng ghi đúng thành phố là `Concord, North Carolina`, nhưng trường `ZipCode` lại ghi `94519` (mã bưu chính của Concord, California) thay vì `28027`. Lỗi này được phân loại chính xác nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Misfielded data values"
+        },
+        {
+          "id": "b",
+          "text": "Cryptic data values"
+        },
+        {
+          "id": "c",
+          "text": "Violated attribute dependencies"
+        },
+        {
+          "id": "d",
+          "text": "Data de-duplication error"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì violated attribute dependencies xảy ra khi một thuộc tính phụ (ZipCode) không khớp với thuộc tính chính (City/State). Trường hợp `94519` đúng định dạng mã Zip 5 chữ số và nằm đúng cột ZipCode (nên không phải misfielded), nhưng sai về mặt phụ thuộc logic với Concord, NC. (Tham chiếu: Chương 6 – Mục Violated Attribute Dependencies)",
+      "order_index": 10,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "1cca6534-1cbf-40ed-bdc7-1cfce81ddb11",
+      "question_type": "single_choice",
+      "prompt": "Một kiểm toán viên phát hiện hai dòng có `RowNumber` khác nhau (dòng 6 và dòng 17) nhưng toàn bộ thông tin nhà cung cấp, sản phẩm, số lượng và chi phí giống hệt nhau (chỉ khác định dạng hiển thị). Khi thực hiện `data de-duplication`, nhận định nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hai dòng này không phải bản sao trùng lặp vì giá trị `RowNumber` khác nhau."
+        },
+        {
+          "id": "b",
+          "text": "Hai dòng này không phải bản sao trùng lặp vì định dạng hiển thị của chúng khác nhau."
+        },
+        {
+          "id": "c",
+          "text": "Dòng 17 vẫn bị coi là bản sao tiềm năng cần kiểm tra nguồn gốc giao dịch; việc khác `RowNumber` hay định dạng không loại trừ khả năng trùng lặp."
+        },
+        {
+          "id": "d",
+          "text": "Phải giữ lại cả hai dòng và thực hiện data imputation lên dòng 17."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì khi kiểm tra trùng lặp (data de-duplication), hệ thống chỉ so sánh giá trị dữ liệu chứ không xét khác biệt định dạng, đồng thời `RowNumber` thường được sinh tự động sau nên khác `RowNumber` vẫn là bản sao. Tuy nhiên cần kiểm tra xem có phải 2 đơn hàng giống nhau thực tế hay không trước khi xóa. (Tham chiếu: Chương 6 – Mục Data Cleaning – Data De-duplication)",
+      "order_index": 11,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "9bb9521b-85ed-440b-88e4-e1efde0b0882",
+      "question_type": "multi_select",
+      "prompt": "Khi xử lý các giá trị rỗng/thiếu (`null values`) đã được xác minh là thực sự bị thiếu từ dữ liệu nguồn (không phải do lỗi trích xuất), những phương án xử lý nào sau đây là HỢP LỆ theo Chương 6?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ nguyên giá trị null và tiếp tục quy trình chuyển đổi để xử lý ở bước phân tích."
+        },
+        {
+          "id": "b",
+          "text": "Xóa bản ghi chứa giá trị null và ghi chép lại vào nhật ký phân tích (analysis log) vì có thể ảnh hưởng suy luận."
+        },
+        {
+          "id": "c",
+          "text": "Thực hiện data imputation (như thay bằng giá trị trung bình hoặc mô hình hồi quy) đối với các trường dữ liệu số."
+        },
+        {
+          "id": "d",
+          "text": "Áp dụng data imputation bằng cách tính giá trị trung bình (mean) cho các trường văn bản như `EarlyPayDiscount`."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án A, B và C đúng: sau khi kiểm tra lại nguồn gốc dữ liệu, 3 cách xử lý null hợp lệ là giữ nguyên, xóa có ghi log, hoặc thay thế (imputation). Đáp án D sai vì data imputation chỉ áp dụng được cho dữ liệu số (numeric data), không dùng được cho văn bản như điều khoản thanh toán `EarlyPayDiscount`. (Tham chiếu: Chương 6 – Mục Data Filtering & Data Imputation)",
+      "order_index": 12,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "4954c555-e09a-4f74-ba29-ab72f07a6c17",
+      "question_type": "single_choice",
+      "prompt": "Trong bộ dữ liệu S&S, số điện thoại của cùng một người đại diện (Milton Armstrong, cùng địa chỉ công ty) ở dòng 16 lại khác với các dòng còn lại. Nếu giả định chỉ có một người tên Milton Armstrong tại địa chỉ đó, đây là lỗi gì và nguyên nhân phổ biến là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data threshold violation — do nhập vượt quá 10 chữ số."
+        },
+        {
+          "id": "b",
+          "text": "Data contradiction error — thường do cập nhật không đồng bộ giữa hai hệ thống khác nhau."
+        },
+        {
+          "id": "c",
+          "text": "Data parsing error — do tách sai mã vùng điện thoại."
+        },
+        {
+          "id": "d",
+          "text": "Cryptic data value — do chưa tra cứu từ điển dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: data contradiction error xảy ra khi cùng một thực thể được mô tả theo hai cách mâu thuẫn nhau (hai số điện thoại khác nhau cho cùng một người tại cùng một địa chỉ), thường do anh ta đổi số nhưng chỉ cập nhật trên một trong hai hệ thống ERP trước khi gộp dữ liệu. (Tham chiếu: Chương 6 – Mục Data Contradiction Errors)",
+      "order_index": 13,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "82b384f6-a76d-4567-b7c7-d473cefb0ae2",
+      "question_type": "single_choice",
+      "prompt": "Một trường `Dependents` (số người phụ thuộc) trong từ điển dữ liệu được quy định là kiểu số độ dài 2 chữ số (`numeric, length = 2`) và miền giá trị hợp lệ từ 0 đến 15. Nếu một bản ghi nhập giá trị `65`, nhận định nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giá trị `65` hoàn toàn hợp lệ vì chỉ có 2 chữ số đúng theo quy định độ dài trường."
+        },
+        {
+          "id": "b",
+          "text": "Giá trị `65` không vi phạm thuộc tính độ dài trường (length = 2), nhưng vẫn là một data threshold violation vì vượt quá ngưỡng giá trị cho phép (0–15)."
+        },
+        {
+          "id": "c",
+          "text": "Giá trị `65` là lỗi misfielded data value chứ không phải threshold violation."
+        },
+        {
+          "id": "d",
+          "text": "Giá trị `65` là lỗi data contradiction error."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng — đây là điểm bẫy quan trọng được nhấn mạnh trong sách: Data threshold violations có thể xảy ra do vi phạm thuộc tính trường (ví dụ nhập `300` là 3 chữ số > length 2) HOẶC vi phạm miền giá trị nghiệp vụ hợp lệ (ví dụ `65` đúng 2 chữ số nhưng nằm ngoài khoảng 0–15). (Tham chiếu: Chương 6 – Mục Data Threshold Violations)",
+      "order_index": 14,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "7ad505ec-89b4-4d2d-9aa4-35841d875edd",
+      "question_type": "multi_select",
+      "prompt": "Khi thực hiện xác thực dữ liệu (data validation) ở mức độ nâng cao (Advanced Testing Techniques) cho dữ liệu kế toán, kế toán viên có thể sử dụng những kiểm tra logic nghiệp vụ nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra tổng số dư Nợ (debits) bằng tổng số dư Có (credits) trong các bút toán nhật ký (journal entries)."
+        },
+        {
+          "id": "b",
+          "text": "Đối chiếu tổng số dư của các sổ chi tiết (sub-ledgers) xem có khớp với tổng trên sổ cái (general ledger) hay không."
+        },
+        {
+          "id": "c",
+          "text": "Kiểm tra nội bộ giao dịch bằng cách so sánh tổng `(số lượng × đơn giá)` của từng mặt hàng với tổng giá trị giao dịch."
+        },
+        {
+          "id": "d",
+          "text": "Xóa toàn bộ các dòng có giá trị ngoại lệ (outliers) mà không cần kiểm tra nguồn gốc chứng từ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án A, B và C đều là các kỹ thuật kiểm tra nâng cao dựa trên hiểu biết quy tắc kế toán (Accounting Rules) được nêu trong mục Advanced Testing Techniques. Đáp án D sai vì xóa mù quáng ngoại lệ có thể làm mất giao dịch thật và vi phạm tính đầy đủ (completeness). (Tham chiếu: Chương 6 – Mục Data Validation – Advanced Testing Techniques)",
+      "order_index": 15,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "51c75916-61f0-44ec-9cb9-ce8dde8cb1f7",
+      "front_text": "5 thuộc tính tối thiểu của dữ liệu chất lượng cao (Attributes of High-Quality Data) là gì?",
+      "back_text": "1. Accurate (Chính xác), 2. Complete (Đầy đủ), 3. Consistent (Nhất quán), 4. Timely (Kịp thời), 5. Valid (Hợp lệ).\nMẹo nhớ: 'AC-CTV' (Accurate, Complete, Consistent, Timely, Valid). Ví dụ: NASA mất tàu Mars Orbiter $125M vì lỗi Consistent (trộn hệ đo mét và hệ Anh).",
+      "hint": "5 thuộc tính dữ liệu chuẩn",
+      "order_index": 1,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "59855700-0ae1-4026-8559-ca32e174988d",
+      "front_text": "Data structuring (Cấu trúc hóa dữ liệu) là gì và gồm 3 kỹ thuật nào?",
+      "back_text": "Là quá trình thay đổi cách tổ chức và mối quan hệ giữa các trường dữ liệu để chuẩn bị cho phân tích. Gồm 3 kỹ thuật: Aggregate data (tổng hợp), Data joining (nối bảng), và Data pivoting (xoay bảng).\nVí dụ: Nối bảng Vendor, Product và Transaction thành một bảng phẳng duy nhất.",
+      "hint": "Bước 1 chuyển đổi dữ liệu",
+      "order_index": 2,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "8d1b37f5-7ba1-4e30-84e3-f76f68b82081",
+      "front_text": "Aggregate data (Dữ liệu tổng hợp) là gì và cần lưu ý rủi ro gì khi sử dụng?",
+      "back_text": "Là việc trình bày dữ liệu ở dạng tóm tắt (ít chi tiết hơn dữ liệu phân tách/disaggregated). Rủi ro: khi đã tổng hợp thì thông tin chi tiết bị mất và không thể khôi phục ngược lại.\nBest practice: Lưu trữ ở dạng phân tách chi tiết nhất, chỉ tổng hợp khi truy vấn.",
+      "hint": "Tổng hợp làm mất chi tiết",
+      "order_index": 3,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "c0d8e75d-a9d2-41fb-82ad-2e788e3292f0",
+      "front_text": "Data pivoting (Xoay dữ liệu) là gì?",
+      "back_text": "Là kỹ thuật xoay dữ liệu từ trạng thái hàng (rows) sang trạng thái cột (columns), thường đi kèm với một phép tổng hợp (aggregation) như tính tổng chi phí theo từng nhà cung cấp và danh mục sản phẩm.\nVí dụ: PivotTable trong Excel đưa ProdCat lên làm tiêu đề cột.",
+      "hint": "Xoay hàng thành cột",
+      "order_index": 4,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "e0897a5a-d55a-40fc-a9f2-47fb63ab2e7c",
+      "front_text": "Data standardization (Chuẩn hóa dữ liệu) là gì?",
+      "back_text": "Là quá trình đồng bộ cấu trúc và ý nghĩa của từng phần tử dữ liệu (định dạng, kiểu dữ liệu, hệ thống mã hóa, đúng cột) để có thể phân tích và ra quyết định, đặc biệt quan trọng khi gộp nhiều nguồn.\nVí dụ: Chuẩn hóa chuẩn dữ liệu giao thông công cộng giúp ra đời Google Transit.",
+      "hint": "Bước 2 chuyển đổi dữ liệu",
+      "order_index": 5,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "9cef4321-4ad8-462a-b067-276eae8d23d7",
+      "front_text": "Data parsing (Tách dữ liệu) là gì?",
+      "back_text": "Là kỹ thuật tách dữ liệu từ một trường duy nhất thành nhiều trường riêng biệt dựa trên nhận diện mẫu (pattern recognition).\nVí dụ: Tách mã nhân viên 'N-0504-2002' hoặc điều khoản '2/10 N30' thành 3 cột riêng (DiscountRate=2, DiscountDays=10, BalanceDueDays=30).",
+      "hint": "Tách 1 cột thành nhiều",
+      "order_index": 6,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "2f0dc7c4-34ed-4e84-9f84-dc27032dc213",
+      "front_text": "Data concatenation (Nối dữ liệu) là gì?",
+      "back_text": "Là quá trình kết hợp dữ liệu từ hai hoặc nhiều trường thành một trường duy nhất.\nVí dụ: Ghép FName và LName kèm khoảng trắng thành FullName ('DeShawn Williams'), hoặc ghép ProdCat + '-' + ProdID ('1-1') để tạo khóa duy nhất.",
+      "hint": "Gộp nhiều cột thành 1",
+      "order_index": 7,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "6c61346c-262b-48b1-9181-1b05f9922c44",
+      "front_text": "Cryptic data values (Giá trị mã hóa khó hiểu) là gì và cách xử lý tốt nhất?",
+      "back_text": "Là các giá trị dữ liệu không có ý nghĩa rõ ràng nếu không hiểu hệ thống mã hóa (coding scheme) trong từ điển dữ liệu (như ProdCat = 1, 2, 3).\nCách xử lý: Nên join thêm cột mô tả thay vì ghi đè mã gốc để vẫn giữ được khóa liên kết cho việc merge sau này.",
+      "hint": "Mã số cần giải nghĩa",
+      "order_index": 8,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "7a378d9c-abde-4f14-a436-cda1097a0eb9",
+      "front_text": "Dummy variable / Dichotomous variable (Biến giả / Biến nhị phân) là gì?",
+      "back_text": "Là trường dữ liệu chỉ chứa 2 giá trị phản hồi, thường là 0 (vắng mặt) và 1 (hiện diện).\nMẹo đặt tên: Dùng tên mang nghĩa trực tiếp như `PreferredVendor` (1 = có, 0 = không) thay vì tên mơ hồ như `VendorStatus`.",
+      "hint": "Biến chỉ nhận 0 hoặc 1",
+      "order_index": 9,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "61cba2c8-2e3f-4c59-82cb-37f007707068",
+      "front_text": "Misfielded data values (Dữ liệu đặt nhầm trường) là gì?",
+      "back_text": "Là các giá trị có định dạng hoàn toàn đúng nhưng bị nhập vào sai trường/cột.\nVí dụ: Tên quốc gia 'Germany' nằm trong cột City, hoặc trong case S&S cột City và State bị đảo ngược cho nhau.",
+      "hint": "Đúng định dạng nhưng sai cột",
+      "order_index": 10,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "8c43c822-8cce-4606-8c5f-45990ebeb4d8",
+      "front_text": "Data consistency (Tính nhất quán dữ liệu) là gì?",
+      "back_text": "Là nguyên tắc mọi giá trị trong cùng một trường phải được lưu trữ theo cùng một cách thức thống nhất.\nVí dụ: Ngày tháng phải lưu đồng nhất theo Excel serial date hoặc Unix epoch time (không trộn lẫn), và thời gian đa múi giờ nên lưu theo UTC.",
+      "hint": "Lưu trữ cùng một cách",
+      "order_index": 11,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "5639650f-2a87-4785-91b7-8004b98ef5bc",
+      "front_text": "Dirty data (Dữ liệu bẩn) là gì?",
+      "back_text": "Là dữ liệu không nhất quán (inconsistent), không chính xác (inaccurate), hoặc không đầy đủ (incomplete).\nVí dụ: Quỹ Fidelity Magellan báo nhầm cổ tức vì kế toán quên nhập dấu trừ cho khoản lỗ vốn $1.3 tỷ, gây sai lệch $2.6 tỷ.",
+      "hint": "Dữ liệu lỗi cần làm sạch",
+      "order_index": 12,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "f19e32f4-245f-498a-bbc5-45d36deb93f6",
+      "front_text": "Data cleaning (Làm sạch dữ liệu) là gì?",
+      "back_text": "Là quá trình cập nhật và sửa chữa dữ liệu để đảm bảo dữ liệu trở nên nhất quán (consistent), chính xác (accurate) và đầy đủ (complete).\nBao gồm: De-duplication, Filtering, sửa Contradiction, Threshold, Attribute Dependencies và Data Entry errors.",
+      "hint": "Bước 3 chuyển đổi dữ liệu",
+      "order_index": 13,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "12c5f4c2-22ae-4f9f-92a3-b63c200ca61d",
+      "front_text": "Data de-duplication (Khử trùng lặp dữ liệu) là gì?",
+      "back_text": "Là quá trình phân tích và loại bỏ hai hay nhiều bản ghi chứa thông tin giống hệt nhau.\nLưu ý bẫy: Chỉ so sánh giá trị dữ liệu (bỏ qua khác biệt định dạng) và cẩn thận trường `RowNumber` thêm vào sau có thể khác nhau giữa hai dòng trùng (như dòng 6 và 17 ở S&S).",
+      "hint": "Loại bỏ bản ghi trùng nhau",
+      "order_index": 14,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "c82d7617-aba2-4b04-b5ae-9f687342ad6c",
+      "front_text": "Data filtering (Lọc dữ liệu) là gì?",
+      "back_text": "Là quá trình loại bỏ các bản ghi (hàng) hoặc các trường (cột) không cần thiết ra khỏi nguồn dữ liệu.\nVí dụ: Lọc bỏ nhà cung cấp không hoạt động, xóa ProdCat 3 (hand tools) khi chỉ phân tích thiết bị bếp và quạt, hoặc xử lý các giá trị null.",
+      "hint": "Loại bỏ hàng hoặc cột thừa",
+      "order_index": 15,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "f9d5e8f5-6904-4917-9e2f-3e46499434aa",
+      "front_text": "Data imputation (Thay thế giá trị thiếu) là gì và giới hạn áp dụng ra sao?",
+      "back_text": "Là quá trình thay thế giá trị null/bị thiếu bằng một giá trị thay thế (như trung bình cột, giá trị ngẫu nhiên, hoặc hồi quy).\nGiới hạn: CHỈ áp dụng cho dữ liệu số (numeric), phải ghi nhận vào analysis log và nên thêm cột biến giả đánh dấu dòng đã impute.",
+      "hint": "Thay thế giá trị null",
+      "order_index": 16,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "f19532f4-97dd-4438-8f97-4d93476b4291",
+      "front_text": "Data contradiction errors (Lỗi mâu thuẫn dữ liệu) là gì?",
+      "back_text": "Là lỗi xảy ra khi cùng một thực thể (entity) được mô tả theo hai cách mâu thuẫn nhau trong tập dữ liệu.\nVí dụ: Cùng một nhân viên Milton Armstrong tại cùng một địa chỉ nhưng dòng 16 lại có số điện thoại khác hẳn các dòng khác do cập nhật không đồng bộ giữa 2 hệ thống.",
+      "hint": "Hai mô tả mâu thuẫn",
+      "order_index": 17,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "9c81054f-507b-4058-8e24-d47d7a51a23c",
+      "front_text": "Data threshold violations (Lỗi vi phạm ngưỡng dữ liệu) là gì?",
+      "back_text": "Là lỗi xảy ra khi giá trị dữ liệu rơi ra ngoài mức cho phép (về độ dài trường hoặc miền giá trị hợp lệ quy định trong data dictionary).\nVí dụ: Số người phụ thuộc nhập '300' (sai độ dài 2 chữ số) hoặc '65' (đúng 2 chữ số nhưng vượt ngưỡng 0–15); hay SĐT chứa 13 số thay vì 10.",
+      "hint": "Vượt ngưỡng cho phép",
+      "order_index": 18,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "4c8ae03a-5bee-44d9-9552-9bec284f2368",
+      "front_text": "Violated attribute dependencies (Vi phạm phụ thuộc thuộc tính) là gì?",
+      "back_text": "Là lỗi xảy ra khi một thuộc tính phụ (secondary attribute) trên cùng dòng không khớp về mặt logic với thuộc tính chính (primary attribute).\nVí dụ: Thành phố là Concord, North Carolina nhưng ZipCode lại ghi 94519 (của Concord, California) thay vì 28027.",
+      "hint": "Thuộc tính phụ không khớp chính",
+      "order_index": 19,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "d7021dd9-b5d0-4266-b56f-b81b6638bd34",
+      "front_text": "Data entry errors (Lỗi nhập liệu) là gì?",
+      "back_text": "Là mọi loại lỗi phát sinh từ việc nhập dữ liệu sai (do con người gõ nhầm, đảo chữ số, bỏ sót như 'SanDgieo' thay vì 'San Diego'; hoặc do hệ thống chỉ lưu 2 chữ số cuối của năm gây nhầm lẫn 1910 với 2010).",
+      "hint": "Sai sót khi nhập dữ liệu",
+      "order_index": 20,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "875f31f1-ed5a-43bc-aee8-7e22c7375ddb",
+      "front_text": "Data validation (Xác thực dữ liệu) là gì và gồm 4 kỹ thuật nào?",
+      "back_text": "Là quá trình phân tích dữ liệu (chính thức và phi chính thức, lặp đi lặp lại) để đảm bảo dữ liệu đạt 5 thuộc tính chất lượng cao.\n4 kỹ thuật từ đơn giản đến phức tạp: (1) Visual inspection, (2) Basic statistical tests, (3) Audit a sample, (4) Advanced testing techniques.",
+      "hint": "Bước 4 kiểm tra chất lượng",
+      "order_index": 21,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    },
+    {
+      "id": "f4327231-2968-4d85-a06d-55a7e8a76c8b",
+      "front_text": "Visual inspection (Kiểm tra trực quan) gồm 2 mẹo thực hành nào cho tập dữ liệu lớn?",
+      "back_text": "Là dùng mắt thường kiểm tra dữ liệu. Với bảng lớn, dùng 2 mẹo: (1) Sắp xếp cột tăng/giảm dần để lộ giá trị trống hoặc sai kiểu dữ liệu; (2) Sao chép cột sang vùng mới và xóa trùng lặp (remove duplicates) để rà soát nhanh các giá trị duy nhất (như các biến thể tên 'Milton Armstrong').",
+      "hint": "Sắp xếp và xóa trùng lặp",
+      "order_index": 22,
+      "chapter_id": "dbc32baa-69a8-48c4-b54a-796e6f6a877a"
+    }
+  ],
+  "reading": {
+    "id": "6048e198-0410-40a1-9daf-a722e8492ffe",
+    "title": "Restoring Data Integrity: The Four-Stage Transformation Framework in Accounting Systems",
+    "word_count": 542,
+    "estimated_minutes": 12,
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Modern enterprises routinely combine datasets from legacy accounting software, acquired subsidiaries, and cloud applications, yet raw extracts rarely arrive ready for analytical decision making. Inconsistent schemas, outdated vendor records, and simple typing mistakes erode executive confidence and impose substantial financial costs on organizations. To restore reliability across the extract, transform, and load pipeline, accounting information systems rely on a four-stage transformation framework: structuring, standardizing, cleaning, and validating data. Even organizations with strong internal controls encounter dirty data when real-world attributes change or incompatible sources merge. The overarching objective of this framework is to guarantee five foundational attributes of high-quality data: accuracy, completeness, consistency, timeliness, and validity. Neglecting any single attribute can trigger severe operational failures, as demonstrated when mismatched measurement units between engineering teams caused the loss of a multi-million-dollar Mars orbiter."
+      },
+      {
+        "label": "B",
+        "text": "The first stage, data structuring, reorganizes how fields relate to one another before detailed analysis begins. Because extracted files often combine records stored at incompatible granularities, careful structural alignment prevents distorted comparisons. Analysts frequently join separate relational tables—such as vendor profiles, product catalogs, and purchase transactions—into a unified flat file, or pivot rows into columns to match the input requirements of analytical software. A critical principle during structuring is managing the level of aggregation. While summarized figures are essential for executive income statements or departmental comparisons, aggregation permanently discards transaction-level detail. Once costs are summed solely by vendor, analysts can no longer determine which specific products drove those expenditures without returning to the underlying records. Consequently, best practice dictates storing accounting data in its most disaggregated form and generating summaries dynamically through queries."
+      },
+      {
+        "label": "C",
+        "text": "Data standardization follows by harmonizing the structure, formatting, and semantic meaning of every field. When compound strings such as payment terms are stored in a single column, data parsing splits them into separate numeric attributes for discount rates, discount windows, and net due days. Conversely, data concatenation merges separate fields—such as product categories and product identifiers—to construct unique composite keys. Standardization also addresses cryptic numeric codes and misfielded values, where valid entries such as cities and states are inadvertently swapped across columns. Furthermore, consistent storage rules must govern dates and binary indicators: enterprise databases should standardize timestamps using Coordinated Universal Time rather than mixing local formats, and represent dichotomous variables using clear, descriptive names where one indicates presence and zero indicates absence. Adopting open data standards across organizations further reduces integration friction and lowers external auditing costs."
+      },
+      {
+        "label": "D",
+        "text": "The final stages—data cleaning and data validation—detect and remediate errors before insights are published. Cleaning removes exact duplicate records regardless of differing row numbers, filters out irrelevant categories, and resolves contradiction errors where two systems report conflicting phone numbers for the same individual. When numeric values are genuinely missing, analysts may document and retain nulls, delete affected rows, or apply statistical imputation, though imputation cannot be used for non-numeric text fields. Cleaning also corrects threshold violations, entry typos, and violated attribute dependencies such as mismatched postal codes. Finally, validation verifies data integrity along a continuum from visual inspection and descriptive statistics to random sample auditing and domain-specific accounting checks, such as confirming that total debits equal total credits and that sub-ledger balances reconcile with the general ledger. Documenting these findings and returning error logs to data owners prevents recurring defects."
+      }
+    ],
+    "selected_types": [
+      "tfng",
+      "matching_information",
+      "summary_completion"
+    ],
+    "selection_rationale": "Sự kết hợp giữa True/False/Not Given (kiểm tra độ chính xác chi tiết và bẫy ngoại lệ), Matching Information (xác định vị trí từng bước trong quy trình 4 giai đoạn theo đoạn A–D) và Summary Completion (nắm bắt thuật ngữ chuyên ngành chính xác từ bài đọc) phản ánh trọn vẹn cấu trúc quy trình chuyển đổi dữ liệu của Chương 6.",
+    "sections": [
+      {
+        "id": "f25bcf25-3a84-4df3-94e8-db0d0650c3d3",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Select TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "58a5774f-44c6-4f79-adcd-52a494e23096",
+            "order_index": 1,
+            "prompt": "Once accounting data has been aggregated by vendor, analysts can still reconstruct individual product expenditures directly from the summarized table.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Once costs are summed solely by vendor, analysts can no longer determine which specific products drove those expenditures without returning to the underlying records."
+            },
+            "explanation": "Đoạn B khẳng định khi chi phí chỉ được tổng hợp theo nhà cung cấp, nhà phân tích không thể xác định sản phẩm cụ thể nếu không quay lại dữ liệu gốc, trái ngược hoàn toàn với phát biểu câu hỏi."
+          },
+          {
+            "id": "eea3adf1-96b6-431a-8ec6-1c23a92f9980",
+            "order_index": 2,
+            "prompt": "Misfielded data values occur when entries are properly formatted but placed in the wrong column.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Standardization also addresses cryptic numeric codes and misfielded values, where valid entries such as cities and states are inadvertently swapped across columns."
+            },
+            "explanation": "Đoạn C nêu rõ misfielded values là trường hợp các giá trị hợp lệ (như thành phố và bang) bị hoán đổi nhầm cột với nhau."
+          },
+          {
+            "id": "81f4577f-267a-4dcb-826b-ee177ee5d79f",
+            "order_index": 3,
+            "prompt": "Statistical imputation can be applied effectively to both numeric amounts and text-based payment terms.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "When numeric values are genuinely missing, analysts may document and retain nulls, delete affected rows, or apply statistical imputation, though imputation cannot be used for non-numeric text fields."
+            },
+            "explanation": "Đoạn D nêu rõ kỹ thuật statistical imputation không thể sử dụng cho các trường văn bản phi số (non-numeric text fields)."
+          },
+          {
+            "id": "a2fb9f5a-94dd-4d5e-8513-367cc57cd9e2",
+            "order_index": 4,
+            "prompt": "Most enterprise resource planning vendors require clients to run sample audits on at least five percent of daily transactions.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Finally, validation verifies data integrity along a continuum from visual inspection and descriptive statistics to random sample auditing and domain-specific accounting checks, such as confirming that total debits equal total credits and that sub-ledger balances reconcile with the general ledger."
+            },
+            "explanation": "Đoạn D có nhắc đến random sample auditing như một kỹ thuật xác thực, nhưng hoàn toàn không đề cập quy định 5% giao dịch hằng ngày từ các nhà cung cấp ERP."
+          }
+        ]
+      },
+      {
+        "id": "ed47ae8f-426b-4439-80ac-cc7091f97163",
+        "engine": "matching",
+        "question_type": "matching_information",
+        "instruction": "The reading passage has four paragraphs, A–D. Which paragraph contains the following information? You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Paragraph A"
+          },
+          {
+            "id": "B",
+            "text": "Paragraph B"
+          },
+          {
+            "id": "C",
+            "text": "Paragraph C"
+          },
+          {
+            "id": "D",
+            "text": "Paragraph D"
+          }
+        ],
+        "items": [
+          {
+            "id": "50366186-8892-4292-b101-e7e35adf5754",
+            "order_index": 5,
+            "prompt": "A real-world aerospace disaster caused by inconsistent measurement standards between engineering teams.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Neglecting any single attribute can trigger severe operational failures, as demonstrated when mismatched measurement units between engineering teams caused the loss of a multi-million-dollar Mars orbiter."
+            },
+            "explanation": "Đoạn A nhắc đến sự cố mất tàu quỹ đạo sao Hỏa (Mars orbiter) do hai nhóm kỹ sư dùng đơn vị đo lường không nhất quán."
+          },
+          {
+            "id": "b6aef9d3-61b2-4f54-9ea5-9c0c09893ddb",
+            "order_index": 6,
+            "prompt": "An explanation of how combining separate identifiers creates a unique key for individual items.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Conversely, data concatenation merges separate fields—such as product categories and product identifiers—to construct unique composite keys."
+            },
+            "explanation": "Đoạn C giải thích data concatenation gộp danh mục sản phẩm và mã sản phẩm để tạo khóa tổng hợp duy nhất."
+          },
+          {
+            "id": "0617571a-1955-4e56-ae13-313fa42565f6",
+            "order_index": 7,
+            "prompt": "The recommendation to retain raw accounting records at the finest level of detail.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Consequently, best practice dictates storing accounting data in its most disaggregated form and generating summaries dynamically through queries."
+            },
+            "explanation": "Đoạn B nêu rõ nguyên tắc tốt nhất là lưu trữ dữ liệu kế toán ở dạng phân tách chi tiết nhất (disaggregated form)."
+          },
+          {
+            "id": "fa9268cb-592a-4587-87fb-d6483f2c2620",
+            "order_index": 8,
+            "prompt": "Examples of accounting-specific validation rules used to verify transformed financial records.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Finally, validation verifies data integrity along a continuum from visual inspection and descriptive statistics to random sample auditing and domain-specific accounting checks, such as confirming that total debits equal total credits and that sub-ledger balances reconcile with the general ledger."
+            },
+            "explanation": "Đoạn D đưa ra các ví dụ kiểm tra chuyên ngành kế toán như tổng Nợ bằng tổng Có và đối chiếu sổ chi tiết với sổ cái."
+          }
+        ]
+      },
+      {
+        "id": "08a07c80-6558-43bd-a156-1b4660ba0be3",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "blocks": [
+          {
+            "heading": "Standardizing and Cleaning Accounting Extracts",
+            "body": "During standardization, analysts use {{gap_1}} to separate compound strings like payment terms into distinct numeric columns, and merge identifiers to build unique {{gap_2}}. In the cleaning phase, teams eliminate {{gap_3}} even when automatically generated row numbers differ. Finally, analysts resolve violated attribute dependencies, including incorrect {{gap_4}}, before running validation tests."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "0c63f1c7-aa7d-419e-8f3d-0bee47d63a47",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "data parsing"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "When compound strings such as payment terms are stored in a single column, data parsing splits them into separate numeric attributes for discount rates, discount windows, and net due days."
+            },
+            "explanation": "Đoạn C nêu rõ 'data parsing' tách các chuỗi ghép như điều khoản thanh toán thành các thuộc tính số riêng biệt."
+          },
+          {
+            "id": "c5516cd9-85a9-42ae-a74f-0397b024674c",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "composite keys"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Conversely, data concatenation merges separate fields—such as product categories and product identifiers—to construct unique composite keys."
+            },
+            "explanation": "Đoạn C nêu rõ data concatenation ghép các trường riêng biệt để tạo ra 'composite keys' duy nhất."
+          },
+          {
+            "id": "5552fb46-7c82-4209-bd9d-d2038ffb1c41",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "duplicate records"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Cleaning removes exact duplicate records regardless of differing row numbers, filters out irrelevant categories, and resolves contradiction errors where two systems report conflicting phone numbers for the same individual."
+            },
+            "explanation": "Đoạn D nêu rõ bước làm sạch loại bỏ các 'duplicate records' ngay cả khi số dòng khác nhau."
+          },
+          {
+            "id": "d8fc529f-d69b-46d7-a5b9-70a2c9c0595f",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "postal codes"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Cleaning also corrects threshold violations, entry typos, and violated attribute dependencies such as mismatched postal codes."
+            },
+            "explanation": "Đoạn D lấy ví dụ lỗi vi phạm phụ thuộc thuộc tính là 'postal codes' không khớp."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "ccdc4237-3e89-4bf6-92ef-501c376aa1eb",
+    "task_type": "task_2",
+    "selection_rationale": "Chủ đề Chương 6 xoay quanh đánh đổi thực tiễn giữa tự động hóa quy trình ETL và kiểm soát nghiệp vụ của kế toán viên khi hợp nhất dữ liệu từ nhiều hệ thống ERP. Dạng bài Task 2 (Opinion/Discussion) giúp người học luyện lập luận học thuật với bộ từ vựng chuẩn của AIS.",
+    "title": "Balancing Automated Data Transformation and Human Accounting Oversight",
+    "prompt_text": "When companies merge datasets from incompatible accounting systems, some executives argue that automated data cleaning tools are sufficient to ensure reliable financial information, whereas others contend that human accounting validation and source-system fixes remain indispensable. Discuss both views and give your own opinion.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Mở bài & nêu quan điểm",
+        "hint": "Giới thiệu bối cảnh hợp nhất hệ thống ERP sau mua bán sáp nhập và nêu rõ quan điểm: tự động hóa cần thiết nhưng phải đi kèm kiểm soát kế toán và sửa lỗi tại nguồn."
+      },
+      {
+        "part": "Body 1",
+        "label": "Thân bài 1",
+        "hint": "Phân tích lợi thế của tự động hóa trong chuẩn hóa và làm sạch quy mô lớn: data parsing, de-duplication, đồng nhất định dạng ngày tháng và phát hiện threshold violations."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Thân bài 2 & kết luận",
+        "hint": "Nêu giới hạn của máy móc trước các lỗi ngữ cảnh (contradiction errors, quyết định imputation) và vai trò xác thực kế toán (debit = credit, đối chiếu sổ cái, phản hồi cho data owners), sau đó kết luận."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "data transformation",
+        "meaning": "Biến đổi dữ liệu: chuyển đổi, ánh xạ và chuẩn hóa dữ liệu từ nguồn sang định dạng đích để hệ thống/phân tích sử dụng được."
+      },
+      {
+        "term": "data standardization",
+        "meaning": "Là quá trình đồng bộ cấu trúc và ý nghĩa của từng phần tử dữ liệu (định dạng, kiểu dữ liệu, hệ thống mã hóa, đúng cột) để có thể phân tích và ra quyết định, đặc biệt quan trọng khi gộp nhiều nguồn."
+      },
+      {
+        "term": "data cleaning",
+        "meaning": "Làm sạch dữ liệu: chuẩn hóa định dạng, sửa giá trị thiếu/sai và loại trùng lặp để dữ liệu đủ tin cậy cho phân tích."
+      },
+      {
+        "term": "data validation",
+        "meaning": "Là quá trình phân tích dữ liệu (chính thức và phi chính thức, lặp đi lặp lại) để đảm bảo dữ liệu đạt 5 thuộc tính chất lượng cao."
+      },
+      {
+        "term": "data parsing",
+        "meaning": "Là kỹ thuật tách dữ liệu từ một trường duy nhất thành nhiều trường riêng biệt dựa trên nhận diện mẫu (pattern recognition)."
+      },
+      {
+        "term": "data contradiction errors",
+        "meaning": "Là lỗi xảy ra khi cùng một thực thể (entity) được mô tả theo hai cách mâu thuẫn nhau trong tập dữ liệu."
+      },
+      {
+        "term": "data imputation",
+        "meaning": "Là quá trình thay thế giá trị null/bị thiếu bằng một giá trị thay thế (như trung bình cột, giá trị ngẫu nhiên, hoặc hồi quy)."
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Trả lời đầy đủ cả hai vế quan điểm (tự động hóa vs. kiểm soát con người) và thể hiện lập trường nhất quán xuyên suốt bài.",
+      "coherence_cohesion": "Bố cục 4 đoạn mạch lạc, sử dụng từ nối học thuật tự nhiên (While, For instance, However, Furthermore, In conclusion).",
+      "lexical_resource": "Vận dụng chính xác thuật ngữ chuyên ngành Chương 6 (data parsing, de-duplication, threshold violations, data imputation, sub-ledgers).",
+      "grammatical_range_accuracy": "Kết hợp linh hoạt câu phức nhượng bộ, mệnh đề quan hệ và cấu trúc song song không mắc lỗi ngữ pháp."
+    },
+    "band_85_sample": {
+      "text": "Following corporate acquisitions, integrating disparate enterprise resource planning systems frequently exposes severe data quality flaws. While automated data cleaning tools accelerate error detection, I believe organizations must combine automation with formal human validation and strict source-level governance to sustain reliable financial reporting.\n\nAutomated scripts excel at resolving mechanical standardization and cleaning issues across large transaction volumes. For instance, rule-based parsing can rapidly split compound payment terms into separate numeric fields, while de-duplication algorithms identify identical records despite differing row numbers. Automation also enforces consistent date storage and flags threshold violations that fall outside ranges defined in the data dictionary. Without automated pipelines, analysts would spend excessive time on repetitive formatting rather than strategic evaluation.\n\nHowever, relying exclusively on automation is risky because subtle semantic errors require contextual judgment. Automated rules often fail to resolve data contradiction errors, such as conflicting vendor phone numbers across merged systems, or to verify whether missing values warrant statistical imputation or deletion. Furthermore, accountants must conduct domain-specific validation—confirming that total debits equal total credits and that sub-ledgers reconcile with the general ledger—and feed error logs back to data owners so defects are corrected at the source rather than patched repeatedly.\n\nIn conclusion, automated transformation tools provide indispensable speed for standardizing and cleaning merged datasets, yet lasting data integrity depends equally on human accounting oversight and source remediation. Organizations that pair disciplined automated workflows with continuous accounting review achieve both analytical agility and audit-ready financial statements.",
+      "word_count": 240,
+      "examiner_notes": "Bài mẫu đạt Band 8.5 nhờ lập luận cân bằng, trực tiếp giải quyết cả lợi ích tốc độ của tự động hóa lẫn giới hạn ngữ cảnh đòi hỏi phán đoán kế toán. Từ vựng chuyên ngành được lồng ghép tự nhiên đúng ngữ cảnh kỹ thuật, ngữ pháp đa dạng và độ dài nằm gọn trong giới hạn 220–300 từ."
+    }
+  }
+}

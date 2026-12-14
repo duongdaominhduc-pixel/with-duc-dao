@@ -8,9 +8,18 @@ onMounted(() => {
   getRetentionSummary();
 });
 
+function toVnIso(date: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
 const weekDays = computed(() => {
   const labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-  const todayStr = summary.value?.todayDate || new Date().toISOString().slice(0, 10);
+  const todayStr = summary.value?.todayDate || toVnIso(new Date());
   const today = new Date(`${todayStr}T00:00:00`);
   const jsDay = today.getDay(); // 0=Sun..6=Sat
   const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
@@ -19,7 +28,7 @@ const weekDays = computed(() => {
   return labels.map((label, idx) => {
     const d = new Date(today);
     d.setDate(today.getDate() + mondayOffset + idx);
-    const iso = d.toISOString().slice(0, 10);
+    const iso = toVnIso(d);
     return {
       label,
       iso,

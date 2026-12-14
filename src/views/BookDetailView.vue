@@ -587,7 +587,7 @@ onUnmounted(() => {
                       </p>
 
                       <p class="text-[11px] font-mono text-[#5A6570] mb-3.5">
-                        {{ String(ch.questionCount).padStart(2, '0') }} CÂU QUIZ · {{ String(ch.flashcardCount).padStart(2, '0') }} FLASHCARDS<span v-if="ch.readingCount"> · {{ String(ch.readingCount).padStart(2, '0') }} CÂU READING</span>
+                        {{ String(ch.questionCount).padStart(2, '0') }} CÂU QUIZ · {{ String(ch.flashcardCount).padStart(2, '0') }} FLASHCARDS<span v-if="ch.readingCount"> · {{ String(ch.readingCount).padStart(2, '0') }} CÂU READING</span><span v-if="ch.writing"> · VIẾT BÀI</span>
                       </p>
 
                       <div class="flex flex-wrap items-center gap-2">
@@ -629,6 +629,15 @@ onUnmounted(() => {
                           class="h-9 px-4 rounded-full border border-[#4B745D]/35 bg-[#ECFDF5] text-[#356047] hover:border-[#4B745D] text-xs sm:text-sm font-medium inline-flex items-center no-underline transition-colors"
                         >
                           Reading Lab
+                        </RouterLink>
+
+                        <RouterLink
+                          v-if="ch.writing"
+                          :to="`/writing/${ch.id}`"
+                          class="h-9 px-4 rounded-full border border-[#8B5CF6]/35 bg-[#F5F3FF] text-[#5B21B6] hover:border-[#8B5CF6] text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 no-underline transition-colors"
+                        >
+                          <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white/80 border border-[#8B5CF6]/30">✎</span>
+                          Writing Lab
                         </RouterLink>
                       </div>
                     </article>

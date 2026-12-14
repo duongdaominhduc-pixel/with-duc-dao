@@ -30,10 +30,8 @@ async function handleSignOut() {
 </script>
 
 <template>
-  <header
-    class="sticky top-0 z-40 bg-gradient-to-r from-[#4E6E96]/95 to-[#5C7FA8]/95 backdrop-blur-md border-b border-[#3D597D]/40 shadow-[0_8px_22px_-12px_rgba(45,68,99,0.4)] text-white"
-  >
-    <div class="fluid-wrap h-[72px] flex items-center justify-between gap-4">
+  <header class="sticky top-0 z-40 w-full bg-[#3B66A8]/95 backdrop-blur-md border-b border-[#3B66A8]/20 shadow-sm">
+    <div class="container-fluid h-[72px] flex items-center justify-between gap-4">
       <RouterLink to="/" class="flex items-center gap-3 no-underline text-white" aria-label="Trang chủ WithĐứcĐào">
         <img
           src="/assets/logo.webp"
@@ -45,59 +43,60 @@ async function handleSignOut() {
 
       <nav aria-label="Điều hướng chính" class="flex items-center gap-2 sm:gap-3.5">
         <RouterLink
-          to="/#domains"
-          class="hidden md:inline-flex h-10 px-4 rounded-full items-center text-sm font-medium text-white/85 hover:text-white hover:bg-white/15 no-underline transition-colors"
+          to="/#bookshelf"
+          class="hidden md:inline-flex h-10 px-3.5 rounded-full items-center font-label text-label-lg text-white/90 hover:text-white hover:bg-white/15 no-underline transition-colors duration-state-change"
         >
-          Lĩnh vực
+          <span data-design-text-token="label-lg">Kệ sách</span>
         </RouterLink>
         <RouterLink
-          to="/#languages"
-          class="hidden md:inline-flex h-10 px-4 rounded-full items-center text-sm font-medium text-white/85 hover:text-white hover:bg-white/15 no-underline transition-colors"
+          to="/#retention"
+          class="hidden md:inline-flex h-10 px-3.5 rounded-full items-center font-label text-label-lg text-white/90 hover:text-white hover:bg-white/15 no-underline transition-colors duration-state-change"
         >
-          Ngôn ngữ
+          <span data-design-text-token="label-lg">Ôn tập</span>
         </RouterLink>
+        <button
+          type="button"
+          id="navAboutBtn"
+          class="hidden md:inline-flex h-10 px-3.5 rounded-full items-center font-label text-label-lg text-white/90 hover:text-white hover:bg-white/15 no-underline transition-colors duration-state-change cursor-pointer"
+          @click="router.push('/about')"
+        >
+          <span data-design-text-token="label-lg">Về web</span>
+        </button>
+
+        <!-- Streak Pill -->
         <RouterLink
-          to="/#contribute-banner"
-          class="hidden md:inline-flex h-10 px-4 rounded-full items-center text-sm font-medium text-white/85 hover:text-white hover:bg-white/15 no-underline transition-colors"
-        >
-          Đóng góp
-        </RouterLink>
-        <NotificationBell @open-skins="profileModalTab = 'skins'; showProfileModal = true" />
-        <div
-          class="inline-flex h-10 items-center gap-2 rounded-full bg-[#FEF3C7]/70 border border-[#F59E0B]/40 px-2 py-0.5 text-[#B45309] text-xs font-semibold shrink-0 whitespace-nowrap"
-          title="Chuỗi học liên tiếp"
+          to="/#retention"
+          class="inline-flex h-9 sm:h-10 pl-1.5 pr-3 rounded-full items-center gap-1.5 bg-amber-wash/70 text-amber-gold border border-amber-gold/30 font-mono text-mono-md shadow-sm no-underline hover:brightness-105 transition-all duration-state-change shrink-0"
+          aria-label="Xem nhịp học và ôn tập"
         >
           <img
-            src="/assets/streak-sprout.png"
+            src="/assets/atelier/mascot-flame-sprout.webp"
             alt="Streak"
-            class="w-6 h-6 object-contain mix-blend-multiply"
+            class="w-5 h-5 sm:w-6 sm:h-6 object-contain mix-blend-multiply pointer-events-none select-none"
           />
-          <span>{{ currentStreak }} ngày</span>
-        </div>
+          <span data-design-text-token="mono-md" id="navStreakLabel" class="whitespace-nowrap">{{ currentStreak }} ngày</span>
+        </RouterLink>
+
+        <!-- Notification Bell -->
+        <NotificationBell @open-skins="profileModalTab = 'skins'; showProfileModal = true" />
+
+        <!-- User Profile Pill -->
         <button
-          id="open-profile-btn"
+          id="profileBtn"
           type="button"
           @click="profileModalTab = 'profile'; showProfileModal = true"
-          class="inline-flex h-10 pl-1.5 pr-3.5 rounded-full items-center gap-2 text-xs font-mono bg-white/15 hover:bg-white/25 border border-white/30 text-white transition-all cursor-pointer"
+          class="inline-flex h-9 sm:h-10 pl-1.5 pr-2 sm:pr-3.5 rounded-full items-center gap-2 font-mono text-mono-md bg-white/15 hover:bg-white/25 border border-white/30 text-white transition-all duration-state-change shrink-0 cursor-pointer"
           title="Mở Hồ sơ & Đổi Skin Chibi"
         >
-          <span
-            class="w-7 h-7 rounded-full bg-white/20 border border-white/50 flex items-center justify-center shrink-0"
-            aria-hidden="true"
-          >
-            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
+          <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/20 border border-white/50 flex items-center justify-center font-bold text-white shrink-0" aria-hidden="true">
+            {{ profile ? profile.display_name.charAt(0).toUpperCase() : 'Đ' }}
           </span>
-          <span v-if="profile" class="max-w-[110px] sm:max-w-none truncate">{{ profile.display_name }}</span>
-          <span v-else>Hồ sơ</span>
-          <span v-if="profile" class="hidden sm:inline opacity-75">· {{ profile.friend_group }}</span>
+          <span data-design-text-token="mono-md" class="hidden sm:inline">{{ profile ? profile.display_name : 'ducddmk24406' }}</span>
         </button>
         <button
           type="button"
           @click="handleSignOut"
-          class="h-10 px-4 sm:px-5 rounded-full bg-white text-[#3B5984] hover:bg-[#F8FAFC] text-sm font-semibold inline-flex items-center transition-all shadow-sm hover:-translate-y-0.5 cursor-pointer"
+          class="h-9 sm:h-10 px-3.5 sm:px-4 rounded-full bg-white text-[#3B5984] hover:bg-[#F8FAFC] font-label text-label-md font-semibold inline-flex items-center transition-all duration-state-change shadow-sm hover:-translate-y-0.5 cursor-pointer shrink-0"
         >
           Đăng xuất
         </button>

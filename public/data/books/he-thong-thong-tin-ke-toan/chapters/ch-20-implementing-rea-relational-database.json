@@ -1,0 +1,1562 @@
+{
+  "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89",
+  "chapter_number": 20,
+  "slug": "ch-20-implementing-rea-relational-database",
+  "title": "Chương 20: Implementing an REA Model in a Relational Database (Triển khai mô hình REA trong CSDL quan hệ)",
+  "summary": "Chương 20 hướng dẫn quy trình chuyển hóa mô hình dữ liệu REA thành cơ sở dữ liệu quan hệ hoàn chỉnh qua tình huống Fred's Train Shop: (1) Tích hợp các sơ đồ REA từng chu trình (Doanh thu, Chi phí, Tiền lương) thành mô hình toàn doanh nghiệp bằng cách gộp các thực thể Resource và Event trùng lặp (lưu ý gộp Event làm bản số tối thiểu giảm từ 1 xuống 0) và kiểm chứng qua 6 quy tắc chuẩn; (2) Triển khai mô hình thành các bảng CSDL qua 3 bước: tạo bảng thực thể và bảng M:N, gán khóa chính/khóa ghép cùng thuộc tính theo logic thời gian (không lưu dữ liệu lũy kế/tính toán được), và dùng khóa ngoại cho quan hệ 1:1, 1:N kèm kiểm tra tính đầy đủ (Completeness Check); (3) Khai thác CSDL bằng truy vấn để tạo sổ nhật ký (Journals), sổ cái (Ledgers), tính toán công nợ phải thu/phải trả (Claims) và xuất báo cáo quản trị kết hợp dữ liệu tài chính với phi tài chính.",
+  "questions": [
+    {
+      "id": "43ab5e99-4c67-40fe-b9ee-86d7153b9269",
+      "question_type": "single_choice",
+      "prompt": "Tại sao khi tích hợp các sơ đồ REA của từng chu trình kinh doanh thành một sơ đồ toàn doanh nghiệp, nhà thiết kế lại gộp các thực thể Resource và Event trùng lặp nhưng vẫn giữ nguyên nhiều bản sao của thực thể Agent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì thực thể Agent không thể tham gia vào nhiều hơn một chu trình kinh doanh."
+        },
+        {
+          "id": "b",
+          "text": "Vì mỗi vai trò nhân viên (Cashier, Salesperson) bắt buộc phải tạo thành một bảng riêng trong CSDL."
+        },
+        {
+          "id": "c",
+          "text": "Để tối đa hóa tính dễ đọc của sơ đồ, tránh các đường liên kết cắt chéo nhau quá nhiều."
+        },
+        {
+          "id": "d",
+          "text": "Để đảm bảo mọi bảng Agent đều có khóa ngoại trỏ về bảng Event."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì việc giữ nhiều bản sao của các thực thể Agent (như Employee ở các vai trò khác nhau) giúp tránh các đường nối chằng chịt, tăng tính dễ đọc cho sơ đồ REA tích hợp (Hình 20-4). Các đáp án a, b, d sai vì mọi vai trò nhân viên đều gộp vào 1 bảng Employees, một Agent có thể tham gia nhiều chu trình và bảng Agent không chứa khóa ngoại của Event. (Tham chiếu: Chương 20 – Mục Integrating REA Diagrams Across Cycles)",
+      "order_index": 1,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "650786e3-36b5-4f42-85df-ff50aaa5c798",
+      "question_type": "single_choice",
+      "prompt": "Điều gì xảy ra với các cặp bản số (cardinalities) khi gộp một thực thể Resource xuất hiện ở hai chu trình kinh doanh khác nhau (ví dụ: Inventory ở chu trình Doanh thu và Chi phí)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bản số tối thiểu ở phía các sự kiện liên kết phải đổi từ 1 thành 0."
+        },
+        {
+          "id": "b",
+          "text": "Bản số tối đa ở phía Resource phải giảm xuống còn 1."
+        },
+        {
+          "id": "c",
+          "text": "Tất cả các mối quan hệ 1:N của Resource đó tự động chuyển thành M:N."
+        },
+        {
+          "id": "d",
+          "text": "Không làm thay đổi bất kỳ cặp bản số nào so với các sơ đồ chu trình riêng lẻ."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì một thực thể Resource (như một mặt hàng Inventory) có thể đồng thời liên kết với sự kiện ở chu trình này (Receive Inventory) và sự kiện ở chu trình khác (Sales), nên không cần thay đổi bất kỳ bản số nào. Việc đổi bản số tối thiểu từ 1 thành 0 chỉ áp dụng khi gộp Event trùng lặp. (Tham chiếu: Chương 20 – Mục Merging Redundant Resource Entities)",
+      "order_index": 2,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "63a2d467-90de-45f3-883f-9b8a0b552ec3",
+      "question_type": "single_choice",
+      "prompt": "Khi gộp một thực thể Event trùng lặp giữa hai chu trình (ví dụ: Disburse Cash xuất hiện ở cả chu trình Chi phí và Tiền lương), vì sao bản số tối thiểu hướng tới các Event khác và Agent đối tác phải đổi từ 1 thành 0?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì các bảng sự kiện luôn trống rỗng vào cuối năm tài chính."
+        },
+        {
+          "id": "b",
+          "text": "Vì mỗi giao dịch chi tiền không cần phải gắn với bất kỳ nhân viên thu ngân nào."
+        },
+        {
+          "id": "c",
+          "text": "Vì một tờ séc hoặc giao dịch EFT cụ thể chỉ có thể trả cho nhà cung cấp hoặc nhân viên, không thể đồng thời cho cả hai."
+        },
+        {
+          "id": "d",
+          "text": "Vì hệ quản trị CSDL quan hệ không cho phép khóa chính có giá trị khác 0."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì một sự kiện Disburse Cash cụ thể (một tờ séc/EFT) có thể liên kết với Receive Inventory (trả Supplier) HOẶC Time Worked (trả Employee), nhưng không thể đồng thời liên kết với cả hai, nên bản số tối thiểu phải là 0. (Tham chiếu: Chương 20 – Mục Merging Redundant Event Entities)",
+      "order_index": 3,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "840ac5e3-46ae-4e1b-ad2c-33e3fa60f853",
+      "question_type": "single_choice",
+      "prompt": "Trong sơ đồ REA của chu trình Tiền lương tại Fred's Train Shop (Hình 20-3), vì sao thực thể nguồn lực Employee Time được vẽ bằng đường nét đứt và hầu như không được triển khai thành bảng trong CSDL thực tế?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì luật kế toán cấm lưu trữ dữ liệu về giờ làm việc của nhân viên."
+        },
+        {
+          "id": "b",
+          "text": "Vì thời gian không thể lưu kho và mọi thuộc tính cần thiết (giờ làm, cách sử dụng) đều đã được ghi nhận trong bảng sự kiện Time Worked (và Time Used)."
+        },
+        {
+          "id": "c",
+          "text": "Vì Employee Time có mối quan hệ 1:1 với bảng Cash nên đã gộp vào bảng Cash."
+        },
+        {
+          "id": "d",
+          "text": "Vì nhân viên làm việc theo giờ không được xem là nguồn lực kinh tế."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì thời gian lao động không thể lưu trữ (store) như hàng tồn kho hay tiền mặt, và các thông tin thực tiễn về nó (số giờ làm, mục đích sử dụng) đều nằm ở các sự kiện Time Worked (Get) và Time Used (Give, Chương 21). (Tham chiếu: Chương 20 – Mục Integrating REA Diagrams Across Cycles)",
+      "order_index": 4,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "afe81997-3d0c-4e84-b0a6-1c1a813cce98",
+      "question_type": "multi_select",
+      "prompt": "Theo 6 quy tắc kiểm chứng tính chính xác của một sơ đồ REA tích hợp (Validating the Accuracy of Integrated REA Diagrams), những phát biểu nào sau đây là ĐÚNG? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi Event phải liên kết với ít nhất một Resource."
+        },
+        {
+          "id": "b",
+          "text": "Mỗi Event phải liên kết với hai Agent tham gia vào sự kiện đó."
+        },
+        {
+          "id": "c",
+          "text": "Mỗi Resource phải liên kết với ít nhất một Event làm tăng và một Event làm giảm Resource đó."
+        },
+        {
+          "id": "d",
+          "text": "Nếu Event A liên kết với nhiều Event khác nhưng không thể đồng thời liên kết với tất cả, bản số tối thiểu tới mỗi Event đó phải là 1."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c là 3 trong 6 quy tắc chuẩn của sơ đồ REA tích hợp (Quy tắc 1, 2 và 4). Đáp án d sai vì theo Quy tắc 5, trong trường hợp không thể liên kết đồng thời, bản số tối thiểu phải là 0, không phải 1. (Tham chiếu: Chương 20 – Mục Validating the Accuracy of Integrated REA Diagrams)",
+      "order_index": 5,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "daae8a77-62f2-4b68-9bfa-7d3845df9794",
+      "question_type": "single_choice",
+      "prompt": "Khóa chính của một bảng biểu diễn mối quan hệ nhiều-nhiều (M:N) trong mô hình REA được gọi là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Foreign key (Khóa ngoại)."
+        },
+        {
+          "id": "b",
+          "text": "Surrogate key (Khóa thay thế)."
+        },
+        {
+          "id": "c",
+          "text": "Alternate key (Khóa dự bị)."
+        },
+        {
+          "id": "d",
+          "text": "Concatenated key (Khóa ghép/nối)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: Concatenated keys là khóa chính gồm hai hay nhiều khóa chính của các bảng thực thể khác ghép lại để định danh duy nhất mỗi dòng trong bảng quan hệ M:N (ví dụ: Invoice number + Product number trong bảng Sales–Inventory). (Tham chiếu: Chương 20 – Mục Step 2: Assign Attributes to Each Table)",
+      "order_index": 6,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "04165406-b6c7-4d38-8416-c1ca31dbf405",
+      "question_type": "single_choice",
+      "prompt": "Quy tắc chung để phân bổ dữ liệu giá cả và chi phí (Price and Cost Data) vào các bảng trong CSDL quan hệ từ sơ đồ REA là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không được lưu bất kỳ dữ liệu giá nào trong bảng M:N vì bảng M:N chỉ chứa khóa ghép."
+        },
+        {
+          "id": "b",
+          "text": "Tất cả các loại giá bán và giá vốn đều phải lưu tập trung trong bảng Inventory để dễ tra cứu."
+        },
+        {
+          "id": "c",
+          "text": "Giá bán thực tế (actual sale price) phải lưu ở bảng Customer để phản ánh mức chiết khấu riêng."
+        },
+        {
+          "id": "d",
+          "text": "Dữ liệu không phụ thuộc thời gian (list price, standard cost) lưu ở bảng Resource/Agent; dữ liệu biến đổi theo thời gian (actual sale price) lưu ở bảng Event hoặc bảng M:N."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: Dữ liệu ổn định theo thời gian (time-independent) như giá niêm yết (list price) hay chi phí chuẩn (standard cost) thuộc bảng Resource/Agent; dữ liệu thay đổi qua các giao dịch (time-varying) như giá bán thực tế hay đơn giá mua thực tế thuộc bảng Event hoặc bảng M:N. (Tham chiếu: Chương 20 – Mục Price and Cost Data)",
+      "order_index": 7,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "f01174ec-76c4-46d9-b349-5910de35303a",
+      "question_type": "single_choice",
+      "prompt": "Khi triển khai mối quan hệ một-nhiều (1:N) vào CSDL quan hệ, khóa ngoại phải được đặt như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt khóa chính của bảng phía 'nhiều' (N) làm khóa ngoại trong bảng phía 'một' (1)."
+        },
+        {
+          "id": "b",
+          "text": "Tùy chọn đặt ở bảng nào cũng được, miễn là thuận tiện cho truy vấn."
+        },
+        {
+          "id": "c",
+          "text": "Đặt khóa chính của thực thể phía 'một' (1) làm khóa ngoại trong bảng của thực thể phía 'nhiều' (N)."
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc phải tạo một bảng trung gian mới chứa khóa ghép của cả hai thực thể."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Chỉ có một cách duy nhất cho quan hệ 1:N là đưa khóa chính của thực thể có thể liên kết với nhiều thể hiện (phía 1, ví dụ Customer) vào làm khóa ngoại trong bảng thực thể phía N (ví dụ Sales). Đảo ngược lại sẽ gây đa trị (multivalued), vi phạm quy tắc bảng phẳng. (Tham chiếu: Chương 20 – Mục Using Foreign Keys to Implement 1:N Relationships)",
+      "order_index": 8,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "3ad31d48-71b8-4cfe-84d7-22495b3f500e",
+      "question_type": "multi_select",
+      "prompt": "Trong một CSDL quan hệ triển khai từ mô hình REA, những thành phần nào của hệ thống kế toán truyền thống KHÔNG được lưu thành bảng riêng mà được tạo ra thông qua các câu truy vấn (queries)? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhật ký chuyên dùng (Journals)."
+        },
+        {
+          "id": "b",
+          "text": "Sổ cái (Ledgers) với số dư lũy kế hiện tại."
+        },
+        {
+          "id": "c",
+          "text": "Các khoản công nợ Phải thu (Accounts Receivable) và Phải trả (Accounts Payable)."
+        },
+        {
+          "id": "d",
+          "text": "Các thực thể Nguồn lực vật chất như Inventory và Cash."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng vì trong mô hình REA, Journals (truy vấn bảng Event), Ledgers (truy vấn Resource + Event) và Claims như A/R, A/P (chênh lệch giữa 2 Event) đều được tính toán qua truy vấn. Đáp án d sai vì Inventory và Cash là các bảng Resource lưu trữ trực tiếp. (Tham chiếu: Chương 20 – Mục Using REA Diagrams to Retrieve Information from a Database)",
+      "order_index": 9,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "a65b29ea-725c-4026-912f-260633f5ca42",
+      "question_type": "single_choice",
+      "prompt": "Ba yêu cầu kiểm tra độ chính xác cuối cùng (final accuracy check) của một CSDL quan hệ có cấu trúc tốt (well-structured relational database) bao gồm điều nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi bảng phải có khóa chính; mọi thuộc tính không khóa phải mô tả khóa chính hoặc là khóa ngoại; mọi thuộc tính đều đơn trị (single-valued)."
+        },
+        {
+          "id": "b",
+          "text": "Mỗi bảng phải có ít nhất một khóa ngoại; mọi thuộc tính đều có thể chứa nhiều giá trị nếu cần."
+        },
+        {
+          "id": "c",
+          "text": "Mỗi bảng phải lưu sẵn tổng số tiền giao dịch để tránh dùng hàm SUM trong SQL."
+        },
+        {
+          "id": "d",
+          "text": "Mỗi thực thể Agent phải có ít nhất hai khóa chính ghép lại."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng theo 3 quy tắc chuẩn ở Chương 4 được nhắc lại cuối Bước 3 Chương 20. Đáp án b sai vì không phải bảng nào cũng bắt buộc có khóa ngoại và thuộc tính không được đa trị. Đáp án c và d đều sai nguyên tắc thiết kế REA. (Tham chiếu: Chương 20 – Mục Completeness Check)",
+      "order_index": 10,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "abda4d22-09b3-4da6-91df-4d273cc04e1f",
+      "question_type": "single_choice",
+      "prompt": "Tại sao mô hình REA lại không thiết kế bảng riêng cho Phải thu khách hàng (Accounts Receivable) và Phải trả nhà cung cấp (Accounts Payable)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì doanh nghiệp áp dụng mô hình REA chỉ bán hàng thu tiền ngay."
+        },
+        {
+          "id": "b",
+          "text": "Vì A/R và A/P chỉ là sự mất cân bằng tạm thời (imbalance) giữa hai sự kiện liên quan (bán hàng/nhận hàng và thu tiền/chi tiền)."
+        },
+        {
+          "id": "c",
+          "text": "Vì CSDL quan hệ không hỗ trợ lưu trữ các giá trị tiền tệ âm."
+        },
+        {
+          "id": "d",
+          "text": "Vì thông tin công nợ được lưu trực tiếp trong bảng Cash."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: Theo Chương 19 và 20, các khoản phải thu/phải trả (claims) đơn thuần phản ánh độ trễ/mất cân bằng giữa sự kiện giao hàng/nhận hàng và sự kiện thanh toán, nên có thể suy xuất chính xác bằng truy vấn đối chiếu các bảng liên quan. (Tham chiếu: Chương 20 – Mục Generating Financial Statements)",
+      "order_index": 11,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "d537e3e1-8106-4d63-a01e-72ff43ad8ab7",
+      "question_type": "single_choice",
+      "prompt": "Công ty ABC có sơ đồ REA tích hợp gồm: 7 vai trò Employee (Cashier, Salesperson, Shipping clerk...), 2 bản sao Customer, 3 bản sao Supplier, 2 Resource (Inventory, Cash), 4 Event (Purchases, Disburse Cash, Sales, Receive Cash). Giả sử mỗi Event liên kết M:N với Inventory (trừ Disburse Cash và Receive Cash), Purchases–Disburse Cash là 1:1, và Sales–Receive Cash là M:N. Cần tạo bao nhiêu bảng trong CSDL quan hệ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "9 bảng."
+        },
+        {
+          "id": "b",
+          "text": "12 bảng."
+        },
+        {
+          "id": "c",
+          "text": "15 bảng."
+        },
+        {
+          "id": "d",
+          "text": "18 bảng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng (12 bảng): Các bản sao Agent cùng loại gộp về 1 bảng mỗi loại -> 3 bảng Agent (Employees, Customers, Suppliers) + 2 bảng Resource (Inventory, Cash) + 4 bảng Event (Purchases, Disburse Cash, Sales, Receive Cash) = 9 bảng thực thể. Cộng thêm 3 bảng quan hệ M:N (Purchases–Inventory, Sales–Inventory, Sales–Receive Cash) = 12 bảng. (Tham chiếu: Chương 20 – Mục Step 1 & Problem 20.11 câu 4)",
+      "order_index": 12,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "6852fc79-988f-42ab-9e94-f3d422f26cc8",
+      "question_type": "single_choice",
+      "prompt": "Trong trường hợp của Fred's Train Shop (Bảng 20-1), thuộc tính 'Amount applied to invoice' (số tiền phân bổ cho từng hóa đơn) nên được đặt ở bảng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng Receive Cash."
+        },
+        {
+          "id": "b",
+          "text": "Bảng Sales."
+        },
+        {
+          "id": "c",
+          "text": "Bảng Customers."
+        },
+        {
+          "id": "d",
+          "text": "Bảng Sales–Receive Cash."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì khách hàng có thể trả góp nhiều lần cho một hóa đơn và một lần chuyển tiền có thể thanh toán cho nhiều hóa đơn (quan hệ M:N). Nếu đặt ở Sales hoặc Receive Cash sẽ tạo giá trị đa trị; nó là dữ kiện gắn với cả một lần thu tiền và một hóa đơn cụ thể nên thuộc bảng Sales–Receive Cash. (Tham chiếu: Chương 20 – Mục Assign Other Attributes to Appropriate Tables)",
+      "order_index": 13,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "1c3f0cf2-0df7-4242-aafa-e041feceba99",
+      "question_type": "single_choice",
+      "prompt": "Tại sao thuộc tính 'Quantity sold' (số lượng bán) lại được đặt trong bảng Sales–Inventory thay vì bảng Sales hay bảng Inventory?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì một hóa đơn bán hàng có thể gồm nhiều mặt hàng và một mặt hàng có thể xuất hiện trên nhiều hóa đơn khác nhau."
+        },
+        {
+          "id": "b",
+          "text": "Vì bảng Sales chỉ lưu trữ khóa ngoại và không cho phép chứa bất kỳ thuộc tính số nào."
+        },
+        {
+          "id": "c",
+          "text": "Vì bảng Inventory chỉ lưu số lượng tồn kho cuối kỳ."
+        },
+        {
+          "id": "d",
+          "text": "Vì 'Quantity sold' là khóa chính của bảng Sales–Inventory."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì nếu đặt ở Sales thì một hóa đơn có nhiều sản phẩm sẽ có nhiều giá trị Quantity sold; nếu đặt ở Inventory thì một sản phẩm bán qua nhiều hóa đơn cũng sẽ đa trị. Thuộc tính này mô tả cặp (Invoice number, Product number) nên thuộc bảng M:N Sales–Inventory. (Tham chiếu: Chương 20 – Mục Assign Other Attributes to Appropriate Tables)",
+      "order_index": 14,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "4f55d4fe-5da4-458e-86d9-0da64f71f412",
+      "question_type": "single_choice",
+      "prompt": "Để tính tổng Phải thu khách hàng (Total Accounts Receivable) từ CSDL REA của Fred's Train Shop (Bảng 20-1), kế toán viên cần kết hợp kết quả của chuỗi truy vấn nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Số dư đầu kỳ trong bảng Customers + Tổng (Quantity sold × Actual sale price) từ bảng Sales–Inventory − Tổng số tiền thu từ bảng Receive Cash."
+        },
+        {
+          "id": "b",
+          "text": "Tổng (Quantity sold × List price) từ bảng Inventory − Tổng tiền chi từ bảng Disburse Cash."
+        },
+        {
+          "id": "c",
+          "text": "Số dư đầu kỳ trong bảng Cash + Tổng tiền mặt thu được từ bảng Sales."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ cần truy vấn cột Balance hiện tại trực tiếp trong bảng Customers."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng theo quy trình 3 truy vấn tính Total A/R: (1) Tổng beginning account balance ở bảng Customers, (2) Cộng tổng doanh số bán mới kỳ này (Quantity sold × Actual sale price từ Sales–Inventory), (3) Trừ tổng tiền thu từ khách (Receive Cash / Sales–Receive Cash). (Tham chiếu: Chương 20 – Mục Generating Financial Statements)",
+      "order_index": 15,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "a1dd2b81-cfb6-4bca-a421-a9a887e3e412",
+      "question_type": "single_choice",
+      "prompt": "Trong tình huống Trailspan Travel Club, nhà cung cấp đôi khi hết hàng nên phải giao làm nhiều đợt cho một đơn đặt hàng (backorder), nhưng không gộp nhiều đơn đặt hàng vào một lần giao. Mối quan hệ giữa Order Inventory và Receive Inventory là gì và khóa ngoại đặt ở đâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quan hệ M:N; tạo bảng Order Inventory–Receive Inventory."
+        },
+        {
+          "id": "b",
+          "text": "Quan hệ 1:N; đặt Purchase order number làm khóa ngoại trong bảng Receive Inventory."
+        },
+        {
+          "id": "c",
+          "text": "Quan hệ 1:N; đặt Receiving report number làm khóa ngoại trong bảng Order Inventory."
+        },
+        {
+          "id": "d",
+          "text": "Quan hệ 1:1; đặt Purchase order number trong bảng Suppliers."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: Một đơn đặt hàng (Order Inventory) có thể nhận qua nhiều đợt giao (N Receive Inventory), nhưng mỗi lần giao chỉ thuộc tối đa 1 đơn hàng -> quan hệ 1:N. Do đó khóa chính của phía 1 (Purchase order number) trở thành khóa ngoại trong bảng phía N (Receive Inventory). (Tham chiếu: Chương 20 – Mục Comprehensive Problem Solution)",
+      "order_index": 16,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "fd28c83f-a6ba-4e7c-81c5-e44546f3c014",
+      "question_type": "single_choice",
+      "prompt": "Trong quá trình kiểm tra tính đầy đủ (Completeness Check), chuyên viên thiết kế Paul Stone phát hiện thuộc tính 'product discussed during sales call' chưa có bảng nào phù hợp để lưu. Hành động đúng đắn tiếp theo là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa bỏ thuộc tính này khỏi danh sách yêu cầu để giữ nguyên sơ đồ REA."
+        },
+        {
+          "id": "b",
+          "text": "Nhét tạm thuộc tính này vào bảng Customers dưới dạng chuỗi văn bản dài."
+        },
+        {
+          "id": "c",
+          "text": "Trao đổi lại với quản lý để hiểu quy trình, sau đó bổ sung thực thể sự kiện mới (Call on Customers) vào sơ đồ REA và tạo bảng tương ứng."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển thuộc tính này sang bảng Employees."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Completeness Check không chỉ giúp rà soát vị trí thuộc tính mà còn phát hiện các sự kiện kinh doanh bị bỏ sót trong sơ đồ REA ban đầu, từ đó bổ sung thực thể mới (Call on Customers với khóa chính appointment number và bảng M:N với Inventory). (Tham chiếu: Chương 20 – Mục Completeness Check)",
+      "order_index": 17,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "99072494-dc5e-4d4b-8344-0265bc4a19b9",
+      "question_type": "multi_select",
+      "prompt": "Để lập Nhật ký bán hàng truyền thống (traditional sales journal — chỉ liệt kê các giao dịch bán chịu / credit sales) từ CSDL REA của Fred's Train Shop, câu truy vấn cần sử dụng những bảng và logic nào? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tham chiếu các bảng Sales và Sales–Inventory để lấy thông tin và giá trị từng giao dịch bán hàng."
+        },
+        {
+          "id": "b",
+          "text": "Kết hợp kiểm tra với bảng Receive Cash và Sales–Receive Cash để loại trừ các giao dịch bán thu tiền ngay (cash sales)."
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ các giao dịch mà khách hàng thanh toán đủ số tiền ngay trong cùng ngày với ngày bán hàng."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ cần truy vấn duy nhất bảng Take Customer Order vì mọi đơn đặt hàng đều là bán chịu."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng: Truy vấn Sales + Sales–Inventory sẽ lấy toàn bộ giao dịch bán hàng (cả tiền mặt và bán chịu). Vì nhật ký bán hàng truyền thống chỉ ghi bán chịu, cần đối chiếu Receive Cash và Sales–Receive Cash để loại bỏ các giao dịch có cùng Customer number, cùng ngày và số tiền thanh toán bằng giá trị hóa đơn. (Tham chiếu: Chương 20 – Mục Deriving Journals from Queries)",
+      "order_index": 18,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "7fb2b43f-0a54-4857-aee0-136646a55b8b",
+      "question_type": "single_choice",
+      "prompt": "Công ty XYZ bán thiết bị thể thao với giá bán thực tế thay đổi theo các đợt khuyến mãi trong năm. Theo Bảng 20-1 và nguyên tắc REA, thuộc tính 'actual sale price' nên đặt ở bảng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng Inventory."
+        },
+        {
+          "id": "b",
+          "text": "Bảng Sales."
+        },
+        {
+          "id": "c",
+          "text": "Bảng Sales–Inventory."
+        },
+        {
+          "id": "d",
+          "text": "Bảng Customers."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Giá niêm yết (list price) ổn định đặt ở bảng Inventory, còn giá bán thực tế (actual sale price) thay đổi theo từng mặt hàng trên từng hóa đơn cụ thể nên phải đặt ở bảng quan hệ M:N Sales–Inventory. (Tham chiếu: Chương 20 – Mục Price and Cost Data & Problem 20.11 câu 5)",
+      "order_index": 19,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "2b5481d8-ff86-4b0e-8b63-e3fd85605a27",
+      "question_type": "multi_select",
+      "prompt": "Khi cần truy xuất số dư hiện tại của một tài khoản ngân hàng cụ thể (tương ứng thông tin trong Sổ cái tiền mặt) từ CSDL REA, truy vấn cần kết hợp những bảng nào? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng nguồn lực Cash (lấy Account number và Beginning-balance đầu kỳ)."
+        },
+        {
+          "id": "b",
+          "text": "Bảng sự kiện Receive Cash (tính tổng dòng tiền thu vào tài khoản đó trong kỳ)."
+        },
+        {
+          "id": "c",
+          "text": "Bảng sự kiện Disburse Cash (tính tổng dòng tiền chi ra từ tài khoản đó trong kỳ)."
+        },
+        {
+          "id": "d",
+          "text": "Bảng Take Customer Order (lấy tổng giá trị đơn đặt hàng)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng: Số dư hiện tại của một tài khoản Cash = Số dư đầu kỳ (từ bảng Cash) + Tổng thu (từ bảng Receive Cash) − Tổng chi (từ bảng Disburse Cash). Đơn đặt hàng chưa tạo ra dòng tiền nên không liên quan. (Tham chiếu: Chương 20 – Mục Ledgers)",
+      "order_index": 20,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "4021a78f-0b1c-4b01-b4ff-cea22b72ac83",
+      "question_type": "single_choice",
+      "prompt": "Để hỗ trợ báo cáo quản trị xếp lịch làm việc cho nhân viên bán hàng theo khung giờ cao điểm và gửi quảng cáo nhắm mục tiêu theo sở thích mô hình tàu hỏa (trong nhà/ngoài trời) của khách hàng, Fred nên lưu hai thuộc tính này ở đâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu thời gian bán hàng ở bảng Sales; lưu sở thích mô hình ở bảng Customers."
+        },
+        {
+          "id": "b",
+          "text": "Lưu cả hai thuộc tính ở bảng Employees."
+        },
+        {
+          "id": "c",
+          "text": "Lưu thời gian bán hàng ở bảng Cash; lưu sở thích mô hình ở bảng Inventory."
+        },
+        {
+          "id": "d",
+          "text": "Tạo một bảng mới hoàn toàn tách rời khỏi mô hình REA."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: Thời điểm giao dịch là thuộc tính của sự kiện Sales (giúp phân tích lưu lượng theo giờ), còn sở thích mô hình (indoor/outdoor layout) hay xếp hạng tín dụng (Dun & Bradstreet) là thuộc tính mô tả đối tượng khách hàng nên đặt ở bảng Customers. (Tham chiếu: Chương 20 – Mục Creating Managerial Reports)",
+      "order_index": 21,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "c7da3603-e00d-4a88-846e-03dd1dcdcf56",
+      "question_type": "single_choice",
+      "prompt": "Một sơ đồ REA có các thực thể Agent được gắn nhãn là: Receiving Clerk, Cashier, Salesperson và Supervisor. Khi triển khai thành CSDL quan hệ, cần tạo bao nhiêu bảng cho nhóm đối tượng này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4 bảng riêng biệt theo từng chức danh."
+        },
+        {
+          "id": "b",
+          "text": "2 bảng (1 bảng quản lý, 1 bảng nhân viên)."
+        },
+        {
+          "id": "c",
+          "text": "1 bảng Employees duy nhất."
+        },
+        {
+          "id": "d",
+          "text": "3 bảng (Salesperson gộp vào Customer)."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Trên sơ đồ REA tích hợp, các nhãn như Receiving Clerk, Cashier, Salesperson, Supervisor chỉ là các vai trò (roles) khác nhau của cùng một thực thể Employee nhằm giúp sơ đồ dễ đọc. Khi tạo CSDL chỉ cần 1 bảng Employees duy nhất (và dùng các khóa ngoại chỉ vai trò ở bảng Event). (Tham chiếu: Chương 20 – Mục Step 1 & Quiz câu 7)",
+      "order_index": 22,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "cd2655d4-1930-4fda-b6ac-147360cf168e",
+      "question_type": "single_choice",
+      "prompt": "Phát biểu nào sau đây là SAI (không đúng) về một cơ sở dữ liệu quan hệ có cấu trúc tốt (well-structured relational database)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi thuộc tính trong mọi bảng đều phải là đơn trị (single-valued)."
+        },
+        {
+          "id": "b",
+          "text": "Mọi bảng đều phải có một khóa chính duy nhất (unique primary key)."
+        },
+        {
+          "id": "c",
+          "text": "Mọi thuộc tính không khóa phải mô tả đối tượng của khóa chính hoặc là khóa ngoại."
+        },
+        {
+          "id": "d",
+          "text": "Mọi bảng trong cơ sở dữ liệu đều bắt buộc phải có ít nhất một khóa ngoại."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d là phát biểu SAI (đáp án cần chọn) vì không phải bảng nào cũng bắt buộc có khóa ngoại (ví dụ: bảng Cash, Inventory hoặc Employees trong nhiều mô hình không có khóa ngoại). Các đáp án a, b, c đều là nguyên tắc đúng. (Tham chiếu: Chương 20 – Quiz câu 9)",
+      "order_index": 23,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "a66a94a2-f342-4d77-bbae-4f5991de6aa7",
+      "question_type": "single_choice",
+      "prompt": "Giữa hai sự kiện tuần tự Sales và Receive Cash có mối quan hệ 1:1 (không nhận đặt cọc trước: Sales có bản số tối thiểu 0 tới Receive Cash; Receive Cash có bản số tối thiểu 1 tới Sales). Nên đặt khóa ngoại ở đâu để tối ưu hiệu quả cập nhật và kiểm soát nội bộ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt Remittance number làm khóa ngoại trong bảng Sales."
+        },
+        {
+          "id": "b",
+          "text": "Đặt Invoice number (khóa chính của sự kiện xảy ra trước) làm khóa ngoại trong bảng Receive Cash (sự kiện xảy ra sau)."
+        },
+        {
+          "id": "c",
+          "text": "Tạo bảng trung gian Sales–Receive Cash dù quan hệ là 1:1."
+        },
+        {
+          "id": "d",
+          "text": "Đặt cả hai khóa ngoại vào bảng Customers."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: Trong quan hệ 1:1 giữa hai sự kiện nối tiếp, đặt khóa chính của sự kiện xảy ra trước (Sales) làm khóa ngoại trong bảng sự kiện xảy ra sau (Receive Cash) giúp khi thu tiền chỉ cần cập nhật bảng Receive Cash (không cần quyền ghi vào bảng Sales), qua đó tăng cường kiểm soát nội bộ (internal control). (Tham chiếu: Chương 20 – Mục Using Foreign Keys to Implement 1:1 Relationships)",
+      "order_index": 24,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "7258c867-c53c-4cc6-9764-8e3b00637e57",
+      "question_type": "single_choice",
+      "prompt": "Trong CSDL quan hệ của một công ty bán lẻ triển khai theo mô hình REA (tích hợp cả chu trình Doanh thu và Chi phí), số lượng tồn kho hiện tại giữa kỳ (current quantity-on-hand) của một mặt hàng nên được lưu ở bảng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu trong bảng Inventory."
+        },
+        {
+          "id": "b",
+          "text": "Lưu trong bảng Sales–Inventory."
+        },
+        {
+          "id": "c",
+          "text": "Lưu trong bảng Receive Inventory–Inventory."
+        },
+        {
+          "id": "d",
+          "text": "Không lưu ở bảng nào cả (tính toán động qua truy vấn)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: Số lượng tồn kho hiện tại là dữ liệu lũy kế/tính toán được (cumulative/calculable data). Bảng Inventory chỉ lưu 'beginning quantity-on-hand' đầu kỳ; tồn kho hiện tại được tính bằng: Tồn đầu kỳ + Tổng nhập (Receive Inventory–Inventory) − Tổng xuất bán (Sales–Inventory). (Tham chiếu: Chương 20 – Mục Cumulative and Calculable Data & Problem 20.11 câu 6)",
+      "order_index": 25,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "6a0d4bd2-9e31-4953-887b-4448da9c745d",
+      "question_type": "multi_select",
+      "prompt": "Khi phân tích kỹ Bảng 20-1 của Fred's Train Shop, những chi tiết nào sau đây phản ánh đúng cấu trúc thực tế của hệ thống? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng Disburse Cash chứa tới hai khóa ngoại trỏ về bảng Employees: employee number (payee) và employee number (signer)."
+        },
+        {
+          "id": "b",
+          "text": "Địa chỉ đầy đủ (city, state) không lưu trực tiếp trong bảng Customers và Suppliers mà tách zip code làm khóa ngoại trỏ sang bảng Address."
+        },
+        {
+          "id": "c",
+          "text": "Bảng Receive Inventory không cần khóa ngoại purchase order number vì không liên kết với Order Inventory."
+        },
+        {
+          "id": "d",
+          "text": "Bảng Time Worked có khóa ngoại paycheck number liên kết tới bảng Disburse Cash."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án a, b, d đúng theo Bảng 20-1 và chú thích (a) dưới Bảng 20-1. Đáp án c sai vì trong Bảng 20-1, bảng Receive Inventory có cả purchase order number và check number làm khóa ngoại. (Tham chiếu: Chương 20 – Bảng 20-1)",
+      "order_index": 26,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "5e19b688-feae-4852-ab7a-5f3727cd1dd8",
+      "question_type": "single_choice",
+      "prompt": "Tại sao trong Hình 20-4 của Fred's Train Shop, quy tắc số 4 (mọi Resource phải nối với ít nhất 1 Event tăng và 1 Event giảm) tạm thời CHƯA được thỏa mãn hoàn toàn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì thực thể Cash chỉ nối với Receive Cash mà chưa nối với Disburse Cash."
+        },
+        {
+          "id": "b",
+          "text": "Vì thực thể Employee Time mới chỉ nối với sự kiện tăng (Time Worked) mà chưa có sự kiện giảm (Time Used - sẽ học ở Chương 21)."
+        },
+        {
+          "id": "c",
+          "text": "Vì thực thể Inventory thiếu sự kiện Order Inventory."
+        },
+        {
+          "id": "d",
+          "text": "Vì bảng Employees không nối với bất kỳ Resource nào."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: Sách giáo khoa chỉ rõ Hình 20-4 về mặt kỹ thuật chưa hoàn chỉnh theo Quy tắc 4 đối với Employee Time vì mới có sự kiện 'Get' (Time Worked) mà chưa vẽ sự kiện 'Give' (Time Used) — phần sẽ được hoàn thiện ở Chương 21. (Tham chiếu: Chương 20 – Mục Validating the Accuracy of Integrated REA Diagrams)",
+      "order_index": 27,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "be0f87fa-c515-4c74-b20f-4e71e1a92589",
+      "question_type": "single_choice",
+      "prompt": "Fred's Train Shop sử dụng một tài khoản ngân hàng chung cho chi phí hoạt động/mua hàng và một tài khoản ngân hàng riêng cho trả lương. Vì sao Hình 20-4 vẫn chỉ vẽ MỘT thực thể Disburse Cash thay vì hai thực thể Disburse Cash riêng biệt?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hai tài khoản ngân hàng là hai dòng dữ liệu (instances) khác nhau trong cùng bảng nguồn lực Cash, còn bản chất sự kiện chi tiền vẫn là một loại sự kiện Disburse Cash."
+        },
+        {
+          "id": "b",
+          "text": "Vì hệ quản trị CSDL quan hệ chỉ cho phép tối đa 7 bảng sự kiện trong một sơ đồ."
+        },
+        {
+          "id": "c",
+          "text": "Vì tài khoản trả lương không cần ghi nhận vào bảng Cash."
+        },
+        {
+          "id": "d",
+          "text": "Vì nhân viên và nhà cung cấp dùng chung một mã số định danh."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: Các tài khoản ngân hàng khác nhau được phân biệt bằng từng dòng (Account number) trong bảng Cash (và liên kết qua khóa ngoại Account number trong Disburse Cash). Sự kiện chi tiền có cấu trúc dữ liệu giống nhau nên gộp chung vào một thực thể Disburse Cash. (Tham chiếu: Chương 20 – Discussion Question 20.6)",
+      "order_index": 28,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "4d675c29-bca5-4ac6-b185-998adf3cac21",
+      "question_type": "multi_select",
+      "prompt": "Trong Bảng 20-1, tại sao các bảng Inventory, Customers và Suppliers đều phải lưu thuộc tính số dư đầu kỳ ('beginning quantity-on-hand' hoặc 'beginning account balance')? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì các bảng sự kiện (Event tables) bị làm trống vào đầu mỗi năm tài chính mới."
+        },
+        {
+          "id": "b",
+          "text": "Để làm mốc cơ sở cộng/trừ với các giao dịch phát sinh trong kỳ nhằm tính ra số dư tồn kho hoặc công nợ hiện tại."
+        },
+        {
+          "id": "c",
+          "text": "Vì các bảng Resource và Agent lưu giữ thông tin thường trực được chuyển tiếp từ năm tài chính trước sang năm mới."
+        },
+        {
+          "id": "d",
+          "text": "Để thay thế hoàn toàn nhu cầu phải ghi nhận các giao dịch phát sinh trong năm."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng: Bảng Event thường được dọn trống vào đầu mỗi năm tài chính mới, trong khi bảng Resource và Agent lưu thông tin dài hạn (permanent information) chuyển tiếp giữa các kỳ. Do đó cần số dư đầu kỳ làm điểm xuất phát để truy vấn số dư hiện tại. (Tham chiếu: Chương 20 – Mục Ledgers & Discussion Question 20.7)",
+      "order_index": 29,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "65baf963-53b3-4649-9fce-f9e83afebe2a",
+      "question_type": "single_choice",
+      "prompt": "Khi viết truy vấn lập Nhật ký chi tiền (Cash Disbursements Journal) cho các khoản chi không liên quan đến tiền lương (non-payroll) từ Hình 20-4 và Bảng 20-1, điều kiện lọc nào là phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lọc bảng Disburse Cash các dòng có giá trị Supplier number khác rỗng (hoặc loại trừ các dòng có employee number (payee) khác rỗng)."
+        },
+        {
+          "id": "b",
+          "text": "Lọc bảng Disburse Cash tất cả các dòng có Account number."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ truy vấn bảng Time Worked và nhân với Pay rate."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ toàn bộ các dòng có Check number."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: Vì Disburse Cash được gộp từ chu trình Chi phí (trả Supplier) và chu trình Tiền lương (trả Employee payee), nên các khoản chi không phải tiền lương là những dòng có Supplier number (và để trống employee number (payee)). (Tham chiếu: Chương 20 – Mục Deriving Journals from Queries & Discussion Question 20.1)",
+      "order_index": 30,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "9129dcde-634f-4975-90b9-ab0b4ca3ee23",
+      "front_text": "3 bước tổng quát để biến các sơ đồ REA riêng lẻ thành một hệ thống thông tin kế toán (AIS) hoàn chỉnh là gì?",
+      "back_text": "1) Tích hợp các sơ đồ REA từng chu trình thành mô hình dữ liệu toàn doanh nghiệp; 2) Thiết kế tập bảng CSDL quan hệ từ mô hình tích hợp; 3) Viết truy vấn (queries) để lập báo cáo tài chính và báo cáo quản trị. Mẹo nhớ: Tích hợp -> Tạo bảng -> Truy vấn.",
+      "hint": "Ba bước triển khai AIS",
+      "order_index": 1,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "1d549c14-9cb2-4903-9fc5-68bf939bf8c3",
+      "front_text": "Vì sao sơ đồ REA tích hợp lại gộp các thực thể Resource và Event trùng lặp nhưng giữ nguyên nhiều bản sao của thực thể Agent?",
+      "back_text": "Gộp Resource và Event để thấy toàn cảnh vòng đời nguồn lực (nhận vào & xuất ra), còn giữ nhiều bản sao Agent (như Employee ở các vai trò khác nhau) giúp tránh các đường nối cắt chéo, tăng tính dễ đọc của sơ đồ.",
+      "hint": "Gộp RE, giữ nhiều A",
+      "order_index": 2,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "58578ba9-3775-47ff-8b91-707b7c3885c6",
+      "front_text": "Việc gộp thực thể Resource trùng lặp (như Inventory) giữa hai chu trình có làm thay đổi các cặp bản số (cardinalities) không? Vì sao?",
+      "back_text": "KHÔNG làm thay đổi bản số. Vì một thể hiện của Resource (ví dụ 1 mã hàng) có thể liên kết đồng thời với cả sự kiện nhập (chu trình Chi phí) và sự kiện bán (chu trình Doanh thu).",
+      "hint": "Gộp Resource và bản số",
+      "order_index": 3,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "0863157e-0243-4ac1-a9e8-ad7f4a7d98ba",
+      "front_text": "Việc gộp thực thể Event trùng lặp (như Disburse Cash) giữa hai chu trình làm thay đổi bản số như thế nào?",
+      "back_text": "Làm đổi bản số tối thiểu từ 1 thành 0 đối với các Event khác và Agent đối tác liên kết với Event được gộp. Ví dụ: Một tờ séc trả cho Supplier HOẶC Employee, không thể đồng thời cho cả hai.",
+      "hint": "Gộp Event đổi min thành 0",
+      "order_index": 4,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "5aa57dc6-cb87-4905-a113-d4af734928e3",
+      "front_text": "Trong chu trình Tiền lương (Hình 20-3), vì sao thực thể Employee Time được vẽ nét đứt và hầu như không tạo bảng trong CSDL?",
+      "back_text": "Vì thời gian lao động không thể lưu kho (stored) như hàng hóa hay tiền mặt; mọi dữ liệu thực tiễn (số giờ làm, cách sử dụng) đều đã nằm trong sự kiện Time Worked và Time Used.",
+      "hint": "Thực thể nét đứt tiền lương",
+      "order_index": 5,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "c8947f3b-4c25-4b36-abd4-d0da0a34718d",
+      "front_text": "Bản số giữa Time Worked và Disburse Cash trong chu trình tiền lương (Hình 20-3) là gì và phản ánh chính sách nào?",
+      "back_text": "Quan hệ 1:N (1 Disburse Cash trả cho nhiều ngày Time Worked; 1 Time Worked gắn với tối đa 1 kỳ trả lương). Phản ánh chính sách: ghi nhận giờ làm hàng ngày, trả lương định kỳ, trả sau khi làm (không ứng trước, không trả góp).",
+      "hint": "Quan hệ Time Worked",
+      "order_index": 6,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "1c9d2464-9417-4a2e-b3de-8f3ca996146a",
+      "front_text": "Quy tắc 1 & 2 trong 6 quy tắc kiểm chứng sơ đồ REA tích hợp là gì?",
+      "back_text": "Quy tắc 1: Mọi Event phải liên kết với ít nhất 1 Resource. Quy tắc 2: Mọi Event phải liên kết với 2 Agent tham gia vào sự kiện đó (1 tác nhân nội bộ, 1 tác nhân bên ngoài).",
+      "hint": "Liên kết tối thiểu của Event",
+      "order_index": 7,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "eb844336-9f4f-41a9-98fd-9ad84fa6f42c",
+      "front_text": "Quy tắc 3 & 4 trong 6 quy tắc kiểm chứng sơ đồ REA tích hợp là gì?",
+      "back_text": "Quy tắc 3 (Tính đối ngẫu kinh tế): Mọi Event làm giảm nguồn lực ('Give') phải nối với 1 Event nhận nguồn lực ('Get'). Quy tắc 4: Mọi Resource phải nối với ít nhất 1 Event tăng và 1 Event giảm.",
+      "hint": "Đối ngẫu và vòng đời Resource",
+      "order_index": 8,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "c5469b88-f59b-458a-ac14-12d6877e309d",
+      "front_text": "Quy tắc 5 & 6 trong 6 quy tắc kiểm chứng sơ đồ REA tích hợp xử lý tình huống liên kết loại trừ nhau như thế nào?",
+      "back_text": "Nếu Event A có thể nối với nhiều Event (Quy tắc 5) hoặc nhiều Agent (Quy tắc 6) nhưng không thể nối đồng thời với tất cả chúng cùng lúc, thì bản số tối thiểu tới mỗi Event/Agent đó phải là 0.",
+      "hint": "Bản số khi loại trừ",
+      "order_index": 9,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "0263ea1b-550a-4896-b689-7565fb8fe405",
+      "front_text": "3 bước triển khai một sơ đồ REA thành cơ sở dữ liệu quan hệ là gì?",
+      "back_text": "Bước 1: Tạo bảng cho mỗi thực thể riêng biệt và mỗi quan hệ M:N; Bước 2: Gán khóa chính và các thuộc tính vào từng bảng; Bước 3: Dùng khóa ngoại để triển khai các quan hệ 1:1 và 1:N.",
+      "hint": "Ba bước tạo bảng từ REA",
+      "order_index": 10,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "f177e82f-b2df-42e1-9f6b-6a740d3b0fec",
+      "front_text": "Tại sao thiết kế CSDL từ cùng một khung REA lại khác nhau giữa các doanh nghiệp?",
+      "back_text": "Vì mỗi doanh nghiệp có chính sách kinh doanh khác nhau dẫn đến bản số khác nhau (ví dụ: Sales–Receive Cash có thể là 1:1 ở nơi bán thu ngay nhưng là M:N ở nơi cho trả góp), làm thay đổi số lượng bảng và vị trí thuộc tính.",
+      "hint": "Ảnh hưởng của chính sách",
+      "order_index": 11,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "ce04c522-5d48-4dbf-a9e5-69057cea2a48",
+      "front_text": "Khi sơ đồ REA có nhiều vai trò nhân viên (Cashier, Salesperson, Supervisor, Purchasing Clerk), cần tạo bao nhiêu bảng Agent cho nhân viên?",
+      "back_text": "Chỉ tạo DUY NHẤT 1 bảng Employees. Các nhãn vai trò trên sơ đồ chỉ giúp làm rõ ngữ cảnh nghiệp vụ, không phải các thực thể tách biệt.",
+      "hint": "Nhiều vai trò nhân viên",
+      "order_index": 12,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "753f8e06-eb68-4ae9-a041-3edbb59549ea",
+      "front_text": "Quy ước đặt tên cho các bảng biểu diễn mối quan hệ M:N trong Bảng 20-1 là gì?",
+      "back_text": "Ghép tên hai thực thể liên kết bằng dấu gạch nối (ví dụ: Sales–Inventory, Sales–Receive Cash) để dễ kiểm tra đối chiếu với sơ đồ REA khi viết truy vấn.",
+      "hint": "Tên bảng quan hệ M:N",
+      "order_index": 13,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "6f02a383-3390-479c-bb2a-0273e9a25201",
+      "front_text": "Concatenated key (Khóa ghép) là gì và dùng ở đâu?",
+      "back_text": "Là khóa chính gồm 2 hay nhiều khóa chính của các bảng khác ghép lại, dùng làm định danh duy nhất cho mỗi dòng trong bảng quan hệ M:N (ví dụ: Invoice number + Product number trong bảng Sales–Inventory).",
+      "hint": "Khóa chính của bảng M:N",
+      "order_index": 14,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "5b05f604-36c0-4fe7-92a3-7e7f03f871bd",
+      "front_text": "Thuộc tính 'Amount applied to invoice' nên đặt ở bảng nào? Vì sao?",
+      "back_text": "Đặt ở bảng M:N Sales–Receive Cash. Vì một lần thu tiền có thể trả cho nhiều hóa đơn và một hóa đơn có thể được trả góp nhiều lần; đặt ở Sales hoặc Receive Cash sẽ bị đa trị.",
+      "hint": "Vị trí số tiền phân bổ",
+      "order_index": 15,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "cf32d174-5f97-4797-8fa3-caa30e46ddd1",
+      "front_text": "Thuộc tính 'Quantity sold' (số lượng bán) đặt ở bảng nào?",
+      "back_text": "Đặt ở bảng M:N Sales–Inventory, vì nó là thông tin gắn với một sản phẩm cụ thể trên một hóa đơn bán hàng cụ thể.",
+      "hint": "Vị trí số lượng bán",
+      "order_index": 16,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "58a3cc7d-571f-4664-aa41-45fa6785c5f3",
+      "front_text": "Quy tắc phân bổ dữ liệu giá cả và chi phí (Price and Cost Data) giữa Resource/Agent và Event/M:N là gì?",
+      "back_text": "Dữ liệu ổn định theo thời gian (list price, standard cost) lưu ở bảng Resource/Agent; dữ liệu biến đổi theo thời gian/giao dịch (actual sale price, actual unit cost) lưu ở bảng Event hoặc bảng M:N.",
+      "hint": "Phân bổ giá cả, chi phí",
+      "order_index": 17,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "f7461eaf-da5a-48c8-a79c-8452ddaa081c",
+      "front_text": "Tại sao không lưu 'current quantity-on-hand' (tồn kho hiện tại) trong bảng Inventory và 'total amount of sale' trong bảng Sales?",
+      "back_text": "Vì đây là dữ liệu lũy kế/có thể tính toán được (cumulative/calculable data). Có thể suy xuất động bằng truy vấn (Tồn đầu kỳ + Tổng nhập − Tổng xuất; hoặc SUM(Quantity sold × Actual sale price)), tránh dư thừa và sai lệch cập nhật.",
+      "hint": "Dữ liệu lũy kế",
+      "order_index": 18,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "56c9c5af-6db7-4dec-b357-4a6be3a3c59c",
+      "front_text": "Cách triển khai mối quan hệ 1:1 giữa hai sự kiện tuần tự bằng khóa ngoại để tối ưu kiểm soát nội bộ?",
+      "back_text": "Đưa khóa chính của sự kiện xảy ra TRƯỚC làm khóa ngoại trong bảng của sự kiện xảy ra SAU (ví dụ: đưa Invoice number vào bảng Receive Cash). Nhân viên thu tiền chỉ cần cập nhật bảng Receive Cash mà không cần quyền sửa bảng Sales.",
+      "hint": "Khóa ngoại cho quan hệ 1:1",
+      "order_index": 19,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "ba6bd99c-8721-4b12-917c-3fb0364e7e5b",
+      "front_text": "Quy tắc duy nhất để triển khai mối quan hệ 1:N bằng khóa ngoại là gì?",
+      "back_text": "Khóa chính của thực thể ở phía '1' (có thể liên kết với nhiều thể hiện của bảng kia) BẮT BUỘC phải trở thành khóa ngoại trong bảng ở phía 'N' (ví dụ: Customer number nằm trong bảng Sales).",
+      "hint": "Khóa ngoại cho quan hệ 1:N",
+      "order_index": 20,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "195a6a8c-42bb-48d3-a956-ade5c53fa4dc",
+      "front_text": "Tại sao quan hệ M:N không thể triển khai bằng khóa ngoại trực tiếp giữa hai bảng?",
+      "back_text": "Vì dù đặt khóa chính của bảng nào vào bảng kia thì cột khóa ngoại đó cũng sẽ phải chứa nhiều giá trị trên một dòng (multivalued), vi phạm yêu cầu bảng phẳng (flat file) của CSDL quan hệ.",
+      "hint": "Lý do M:N cần bảng riêng",
+      "order_index": 21,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "fdcc1cbd-a9c2-43d0-a17b-bb977fe14d74",
+      "front_text": "Completeness Check (Kiểm tra tính đầy đủ) ở Bước 2-3 có tác dụng gì ngoài việc soát lỗi gán thuộc tính?",
+      "back_text": "Giúp phát hiện các thực thể sự kiện bị bỏ sót trong sơ đồ REA ban đầu. Ví dụ: Thuộc tính 'product discussed during sales call' chưa có chỗ chứa -> phát hiện cần thêm sự kiện 'Call on Customers'.",
+      "hint": "Phát hiện thiếu thực thể REA",
+      "order_index": 22,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "aed65bc8-5580-4ab0-a45b-da3e70253757",
+      "front_text": "3 tiêu chí kiểm tra độ chính xác cuối cùng của một CSDL quan hệ chuẩn từ mô hình REA là gì?",
+      "back_text": "1) Mỗi bảng có một khóa chính; 2) Mọi thuộc tính không khóa phải mô tả thực thể của khóa chính hoặc là khóa ngoại; 3) Mọi thuộc tính trong mọi bảng đều đơn trị (single-valued).",
+      "hint": "Ba tiêu chí CSDL chuẩn",
+      "order_index": 23,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "ec6e140f-13d1-4c7b-8f68-3798d2b500b7",
+      "front_text": "Mỗi bảng trong CSDL quan hệ triển khai từ REA có bắt buộc phải có khóa ngoại không?",
+      "back_text": "KHÔNG. Mọi bảng đều phải có khóa chính, nhưng không phải bảng nào cũng bắt buộc có khóa ngoại (ví dụ: Cash, Inventory, Employees).",
+      "hint": "Bảng không có khóa ngoại",
+      "order_index": 24,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "cf8bc0a9-4a14-4f22-ab38-45cf9c8540ab",
+      "front_text": "Thông tin của Nhật ký (Journals) nằm ở đâu trong CSDL REA và cách tạo Nhật ký bán hàng truyền thống (chỉ ghi bán chịu)?",
+      "back_text": "Nằm trong các bảng Event (và M:N). Để lập Sales Journal truyền thống, truy vấn Sales + Sales–Inventory đồng thời đối chiếu Receive Cash & Sales–Receive Cash để loại bỏ các giao dịch bán thu tiền ngay cùng ngày.",
+      "hint": "Truy xuất Nhật ký từ REA",
+      "order_index": 25,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "2d1c7c2a-529d-4a7f-94da-a49b9c8806d7",
+      "front_text": "Thông tin của Sổ cái (Ledgers) được truy xuất từ những loại bảng nào trong CSDL REA?",
+      "back_text": "Kết hợp bảng Resource (chứa thông tin thường trực và số dư đầu kỳ) với các bảng Event tăng/giảm (và bảng M:N giữa chúng) để tính số dư lũy kế hiện tại.",
+      "hint": "Truy xuất Sổ cái từ REA",
+      "order_index": 26,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "3b0102dc-8b8f-4696-b448-ae42c16cd68f",
+      "front_text": "Tại sao Accounts Receivable và Accounts Payable không phải là thực thể trong sơ đồ REA?",
+      "back_text": "Vì chúng chỉ là 'claims' — phản ánh sự mất cân bằng giữa hai sự kiện liên quan (bán/mua hàng chưa thanh toán), nên được tính bằng truy vấn thay vì lưu thành bảng riêng.",
+      "hint": "Bản chất A/R và A/P",
+      "order_index": 27,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "95ecfdbb-604c-45f6-8bf2-7dac3eb670a8",
+      "front_text": "Công thức 3 truy vấn để tính Tổng Phải thu khách hàng (Total Accounts Receivable) trong CSDL REA?",
+      "back_text": "Total A/R = (1) Tổng số dư đầu kỳ ở bảng Customers + (2) Tổng doanh số bán mới (Quantity sold × Actual sale price ở Sales–Inventory) − (3) Tổng tiền thu từ khách (cột amount ở Receive Cash).",
+      "hint": "Ba truy vấn tính A/R",
+      "order_index": 28,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "49b50530-50c5-4875-8e89-143764b1af91",
+      "front_text": "Vì sao các bảng Inventory, Customers, Suppliers trong Bảng 20-1 đều có cột số dư đầu kỳ (beginning balance)?",
+      "back_text": "Vì các bảng Event thường được làm trống vào đầu năm tài chính mới, còn Resource/Agent lưu thông tin dài hạn chuyển tiếp giữa các năm, nên cần số dư đầu kỳ để cộng/trừ ra số dư hiện tại.",
+      "hint": "Vai trò số dư đầu kỳ",
+      "order_index": 29,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "0b61ab75-cda4-45d9-bb82-a3350c476959",
+      "front_text": "Cách CSDL REA hỗ trợ tạo Báo cáo quản trị (Managerial Reports) vượt trội hơn hệ thống kế toán truyền thống?",
+      "back_text": "Tích hợp liền mạch dữ liệu tài chính và phi tài chính (như giờ bán hàng để xếp ca, sở thích khách hàng) cũng như dữ liệu bên ngoài (xếp hạng tín dụng Dun & Bradstreet, đánh giá nhà cung cấp) ngay trong cùng các bảng.",
+      "hint": "Tích hợp dữ liệu quản trị",
+      "order_index": 30,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "a076cd87-4688-4c44-8d02-0a904f48b03a",
+      "front_text": "Cách lưu trữ địa chỉ (Address) chuẩn trong bảng Customers và Suppliers theo chú thích Bảng 20-1?",
+      "back_text": "Chỉ lưu street address và zip code trong bảng Customers/Suppliers; zip code đóng vai trò là khóa ngoại trỏ tới một bảng 'Address' riêng chứa city và state để tránh dư thừa dữ liệu.",
+      "hint": "Chuẩn hóa địa chỉ",
+      "order_index": 31,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "aa3e0e1c-aa12-491f-8ad6-bf25289ef745",
+      "front_text": "Trong Bảng 20-1, tại sao bảng Disburse Cash lại có tới 2 khóa ngoại cùng trỏ về bảng Employees?",
+      "back_text": "Vì nhân viên có thể tham gia với 2 vai trò khác nhau trong cùng sự kiện chi tiền: employee number (payee - người nhận lương) và employee number (signer - người ký séc/thu ngân).",
+      "hint": "Hai khóa ngoại Employee",
+      "order_index": 32,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "1442fa2f-128f-4b38-819b-6e77b87ba128",
+      "front_text": "Trong bài toán Trailspan Travel Club, chính sách 'giao hàng từng phần khi thiếu hàng (backorder)' và 'chỉ xuất hàng khi đủ trọn đơn cho khách' tạo ra bản số nào?",
+      "back_text": "Chu trình Chi phí: Order Inventory–Receive Inventory là 1:N (vì nhà cung cấp giao nhiều lần cho 1 đơn đặt). Chu trình Doanh thu: Take Customer Order–Sales là 1:1 (vì chỉ giao 1 lần khi đủ hàng).",
+      "hint": "Backorder vs giao trọn đơn",
+      "order_index": 33,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "4f940f1b-124c-4d48-be5a-49aa40541017",
+      "front_text": "Trong CSDL REA, mối quan hệ giữa các bảng Agent và Event thường có bản số gì?",
+      "back_text": "Thường là 1:N (tối thiểu 1 ở phía Agent vì mỗi sự kiện phải gắn với 1 tác nhân; tối thiểu 0 ở phía Event để lưu được nhân viên/khách hàng mới chưa phát sinh giao dịch và khi bảng Event trống đầu năm).",
+      "hint": "Bản số chuẩn Agent - Event",
+      "order_index": 34,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "9f0931d6-de7f-4daa-a3e2-f5c9751277af",
+      "front_text": "Làm sao phân biệt các tài khoản ngân hàng khác nhau (ví dụ tài khoản chi hoạt động vs tài khoản trả lương) nếu chỉ có 1 thực thể Disburse Cash?",
+      "back_text": "Mỗi tài khoản ngân hàng là một dòng (Account number) trong bảng Cash; bảng Disburse Cash dùng khóa ngoại Account number để ghi nhận khoản chi được rút từ tài khoản nào.",
+      "hint": "Phân biệt tài khoản ngân hàng",
+      "order_index": 35,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    },
+    {
+      "id": "29b56ad4-5b2e-4ba9-aeaa-0ef86e5f0efb",
+      "front_text": "Ngoài cơ sở dữ liệu quan hệ (relational databases), mô hình dữ liệu REA còn có thể dùng để thiết kế loại cơ sở dữ liệu nào?",
+      "back_text": "Cơ sở dữ liệu hướng đối tượng (object-oriented databases). Chương 20 tập trung vào CSDL quan hệ vì chúng phổ biến để hỗ trợ hệ thống xử lý giao dịch (TPS).",
+      "hint": "Loại CSDL khác hỗ trợ REA",
+      "order_index": 36,
+      "chapter_id": "11ba332f-0c28-41ce-891e-ee5bd8f78b89"
+    }
+  ],
+  "reading": {
+    "id": "029a2664-5610-4ea6-be5f-ba4fb062a08b",
+    "title": "From Cycle Diagrams to Relational Tables: Implementing and Querying the REA Data Model",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Individual business-cycle diagrams built on the Resources-Events-Agents (REA) framework capture localized give-to-get economic exchanges, yet they reveal only a fragmented view of organizational assets. A revenue-cycle model shows inventory leaving the firm in exchange for cash, whereas an expenditure-cycle model shows how inventory is procured and paid for. To construct a unified, enterprise-wide data model, database designers must merge redundant resource and event entities that appear across multiple cycles while retaining separate copies of agent entities to prevent visual clutter and crossing relationship lines. Crucially, merging a shared resource such as Inventory leaves existing cardinalities intact because the same resource can participate in events across different cycles. By contrast, merging a shared event such as Disburse Cash forces minimum cardinalities with adjacent events and external agents to drop from one to zero, since a single check or electronic transfer cannot simultaneously settle a supplier invoice and an employee paycheck."
+      },
+      {
+        "label": "B",
+        "text": "Before translating an integrated REA diagram into database tables, designers must validate it against six structural rules. Every event must link to at least one resource and to two participating agents, while every resource-disposition event must pair with a resource-acquisition event. Moreover, every resource must connect to at least one increment event and one decrement event. When an event can associate with multiple alternative events or agents—but never all of them at once—the diagram must specify a minimum cardinality of zero on those links. Interestingly, human labor introduces a practical exception: although Employee Time represents a conceptual resource acquired through Time Worked events, time cannot be warehoused like physical inventory. Because all relevant facts, such as hours worked and task allocation, reside within event records, the Employee Time entity is drawn with dotted lines and is almost never implemented as a physical database table."
+      },
+      {
+        "label": "C",
+        "text": "Converting a validated REA diagram into a well-structured relational database proceeds in three systematic stages that naturally eliminate update, insert, and delete anomalies. First, designers create one table for each distinct entity and one separate table for each many-to-many (M:N) relationship. Distinct employee roles such as salesperson, cashier, and supervisor collapse into a single Employees table rather than spawning redundant agent tables. Second, designers assign primary keys and descriptive attributes. While entity tables typically rely on a single numeric identifier, M:N relationship tables require concatenated keys combining the primary keys of both linked entities. Attribute placement follows strict temporal logic: stable facts such as list prices belong in resource tables, whereas time-varying figures such as actual sale prices and quantities sold belong in event or M:N tables. Furthermore, cumulative or calculable figures—including current quantity-on-hand and total invoice amounts—are omitted because queries can derive them dynamically."
+      },
+      {
+        "label": "D",
+        "text": "In the third implementation stage, designers deploy foreign keys to represent one-to-one (1:1) and one-to-many (1:N) relationships. For 1:N links, the primary key on the 'one' side must become a foreign key inside the table on the 'many' side; reversing this placement would force multiple values into a single cell and violate relational flat-file rules. For sequential 1:1 events, placing the primary key of the earlier event as a foreign key in the subsequent event enhances internal control by isolating table update permissions. Designers then perform a completeness check against user requirements, which occasionally uncovers unmapped attributes—such as products demonstrated during a sales call—that require adding new event entities to the REA model."
+      },
+      {
+        "label": "E",
+        "text": "Once populated, an REA-based relational database replaces traditional accounting artifacts without storing separate journal, ledger, or claim tables. Chronological journals are generated by querying event tables; for example, a traditional credit sales journal joins Sales with Receive Cash records to filter out cash sales settled on the same day. General ledger balances are computed by combining beginning resource balances with period increment and decrement events. Likewise, Accounts Receivable and Accounts Payable are never stored as standalone entities because they merely reflect temporary imbalances between delivery and payment events. Instead, three targeted queries sum beginning customer or supplier balances, add new period transactions, and subtract cash settlements. Because financial records coexist with nonfinancial attributes such as transaction timestamps and external credit ratings, managers can extract both statutory statements and custom operational reports from one integrated source."
+      }
+    ],
+    "word_count": 686,
+    "estimated_minutes": 6,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Kết hợp 3 dạng bài IELTS Academic khác nhau về engine: (1) TRUE/FALSE/NOT GIVEN (engine: choice) kiểm tra khả năng phân biệt chi tiết chính xác về việc gộp Resource vs Event, thực thể Employee Time và tính toán công nợ; (2) Matching Features (engine: matching) đối chiếu từng cơ chế thiết kế CSDL (khóa ghép, khóa ngoại 1:N, khóa ngoại 1:1, dữ liệu biến đổi theo thời gian, bản số tối thiểu bằng 0) với vai trò tương ứng; và (3) Flow Chart Completion (engine: structured_gap) tái hiện quy trình 4 bước từ kiểm chứng sơ đồ REA tích hợp đến truy xuất báo cáo tài chính.",
+    "sections": [
+      {
+        "id": "7b0bbb76-9e02-46ac-87f6-0322e7adf05f",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "a29b6113-eec9-4635-a676-0504e0e57851",
+            "order_index": 1,
+            "prompt": "When merging separate business-cycle diagrams into an enterprise-wide REA model, duplicate agent entities are consolidated into a single symbol to simplify the layout.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "To construct a unified, enterprise-wide data model, database designers must merge redundant resource and event entities that appear across multiple cycles while retaining separate copies of agent entities to prevent visual clutter and crossing relationship lines."
+            },
+            "explanation": "Đoạn A nêu rõ chỉ gộp các thực thể resource và event trùng lặp, còn các bản sao của agent vẫn được giữ riêng (retaining separate copies) để tránh rối mắt và cắt chéo đường nối."
+          },
+          {
+            "id": "a08a91ee-4ce2-4c1c-802c-8512f2ca27e1",
+            "order_index": 2,
+            "prompt": "Employee Time is typically omitted as a physical table in relational databases because time cannot be stored and its relevant details are already captured in event records.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Because all relevant facts, such as hours worked and task allocation, reside within event records, the Employee Time entity is drawn with dotted lines and is almost never implemented as a physical database table."
+            },
+            "explanation": "Đoạn B khẳng định thời gian không thể lưu kho và mọi thông tin cần thiết (giờ làm, phân bổ công việc) đều nằm trong bảng sự kiện nên Employee Time hầu như không được tạo thành bảng vật lý."
+          },
+          {
+            "id": "36a53c6f-ede9-4ea9-b9be-346b81696579",
+            "order_index": 3,
+            "prompt": "Most mid-sized retail firms prefer object-oriented databases over relational databases when implementing REA models.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Converting a validated REA diagram into a well-structured relational database proceeds in three systematic stages that naturally eliminate update, insert, and delete anomalies."
+            },
+            "explanation": "Bài đọc chỉ đề cập quy trình chuyển đổi sơ đồ REA sang CSDL quan hệ, hoàn toàn không so sánh hay nhắc đến việc các doanh nghiệp bán lẻ quy mô vừa ưa chuộng CSDL hướng đối tượng."
+          },
+          {
+            "id": "6d6a269b-2a60-459e-b59f-2457e87886d5",
+            "order_index": 4,
+            "prompt": "Accounts Receivable and Accounts Payable are stored as separate lookup tables in an REA database so that customer balances can be retrieved instantly.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Likewise, Accounts Receivable and Accounts Payable are never stored as standalone entities because they merely reflect temporary imbalances between delivery and payment events."
+            },
+            "explanation": "Đoạn E khẳng định A/R và A/P KHÔNG BAO GIỜ được lưu thành các thực thể/bảng độc lập (never stored as standalone entities) mà được tính toán qua 3 câu truy vấn."
+          }
+        ]
+      },
+      {
+        "id": "5458327c-6a29-4b4a-a387-30e192a15fe5",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each design principle or outcome (Questions 5–8) with the correct REA implementation mechanism (A–E).",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Minimum cardinality of zero on merged event links"
+          },
+          {
+            "id": "B",
+            "text": "Concatenated primary key"
+          },
+          {
+            "id": "C",
+            "text": "Foreign key placed in the 'many' (N) table"
+          },
+          {
+            "id": "D",
+            "text": "Foreign key placed in the subsequent 1:1 event"
+          },
+          {
+            "id": "E",
+            "text": "Omission of cumulative and calculable attributes"
+          }
+        ],
+        "items": [
+          {
+            "id": "c4c5086a-f2b5-41b3-86b6-66a230a59f81",
+            "order_index": 5,
+            "prompt": "Prevents a single cash disbursement from being forced to link simultaneously to both a vendor delivery and an employee timesheet.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "By contrast, merging a shared event such as Disburse Cash forces minimum cardinalities with adjacent events and external agents to drop from one to zero, since a single check or electronic transfer cannot simultaneously settle a supplier invoice and an employee paycheck."
+            },
+            "explanation": "Đoạn A giải thích việc hạ bản số tối thiểu từ 1 xuống 0 khi gộp sự kiện Disburse Cash giúp một tờ séc không bị ép liên kết đồng thời với cả nhà cung cấp và nhân viên."
+          },
+          {
+            "id": "fcf69629-0009-4d4c-9d1d-b9e71642f907",
+            "order_index": 6,
+            "prompt": "Uniquely identifies each row inside a separate table created for a many-to-many (M:N) relationship.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "While entity tables typically rely on a single numeric identifier, M:N relationship tables require concatenated keys combining the primary keys of both linked entities."
+            },
+            "explanation": "Đoạn C nêu rõ các bảng quan hệ M:N sử dụng khóa ghép (concatenated keys) kết hợp khóa chính của hai thực thể liên kết."
+          },
+          {
+            "id": "b827497f-e0a0-484d-9d05-dc8f8dc451d0",
+            "order_index": 7,
+            "prompt": "Avoids storing redundant running totals such as current inventory quantity-on-hand because queries compute them dynamically.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Furthermore, cumulative or calculable figures—including current quantity-on-hand and total invoice amounts—are omitted because queries can derive them dynamically."
+            },
+            "explanation": "Đoạn C chỉ ra các số liệu lũy kế hoặc tính toán được (như tồn kho hiện tại, tổng hóa đơn) đều bị lược bỏ khỏi bảng vì truy vấn có thể tính động."
+          },
+          {
+            "id": "20a114e6-bac4-449a-a29b-06ede3925a6f",
+            "order_index": 8,
+            "prompt": "Strengthens internal control between two sequential events by isolating table update permissions.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "For sequential 1:1 events, placing the primary key of the earlier event as a foreign key in the subsequent event enhances internal control by isolating table update permissions."
+            },
+            "explanation": "Đoạn D giải thích với hai sự kiện 1:1 nối tiếp, đặt khóa chính của sự kiện trước làm khóa ngoại ở sự kiện sau giúp tăng kiểm soát nội bộ nhờ cô lập quyền cập nhật bảng."
+          }
+        ]
+      },
+      {
+        "id": "9fe412d9-9133-46c7-b3e1-011e17b332ca",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below summarizing the end-to-end REA database implementation and reporting workflow. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "flow_steps": [
+          {
+            "step_title": "Stage 1: Validate the Integrated Diagram",
+            "body": "Check all links against six structural {{gap_1}} before creating any tables."
+          },
+          {
+            "step_title": "Stage 2: Build Tables & Assign Attributes",
+            "body": "Consolidate distinct employee roles into a single {{gap_2}} table and place time-varying figures in event or M:N tables."
+          },
+          {
+            "step_title": "Stage 3: Link Relationships & Verify Completeness",
+            "body": "Implement 1:1 and 1:N links via foreign keys, then run a {{gap_3}} to spot any unmapped user requirements."
+          },
+          {
+            "step_title": "Stage 4: Retrieve Financial & Managerial Information",
+            "body": "Join event tables to produce chronological {{gap_4}}, compute ledger balances, and derive claims without standalone tables."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "71e0dc3c-33da-44d8-adf3-9173143857c2",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "rules"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Before translating an integrated REA diagram into database tables, designers must validate it against six structural rules."
+            },
+            "explanation": "Đoạn B nêu rõ trước khi chuyển sơ đồ REA tích hợp thành bảng, nhà thiết kế phải kiểm chứng theo sáu quy tắc cấu trúc (structural rules)."
+          },
+          {
+            "id": "5484356e-073a-4aec-9eb4-925f08566c97",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "Employees"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Distinct employee roles such as salesperson, cashier, and supervisor collapse into a single Employees table rather than spawning redundant agent tables."
+            },
+            "explanation": "Đoạn C khẳng định các vai trò nhân viên khác nhau đều gộp vào một bảng Employees duy nhất."
+          },
+          {
+            "id": "c4fa7ac8-2a87-4f62-9a62-bd071b60c96c",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "completeness check"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Designers then perform a completeness check against user requirements, which occasionally uncovers unmapped attributes—such as products demonstrated during a sales call—that require adding new event entities to the REA model."
+            },
+            "explanation": "Đoạn D mô tả bước kiểm tra tính đầy đủ (completeness check) đối chiếu với yêu cầu người dùng để phát hiện thuộc tính chưa có bảng."
+          },
+          {
+            "id": "be6c6027-84e3-44b1-9448-9761d082e0e8",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "journals"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Chronological journals are generated by querying event tables; for example, a traditional credit sales journal joins Sales with Receive Cash records to filter out cash sales settled on the same day."
+            },
+            "explanation": "Đoạn E nêu rõ các sổ nhật ký theo trình tự thời gian (chronological journals) được tạo bằng cách truy vấn các bảng sự kiện."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "f10ba8e0-2183-449c-802c-5ad749d237e8",
+    "task_type": "task_2",
+    "selection_rationale": "Chọn IELTS Writing Task 2 dạng Discuss Both Views and Give Your Opinion (220–300 từ) vì Chương 20 đặt ra nguyên tắc thiết kế cốt lõi: không lưu trữ dữ liệu lũy kế/tính toán được (như tồn kho hiện tại) hay các bảng công nợ (Accounts Receivable, Accounts Payable) mà truy xuất động qua truy vấn từ bảng sự kiện. Đề bài giúp người học rèn luyện lập luận học thuật về sự đánh đổi giữa tốc độ đọc báo cáo (lưu sẵn số dư) và tính toàn vẹn dữ liệu không dị thường (tính động trong REA).",
+    "title": "Pre-Calculated Balances vs. Dynamic Queries in REA Relational Databases",
+    "prompt_text": "Accounting databases built on the REA model omit cumulative figures, such as current inventory quantities, and exclude standalone claim tables like Accounts Receivable. Some practitioners argue that storing pre-calculated balances would simplify and accelerate financial reporting, whereas database designers contend that deriving these figures dynamically from event tables is essential to maintain data integrity. Discuss both views and give your own opinion.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Mở bài & nêu quan điểm",
+        "hint": "Giới thiệu nguyên tắc không lưu dữ liệu lũy kế/công nợ trong CSDL REA, nêu hai luồng quan điểm (lưu sẵn để báo cáo nhanh vs tính động để bảo toàn toàn vẹn dữ liệu) và khẳng định lập trường cá nhân ủng hộ tính động."
+      },
+      {
+        "part": "Body 1",
+        "label": "Thân bài 1",
+        "hint": "Phân tích quan điểm lưu sẵn số dư: giảm độ phức tạp khi phải JOIN nhiều bảng (ví dụ tính A/R phải qua 3 truy vấn từ Customers, Sales–Inventory và Receive Cash), giúp xuất dashboard nhanh ở doanh nghiệp giao dịch lớn."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Thân bài 2 & kết luận",
+        "hint": "Phản biện và bảo vệ quan điểm REA: lưu cả dữ liệu gốc lẫn tổng tính sẵn sẽ tái tạo update anomalies khi có điều chỉnh giá/trả hàng; A/R và A/P chỉ là độ trễ giữa hai sự kiện. Kết luận khẳng định truy vấn động trên DBMS hiện đại đảm bảo độ chính xác và khả năng kiểm toán."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "REA data model",
+        "meaning": "Mô hình dữ liệu REA: mô hình hóa AIS theo Resources (nguồn lực), Events (sự kiện kinh tế) và Agents (tác nhân tham gia), phản ánh bản chất giao dịch thay vì chỉ các tài khoản sổ cái."
+      },
+      {
+        "term": "relational database",
+        "meaning": "Cơ sở dữ liệu quan hệ: dữ liệu được tổ chức thành các bảng liên kết bằng khóa, truy vấn bằng SQL thay vì lặp dữ liệu thủ công."
+      },
+      {
+        "term": "cumulative data",
+        "meaning": "Dữ liệu tích lũy: số liệu được cộng dồn qua nhiều kỳ/giao dịch để phản ánh tổng phát sinh hoặc số dư hiện tại."
+      },
+      {
+        "term": "update anomaly",
+        "meaning": "Bất thường khi cập nhật: phải sửa cùng một thông tin ở nhiều nơi chỉ vì dữ liệu bị trùng lặp, dễ làm các bản sao lệch nhau."
+      },
+      {
+        "term": "Accounts Receivable",
+        "meaning": "Phải thu khách hàng: quyền yêu cầu khách hàng thanh toán trong tương lai phát sinh từ việc bán hàng/chưa thu tiền."
+      },
+      {
+        "term": "event tables",
+        "meaning": "Bảng sự kiện: bảng lưu từng sự kiện kinh tế gốc (ví dụ bán hàng, thu tiền) làm nền cho truy vấn và báo cáo theo REA."
+      },
+      {
+        "term": "dynamic queries",
+        "meaning": "Truy vấn động: câu truy vấn được dựng/điều chỉnh theo điều kiện người dùng chọn thay vì cố định một báo cáo trước."
+      },
+      {
+        "term": "data integrity",
+        "meaning": "Tính toàn vẹn dữ liệu: dữ liệu chính xác, nhất quán và không bị mất/méo trong suốt quá trình lưu trữ, xử lý và truyền nhận."
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Phân tích cân bằng cả lợi ích của số dư tính sẵn lẫn rủi ro dị thường dữ liệu, đồng thời khẳng định rõ quan điểm cá nhân xuyên suốt bài.",
+      "coherence_cohesion": "Bố cục 4 đoạn rõ ràng, chuyển ý mượt mà bằng các từ nối tương phản và lập luận (While, For instance, Nevertheless, In conclusion).",
+      "lexical_resource": "Vận dụng chính xác thuật ngữ Chương 20 (REA model, cumulative data, update anomalies, Sales–Inventory, temporal imbalances) kết hợp từ vựng học thuật C1–C2.",
+      "grammatical_range_accuracy": "Sử dụng linh hoạt câu phức, mệnh đề quan hệ, câu điều kiện và cấu trúc phân từ không mắc lỗi ngữ pháp."
+    },
+    "band_85_sample": {
+      "text": "Modern accounting information systems built on the Resources-Events-Agents (REA) framework intentionally exclude cumulative fields such as current inventory quantity-on-hand and standalone claim tables like Accounts Receivable. While some practitioners argue that storing pre-calculated totals would simplify and accelerate financial reporting, I believe deriving these figures dynamically through database queries is far superior for preserving data integrity.\n\nProponents of storing pre-computed balances point out that generating statutory reports from raw event tables requires executing multi-table joins across thousands of transactions. For instance, calculating total Accounts Receivable in an REA database involves querying beginning customer balances, summing line-item sales from the Sales-Inventory table, and subtracting customer remittances. In high-volume enterprises, pre-aggregating these balances into dedicated columns or tables could reduce query complexity and deliver near-instantaneous dashboard metrics for busy managers.\n\nNevertheless, embedding calculable or cumulative data directly within relational tables reintroduces the very update anomalies that REA modeling is designed to eliminate. If a database stores both individual sales line items and a running invoice total, any subsequent price adjustment or product return demands updating two separate locations simultaneously. A single missed update leaves financial records internally inconsistent. Moreover, because Accounts Receivable and Accounts Payable merely represent temporal imbalances between exchange events, storing them as independent entities creates unnecessary redundancy. Modern relational database engines easily execute stored queries on demand, ensuring that every report reflects real-time transaction records rather than stale summaries.\n\nIn conclusion, although pre-calculated balances may offer marginal convenience for simple lookups, deriving cumulative figures and accounting claims dynamically from event tables remains essential to guarantee accuracy, auditability, and anomaly-free database design.",
+      "word_count": 262,
+      "examiner_notes": "Bài viết đạt Band 8.5 nhờ bám sát trực tiếp kiến thức Chương 20 (giải thích cụ thể 3 bước truy vấn tính Accounts Receivable từ Customers, Sales–Inventory và Receive Cash, đồng thời chỉ rõ bản chất temporal imbalance của công nợ và nguy cơ update anomalies). Lập trường cá nhân nhất quán từ mở bài đến kết bài, độ dài chuẩn xác trong khung 220–300 từ, văn phong học thuật súc tích và mạch lạc."
+    }
+  }
+}

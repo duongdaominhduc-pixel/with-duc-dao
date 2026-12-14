@@ -1,0 +1,1563 @@
+{
+  "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5",
+  "chapter_number": 21,
+  "slug": "ch-21-special-topics-in-rea-modeling",
+  "title": "Chương 21: Special Topics in REA Modeling (Các chủ đề nâng cao trong mô hình hóa REA)",
+  "summary": "Chương 21 mở rộng mô hình dữ liệu REA từ doanh nghiệp bán lẻ cơ bản sang các mô hình phức tạp hơn: (1) Chu trình doanh thu và chi phí mở rộng (tách Fill Customer Order với Ship Order, thêm Request Inventory, vị trí lưu giá/chi phí thực tế); (2) Doanh nghiệp dịch vụ, tài sản số (Digital Assets) và giao dịch cho thuê (Rental Transactions); (3) Các tính năng REA bổ sung (vai trò nhân viên, quan hệ M:N Agent–Event, thực thể Location gồm Warehouse/Financial Institution, quan hệ Resource–Agent); (4) Mô hình REA cho chu trình sản xuất (tài sản trí tuệ BOM, Job/Machine Operations List, sự kiện nội bộ 1 Agent, lý do không mô hình hóa khấu hao); (5) Tích hợp HR/Payroll (phân biệt Time Worked và Time Used, tuyển dụng, đào tạo, kỹ năng); (6) Chu trình tài chính (Issue Debt, Issue Stock, Transfer Agent, lưu trữ vô thời hạn); (7) Mô hình toàn doanh nghiệp (Hình 21-9), lợi ích thuế (Focus 21-1) và Phụ lục mở rộng REA cấp chính sách (Policy-Level REA với Type và Group entities).",
+  "questions": [
+    {
+      "id": "426e49f6-c37f-4882-9ed9-e6db7dd882ba",
+      "question_type": "single_choice",
+      "prompt": "Trong sơ đồ REA mở rộng cho chu trình doanh thu (Hình 21-1), tại sao mối quan hệ giữa sự kiện Take Customer Order và Fill Customer Order lại là 1:N?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì một đơn hàng của khách có thể phải trải qua nhiều lần lấy hàng và đóng gói tại kho khi một số mặt hàng bị hết tồn kho (out of stock)."
+        },
+        {
+          "id": "b",
+          "text": "Vì một lần lấy hàng tại kho luôn gộp chung nhiều đơn đặt hàng của các khách hàng khác nhau vào cùng một phiếu xuất."
+        },
+        {
+          "id": "c",
+          "text": "Vì khách hàng chỉ được phép đặt tối đa một mặt hàng cho mỗi lần thực hiện sự kiện Fill Customer Order."
+        },
+        {
+          "id": "d",
+          "text": "Vì sự kiện Fill Customer Order xảy ra trước khi nhận đơn đặt hàng của khách hàng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì khi doanh nghiệp hết hàng tạm thời ở một số mặt hàng, kho phải thực hiện nhiều lần nhặt hàng và đóng gói (Fill Customer Order) để hoàn tất một đơn đặt hàng (Take Customer Order), tạo ra quan hệ 1:N. Các đáp án b, c, d sai về trình tự thời gian và quy tắc đóng gói riêng từng đơn hàng. (Tham chiếu: Chương 21 – Mục Additional Revenue Cycle Events and Attribute Placement)",
+      "order_index": 1,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "93bef978-f48d-43de-9e48-908b85221531",
+      "question_type": "single_choice",
+      "prompt": "Trong bảng quan hệ của sự kiện Ship Order (Bảng 21-1), tại sao thuộc tính Sales invoice number KHÔNG được chọn làm khóa chính (primary key)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì số hóa đơn bán hàng luôn trùng lặp giữa các khách hàng khác nhau trong cùng một tháng."
+        },
+        {
+          "id": "b",
+          "text": "Vì nhiều doanh nghiệp đang loại bỏ hóa đơn giấy/điện tử hoặc chưa lập hóa đơn ngay tại thời điểm giao hàng, khiến khóa chính có thể bị rỗng (null)."
+        },
+        {
+          "id": "c",
+          "text": "Vì số hóa đơn bán hàng là thuộc tính đa trị nên không thể lưu trong bảng sự kiện."
+        },
+        {
+          "id": "d",
+          "text": "Vì số hóa đơn chỉ được lưu trong bảng Receive Cash chứ không liên quan đến Ship Order."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì khóa chính không bao giờ được phép null; nếu chọn invoice number làm khóa chính, doanh nghiệp không lập hóa đơn hoặc lập hóa đơn sau khi giao hàng sẽ không thể ghi nhận sự kiện Ship Order. Tuy nhiên, nếu có sử dụng, thuộc tính invoice number vẫn đóng vai trò kiểm soát nội bộ để phát hiện các lô hàng chưa xuất hóa đơn (khi giá trị bị null). (Tham chiếu: Chương 21 – Mục Additional Revenue Cycle Events and Attribute Placement)",
+      "order_index": 2,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "27fd1edc-f598-4573-93de-48a888a0e9a5",
+      "question_type": "single_choice",
+      "prompt": "Trong mô hình REA chu trình chi phí mở rộng (Bảng 21-2), giá mua thực tế (cost per unit) của từng lô hàng nhập cần được lưu ở bảng nào để hỗ trợ đầy đủ các phương pháp tính giá xuất kho (FIFO, LIFO, đích danh)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lưu trực tiếp trong bảng Inventory để dễ dàng cập nhật mỗi khi có biến động giá."
+        },
+        {
+          "id": "b",
+          "text": "Lưu trong bảng Suppliers vì nhà cung cấp là bên quyết định đơn giá."
+        },
+        {
+          "id": "c",
+          "text": "Lưu trong bảng quan hệ M:N Inventory–Order_Inventory gắn với từng đơn đặt hàng cụ thể."
+        },
+        {
+          "id": "d",
+          "text": "Lưu trong bảng Request Inventory ngay tại thời điểm lập yêu cầu mua hàng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì giá mua có thể thay đổi qua từng lần đặt hàng; lưu đơn giá thực tế cùng số lượng đặt trong bảng Inventory–Order_Inventory giúp tính toán chính xác giá trị tồn kho cuối kỳ và giá vốn theo FIFO, LIFO, bình quân gia quyền hoặc đích danh. Nếu lưu giá thực tế ở bảng Inventory, hệ thống sẽ bị ép chỉ dùng được bình quân gia quyền. (Tham chiếu: Chương 21 – Mục Additional Expenditure Cycle Events and Attribute Placement)",
+      "order_index": 3,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "cf103f5f-a677-4d72-89c7-314403d67d39",
+      "question_type": "single_choice",
+      "prompt": "Một công ty phần mềm bán bản sao kỹ thuật số (digital assets) qua Internet cần thiết kế bảng Inventory như thế nào trong mô hình REA?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa bỏ hoàn toàn bảng Inventory vì doanh nghiệp không nắm giữ hàng hóa vật lý trong kho."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển toàn bộ thông tin sản phẩm số sang bảng General and Administrative Services."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ lưu bảng Inventory cho bộ phận IT nội bộ, không cho khách hàng truy vấn danh mục sản phẩm."
+        },
+        {
+          "id": "d",
+          "text": "Vẫn giữ bảng Inventory với mô tả và giá niêm yết chuẩn, nhưng loại bỏ các thuộc tính tồn kho vật lý như quantity-on-hand và reorder point."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì khách hàng vẫn cần bảng Inventory để xem các sản phẩm số đang chào bán và mức giá niêm yết chuẩn; điểm khác biệt duy nhất là việc bán bản sao số không làm giảm số lượng vật lý nên không cần quantity-on-hand, quantity-available, reorder point hay standard reorder quantity. (Tham chiếu: Chương 21 – Mục Digital Assets)",
+      "order_index": 4,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "406c3de8-5e0a-4484-adfc-4932b006c812",
+      "question_type": "single_choice",
+      "prompt": "Tại một gara sửa chữa ô tô vừa bán phụ tùng vừa cung cấp dịch vụ sửa chữa (Hình 21-3), mối quan hệ giữa sự kiện Sales và thực thể Inventory of Parts thường có bản số tối thiểu nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tối thiểu 0 ở phía Inventory of Parts (vì có những dịch vụ như vá lốp chỉ tốn công lao động, không dùng phụ tùng mới) và tối thiểu 0 ở phía Sales."
+        },
+        {
+          "id": "b",
+          "text": "Tối thiểu 1 ở phía Inventory of Parts vì mọi hóa đơn sửa xe bắt buộc phải thay ít nhất một phụ tùng."
+        },
+        {
+          "id": "c",
+          "text": "Tối thiểu 1 ở phía Services và tối thiểu 1 ở phía Inventory of Parts trong mọi trường hợp."
+        },
+        {
+          "id": "d",
+          "text": "Quan hệ 1:1 giữa Sales và Inventory of Parts để dễ tính giá vốn từng xe."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì một số dịch vụ sửa chữa (như vá lốp xe) chỉ sử dụng nhân công mà không tiêu tốn bất kỳ phụ tùng nào trong kho, nên một sự kiện Sales có thể liên kết với 0 phụ tùng; đồng thời một phụ tùng trong kho có thể chưa được bán lần nào (tối thiểu 0). Ngược lại, mọi giao dịch Sales tại tiệm sửa chữa thường liên quan đến ít nhất 1 loại dịch vụ (Services). (Tham chiếu: Chương 21 – Mục Sale of Services)",
+      "order_index": 5,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "e039b385-42c2-4abe-b81c-db6646afdcb5",
+      "question_type": "single_choice",
+      "prompt": "Trong mô hình REA cho giao dịch cho thuê thiết bị (Rental Transactions – Hình 21-5), vế 'Get' của chu trình trao đổi kinh tế Give-to-Get bao gồm những sự kiện nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ bao gồm sự kiện Receive Cash."
+        },
+        {
+          "id": "b",
+          "text": "Bao gồm cả hai sự kiện Receive Cash và Return Item."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ bao gồm sự kiện Return Item."
+        },
+        {
+          "id": "d",
+          "text": "Bao gồm Rent Item và Receive Cash."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì khi cho thuê thiết bị, doanh nghiệp trao quyền sử dụng tạm thời tài sản (Give: Rent Item) để đổi lại cả tiền thu được (Get: Receive Cash) lẫn việc thu hồi lại chính thiết bị đã cho thuê (Get: Return Item). (Tham chiếu: Chương 21 – Mục Rental Transactions)",
+      "order_index": 6,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "482750c2-b791-4213-9182-49140b55621f",
+      "question_type": "single_choice",
+      "prompt": "Khi một khách hàng thuê cùng lúc 5 thiết bị khác nhau trong một lần giao dịch, hệ thống CSDL REA thiết kế theo Hình 21-5 sẽ ghi nhận như thế nào và vì sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ghi nhận 1 dòng duy nhất trong bảng Rent Item và dùng bảng trung gian M:N để liệt kê 5 thiết bị nhằm tiết kiệm dung lượng."
+        },
+        {
+          "id": "b",
+          "text": "Gộp chung 5 thiết bị vào một mã part number đại diện để giảm số lượng bản ghi."
+        },
+        {
+          "id": "c",
+          "text": "Tạo 5 sự kiện Rent Item riêng biệt (mỗi sự kiện cho 1 serial number) để truy vấn thiết bị chưa trả chỉ cần đối chiếu trực tiếp giữa Rent Item và Return Item."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ ghi nhận 1 sự kiện Rent Item sau khi khách hàng đã trả đủ cả 5 thiết bị."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì việc tách mỗi thiết bị thuê (theo unique serial number) thành một sự kiện Rent Item riêng giúp truy vấn kiểm tra tài sản đang cho thuê chỉ cần tham chiếu bảng Rent Item và Return Item mà không phải join thêm bảng quan hệ M:N; điều này hoàn toàn trong suốt với khách hàng. (Tham chiếu: Chương 21 – Mục Rental Transactions)",
+      "order_index": 7,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "5be0a797-0885-45c3-837f-089625ea1d71",
+      "question_type": "single_choice",
+      "prompt": "Trong chu trình chi phí, nếu doanh nghiệp đi thuê thiết bị hoặc văn phòng thay vì mua đứt, tài nguyên đi thuê (rented resources) và tài nguyên sở hữu (owned resources) nên được mô hình hóa ra sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gộp chung vào một thực thể Resource duy nhất để giảm số lượng bảng trong CSDL."
+        },
+        {
+          "id": "b",
+          "text": "Không cần đưa tài nguyên đi thuê vào sơ đồ REA vì doanh nghiệp không có quyền sở hữu pháp lý."
+        },
+        {
+          "id": "c",
+          "text": "Mô hình hóa tài nguyên đi thuê thành một Agent thay vì Resource."
+        },
+        {
+          "id": "d",
+          "text": "Tách thành hai thực thể Resource riêng biệt vì mỗi loại có những thuộc tính đặc thù không áp dụng cho loại kia (như điều khoản hợp đồng thuê so với nguyên giá, phương pháp khấu hao)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì tài nguyên đi thuê cần lưu các thuộc tính như điều khoản hợp đồng thuê, trong khi tài nguyên sở hữu cần nguyên giá (acquisition cost) và phương pháp khấu hao (depreciation method); tách riêng hai thực thể giúp tránh nhiều trường dữ liệu bị null. (Tham chiếu: Chương 21 – Mục Rental Transactions)",
+      "order_index": 8,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "878dc6a9-563b-475f-9f2f-a3fcc5e4b63c",
+      "question_type": "single_choice",
+      "prompt": "Trong Hình 21-1 và 21-2, sơ đồ REA ghi rõ vai trò nhân viên như Employee (Shipping), Employee (Cashier), Employee (Warehouse). Điều này ảnh hưởng như thế nào đến thiết kế bảng CSDL quan hệ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả các vai trò vẫn được lưu trong một bảng Employees duy nhất, với job title là một thuộc tính trong bảng đó."
+        },
+        {
+          "id": "b",
+          "text": "Mỗi vai trò nhân viên bắt buộc phải tách thành một bảng độc lập trong CSDL quan hệ."
+        },
+        {
+          "id": "c",
+          "text": "Vai trò nhân viên chỉ mang tính minh họa trên sơ đồ, không được lưu trữ dưới dạng thuộc tính trong bất kỳ bảng nào."
+        },
+        {
+          "id": "d",
+          "text": "Mỗi vai trò nhân viên phải trở thành một thực thể Resource riêng biệt."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì việc thể hiện vai trò trên sơ đồ REA giúp kiểm tra sự phân chia nhiệm vụ (segregation of duties), nhưng khi triển khai CSDL quan hệ (Bảng 21-1 và 21-2), chỉ có một bảng Employees duy nhất với thuộc tính job title phân biệt vai trò. (Tham chiếu: Chương 21 – Mục Additional REA Features – Employee Roles)",
+      "order_index": 9,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "87c149c0-bbfb-4133-be23-7aa8ed53a886",
+      "question_type": "single_choice",
+      "prompt": "Khi nào nhà thiết kế cần tạo mối quan hệ M:N giữa một thực thể Agent (nhân viên) và một thực thể Event (như Receive Inventory trong Hình 21-2)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi mỗi sự kiện chỉ do một nhân viên duy nhất thực hiện từ đầu đến cuối."
+        },
+        {
+          "id": "b",
+          "text": "Khi một hoạt động có nhiều nhân viên cùng tham gia thực hiện (ví dụ bốc dỡ lô hàng lớn) và ban quản lý muốn theo dõi hiệu suất của từng cá nhân."
+        },
+        {
+          "id": "c",
+          "text": "Khi nhân viên đó vừa là người mua hàng vừa là nhà cung cấp bên ngoài."
+        },
+        {
+          "id": "d",
+          "text": "Khi doanh nghiệp muốn ẩn danh tính nhân viên thực hiện giao dịch để bảo mật."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì quan hệ M:N Agent–Event xuất hiện khi nhiều nhân viên cùng phối hợp thực hiện một sự kiện (như nhận lô hàng lớn) và tổ chức cần giữ khả năng đánh giá đóng góp/hiệu suất của từng người thông qua bảng liên kết (như Receive_Inventory–Employee). (Tham chiếu: Chương 21 – Mục Additional REA Features – M:N Agent–Event Relationships)",
+      "order_index": 10,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "cd7c29d6-e7b7-42d4-9403-93a48776ea8c",
+      "question_type": "single_choice",
+      "prompt": "Trong mối quan hệ 1:N giữa thực thể Financial Institution và thực thể Cash (Hình 21-2), tại sao bản số tối thiểu ở phía Financial Institution lại là 0?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì một tài khoản ngân hàng có thể nằm đồng thời tại nhiều ngân hàng khác nhau."
+        },
+        {
+          "id": "b",
+          "text": "Vì doanh nghiệp thường lưu danh sách tất cả các ngân hàng trên thị trường dù chưa mở tài khoản."
+        },
+        {
+          "id": "c",
+          "text": "Vì một số tài khoản tiền mặt như quỹ tiền mặt tại quầy (Petty Cash) không được gửi tại bất kỳ tổ chức tài chính nào."
+        },
+        {
+          "id": "d",
+          "text": "Vì bảng Cash chỉ lưu thông tin tiền gửi tiết kiệm dài hạn, không lưu tiền gửi thanh toán."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì mỗi tài khoản tiền gửi ngân hàng chỉ thuộc về 1 tổ chức tài chính, nhưng các tài khoản như Petty Cash (tiền mặt tại quỹ) không gửi tại ngân hàng nào nên bản số tối thiểu phía Financial Institution là 0. Ngược lại, doanh nghiệp chỉ lưu thông tin các ngân hàng mà mình thực sự có tài khoản (tối thiểu 1 ở phía Cash). (Tham chiếu: Chương 21 – Mục Additional REA Features – Locations)",
+      "order_index": 11,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "265ffbc6-2213-4706-adf4-d092354c17b8",
+      "question_type": "single_choice",
+      "prompt": "Trong chu trình sản xuất (Hình 21-6), sự kiện nào đóng vai trò là sự kiện 'Get' (thu nhận/tạo ra nguồn lực mới) trong chuỗi trao đổi nội bộ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Issue Raw Materials"
+        },
+        {
+          "id": "b",
+          "text": "Perform Job Operations"
+        },
+        {
+          "id": "c",
+          "text": "Perform Machine Operations"
+        },
+        {
+          "id": "d",
+          "text": "Work in Process"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì ba sự kiện Issue Raw Materials, Perform Job Operations và Perform Machine Operations đều là các sự kiện 'Give' (tiêu hao nguyên vật liệu, nhân công, máy móc) để tạo ra thành phẩm thông qua sự kiện 'Get' là Work in Process (tổng hợp chi phí sản xuất dở dang thành thành phẩm). (Tham chiếu: Chương 21 – Mục Production Cycle REA Model)",
+      "order_index": 12,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "c9d088d9-9912-452a-bb2f-9192d69d6996",
+      "question_type": "single_choice",
+      "prompt": "Tại sao khấu hao tài sản cố định (Depreciation) KHÔNG được mô hình hóa thành một thực thể Event trong sơ đồ REA chu trình sản xuất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì khấu hao là một phép tính phân bổ chi phí mang tính quy ước kế toán dựa trên công thức và giả định, không phải một sự kiện kinh tế thực tế."
+        },
+        {
+          "id": "b",
+          "text": "Vì bảng Equipment không lưu trữ thông tin về nguyên giá và thời gian sử dụng hữu ích."
+        },
+        {
+          "id": "c",
+          "text": "Vì sự kiện Perform Machine Operations đã tự động hạch toán chi phí khấu hao vào mỗi lần chạy máy."
+        },
+        {
+          "id": "d",
+          "text": "Vì chuẩn mực kế toán cấm lưu thông tin khấu hao trong cơ sở dữ liệu quan hệ."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì khấu hao hiếm khi tương ứng với mức độ sử dụng máy móc thực tế mà chỉ là một phép tính định kỳ dựa trên công thức (phương pháp khấu hao) và các giả định (thời gian hữu ích, giá trị thanh lý) lưu trong bảng Equipment—tương tự như việc tính tổng hóa đơn hay tính lương không phải là Event. (Tham chiếu: Chương 21 – Mục Production Cycle Events)",
+      "order_index": 13,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "e18aa758-3fa0-4dad-9315-085672d8357c",
+      "question_type": "single_choice",
+      "prompt": "Một công ty sản xuất muốn chuẩn hóa công thức định mức nguyên vật liệu, trình tự thao tác nhân công và quy trình vận hành máy cho từng mã thành phẩm. Ba thực thể tài sản trí tuệ (intellectual property) nào trong Hình 21-6 đảm nhiệm việc này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Issue Raw Materials, Perform Job Operations, Perform Machine Operations"
+        },
+        {
+          "id": "b",
+          "text": "Work in Process, Employee Time, Supervisors"
+        },
+        {
+          "id": "c",
+          "text": "Raw Materials, Equipment, Finished Goods Inventory"
+        },
+        {
+          "id": "d",
+          "text": "Bill of Materials, Job Operations List, Machine Operations List"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: Bill of Materials lưu định mức nguyên vật liệu chuẩn, Job Operations List lưu hướng dẫn và thời gian chuẩn cho nhân công, còn Machine Operations List lưu hướng dẫn và thời gian chuẩn cho máy móc. Đáp án a là 3 bảng sự kiện ghi nhận thực tế, không phải bảng tiêu chuẩn/tài sản trí tuệ. (Tham chiếu: Chương 21 – Mục Additional Entities—Intellectual Property)",
+      "order_index": 14,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "09ce320d-c4d7-4d3d-b94f-55cf7fd08162",
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt cấu trúc nào khiến các sự kiện nội bộ như Perform Job Operations và Perform Machine Operations (Hình 21-6) chỉ liên kết với MỘT thực thể Agent (hoặc thiết bị) thay vì hai Agent như các sự kiện trao đổi thông thường?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì bộ phận sản xuất không có người giám sát (Supervisor)."
+        },
+        {
+          "id": "b",
+          "text": "Vì quy tắc REA chỉ cho phép tối đa một Agent trong mọi sơ đồ sản xuất."
+        },
+        {
+          "id": "c",
+          "text": "Vì đây là các sự kiện tiêu hao/sử dụng nguồn lực nội bộ (thời gian nhân công, thời gian máy) chứ không có sự chuyển giao hay trao đổi nguồn lực với bên khác."
+        },
+        {
+          "id": "d",
+          "text": "Vì thực thể Employee Time đã đóng vai trò là Agent thứ hai."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì Perform Job Operations và Perform Machine Operations phản ánh việc sử dụng nguồn lực nội bộ (không phải giao dịch trao đổi), nên chỉ liên kết với nhân viên hoặc máy móc mà ban quản lý muốn thu thập dữ liệu để tính giá thành và đánh giá hiệu suất. (Tham chiếu: Chương 21 – Mục New REA Feature)",
+      "order_index": 15,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "5024076a-cb6c-49b5-a48c-91c653e7d7af",
+      "question_type": "single_choice",
+      "prompt": "Một công ty áp dụng cơ cấu tổ chức ma trận (matrix organization), trong đó mỗi nhân viên nhà máy phải báo cáo cho nhiều người giám sát (supervisors) khác nhau. Mối quan hệ Agent–Agent giữa Factory Employees và Supervisors nên được mô hình hóa thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1:1"
+        },
+        {
+          "id": "b",
+          "text": "1:N"
+        },
+        {
+          "id": "c",
+          "text": "Không thể mô hình hóa quan hệ giữa hai thực thể Agent nội bộ trong REA."
+        },
+        {
+          "id": "d",
+          "text": "M:N"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: trong cơ cấu phân cấp truyền thống (mỗi nhân viên có 1 quản lý trực tiếp), quan hệ là 1:N; nhưng trong tổ chức ma trận (mỗi nhân viên báo cáo cho nhiều giám sát và mỗi giám sát quản lý nhiều nhân viên), quan hệ phải là M:N. (Tham chiếu: Chương 21 – Mục New REA Feature)",
+      "order_index": 16,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "d0a43c88-2b8e-4a13-aaa7-b36c9b5fd1f4",
+      "question_type": "single_choice",
+      "prompt": "Trong sơ đồ REA tích hợp HR/Payroll (Hình 21-7), sự khác biệt cốt lõi giữa thực thể 'Time Worked' và thực thể 'Time Used' là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Time Worked ghi nhận tổng thời gian làm việc để tính lương (payroll), còn Time Used ghi nhận chi tiết thời gian nhân viên dành cho từng tác vụ/khách hàng để tính giá thành và đánh giá hiệu suất."
+        },
+        {
+          "id": "b",
+          "text": "Time Worked dùng cho công ty dịch vụ, còn Time Used chỉ dùng cho công ty bán lẻ."
+        },
+        {
+          "id": "c",
+          "text": "Time Worked là thực thể Resource, còn Time Used là thực thể Agent."
+        },
+        {
+          "id": "d",
+          "text": "Time Worked được lưu trữ vĩnh viễn qua nhiều năm, còn Time Used bị xóa hàng ngày."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: Time Worked phục vụ xử lý bảng lương (tổng số giờ được trả lương), trong khi Time Used (hoặc Perform Job Operations ở nhà máy) phục vụ kế toán chi phí, xuất hóa đơn theo giờ cho khách hàng và đánh giá hiệu suất sử dụng thời gian. (Tham chiếu: Chương 21 – Mục Tracking Employees' Time)",
+      "order_index": 17,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "a6a75cae-8c96-4e0a-b965-4091f46ef582",
+      "question_type": "single_choice",
+      "prompt": "Trong Hình 21-6 và 21-7, tại sao thực thể tài nguyên 'Employee Time' được vẽ bằng đường nét đứt (dashed lines) và không xuất hiện trong bảng danh sách bảng CSDL (Bảng 21-3)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì nhân viên không được coi là nguồn lực hợp pháp trong kế toán."
+        },
+        {
+          "id": "b",
+          "text": "Vì thực thể này không có các thuộc tính mô tả có ý nghĩa riêng biệt nên hiếm khi được hiện thực hóa thành một bảng độc lập trong CSDL quan hệ."
+        },
+        {
+          "id": "c",
+          "text": "Vì thời gian làm việc của nhân viên luôn bằng 0 trong mô hình REA."
+        },
+        {
+          "id": "d",
+          "text": "Vì Employee Time đã được gộp chung vào bảng Cash."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: dù Employee Time là tài nguyên kinh tế được tiêu dùng về mặt khái niệm, nó không có thuộc tính mô tả hữu ích nào cần lưu riêng (khác với Hàng tồn kho hay Thiết bị), nên thường không tạo thành bảng trong CSDL quan hệ. (Tham chiếu: Chương 21 – Mục Production Cycle REA Model & Tracking Employees' Time)",
+      "order_index": 18,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "d6d63e1d-d188-43f3-aef5-f2e5f3e31e8c",
+      "question_type": "single_choice",
+      "prompt": "Trong sơ đồ HR/Payroll (Hình 21-7), một nhân viên có thể sở hữu nhiều kỹ năng (Skills) và một kỹ năng có nhiều nhân viên sở hữu; đồng thời mỗi khóa đào tạo (Training) được thiết kế để phát triển một kỹ năng cụ thể nhưng kỹ năng đó có thể được giảng dạy qua nhiều khóa. Các mối quan hệ (Employees–Skills) và (Skills–Training) lần lượt là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1:N và M:N"
+        },
+        {
+          "id": "b",
+          "text": "1:1 và 1:N"
+        },
+        {
+          "id": "c",
+          "text": "M:N và 1:N"
+        },
+        {
+          "id": "d",
+          "text": "M:N và 1:1"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Employees–Skills là M:N (1 nhân viên có nhiều kỹ năng, 1 kỹ năng có nhiều nhân viên), còn Skills–Training là 1:N (mỗi khóa đào tạo dạy một kỹ năng cụ thể, nhưng một kỹ năng có thể được dạy ở nhiều khóa khác nhau). (Tham chiếu: Chương 21 – Mục HR Cycle Entities)",
+      "order_index": 19,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "eaebf566-d4e8-499c-8cf6-b1054efc1594",
+      "question_type": "single_choice",
+      "prompt": "Trong chu trình tài chính (Financing Activities – Hình 21-8), tại sao mối quan hệ giữa Issue Debt và Disburse Cash là 1:N, trong khi mối quan hệ giữa Issue Stock và Disburse Cash lại là M:N?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì công ty trả lãi/gốc tách riêng cho từng đợt phát hành trái phiếu (1 khoản chi gắn tối đa 1 đợt nợ), còn mỗi đợt trả cổ tức thường chi trả chung cho cổ đông của nhiều đợt phát hành cổ phiếu khác nhau."
+        },
+        {
+          "id": "b",
+          "text": "Vì cổ phiếu không bao giờ phát sinh dòng tiền chi trả (Disburse Cash)."
+        },
+        {
+          "id": "c",
+          "text": "Vì phát hành nợ không cần thông qua Transfer Agent còn phát hành cổ phiếu thì bắt buộc."
+        },
+        {
+          "id": "d",
+          "text": "Vì trái phiếu chỉ trả lãi một lần duy nhất khi đáo hạn."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng: khi phát hành nhiều lô trái phiếu khác nhau, công ty thường chuyển tiền tách riêng cho từng lô nợ đến Transfer Agent (nên Disburse Cash liên kết tối đa 1 Issue Debt -> 1:N). Ngược lại, một đợt chi trả cổ tức (Disburse Cash) áp dụng cho mọi cổ đông bất kể họ mua cổ phiếu ở đợt phát hành nào (M:N). (Tham chiếu: Chương 21 – Mục Financing Activities Data Model)",
+      "order_index": 20,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "13327e71-8606-4146-abce-5c2763caed3a",
+      "question_type": "single_choice",
+      "prompt": "So với các sự kiện kinh doanh thông thường (như bán hàng, nhận hàng), dữ liệu về sự kiện Issue Debt và Issue Stock có quy tắc lưu trữ thời gian (retention) đặc biệt nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Được xóa sạch vào cuối mỗi tháng ngay sau khi đối chiếu ngân hàng."
+        },
+        {
+          "id": "b",
+          "text": "Được lưu giữ vô thời hạn (maintained indefinitely) thay vì xóa bỏ vào cuối kỳ kế toán để phục vụ theo dõi nợ dài hạn và vốn chủ sở hữu trên báo cáo tài chính."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ lưu trong bảng tạm của Transfer Agent, không lưu trong CSDL của doanh nghiệp."
+        },
+        {
+          "id": "d",
+          "text": "Tự động chuyển thành bảng Inventory sau 1 năm."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì phát hành cổ phiếu và nợ ít xảy ra nhưng các thông tin như mệnh giá (par value), số tiền thực nhận cần được lưu giữ qua nhiều năm (vô thời hạn) để theo dõi tài khoản nợ và vốn chủ sở hữu khi lập báo cáo tài chính. (Tham chiếu: Chương 21 – Mục Financing Activities Data Model)",
+      "order_index": 21,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "f840399d-3ddf-42bb-95fb-7151fbab9ff7",
+      "question_type": "single_choice",
+      "prompt": "Theo Focus 21-1 (Tax Benefits of Well-Designed Databases), làm thế nào một CSDL REA thiết kế tốt giúp doanh nghiệp tiết kiệm thuế đối với chi phí ăn uống và tiếp khách (meals and entertainment)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự động nhân toàn bộ số dư tài khoản chi phí tiếp khách với 100% thay vì 50% khi kê khai."
+        },
+        {
+          "id": "b",
+          "text": "Xóa bỏ các giao dịch tiếp khách có giá trị nhỏ khỏi bảng Disburse Cash."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển toàn bộ chi phí tiếp khách sang bảng Bill of Materials."
+        },
+        {
+          "id": "d",
+          "text": "Thêm thuộc tính phân loại đặc điểm thuế vào bảng sự kiện để tách biệt các khoản chi được khấu trừ 100% theo ngoại lệ của IRS khỏi các khoản chỉ được khấu trừ 50%."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng: nếu gộp chung vào một tài khoản sổ cái, doanh nghiệp chỉ khấu trừ được 50%; bằng cách thêm thuộc tính nhận diện đặc điểm thuế ngay trong bảng sự kiện chi phí, doanh nghiệp dễ dàng tách ra các khoản ngoại lệ được IRS cho phép khấu trừ 100%. (Tham chiếu: Chương 21 – Focus 21-1)",
+      "order_index": 22,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "780bcc23-7495-4c44-9637-00eaea7e688d",
+      "question_type": "single_choice",
+      "prompt": "Trong phần Phụ lục (Appendix: Policy-Level REA), thực thể 'Type' (như Employee Type, Sales Type) đại diện cho loại quan hệ khái niệm nào và lưu trữ thông tin gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quan hệ 'is-a-member-of'; lưu các giá trị tổng hợp theo nhóm như lương trung bình toàn phòng ban."
+        },
+        {
+          "id": "b",
+          "text": "Quan hệ 'is-a-kind-of'; lưu các thuộc tính chính sách áp dụng chung cho mọi thực thể cá biệt thuộc loại đó (như khung lương cho phép, quy tắc thu thuế bán hàng)."
+        },
+        {
+          "id": "c",
+          "text": "Quan hệ 'give-to-get'; lưu trữ số lượng hàng tồn kho thực tế tại từng kho hàng."
+        },
+        {
+          "id": "d",
+          "text": "Quan hệ 'temporal sequence'; lưu ngày giờ chính xác của từng hóa đơn bán hàng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: Type entity mô tả quan hệ 'is-a-kind-of' (typification), chứa các thuộc tính chính sách áp dụng cho từng cá thể thuộc loại đó (ví dụ: Role, Base Pay, Permissible Salary Range trong Employee Type; Venue, Collect Sales Tax, Shipping Charges trong Sales Type). (Tham chiếu: Chương 21 – Appendix: Extending the REA Model to Include Information About Policies)",
+      "order_index": 23,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "03b5ced6-b617-4416-b22d-30c80cb7a2c7",
+      "question_type": "single_choice",
+      "prompt": "Theo Phụ lục Policy-Level REA (Hình 21A-1 và Bảng 21A-1), việc liên kết giữa hai thực thể cấp chính sách là Employee Type và Sales Type (đặt Employee type number làm khóa ngoại trong Sales type) nhằm thực thi cơ chế kiểm soát nội bộ nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tính tự động mức lương trung bình và số lượng nhân viên của từng chi nhánh (Division)."
+        },
+        {
+          "id": "b",
+          "text": "Ngăn không cho khách hàng mua hàng qua kênh Internet nếu chưa có tài khoản ngân hàng."
+        },
+        {
+          "id": "c",
+          "text": "Quy định chặt chẽ phân quyền nghiệp vụ ở cấp chính sách—ví dụ chỉ nhân viên thuộc loại 'sales staff' mới được thực hiện giao dịch bán hàng cho khách."
+        },
+        {
+          "id": "d",
+          "text": "Xác định xem kho hàng nào còn trống để nhập thêm hàng tồn kho."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: liên kết giữa các Type entities cho phép mô hình hóa chính sách và kiểm soát nội bộ ngay trong cấu trúc dữ liệu (như chỉ nhân viên bán hàng mới được bán hàng, chỉ nhân viên mua hàng mới được đặt hàng từ nhà cung cấp, chỉ thủ quỹ mới được ký séc). (Tham chiếu: Chương 21 – Appendix: Extending the REA Model to Include Information About Policies)",
+      "order_index": 24,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "86e2da20-2bd3-49e9-babd-d5c188890c67",
+      "question_type": "multi_select",
+      "prompt": "Trong sơ đồ chu trình chi phí mở rộng (Hình 21-2), mối quan hệ giữa Request Inventory và Order Inventory là M:N với bản số tối thiểu 0 ở cả hai phía. Những lý do thực tế nào giải thích cho cặp bản số (0,N) này? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một số yêu cầu mua hàng (Request Inventory) bị từ chối nên không bao giờ dẫn đến đơn đặt hàng (Order Inventory)."
+        },
+        {
+          "id": "b",
+          "text": "Một số đơn đặt hàng được hệ thống kiểm soát tồn kho tự động tạo ra mà không cần có phiếu yêu cầu thủ công trước đó."
+        },
+        {
+          "id": "c",
+          "text": "Một phiếu yêu cầu có thể gồm nhiều mặt hàng mua từ nhiều nhà cung cấp khác nhau, nên phải tách thành nhiều đơn đặt hàng (PO)."
+        },
+        {
+          "id": "d",
+          "text": "Nhiều phiếu yêu cầu khác nhau cùng mua hàng từ một nhà cung cấp có thể được gộp thành một đơn đặt hàng lớn để hưởng chiết khấu tốt hơn."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 đáp án a, b, c, d đều đúng và giải thích đầy đủ bản số tối thiểu 0 (yêu cầu bị từ chối; đơn hàng tự động) và bản số tối đa N (tách 1 yêu cầu cho nhiều nhà cung cấp; gộp nhiều yêu cầu cho 1 nhà cung cấp) giữa Request Inventory và Order Inventory. (Tham chiếu: Chương 21 – Mục Additional Expenditure Cycle Events and Attribute Placement)",
+      "order_index": 25,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "76cc4d0b-22c1-4086-b4b5-36230b295df1",
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây ĐÚNG về thực thể Location (Warehouse và Financial Institution) trong mô hình REA mở rộng (Hình 21-2)? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mối quan hệ giữa Warehouse và Inventory là M:N vì một kho chứa nhiều mặt hàng và một mặt hàng có thể lưu tại nhiều kho."
+        },
+        {
+          "id": "b",
+          "text": "Liên kết Warehouse với sự kiện Receive Inventory (1:N) giúp ban quản lý đánh giá hiệu suất hoạt động tại từng địa điểm kho."
+        },
+        {
+          "id": "c",
+          "text": "Một sự kiện Receive Inventory có thể diễn ra đồng thời tại ba kho khác nhau nhưng chỉ cần ghi 1 dòng duy nhất."
+        },
+        {
+          "id": "d",
+          "text": "Mỗi tài khoản trong bảng Cash chỉ nằm tại tối đa một Financial Institution, và một Financial Institution có thể giữ nhiều tài khoản của công ty."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án a, b, d đúng. Đáp án c sai vì một sự kiện cụ thể như Receive Inventory chỉ có thể xảy ra tại một địa điểm kho duy nhất (quan hệ Warehouse–Receive Inventory là 1:N). (Tham chiếu: Chương 21 – Mục Additional REA Features – Locations)",
+      "order_index": 26,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "3dea413a-12ca-4ad2-8f28-33fe7d893e91",
+      "question_type": "multi_select",
+      "prompt": "Khi đánh giá hiệu suất sản xuất trong chu trình sản xuất (Hình 21-6), nhà quản trị cần đối chiếu dữ liệu thực tế từ các bảng Event nào với các bảng tiêu chuẩn tương ứng? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đối chiếu Issue Raw Materials (thực tế) với Bill of Materials (định mức chuẩn)."
+        },
+        {
+          "id": "b",
+          "text": "Đối chiếu Perform Job Operations (thực tế) với Job Operations List (thời gian/thao tác chuẩn)."
+        },
+        {
+          "id": "c",
+          "text": "Đối chiếu Perform Machine Operations (thực tế) với Machine Operations List (thời gian/thao tác máy chuẩn)."
+        },
+        {
+          "id": "d",
+          "text": "Đối chiếu Work in Process với bảng Employee Time để tính khấu hao máy móc."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án a, b, c đúng vì việc so sánh 3 sự kiện thực tế (Issue Raw Materials, Perform Job Operations, Perform Machine Operations) với 3 bảng thông tin tiêu chuẩn tương ứng (BOM, Job Operations List, Machine Operations List) là cơ sở phân tích biến động chi phí và hiệu suất. Đáp án d sai vì Employee Time không phải bảng CSDL và không dùng tính khấu hao. (Tham chiếu: Chương 21 – Mục Production Cycle Events)",
+      "order_index": 27,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "f43bae92-8675-4ee2-8967-b98ef0b993be",
+      "question_type": "multi_select",
+      "prompt": "Những tình huống nào sau đây minh họa đúng cho các mối quan hệ giữa các Agent với nhau (Agent–Agent) hoặc giữa Resource và Agent trong mô hình REA nâng cao? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mối quan hệ M:N giữa Inventory (Resource) và Suppliers (Agent) để theo dõi nhà cung cấp ưu tiên (preferred) và nhà cung cấp dự phòng (alternate)."
+        },
+        {
+          "id": "b",
+          "text": "Mối quan hệ 1:N giữa Employees (Agent nội bộ) và Supervisors (Agent nội bộ) để thể hiện tuyến báo cáo quản lý."
+        },
+        {
+          "id": "c",
+          "text": "Mối quan hệ 1:N giữa Customers và Dependents (hai Agent bên ngoài) tại một công ty bảo hiểm."
+        },
+        {
+          "id": "d",
+          "text": "Mối quan hệ 1:1 bắt buộc giữa hai bảng Cash và Suppliers trong mọi chu trình chi phí."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án a, b, c đều là các ví dụ chuẩn được nêu trong Chương 21 về quan hệ Resource–Agent (M:N để gắn nhãn preferred/alternate supplier), Internal Agent–Agent (nhân viên–giám sát) và External Agent–Agent hiếm gặp (khách hàng–người phụ thuộc trong bảo hiểm). Đáp án d sai hoàn toàn. (Tham chiếu: Chương 21 – Mục Additional REA Features & New REA Feature)",
+      "order_index": 28,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "1c3598c6-cd2e-42de-a817-6a1c00431a1e",
+      "question_type": "multi_select",
+      "prompt": "Tích hợp toàn bộ các chu trình thành một mô hình dữ liệu REA toàn doanh nghiệp (Hình 21-9) mang lại những lợi ích kiểm toán và quản trị nào sau đây? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hỗ trợ kiểm toán viên viết truy vấn đối chiếu xuyên bảng (cross-table queries) để xác minh tính đầy đủ và hợp lệ của các khoản mục trên sổ cái."
+        },
+        {
+          "id": "b",
+          "text": "Kết hợp thông tin tài chính và phi tài chính trong cùng một CSDL để lập báo cáo đa chiều như Thẻ điểm cân bằng (Balanced Scorecard)."
+        },
+        {
+          "id": "c",
+          "text": "Giúp tài liệu hóa các quy trình nghiệp vụ liên kết chéo được hỗ trợ bởi hệ thống ERP (ví dụ: đơn đặt hàng kích hoạt lệnh sản xuất)."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ hoàn toàn nhu cầu thiết lập nhật ký hệ thống (log files) và phân quyền người dùng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án a, b, c đúng vì sơ đồ REA toàn doanh nghiệp giúp kiểm toán viên tạo dấu vết kiểm toán (audit trail), cung cấp báo cáo quản trị đa chiều (Balanced Scorecard) và tài liệu hóa luồng kích hoạt tự động trong ERP. Đáp án d sai vì hệ thống vẫn cần tạo log files chi tiết để xác định ai đã phê duyệt giao dịch. (Tham chiếu: Chương 21 – Mục Summary and Case Conclusion)",
+      "order_index": 29,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "248f1c56-b226-4f75-93ce-975a4dc5c417",
+      "question_type": "multi_select",
+      "prompt": "Trong Phụ lục Policy-Level REA (Bảng 21A-1), những đặc điểm nào thuộc về thực thể nhóm 'Group entity' (như Division) để phân biệt với 'Type entity'? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Biểu diễn mối quan hệ 'is-a-member-of' (aggregation) giữa các cá thể ở cấp vận hành và nhóm ở cấp chính sách."
+        },
+        {
+          "id": "b",
+          "text": "Chứa các thuộc tính áp dụng cho toàn bộ tập hợp và thường là giá trị suy diễn (derived values) như lương trung bình (average salary) hay tổng số nhân viên."
+        },
+        {
+          "id": "c",
+          "text": "Lưu trữ thông tin ngân sách (như doanh thu dự kiến của bộ phận) để so sánh kế hoạch với kết quả thực tế ở cấp vận hành."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ chứa các thuộc tính mô tả quy tắc cho từng cá thể đơn lẻ và không bao giờ lưu số liệu ngân sách."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án a, b, c đúng: Group entity (như Division) đại diện cho quan hệ 'is-a-member-of', chứa thuộc tính tổng hợp/suy diễn cho cả nhóm (average salary, number of employees) và số liệu ngân sách (budgeted sales) để đối chiếu với thực tế. Đáp án d mô tả nhầm đặc điểm của Type entity. (Tham chiếu: Chương 21 – Appendix: Extending the REA Model to Include Information About Policies)",
+      "order_index": 30,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "8dfefff4-bd70-4dae-a26f-c746f708da96",
+      "front_text": "Tại sao sơ đồ REA chu trình doanh thu mở rộng tách riêng Fill Customer Order và Ship Order?",
+      "back_text": "Để phân biệt hoạt động nhặt/đóng gói hàng trong kho (Fill Customer Order) với hoạt động giao hàng cho khách (Ship Order). Mẹo nhớ: Nhặt hàng ở kho (1:N với đặt hàng) -> Giao nguyên kiện (1:1 với Ship Order).",
+      "hint": "Tách kho và giao hàng",
+      "order_index": 1,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "db540014-b5a3-4db8-a70d-965e1a62a619",
+      "front_text": "Bản số giữa Take Customer Order và Fill Customer Order là bao nhiêu và tại sao?",
+      "back_text": "Quan hệ 1:N (một đơn hàng có thể cần nhiều lần lấy hàng). Nguyên nhân là do hết hàng tạm thời (out of stock), kho phải xuất giao làm nhiều đợt. Ví dụ: Đặt 10 món, hôm nay có 6 món đóng gói trước, tuần sau đóng gói 4 món còn lại.",
+      "hint": "Bản số đặt hàng, lấy hàng",
+      "order_index": 2,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "564b7337-febb-41cf-95d6-99d3ab74b6e9",
+      "front_text": "Bản số giữa Fill Customer Order và Ship Order là bao nhiêu?",
+      "back_text": "Quan hệ 1:1 (mỗi kiện hàng đã đóng gói được giao nguyên vẹn trong một lần giao). Dù nhiều đơn hàng có thể xếp chung lên một xe tải, mỗi đơn vẫn phải theo dõi thành một Ship Order riêng để ghi nhận doanh thu chính xác.",
+      "hint": "Bản số lấy hàng, giao hàng",
+      "order_index": 3,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "9a8b3a23-9bb7-4d60-9374-4f55502b783a",
+      "front_text": "Khóa chính của bảng Ship Order là gì và tại sao không dùng Bill-of-lading number hay Sales invoice number?",
+      "back_text": "Khóa chính là Shipment number. Không dùng Bill-of-lading number vì nếu giao bằng xe công ty thì trường này bị null; không dùng Sales invoice number vì nhiều công ty bỏ hóa đơn hoặc lập hóa đơn sau khi giao hàng.",
+      "hint": "Khóa chính bảng Ship Order",
+      "order_index": 4,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "f2daf9b4-ed34-40c5-8326-cab8574143cd",
+      "front_text": "Thuộc tính Sales invoice number trong bảng Ship Order có tác dụng kiểm soát nội bộ gì?",
+      "back_text": "Giúp kiểm tra dễ dàng xem mọi lô hàng đã giao có được lập hóa đơn và ghi sổ đầy đủ chưa: nếu giá trị invoice number bị null nghĩa là lô hàng đó chưa được xuất hóa đơn.",
+      "hint": "Kiểm soát bằng số hóa đơn",
+      "order_index": 5,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "7dd81b37-2416-404a-a54d-c19b81b99348",
+      "front_text": "Trong chu trình doanh thu mở rộng, giá niêm yết chuẩn (list price) và giá bán thực tế (actual price) được lưu ở đâu?",
+      "back_text": "Unit list price (cố định cả năm) lưu ở bảng Inventory; Actual price (thay đổi theo từng giao dịch trong năm) lưu ở bảng quan hệ M:N như Inventory–Take Customer Order.",
+      "hint": "Vị trí lưu giá bán",
+      "order_index": 6,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "5f83b772-ee1e-4793-8ae4-d1c36ba94567",
+      "front_text": "Trong chu trình chi phí mở rộng (Hình 21-2), sự kiện Request Inventory dùng để làm gì?",
+      "back_text": "Dùng để ghi nhận và phê duyệt chính thức các yêu cầu mua hàng (Purchase Requisition) trước khi lập đơn đặt hàng (Order Inventory) tại các tổ chức lớn.",
+      "hint": "Sự kiện yêu cầu mua hàng",
+      "order_index": 7,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "e0e2b722-b7b1-4d00-ac0c-3318f93cf006",
+      "front_text": "Tại sao mối quan hệ giữa Request Inventory và Order Inventory là M:N với bản số tối thiểu 0 ở cả hai phía?",
+      "back_text": "Tối thiểu 0 ở Order Inventory vì có yêu cầu bị từ chối; tối thiểu 0 ở Request Inventory vì có đơn đặt hàng tự động từ hệ thống tồn kho. Tối đa M:N vì 1 yêu cầu có thể tách thành nhiều PO (khác nhà cung cấp) và nhiều yêu cầu có thể gộp vào 1 PO (cùng nhà cung cấp).",
+      "hint": "Bản số Request - Order",
+      "order_index": 8,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "542aa95e-7ea7-4fe8-b56b-44502e15cc80",
+      "front_text": "Tại sao giá mua thực tế (cost per unit) phải lưu ở bảng Inventory–Order_Inventory chứ không lưu ở bảng Inventory?",
+      "back_text": "Vì giá mua thay đổi theo thời gian; lưu ở Inventory–Order_Inventory giúp tính giá tồn kho và giá vốn theo FIFO, LIFO, bình quân gia quyền hoặc đích danh. Nếu lưu ở Inventory sẽ bị ép chỉ dùng được bình quân gia quyền.",
+      "hint": "Vị trí lưu giá mua",
+      "order_index": 9,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "3293500e-56cf-43c4-9212-03cd9023cdcc",
+      "front_text": "Mô hình REA cho doanh nghiệp bán dịch vụ (Sale of Services – Hình 21-3) thêm thực thể Resource mới nào?",
+      "back_text": "Thực thể Services, lưu các loại dịch vụ (như thay dầu, sửa phanh) kèm thời gian định mức (standard 'book' time) và đơn giá chuẩn (standard price).",
+      "hint": "Thực thể bán dịch vụ",
+      "order_index": 10,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "0c0b68da-0b24-4a2d-9d4b-360db4af4632",
+      "front_text": "Trong mô hình REA tiệm sửa chữa (Hình 21-3), bản số tối thiểu từ Sales đến Services và đến Inventory of Parts khác nhau thế nào?",
+      "back_text": "Sales -> Services có tối thiểu 1 (mọi giao dịch sửa chữa đều có ít nhất 1 dịch vụ), còn Sales -> Inventory of Parts có tối thiểu 0 (vì có dịch vụ như vá lốp chỉ tốn công thợ, không dùng phụ tùng mới).",
+      "hint": "Bản số dịch vụ, phụ tùng",
+      "order_index": 11,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "31200053-20e2-4b6b-95ce-d69db0597028",
+      "front_text": "Làm thế nào để mô hình hóa việc mua các dịch vụ vô hình (Internet, điện, điện thoại) trong chu trình chi phí?",
+      "back_text": "Dùng sự kiện Acquire Services (lưu lượng dùng và giá thực tế) liên kết 1:N với thực thể tài nguyên General and Administrative Services (lưu thời hạn hợp đồng, ngân sách) và liên kết 1:1 với Disburse Cash (thanh toán hàng tháng).",
+      "hint": "Mua dịch vụ vô hình",
+      "order_index": 12,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "b95e4279-f4a5-4bfc-85a9-f828db435465",
+      "front_text": "Doanh nghiệp bán sản phẩm số (Digital Assets như phần mềm, nhạc số) có cần bảng Inventory trong mô hình REA không?",
+      "back_text": "Có! Vẫn cần bảng Inventory để khách hàng xem danh mục sản phẩm và giá niêm yết chuẩn, nhưng loại bỏ các thuộc tính tồn kho vật lý như quantity-on-hand, quantity-available, reorder point.",
+      "hint": "Bảng Inventory sản phẩm số",
+      "order_index": 13,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "58110afc-2565-418c-9192-6008608df15d",
+      "front_text": "Trong mô hình REA cho thuê thiết bị (Hình 21-5), vế Give và vế Get gồm những sự kiện nào?",
+      "back_text": "Vế Give là Rent Item (cho thuê); vế Get gồm hai sự kiện là Receive Cash (thu tiền thuê/phí phạt) và Return Item (thu hồi thiết bị trả về).",
+      "hint": "Give-to-Get giao dịch cho thuê",
+      "order_index": 14,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "c3be5d8f-9fbb-4713-ab0a-cea64a8e6032",
+      "front_text": "Khóa chính của bảng Rental Inventory là gì và tại sao mỗi món đồ thuê lại tạo thành một dòng Rent Item riêng?",
+      "back_text": "Khóa chính là unique serial number (không dùng part number) để theo dõi từng món vật lý riêng lẻ. Tách mỗi món thành 1 sự kiện Rent Item riêng giúp truy vấn hàng chưa trả chỉ cần đối chiếu Rent Item và Return Item mà không cần join bảng M:N.",
+      "hint": "Khóa chính và tách dòng thuê",
+      "order_index": 15,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "51fbf978-8d9b-4b31-be20-d471435cda99",
+      "front_text": "Khi doanh nghiệp đi thuê tài nguyên (văn phòng, thiết bị), có nên gộp tài nguyên đi thuê và tài nguyên sở hữu vào cùng một bảng Resource không?",
+      "back_text": "Không. Nên tách thành hai thực thể Resource riêng vì chúng có thuộc tính khác nhau: tài nguyên đi thuê cần điều khoản hợp đồng thuê, còn tài nguyên sở hữu cần nguyên giá và phương pháp khấu hao.",
+      "hint": "Tách tài nguyên thuê, sở hữu",
+      "order_index": 16,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "f1e755b0-0a77-4fba-af93-8ebd1a5dcb37",
+      "front_text": "Vai trò nhân viên (Employee roles) trên sơ đồ REA được thể hiện để làm gì và triển khai thành mấy bảng trong CSDL?",
+      "back_text": "Thể hiện trên sơ đồ (ví dụ: Shipping, Cashier) giúp kiểm tra phân chia nhiệm vụ (segregation of duties), nhưng trong CSDL quan hệ vẫn chỉ gộp vào một bảng Employees duy nhất với thuộc tính job title.",
+      "hint": "Vai trò nhân viên trong CSDL",
+      "order_index": 17,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "6edb07a2-9003-406c-9976-67ee4ced50fe",
+      "front_text": "Khi nào cần thiết kế quan hệ M:N giữa Agent (nhân viên) và Event?",
+      "back_text": "Khi một sự kiện đòi hỏi nhiều nhân viên cùng thực hiện (ví dụ nhiều công nhân cùng bốc dỡ lô hàng lớn ở Receive Inventory) và ban quản lý muốn theo dõi hiệu suất của từng cá nhân.",
+      "hint": "Quan hệ M:N Agent - Event",
+      "order_index": 18,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "07222b20-e1bb-421b-8cb7-f9facc70db76",
+      "front_text": "Ý nghĩa của thực thể Location (Warehouse và Financial Institution) trong sơ đồ REA mở rộng (Hình 21-2) là gì?",
+      "back_text": "Warehouse lưu nơi cất trữ hàng và liên kết 1:N với Receive Inventory để đánh giá hiệu suất từng kho; Financial Institution làm rõ nơi đặt từng tài khoản Cash (trừ Petty Cash không gửi ngân hàng).",
+      "hint": "Thực thể địa điểm Location",
+      "order_index": 19,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "5eb5513f-a094-4e0f-8763-a14234dd953d",
+      "front_text": "Mối quan hệ M:N giữa Inventory (Resource) và Suppliers (Agent) trong Hình 21-2 dùng để làm gì?",
+      "back_text": "Dùng để theo dõi nhà cung cấp ưu tiên (preferred) và nhà cung cấp dự phòng (alternate) cho từng mặt hàng thông qua thuộc tính Type trong bảng liên kết.",
+      "hint": "Quan hệ Resource - Agent",
+      "order_index": 20,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "ff291a27-e115-4f4a-b21a-b894272a7ef6",
+      "front_text": "Bốn sự kiện chính trong sơ đồ REA chu trình sản xuất (Hình 21-6) là gì?",
+      "back_text": "1) Issue Raw Materials (Give); 2) Perform Job Operations (Give); 3) Perform Machine Operations (Give); 4) Work in Process (Get — tổng hợp chi phí tạo thành phẩm).",
+      "hint": "Bốn sự kiện sản xuất",
+      "order_index": 21,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "4cc6b752-6265-4787-a374-32a6f76f35d6",
+      "front_text": "Ba thực thể tài sản trí tuệ (Intellectual Property) trong chu trình sản xuất gồm những gì?",
+      "back_text": "1) Bill of Materials (định mức nguyên vật liệu chuẩn); 2) Job Operations List (hướng dẫn và thời gian chuẩn nhân công); 3) Machine Operations List (hướng dẫn và thời gian chuẩn máy móc). Mẹo nhớ: BOM + Job List + Machine List.",
+      "hint": "Ba thực thể trí tuệ",
+      "order_index": 22,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "0a906b48-8055-4e29-95eb-d2503179a1e2",
+      "front_text": "Tại sao thực thể Employee Time được vẽ bằng đường nét đứt trong Hình 21-6 và 21-7?",
+      "back_text": "Vì Employee Time không có thuộc tính mô tả có ý nghĩa nào cần lưu trữ riêng biệt nên hiếm khi được hiện thực hóa thành một bảng độc lập trong CSDL quan hệ.",
+      "hint": "Thực thể nét đứt Employee Time",
+      "order_index": 23,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "4fb0ac47-c472-4ebf-80fa-1c8f7f0cb041",
+      "front_text": "Tại sao khấu hao (Depreciation) không phải là một Event trong sơ đồ REA?",
+      "back_text": "Vì khấu hao là phép tính phân bổ chi phí mang tính quy ước kế toán theo công thức và giả định (lưu trong bảng Equipment), chứ không phản ánh sự kiện kinh tế thực tế phát sinh.",
+      "hint": "Khấu hao không phải Event",
+      "order_index": 24,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "5efbcad4-5cca-46db-a227-c15bbd448805",
+      "front_text": "Tại sao Perform Job Operations và Perform Machine Operations chỉ liên kết với 1 Agent/thiết bị duy nhất?",
+      "back_text": "Vì đây là các sự kiện tiêu hao nguồn lực nội bộ (thời gian làm việc, giờ chạy máy) chứ không có sự trao đổi với đối tác bên ngoài, nên chỉ gắn với đối tượng cần theo dõi để tính giá thành và hiệu suất.",
+      "hint": "Sự kiện nội bộ một Agent",
+      "order_index": 25,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "160952ca-0e28-4239-887f-78f7dc479bc0",
+      "front_text": "Hãy phân biệt quan hệ Agent–Agent nội bộ, nội bộ–bên ngoài và bên ngoài–bên ngoài trong REA.",
+      "back_text": "Nội bộ–nội bộ: Employee–Supervisor (1:N phân cấp hoặc M:N ma trận); Nội bộ–bên ngoài: nhân viên ngân hàng phụ trách riêng từng khách hàng; Bên ngoài–bên ngoài (hiếm): Customer–Dependents (1:N) trong bảo hiểm.",
+      "hint": "Các loại quan hệ Agent-Agent",
+      "order_index": 26,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "2e89e226-fd30-4082-9f43-91506e07ee28",
+      "front_text": "Phân biệt hai sự kiện Time Worked và Time Used trong sơ đồ HR/Payroll (Hình 21-7)?",
+      "back_text": "Time Worked ghi tổng số giờ làm để tính lương (payroll); Time Used ghi chi tiết thời gian nhân viên dành cho từng đầu việc/khách hàng để tính giá thành, xuất hóa đơn và đánh giá hiệu suất.",
+      "hint": "Time Worked vs Time Used",
+      "order_index": 27,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "37ca821d-85c7-477c-9804-d559b1f04a3f",
+      "front_text": "Mối quan hệ giữa Skills, Employees và Training trong sơ đồ HR/Payroll (Hình 21-7) có bản số như thế nào?",
+      "back_text": "Employees–Skills là M:N; Employees–Training là M:N; Skills–Training là 1:N (mỗi khóa học dạy một kỹ năng, một kỹ năng có thể mở nhiều khóa).",
+      "hint": "Bản số Skills và Training",
+      "order_index": 28,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "74d7bbe2-2f80-45db-a840-b8660323e334",
+      "front_text": "Trong chu trình tài chính (Hình 21-8), vai trò của Transfer Agent là gì?",
+      "back_text": "Là trung gian tài chính lưu giữ thông tin chi tiết từng trái chủ/cổ đông cá nhân để phân phối tiền lãi, gốc hoặc cổ tức từ khoản tiền tổng do doanh nghiệp chuyển sang.",
+      "hint": "Vai trò của Transfer Agent",
+      "order_index": 29,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "ccfccb89-3c3a-4e95-afd6-cd4495d2af0c",
+      "front_text": "Tại sao Issue Debt và Issue Stock không gộp vào bảng Receive Cash thông thường?",
+      "back_text": "Vì phát hành nợ và cổ phiếu có các thuộc tính đặc thù (mệnh giá, ngày đáo hạn, lãi suất) khác với thu tiền bán hàng, và dữ liệu của chúng phải lưu giữ vô thời hạn qua nhiều năm.",
+      "hint": "Tách Issue Debt và Issue Stock",
+      "order_index": 30,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "41300643-4cd6-469f-8253-afeae3a9c91d",
+      "front_text": "Bản số giữa Issue Debt – Disburse Cash và Issue Stock – Disburse Cash khác nhau thế nào?",
+      "back_text": "Issue Debt – Disburse Cash là 1:N (chi trả lãi/gốc tách riêng từng lô trái phiếu); Issue Stock – Disburse Cash là M:N (một đợt chi trả cổ tức trả cho cổ đông của mọi đợt phát hành cổ phiếu).",
+      "hint": "Bản số sự kiện tài chính",
+      "order_index": 31,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "e410f981-e2a2-4b28-8431-3c1602fbc85b",
+      "front_text": "Sơ đồ REA tích hợp toàn doanh nghiệp (Hình 21-9) hỗ trợ kiểm toán viên và hệ thống ERP như thế nào?",
+      "back_text": "Tài liệu hóa các kích hoạt liên hoàn trong ERP (đơn hàng -> sản xuất -> mua nguyên liệu), tạo dấu vết kiểm toán (audit trail) qua truy vấn chéo bảng, và hợp nhất dữ liệu tài chính – phi tài chính cho Balanced Scorecard.",
+      "hint": "Sơ đồ REA toàn doanh nghiệp",
+      "order_index": 32,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "e85f67b8-76d4-4893-83f4-a3332858c6e9",
+      "front_text": "Theo Focus 21-1, làm thế nào thiết kế CSDL tốt giúp doanh nghiệp tối ưu thuế đối với chi phí ăn uống/tiếp khách?",
+      "back_text": "Thêm thuộc tính phân loại đặc điểm thuế ngay trong bảng sự kiện chi phí để tách các khoản được khấu trừ 100% (theo ngoại lệ của IRS) khỏi các khoản chỉ được khấu trừ 50%.",
+      "hint": "Lợi ích thuế của CSDL",
+      "order_index": 33,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "3e115b2e-78b8-4190-897a-e0a1e375955f",
+      "front_text": "Trong Phụ lục Policy-Level REA, thực thể Type (Type entity) là gì và có công dụng gì?",
+      "back_text": "Là thực thể cấp chính sách biểu diễn quan hệ 'is-a-kind-of' (như Employee Type, Sales Type), lưu thuộc tính áp dụng cho mọi cá thể thuộc loại đó để kiểm tra và thực thi chính sách (như khung lương hợp lệ, thu thuế bán hàng).",
+      "hint": "Thực thể Type cấp chính sách",
+      "order_index": 34,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "92586e4c-2279-418b-ab81-b86af643acd0",
+      "front_text": "Trong Phụ lục Policy-Level REA, thực thể Group (Group entity) khác Type entity ở điểm nào?",
+      "back_text": "Group entity (như Division) biểu diễn quan hệ 'is-a-member-of', chứa các thuộc tính suy diễn/tổng hợp cho cả tập hợp (lương trung bình, số nhân viên) và số liệu ngân sách để so sánh kế hoạch với thực tế.",
+      "hint": "Thực thể Group cấp chính sách",
+      "order_index": 35,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    },
+    {
+      "id": "a0b5d590-0526-475d-8dca-12d708dd9574",
+      "front_text": "Liên kết giữa các Type entities (ví dụ Employee Type và Sales Type trong Hình 21A-1) mang lại giá trị kiểm soát nội bộ nào?",
+      "back_text": "Cho phép áp đặt quy tắc phân quyền trực tiếp ở cấp mô hình dữ liệu: ví dụ chỉ nhân viên thuộc loại Sales Staff mới được thực hiện Sales, chỉ Buyer mới được Order Inventory, chỉ Cashier mới được ký séc.",
+      "hint": "Kiểm soát bằng liên kết Type",
+      "order_index": 36,
+      "chapter_id": "c1569f78-548e-4487-8893-75bdaaf82ee5"
+    }
+  ],
+  "reading": {
+    "id": "fd5454c4-2791-4412-9fad-b32dec9f47ac",
+    "title": "Extending the REA Framework: From Specialized Operations to Policy-Level Controls",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Early implementations of the Resources-Events-Agents (REA) framework concentrated primarily on straightforward retail merchandising, where tangible inventory is purchased from suppliers and resold to customers. Extending this foundation to manufacturers, service firms, and equipment rental businesses requires rethinking both event granularity and primary-key selection. In complex distribution warehouses, separating the picking-and-packing activity from physical dispatch creates a one-to-many link between customer orders and order fulfillment, because stockouts often necessitate multiple partial picks. Conversely, fulfillment and shipment maintain a strict one-to-one pairing so that each packed consignment is tracked independently on the financial ledger even when consolidated onto a single delivery truck. Notably, shipment tables rely on an internally generated shipment number as their primary key rather than an invoice number, since modern electronic workflows frequently eliminate or defer formal invoicing."
+      },
+      {
+        "label": "B",
+        "text": "Non-traditional revenue streams further reshape how resources and events are structured. Companies distributing digital goods such as software licenses or music files still require an inventory table to publish product descriptions and standard list prices, yet they omit physical stock attributes like quantity on hand and reorder points because transferring a digital copy never depletes the underlying asset. Service-oriented enterprises, such as automotive repair shops, introduce a dedicated services resource storing standard book times alongside parts inventory; while every repair transaction must involve at least one service, routine tasks like patching a tire may consume zero replacement parts. Equipment rental firms invert standard sales logic entirely: the give event of renting an item links to two distinct get events—receiving cash upfront and recording the subsequent return—while each physical unit is keyed by a unique serial number and logged in its own rental row to simplify tracking outstanding assets."
+      },
+      {
+        "label": "C",
+        "text": "Manufacturing and human-resource workflows introduce internal consumption events that lack an external counterparty exchange. Within the production cycle, issuing raw materials, performing manual labor operations, and running machinery all act as give events feeding into a single work-in-process get event that aggregates batch costs. To evaluate operational efficiency, these actual event tables are paired with three intellectual-property standards tables: the bill of materials, the job operations list, and the machine operations list. Although factory labor and professional-services billing both record granular time spent via time-used events, the underlying employee-time resource is rarely instantiated as a physical database table because it carries no descriptive attributes. Similarly, periodic depreciation is excluded from REA event diagrams altogether, as it represents an arbitrary cost-allocation formula rather than an observable economic event."
+      },
+      {
+        "label": "D",
+        "text": "Corporate financing and enterprise-wide integration demand specialized retention and structural rules. Issuing debt or equity cannot simply be folded into routine customer cash receipts, because financing events capture distinct attributes such as maturity dates, interest rates, and par values, and typically route payments through an external transfer agent rather than directly to individual bondholders or shareholders. Unlike operational events that may be archived at fiscal year-end, debt and stock issuance records must be retained indefinitely to substantiate long-term balance-sheet claims. Furthermore, unifying all business cycles into a single enterprise-wide model enables automated cross-cycle triggers—such as a customer order initiating a production run—and allows auditors to trace general ledger balances back to authorized source transactions while helping tax planners isolate fully deductible expenses."
+      },
+      {
+        "label": "E",
+        "text": "Beyond recording what actually occurred at the operational level, advanced REA architectures incorporate a policy level to specify what should or must happen across the organization. This extension relies on two conceptual abstractions: type entities, which express is-a-kind-of relationships, and group entities, which capture is-a-member-of relationships. Type entities store rules applicable to every individual instance of a category, such as permissible salary ranges for an employee role or sales-tax requirements for an online venue. By linking employee types directly to sales types, a database can structurally enforce internal controls—ensuring, for example, that only authorized sales personnel execute customer transactions. Group entities, such as corporate divisions, hold aggregate or derived figures like budgeted sales and average salaries, allowing management to benchmark actual operational outcomes directly against strategic plans."
+      }
+    ],
+    "word_count": 653,
+    "estimated_minutes": 11,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Kết hợp 3 dạng bài IELTS Academic gồm True/False/Not Given (kiểm tra độ chính xác về quy tắc bản số, khóa chính và ngoại lệ khấu hao), Matching Features (đối chiếu các cơ chế REA nâng cao với mục tiêu nghiệp vụ/kiểm soát) và Flow-chart Completion (tóm tắt luồng triển khai từ mức giao dịch đến mức chính sách Policy-Level REA).",
+    "sections": [
+      {
+        "id": "d35f5f79-8f52-4bc8-8212-b3299da22113",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "2d74456e-07f4-4962-80cd-cd40e9e38691",
+            "order_index": 1,
+            "prompt": "When multiple customer orders are loaded onto the same delivery truck, they are combined into a single Ship Order record to match physical transport.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Conversely, fulfillment and shipment maintain a strict one-to-one pairing so that each packed consignment is tracked independently on the financial ledger even when consolidated onto a single delivery truck."
+            },
+            "explanation": "Đoạn A nêu rõ từng kiện hàng đóng gói vẫn được theo dõi độc lập (tracked independently) theo quan hệ 1:1 ngay cả khi gộp chung lên một xe tải giao hàng."
+          },
+          {
+            "id": "fd90c25f-231a-4b07-adf8-d9a073f1a321",
+            "order_index": 2,
+            "prompt": "Companies selling digital products eliminate the Inventory table entirely because digital copies do not reduce physical stock.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Companies distributing digital goods such as software licenses or music files still require an inventory table to publish product descriptions and standard list prices, yet they omit physical stock attributes like quantity on hand and reorder points because transferring a digital copy never depletes the underlying asset."
+            },
+            "explanation": "Đoạn B khẳng định các công ty bán sản phẩm số vẫn cần bảng inventory (still require an inventory table) để công bố mô tả và giá niêm yết, chỉ lược bỏ các thuộc tính tồn kho vật lý."
+          },
+          {
+            "id": "153a2644-21ab-4c99-85ed-64750b4461b4",
+            "order_index": 3,
+            "prompt": "Periodic depreciation is omitted from REA event diagrams because it is a formula-based cost allocation rather than an actual economic event.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Similarly, periodic depreciation is excluded from REA event diagrams altogether, as it represents an arbitrary cost-allocation formula rather than an observable economic event."
+            },
+            "explanation": "Đoạn C xác nhận khấu hao định kỳ bị loại khỏi sơ đồ sự kiện REA vì nó là công thức phân bổ chi phí quy ước chứ không phải sự kiện kinh tế có thể quan sát."
+          },
+          {
+            "id": "af1798df-fce9-457a-8cf2-4dffce0b9308",
+            "order_index": 4,
+            "prompt": "Most enterprise software vendors now build their commercial ERP databases exclusively using policy-level REA diagrams.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Beyond recording what actually occurred at the operational level, advanced REA architectures incorporate a policy level to specify what should or must happen across the organization."
+            },
+            "explanation": "Bài đọc chỉ giải thích cách kiến trúc REA nâng cao bổ sung cấp chính sách (policy level), không hề đề cập đến việc đa số nhà cung cấp phần mềm thương mại hiện nay có xây dựng CSDL ERP độc quyền bằng sơ đồ này hay không."
+          }
+        ]
+      },
+      {
+        "id": "4314e6e9-fec7-4952-ab61-907e41f66aa8",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each modeling feature or business requirement (Questions 5–8) with the correct REA mechanism described in the passage (A–E).",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Unique serial number primary key & separate rental rows"
+          },
+          {
+            "id": "B",
+            "text": "Intellectual-property standards tables (BOM & operations lists)"
+          },
+          {
+            "id": "C",
+            "text": "Type entities linked across policy rules"
+          },
+          {
+            "id": "D",
+            "text": "Group entities storing derived and budgeted values"
+          },
+          {
+            "id": "E",
+            "text": "Indefinite retention of financing event records"
+          }
+        ],
+        "items": [
+          {
+            "id": "948a5a65-0e33-493a-83fe-7ccd58dab294",
+            "order_index": 5,
+            "prompt": "Simplifies database queries to identify which rented physical assets have not yet been returned.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Equipment rental firms invert standard sales logic entirely: the give event of renting an item links to two distinct get events—receiving cash upfront and recording the subsequent return—while each physical unit is keyed by a unique serial number and logged in its own rental row to simplify tracking outstanding assets."
+            },
+            "explanation": "Đoạn B nêu việc dùng unique serial number làm khóa và ghi mỗi món vào một dòng thuê riêng giúp đơn giản hóa việc theo dõi tài sản chưa thu hồi."
+          },
+          {
+            "id": "0ea8cd1c-a8ec-4506-8b75-5c80a6f1e0b9",
+            "order_index": 6,
+            "prompt": "Provides benchmark standards for raw materials, labor, and machinery to evaluate manufacturing efficiency.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "To evaluate operational efficiency, these actual event tables are paired with three intellectual-property standards tables: the bill of materials, the job operations list, and the machine operations list."
+            },
+            "explanation": "Đoạn C chỉ rõ ba bảng tiêu chuẩn tài sản trí tuệ (bill of materials, job operations list, machine operations list) được ghép với bảng sự kiện thực tế để đánh giá hiệu suất."
+          },
+          {
+            "id": "9e8e082d-9cba-4dc1-a193-05e4cfc36f48",
+            "order_index": 7,
+            "prompt": "Substantiates long-term equity and debt claims on the balance sheet across multiple fiscal years.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Unlike operational events that may be archived at fiscal year-end, debt and stock issuance records must be retained indefinitely to substantiate long-term balance-sheet claims."
+            },
+            "explanation": "Đoạn D giải thích dữ liệu phát hành nợ và cổ phiếu phải được lưu giữ vô thời hạn (retained indefinitely) để chứng minh các khoản mục dài hạn trên bảng cân đối kế toán."
+          },
+          {
+            "id": "3a59b2d5-58b0-47cd-9781-078f0dd96230",
+            "order_index": 8,
+            "prompt": "Enforces segregation of duties structurally so that only authorized employee roles can execute specific sales transactions.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "By linking employee types directly to sales types, a database can structurally enforce internal controls—ensuring, for example, that only authorized sales personnel execute customer transactions."
+            },
+            "explanation": "Đoạn E nêu việc liên kết trực tiếp employee types với sales types giúp thực thi kiểm soát nội bộ ngay trong cấu trúc cơ sở dữ liệu."
+          }
+        ]
+      },
+      {
+        "id": "139f9557-7d90-4d47-8635-2cbb0f11f196",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart summarizing how advanced REA models handle specialized business cycles and policy controls. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "flow_steps": [
+          {
+            "step_title": "Step 1: Adapt Fulfillment & Service Granularity",
+            "body": "Use an internally generated {{gap_1}} as the primary key for shipments when invoices are deferred, and record zero parts for labor-only repairs."
+          },
+          {
+            "step_title": "Step 2: Model Internal Production & Time Consumption",
+            "body": "Aggregate raw materials, labor, and machine usage into a work-in-process {{gap_2}}, while omitting a physical table for employee time."
+          },
+          {
+            "step_title": "Step 3: Isolate Financing & Tax Attributes",
+            "body": "Route bond interest and dividend payouts through an external {{gap_3}}, and tag tax-relevant attributes to identify fully deductible expenses."
+          },
+          {
+            "step_title": "Step 4: Layer Policy-Level Controls",
+            "body": "Add type entities for is-a-kind-of rules and group entities holding {{gap_4}} and average salaries for plan-versus-actual comparisons."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "7acbc430-23cf-447c-9d58-eaaba231f7a4",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "shipment number"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Notably, shipment tables rely on an internally generated shipment number as their primary key rather than an invoice number, since modern electronic workflows frequently eliminate or defer formal invoicing."
+            },
+            "explanation": "Đoạn A nêu rõ bảng giao hàng dùng 'shipment number' do nội bộ tạo làm khóa chính thay cho số hóa đơn."
+          },
+          {
+            "id": "66e38ad8-b9a8-4a91-ab79-71f81f0b3484",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "get event"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Within the production cycle, issuing raw materials, performing manual labor operations, and running machinery all act as give events feeding into a single work-in-process get event that aggregates batch costs."
+            },
+            "explanation": "Đoạn C mô tả ba sự kiện Give cùng đổ vào một 'get event' duy nhất là work-in-process để tổng hợp chi phí lô sản xuất."
+          },
+          {
+            "id": "e789a585-1c5a-4cf0-8e51-b27748dc7563",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "transfer agent"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Issuing debt or equity cannot simply be folded into routine customer cash receipts, because financing events capture distinct attributes such as maturity dates, interest rates, and par values, and typically route payments through an external transfer agent rather than directly to individual bondholders or shareholders."
+            },
+            "explanation": "Đoạn D cho biết các khoản thanh toán tài chính thường đi qua một trung gian bên ngoài gọi là 'transfer agent'."
+          },
+          {
+            "id": "e00b3256-9212-44bc-9fda-8f30db264ab7",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "budgeted sales"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Group entities, such as corporate divisions, hold aggregate or derived figures like budgeted sales and average salaries, allowing management to benchmark actual operational outcomes directly against strategic plans."
+            },
+            "explanation": "Đoạn E nêu thực thể nhóm (group entities) lưu các số liệu tổng hợp/suy diễn như 'budgeted sales' và lương trung bình."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "fb379fc9-4f51-4a5a-a441-f6ae1bd12d41",
+    "task_type": "task_2",
+    "selection_rationale": "Chủ đề Chương 21 xoay quanh sự đánh đổi thiết kế CSDL khi mở rộng mô hình REA (thêm Time Used, bảng tiêu chuẩn sản xuất và tầng Policy-Level Type/Group). Dạng bài IELTS Writing Task 2 (Discuss both views and give your opinion) giúp học viên rèn tư duy phản biện về chi phí kiến trúc so với giá trị kiểm soát nội bộ và quản trị.",
+    "title": "Balancing Architectural Complexity and Control in Extended REA Databases",
+    "prompt_text": "Some database architects argue that enterprise accounting systems should incorporate granular time-tracking events and policy-level entities directly into the REA data model to strengthen internal controls and performance evaluation. Others contend that adding such complexity slows transaction processing and increases maintenance costs. Discuss both views and give your own opinion.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Mở bài & nêu quan điểm",
+        "hint": "Diễn giải lại bối cảnh mở rộng mô hình REA vượt ra ngoài bán lẻ truyền thống, nêu hai luồng quan điểm trái chiều và khẳng định lập trường cá nhân (ủng hộ tích hợp cho doanh nghiệp quy mô vừa/lớn)."
+      },
+      {
+        "part": "Body 1",
+        "label": "Thân bài 1",
+        "hint": "Trình bày quan điểm phản đối: việc thêm sự kiện Time Used, bảng định mức (BOM, Job/Machine Operations List) và tầng Policy-Level (Type/Group) làm tăng số lượng bảng, phép join và chi phí bảo trì, có thể dư thừa với cửa hàng bán lẻ nhỏ."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Thân bài 2 & kết luận",
+        "hint": "Phân tích lợi ích vượt trội của mô hình mở rộng (tính giá thành chính xác, phân quyền kiểm soát nội bộ bằng liên kết Type–Type, so sánh ngân sách–thực tế qua Group entity), sau đó kết luận khẳng định tính cần thiết của cấu trúc này."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "granular time-tracking",
+        "meaning": "Chấm công chi tiết theo thời gian: ghi nhận thời gian làm việc theo từng công việc, dự án hoặc hoạt động nhỏ để phân bổ chi phí chính xác."
+      },
+      {
+        "term": "policy-level entities",
+        "meaning": "Thực thể cấp chính sách: đối tượng/sự kiện ở mức chính sách, quy tắc nghiệp vụ (ví dụ chính sách giá, hạn mức) chi phối nhiều giao dịch."
+      },
+      {
+        "term": "segregation of duties",
+        "meaning": "Phân chia nhiệm vụ (segregation of duties): tách các khâu phê duyệt, ghi nhận, giữ tài sản và đối chiếu để một người không toàn quyền chi phối một giao dịch."
+      },
+      {
+        "term": "internal controls",
+        "meaning": "Kiểm soát nội bộ: các chính sách, quy trình và kiểm soát được thiết kế để bảo vệ tài sản, bảo đảm tính chính xác của ghi nhận/báo cáo và tuân thủ quy định."
+      },
+      {
+        "term": "architectural overhead",
+        "meaning": "Chi phí kiến trúc hệ thống (overhead): phần chi phí vận hành phát sinh để duy trì cấu trúc/mô-đun hóa hệ thống ngoài chức năng nghiệp vụ trực tiếp."
+      },
+      {
+        "term": "variance analysis",
+        "meaning": "Phân tích chênh lệch: so sánh kết quả thực tế với dự toán/kế hoạch để xác định nguyên nhân biến động doanh thu, chi phí hoặc sản lượng."
+      },
+      {
+        "term": "relational joins",
+        "meaning": "Relational joins (phép nối quan hệ): kết hợp các bảng theo khóa chung để lấy thông tin liên quan từ nhiều bảng trong một truy vấn."
+      },
+      {
+        "term": "auditability",
+        "meaning": "Tính có thể kiểm toán: hệ thống lưu vết đầy đủ nguồn gốc, thay đổi và phê duyệt để kiểm toán viên truy lại được giao dịch."
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Trả lời trọn vẹn cả hai vế tranh luận (rủi ro phức tạp hóa CSDL và lợi ích kiểm soát/tính giá thành), đưa ra quan điểm cá nhân rõ ràng và có ví dụ thực tế từ Chương 21 (như Type/Group entities, Time Used).",
+      "coherence_cohesion": "Bố cục 4 đoạn mạch lạc, sử dụng từ nối tương phản và bổ sung tự nhiên (While, Opponents raise, Nevertheless, Equally important, In conclusion).",
+      "lexical_resource": "Sử dụng chính xác thuật ngữ học thuật về CSDL và kiểm soát kế toán (schema design, relational tables, segregation of duties, derived metrics, variance analysis).",
+      "grammatical_range_accuracy": "Kết hợp linh hoạt câu phức nhượng bộ (Although...), mệnh đề phân từ (preventing unauthorized personnel...) và cấu trúc song song chuẩn xác."
+    },
+    "band_85_sample": {
+      "text": "As organizations outgrow basic retail accounting, database designers face a recurring dilemma over how deeply operational and governance rules should be embedded into an enterprise REA model. While critics warn that granular tracking and policy abstractions burden system performance, integrating these extensions delivers decisive advantages for internal control and managerial decision-making.\n\nOpponents raise valid practical concerns regarding complexity. Recording every block of employee activity through dedicated time-used events or maintaining separate intellectual-property tables such as bills of materials and job operations lists substantially expands the number of relational tables and joins. Similarly, layering policy-level type and group entities above operational tables demands rigorous upfront schema design and continuous synchronization when organizational structures shift. For small enterprises with straightforward merchandising flows, this architectural overhead can outweigh its analytical return.\n\nNevertheless, for manufacturing, service, and multi-division enterprises, the strategic benefits of an extended REA architecture are compelling. Granular time-used records allow professional-service firms and factories to allocate labor costs accurately to specific clients or production runs and benchmark actual durations against established standards. Equally important, linking policy-level type entities—such as employee types and sales types—enforces segregation of duties directly within the database structure, preventing unauthorized personnel from executing restricted transactions. Meanwhile, group entities store divisional budgets alongside derived metrics, enabling real-time variance analysis without sacrificing auditability.\n\nIn conclusion, although simplified schemas suffice for small retail operations, medium and large enterprises should embed granular time-tracking and policy-level entities into their REA databases. Modern relational engines handle additional joins effortlessly, whereas the gains in cost accuracy, tax optimization, and preventive internal control are irreplaceable.",
+      "word_count": 260,
+      "examiner_notes": "Bài viết đạt Band 8.5 nhờ lập luận cân bằng, bám sát đúng ngữ cảnh kiến trúc REA nâng cao của Chương 21 (nhắc chính xác Time Used, BOM, Type/Group entities và phân quyền kiểm soát nội bộ). Độ dài nằm gọn trong giới hạn 220–300 từ, từ vựng chuyên ngành tự nhiên và không mắc lỗi ngữ pháp."
+    }
+  }
+}

@@ -1,0 +1,1573 @@
+{
+  "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d",
+  "chapter_number": 19,
+  "slug": "ch-19-database-design-rea-model",
+  "title": "Chương 19: Database Design Using the REA Data Model (Thiết kế CSDL bằng mô hình dữ liệu REA)",
+  "summary": "Chương 19 trình bày quy trình 5 bước thiết kế cơ sở dữ liệu AIS (Phân tích hệ thống, Thiết kế khái niệm, Thiết kế vật lý, Triển khai & Chuyển đổi, Vận hành & Bảo trì) và vai trò cốt lõi của kế toán viên trong mô hình hóa dữ liệu (data modeling). Trọng tâm là mô hình dữ liệu REA (Resources – Events – Agents) được biểu diễn qua sơ đồ thực thể – kết hợp (E-R diagram) theo quy ước bỏ hình thoi và tách bảng thuộc tính. Chương giải thích 3 quy tắc cấu trúc của mẫu REA chuẩn (quan hệ stockflow, tính đối ngẫu kinh tế give-to-get, và 2 tác nhân tham gia), quy trình 3 bước vẽ sơ đồ REA cho một chu trình kinh doanh (như trường hợp Fred's Train Shop), lý do loại bỏ các hoạt động phi giá trị gia tăng (lập hóa đơn, nhập liệu, khoản phải thu), và cách đọc bản số (cardinalities: 1:1, 1:N, M:N cùng min/max 0 và 1) để hiểu chính sách kinh doanh của tổ chức.",
+  "questions": [
+    {
+      "id": "185a56ce-ad86-4428-b79b-9ccf39a5639f",
+      "question_type": "single_choice",
+      "prompt": "Trong quy trình 5 bước thiết kế cơ sở dữ liệu (database design process), hoạt động mô hình hóa dữ liệu (data modeling) diễn ra trực tiếp ở những giai đoạn nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phân tích hệ thống (systems analysis) và thiết kế khái niệm (conceptual design)."
+        },
+        {
+          "id": "b",
+          "text": "Thiết kế vật lý (physical design) và triển khai chuyển đổi (implementation and conversion)."
+        },
+        {
+          "id": "c",
+          "text": "Triển khai chuyển đổi (implementation and conversion) và vận hành bảo trì (operation and maintenance)."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ diễn ra duy nhất ở giai đoạn thiết kế vật lý (physical design) khi tạo bảng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Theo Hình 19-1, mô hình hóa dữ liệu (data modeling) diễn ra ở cả hai giai đoạn đầu là phân tích hệ thống (systems analysis) và thiết kế khái niệm (conceptual design); sau đó mô hình dữ liệu được sử dụng ở giai đoạn thiết kế vật lý. (Tham chiếu: Chương 19 – Mục Database Design Process)",
+      "order_index": 1,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "c16d6d9e-a5f1-43e4-bb9e-358ac636dad1",
+      "question_type": "single_choice",
+      "prompt": "Kế toán viên có thể mang lại giá trị lớn nhất cho tổ chức khi tham gia vào giai đoạn hoặc hoạt động nào của quá trình thiết kế CSDL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tối ưu hóa phân vùng ổ đĩa và chỉ mục phần cứng ở cấp độ vật lý."
+        },
+        {
+          "id": "b",
+          "text": "Mô hình hóa dữ liệu (data modeling) để phản ánh trung thực các hoạt động kinh doanh."
+        },
+        {
+          "id": "c",
+          "text": "Viết mã nguồn giao diện người dùng (UI) cho phần mềm ứng dụng mới."
+        },
+        {
+          "id": "d",
+          "text": "Cài đặt hệ điều hành và thiết lập mạng nội bộ cho máy chủ CSDL."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Dù kế toán viên nên tham gia mọi giai đoạn, họ mang lại giá trị lớn nhất thông qua data modeling (xác định CSDL phản ánh trung thực mọi khía cạnh của tổ chức và tương tác với môi trường bên ngoài). (Tham chiếu: Chương 19 – Mục Database Design Process)",
+      "order_index": 2,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "e008719a-917c-48be-a8e7-474838d48051",
+      "question_type": "single_choice",
+      "prompt": "Trong giáo trình AIS (15th Edition), quy ước vẽ sơ đồ thực thể – kết hợp (E-R diagram) nào được lựa chọn nhằm giảm rối mắt và tăng tính dễ đọc?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng hình thoi biểu diễn mối quan hệ và gắn thuộc tính bằng hình bầu dục quanh thực thể."
+        },
+        {
+          "id": "b",
+          "text": "Dùng hình thoi biểu diễn mối quan hệ và liệt kê thuộc tính trong bảng riêng."
+        },
+        {
+          "id": "c",
+          "text": "Bỏ hình thoi biểu diễn mối quan hệ (chỉ dùng đường nối) và liệt kê thuộc tính trong bảng riêng."
+        },
+        {
+          "id": "d",
+          "text": "Bỏ hình thoi biểu diễn mối quan hệ và gắn thuộc tính bằng hình bầu dục quanh thực thể."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Giáo trình kết hợp Panel B (bỏ hình thoi biểu diễn mối quan hệ) và Panel D (liệt kê thuộc tính trong một bảng riêng) của Hình 19-2 để giảm rối mắt khi sơ đồ có nhiều thực thể và quan hệ. (Tham chiếu: Chương 19 – Mục Entity-Relationship Diagrams)",
+      "order_index": 3,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "b1eea5c1-11db-42f1-b5da-53167d6ed8f0",
+      "question_type": "single_choice",
+      "prompt": "Mô hình dữ liệu REA (Resources, Events, Agents) không bao gồm thông tin về thành phần nào sau đây khi thiết kế CSDL AIS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các nguồn lực kinh tế (resources) như tiền mặt, hàng tồn kho."
+        },
+        {
+          "id": "b",
+          "text": "Các sự kiện kinh doanh (events) như bán hàng, thu tiền."
+        },
+        {
+          "id": "c",
+          "text": "Các tác nhân tham gia (agents) như nhân viên, khách hàng."
+        },
+        {
+          "id": "d",
+          "text": "Hạ tầng kỹ thuật (technical infrastructure) như máy chủ và đường truyền mạng."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Mô hình REA tập trung vào ngữ nghĩa kinh doanh của chuỗi giá trị gồm 3 loại thực thể: Resources (Nguồn lực), Events (Sự kiện) và Agents (Tác nhân), không chứa thông tin về hạ tầng kỹ thuật. (Tham chiếu: Chương 19 – Mục The REA Data Model & Chapter Quiz Q4)",
+      "order_index": 4,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "e2a41e04-84fc-48fd-b8a7-a64b5441a52b",
+      "question_type": "single_choice",
+      "prompt": "Trong mô hình REA, mối quan hệ giữa một thực thể Sự kiện (Event) và một thực thể Nguồn lực (Resource) làm tăng hoặc giảm số lượng nguồn lực đó được gọi là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quan hệ dòng tồn kho / lưu chuyển nguồn lực (stockflow relationship)."
+        },
+        {
+          "id": "b",
+          "text": "Quan hệ đối ngẫu kinh tế (economic duality relationship)."
+        },
+        {
+          "id": "c",
+          "text": "Quan hệ nhân quả tuần tự (sequential cause–effect relationship)."
+        },
+        {
+          "id": "d",
+          "text": "Quan hệ tham gia trách nhiệm (participation relationship)."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Các mối quan hệ giữa Event và Resource làm thay đổi (tăng/inflow hoặc giảm/outflow) số lượng nguồn lực được gọi là stockflow relationships. (Tham chiếu: Chương 19 – Mục Structuring Relationships: The Basic REA Template)",
+      "order_index": 5,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "fba182a7-64fc-4b63-899f-d9d362bb2262",
+      "question_type": "single_choice",
+      "prompt": "Khi xem xét toàn bộ AIS như một tập hợp các trao đổi 'Cho – Nhận' (Give-to-Get exchanges), cặp sự kiện cơ bản của chu trình Tài chính (Financing Cycle) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give Cash ↔ Get Inventory."
+        },
+        {
+          "id": "b",
+          "text": "Give Cash ↔ Get Cash."
+        },
+        {
+          "id": "c",
+          "text": "Give Cash ↔ Get Employee Time."
+        },
+        {
+          "id": "d",
+          "text": "Give Inventory ↔ Get Cash."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Theo Hình 19-5, chu trình Tài chính (Financing Cycle) thể hiện quan hệ đối ngẫu Give Cash (trả lãi/vốn) ↔ Get Cash (huy động vốn/vay). (Tham chiếu: Chương 19 – Mục Structuring Relationships: Rule 2, Figure 19-5)",
+      "order_index": 6,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "0e86f81e-01fe-4484-a005-13ff6f2e748e",
+      "question_type": "single_choice",
+      "prompt": "Khi trình bày sơ đồ REA cho một chu trình kinh doanh theo quy ước bố cục của giáo trình, ba loại thực thể được sắp xếp theo thứ tự cột từ trái sang phải như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cột trái: Agents; Cột giữa: Events; Cột phải: Resources."
+        },
+        {
+          "id": "b",
+          "text": "Cột trái: Events; Cột giữa: Resources; Cột phải: Agents."
+        },
+        {
+          "id": "c",
+          "text": "Cột trái: Resources; Cột giữa: Events (theo trình tự thời gian từ trên xuống); Cột phải: Agents."
+        },
+        {
+          "id": "d",
+          "text": "Cột trái: Resources; Cột giữa: Agents; Cột phải: Events."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Để dễ đọc, trang giấy được chia làm 3 cột: cột trái cho Resources, cột giữa cho Events (xếp từ trên xuống dưới theo trình tự thời gian xảy ra), và cột phải cho Agents. (Tham chiếu: Chương 19 – Mục Developing an REA Diagram: Step 1)",
+      "order_index": 7,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "4e4813ec-cfbf-44d6-ae18-a1bd0e599f03",
+      "question_type": "single_choice",
+      "prompt": "Phát biểu nào mô tả đúng ý nghĩa của bản số (cardinality) đối với thực thể A sang thực thể B: 'Mỗi thực thể A có thể liên kết với nhiều thực thể B, và A cũng có thể không liên kết với thực thể B nào'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Minimum = 0; Maximum = 1."
+        },
+        {
+          "id": "b",
+          "text": "Minimum = 1; Maximum = 1."
+        },
+        {
+          "id": "c",
+          "text": "Minimum = 1; Maximum = many."
+        },
+        {
+          "id": "d",
+          "text": "Minimum = 0; Maximum = many."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Việc A có thể không liên kết với B nào nghĩa là bắt buộc tối thiểu bằng 0 (optional: minimum = 0); A có thể liên kết với nhiều B nghĩa là tối đa bằng many (maximum = many). (Tham chiếu: Chương 19 – Mục Step 3: Determine Cardinalities & Chapter Quiz Q9)",
+      "order_index": 8,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "34baee51-4720-462a-bd3b-a87302c8219b",
+      "question_type": "multi_select",
+      "prompt": "Trong mẫu REA chuẩn (Basic REA Template), ba quy tắc cấu trúc bắt buộc đối với mọi thực thể Sự kiện (Event) bao gồm những quy tắc nào? (Chọn 3 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi Event phải liên kết với ít nhất một Resource mà nó tác động."
+        },
+        {
+          "id": "b",
+          "text": "Mỗi Event phải liên kết với ít nhất một Event khác (đối ngẫu kinh tế hoặc nhân quả tuần tự)."
+        },
+        {
+          "id": "c",
+          "text": "Mỗi Event phải liên kết với ít nhất hai Agent tham gia (thường gồm nội bộ và bên ngoài)."
+        },
+        {
+          "id": "d",
+          "text": "Mỗi Event phải liên kết trực tiếp với ít nhất một báo cáo tài chính đầu ra."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Ba quy tắc cốt lõi của mẫu REA chuẩn là: (1) Mỗi Event liên kết ít nhất 1 Resource; (2) Mỗi Event liên kết ít nhất 1 Event khác; (3) Mỗi Event liên kết ít nhất 2 Agent tham gia. Đáp án d sai vì báo cáo không phải thực thể trong REA. (Tham chiếu: Chương 19 – Mục Structuring Relationships: The Basic REA Template)",
+      "order_index": 9,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "bf95153b-d351-4575-9985-7fcf8d1c0075",
+      "question_type": "multi_select",
+      "prompt": "Trong chu trình Sản xuất (Production Cycle), những hoạt động 'Cho/Sử dụng' (Give/Use) nào thường xuất hiện để đổi lấy thành phẩm (Get Inventory)? (Chọn 3 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give (Use) Raw Materials (Nguyên vật liệu)."
+        },
+        {
+          "id": "b",
+          "text": "Give (Use) Machinery & Equipment (Máy móc thiết bị)."
+        },
+        {
+          "id": "c",
+          "text": "Give (Use) Employee Time (Thời gian lao động của nhân viên)."
+        },
+        {
+          "id": "d",
+          "text": "Give Cash (Chi tiền mặt trực tiếp trong chu trình sản xuất)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Theo Hình 19-5 và Quiz Q6, chu trình Sản xuất sử dụng Raw Materials, Machinery & Equipment, và Employee Time để tạo ra Inventory. Give Cash không nằm trong chu trình sản xuất mà thuộc chu trình chi tiêu, tiền lương hoặc tài chính. (Tham chiếu: Chương 19 – Mục Figure 19-5 & Chapter Quiz Q6)",
+      "order_index": 10,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "de4374a5-d5ef-499b-8263-d6b3fca09e6d",
+      "question_type": "single_choice",
+      "prompt": "Một công ty bán lẻ đồ điện tử bán các mặt hàng sản xuất hàng loạt (theo mã SKU). Mỗi hóa đơn bán hàng có thể gồm nhiều sản phẩm khác nhau, và một mã sản phẩm có thể được bán trong nhiều giao dịch khác nhau (hoặc chưa bán được chiếc nào đầu năm). Bản số giữa Sale và Inventory là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "M:N, trong đó cạnh Inventory là (1, N) và cạnh Sale là (0, N)."
+        },
+        {
+          "id": "b",
+          "text": "1:N (mỗi Sale nhiều Inventory, mỗi Inventory tối đa 1 Sale)."
+        },
+        {
+          "id": "c",
+          "text": "1:1 (mỗi Sale tối đa 1 Inventory, mỗi Inventory tối đa 1 Sale)."
+        },
+        {
+          "id": "d",
+          "text": "M:N, trong đó cạnh Inventory là (0, N) và cạnh Sale là (1, N)."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Mỗi giao dịch Sale phải có ít nhất 1 và có thể nhiều mặt hàng Inventory nên cạnh Inventory là (1, N). Ngược lại, một mặt hàng sản xuất hàng loạt có thể chưa bán (0) hoặc bán nhiều lần (N) nên cạnh Sale là (0, N). (Tham chiếu: Chương 19 – Mục Business Meaning of Cardinalities & Chapter Quiz Q5)",
+      "order_index": 11,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "e09c18e8-a1b0-4bb7-8983-af9cc51ba94f",
+      "question_type": "single_choice",
+      "prompt": "Công ty xây dựng EZ Construction chỉ bán các ngôi nhà riêng biệt do chính mình xây dựng. Hầu hết khách hàng mua 1 ngôi nhà, nhưng đôi khi nhà đầu tư mua nhiều ngôi nhà cùng lúc. Quan hệ giữa Sale và Inventory được mô hình hóa như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi Sale liên kết (1, 1) Inventory; mỗi ngôi nhà Inventory liên kết (0, N) Sale."
+        },
+        {
+          "id": "b",
+          "text": "Mỗi Sale liên kết (1, N) Inventory; mỗi ngôi nhà Inventory liên kết (0, 1) Sale."
+        },
+        {
+          "id": "c",
+          "text": "Mỗi Sale liên kết (0, 1) Inventory; mỗi ngôi nhà Inventory liên kết (1, N) Sale."
+        },
+        {
+          "id": "d",
+          "text": "Mỗi Sale liên kết (0, N) Inventory; mỗi ngôi nhà Inventory liên kết (1, 1) Sale."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Vì mỗi ngôi nhà là tài sản đơn chiếc (unique/one-of-a-kind), nó chỉ có thể được bán tối đa 1 lần (0, 1 ở phía Sale), trong khi một giao dịch Sale có thể bán từ 1 đến nhiều ngôi nhà cho nhà đầu tư (1, N ở phía Inventory). (Tham chiếu: Chương 19 – Mục Business Meaning of Cardinalities & Chapter Quiz Q8)",
+      "order_index": 12,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "db8501cd-8760-4e76-b997-e05a6d8c65ed",
+      "question_type": "single_choice",
+      "prompt": "Một doanh nghiệp có 5 tài khoản tiền (checking, money market, petty cash, payroll, investments) nhưng theo kiểm soát nội bộ chuẩn, mọi khoản tiền thu từ khách hàng đều phải gửi vào duy nhất tài khoản checking. Bản số giữa Cash và Receive Cash là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phía Cash là (1, N); phía Receive Cash là (1, N)."
+        },
+        {
+          "id": "b",
+          "text": "Phía Cash là (0, 1); phía Receive Cash là (1, N)."
+        },
+        {
+          "id": "c",
+          "text": "Phía Cash là (1, 1); phía Receive Cash là (0, N)."
+        },
+        {
+          "id": "d",
+          "text": "Phía Cash là (1, 1); phía Receive Cash là (1, N)."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Mỗi sự kiện Receive Cash phải được gửi vào đúng 1 tài khoản Cash nên phía Cash là (1, 1). Ngược lại, 4 trong 5 tài khoản không trực tiếp nhận tiền từ khách hàng (và đầu năm chưa có giao dịch) nên phía Receive Cash là (0, N). (Tham chiếu: Chương 19 – Mục Business Meaning of Cardinalities & Chapter Quiz Q7)",
+      "order_index": 13,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "6a69525f-205a-4b70-9d30-b4a9ad4cbd12",
+      "question_type": "single_choice",
+      "prompt": "Một cửa hàng yêu cầu khách hàng thanh toán toàn bộ 100% giá trị đơn hàng trước khi cửa hàng đặt hàng từ nhà cung cấp và giao hàng sau đó. Bản số giữa hai sự kiện Sale và Receive Cash sẽ là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phía Sale là (1, 1); phía Receive Cash là (0, 1)."
+        },
+        {
+          "id": "b",
+          "text": "Phía Sale là (0, N); phía Receive Cash là (0, 1)."
+        },
+        {
+          "id": "c",
+          "text": "Phía Sale là (1, N); phía Receive Cash là (1, N)."
+        },
+        {
+          "id": "d",
+          "text": "Phía Sale là (0, 1); phía Receive Cash là (1, 1)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Vì khách hàng trả trước toàn bộ rồi mới giao hàng (Sale), nên mỗi sự kiện Sale bắt buộc phải liên kết với 1 sự kiện Receive Cash trước đó -> phía Receive Cash là (1, 1). Ngược lại, một khoản tiền đã nhận (Receive Cash) có thể chưa giao hàng -> phía Sale là (0, 1). (Tham chiếu: Chương 19 – Mục Chapter Quiz Q10)",
+      "order_index": 14,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "aefdc03a-103e-46f6-933a-2aedcbdae1b4",
+      "question_type": "single_choice",
+      "prompt": "Một doanh nghiệp B2B gửi bảng kê công nợ hàng tháng cho khách hàng và khách hàng trả toàn bộ số dư của tháng đó bằng một tấm séc duy nhất (không cho phép trả góp). Quan hệ tối đa (maximum cardinality) giữa Sale và Receive Cash là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sale – Receive Cash là N:1 (một Receive Cash liên kết với nhiều Sale; mỗi Sale liên kết tối đa 1 Receive Cash)."
+        },
+        {
+          "id": "b",
+          "text": "1:1 (mỗi Sale 1 Receive Cash, mỗi Receive Cash 1 Sale)."
+        },
+        {
+          "id": "c",
+          "text": "Sale – Receive Cash là 1:N (một Sale liên kết nhiều Receive Cash trả góp)."
+        },
+        {
+          "id": "d",
+          "text": "M:N (cả hai phía đều nhiều)."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Không cho trả góp nghĩa là mỗi Sale chỉ liên kết tối đa 1 Receive Cash. Cho phép gộp nhiều đơn mua trong tháng trả bằng 1 séc nghĩa là mỗi Receive Cash liên kết nhiều Sale (hình 19-7 Panel C, quan hệ N:1). (Tham chiếu: Chương 19 – Mục Three Types of Relationships & Problem 19.11 Q3)",
+      "order_index": 15,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "e243795d-3269-4287-b242-61942c5a1f76",
+      "question_type": "single_choice",
+      "prompt": "Tại Fred's Train Shop, chính sách ban đầu là giao đủ toàn bộ đơn hàng trong một lần (không giao từng phần, không gộp nhiều đơn vào một chuyến). Nếu Fred quyết định chuyển sang cho phép giao hàng từng phần (partial shipments) để đáp ứng đơn đặt hàng, sơ đồ REA cần thay đổi bản số giữa Take Customer Order và Sale như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển từ 1:N sang 1:1."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển từ 1:1 sang 1:N (một Take Customer Order liên kết với nhiều Sale)."
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ hoàn toàn thực thể Take Customer Order khỏi sơ đồ."
+        },
+        {
+          "id": "d",
+          "text": "Chuyển sang M:N ngay lập tức dù không gộp đơn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi cho phép giao hàng từng phần cho một đơn đặt hàng, một sự kiện Take Customer Order có thể dẫn đến nhiều sự kiện Sale (giao hàng), nên quan hệ chuyển từ 1:1 sang 1:N. (Tham chiếu: Chương 19 – Mục Uniqueness of REA Diagrams)",
+      "order_index": 16,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "a06362b4-ff8c-47e9-983b-a4976f6feefb",
+      "question_type": "single_choice",
+      "prompt": "Trong chu trình chi tiêu của Fred's Train Shop (Comprehensive Problem), một số nhà cung cấp cho hưởng chiết khấu thanh toán sớm từng hóa đơn riêng lẻ, số khác gửi bảng kê tháng để Fred trả một lần bằng một séc; Fred không bao giờ trả góp. Bản số tối đa giữa Receive Inventory và Disburse Cash là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1:1 vì phần lớn hóa đơn được trả riêng lẻ."
+        },
+        {
+          "id": "b",
+          "text": "1:N (một Receive Inventory liên kết nhiều Disburse Cash)."
+        },
+        {
+          "id": "c",
+          "text": "N:1 (một Disburse Cash có thể thanh toán cho nhiều Receive Inventory; mỗi Receive Inventory tối đa 1 Disburse Cash)."
+        },
+        {
+          "id": "d",
+          "text": "M:N vì vừa có trả theo hóa đơn vừa có trả theo tháng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Fred không bao giờ trả góp nên mỗi Receive Inventory liên kết tối đa 1 Disburse Cash. Nhưng một lần Disburse Cash (trả theo bảng kê tháng) có thể thanh toán cho nhiều Receive Inventory. Do đó quan hệ là N:1 (nhiều Receive Inventory – 1 Disburse Cash). (Tham chiếu: Chương 19 – Mục Comprehensive Problem Solution & Problem 19.11 Q7)",
+      "order_index": 17,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "f2004df9-c284-40c1-86df-61bcb0a29655",
+      "question_type": "single_choice",
+      "prompt": "Trường hợp của Hewlett-Packard (Focus 19-2) minh họa bài học thực tế quan trọng nào trong quá trình mô hình hóa dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nên giao toàn bộ việc vẽ sơ đồ REA cho kỹ sư CNTT để đảm bảo tính đồng nhất."
+        },
+        {
+          "id": "b",
+          "text": "Bộ phận kế toán và bộ phận bán hàng luôn dùng chung một định nghĩa dữ liệu chuẩn."
+        },
+        {
+          "id": "c",
+          "text": "Không cần xây dựng danh sách thuộc tính (attribute lists) trước khi tạo bảng trong SQL."
+        },
+        {
+          "id": "d",
+          "text": "Cần sự tham gia tích cực của nhiều nhóm người dùng để giải quyết xung đột thuật ngữ (như từ 'orders' hay 'product') ngay từ đầu."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Tại HP, kế toán hiểu 'orders' là tổng tiền đơn hàng còn bán hàng hiểu là từng đơn hàng lẻ; nhóm báo cáo và dự báo hiểu 'product' khác nhau. Việc mời các nhóm người dùng tham gia sớm, thống nhất định nghĩa và tài liệu hóa là yếu tố quyết định thành công. (Tham chiếu: Chương 19 – Focus 19-2)",
+      "order_index": 18,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "2fcfffaa-36ad-45da-ad32-a0f2dc03e656",
+      "question_type": "single_choice",
+      "prompt": "Công ty bán hàng cho phép khách mua đồ giá trị lớn được trả góp nhiều lần cho từng hóa đơn riêng biệt (không cho cộng dồn nhiều hóa đơn vào một tài khoản chung). Quan hệ giữa Sale và Receive Cash trong Hình 19-7 tương ứng với mô hình nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1:N — mỗi Sale có thể liên kết nhiều Receive Cash, nhưng mỗi Receive Cash chỉ gắn với tối đa 1 Sale (Panel B)."
+        },
+        {
+          "id": "b",
+          "text": "1:1 (Panel A)."
+        },
+        {
+          "id": "c",
+          "text": "N:1 — mỗi Receive Cash gắn với nhiều Sale (Panel C)."
+        },
+        {
+          "id": "d",
+          "text": "M:N — cho phép cả trả góp lẫn cộng dồn số dư (Panel D)."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Cho phép trả góp khiến 1 Sale liên kết với nhiều Receive Cash, nhưng yêu cầu trả riêng từng giao dịch (không gộp số dư) khiến 1 Receive Cash chỉ liên kết tối đa 1 Sale (Hình 19-7, Panel B). (Tham chiếu: Chương 19 – Mục Three Types of Relationships)",
+      "order_index": 19,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "87be904e-3b9f-413e-826c-d0e691fc6d23",
+      "question_type": "multi_select",
+      "prompt": "Trong chu trình doanh thu của một công ty bán lẻ, những hoạt động nào sau đây ĐƯỢC đưa vào làm thực thể Sự kiện (Event) trong sơ đồ REA? (Chọn 2 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Take Customer Order (Nhận đơn đặt hàng từ khách — sự kiện cam kết)."
+        },
+        {
+          "id": "b",
+          "text": "Sale / Fill Customer Order (Bán/giao hàng cho khách — sự kiện Give Resource)."
+        },
+        {
+          "id": "c",
+          "text": "Billing Customers (In và gửi hóa đơn cho khách hàng)."
+        },
+        {
+          "id": "d",
+          "text": "Data Entry (Nhập dữ liệu hóa đơn vào máy tính)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Sale là sự kiện trao đổi kinh tế làm giảm Inventory, còn Take Customer Order là sự kiện cam kết làm giảm số lượng khả dụng của Inventory và cần thiết để lập kế hoạch đặt hàng lại. Billing (truy xuất thông tin) và Data Entry (tác vụ văn phòng) bị loại bỏ. (Tham chiếu: Chương 19 – Mục Developing an REA Diagram: Step 1)",
+      "order_index": 20,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "c28b5495-3135-43eb-b85b-b73faf80ebe8",
+      "question_type": "multi_select",
+      "prompt": "Khi áp dụng mô hình REA cho doanh nghiệp dịch vụ như công viên giải trí Sparky's Amusement Park (Case 19-1) không bán hàng tồn kho vật lý, những yếu tố nào đóng vai trò Nguồn lực (Resources) và Sự kiện (Events) chính trong chu trình doanh thu? (Chọn 3 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Resource: Cash (Tiền mặt) và Attractions/Equipment (Các trò chơi/thiết bị)."
+        },
+        {
+          "id": "b",
+          "text": "Event: Receive Cash / Sell Admission Pass (Thu tiền vé vào cổng)."
+        },
+        {
+          "id": "c",
+          "text": "Event: Ride Attraction / Use Equipment (Khách tham gia/sử dụng trò chơi)."
+        },
+        {
+          "id": "d",
+          "text": "Resource: Accounts Receivable (Khoản phải thu khách hàng)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Trong doanh nghiệp dịch vụ giải trí, nguồn lực là Cash và các thiết bị trò chơi (Attractions/Equipment), còn hai sự kiện chính là thu tiền vé (Receive Cash) và sử dụng dịch vụ/trò chơi (Ride Attraction). Accounts Receivable không bao giờ là thực thể trong REA. (Tham chiếu: Chương 19 – Case 19-1 REA Data Modeling Extension)",
+      "order_index": 21,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "8019b2bc-81fc-4dc4-8b5b-c82ae949dc5e",
+      "question_type": "multi_select",
+      "prompt": "Trong 4 bước của chu trình chi tiêu truyền thống (Ordering, Receiving, Approve Supplier Invoices, Cash Disbursements), những bước nào xuất hiện dưới dạng thực thể Sự kiện (Event) trong sơ đồ REA? (Chọn 3 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Order Inventory (Đặt hàng)."
+        },
+        {
+          "id": "b",
+          "text": "Receive Inventory (Nhận hàng)."
+        },
+        {
+          "id": "c",
+          "text": "Disburse Cash (Chi tiền thanh toán)."
+        },
+        {
+          "id": "d",
+          "text": "Approve Supplier Invoices (Phê duyệt/ghi nhận hóa đơn nhà cung cấp)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Order Inventory (cam kết), Receive Inventory (nhận nguồn lực hàng tồn kho) và Disburse Cash (chi nguồn lực tiền) là các sự kiện REA. Approve Supplier Invoices chỉ là bước đối chiếu/xử lý thông tin không làm thay đổi nguồn lực kinh tế nên không mô hình hóa thành Event. (Tham chiếu: Chương 19 – Problem 19.11 Q2 & Discussion Question 19.1)",
+      "order_index": 22,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "e787e1b3-405f-4074-b9be-d9907bbcecff",
+      "question_type": "single_choice",
+      "prompt": "Vì sao Khoản phải thu (Accounts Receivable) KHÔNG xuất hiện như một thực thể (Resource, Event hay Agent) trong sơ đồ REA?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì Accounts Receivable là tài sản vô hình nên CSDL quan hệ không lưu trữ được."
+        },
+        {
+          "id": "b",
+          "text": "Vì Accounts Receivable chỉ là chênh lệch thời gian giữa hai sự kiện Sale và Receive Cash (tổng các giao dịch Sale chưa được thanh toán)."
+        },
+        {
+          "id": "c",
+          "text": "Vì chuẩn mực kế toán cấm ghi nhận công nợ trong cùng CSDL với tiền mặt."
+        },
+        {
+          "id": "d",
+          "text": "Vì Accounts Receivable đã được gộp thành một thuộc tính cố định bên trong thực thể Customer."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Accounts Receivable không phải nguồn lực độc lập mà đơn thuần là chênh lệch thời gian giữa Sale và Receive Cash (những giao dịch bán hàng chưa thu tiền), nên có thể truy vấn và tính toán trực tiếp từ hai sự kiện này. (Tham chiếu: Chương 19 – Mục Developing an REA Diagram: Step 1 & Chapter Quiz Q1)",
+      "order_index": 23,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "7728c8b6-94db-4343-a812-e63aa4ea89b7",
+      "question_type": "single_choice",
+      "prompt": "Tại sao hoạt động Lập và gửi hóa đơn (Billing customers) bị loại bỏ khỏi sơ đồ REA của chu trình doanh thu ngay cả khi doanh nghiệp có bán chịu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hóa đơn giấy không có giá trị pháp lý trong kiểm toán."
+        },
+        {
+          "id": "b",
+          "text": "Vì mô hình REA chỉ áp dụng cho các cửa hàng bán lẻ thu tiền mặt trực tiếp."
+        },
+        {
+          "id": "c",
+          "text": "Vì việc in/gửi hóa đơn không làm thay đổi nguồn lực kinh tế, không tạo ra cam kết mới (nghĩa vụ trả tiền phát sinh khi giao hàng/Sale) và chỉ truy xuất dữ liệu đã có sẵn."
+        },
+        {
+          "id": "d",
+          "text": "Vì hóa đơn được xem là một thực thể Nguồn lực (Resource) chứ không phải Sự kiện."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Nghĩa vụ thanh toán của khách hàng phát sinh từ sự kiện giao hàng (Sale), không phải từ việc in hóa đơn. Lập hóa đơn chỉ là hoạt động truy xuất thông tin (tương tự chạy câu truy vấn/in báo cáo), không làm thay đổi nội dung CSDL hay nguồn lực. (Tham chiếu: Chương 19 – Mục Developing an REA Diagram: Step 1)",
+      "order_index": 24,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "0dbc2a97-b326-4196-bdf2-e9d116a2eab8",
+      "question_type": "single_choice",
+      "prompt": "Khi khách hàng mua hàng và thanh toán bằng thẻ tín dụng hoặc vay ngân hàng trả góp với bên thứ ba, tại sao các kỳ trả góp của khách hàng với ngân hàng phát hành thẻ KHÔNG được mô hình hóa trong sơ đồ REA của người bán?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì giao dịch thẻ tín dụng được xử lý ở chu trình Tài chính (Financing Cycle) thay vì chu trình Doanh thu."
+        },
+        {
+          "id": "b",
+          "text": "Vì mô hình REA cấm liên kết sự kiện Receive Cash với các tổ chức tài chính."
+        },
+        {
+          "id": "c",
+          "text": "Vì giao dịch thẻ tín dụng luôn có bản số M:N giữa Sale và Receive Cash."
+        },
+        {
+          "id": "d",
+          "text": "Vì doanh nghiệp bán hàng nhận thanh toán đầy đủ một lần từ bên thứ ba (ngân hàng/tổ chức phát hành thẻ) và không có cách nào theo dõi lịch trả nợ giữa khách hàng với bên thứ ba đó."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Khi khách dùng tín dụng bên thứ ba, người bán nhận đủ tiền 1 lần từ tổ chức đó và không thể theo dõi việc khách trả góp cho ngân hàng/công ty thẻ, nên không mô hình hóa các kỳ trả góp đó trong REA của người bán. (Tham chiếu: Chương 19 – Mục Three Types of Relationships)",
+      "order_index": 25,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "76b731db-dc09-405a-b680-60325364ebcd",
+      "question_type": "single_choice",
+      "prompt": "Đối với một sự kiện NỘI BỘ (internal event) như xuất nguyên vật liệu từ kho sang phân xưởng sản xuất (không có đối tác bên ngoài), quy tắc 3 về hai tác nhân tham gia trong REA được áp dụng như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tác nhân nội bộ là nhân viên giao/chuyển giao trách nhiệm nguồn lực (thủ kho), còn 'tác nhân bên ngoài' là nhân viên tiếp nhận trách nhiệm quản lý nguồn lực đó (quản đốc/công nhân sản xuất)."
+        },
+        {
+          "id": "b",
+          "text": "Miễn trừ quy tắc 3: sự kiện nội bộ chỉ cần liên kết với 1 nhân viên duy nhất."
+        },
+        {
+          "id": "c",
+          "text": "Phải thêm thực thể Nhà cung cấp (Supplier) làm tác nhân thứ hai để đảm bảo đủ cặp."
+        },
+        {
+          "id": "d",
+          "text": "Biến kho hàng (Storeroom) thành một tác nhân (Agent) để liên kết với sự kiện."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đối với sự kiện nội bộ, để đảm bảo trách nhiệm giải trình (accountability), một vai trò là nhân viên bàn giao quyền kiểm soát nguồn lực và vai trò còn lại là nhân viên tiếp nhận quyền kiểm soát nguồn lực đó. (Tham chiếu: Chương 19 – Mục Structuring Relationships: Rule 3)",
+      "order_index": 26,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "cc874935-dfa0-404b-8a4c-ee210313e7bb",
+      "question_type": "single_choice",
+      "prompt": "Trong sơ đồ REA, thực thể Địa điểm (Locations) như cửa hàng hoặc nhà kho nên được xử lý như thế nào theo quan điểm của tác giả giáo trình?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt buộc tạo loại thực thể thứ tư gọi là Location (tạo thành mô hình REAL)."
+        },
+        {
+          "id": "b",
+          "text": "Xem Location là một Resource nếu tổ chức kiểm soát và muốn lưu trữ thông tin về nó, hoặc chỉ là một thuộc tính (attribute) của Event nếu chỉ cần ghi nhận nơi sự kiện xảy ra."
+        },
+        {
+          "id": "c",
+          "text": "Xem Location là một Agent bên ngoài tham gia vào giao dịch."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ hoàn toàn thông tin địa điểm khỏi CSDL vì không mang lại giá trị kinh tế."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Chú thích số 3 của Chương 19 nêu rõ: các địa điểm thuộc quyền kiểm soát của tổ chức (cửa hàng, nhà kho) bản chất cũng là Resources; nếu chỉ cần biết nơi sự kiện diễn ra thì đưa vào làm thuộc tính của Event, không cần tạo loại thực thể thứ tư. (Tham chiếu: Chương 19 – Mục Three Basic Types of Entities, Footnote 3)",
+      "order_index": 27,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "9c6fe7e4-4bb0-4c88-abe6-5e137cf94c5c",
+      "question_type": "single_choice",
+      "prompt": "Khi đọc một sơ đồ REA của tác giả hoặc tư vấn viên khác sử dụng ký hiệu cặp số trong ngoặc đơn như (0, 1) và (1, N), điểm bẫy (cảnh báo) quan trọng nhất cần kiểm tra là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cặp số (0, N) thực chất biểu thị mối quan hệ 0:N thay vì 1:N."
+        },
+        {
+          "id": "b",
+          "text": "Ký hiệu (1, N) trong ngoặc đơn luôn có nghĩa là minimum = 0, maximum = 1."
+        },
+        {
+          "id": "c",
+          "text": "Một số tác giả và tư vấn viên đảo ngược vị trí đặt cặp bản số (bên nào gắn với thực thể nào), nên phải hỏi rõ cặp nào tham chiếu cho thực thể nào."
+        },
+        {
+          "id": "d",
+          "text": "Ký hiệu (Min, Max) không thể biểu diễn được mối quan hệ M:N."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Focus 19-1 cảnh báo rõ: một số tác giả và chuyên gia tư vấn đảo ngược bên đặt cặp bản số (Min, Max) trên đường nối, do đó khi đọc cần xác minh cặp nào áp dụng cho thực thể nào. (Tham chiếu: Chương 19 – Focus 19-1 Alternative Methods to Represent Cardinality Information)",
+      "order_index": 28,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "bffeffff-d5f4-4a02-bcbf-5711f5aa230f",
+      "question_type": "multi_select",
+      "prompt": "Vì sao bản số tối thiểu (minimum cardinality) ở phía Sự kiện (Event) trong mối quan hệ Agent–Event thường bằng 0? (Chọn 3 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tổ chức lưu trữ thông tin khách hàng tiềm năng, nhà cung cấp dự phòng hoặc nhân viên mới tuyển trước khi họ tham gia bất kỳ sự kiện nào."
+        },
+        {
+          "id": "b",
+          "text": "Thực thể Agent mang tính chất tập tin chính (master file) lưu giữ lâu dài, còn Event mang tính tập tin giao dịch (transaction file) thường được lưu trữ (archive) cuối năm tài chính."
+        },
+        {
+          "id": "c",
+          "text": "Vào đầu năm tài chính mới, bảng Event trống nên các Agent chưa liên kết với sự kiện nào trong kỳ hiện tại."
+        },
+        {
+          "id": "d",
+          "text": "Mỗi sự kiện kinh doanh có thể xảy ra mà không cần bất kỳ tác nhân nào tham gia."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Minimum = 0 phía Event xuất phát từ việc lưu khách tiềm năng/nhân viên mới và bản chất master file (Agent) vs transaction file (Event bị archive mỗi cuối năm). Đáp án d sai vì mọi Event bắt buộc phải có ít nhất 2 Agent tham gia (minimum = 1 phía Agent). (Tham chiếu: Chương 19 – Mục Business Meaning of Cardinalities)",
+      "order_index": 29,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "1f8ebf85-ee91-4050-8893-c8b268f99b6f",
+      "question_type": "multi_select",
+      "prompt": "Phát biểu nào sau đây SAI về các quy tắc và cách phân loại mối quan hệ trong mô hình REA? (Chọn 2 đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi tác nhân (Agent) phải được liên kết trực tiếp với ít nhất một nguồn lực (Resource) trong sơ đồ REA."
+        },
+        {
+          "id": "b",
+          "text": "Việc phân loại quan hệ 1:1, 1:N hay M:N phụ thuộc vào cả bản số tối thiểu (minimum) lẫn bản số tối đa (maximum), nên tồn tại loại quan hệ 0:N."
+        },
+        {
+          "id": "c",
+          "text": "Một sự kiện cam kết (commitment event) có thể liên kết với một sự kiện trao đổi kinh tế theo quan hệ nhân quả tuần tự."
+        },
+        {
+          "id": "d",
+          "text": "Nếu một sự kiện đòi hỏi sự phối hợp của cả một nhóm nhân viên, bản số tối đa phía tác nhân nội bộ có thể là nhiều (many)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Phát biểu a SAI vì Agent và Resource không liên kết trực tiếp với nhau (chúng kết nối gián tiếp qua Event). Phát biểu b SAI vì 3 loại quan hệ (1:1, 1:N, M:N) chỉ dựa vào bản số tối đa (maximum cardinality), không có quan hệ 0:N. Phát biểu c và d đều đúng. (Tham chiếu: Chương 19 – Mục Chapter Quiz Q2, Q3 & Three Types of Relationships)",
+      "order_index": 30,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "6b0f1077-c768-4b3c-afcb-8772fc303a8a",
+      "front_text": "Quy trình thiết kế CSDL gồm 5 giai đoạn nào?",
+      "back_text": "1. Systems Analysis (Phân tích hệ thống); 2. Conceptual Design (Thiết kế khái niệm); 3. Physical Design (Thiết kế vật lý); 4. Implementation and Conversion (Triển khai & Chuyển đổi); 5. Operation and Maintenance (Vận hành & Bảo trì). Mẹo nhớ: A-C-P-I-O lặp vòng về A khi chiến lược/CNTT thay đổi.",
+      "hint": "5 bước A-C-P-I-O tuần hoàn",
+      "order_index": 1,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "095515fc-ebac-42bf-9ff9-6d2fac8dbb39",
+      "front_text": "Giai đoạn Systems Analysis trong thiết kế CSDL làm gì?",
+      "back_text": "Hoạch định ban đầu để xác định nhu cầu và tính khả thi (công nghệ, kinh tế), xác định nhu cầu thông tin người dùng, phạm vi hệ thống và ước lượng người dùng/khối lượng giao dịch để chọn phần cứng, phần mềm sơ bộ. Data modeling bắt đầu từ đây.",
+      "hint": "Hoạch định, khả thi, nhu cầu",
+      "order_index": 2,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "a736f4e0-c3c3-48de-a37c-e597572baac3",
+      "front_text": "Giai đoạn Conceptual Design và Physical Design khác nhau thế nào?",
+      "back_text": "Conceptual Design xây dựng các lược đồ (conceptual, external, internal schemas), từ điển dữ liệu và kiểm soát. Physical Design chuyển lược đồ internal thành cấu trúc CSDL thực tế và phát triển ứng dụng mới.",
+      "hint": "Lược đồ vs bảng vật lý",
+      "order_index": 3,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "06b1d858-3237-48a2-9c84-e71042e8707d",
+      "front_text": "Hai giai đoạn cuối của thiết kế CSDL (Implementation & Operation) gồm những gì?",
+      "back_text": "Implementation & Conversion: chuyển dữ liệu từ hệ thống cũ, kiểm thử hệ thống & kiểm soát, đào tạo nhân viên. Operation & Maintenance: sử dụng, giám sát hiệu suất, nâng cấp cho đến khi cần thiết kế lại.",
+      "hint": "Chuyển đổi, kiểm thử, bảo trì",
+      "order_index": 4,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "4ec4ae8e-7824-43f4-93ca-8a0f54480e43",
+      "front_text": "Vai trò của kế toán viên trong quy trình thiết kế CSDL là gì?",
+      "back_text": "Kế toán viên có thể và nên tham gia vào mọi giai đoạn, nhưng tạo giá trị lớn nhất ở hoạt động mô hình hóa dữ liệu (data modeling) trong Systems Analysis và Conceptual Design, cũng như kiểm thử tính chính xác và kiểm soát ở giai đoạn triển khai.",
+      "hint": "Mạnh nhất ở modeling",
+      "order_index": 5,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "4ed08fd5-cdad-49ec-b6ff-7ed82a73861d",
+      "front_text": "Data modeling (Mô hình hóa dữ liệu) là gì?",
+      "back_text": "Quá trình định nghĩa CSDL sao cho phản ánh trung thực mọi thành phần cốt lõi trong môi trường của tổ chức và tương tác bên ngoài, nhằm thu thập và lưu trữ dữ liệu về mọi hoạt động kinh doanh cần hoạch định, kiểm soát hoặc đánh giá.",
+      "hint": "Phản ánh trung thực môi trường",
+      "order_index": 6,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "b603a84a-4e4b-461c-8915-87032742a6dd",
+      "front_text": "Sơ đồ thực thể – kết hợp (E-R diagram) là gì?",
+      "back_text": "Kỹ thuật đồ họa (do P. Chen đề xuất năm 1976) biểu diễn lược đồ CSDL, cho thấy các thực thể (entities) được mô hình hóa và các mối quan hệ quan trọng giữa chúng.",
+      "hint": "Đồ họa thực thể quan hệ",
+      "order_index": 7,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "9c963647-65fe-4e4c-844c-bfb39299f74e",
+      "front_text": "Entity (Thực thể) là gì và được triển khai thế nào trong CSDL?",
+      "back_text": "Bất cứ thứ gì tổ chức muốn thu thập và lưu trữ thông tin (ví dụ: nhân viên, khách hàng, hàng tồn kho, giao dịch bán hàng). Trong CSDL quan hệ là các bảng (tables); trong CSDL hướng đối tượng là các lớp (classes).",
+      "hint": "Đối tượng cần lưu dữ liệu",
+      "order_index": 8,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "f631377c-bb5e-44fd-b05f-d42a95ab0b42",
+      "front_text": "Quy ước vẽ E-R diagram của giáo trình Romney & Steinbart là gì?",
+      "back_text": "Kết hợp Panel B và Panel D của Hình 19-2: vẽ thực thể bằng hình chữ nhật, bỏ hình thoi trên đường nối quan hệ (giảm rối mắt) và liệt kê thuộc tính (attributes) của mỗi thực thể trong một bảng riêng.",
+      "hint": "Bỏ thoi, tách thuộc tính",
+      "order_index": 9,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "05c7b9bb-1fd9-4b6b-b374-cfc4dc048b49",
+      "front_text": "Mô hình dữ liệu REA là gì?",
+      "back_text": "Mô hình dữ liệu (do William McCarthy phát triển) dành riêng cho thiết kế CSDL AIS, tập trung vào ngữ nghĩa kinh doanh của chuỗi giá trị thông qua 3 loại thực thể cơ bản: Resources (Nguồn lực), Events (Sự kiện) và Agents (Tác nhân).",
+      "hint": "CSDL AIS chuỗi giá trị",
+      "order_index": 10,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "5eba82aa-d704-4e1f-af7a-f677f69a5599",
+      "front_text": "Resources (Nguồn lực) trong mô hình REA là gì?",
+      "back_text": "Những thứ có giá trị kinh tế đối với tổ chức như tiền mặt (Cash), hàng tồn kho (Inventory), vật tư, nhà xưởng, đất đai. Ví dụ: bảng Cash lưu từng tài khoản tiền (checking, petty cash...).",
+      "hint": "Thứ có giá trị kinh tế",
+      "order_index": 11,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "27e1fc63-274d-4b19-8b00-2f52d787b69c",
+      "front_text": "Thực thể Địa điểm (Locations) được mô hình hóa thế nào trong REA?",
+      "back_text": "Không cần tạo loại thực thể thứ 4. Nếu tổ chức kiểm soát địa điểm (cửa hàng, nhà kho) và cần theo dõi chi tiết, hãy mô hình hóa nó như một Resource; nếu chỉ cần biết nơi sự kiện xảy ra, đặt làm thuộc tính (attribute) của Event.",
+      "hint": "Resource hoặc thuộc tính của Event",
+      "order_index": 12,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "c2d8c856-ca0c-4799-ab58-c61535125040",
+      "front_text": "Events (Sự kiện) trong mô hình REA là gì?",
+      "back_text": "Các hoạt động kinh doanh mà ban quản lý muốn thu thập thông tin cho mục đích hoạch định, kiểm soát hoặc đánh giá (ví dụ: Sale, Receive Cash, Take Customer Order).",
+      "hint": "Hoạt động cần theo dõi",
+      "order_index": 13,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "6fde3ef5-40d2-45bc-81b3-81d50de967af",
+      "front_text": "Agents (Tác nhân) trong mô hình REA là gì?",
+      "back_text": "Con người và tổ chức tham gia vào các sự kiện mà doanh nghiệp muốn lưu thông tin để hoạch định, kiểm soát và đánh giá (ví dụ: Employees, Customers, Suppliers).",
+      "hint": "Người/tổ chức tham gia sự kiện",
+      "order_index": 14,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "1c522374-e427-4c48-8db4-af2ad2f63779",
+      "front_text": "Quy tắc 1 của mẫu REA chuẩn là gì?",
+      "back_text": "Mỗi thực thể Event phải liên kết với ít nhất một Resource mà nó tác động. Quan hệ làm tăng (Get/inflow) hoặc giảm (Give/outflow) số lượng nguồn lực gọi là stockflow relationship.",
+      "hint": "Event gắn ít nhất 1 Resource",
+      "order_index": 15,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "d92670fc-5b12-4d9f-bb7e-e0562febde12",
+      "front_text": "Quy tắc 2 của mẫu REA chuẩn là gì?",
+      "back_text": "Mỗi Event phải liên kết với ít nhất một Event khác: hoặc theo quan hệ đối ngẫu kinh tế Give-to-Get (economic duality, như Sale ↔ Receive Cash), hoặc theo quan hệ nhân quả tuần tự (sequential cause-effect, như Take Customer Order → Sale).",
+      "hint": "Event gắn Event khác",
+      "order_index": 16,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "9f2b844a-d5c2-432a-aa70-4a6d8517e079",
+      "front_text": "Quy tắc 3 của mẫu REA chuẩn là gì?",
+      "back_text": "Mỗi Event phải liên kết với ít nhất hai Agent tham gia để đảm bảo trách nhiệm giải trình (accountability): thường gồm 1 tác nhân nội bộ (nhân viên) và 1 tác nhân bên ngoài (khách hàng/nhà cung cấp).",
+      "hint": "Event gắn ít nhất 2 Agent",
+      "order_index": 17,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "c8f6adb2-94fa-412f-9d1e-2f9782225869",
+      "front_text": "Quy tắc 3 áp dụng thế nào cho sự kiện nội bộ (ví dụ xuất kho sang sản xuất)?",
+      "back_text": "Tác nhân nội bộ là nhân viên bàn giao quyền quản lý nguồn lực (thủ kho), còn 'tác nhân bên ngoài' là nhân viên tiếp nhận quyền quản lý nguồn lực đó (nhân viên sản xuất).",
+      "hint": "Giao và nhận nội bộ",
+      "order_index": 18,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "57ff5ae4-4e4c-470b-89a9-c51dc85dd385",
+      "front_text": "Agent và Resource có liên kết trực tiếp với nhau trong mẫu REA chuẩn không?",
+      "back_text": "Không. Trong mẫu REA chuẩn, Agent và Resource không nối trực tiếp với nhau mà kết nối gián tiếp thông qua Event mà Agent tham gia và Resource chịu tác động.",
+      "hint": "Không nối trực tiếp, qua Event",
+      "order_index": 19,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "fb791409-704c-481a-9b63-f85d46e379e6",
+      "front_text": "Sự kiện cam kết (Commitment event) là gì và ảnh hưởng thế nào?",
+      "back_text": "Sự kiện không làm thay đổi ngay số lượng vật lý của nguồn lực nhưng tạo cam kết dẫn đến trao đổi kinh tế tương lai (ví dụ: Take Customer Order, Order Inventory). Nó vẫn nối với Resource (làm giảm số lượng khả dụng) và nối tuần tự với Event trao đổi.",
+      "hint": "Cam kết, đổi lượng khả dụng",
+      "order_index": 20,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "0b4bc9cc-a652-4712-bc28-8d9f7b603685",
+      "front_text": "Các cặp Give-to-Get trong 5 chu trình AIS (Hình 19-5) là gì?",
+      "back_text": "Revenue: Give Inventory ↔ Get Cash; Expenditure: Give Cash ↔ Get Inventory; Payroll: Give Cash ↔ Get Employee Time; Financing: Give Cash ↔ Get Cash; Production: Give Raw Materials/Equipment/Employee Time ↔ Get Inventory.",
+      "hint": "5 cặp trao đổi kinh tế",
+      "order_index": 21,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "605371ce-6b49-43fe-af9f-75487b959ce9",
+      "front_text": "Tại sao Billing (Lập và gửi hóa đơn) KHÔNG phải là Event trong REA?",
+      "back_text": "Vì in/gửi hóa đơn không làm thay đổi nguồn lực kinh tế và không tạo cam kết mới (nghĩa vụ trả tiền phát sinh khi giao hàng/Sale). Nó chỉ là hoạt động truy xuất thông tin (information retrieval) không làm thay đổi dữ liệu CSDL.",
+      "hint": "Chỉ truy xuất thông tin",
+      "order_index": 22,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "fbfefbbf-cbcc-493d-ac78-ee3d3e1e6ac0",
+      "front_text": "Tại sao Accounts Receivable (Khoản phải thu) KHÔNG phải là thực thể trong REA?",
+      "back_text": "Vì Khoản phải thu không phải Resource, Event hay Agent; nó chỉ là chênh lệch thời gian (timing difference) giữa hai sự kiện Sale và Receive Cash (tổng các giao dịch Sale chưa thu tiền) và được tính ra bằng truy vấn.",
+      "hint": "Chênh lệch Sale – Cash",
+      "order_index": 23,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "6d3da2a9-b816-487f-b0f4-85684089d239",
+      "front_text": "Tại sao Data Entry (Nhập liệu) KHÔNG được mô hình hóa thành Event trong REA?",
+      "back_text": "Vì REA mô hình hóa các hoạt động tạo giá trị kinh doanh (value-chain activities) chứ không mô hình hóa tác vụ văn phòng. Hơn nữa, nhập liệu là sản phẩm phụ (by-product) diễn ra khi thực hiện chính sự kiện kinh doanh đó.",
+      "hint": "Tác vụ phụ văn phòng",
+      "order_index": 24,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "2b5a6513-3ad1-4c65-9131-c67d349b5def",
+      "front_text": "Quy trình 3 bước vẽ sơ đồ REA cho một chu trình kinh doanh là gì?",
+      "back_text": "Bước 1: Xác định các Event liên quan (gồm cặp Give-to-Get và sự kiện cam kết); Bước 2: Xác định Resources bị tác động và Agents tham gia; Bước 3: Xác định bản số (cardinalities) của từng mối quan hệ theo chính sách doanh nghiệp.",
+      "hint": "Events → Resources/Agents → Cardinalities",
+      "order_index": 25,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "8403ffab-dda8-4c99-b719-cb515fc100c7",
+      "front_text": "Ba câu hỏi giúp xác định Resources và Agents ở Bước 2 là gì?",
+      "back_text": "1. Nguồn lực kinh tế nào bị giảm bởi sự kiện 'Give'? 2. Nguồn lực kinh tế nào được thu về bởi sự kiện 'Get'? 3. Nguồn lực kinh tế nào bị ảnh hưởng bởi sự kiện cam kết (commitment)? Sau đó xác định nhân viên nội bộ và đối tác bên ngoài tham gia.",
+      "hint": "Give, Get và cam kết",
+      "order_index": 26,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "2928f678-5c38-4105-8917-9bfb769d5f74",
+      "front_text": "Quy ước bố cục 3 cột khi vẽ sơ đồ REA là gì?",
+      "back_text": "Cột trái: Resources; Cột giữa: Events xếp theo trình tự thời gian từ trên xuống dưới; Cột phải: Agents. Quy ước này không bắt buộc về mặt lý thuyết nhưng giúp sơ đồ cực kỳ dễ đọc.",
+      "hint": "Trái Resource, giữa Event, phải Agent",
+      "order_index": 27,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "85c6c8f5-971b-4446-b971-1f4b51afb7b9",
+      "front_text": "Cardinalities (Bản số) trong sơ đồ REA là gì?",
+      "back_text": "Mô tả bản chất mối quan hệ giữa hai thực thể bằng cách chỉ rõ số lượng thực thể (instances) tối thiểu và tối đa của thực thể này có thể liên kết với một thực thể của bên kia.",
+      "hint": "Liên kết min và max",
+      "order_index": 28,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "1a93652f-3079-463b-9572-0fe0de4e3da5",
+      "front_text": "Minimum cardinality và Maximum cardinality nhận những giá trị nào?",
+      "back_text": "Minimum cardinality chỉ có 2 lựa chọn: 0 (optional — không bắt buộc) hoặc 1 (mandatory — bắt buộc). Maximum cardinality chỉ có 2 lựa chọn: 1 (tối đa một) hoặc many/N (nhiều).",
+      "hint": "Min 0/1; Max 1/N",
+      "order_index": 29,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "954ccacd-9ae7-4eff-b78d-cd94002e5e8b",
+      "front_text": "Ba loại mối quan hệ cơ bản (1:1, 1:N, M:N) được xác định dựa vào đâu?",
+      "back_text": "Chỉ dựa vào bản số tối đa (maximum cardinality) của hai phía; bản số tối thiểu không ảnh hưởng đến việc gọi tên 1:1, 1:N hay M:N. Vì vậy không tồn tại loại quan hệ '0:N'.",
+      "hint": "Chỉ xét Maximum cardinality",
+      "order_index": 30,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "ffebc9a8-f707-48f7-9dce-9e868c66042e",
+      "front_text": "Các ký hiệu bản số thay thế ngoài Crow's feet (Focus 19-1) gồm những gì?",
+      "back_text": "1. (Min, Max) trong ngoặc đơn (cẩn thận một số tác giả đảo ngược bên đặt cặp số); 2. UML: 0..1, 1, *, 1..*; 3. Microsoft Access (chỉ ghi max): 1 và ∞.",
+      "hint": "Min-Max ngoặc, UML, MS Access",
+      "order_index": 31,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "c04d7e88-1991-464d-b19c-47e6f4d6a10a",
+      "front_text": "Tại sao quan hệ Agent–Event thường là 1:N và có Minimum = 0 ở phía Event?",
+      "back_text": "Mỗi Event gắn với 1 nhân viên nội bộ và 1 đối tác để quy trách nhiệm, còn 1 Agent tham gia nhiều Event (1:N). Min = 0 phía Event vì lưu khách tiềm năng/nhân viên mới, và Agent là master file (lưu lâu dài) còn Event là transaction file (archive cuối năm).",
+      "hint": "Master vs Transaction file",
+      "order_index": 32,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "beb7471b-4a4d-47be-900a-2b4366026273",
+      "front_text": "Bản số Inventory–Event khác nhau thế nào giữa hàng sản xuất hàng loạt và hàng đơn chiếc?",
+      "back_text": "Hàng hàng loạt (theo SKU): M:N vì 1 mã SKU bán ở nhiều giao dịch (0, N) và 1 giao dịch gồm nhiều SKU (1, N). Hàng đơn chiếc (tranh gốc, nhà ở xây sẵn): 1:N vì mỗi món chỉ bán tối đa 1 lần (0, 1 phía Sale).",
+      "hint": "SKU M:N; đơn chiếc 1:N",
+      "order_index": 33,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "2b60775d-55a3-4a56-828d-910c05d29c5e",
+      "front_text": "Bản số Cash–Receive Cash (1:N) phản ánh nguyên tắc kiểm soát nội bộ nào?",
+      "back_text": "Phản ánh thông lệ kiểm soát tốt: mọi khoản thu tiền từ khách đều gửi vào duy nhất 1 tài khoản tiền gửi thanh toán chung (checking account -> phía Cash là 1,1), còn các tài khoản khác (quỹ lương, đầu tư...) nhận tiền chuyển nội bộ sau (phía Receive Cash là 0,N).",
+      "hint": "Tiền vào 1 checking account",
+      "order_index": 34,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "12eee9c6-3c1f-4735-b19a-895aa6c4079f",
+      "front_text": "Bốn mô hình bản số giữa Sale và Receive Cash (Hình 19-7) phản ánh chính sách gì?",
+      "back_text": "1:1: trả đủ từng lần (bán lẻ tiền mặt); 1:N: cho trả góp từng hóa đơn (đồ giá trị lớn); N:1: gửi bảng kê tháng trả 1 lần (B2B); M:N: vừa cho trả góp vừa cho gộp số dư nhiều kỳ.",
+      "hint": "4 chính sách thu tiền",
+      "order_index": 35,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    },
+    {
+      "id": "c3721a3f-40e4-406f-a962-8fb987b7b35b",
+      "front_text": "Tại sao mỗi tổ chức có sơ đồ REA duy nhất và cần sự tham gia của người dùng (Case HP)?",
+      "back_text": "Vì chính sách kinh doanh khác nhau dẫn đến bản số và thực thể khác nhau; khi chính sách đổi, sơ đồ REA phải sửa theo. Case Hewlett-Packard cho thấy người dùng các phòng ban hay hiểu khác nghĩa cùng một thuật ngữ (như 'orders', 'product'), nên cần tham gia sớm để thống nhất định nghĩa.",
+      "hint": "Sơ đồ riêng, thống nhất từ",
+      "order_index": 36,
+      "chapter_id": "2c3f8650-27d9-432c-a03c-af7a6789b92d"
+    }
+  ],
+  "reading": {
+    "id": "ec9c0875-4e18-4896-9f0a-94103fc31ed3",
+    "title": "Semantic Database Architecture in Accounting: How the REA Data Model Bridges Business Reality and Relational Design",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Designing a relational database for an accounting information system requires far more than technical proficiency in table creation; it demands a faithful representation of how an enterprise operates. Within the five-stage database design lifecycle—spanning systems analysis, conceptual design, physical design, implementation and conversion, and operation and maintenance—accountants deliver their greatest strategic value during data modeling in the first two stages. Rather than rushing into physical storage structures, analysts employ entity-relationship (E-R) diagrams to map organizational realities. To prevent visual clutter in complex enterprise schemas, accounting texts commonly omit relationship diamonds and list entity attributes in separate tables, allowing designers and auditors alike to focus squarely on core business structures."
+      },
+      {
+        "label": "B",
+        "text": "Building on general E-R notation, William McCarthy introduced the REA data model specifically to capture the business semantics underlying value-chain activities. The framework classifies every modeled entity into one of three categories: resources that hold economic value, events representing business activities management wishes to plan and evaluate, and agents denoting internal or external participants. A standard REA template enforces three strict structural rules. First, every event must link to at least one resource it affects through a stockflow relationship, either increasing or decreasing resource quantities. Second, every event must connect to at least one other event, reflecting either a give-to-get economic duality—such as trading inventory for cash—or a sequential cause-and-effect link from a commitment event to an exchange. Third, each event must associate with at least two participating agents, typically one accountable employee and one external party, or two employees transferring custody during internal events."
+      },
+      {
+        "label": "C",
+        "text": "Equally instructive is what the REA model deliberately excludes. Traditional accounting workflows often treat activities such as mailing customer invoices or entering transaction data as primary milestones, yet neither alters the stock of economic resources nor establishes a new legal commitment. Because a customer's obligation to pay arises upon merchandise delivery rather than invoice printing, billing is merely an information retrieval step that queries data already captured during the sale. Similarly, accounts receivable does not appear as a standalone entity in an REA diagram; instead, it represents a temporary timing difference between sales events and cash receipt events, computable on demand from existing transaction records. Data entry activities are likewise omitted because capturing event details occurs as an automated by-product of performing the business event itself."
+      },
+      {
+        "label": "D",
+        "text": "Once relevant events, resources, and agents are arranged—conventionally in three vertical columns ordered chronologically from top to bottom—designers specify relationship cardinalities to encode company policies. Minimum cardinalities indicate whether a link is optional (zero) or mandatory (one), while maximum cardinalities distinguish one-to-one, one-to-many, and many-to-many associations. For instance, permitting installment payments on individual big-ticket sales produces a one-to-many link from sales to cash receipts, whereas billing business clients via monthly statements creates the reverse pattern. Furthermore, agent-to-event relationships typically display a zero minimum on the event side not only because firms record prospective customers and new hires prior to transactions, but also because agent tables act as permanent master files while event tables are archived annually as transaction files."
+      },
+      {
+        "label": "E",
+        "text": "Because business policies vary across enterprises and evolve over time, every organization possesses a unique REA diagram that must be updated whenever operating rules shift—for example, when a retailer transitions from full-order shipments to partial deliveries. Developing an accurate model is therefore inherently iterative and relies heavily on cross-departmental collaboration. When Hewlett-Packard designed an integrated accounting and finance database, different user groups initially assigned conflicting meanings to identical labels such as 'orders' and 'product.' Only by involving diverse end users early, defining clear modeling boundaries, and documenting shared attribute lists did the team resolve semantic ambiguities before writing a single line of physical database code."
+      }
+    ],
+    "word_count": 604,
+    "estimated_minutes": 12,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "table_completion"
+    ],
+    "selection_rationale": "Kết hợp 3 dạng bài IELTS Reading gồm True/False/Not Given (kiểm tra độ chính xác về vai trò kế toán viên, quy tắc nội bộ và lý do loại trừ Accounts Receivable), Matching Features (đối chiếu 5 khái niệm/tình huống cốt lõi của REA như stockflow, billing, lưu trữ hàng năm và case HP), và Table Completion (tóm tắt quy ước trình bày E-R, liên kết cam kết, nhập liệu và bản số chính sách trả góp).",
+    "sections": [
+      {
+        "id": "3125d77f-e909-4bac-bb22-e67cc4380984",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "039ff5f2-8557-44f1-8c56-e8a45e215826",
+            "order_index": 1,
+            "prompt": "Accountants contribute most effectively to database design during the physical implementation of storage structures.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "accountants deliver their greatest strategic value during data modeling in the first two stages."
+            },
+            "explanation": "Đoạn A khẳng định kế toán viên mang lại giá trị chiến lược lớn nhất ở bước mô hình hóa dữ liệu trong hai giai đoạn đầu (phân tích hệ thống và thiết kế khái niệm), không phải ở giai đoạn thiết kế vật lý."
+          },
+          {
+            "id": "c469b5c4-3551-4398-bd88-a10a84b0ec6e",
+            "order_index": 2,
+            "prompt": "An internal transfer of resources between departments still requires two participating agents under the REA template.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "each event must associate with at least two participating agents, typically one accountable employee and one external party, or two employees transferring custody during internal events."
+            },
+            "explanation": "Đoạn B xác nhận quy tắc thứ 3 vẫn áp dụng cho sự kiện nội bộ, với hai nhân viên thực hiện bàn giao và tiếp nhận quyền quản lý nguồn lực."
+          },
+          {
+            "id": "bed9d385-589a-4534-a794-1d486921bc22",
+            "order_index": 3,
+            "prompt": "The REA data model was originally developed to replace double-entry bookkeeping software in small retail stores.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Building on general E-R notation, William McCarthy introduced the REA data model specifically to capture the business semantics underlying value-chain activities."
+            },
+            "explanation": "Đoạn B chỉ nêu William McCarthy giới thiệu mô hình REA để nắm bắt ngữ nghĩa kinh doanh của các hoạt động chuỗi giá trị, không đề cập mục đích thay thế phần mềm kế toán kép tại các cửa hàng bán lẻ nhỏ."
+          },
+          {
+            "id": "62c99688-ee69-45c1-85fb-42349aa54ea5",
+            "order_index": 4,
+            "prompt": "Accounts receivable is omitted as a separate entity because its balance can be derived from existing sales and cash receipt events.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "accounts receivable does not appear as a standalone entity in an REA diagram; instead, it represents a temporary timing difference between sales events and cash receipt events, computable on demand from existing transaction records."
+            },
+            "explanation": "Đoạn C giải thích khoản phải thu không phải thực thể độc lập mà là chênh lệch thời gian giữa sự kiện bán hàng và thu tiền, có thể tính trực tiếp khi cần."
+          }
+        ]
+      },
+      {
+        "id": "7f554429-51a2-49a9-98ab-374b6bfeaf14",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each feature or modeling outcome (Questions 5–8) with the correct REA concept or case example (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Stockflow relationship"
+          },
+          {
+            "id": "B",
+            "text": "Economic duality"
+          },
+          {
+            "id": "C",
+            "text": "Billing activity"
+          },
+          {
+            "id": "D",
+            "text": "Annual event archiving"
+          },
+          {
+            "id": "E",
+            "text": "Hewlett-Packard modeling project"
+          }
+        ],
+        "items": [
+          {
+            "id": "27f6f073-0c2b-4942-a044-5ffea4539a26",
+            "order_index": 5,
+            "prompt": "Links an event to a resource whose quantity increases or decreases as a result of the activity.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "every event must link to at least one resource it affects through a stockflow relationship, either increasing or decreasing resource quantities."
+            },
+            "explanation": "Đoạn B định nghĩa stockflow relationship là mối liên kết giữa sự kiện và nguồn lực bị tăng hoặc giảm số lượng."
+          },
+          {
+            "id": "956ae0d7-2656-46fc-a05d-da8c45c491e3",
+            "order_index": 6,
+            "prompt": "Excluded from REA diagrams because it merely retrieves previously recorded transaction data without creating a new obligation.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Because a customer's obligation to pay arises upon merchandise delivery rather than invoice printing, billing is merely an information retrieval step that queries data already captured during the sale."
+            },
+            "explanation": "Đoạn C nêu rõ hoạt động lập hóa đơn (billing) bị loại bỏ vì chỉ truy xuất dữ liệu có sẵn chứ không tạo nghĩa vụ pháp lý mới."
+          },
+          {
+            "id": "27eba348-d134-48ef-963b-ea8b2f1ea805",
+            "order_index": 7,
+            "prompt": "Demonstrated how early user involvement resolves conflicting departmental definitions before coding begins.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Only by involving diverse end users early, defining clear modeling boundaries, and documenting shared attribute lists did the team resolve semantic ambiguities before writing a single line of physical database code."
+            },
+            "explanation": "Đoạn E kể lại dự án CSDL của Hewlett-Packard đã giải quyết bất đồng ngữ nghĩa ('orders', 'product') nhờ mời người dùng tham gia sớm."
+          },
+          {
+            "id": "11e564ec-a3f9-4b44-9af2-b38113d01ab3",
+            "order_index": 8,
+            "prompt": "Explains why permanent agent records may temporarily link to zero current events at the start of a fiscal period.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "agent tables act as permanent master files while event tables are archived annually as transaction files."
+            },
+            "explanation": "Đoạn D giải thích bảng agent đóng vai trò master file lâu dài còn bảng event bị lưu trữ hàng năm (transaction file), dẫn đến bản số tối thiểu bằng 0 ở phía event."
+          }
+        ]
+      },
+      {
+        "id": "b9dc88cf-a677-405f-810a-83fd9981185d",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the table below summarizing REA diagram conventions and business-policy rules. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "table": {
+          "headers": [
+            "Modeling Element",
+            "Design Convention or Rule",
+            "Underlying Rationale"
+          ],
+          "rows": [
+            [
+              "E-R diagram layout",
+              "Omit {{gap_9}} and list attributes in separate tables",
+              "Reduces visual clutter in complex enterprise schemas"
+            ],
+            [
+              "Commitment events",
+              "Connect via a {{gap_10}} link to exchange events",
+              "Models sequential activities preceding an economic exchange"
+            ],
+            [
+              "Data entry tasks",
+              "Treated as an automated {{gap_11}} of business events",
+              "Eliminates redundant clerical event boxes"
+            ],
+            [
+              "Installment sales policy",
+              "Uses a {{gap_12}} link from sales to cash receipts",
+              "Allows multiple payments against a single big-ticket sale"
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "bee80acc-2bfc-4ffc-91f8-d497e806f9d8",
+            "gap_key": "gap_9",
+            "order_index": 9,
+            "accepted_answers": [
+              "relationship diamonds"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "To prevent visual clutter in complex enterprise schemas, accounting texts commonly omit relationship diamonds and list entity attributes in separate tables"
+            },
+            "explanation": "Đoạn A nêu rõ các giáo trình kế toán thường bỏ 'relationship diamonds' (hình thoi quan hệ) để tránh rối mắt."
+          },
+          {
+            "id": "090b9e50-a4a4-43f6-ab03-a0e21c2d5853",
+            "gap_key": "gap_10",
+            "order_index": 10,
+            "accepted_answers": [
+              "cause-and-effect"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "or a sequential cause-and-effect link from a commitment event to an exchange."
+            },
+            "explanation": "Đoạn B mô tả sự kiện cam kết nối với sự kiện trao đổi thông qua liên kết nhân quả tuần tự ('cause-and-effect')."
+          },
+          {
+            "id": "5b504c5e-8313-40b0-8960-a7dbac8c483b",
+            "gap_key": "gap_11",
+            "order_index": 11,
+            "accepted_answers": [
+              "by-product"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Data entry activities are likewise omitted because capturing event details occurs as an automated by-product of performing the business event itself."
+            },
+            "explanation": "Đoạn C giải thích việc ghi nhận dữ liệu là sản phẩm phụ tự động ('by-product') khi thực hiện sự kiện kinh doanh."
+          },
+          {
+            "id": "b883fc36-3a07-4d64-a350-2d71084fbde5",
+            "gap_key": "gap_12",
+            "order_index": 12,
+            "accepted_answers": [
+              "one-to-many"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "permitting installment payments on individual big-ticket sales produces a one-to-many link from sales to cash receipts"
+            },
+            "explanation": "Đoạn D chỉ ra chính sách trả góp tạo ra mối quan hệ một-nhiều ('one-to-many') từ bán hàng sang thu tiền."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "2afecb35-a91b-492a-b29c-d1859819c553",
+    "task_type": "task_2",
+    "selection_rationale": "Chọn IELTS Writing Task 2 dạng Discuss Both Views and Give Your Opinion (220–300 từ) vì Chương 19 đặt ra sự chuyển dịch tư duy cốt lõi giữa thiết kế CSDL dựa trên chứng từ/tài khoản kế toán truyền thống (hóa đơn, khoản phải thu, nhập liệu) và mô hình hóa ngữ nghĩa theo sự kiện kinh doanh thực (REA). Dạng bài này rèn luyện khả năng lập luận học thuật song ngữ về kiến trúc hệ thống thông tin kế toán.",
+    "title": "Bookkeeping Artifacts vs. Semantic Reality: Designing AIS Databases Around the REA Data Model",
+    "prompt_text": "Traditional accounting databases often model bookkeeping artifacts such as invoices, billing steps, and accounts receivable as core tables. Some practitioners argue that keeping these familiar structures makes systems easier to audit and use, whereas others contend that databases should model only underlying economic resources, events, and agents under the REA framework. Discuss both views and give your own opinion.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Mở bài & nêu quan điểm",
+        "hint": "Giới thiệu sự khác biệt giữa cách tiếp cận mô hình hóa chứng từ kế toán truyền thống và mô hình REA; khẳng định quan điểm ủng hộ REA."
+      },
+      {
+        "part": "Body 1",
+        "label": "Thân bài 1",
+        "hint": "Phân tích lý do một số người ưa chuộng cấu trúc truyền thống (quen thuộc với kế toán viên, trực quan khi đối chiếu hóa đơn/công nợ) và chỉ ra hạn chế nhầm lẫn giữa báo cáo đầu ra với bản chất kinh tế."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Thân bài 2 & kết luận",
+        "hint": "Bảo vệ mô hình REA: loại bỏ billing/data entry phi giá trị gia tăng, tính Accounts Receivable động từ chênh lệch Sale và Receive Cash, mã hóa chính sách qua cardinalities. Kết luận khẳng định ưu thế của REA."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "REA data model",
+        "meaning": "Mô hình dữ liệu REA: mô hình hóa AIS theo Resources (nguồn lực), Events (sự kiện kinh tế) và Agents (tác nhân tham gia), phản ánh bản chất giao dịch thay vì chỉ các tài khoản sổ cái."
+      },
+      {
+        "term": "economic duality",
+        "meaning": "Mỗi Event phải liên kết với ít nhất một Event khác: hoặc theo quan hệ đối ngẫu kinh tế Give-to-Get (economic duality, như Sale ↔ Receive Cash), hoặc theo quan hệ nhân quả tuần tự (sequential cause-effect, như Take Customer Order → Sale)."
+      },
+      {
+        "term": "stockflow relationship",
+        "meaning": "Quan hệ làm tăng (Get/inflow) hoặc giảm (Give/outflow) số lượng nguồn lực gọi là stockflow relationship."
+      },
+      {
+        "term": "accounts receivable",
+        "meaning": "Phải thu khách hàng: quyền yêu cầu khách hàng thanh toán trong tương lai phát sinh từ việc bán hàng/chưa thu tiền."
+      },
+      {
+        "term": "billing activity",
+        "meaning": "Hoạt động lập hóa đơn: sự kiện phát sinh yêu cầu thanh toán và ghi nhận phải thu, thường gắn với giao hàng/cung cấp dịch vụ trong chu trình doanh thu."
+      },
+      {
+        "term": "cardinality",
+        "meaning": "Mô tả bản chất mối quan hệ giữa hai thực thể bằng cách chỉ rõ số lượng thực thể (instances) tối thiểu và tối đa của thực thể này có thể liên kết với một thực thể của bên kia."
+      },
+      {
+        "term": "data modeling",
+        "meaning": "Quá trình định nghĩa CSDL sao cho phản ánh trung thực mọi thành phần cốt lõi trong môi trường của tổ chức và tương tác bên ngoài, nhằm thu thập và lưu trữ dữ liệu về mọi hoạt động kinh doanh cần hoạch định, kiểm soát hoặc đánh giá."
+      },
+      {
+        "term": "value-chain activities",
+        "meaning": "Vì REA mô hình hóa các hoạt động tạo giá trị kinh doanh (value-chain activities) chứ không mô hình hóa tác vụ văn phòng."
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Phân tích cân bằng cả hai quan điểm (tính quen thuộc của chứng từ truyền thống vs tính chính xác ngữ nghĩa của REA) và thể hiện lập trường rõ ràng.",
+      "coherence_cohesion": "Bố cục 4 đoạn mạch lạc với các từ nối tương phản và chuyển ý tự nhiên (While, However, Conversely, Moreover, In conclusion).",
+      "lexical_resource": "Vận dụng chính xác thuật ngữ Chương 19 (REA data model, stockflow, economic duality, cardinalities, timing difference) kết hợp văn phong học thuật C1–C2.",
+      "grammatical_range_accuracy": "Sử dụng đa dạng cấu trúc câu phức, mệnh đề quan hệ và phân từ (By enforcing..., Instead of storing...) không lỗi ngữ pháp."
+    },
+    "band_85_sample": {
+      "text": "Enterprise accounting systems have traditionally revolved around bookkeeping artifacts such as paper invoices, subsidiary ledgers, and standalone accounts receivable tables. While some practitioners fear that abandoning these familiar structures risks confusing financial staff, I firmly believe that designing databases around the Resources, Events, and Agents (REA) data model yields a far more accurate and adaptable information architecture.\n\nAdvocates of traditional artifact-driven design argue that mirroring established accounting documents simplifies employee training and preserves clear audit trails. Because accountants routinely reconcile customer statements and supplier bills, embedding billing events and accounts receivable entities directly into database schemas feels intuitive and reassuring. However, this approach mistakes information retrieval outputs for underlying economic realities, often duplicating data and obscuring the actual business processes that generated those balances.\n\nConversely, the REA data model focuses strictly on the semantic core of value-chain activities. By enforcing structural rules that connect every business event to affected resources, dual exchange events, and accountable internal and external agents, REA eliminates non-value-added steps such as invoice printing and data-entry events. Instead of storing accounts receivable as a static entity, the database derives unpaid balances dynamically from the timing difference between sales and cash receipts. Moreover, encoding exact business policies through relationship cardinalities—such as distinguishing installment sales from monthly statement settlements—enables managers and auditors to query operational and financial insights from a single integrated source.\n\nIn conclusion, although legacy bookkeeping labels remain useful for external reporting views, anchoring relational database design in the REA model eliminates redundancy and faithfully captures enterprise operations.",
+      "word_count": 251,
+      "examiner_notes": "Bài mẫu dài 251 từ (nằm gọn trong khung 220–300 từ), đạt Band 8.5 nhờ giải quyết trọn vẹn cả hai vế đề bài và giữ lập trường nhất quán. Nội dung bám sát kiến thức Chương 19: phân biệt thông tin truy xuất (billing) với sự kiện kinh tế thực, giải thích Accounts Receivable là timing difference, và nêu vai trò của cardinalities trong việc phản ánh chính sách kinh doanh."
+    }
+  }
+}

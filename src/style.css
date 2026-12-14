@@ -1,5 +1,31 @@
 @import "tailwindcss";
 
+@theme {
+  --font-display: "Baloo 2", "Quicksand", system-ui, sans-serif;
+  --font-body: "Quicksand", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --color-slate-blue: #3B66A8;
+  --color-sage-green: #4B745D;
+  --color-kraft: #D6C5B3;
+  --color-kraft-deep: #EFE5D8;
+  --color-paper: #FAFBF7;
+  --color-paper-cream: #FBF7EE;
+  --color-paper-card: #FFFDF9;
+  --color-lined-note: #FFFBEB;
+  --color-ink: #1E242B;
+  --color-ink-muted: #5A6570;
+  --color-sepia-ink: #5C4738;
+  --color-brass-gold: #C79E59;
+  --color-amber-gold: #B45309;
+  --color-amber-wash: #FEF3C7;
+  --color-slate-tint: #EEF3F8;
+  --color-sage-tint: #ECFDF5;
+  --color-rose-tint: #FEF2F2;
+  --color-uel-navy: #1E3A8A;
+  --color-uel-tint: #E8EEFA;
+  --color-kraft-edge: #C5A88A;
+}
+
 :root {
   --paper: #FAFBF7;
   --grid-line: rgba(91, 122, 157, 0.09);
@@ -19,7 +45,7 @@ body {
   width: 100%;
   background-color: var(--paper);
   color: var(--ink);
-  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-family: 'Quicksand', system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.6;
   overflow-x: clip;
@@ -32,20 +58,100 @@ body {
   background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%, 100% 100%;
 }
 
-.fluid-wrap {
+/* Full-width fluid shell (Bootstrap-style container-fluid) — header, footer & page mains share this. */
+.fluid-wrap,
+.container-fluid {
   width: 100%;
   max-width: 100%;
   margin-inline: auto;
-  padding-inline: clamp(16px, 2.5vw, 40px);
+  padding-inline: 16px;
+}
+@media (min-width: 640px) {
+  .fluid-wrap, .container-fluid { padding-inline: 24px; }
+}
+@media (min-width: 1024px) {
+  .fluid-wrap, .container-fluid { padding-inline: 40px; }
 }
 
 .font-serif-display {
-  font-family: 'Baloo 2', 'Be Vietnam Pro', system-ui, sans-serif;
+  font-family: 'Baloo 2', 'Quicksand', system-ui, sans-serif;
   letter-spacing: -0.01em;
+}
+
+.font-body {
+  font-family: 'Quicksand', system-ui, sans-serif;
+}
+
+.font-label {
+  font-family: 'Quicksand', system-ui, sans-serif;
 }
 
 .font-mono {
   font-family: 'JetBrains Mono', monospace;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+/* Ambient & Micro-interactions (from reference blueprint) */
+.chibi-walk-enter {
+  animation: chibiWalkIn 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes speechPop {
+  0% { opacity: 0; transform: translateY(6px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.speech-pop {
+  animation: speechPop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes stampPop {
+  0% { transform: scale(1.35) rotate(-8deg); opacity: 0.4; }
+  60% { transform: scale(0.94) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.stamp-pop {
+  animation: stampPop 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes floatMote {
+  0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0.35; }
+  50% { transform: translateY(-10px) translateX(6px); opacity: 0.9; }
+}
+.ambient-mote {
+  animation: floatMote 4.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chibi-walk-enter, .ambient-mote { animation: none !important; }
+}
+
+/* Scrapbook photo-mount corner brackets */
+.scrapbook-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(199, 158, 89, 0.85);
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* Sticky header & footer chips */
+.header-chip {
+  background: #FEF3C7;
+  border: 1px solid rgba(180, 83, 9, 0.3);
+  color: #B45309;
+}
+.header-chip:hover {
+  background: #FDE68A;
+}
+.profile-pill {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+}
+.profile-pill:hover {
+  background: rgba(255,255,255,0.25);
 }
 
 .parallax-cloud {
@@ -66,6 +172,28 @@ body {
   transform: scale(0.97);
 }
 
+/* Code-only gradient buttons — background flexes with label instead of warped assets */
+.btn-gradient-indigo {
+  background: linear-gradient(135deg, #1E3A8A 0%, #3B66A8 55%, #5B85C4 100%);
+  box-shadow: 0 8px 18px -8px rgba(30, 58, 138, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease, filter 200ms ease;
+}
+.btn-gradient-indigo:hover {
+  transform: translateY(-1px) scale(1.03);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 24px -8px rgba(30, 58, 138, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.btn-gradient-sage {
+  background: linear-gradient(135deg, #2C4A39 0%, #4B745D 55%, #6E9A7E 100%);
+  box-shadow: 0 8px 18px -8px rgba(44, 74, 57, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease, filter 200ms ease;
+}
+.btn-gradient-sage:hover {
+  transform: translateY(-1px) scale(1.03);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 24px -8px rgba(44, 74, 57, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible {
@@ -73,7 +201,7 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
-/* Chibi, Flying Cat, Zine Cutout & Wood Rail */
+/* Chibi, Zine Cutout & Wood Rail */
 @keyframes floatGentle {
   0%, 100% { transform: translateY(0px) rotate(0deg); }
   50% { transform: translateY(-7px) rotate(4deg); }
@@ -82,99 +210,67 @@ input:focus-visible {
   animation: floatGentle 4.5s ease-in-out infinite;
 }
 
-@keyframes catBob {
-  0%, 100% { transform: translateY(4px) rotate(-3deg); }
-  50% { transform: translateY(-10px) rotate(4deg); }
-}
-.cat-mover {
-  position: absolute;
-  z-index: 30;
-  width: clamp(145px, 16vw, 235px);
-  opacity: 0;
-  transition: opacity 500ms ease;
-  pointer-events: none;
-  will-change: left, top;
-  user-select: none;
-  touch-action: none;
-}
-.cat-mover.is-flying {
-  opacity: 1;
-  pointer-events: auto;
-  cursor: grab;
-}
-.cat-mover.is-flying.is-dragging {
-  cursor: grabbing;
-}
-.cat-flip {
-  transition: transform 240ms ease;
-}
-.cat-flip.is-flipped {
-  transform: scaleX(-1);
-}
-.flying-cat {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  pointer-events: none;
-  filter: drop-shadow(0 12px 16px rgba(30, 36, 43, 0.18));
-}
-.cat-mover.is-flying .flying-cat {
-  animation: catBob 2.2s ease-in-out infinite;
-}
-.cat-mover.is-dragging .flying-cat {
-  animation-play-state: paused;
-}
-
 @keyframes chibiWalkIn {
-  0% { transform: translateX(180px) translateY(0) rotate(-3deg); opacity: 0; }
+  0% { transform: translateX(-50%) translateX(180px) translateY(0) rotate(-3deg); opacity: 0; }
   15% { opacity: 1; }
-  25% { transform: translateX(130px) translateY(-10px) rotate(2deg); }
-  45% { transform: translateX(85px) translateY(0) rotate(-3deg); }
-  65% { transform: translateX(45px) translateY(-10px) rotate(2deg); }
-  85% { transform: translateX(12px) translateY(0) rotate(-2deg); }
-  100% { transform: translateX(0) translateY(0) rotate(0deg); opacity: 1; }
+  25% { transform: translateX(-50%) translateX(130px) translateY(-10px) rotate(2deg); }
+  45% { transform: translateX(-50%) translateX(85px) translateY(0) rotate(-3deg); }
+  65% { transform: translateX(-50%) translateX(45px) translateY(-10px) rotate(2deg); }
+  85% { transform: translateX(-50%) translateX(12px) translateY(0) rotate(-2deg); }
+  100% { transform: translateX(-50%) translateY(0) rotate(0deg); opacity: 1; }
 }
 @keyframes chibiWaveHi {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  30% { transform: rotate(-4deg) translateY(-6px); }
-  65% { transform: rotate(3deg) translateY(-2px); }
+  0%, 100% { transform: translateX(-50%) rotate(0deg) translateY(0); }
+  30% { transform: translateX(-50%) rotate(-4deg) translateY(-6px); }
+  65% { transform: translateX(-50%) rotate(3deg) translateY(-2px); }
 }
 @keyframes chibiIdle {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-5px) scale(1.015); }
+  0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+  50% { transform: translateX(-50%) translateY(-5px) scale(1.015); }
 }
+/* Center the chibi in the free area to the right of the notebook-ink greeting
+   text, so the gaps on both sides of the character read equal instead of the
+   stage being pinned to the right edge. Every animation frame above keeps the
+   translateX(-50%) centering offset so poses never jump sideways. */
 .chibi-stage {
   position: absolute;
   bottom: 0;
-  right: clamp(12px, 2.5vw, 28px);
+  left: 74%;
+  right: auto;
   height: 96%;
-  width: clamp(180px, 42%, 440px);
+  aspect-ratio: 520 / 880;
   opacity: 0;
-  transform: translateX(180px);
+  transform: translateX(calc(-50% + 180px));
   cursor: pointer;
+}
+@media (min-width: 1024px) {
+  .chibi-stage {
+    left: 77.5%;
+  }
 }
 .chibi-stage.is-walking {
   animation: chibiWalkIn 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .chibi-stage.is-waving {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateX(-50%);
   animation: chibiWaveHi 0.9s ease-in-out 2;
 }
 .chibi-stage.is-idle {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateX(-50%);
   animation: chibiIdle 3.2s ease-in-out infinite;
 }
 .chibi-pose {
   position: absolute;
-  bottom: 0;
-  right: 0;
+  inset: 0;
   height: 100%;
-  width: auto;
-  max-width: none;
+  width: 100%;
+  margin-left: 0;
   object-fit: contain;
-  object-position: bottom right;
+  /* Center each pose inside the stage: the walk/hi images are narrower than
+     the study image, so right-alignment made them sit further right. */
+  object-position: bottom center;
   filter: drop-shadow(0 16px 24px rgba(30, 36, 43, 0.24));
   opacity: 0;
   transform: scale(0.86) translateY(10px);
@@ -210,7 +306,6 @@ input:focus-visible {
   0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
   50% { transform: scale(1.22) rotate(14deg); opacity: 1; }
 }
-.hero-copy-col,
 .banner-stage {
   container-type: inline-size;
 }
@@ -234,6 +329,17 @@ input:focus-visible {
   box-shadow: 0 1.4cqw 3cqw -1.2cqw rgba(30, 36, 43, 0.34);
   letter-spacing: -0.03em;
   line-height: 1.1;
+}
+/* Hero headline marker: a soft-yellow highlighter underline behind only the
+   user's name ("Chào {name}, hôm nay ôn tiếp nhé?"), so the left header stays
+   airy and editorial instead of competing with the balcony stickers on the right.
+   Thickness in em so it scales with the headline font size automatically. */
+.hero-marker {
+  box-shadow: inset 0 -0.34em 0 rgba(254, 240, 138, 0.75);
+  padding: 0 0.08em;
+  border-radius: 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .cute-star {
   display: inline-block;
@@ -264,9 +370,13 @@ input:focus-visible {
 .wood-rail::before { left: 10px; }
 .wood-rail::after { right: 10px; }
 
+/* Single source of truth for the hanging zone: cord length, card offset,
+   peek stage and speech bubble all derive from this so they can never drift
+   apart (which previously made the chibi reveal vary per card). */
 .hanging-wrap {
+  --hang-drop: 96px;
   position: relative;
-  padding-top: 152px;
+  padding-top: var(--hang-drop);
 }
 .hanging-cord {
   position: absolute;
@@ -274,7 +384,7 @@ input:focus-visible {
   left: 50%;
   transform: translateX(-50%);
   width: 2px;
-  height: 152px;
+  height: var(--hang-drop);
   background: rgba(158, 107, 59, 0.55);
   z-index: 2;
 }
@@ -295,43 +405,51 @@ input:focus-visible {
 }
 .chibi-peek {
   position: absolute;
-  top: 152px;
+  top: var(--hang-drop);
   right: 14px;
   z-index: 4;
+  /* Fixed stage height (matches .peek-img): the reveal amount must not
+     depend on how tall the speech bubble happens to be. */
+  height: var(--hang-drop);
   display: flex;
   align-items: flex-end;
   gap: 10px;
   opacity: 0;
-  transform: translateY(20px) scale(0.92);
+  transform: translateY(16px) scale(0.92);
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
   pointer-events: none;
 }
 .hanging-wrap:hover .chibi-peek,
 .hanging-wrap:focus-visible .chibi-peek {
   opacity: 1;
-  transform: translateY(-148px) scale(1);
+  transform: translateY(calc(var(--hang-drop) * -1)) scale(1);
 }
 .peek-img {
-  height: 152px;
-  width: auto;
-  max-width: 260px;
+  flex: none;
+  width: var(--hang-drop);
+  height: var(--hang-drop);
   object-fit: contain;
-  object-position: bottom center;
   display: block;
-  filter: drop-shadow(0 10px 16px rgba(30, 36, 43, 0.2));
+  filter: drop-shadow(0 5px 10px rgba(30, 36, 43, 0.2));
 }
 .speech-bubble {
-  font-family: 'Baloo 2', 'Be Vietnam Pro', system-ui, sans-serif;
-  font-style: normal;
-  color: #2A4B7C;
-  font-size: 18px;
-  font-weight: 700;
-  white-space: nowrap;
-  margin-bottom: 72px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  text-shadow: 0 2px 6px rgba(250, 251, 247, 0.95);
+  background: #FFFDF9;
+  border: 1.5px solid #1E3A8A;
+  color: #1E242B;
+  padding: 4px 10px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px -2px rgba(30, 36, 43, 0.16);
+  margin-bottom: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  max-width: 170px;
+  /* Stay inside the hanging gap above the card: bubble height + 18px
+     bottom margin must equal --hang-drop, so long titles clip instead
+     of pushing past the wood rail. */
+  max-height: calc(var(--hang-drop) - 18px);
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .hanging-frame {
   position: relative;
@@ -340,13 +458,53 @@ input:focus-visible {
   border: 1px solid rgba(122, 96, 70, 0.28);
   border-radius: 22px;
   padding: 13px 10px 10px;
-  box-shadow: 0 3px 0 #D4C1AA, 0 20px 38px -22px rgba(30, 36, 43, 0.24);
+  box-shadow: 0 3px 0 #D4C1AA, 0 20px 38px -22px rgba(30, 36, 43, 0.22);
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
 }
 .hanging-wrap:hover .hanging-frame {
-  transform: translateY(-4px);
-  border-color: rgba(59, 102, 168, 0.45);
-  box-shadow: 0 5px 0 #D4C1AA, 0 26px 48px -20px rgba(59, 102, 168, 0.24);
+  transform: translateY(-5px) rotate(0.45deg);
+  border-color: rgba(30, 58, 138, 0.48);
+  box-shadow: 0 5px 0 #D4C1AA, 0 26px 48px -20px rgba(30, 58, 138, 0.24);
+}
+.hanging-wrap:nth-child(even):hover .hanging-frame {
+  transform: translateY(-5px) rotate(-0.45deg);
+}
+
+/* UEL Lecture Notebook Washi Tape & Ruled Texture */
+.uel-washi-strip {
+  position: absolute;
+  top: -6px;
+  left: 14px;
+  width: 48px;
+  height: 14px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(30, 58, 138, 0.78) 0px,
+    rgba(30, 58, 138, 0.78) 5px,
+    rgba(251, 247, 238, 0.92) 5px,
+    rgba(251, 247, 238, 0.92) 10px
+  );
+  border: 1px solid rgba(30, 58, 138, 0.25);
+  border-radius: 2px;
+  transform: rotate(-8deg);
+  box-shadow: 0 2px 4px rgba(30, 36, 43, 0.12);
+  z-index: 12;
+  pointer-events: none;
+}
+.notebook-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 15px,
+    rgba(30, 58, 138, 0.08) 15px,
+    rgba(30, 58, 138, 0.08) 16px
+  );
+}
+#domains-stage {
+  padding-top: 8px;
+}
+#wood-rails-layer {
+  z-index: 1;
 }
 .atelier-clip {
   position: absolute;
@@ -411,4 +569,22 @@ input:focus-visible {
 .washi-tape {
   background: rgba(147, 184, 224, 0.28);
   border: 1px dashed rgba(59, 102, 168, 0.35);
+}
+
+/* --- Home atelier redesign helpers --- */
+.flip-card { perspective: 900px; }
+.flip-inner { position: relative; transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; }
+.flip-card.is-flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-front { position: relative; }
+.flip-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+.drawer-panel { animation: drawerIn 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes drawerIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.balcony-img { transition: opacity 500ms ease; }
+.pin-btn[aria-pressed='true'] { color: #B45309; }
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner, .balcony-img, .drawer-panel { animation: none !important; transition: none !important; }
 }

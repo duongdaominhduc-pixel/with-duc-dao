@@ -26,6 +26,63 @@ function fail(msg) {
   process.exit(1);
 }
 
+const WRITING_TASK_TYPES = new Set(['task_1', 'task_2']);
+const WRITING_OUTLINE_PARTS = new Set(['Introduction', 'Body 1', 'Body 2 & Conclusion']);
+const BOOK_TRACK_TYPES = new Set(['domain', 'language', 'uel']);
+
+// Basic structural validity for the optional Writing Lab object. Only invoked
+// when a chapter actually carries `writing`; older chapters omitting it are
+// untouched (returns null) so existing books keep syncing seamlessly.
+function validateWriting(writing, relLabel) {
+  if (!writing) return null;
+  if (typeof writing !== 'object' || Array.isArray(writing)) {
+    fail(`${relLabel}: writing must be an object.`);
+  }
+  if (!writing.id || typeof writing.id !== 'string') fail(`${relLabel}: writing.id is required.`);
+  if (!WRITING_TASK_TYPES.has(writing.task_type)) {
+    fail(`${relLabel}: writing.task_type must be "task_1" or "task_2" (got "${writing.task_type}").`);
+  }
+  for (const field of ['selection_rationale', 'title', 'prompt_text']) {
+    if (typeof writing[field] !== 'string' || !writing[field].trim()) {
+      fail(`${relLabel}: writing.${field} must be a non-empty string.`);
+    }
+  }
+  const wl = writing.word_limit;
+  if (!wl || typeof wl.min !== 'number' || typeof wl.max !== 'number' || wl.min < 0 || wl.max < wl.min) {
+    fail(`${relLabel}: writing.word_limit must be { min, max } numbers with max >= min.`);
+  }
+  if (typeof writing.estimated_minutes !== 'number' || !(writing.estimated_minutes > 0)) {
+    fail(`${relLabel}: writing.estimated_minutes must be a positive number.`);
+  }
+  if (!Array.isArray(writing.outline) || writing.outline.length === 0) {
+    fail(`${relLabel}: writing.outline must be a non-empty array.`);
+  }
+  for (const [i, item] of writing.outline.entries()) {
+    if (!WRITING_OUTLINE_PARTS.has(item?.part)) {
+      fail(`${relLabel}: writing.outline[${i}].part must be Introduction | Body 1 | Body 2 & Conclusion.`);
+    }
+    if (typeof item.label !== 'string' || typeof item.hint !== 'string') {
+      fail(`${relLabel}: writing.outline[${i}] must have string label and hint.`);
+    }
+  }
+  if (!Array.isArray(writing.key_terms)) fail(`${relLabel}: writing.key_terms must be an array.`);
+  for (const [i, term] of writing.key_terms.entries()) {
+    if (typeof term?.term !== 'string' || typeof term?.meaning !== 'string') {
+      fail(`${relLabel}: writing.key_terms[${i}] must have string term and meaning.`);
+    }
+  }
+  const rubric = writing.rubric_focus;
+  if (!rubric || typeof rubric !== 'object') fail(`${relLabel}: writing.rubric_focus is required.`);
+  for (const field of ['task_response', 'coherence_cohesion', 'lexical_resource', 'grammatical_range_accuracy']) {
+    if (typeof rubric[field] !== 'string') fail(`${relLabel}: writing.rubric_focus.${field} must be a string.`);
+  }
+  const sample = writing.band_85_sample;
+  if (!sample || typeof sample.text !== 'string' || typeof sample.word_count !== 'number' || typeof sample.examiner_notes !== 'string') {
+    fail(`${relLabel}: writing.band_85_sample must be { text: string, word_count: number, examiner_notes: string }.`);
+  }
+  return writing;
+}
+
 function getReadingQuestionCount(reading, relLabel) {
   if (!reading) return null;
   if (!Array.isArray(reading.sections)) {
@@ -100,8 +157,25 @@ for (const folderName of bookFolders) {
   const book = readJson(bookJsonPath);
   const manifestPath = path.join(bookDir, 'book_manifest.json');
   const manifest = fs.existsSync(manifestPath) ? readJson(manifestPath) : null;
-  if (!book.id || !book.slug || !book.title || (!book.domain_slug && !book.language_slug)) {
+  // Track resolution: explicit track_type/category wins; otherwise infer from
+  // the legacy slugs so existing domain/language books keep working unchanged.
+  const rawTrack = book.track_type || book.category;
+  const trackType =
+    rawTrack === 'uel' || book.category === 'uel'
+      ? 'uel'
+      : rawTrack || (book.language_slug ? 'language' : 'domain');
+  if (!BOOK_TRACK_TYPES.has(trackType)) {
+    fail(`book.json in ${folderName} has unsupported track_type/category "${rawTrack}".`);
+  }
+  const isUelBook = trackType === 'uel';
+  if (!book.id || !book.slug || !book.title) {
+    fail(`book.json in ${folderName} must include id, slug, and title.`);
+  }
+  if (!isUelBook && !book.domain_slug && !book.language_slug) {
     fail(`book.json in ${folderName} must include id, slug, title, and either domain_slug or language_slug.`);
+  }
+  if (isUelBook && (book.domain_slug || book.language_slug)) {
+    fail(`UEL book "${book.slug}" must not also specify domain_slug/language_slug — use track_type: "uel" (category: "uel") with the full Vietnamese course title.`);
   }
   if (book.language_slug && !LANGUAGE_SLUGS.has(book.language_slug)) {
     fail(`book.json in ${folderName} has unsupported language_slug "${book.language_slug}".`);
@@ -116,8 +190,17 @@ for (const folderName of bookFolders) {
   if (book.domain_slug && !dom) {
     fail(`Book "${book.slug}" references unknown domain_slug "${book.domain_slug}".`);
   }
-  if (manifest && (manifest.book_slug !== book.slug || manifest.domain_slug !== book.domain_slug)) {
-    fail(`book_manifest.json in ${folderName} does not match book.json slug/domain_slug.`);
+  if (manifest) {
+    const manifestTrack = manifest.track_type || manifest.category;
+    if (manifestTrack && manifestTrack !== trackType) {
+      fail(`book_manifest.json in ${folderName} track_type/category "${manifestTrack}" does not match book.json "${trackType}".`);
+    }
+    if (manifest.book_slug !== book.slug) {
+      fail(`book_manifest.json in ${folderName} does not match book.json slug.`);
+    }
+    if (!isUelBook && manifest.domain_slug !== book.domain_slug) {
+      fail(`book_manifest.json in ${folderName} does not match book.json slug/domain_slug.`);
+    }
   }
   const manifestChapters = new Map();
   if (manifest && !Array.isArray(manifest.chapters)) {
@@ -139,6 +222,10 @@ for (const folderName of bookFolders) {
     domain_id: dom?.id || null,
     domain_slug: dom?.slug || null,
     ...(book.language_slug ? { language_slug: book.language_slug } : {}),
+    // UEL courses: track_type + category both normalised to "uel"; the full
+    // Vietnamese title in `book.title` is what the stitched Bookplate renders.
+    track_type: trackType,
+    category: trackType,
     slug: book.slug,
     title: book.title,
     author: book.author || '',
@@ -202,6 +289,7 @@ for (const folderName of bookFolders) {
     const questions = Array.isArray(chData.questions) ? chData.questions : [];
     const flashcards = Array.isArray(chData.flashcards) ? chData.flashcards : [];
     const readingCount = getReadingQuestionCount(chData.reading, relLabel);
+    const writing = validateWriting(chData.writing, relLabel);
     if (manifestChapter && (
       manifestChapter.questionCount !== questions.length ||
       manifestChapter.flashcardCount !== flashcards.length
@@ -240,6 +328,7 @@ for (const folderName of bookFolders) {
       questionCount: questions.length,
       flashcardCount: flashcards.length,
       ...(readingCount === null ? {} : { readingCount }),
+      ...(writing ? { writing } : {}),
       content_path: `books/${folderName}/chapters/${fileName}`,
     });
   }

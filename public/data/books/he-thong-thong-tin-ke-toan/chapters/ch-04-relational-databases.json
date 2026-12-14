@@ -1,0 +1,1563 @@
+{
+  "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca",
+  "chapter_number": 4,
+  "slug": "ch-04-relational-databases",
+  "title": "Chương 4: Relational Databases (Cơ sở dữ liệu quan hệ)",
+  "summary": "Chương 4 trình bày nền tảng về cơ sở dữ liệu quan hệ trong Hệ thống Thông tin Kế toán hiện đại: so sánh hệ thống hướng tệp truyền thống với hệ thống CSDL tập trung; vai trò của OLTP, Data Warehouse, OLAP và Data Mining trong phân tích dữ liệu; kiến trúc ba mức lược đồ (External, Conceptual, Internal), phân quyền CRUD, Data Dictionary và các ngôn ngữ DBMS (DDL, DML, DQL, Report Writer); mô hình dữ liệu quan hệ với khóa chính, khóa ngoại, quy tắc toàn vẹn thực thể và toàn vẹn tham chiếu để loại bỏ update/insert/delete anomalies; phương pháp truy vấn QBE và SQL (SELECT, FROM, JOIN, WHERE, GROUP BY, HAVING, ORDER BY, subquery); cùng Phụ lục hướng dẫn quy trình chuẩn hóa dữ liệu từng bước qua 1NF, 2NF và 3NF.",
+  "questions": [
+    {
+      "id": "a0125c14-04a6-44a1-a7e1-ad3bbc5c9ca3",
+      "question_type": "single_choice",
+      "prompt": "Trong hệ thống hướng tệp truyền thống (file-oriented systems), vấn đề cốt lõi nào phát sinh khi các bộ phận khác nhau như Bán hàng, Giao hàng và Lập hóa đơn tự duy trì các tệp dữ liệu riêng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu bị trùng lặp (data redundancy) và không nhất quán giữa các tệp tách rời."
+        },
+        {
+          "id": "b",
+          "text": "Tốc độ xử lý giao dịch trực tuyến (OLTP) tăng quá nhanh gây quá tải phần cứng."
+        },
+        {
+          "id": "c",
+          "text": "Ngôn ngữ truy vấn SQL không thể kết nối với các tệp dữ liệu dạng bảng."
+        },
+        {
+          "id": "d",
+          "text": "Người dùng cuối bị buộc phải dùng chung một subschema duy nhất."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì khi mỗi hệ thống có tệp riêng (silos of data), cùng một thông tin (ví dụ địa chỉ khách hàng) bị lưu lặp lại ở nhiều tệp và có thể được cập nhật ở tệp này nhưng bỏ sót ở tệp khác. Các đáp án b, c, d sai vì hệ thống hướng tệp không gây quá tải OLTP, không dùng SQL liên kết đa tệp dễ dàng và không có khái niệm subschema của DBMS. (Tham chiếu: Chương 4 – Mục Databases and Files)",
+      "order_index": 1,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "db1db348-8a6b-4a6c-890f-8bbc2a89c49c",
+      "question_type": "single_choice",
+      "prompt": "Trong phân cấp dữ liệu của một cơ sở dữ liệu (data hierarchy), một hàng (row) trong bảng đại diện cho thành phần nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một thuộc tính (field/attribute) của thực thể."
+        },
+        {
+          "id": "b",
+          "text": "Một bản ghi (record/tuple) chứa dữ liệu về một thể hiện cụ thể của thực thể."
+        },
+        {
+          "id": "c",
+          "text": "Toàn bộ từ điển dữ liệu (data dictionary) của doanh nghiệp."
+        },
+        {
+          "id": "d",
+          "text": "Một lược đồ mức nội bộ (internal-level schema)."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì mỗi hàng trong bảng là một bản ghi (record hay tuple) lưu thông tin của một cá thể/sự kiện cụ thể thuộc thực thể đó (ví dụ: Khách hàng số 1). Đáp án a mô tả cột (field/column), còn c và d là siêu dữ liệu/kiến trúc cấp cơ sở dữ liệu. (Tham chiếu: Chương 4 – Mục Databases and Files & Relational Databases)",
+      "order_index": 2,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "5b81c2e6-8de8-44f1-b5c0-15fd054d43dc",
+      "question_type": "single_choice",
+      "prompt": "Ai là người chịu trách nhiệm điều phối, kiểm soát và quản lý toàn bộ cơ sở dữ liệu trong tổ chức?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Database Management System (DBMS)"
+        },
+        {
+          "id": "b",
+          "text": "Report Writer"
+        },
+        {
+          "id": "c",
+          "text": "Database Administrator (DBA)"
+        },
+        {
+          "id": "d",
+          "text": "External Auditor"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì Database Administrator (DBA) là cá nhân chịu trách nhiệm điều phối, kiểm soát và quản lý cơ sở dữ liệu. Đáp án a là phần mềm trung gian, b là công cụ tạo báo cáo và d là kiểm toán viên bên ngoài. (Tham chiếu: Chương 4 – Mục Databases and Files)",
+      "order_index": 3,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "b92f65ae-2ac5-466b-84fa-b4670d0387b4",
+      "question_type": "single_choice",
+      "prompt": "Một công ty thẻ tín dụng sử dụng mạng nơ-ron (neural networks) và các thuật toán thống kê phức tạp để tự động phát hiện các mẫu giao dịch gian lận chưa từng được giả thuyết trước đó. Kỹ thuật Business Intelligence nào đang được áp dụng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Online Transaction Processing (OLTP)"
+        },
+        {
+          "id": "b",
+          "text": "Online Analytical Processing (OLAP)"
+        },
+        {
+          "id": "c",
+          "text": "Data Dictionary Indexing"
+        },
+        {
+          "id": "d",
+          "text": "Data Mining"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì Data Mining sử dụng phân tích thống kê tinh vi và AI (như mạng nơ-ron) để 'khám phá' các mối quan hệ chưa được giả thuyết trước (unhypothesized relationships) trong dữ liệu, ví dụ phát hiện gian lận thẻ tín dụng. OLAP dùng truy vấn để kiểm tra các mối quan hệ đã giả thuyết sẵn, OLTP xử lý giao dịch hàng ngày, còn c không phải kỹ thuật BI. (Tham chiếu: Chương 4 – Mục Using Data Warehouses for Data Analytics)",
+      "order_index": 4,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "76e55a8f-83e6-40bb-888d-da7c8950a9d7",
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt quan trọng về thiết kế lưu trữ giữa cơ sở dữ liệu OLTP và Data Warehouse là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "OLTP cho phép dư thừa dữ liệu để truy vấn nhanh, còn Data Warehouse loại bỏ hoàn toàn dư thừa."
+        },
+        {
+          "id": "b",
+          "text": "OLTP giảm thiểu dư thừa để tối ưu cập nhật giao dịch thời gian thực, còn Data Warehouse cho phép dư thừa có chủ đích để tối ưu hiệu quả truy vấn phân tích."
+        },
+        {
+          "id": "c",
+          "text": "Data Warehouse thay thế hoàn toàn OLTP ngay sau khi doanh nghiệp triển khai hệ thống ERP."
+        },
+        {
+          "id": "d",
+          "text": "Data Warehouse luôn được cập nhật theo thời gian thực với mỗi giao dịch bán hàng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì OLTP tập trung vào thông lượng và cập nhật nhanh nên giảm thiểu dư thừa (thường ở dạng chuẩn 3NF), trong khi Data Warehouse phục vụ phân tích lịch sử nên chấp nhận dư thừa để tăng tốc truy vấn và thường được cập nhật định kỳ. Các đáp án a, c, d đảo ngược bản chất hoặc sai lệch về vai trò bổ trợ của Data Warehouse. (Tham chiếu: Chương 4 – Mục Using Data Warehouses for Data Analytics)",
+      "order_index": 5,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "7d82c490-d5da-43f6-905f-5a5f022d3b96",
+      "question_type": "multi_select",
+      "prompt": "Những lợi ích nào sau đây thuộc về hệ thống cơ sở dữ liệu (database systems) so với hệ thống hướng tệp truyền thống? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tích hợp dữ liệu (Data integration) từ các tệp riêng lẻ thành kho dữ liệu chung."
+        },
+        {
+          "id": "b",
+          "text": "Độc lập dữ liệu (Data independence) giữa dữ liệu và chương trình ứng dụng."
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ hoàn toàn nhu cầu làm sạch dữ liệu (data cleaning) trước khi phân tích."
+        },
+        {
+          "id": "d",
+          "text": "Hỗ trợ phân tích liên chức năng (Cross-functional analysis) nhờ các mối quan hệ được định nghĩa rõ ràng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án a, b, d đúng vì hệ thống CSDL mang lại 5 lợi ích chính: tích hợp dữ liệu, chia sẻ dữ liệu, giảm thiểu dư thừa/không nhất quán, độc lập dữ liệu và phân tích liên chức năng. Đáp án c sai vì dữ liệu vẫn có thể sai sót khi nhập liệu và doanh nghiệp vẫn cần chính sách làm sạch dữ liệu (scrubbed data). (Tham chiếu: Chương 4 – Mục The Advantages of Database Systems)",
+      "order_index": 6,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "9762bcb5-e689-441e-b57b-e8ce37552f88",
+      "question_type": "single_choice",
+      "prompt": "Tài liệu nào trong hệ thống hướng tệp mô tả chi tiết thứ tự, độ dài (ví dụ vị trí ký tự 1–10) và kiểu dữ liệu (số hoặc chữ-số) của các trường trong một tệp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Record layout"
+        },
+        {
+          "id": "b",
+          "text": "External-level schema"
+        },
+        {
+          "id": "c",
+          "text": "Report writer"
+        },
+        {
+          "id": "d",
+          "text": "Semantic data model"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì Record layout là tài liệu thể hiện các mục lưu trữ trong tệp, bao gồm thứ tự, độ dài và kiểu dữ liệu của từng trường. Các đáp án b, c, d là các khái niệm thuộc kiến trúc DBMS hoặc mô hình hóa dữ liệu. (Tham chiếu: Chương 4 – Mục Logical and Physical Views of Data)",
+      "order_index": 7,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "e27fabff-4e52-41a9-8c77-d9542d0956dc",
+      "question_type": "single_choice",
+      "prompt": "Trong kiến trúc ba mức lược đồ (three levels of schemas) của hệ thống cơ sở dữ liệu, mức nào thể hiện góc nhìn toàn doanh nghiệp về tất cả phần tử dữ liệu và mối quan hệ giữa chúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "External-level schema"
+        },
+        {
+          "id": "b",
+          "text": "Internal-level schema"
+        },
+        {
+          "id": "c",
+          "text": "Conceptual-level schema"
+        },
+        {
+          "id": "d",
+          "text": "Subschema"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì Conceptual-level schema là góc nhìn toàn tổ chức (của DBA) liệt kê toàn bộ phần tử dữ liệu và mối quan hệ giữa chúng. External-level schema (hay subschema) là góc nhìn của từng người dùng, còn Internal-level schema mô tả cách lưu trữ và truy xuất vật lý. (Tham chiếu: Chương 4 – Mục Schemas)",
+      "order_index": 8,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "ce777d15-e044-4706-9f18-7a0b5ea61b53",
+      "question_type": "single_choice",
+      "prompt": "Trong thiết kế quyền truy cập (access rights) theo mô hình CRUD ở cấp độ cơ sở dữ liệu cho nhân viên nhập đơn bán hàng (sales order entry), quyền nào hiếm khi được cấp đối với dữ liệu giao dịch đã ghi nhận (posted)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create (C)"
+        },
+        {
+          "id": "b",
+          "text": "Read (R)"
+        },
+        {
+          "id": "c",
+          "text": "Delete (D)"
+        },
+        {
+          "id": "d",
+          "text": "Quyền đọc hạn mức tín dụng khách hàng"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì trong hệ thống kế toán, quyền Delete (D) hiếm khi được cấp cho dữ liệu giao dịch đã ghi nhận vì khả năng xóa giao dịch đe dọa tính toàn vẹn dữ liệu và dấu vết kiểm toán; thay vào đó, sai sót được xử lý bằng bút toán đảo (reversing entries). Các quyền C và R được cấp phù hợp theo subschema. (Tham chiếu: Chương 4 – Mục Schemas)",
+      "order_index": 9,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "8f7b4b3e-4cff-4394-a037-66995865211a",
+      "question_type": "single_choice",
+      "prompt": "Thành phần nào của DBMS lưu trữ siêu dữ liệu về cấu trúc cơ sở dữ liệu như tên trường, mô tả, độ dài, kiểu dữ liệu, người dùng được ủy quyền và tên gọi khác (synonyms)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data Query Language (DQL)"
+        },
+        {
+          "id": "b",
+          "text": "Query Design Grid"
+        },
+        {
+          "id": "c",
+          "text": "Internal Index"
+        },
+        {
+          "id": "d",
+          "text": "Data Dictionary"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì Data Dictionary (Từ điển dữ liệu) chứa mô tả chi tiết cho từng phần tử dữ liệu trong CSDL (như minh họa ở Bảng 4-1), phục vụ tài liệu hóa hệ thống và dấu vết kiểm toán. DQL là ngôn ngữ truy vấn, còn a và c không lưu siêu dữ liệu cấu trúc toàn diện. (Tham chiếu: Chương 4 – Mục The Data Dictionary)",
+      "order_index": 10,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "552764b5-99c2-497e-93dc-8141fb839b5e",
+      "question_type": "multi_select",
+      "prompt": "Một quản trị viên CSDL cần tạo bảng mới, thêm cột vào bảng hiện có và thiết lập ràng buộc bảo mật cho từng trường dữ liệu. Các phát biểu nào sau đây đúng về ngôn ngữ DBMS cần sử dụng? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Công việc này sử dụng Data Definition Language (DDL)."
+        },
+        {
+          "id": "b",
+          "text": "Các câu lệnh SQL tiêu biểu gồm CREATE, ALTER và DROP."
+        },
+        {
+          "id": "c",
+          "text": "Quyền sử dụng ngôn ngữ này nên được giới hạn cho quản trị viên và lập trình viên được ủy quyền."
+        },
+        {
+          "id": "d",
+          "text": "Người dùng cuối thông thường nên được cấp toàn quyền ngôn ngữ này để tự tạo bảng khi cần."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng vì DDL dùng để xây dựng data dictionary, tạo/sửa cấu trúc CSDL (CREATE, ALTER, DROP) và quy định ràng buộc bảo mật, nên phải giới hạn cho DBA và lập trình viên được ủy quyền. Đáp án d sai vì người dùng cuối chỉ nên dùng DQL và Report Writer. (Tham chiếu: Chương 4 – Mục DBMS Languages)",
+      "order_index": 11,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "6e3895fc-b035-487e-b89d-67ba8520a0da",
+      "question_type": "single_choice",
+      "prompt": "Một nhân viên kế toán cần cập nhật địa chỉ mới của nhà cung cấp và ghi nhận thêm giao dịch mua hàng phát sinh trong ngày vào các bảng hiện có. Ngôn ngữ DBMS nào thực hiện tác vụ này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data Query Language (DQL)"
+        },
+        {
+          "id": "b",
+          "text": "Report Writer"
+        },
+        {
+          "id": "c",
+          "text": "Data Definition Language (DDL)"
+        },
+        {
+          "id": "d",
+          "text": "Data Manipulation Language (DML)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì DML (với các lệnh như INSERT, UPDATE) dùng để thay đổi nội dung dữ liệu trong CSDL (thêm, sửa, xóa bản ghi). DQL chỉ dùng để truy xuất/hiển thị (SELECT), DDL dùng để thay đổi cấu trúc bảng, còn Report Writer chỉ tạo báo cáo. (Tham chiếu: Chương 4 – Mục DBMS Languages)",
+      "order_index": 12,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "d46f37df-f09d-43af-8b97-f70f2ac91f5c",
+      "question_type": "single_choice",
+      "prompt": "Trong mô hình dữ liệu quan hệ (relational data model), khái niệm 'khóa chính' (primary key) được định nghĩa chính xác nhất là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một thuộc tính luôn phải là kiểu số nguyên tự tăng và không thể kết hợp nhiều cột."
+        },
+        {
+          "id": "b",
+          "text": "Một thuộc tính hoặc tổ hợp các thuộc tính giúp xác định duy nhất mỗi hàng (tuple) trong một bảng."
+        },
+        {
+          "id": "c",
+          "text": "Một thuộc tính dùng để lưu tổng tiền hóa đơn được tính toán từ số lượng và đơn giá."
+        },
+        {
+          "id": "d",
+          "text": "Một thuộc tính bất kỳ xuất hiện ở bảng khác để tạo liên kết."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì primary key có thể là một thuộc tính đơn (như ItemID) hoặc tổ hợp nhiều thuộc tính (như SalesInvoiceID + ItemID) để định danh duy nhất mỗi hàng. Đáp án a sai vì khóa chính có thể là khóa kết hợp (concatenated key), c là trường tính toán không nên lưu, d mô tả khóa ngoại. (Tham chiếu: Chương 4 – Mục Types of Attributes)",
+      "order_index": 13,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "8ecc706e-47ad-4620-bff6-0c1ba3c41fe7",
+      "question_type": "single_choice",
+      "prompt": "Tại công ty S&S, nếu toàn bộ dữ liệu bán hàng và thông tin hàng tồn kho được gộp chung vào một bảng Sales duy nhất (với SalesInvoiceID là khóa chính), nhân viên kho không thể nhập thông tin một mặt hàng mới vào hệ thống cho đến khi mặt hàng đó được bán lần đầu. Đây là ví dụ về bất thường nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Update anomaly"
+        },
+        {
+          "id": "b",
+          "text": "Delete anomaly"
+        },
+        {
+          "id": "c",
+          "text": "Insert anomaly"
+        },
+        {
+          "id": "d",
+          "text": "Referential anomaly"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì Insert anomaly xảy ra khi không thể thêm bản ghi về một thực thể mới (mặt hàng mới) nếu thiếu thông tin khóa chính của thực thể khác (SalesInvoiceID). Update anomaly là lỗi không nhất quán khi sửa, Delete anomaly là mất dữ liệu ngoài ý muốn khi xóa. (Tham chiếu: Chương 4 – Mục Designing a Relational Database for S&S, Inc.)",
+      "order_index": 14,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "28f67160-b8b5-4007-8bfd-51d0b36e8bef",
+      "question_type": "single_choice",
+      "prompt": "Nếu công ty S&S lưu địa chỉ khách hàng trực tiếp trong bảng Sales và khách hàng Rodney Wern chỉ mua hàng đúng một lần (hóa đơn 11104), việc xóa hóa đơn 11104 sẽ làm mất toàn bộ thông tin liên hệ của Rodney Wern. Hiện tượng này gọi là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Delete anomaly"
+        },
+        {
+          "id": "b",
+          "text": "Insert anomaly"
+        },
+        {
+          "id": "c",
+          "text": "Update anomaly"
+        },
+        {
+          "id": "d",
+          "text": "Entity integrity violation"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì Delete anomaly xảy ra khi việc xóa một hàng giao dịch dẫn đến mất toàn bộ thông tin về một thực thể độc lập khác (khách hàng). Tách bảng Customer và Sales sẽ loại bỏ bất thường này. (Tham chiếu: Chương 4 – Mục Designing a Relational Database for S&S, Inc.)",
+      "order_index": 15,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "72aa7346-36c0-4a8c-86b3-5e3def24c720",
+      "question_type": "single_choice",
+      "prompt": "Tại sao giải pháp thêm nhiều nhóm cột lặp lại (ví dụ Item1, Item2, ..., Item8) vào cùng một bảng Sales (như Bảng 4-4) vẫn không phải là thiết kế cơ sở dữ liệu quan hệ đạt chuẩn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì nó vi phạm quy tắc toàn vẹn tham chiếu đối với khóa chính."
+        },
+        {
+          "id": "b",
+          "text": "Vì cách này làm xuất hiện lại lỗi không thể cập nhật địa chỉ khách hàng."
+        },
+        {
+          "id": "c",
+          "text": "Vì SQL không cho phép tạo bảng có nhiều hơn 10 cột."
+        },
+        {
+          "id": "d",
+          "text": "Vì nó gây lãng phí không gian lưu trữ với các hóa đơn ít mặt hàng và không xử lý được nếu hóa đơn vượt quá số cột thiết kế sẵn."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì phải dự đoán trước số lượng mặt hàng tối đa trên mỗi hóa đơn: nếu thiết kế 8 nhóm cột (48 cột) thì hóa đơn chỉ mua 1–2 món sẽ để trống rất nhiều ô (lãng phí dung lượng), còn hóa đơn mua 9 món sẽ không lưu được. Các đáp án a, b, c không chính xác. (Tham chiếu: Chương 4 – Mục Designing a Relational Database for S&S, Inc.)",
+      "order_index": 16,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "8c6c8911-d25f-4ad4-9f5d-a230de7b0851",
+      "question_type": "single_choice",
+      "prompt": "Phát biểu nào sau đây ĐÚNG về quy tắc toàn vẹn thực thể (entity integrity rule) và quy tắc toàn vẹn tham chiếu (referential integrity rule) trong cơ sở dữ liệu quan hệ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả khóa chính (primary key) và khóa ngoại (foreign key) đều tuyệt đối không bao giờ được phép mang giá trị NULL."
+        },
+        {
+          "id": "b",
+          "text": "Khóa chính có thể mang giá trị NULL nếu bảng có khóa ngoại hợp lệ."
+        },
+        {
+          "id": "c",
+          "text": "Khóa chính không được phép NULL (entity integrity); còn khóa ngoại có thể NULL nếu nghiệp vụ cho phép, nhưng nếu khác NULL thì phải khớp với một giá trị khóa chính ở bảng tham chiếu (referential integrity)."
+        },
+        {
+          "id": "d",
+          "text": "Khóa ngoại bắt buộc phải có giá trị duy nhất trong bảng chứa nó và không được lặp lại."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng: Entity integrity quy định khóa chính phải khác NULL để định danh duy nhất mọi hàng; Referential integrity quy định khóa ngoại (nếu không NULL) phải khớp với khóa chính ở bảng khác — ví dụ trong bảng Sales của S&S, CustomerID có thể NULL khi khách trả tiền mặt ngay. Đáp án a, b, d đều là các bẫy hiểu nhầm phổ biến. (Tham chiếu: Chương 4 – Mục Basic Requirements of a Relational Database)",
+      "order_index": 17,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "69784f50-3f29-432d-ab8d-f8f95ad1964e",
+      "question_type": "multi_select",
+      "prompt": "Bốn yêu cầu cơ bản để xây dựng một cơ sở dữ liệu quan hệ có cấu trúc tốt (well-structured) bao gồm những quy tắc nào sau đây? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi cột trong một hàng chỉ được chứa một giá trị đơn (single valued)."
+        },
+        {
+          "id": "b",
+          "text": "Khóa chính không được phép có giá trị NULL (entity integrity rule)."
+        },
+        {
+          "id": "c",
+          "text": "Mọi thuộc tính không phải khóa (nonkey attributes) phải mô tả đặc điểm của đối tượng được xác định bởi khóa chính."
+        },
+        {
+          "id": "d",
+          "text": "Mọi bảng phải lưu sẵn các cột kết quả tính toán (như InvoiceTotal) để giảm thời gian chạy truy vấn."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c cùng với quy tắc toàn vẹn tham chiếu (referential integrity) là 4 yêu cầu cơ bản của CSDL quan hệ chuẩn. Đáp án d sai vì dữ liệu có thể tính toán (calculable data) không nên lưu cứng trong bảng do có thể gây update anomaly khi dữ liệu gốc thay đổi. (Tham chiếu: Chương 4 – Mục Basic Requirements of a Relational Database & Query 5)",
+      "order_index": 18,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "37350372-af25-4d21-9afa-b12e6a3e77e8",
+      "question_type": "single_choice",
+      "prompt": "So với phương pháp chuẩn hóa (normalization), phương pháp mô hình hóa dữ liệu ngữ nghĩa (semantic data modeling) có ưu điểm nổi bật nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt đầu từ một bảng khổng lồ chưa chuẩn hóa rồi tách dần để tìm ra khóa ngoại."
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng hiểu biết về quy trình kinh doanh để thiết kế trực quan thành tập bảng đạt sẵn 3NF và hỗ trợ giao tiếp hiệu quả với người dùng nghiệp vụ."
+        },
+        {
+          "id": "c",
+          "text": "Bỏ qua hoàn toàn các quy tắc về khóa chính và khóa ngoại nhằm tăng tốc độ nhập liệu."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ áp dụng được cho cơ sở dữ liệu phi quan hệ (NoSQL)."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì semantic data modeling (như ERD và mô hình REA ở Chương 19–21) dùng kiến thức quy trình nghiệp vụ để tạo mô hình trực quan, giúp thiết kế hiệu quả hệ thống OLTP đạt sẵn 3NF và dễ trao đổi với người dùng. Đáp án a mô tả normalization, c và d sai hoàn toàn. (Tham chiếu: Chương 4 – Mục Two Approaches to Database Design)",
+      "order_index": 19,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "d588a49f-71b6-493c-8566-4f4a7e7f0200",
+      "question_type": "single_choice",
+      "prompt": "Trong cửa sổ tạo truy vấn của Microsoft Access, hai giao diện Design View và SQL View có mối quan hệ như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "QBE được chuẩn hóa hoàn toàn giống nhau trên Oracle, SQL Server và Access."
+        },
+        {
+          "id": "b",
+          "text": "Design View chỉ dùng để tạo bảng, còn SQL View chỉ dùng để xóa dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Truy vấn tạo bằng Design View không thể chuyển sang SQL View để chỉnh sửa."
+        },
+        {
+          "id": "d",
+          "text": "Design View triển khai mô hình Query-by-Example (QBE) trực quan và tự động sinh mã SQL tương ứng, nhưng QBE không chuẩn hóa giữa các hệ quản trị CSDL như SQL."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì Access Design View là giao diện QBE dễ dùng, nhưng mỗi hãng có giao diện QBE khác nhau; học SQL quan trọng vì cú pháp SQL được chuẩn hóa rộng rãi giữa các DBMS. Đáp án a, b, c sai với cơ chế của Access. (Tham chiếu: Chương 4 – Mục Creating Relational Database Queries)",
+      "order_index": 20,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "756a101e-b6a9-4cc7-8553-e2a0f495db4a",
+      "question_type": "single_choice",
+      "prompt": "Khi viết câu lệnh SQL trong Access để kết nối (JOIN) từ ba bảng trở lên trong mệnh đề FROM (ví dụ Sales, Sales_Inventory và Inventory), yêu cầu cú pháp bắt buộc nào phải tuân thủ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phải dùng dấu ngoặc đơn () để chỉ định rõ thứ tự thực hiện các phép JOIN."
+        },
+        {
+          "id": "b",
+          "text": "Phải thay thế toàn bộ INNER JOIN bằng LEFT JOIN thì câu lệnh mới chạy được."
+        },
+        {
+          "id": "c",
+          "text": "Không được phép dùng bí danh bảng (table alias) khi nối từ ba bảng trở lên."
+        },
+        {
+          "id": "d",
+          "text": "Phải đặt điều kiện lọc ngày tháng trong mệnh đề GROUP BY thay vì WHERE."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì tài liệu chương nêu rõ khi truy vấn hơn hai bảng trong mệnh đề FROM của Access SQL, phải dùng dấu ngoặc đơn () để xác định cặp bảng nào được JOIN trước rồi mới JOIN tiếp bảng thứ ba. Các đáp án b, c, d đều sai. (Tham chiếu: Chương 4 – Focus 4-1 & Query 2)",
+      "order_index": 21,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "a225a80d-e9e7-457c-bb33-f40288c144e5",
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt cốt lõi giữa mệnh đề WHERE và mệnh đề HAVING trong câu lệnh SQL SELECT có sử dụng hàm tổng hợp (như SUM, COUNT) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE dùng để sắp xếp kết quả tăng dần, còn HAVING dùng để đặt tên bí danh (alias) cho cột."
+        },
+        {
+          "id": "b",
+          "text": "WHERE lọc từng hàng dữ liệu trước khi thực hiện hàm tổng hợp, còn HAVING lọc các nhóm kết quả sau khi hàm tổng hợp đã tính toán."
+        },
+        {
+          "id": "c",
+          "text": "HAVING luôn chạy trước FROM và không thể chứa biểu thức SUM()."
+        },
+        {
+          "id": "d",
+          "text": "WHERE chỉ dùng được cho kiểu dữ liệu ngày tháng, còn HAVING chỉ dùng cho kiểu văn bản."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng: WHERE được thực thi trước khi nhóm và tính tổng (aggregate functions), nên không thể lọc theo kết quả của SUM/COUNT; HAVING được thiết kế để lọc sau khi hàm tổng hợp đã chạy (ví dụ HAVING SUM(Quantity) >= 2 trong Query 4). (Tham chiếu: Chương 4 – Focus 4-1 & Query 4)",
+      "order_index": 22,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "025b0741-2e44-4bc6-bf75-77719cfefbb0",
+      "question_type": "multi_select",
+      "prompt": "Trong Query 5 (tính InvoiceTotal theo từng hóa đơn trong tháng 10 bằng biểu thức SUM(si.Quantity * si.SoldPrice) AS InvoiceTotal), những quy tắc SQL nào sau đây đã được áp dụng? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sử dụng bí danh bảng (table aliasing) như Sales AS s để câu lệnh gọn và dễ đọc hơn."
+        },
+        {
+          "id": "b",
+          "text": "Thực hiện phép nhân trên từng dòng trước rồi mới áp dụng hàm tổng hợp SUM() trên các dòng cùng hóa đơn."
+        },
+        {
+          "id": "c",
+          "text": "Đưa mọi trường không phải hàm tổng hợp trong SELECT (s.SalesInvoiceID, s.SaleDate) vào mệnh đề GROUP BY."
+        },
+        {
+          "id": "d",
+          "text": "Lưu vĩnh viễn giá trị InvoiceTotal vào bảng Sales để tránh dùng mệnh đề GROUP BY."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án a, b, c đúng: Query 5 minh họa table alias (s, si), tính toán theo dòng kết hợp hàm SUM() giữa các dòng, và quy tắc bắt buộc đưa các trường không tổng hợp trong SELECT vào GROUP BY. Đáp án d sai vì dữ liệu tính toán được không nên lưu cứng trong bảng. (Tham chiếu: Chương 4 – Mục Query 5 & Focus 4-1)",
+      "order_index": 23,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "b92547e6-ae99-4cd5-bee2-0959e9a9271e",
+      "question_type": "single_choice",
+      "prompt": "Trong ngữ cảnh bài toán toàn diện (Comprehensive Problem) của Butler Financing Company, sau khi tách bảng dữ liệu phẳng thành ba bảng Borrower, Lender và Appraiser, khóa ngoại LenderID và AppraiserID nên được đặt ở bảng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt LenderID và AppraiserID làm khóa ngoại trong bảng Borrower."
+        },
+        {
+          "id": "b",
+          "text": "Đặt BorrowerID làm khóa ngoại trong cả bảng Lender và bảng Appraiser."
+        },
+        {
+          "id": "c",
+          "text": "Không cần khóa ngoại vì có thể nối bảng bằng cột LastName và LenderName."
+        },
+        {
+          "id": "d",
+          "text": "Gộp Lender và Appraiser thành một bảng duy nhất dùng chung khóa chính."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì mỗi người vay (Borrower) gắn với một bên cho vay (Lender) và một đơn vị thẩm định (Appraiser), nên đặt LenderID và AppraiserID làm khóa ngoại trong bảng Borrower giúp liên kết trực tiếp mà không gây lặp dữ liệu người cho vay/thẩm định. (Tham chiếu: Chương 4 – Comprehensive Problem Solution)",
+      "order_index": 24,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "58ca2cfb-e427-4c9e-bdb0-a07fd4b75386",
+      "question_type": "single_choice",
+      "prompt": "Theo Phụ lục Data Normalization, điều kiện nào phải thỏa mãn để một bảng chưa chuẩn hóa (unnormalized table) chuyển sang Dạng chuẩn 1 (First Normal Form – 1NF)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ toàn bộ các phụ thuộc bắc cầu (transitive dependencies)."
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ các nhóm lặp lại (repeating groups) để mỗi ô chỉ có một giá trị và xác định một khóa chính duy nhất cho mỗi bản ghi."
+        },
+        {
+          "id": "c",
+          "text": "Tách mọi cột không phải khóa thành từng bảng hai cột riêng biệt."
+        },
+        {
+          "id": "d",
+          "text": "Đảm bảo khóa chính chỉ được phép gồm đúng một thuộc tính đơn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án b đúng vì 1NF yêu cầu loại bỏ repeating groups (mỗi ô một giá trị đơn) và có khóa chính duy nhất (có thể là khóa kết hợp concatenated key như Invoice + Product Code). Đáp án a thuộc 3NF, c và d không đúng với định nghĩa 1NF. (Tham chiếu: Chương 4 – Phụ lục Data Normalization)",
+      "order_index": 25,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "e4020f5d-9068-4d36-bcdc-615c404e7309",
+      "question_type": "single_choice",
+      "prompt": "Khi chuẩn hóa dữ liệu từ 1NF lên Dạng chuẩn 2 (2NF), trong trường hợp nào bước chuyển đổi 2NF là KHÔNG cần thiết và có thể đi thẳng từ 1NF lên 3NF?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi bảng 1NF có chứa nhiều phụ thuộc bộ phận (partial dependencies)."
+        },
+        {
+          "id": "b",
+          "text": "Khi bảng 1NF có chứa khóa ngoại trỏ sang bảng khác."
+        },
+        {
+          "id": "c",
+          "text": "Khi bảng 1NF có từ 5 thuộc tính không phải khóa trở lên."
+        },
+        {
+          "id": "d",
+          "text": "Khi khóa chính của bảng 1NF chỉ gồm một trường dữ liệu đơn (không phải concatenated key)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án d đúng vì phụ thuộc bộ phận (partial dependency) chỉ có thể xảy ra khi khóa chính là khóa kết hợp (concatenated key gồm từ 2 trường trở lên); nếu khóa chính chỉ có 1 trường thì mặc nhiên không thể phụ thuộc vào 'một phần' khóa chính, nên có thể chuyển thẳng sang kiểm tra 3NF. (Tham chiếu: Chương 4 – Phụ lục Data Normalization)",
+      "order_index": 26,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "b154abea-a1ff-4992-936f-3b343ca989df",
+      "question_type": "single_choice",
+      "prompt": "Trong ví dụ chuẩn hóa bảng Invoice ở Phụ lục (Bảng A4-1 đến A4-6), vì sao thuộc tính Price (đổi tên thành SoldPrice) được giữ lại trong bảng Invoice_Products (khóa chính kết hợp: Invoice + Product Code) thay vì chuyển sang bảng Products?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì cùng một sản phẩm (ví dụ R254 Flip Belt) có thể được bán với mức giá khác nhau trên các hóa đơn khác nhau, nên SoldPrice phụ thuộc vào cả Invoice và Product Code."
+        },
+        {
+          "id": "b",
+          "text": "Vì Price là phụ thuộc bắc cầu của Product Description."
+        },
+        {
+          "id": "c",
+          "text": "Vì bảng Products không được phép chứa dữ liệu kiểu tiền tệ."
+        },
+        {
+          "id": "d",
+          "text": "Vì SoldPrice là giá trị tính toán từ Quantity nhân với thuế suất."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án a đúng vì dữ liệu thực tế cho thấy R254 bán giá 7.99 trên hóa đơn 100101 và 7.29 trên hóa đơn 100102; do đó Price là giá bán thực tế theo giao dịch, phụ thuộc đầy đủ vào toàn bộ khóa kết hợp (Invoice, Product Code) chứ không phụ thuộc riêng Product Code. (Tham chiếu: Chương 4 – Phụ lục Data Normalization)",
+      "order_index": 27,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "8a710d78-1356-4d9d-bcc7-7da656e2d712",
+      "question_type": "single_choice",
+      "prompt": "Trong Phụ lục Data Normalization, Dạng chuẩn 3 (Third Normal Form – 3NF) loại bỏ loại phụ thuộc nào và tương ứng với phần nào trong lời tuyên thệ Perry Mason ('the truth, the whole truth, and nothing but the truth')?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ nhóm lặp lại; tương ứng với 'the truth'."
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ phụ thuộc bộ phận (partial dependencies); tương ứng với 'the whole truth'."
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ phụ thuộc bắc cầu (transitive dependencies); tương ứng với 'nothing but the truth'."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ khóa ngoại; tương ứng với 'the whole truth'."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án c đúng vì 3NF yêu cầu bảng đã ở 2NF và không còn phụ thuộc bắc cầu (thuộc tính không khóa phụ thuộc vào một thuộc tính không khóa khác, ví dụ Cust Name phụ thuộc vào Cust ID trong bảng Invoice); điều này tương ứng với 'nothing but the truth' — mọi thuộc tính chỉ phụ thuộc vào khóa chính và không gì khác ngoài khóa chính. (Tham chiếu: Chương 4 – Phụ lục Data Normalization)",
+      "order_index": 28,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "9521f572-8b15-4168-9596-526feebf91ed",
+      "question_type": "multi_select",
+      "prompt": "Sau khi hoàn tất chuẩn hóa bảng hóa đơn ban đầu (Bảng A4-1) lên dạng chuẩn 3NF trong Phụ lục, bộ bảng kết quả cuối cùng bao gồm những bảng nào? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Products (Product Code, Description)"
+        },
+        {
+          "id": "b",
+          "text": "Invoice_Products (Invoice, Product Code, Quantity, SoldPrice)"
+        },
+        {
+          "id": "c",
+          "text": "Customer (Cust ID, Cust Name)"
+        },
+        {
+          "id": "d",
+          "text": "Invoice (Invoice, Sale Date, Cust ID)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 đáp án a, b, c, d đều đúng vì quá trình chuẩn hóa từ Bảng A4-1 qua 1NF, 2NF và 3NF tạo ra đúng 4 bảng đạt chuẩn 3NF: Products (Bảng A4-5), Invoice_Products (Bảng A4-6), Customer (Bảng A4-7) và Invoice (Bảng A4-8). (Tham chiếu: Chương 4 – Phụ lục Data Normalization)",
+      "order_index": 29,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "6114b0d0-3954-43d5-89ca-e92a470f3fb2",
+      "question_type": "multi_select",
+      "prompt": "Kế toán viên đóng vai trò gì trong việc thiết kế và vận hành các hệ thống cơ sở dữ liệu hiện đại theo Chương 4? (Chọn nhiều đáp án)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tham gia nhập liệu, xử lý dữ liệu, truy vấn phân tích và kiểm toán cơ sở dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "Phát triển, quản lý hoặc đánh giá các biện pháp kiểm soát (controls) để bảo vệ dữ liệu và đảm bảo tính tin cậy của thông tin."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ đứng ngoài sử dụng báo cáo giấy và không cần hiểu cấu trúc logic của CSDL."
+        },
+        {
+          "id": "d",
+          "text": "Khai thác dữ liệu tài chính kết hợp dữ liệu vận hành và bên ngoài để tạo bảng điều khiển (dashboards) vượt ra ngoài báo cáo kế toán truyền thống."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các đáp án a, b, d đúng vì Chương 4 nhấn mạnh kế toán viên hiện đại không chỉ truy vấn và kiểm toán CSDL mà còn tham gia thiết kế kiểm soát nội bộ cho CSDL và tích hợp dữ liệu tài chính – phi tài chính phục vụ ra quyết định. Đáp án c sai. (Tham chiếu: Chương 4 – Mục The Advantages of Database Systems & Database Systems and the Future of Accounting)",
+      "order_index": 30,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "14be9793-46a3-487d-ac5a-4212f47ecddf",
+      "front_text": "Database (Cơ sở dữ liệu) là gì?",
+      "back_text": "Tập hợp các bảng dữ liệu có liên kết với nhau, được điều phối tập trung và lưu trữ điện tử với mức độ dư thừa dữ liệu (data redundancy) ít nhất có thể. Ví dụ: CSDL của S&S kết nối bảng Customer, Sales và Inventory.",
+      "hint": "Tập bảng liên kết tập trung",
+      "order_index": 1,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "71d3db6a-6517-4ae4-adec-fbe05cb9225c",
+      "front_text": "Database Management System (DBMS) là gì?",
+      "back_text": "Chương trình phần mềm quản lý và kiểm soát dữ liệu cùng giao diện kết nối giữa dữ liệu và các chương trình ứng dụng truy cập CSDL. Ví dụ: Microsoft Access, Oracle, SQL Server.",
+      "hint": "Phần mềm quản lý CSDL",
+      "order_index": 2,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "e10529ff-b8e8-47c8-8951-f34d76e51c83",
+      "front_text": "Database System (Hệ thống cơ sở dữ liệu) gồm 3 thành phần nào?",
+      "back_text": "Gồm (1) Cơ sở dữ liệu (Database), (2) Hệ quản trị CSDL (DBMS), và (3) Các chương trình ứng dụng truy cập CSDL thông qua DBMS. Mẹo nhớ: Dữ liệu + Phần mềm quản lý + Ứng dụng.",
+      "hint": "Ba thành phần cốt lõi",
+      "order_index": 3,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "57fbb032-10c7-47ef-b34e-268752e4224d",
+      "front_text": "Database Administrator (DBA) đảm nhận vai trò gì?",
+      "back_text": "Người chịu trách nhiệm điều phối, kiểm soát và quản lý toàn bộ cơ sở dữ liệu (bao gồm quản lý lược đồ mức khái niệm, tối ưu lưu trữ vật lý và phân quyền).",
+      "hint": "Người quản trị toàn CSDL",
+      "order_index": 4,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "577ef67f-432c-4b48-af69-99213fe2212f",
+      "front_text": "File approach (Hướng tiếp cận tệp) gặp hạn chế gì lớn nhất?",
+      "back_text": "Tạo ra các 'silo dữ liệu' tách rời theo từng hệ thống, gây trùng lặp dữ liệu (data redundancy) và sai lệch thông tin khi cập nhật không đồng bộ. Ví dụ: Bank of America từng có 36 triệu tài khoản trên 23 hệ thống riêng.",
+      "hint": "Silo dữ liệu gây trùng lặp",
+      "order_index": 5,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "69e2c21e-baaa-40ae-b40b-917e276a9f06",
+      "front_text": "Data Hierarchy (Phân cấp dữ liệu) từ lớn đến nhỏ gồm các cấp nào?",
+      "back_text": "Database (CSDL) -> Table/Entity (Bảng/Thực thể) -> Record/Row (Bản ghi/Hàng) -> Field/Attribute (Trường/Cột). Ví dụ: Bảng Customer -> Khách hàng 1 -> Customer Name.",
+      "hint": "CSDL đến bảng, hàng, cột",
+      "order_index": 6,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "bcc2cae2-1ac4-44f8-be73-fc282b4d8bc0",
+      "front_text": "OLTP (Online Transaction Processing Database) là gì?",
+      "back_text": "CSDL chứa dữ liệu giao dịch chi tiết hiện hành (thường ở dạng chuẩn 3NF), tối ưu cho thông lượng, tốc độ cập nhật, tính sẵn sàng và đồng thời cho hàng trăm người dùng.",
+      "hint": "CSDL giao dịch hiện hành",
+      "order_index": 7,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "bab373bb-c5da-4137-9f21-f3e8367564d6",
+      "front_text": "Data Warehouse (Kho dữ liệu) khác gì so với OLTP?",
+      "back_text": "Data Warehouse lưu dữ liệu chi tiết và tổng hợp qua nhiều năm phục vụ phân tích chiến lược, cập nhật định kỳ và cho phép dư thừa để truy vấn nhanh; còn OLTP tối ưu cập nhật giao dịch thời gian thực và giảm thiểu dư thừa.",
+      "hint": "Phân tích vs giao dịch",
+      "order_index": 8,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "3411db92-abb9-4c16-ba0b-018f343f02bf",
+      "front_text": "Online Analytical Processing (OLAP) là gì?",
+      "back_text": "Kỹ thuật Business Intelligence sử dụng các truy vấn để kiểm tra, đào sâu (drill down) các mối quan hệ ĐÃ ĐƯỢC GIẢ THUYẾT sẵn trong dữ liệu. Ví dụ: Truy vấn mua hàng theo mã vật tư và kỳ kế toán.",
+      "hint": "Kiểm tra giả thuyết dữ liệu",
+      "order_index": 9,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "bf0c7114-4423-4826-9bbc-ec8e0b1fd8e2",
+      "front_text": "Data Mining (Khai phá dữ liệu) khác gì OLAP?",
+      "back_text": "Data Mining dùng phân tích thống kê tinh vi và AI (như mạng nơ-ron) để 'khám phá' các mối quan hệ CHƯA ĐƯỢC GIẢ THUYẾT trước. Ví dụ: Phát hiện mẫu gian lận thẻ tín dụng.",
+      "hint": "Khám phá mẫu ẩn bằng AI",
+      "order_index": 10,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "1af09776-abbd-408c-84d5-aa6d395395a5",
+      "front_text": "5 lợi ích chính của Database Systems là gì?",
+      "back_text": "(1) Data integration (tích hợp), (2) Data sharing (chia sẻ), (3) Minimal data redundancy & inconsistencies (giảm dư thừa/lệch), (4) Data independence (độc lập dữ liệu-chương trình), (5) Cross-functional analysis (phân tích liên chức năng).",
+      "hint": "Tích hợp, chia sẻ, độc lập...",
+      "order_index": 11,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "ef61e9c5-90e3-4a63-b047-e33c86ee46a1",
+      "front_text": "Data Independence (Độc lập dữ liệu) có ý nghĩa gì?",
+      "back_text": "Dữ liệu và chương trình ứng dụng độc lập với nhau: có thể thay đổi cấu trúc lưu trữ vật lý hoặc góc nhìn logic mà không phải viết lại toàn bộ chương trình sử dụng dữ liệu đó.",
+      "hint": "Đổi dữ liệu không hỏng code",
+      "order_index": 12,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "16e14103-8462-4a56-93d5-4b649687b5e3",
+      "front_text": "Record layout là gì?",
+      "back_text": "Tài liệu mô tả các mục dữ liệu lưu trong tệp, bao gồm thứ tự, độ dài (vị trí byte/ký tự) và kiểu dữ liệu (Numeric hay Alphanumeric) của từng trường.",
+      "hint": "Thứ tự, độ dài, kiểu trường",
+      "order_index": 13,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "0d7e1e4c-3173-4190-8251-02eb8e0f1308",
+      "front_text": "Phân biệt Logical View và Physical View của dữ liệu?",
+      "back_text": "Logical view là cách con người tổ chức và hiểu dữ liệu theo khái niệm (ví dụ: dạng bảng 2 chiều); Physical view là cách dữ liệu thực sự được sắp xếp, đánh chỉ mục và lưu trữ trên phần cứng máy tính.",
+      "hint": "Khái niệm vs lưu trữ",
+      "order_index": 14,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "9ab9156c-2736-442d-8cda-a83f24967ae5",
+      "front_text": "Schema và 3 cấp độ Schema trong CSDL là gì?",
+      "back_text": "Schema mô tả phần tử dữ liệu, mối quan hệ và mô hình logic. Gồm 3 cấp: External-level (subschema của từng người dùng), Conceptual-level (toàn tổ chức, góc nhìn của DBA) và Internal-level (cách lưu trữ vật lý, địa chỉ, index).",
+      "hint": "External, Conceptual và Internal",
+      "order_index": 15,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "c4fde628-104d-49b6-92eb-bb0f31d717e6",
+      "front_text": "Subschema và Access Rights (CRUD) liên kết với nhau ra sao?",
+      "back_text": "Mỗi subschema (external-level schema) chỉ cấp quyền CRUD (Create, Read, Update, Delete) trên đúng phần dữ liệu người dùng cần. Trong kế toán, quyền Delete (D) hiếm khi cấp cho giao dịch đã ghi sổ (dùng bút toán đảo để sửa sai).",
+      "hint": "Phân quyền CRUD theo góc nhìn",
+      "order_index": 16,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "dd44d697-982b-406e-9c44-30a66c25029c",
+      "front_text": "Data Dictionary (Từ điển dữ liệu) chứa những thông tin gì?",
+      "back_text": "Chứa siêu dữ liệu về cấu trúc CSDL: tên phần tử, mô tả, bảng/bản ghi chứa nó, nguồn gốc, độ dài, kiểu dữ liệu, chương trình/báo cáo sử dụng, người dùng được cấp quyền và tên đồng nghĩa (synonyms).",
+      "hint": "Siêu dữ liệu cấu trúc CSDL",
+      "order_index": 17,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "ad03ba10-2e29-432e-9d21-efedf6e23229",
+      "front_text": "Data Definition Language (DDL) dùng để làm gì?",
+      "back_text": "Ngôn ngữ DBMS dùng để xây dựng data dictionary, tạo/sửa cấu trúc CSDL, mô tả logical view và quy định ràng buộc bảo mật. Lệnh SQL tiêu biểu: CREATE, ALTER, DROP. Chỉ cấp cho DBA/lập trình viên.",
+      "hint": "Tạo và sửa cấu trúc bảng",
+      "order_index": 18,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "d76c0f9e-4971-4bda-a675-e638f71de25f",
+      "front_text": "Data Manipulation Language (DML) dùng để làm gì?",
+      "back_text": "Ngôn ngữ DBMS dùng để thay đổi nội dung dữ liệu bên trong CSDL (chèn, cập nhật, xóa bản ghi). Lệnh SQL tiêu biểu: INSERT, UPDATE, TRUNCATE. Chỉ cấp cho người bảo trì dữ liệu.",
+      "hint": "Thêm, sửa, xóa dữ liệu bảng",
+      "order_index": 19,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "bc99a670-8ea3-4401-86d6-134bfd95c087",
+      "front_text": "Data Query Language (DQL) và Report Writer khác gì DDL/DML?",
+      "back_text": "DQL (lệnh SELECT trong SQL) cho phép người dùng truy xuất, sắp xếp, hiển thị dữ liệu; Report Writer giúp định dạng in báo cáo nhanh. Cả hai được mở cho người dùng cuối truy vấn CSDL.",
+      "hint": "Truy xuất và xuất báo cáo",
+      "order_index": 20,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "d07a5c6c-232a-470c-8d1a-fa8ed44139a2",
+      "front_text": "Relational Data Model và Tuple là gì?",
+      "back_text": "Relational data model biểu diễn dữ liệu dưới dạng các bảng hai chiều (2D tables). Mỗi hàng trong bảng được gọi là một tuple (đại diện một cá thể của thực thể), mỗi cột là một thuộc tính (attribute).",
+      "hint": "Bảng hai chiều và từng hàng",
+      "order_index": 21,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "aa794dc7-7cef-41e2-9623-4178df2a4e46",
+      "front_text": "Primary Key (Khóa chính) và Concatenated Key là gì?",
+      "back_text": "Primary key là thuộc tính (hoặc tổ hợp thuộc tính) định danh duy nhất mỗi hàng trong bảng (ví dụ ItemID). Khi cần từ 2 thuộc tính ghép lại mới định danh duy nhất (như SalesInvoiceID + ItemID), đó là concatenated key.",
+      "hint": "Định danh duy nhất mỗi hàng",
+      "order_index": 22,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "12ae81f0-1ebb-4919-b668-56c629198d9c",
+      "front_text": "Foreign Key (Khóa ngoại) là gì?",
+      "back_text": "Một thuộc tính trong bảng này đồng thời là khóa chính (primary key) ở một bảng khác, dùng để liên kết hai bảng với nhau. Ví dụ: CustomerID trong bảng Sales liên kết tới bảng Customer.",
+      "hint": "Cầu nối khóa chính bảng khác",
+      "order_index": 23,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "4f27a27f-94d9-49ea-8e0e-522fcf12a251",
+      "front_text": "Update Anomaly (Bất thường cập nhật) xảy ra khi nào?",
+      "back_text": "Khi một thuộc tính không phải khóa chính bị lưu lặp lại ở nhiều dòng; nếu cập nhật ở một dòng mà bỏ sót các dòng khác sẽ gây dữ liệu mâu thuẫn (ví dụ một khách hàng có hai địa chỉ khác nhau).",
+      "hint": "Sửa sót dòng gây mâu thuẫn",
+      "order_index": 24,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "be489924-6157-48a1-8bf6-dea7300de02e",
+      "front_text": "Insert Anomaly (Bất thường chèn) là gì?",
+      "back_text": "Lỗi thiết kế CSDL khiến không thể thêm bản ghi mới về một thực thể nếu thiếu thông tin khóa chính của thực thể khác. Ví dụ: Không thể lưu mặt hàng mới nếu bắt buộc phải nhập kèm SalesInvoiceID.",
+      "hint": "Không thêm được bản ghi mới",
+      "order_index": 25,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "aad396d1-c6b6-4957-84a6-82e32a6c0f12",
+      "front_text": "Delete Anomaly (Bất thường xóa) là gì?",
+      "back_text": "Lỗi thiết kế CSDL khiến việc xóa một hàng dữ liệu làm mất sạch thông tin về một thực thể khác. Ví dụ: Xóa hóa đơn duy nhất của khách hàng làm mất luôn tên và địa chỉ khách hàng đó.",
+      "hint": "Xóa dòng mất thực thể",
+      "order_index": 26,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "abf94e6d-c4b1-4e07-8609-ec652abd0388",
+      "front_text": "Entity Integrity Rule (Quy tắc toàn vẹn thực thể) phát biểu thế nào?",
+      "back_text": "Khóa chính (Primary Key) không được phép mang giá trị NULL (rỗng). Nhờ vậy mọi hàng trong bảng đều đại diện cho một đối tượng có thật và định danh được.",
+      "hint": "Khóa chính không được rỗng",
+      "order_index": 27,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "86f916d2-4ebc-4073-b0df-b5eea240dc63",
+      "front_text": "Referential Integrity Rule (Quy tắc toàn vẹn tham chiếu) phát biểu thế nào?",
+      "back_text": "Khóa ngoại (Foreign Key), nếu không mang giá trị NULL, bắt buộc phải có giá trị khớp với một giá trị khóa chính tồn tại ở bảng tham chiếu. Lưu ý: Khóa ngoại vẫn có thể NULL (ví dụ bán thu tiền mặt không ghi CustomerID).",
+      "hint": "Khóa ngoại khớp khóa chính",
+      "order_index": 28,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "37c874c3-ae0c-4f54-bcf7-ac01f83f0c4c",
+      "front_text": "4 yêu cầu cơ bản của một Relational Database đạt chuẩn gồm những gì?",
+      "back_text": "(1) Mỗi cột trong một hàng chỉ chứa 1 giá trị đơn; (2) Khóa chính khác NULL (Entity integrity); (3) Khóa ngoại khác NULL phải khớp khóa chính bảng liên kết (Referential integrity); (4) Mọi thuộc tính không khóa chỉ mô tả đối tượng của khóa chính.",
+      "hint": "4 quy tắc bảng chuẩn",
+      "order_index": 29,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "76a7933d-9a92-479c-a149-c1d7b84fe598",
+      "front_text": "Normalization vs. Semantic Data Modeling khác nhau ở điểm nào?",
+      "back_text": "Normalization bắt đầu từ một bảng lớn chưa chuẩn hóa rồi tách dần theo quy tắc thành 3NF; Semantic Data Modeling dùng hiểu biết quy trình nghiệp vụ để vẽ sơ đồ (như ERD/REA) tạo thẳng các bảng đạt 3NF.",
+      "hint": "Tách bảng vs mô hình",
+      "order_index": 30,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "f5f754c2-f4ee-43cc-9e6c-68085a76b31d",
+      "front_text": "Trong SQL, mệnh đề WHERE và HAVING khác nhau thế nào?",
+      "back_text": "WHERE lọc từng hàng dữ liệu TRƯỚC khi chạy hàm tổng hợp (SUM, COUNT, AVG); HAVING lọc các nhóm dữ liệu SAU khi hàm tổng hợp đã tính xong (ví dụ HAVING SUM(Quantity) >= 2).",
+      "hint": "Lọc trước vs sau tổng",
+      "order_index": 31,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "b7638625-ade1-4cd2-9f3d-967c1e5b9cf7",
+      "front_text": "Tại sao dữ liệu tính toán được (calculable data) như InvoiceTotal không nên lưu trong bảng?",
+      "back_text": "Vì lưu giá trị tính sẵn sẽ gây update anomaly nếu Quantity hoặc SoldPrice thay đổi sau đó. Thay vào đó, nên tính trực tiếp khi truy vấn bằng SQL (ví dụ SUM(Quantity * SoldPrice) AS InvoiceTotal).",
+      "hint": "Tránh lỗi dữ liệu tính",
+      "order_index": 32,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "5424f6a1-0d78-4337-8dfd-586e9f826325",
+      "front_text": "First Normal Form (1NF) yêu cầu điều kiện gì?",
+      "back_text": "(1) Loại bỏ toàn bộ nhóm lặp lại (repeating groups) sao cho mỗi ô chỉ chứa một giá trị đơn; (2) Có khóa chính duy nhất định danh từng hàng. Mẹo Perry Mason: 'Tell the truth' (mỗi hàng có danh tính duy nhất).",
+      "hint": "Bỏ nhóm lặp, có khóa chính",
+      "order_index": 33,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "836e26e2-8fc1-4837-b7f5-d8995f2486fd",
+      "front_text": "Second Normal Form (2NF) loại bỏ vấn đề gì và khi nào cần làm bước này?",
+      "back_text": "2NF đòi hỏi đạt 1NF và loại bỏ mọi phụ thuộc bộ phận (partial dependency — thuộc tính chỉ phụ thuộc một phần của khóa chính). Chỉ cần bước 2NF khi khóa chính là concatenated key (>= 2 cột). Mẹo: 'The whole truth'.",
+      "hint": "Bỏ phụ thuộc bộ phận",
+      "order_index": 34,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "59b1c55c-a246-4d8a-b057-a05580d201df",
+      "front_text": "Third Normal Form (3NF) loại bỏ vấn đề gì?",
+      "back_text": "3NF đòi hỏi đạt 2NF và loại bỏ mọi phụ thuộc bắc cầu (transitive dependency — thuộc tính không khóa phụ thuộc vào một thuộc tính không khóa khác, như Cust Name phụ thuộc Cust ID). Mẹo: 'Nothing but the truth'.",
+      "hint": "Bỏ phụ thuộc bắc cầu",
+      "order_index": 35,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    },
+    {
+      "id": "288d10b3-73f2-4a1f-a01f-5c31df963e41",
+      "front_text": "Quy tắc vàng về GROUP BY trong SQL khi dùng hàm tổng hợp là gì?",
+      "back_text": "Mọi trường không nằm trong hàm tổng hợp (non-aggregated fields) xuất hiện ở mệnh đề SELECT đều BẮT BUỘC phải có mặt trong mệnh đề GROUP BY.",
+      "hint": "Nhóm mọi trường không tổng",
+      "order_index": 36,
+      "chapter_id": "d03c1df0-8781-4cb6-af52-f82433cbdcca"
+    }
+  ],
+  "reading": {
+    "id": "0f825604-68a1-4ac3-9006-d374e67212bf",
+    "title": "Relational Database Architecture, Governance, and Normalization in Modern Accounting Systems",
+    "paragraphs": [
+      {
+        "label": "A",
+        "text": "Modern accounting information systems (AIS) rely heavily on relational databases to replace fragmented legacy file-oriented architectures. In early corporate computing, individual departments such as sales, shipping, and billing maintained isolated files tailored to narrow operational tasks. Although simple to construct, these data silos generated severe data redundancy and frequent inconsistencies whenever updates occurred in one file but were overlooked in another. A relational database resolves this problem by consolidating organizational facts into interrelated, centrally coordinated tables managed by a database management system (DBMS). Within this architecture, a database administrator (DBA) oversees enterprise-wide integrity while separating the logical view—how users conceptualize data as rows and columns—from the physical view of disk addresses and indexes. Because this separation ensures data independence, physical storage optimizations never break user applications."
+      },
+      {
+        "label": "B",
+        "text": "To govern access and preserve audit trails, a DBMS organizes database descriptions into three hierarchical schema levels. At the foundation, the internal-level schema specifies low-level storage details, record lengths, and indexing structures. Above it sits the conceptual-level schema, representing the DBA's enterprise-wide blueprint of all data elements and relationships. Finally, the external-level schema consists of tailored user views known as subschemas. Each subschema enforces attribute-level Create, Read, Update, and Delete (CRUD) access rights. In accounting environments, Delete permissions are rarely granted on posted transaction tables because removing historical entries undermines auditability; instead, accountants record reversing entries to correct errors. Meanwhile, the DBMS maintains a data dictionary documenting field types, authorized users, and synonyms across the enterprise."
+      },
+      {
+        "label": "C",
+        "text": "Relational databases also distinguish between daily transaction processing and long-term strategic analysis. An online transaction processing (OLTP) database records current business events in highly normalized tables to maximize concurrency, throughput, and update accuracy. However, retaining years of historical records inside an OLTP system degrades response times. Organizations therefore migrate aged transactions into a data warehouse, which intentionally permits controlled redundancy to accelerate complex analytical queries. Analysts interrogate these warehouses using two complementary business intelligence techniques: online analytical processing (OLAP), which tests hypothesized relationships through multi-dimensional drill-down queries, and data mining, which applies statistical algorithms and neural networks to uncover hidden, unhypothesized patterns such as credit card fraud."
+      },
+      {
+        "label": "D",
+        "text": "Designing reliable OLTP tables requires enforcing four structural rules that prevent update, insert, and delete anomalies. Every cell must contain a single value, and nonkey attributes must describe only the entity identified by the primary key. Furthermore, the entity integrity rule mandates that primary keys remain non-null so every tuple is uniquely identifiable, whereas the referential integrity rule requires any non-null foreign key to match an existing primary key in a linked table. Designers achieve these properties either through semantic data modeling—mapping business processes directly into clean tables—or through step-by-step data normalization."
+      },
+      {
+        "label": "E",
+        "text": "Data normalization transforms an unnormalized flat table into third normal form (3NF) through three progressive stages. First, designers eliminate repeating groups and assign a unique primary key—often a concatenated key combining two attributes—to establish first normal form (1NF). Second, whenever a 1NF table uses a concatenated key, designers remove partial dependencies by moving attributes that depend on only one portion of the key into separate tables, achieving second normal form (2NF). Third, designers eliminate transitive dependencies, ensuring that no nonkey attribute depends on another nonkey attribute rather than the primary key itself, which completes 3NF. Once normalized, users extract insights using visual query-by-example (QBE) grids or standardized Structured Query Language (SQL) statements, filtering individual rows with WHERE before aggregating totals and filtering grouped summaries with HAVING."
+      }
+    ],
+    "word_count": 567,
+    "estimated_minutes": 18,
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "flow_chart_completion"
+    ],
+    "selection_rationale": "Kết hợp 3 dạng bài IELTS Academic khác nhau về engine: (1) TRUE/FALSE/NOT GIVEN (engine: choice) kiểm tra khả năng phân biệt chi tiết chính xác về kiến trúc 3 schema, OLTP/Data Warehouse và tính toàn vẹn; (2) Matching Features (engine: matching) giúp đối chiếu từng khái niệm quản trị và kỹ thuật (DBA, Subschema, OLAP, Data Mining, Referential Integrity) với chức năng tương ứng; và (3) Flow Chart Completion (engine: structured_gap) tái hiện trực quan quy trình 3 bước chuẩn hóa dữ liệu (1NF -> 2NF -> 3NF) cùng truy vấn SQL từ Phụ lục Chương 4.",
+    "sections": [
+      {
+        "id": "68034222-a73a-4697-aefc-43278735e607",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "4b84910b-03cd-4d5c-b275-f36eeb62e4d7",
+            "order_index": 1,
+            "prompt": "Separating the logical view from the physical view allows database administrators to optimize disk storage without disrupting user applications.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Because this separation ensures data independence, physical storage optimizations never break user applications."
+            },
+            "explanation": "Đoạn A khẳng định việc tách biệt góc nhìn logic và vật lý đảm bảo tính độc lập dữ liệu (data independence), giúp tối ưu lưu trữ vật lý không làm hỏng ứng dụng người dùng."
+          },
+          {
+            "id": "ea51dd9d-9329-43f9-b0b7-2e1b79e36e12",
+            "order_index": 2,
+            "prompt": "In accounting systems, employees are routinely given Delete permissions on posted transaction tables so they can erase mistaken entries.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "In accounting environments, Delete permissions are rarely granted on posted transaction tables because removing historical entries undermines auditability; instead, accountants record reversing entries to correct errors."
+            },
+            "explanation": "Đoạn B nêu rõ quyền Delete hiếm khi được cấp cho các bảng giao dịch đã ghi sổ vì sẽ phá vỡ dấu vết kiểm toán; kế toán viên phải dùng bút toán đảo (reversing entries) để sửa sai."
+          },
+          {
+            "id": "04d768b3-5c90-448e-aebd-a40d5052b178",
+            "order_index": 3,
+            "prompt": "A data warehouse eliminates all data redundancy to achieve faster transaction update speeds than an OLTP database.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Organizations therefore migrate aged transactions into a data warehouse, which intentionally permits controlled redundancy to accelerate complex analytical queries."
+            },
+            "explanation": "Đoạn C trái ngược với nhận định này: Data warehouse cố ý cho phép dư thừa có kiểm soát để tăng tốc truy vấn phân tích phức tạp, chứ không loại bỏ hết dư thừa để cập nhật giao dịch."
+          },
+          {
+            "id": "3a968fc1-f187-49bc-b6ed-4bc45785c657",
+            "order_index": 4,
+            "prompt": "Most enterprise accounting departments prefer Microsoft Access over cloud-based relational DBMSs for managing petabyte-scale data warehouses.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Organizations therefore migrate aged transactions into a data warehouse, which intentionally permits controlled redundancy to accelerate complex analytical queries."
+            },
+            "explanation": "Bài đọc chỉ đề cập đến việc chuyển dữ liệu sang data warehouse và các công cụ QBE/SQL ở cuối bài, không có thông tin so sánh mức độ ưa chuộng giữa Microsoft Access và các hệ thống đám mây quy mô petabyte."
+          }
+        ]
+      },
+      {
+        "id": "034926b0-7a6d-431b-ae29-1481e81e3369",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each description or responsibility (Questions 5–8) with the correct database concept or role (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Data Dictionary"
+          },
+          {
+            "id": "B",
+            "text": "Subschema"
+          },
+          {
+            "id": "C",
+            "text": "OLAP"
+          },
+          {
+            "id": "D",
+            "text": "Data Mining"
+          },
+          {
+            "id": "E",
+            "text": "Referential Integrity Rule"
+          }
+        ],
+        "items": [
+          {
+            "id": "8988ba59-170e-4720-b9c7-126970b4a20e",
+            "order_index": 5,
+            "prompt": "Enforces attribute-level CRUD permissions tailored to an individual user's portion of the database.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Each subschema enforces attribute-level Create, Read, Update, and Delete (CRUD) access rights."
+            },
+            "explanation": "Đoạn B mô tả mỗi subschema (thuộc external-level schema) áp đặt quyền truy cập CRUD ở cấp độ thuộc tính cho phần dữ liệu của từng người dùng."
+          },
+          {
+            "id": "bd91435c-c632-4ad1-8a73-9dce4b386ef4",
+            "order_index": 6,
+            "prompt": "Documents metadata including field types, authorized users, and alternative names across the organization.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Meanwhile, the DBMS maintains a data dictionary documenting field types, authorized users, and synonyms across the enterprise."
+            },
+            "explanation": "Đoạn B nêu rõ DBMS duy trì Data Dictionary để ghi chép kiểu trường, người dùng được ủy quyền và tên đồng nghĩa (synonyms) trên toàn doanh nghiệp."
+          },
+          {
+            "id": "88d6619d-ace9-42fa-84cc-edc9cb837fc8",
+            "order_index": 7,
+            "prompt": "Uses statistical methods and neural networks to discover previously unhypothesized patterns such as fraud.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "data mining, which applies statistical algorithms and neural networks to uncover hidden, unhypothesized patterns such as credit card fraud."
+            },
+            "explanation": "Đoạn C định nghĩa Data Mining áp dụng thuật toán thống kê và mạng nơ-ron để phát hiện các mẫu ẩn chưa từng được giả thuyết trước như gian lận thẻ tín dụng."
+          },
+          {
+            "id": "5accd484-8bbc-4ff1-bff6-49477c543ae9",
+            "order_index": 8,
+            "prompt": "Requires every non-null foreign key value to correspond to an existing primary key in a related table.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "the referential integrity rule requires any non-null foreign key to match an existing primary key in a linked table."
+            },
+            "explanation": "Đoạn D nêu rõ quy tắc toàn vẹn tham chiếu (referential integrity rule) yêu cầu mọi khóa ngoại khác NULL phải khớp với một khóa chính tồn tại ở bảng liên kết."
+          }
+        ]
+      },
+      {
+        "id": "5e6dd0ce-a40d-430d-8fb2-2bac1836f0ec",
+        "engine": "structured_gap",
+        "question_type": "flow_chart_completion",
+        "instruction": "Complete the flow chart below describing the data normalization and querying workflow. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "flow_steps": [
+          {
+            "step_title": "Stage 1: Establish First Normal Form (1NF)",
+            "body": "Remove {{gap_1}} from the flat table and assign a unique primary key (often a concatenated key)."
+          },
+          {
+            "step_title": "Stage 2: Establish Second Normal Form (2NF)",
+            "body": "When a concatenated key is used, eliminate {{gap_2}} by moving attributes tied to only part of the key into separate tables."
+          },
+          {
+            "step_title": "Stage 3: Establish Third Normal Form (3NF)",
+            "body": "Remove {{gap_3}} so that every nonkey attribute depends solely on the primary key."
+          },
+          {
+            "step_title": "Stage 4: Query Normalized Tables with SQL",
+            "body": "Filter individual rows using WHERE before aggregating totals, then filter grouped summaries with {{gap_4}}."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "eadae396-9767-4143-b1be-288f8ea39217",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "repeating groups"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "First, designers eliminate repeating groups and assign a unique primary key—often a concatenated key combining two attributes—to establish first normal form (1NF)."
+            },
+            "explanation": "Đoạn E nêu rõ bước đầu tiên để đạt 1NF là loại bỏ repeating groups (các nhóm lặp lại)."
+          },
+          {
+            "id": "216ad855-8594-4bd4-9021-a4990b815324",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "partial dependencies"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Second, whenever a 1NF table uses a concatenated key, designers remove partial dependencies by moving attributes that depend on only one portion of the key into separate tables, achieving second normal form (2NF)."
+            },
+            "explanation": "Đoạn E nêu rõ bước thứ hai (khi có khóa kết hợp) là loại bỏ partial dependencies (phụ thuộc bộ phận) để đạt 2NF."
+          },
+          {
+            "id": "058ba510-51f7-4ca3-9747-02479b9abc3f",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "transitive dependencies"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Third, designers eliminate transitive dependencies, ensuring that no nonkey attribute depends on another nonkey attribute rather than the primary key itself, which completes 3NF."
+            },
+            "explanation": "Đoạn E nêu rõ bước thứ ba để hoàn tất 3NF là loại bỏ transitive dependencies (phụ thuộc bắc cầu)."
+          },
+          {
+            "id": "91696d7a-d00b-4138-9e61-f3573a470b9e",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "HAVING"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "filtering individual rows with WHERE before aggregating totals and filtering grouped summaries with HAVING."
+            },
+            "explanation": "Đoạn E nêu rõ trong SQL, sau khi lọc từng dòng bằng WHERE và tính tổng hợp, các nhóm kết quả được lọc bằng mệnh đề HAVING."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "769b3336-15bc-4b1c-802e-e22f3dee3339",
+    "task_type": "task_2",
+    "selection_rationale": "Chọn IELTS Writing Task 2 dạng Discuss Both Views and Give Your Opinion (220–300 từ) vì Chương 4 đặt ra sự đánh đổi kiến trúc cốt lõi giữa OLTP (chuẩn hóa 3NF, triệt tiêu dư thừa để bảo toàn toàn vẹn giao dịch) và Data Warehouse (cho phép dư thừa có kiểm soát để tối ưu truy vấn BI). Dạng bài này giúp người học luyện tư duy lập luận học thuật song ngữ về thiết kế hệ thống kế toán.",
+    "title": "Balancing Data Integrity and Analytical Speed: Normalized OLTP vs. Redundant Data Warehouses",
+    "prompt_text": "Modern enterprises frequently maintain both normalized online transaction processing (OLTP) databases and redundant data warehouses for business intelligence. Some IT architects argue that storing redundant data in analytical warehouses undermines data integrity, whereas accounting analysts contend that controlled redundancy is essential for timely decision-making. Discuss both views and give your own opinion.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Mở bài & nêu quan điểm",
+        "hint": "Diễn giải lại sự đánh đổi giữa tính toàn vẹn dữ liệu (data integrity) và tốc độ phân tích (analytical speed), sau đó nêu rõ quan điểm cá nhân (ủng hộ dư thừa có kiểm soát trong Data Warehouse)."
+      },
+      {
+        "part": "Body 1",
+        "label": "Thân bài 1",
+        "hint": "Trình bày quan điểm phản đối dư thừa: liên hệ bài học từ hệ thống hướng tệp (data silos, update/insert/delete anomalies) và lý do OLTP cần chuẩn 3NF cùng referential integrity."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Thân bài 2 & kết luận",
+        "hint": "Phân tích quan điểm ủng hộ: OLAP/Data Mining trên bảng 3NF làm chậm OLTP; Data Warehouse cập nhật định kỳ nên dư thừa có kiểm soát + data cleaning/encryption vẫn an toàn. Kết luận khẳng định kiến trúc kép là tối ưu."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "relational database",
+        "meaning": "Cơ sở dữ liệu quan hệ: dữ liệu được tổ chức thành các bảng liên kết bằng khóa, truy vấn bằng SQL thay vì lặp dữ liệu thủ công."
+      },
+      {
+        "term": "data redundancy",
+        "meaning": "Tập hợp các bảng dữ liệu có liên kết với nhau, được điều phối tập trung và lưu trữ điện tử với mức độ dư thừa dữ liệu (data redundancy) ít nhất có thể."
+      },
+      {
+        "term": "third normal form (3NF)",
+        "meaning": "CSDL chứa dữ liệu giao dịch chi tiết hiện hành (thường ở dạng chuẩn 3NF), tối ưu cho thông lượng, tốc độ cập nhật, tính sẵn sàng và đồng thời cho hàng trăm người dùng."
+      },
+      {
+        "term": "referential integrity",
+        "meaning": "(1) Mỗi cột trong một hàng chỉ chứa 1 giá trị đơn; (2) Khóa chính khác NULL (Entity integrity); (3) Khóa ngoại khác NULL phải khớp khóa chính bảng liên kết (Referential integrity); (4) Mọi thuộc tính không khóa chỉ mô tả đối tượng của khóa chính."
+      },
+      {
+        "term": "update anomaly",
+        "meaning": "Bất thường khi cập nhật: phải sửa cùng một thông tin ở nhiều nơi chỉ vì dữ liệu bị trùng lặp, dễ làm các bản sao lệch nhau."
+      },
+      {
+        "term": "data warehouse",
+        "meaning": "Data Warehouse lưu dữ liệu chi tiết và tổng hợp qua nhiều năm phục vụ phân tích chiến lược, cập nhật định kỳ và cho phép dư thừa để truy vấn nhanh; còn OLTP tối ưu cập nhật giao dịch thời gian thực và giảm thiểu dư thừa."
+      },
+      {
+        "term": "online analytical processing (OLAP)",
+        "meaning": "Kỹ thuật Business Intelligence sử dụng các truy vấn để kiểm tra, đào sâu (drill down) các mối quan hệ ĐÃ ĐƯỢC GIẢ THUYẾT sẵn trong dữ liệu."
+      },
+      {
+        "term": "data cleaning",
+        "meaning": "Làm sạch dữ liệu: chuẩn hóa định dạng, sửa giá trị thiếu/sai và loại trùng lặp để dữ liệu đủ tin cậy cho phân tích."
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Giải quyết cân bằng cả hai luồng quan điểm (rủi ro dư thừa ở OLTP vs nhu cầu tốc độ ở Data Warehouse) và nêu rõ lập trường cá nhân xuyên suốt bài.",
+      "coherence_cohesion": "Bố cục 4 đoạn mạch lạc với các từ nối tương phản và nhân quả tự nhiên (On one hand, On the other hand, Moreover, In conclusion).",
+      "lexical_resource": "Sử dụng chính xác thuật ngữ chuyên ngành AIS/CSDL (3NF, referential integrity, anomalies, OLAP, data mining, data cleaning) kết hợp từ vựng học thuật C1–C2.",
+      "grammatical_range_accuracy": "Kết hợp đa dạng mệnh đề quan hệ, câu điều kiện và câu phức nhượng bộ (While..., Because..., Although...) không lỗi ngữ pháp."
+    },
+    "band_85_sample": {
+      "text": "Enterprise accounting systems face a persistent tension between maintaining strict transactional integrity and delivering rapid analytical insights. While critics warn that data redundancy in data warehouses risks inconsistency, I believe controlled redundancy is indispensable for modern business intelligence provided that rigorous validation controls are enforced.\n\nOn one hand, critics of analytical redundancy draw lessons from legacy file-oriented systems, where duplicated records across departmental silos triggered severe update, insert, and delete anomalies. In an online transaction processing (OLTP) database, normalization to third normal form (3NF) and strict referential integrity rules ensure that each customer address or inventory price is stored once, preventing conflicting financial reports. From this perspective, replicating attributes across a data warehouse appears to reintroduce unnecessary storage overhead and potential synchronization errors if periodic updates fail.\n\nOn the other hand, accounting analysts emphasize that transactional and analytical workloads have fundamentally different performance requirements. Running multi-year online analytical processing (OLAP) drill-downs or data mining algorithms directly against a heavily normalized OLTP database would require complex table joins that degrade real-time transaction throughput. Because data warehouses are updated periodically rather than continuously and do not process daily sales, allowing deliberate redundancy dramatically accelerates query execution. Moreover, automated data cleaning, access controls, encryption, and regular backups mitigate the integrity risks that historically plagued uncoordinated file systems.\n\nIn conclusion, although unrestrained duplication compromises accounting accuracy in transactional environments, a dual architecture combining a 3NF OLTP core with a controlled, well-governed data warehouse offers the optimal balance between reliability and strategic agility.",
+      "word_count": 248,
+      "examiner_notes": "Bài mẫu đạt mức Band 8.5 nhờ trả lời đầy đủ cả hai vế đề bài và giữ lập trường nhất quán ngay từ mở bài. Lập luận gắn chặt với kiến thức Chương 4 (so sánh OLTP chuẩn 3NF với Data Warehouse, chỉ rõ cơ chế kiểm soát như data cleaning, encryption và backup). Độ dài chính xác trong ngưỡng 220–300 từ, câu văn súc tích, từ vựng học thuật chính xác và liên kết đoạn tự nhiên."
+    }
+  }
+}
