@@ -631,7 +631,7 @@ onUnmounted(() => {
 
 <template>
   <div class="min-h-dvh flex flex-col font-body text-ink">
-    <ParallaxSky />
+    <ParallaxSky variant="home" />
     <AppHeader />
 
     <main class="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-10 py-6 sm:py-8 flex flex-col gap-9">
