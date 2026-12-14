@@ -130,8 +130,10 @@ input:focus-visible {
 /* Scrapbook photo-mount corner brackets */
 .scrapbook-corner {
   position: absolute;
-  width: 22px;
-  height: 22px;
+  /* Only used inside .banner-stage (a container), so cqw keeps the corner
+     brackets exactly proportional at every device width. */
+  width: 2.6cqw;
+  height: 2.6cqw;
   border-color: rgba(199, 158, 89, 0.85);
   pointer-events: none;
   z-index: 15;
@@ -210,43 +212,56 @@ input:focus-visible {
   animation: floatGentle 4.5s ease-in-out infinite;
 }
 
+/* IMPORTANT — animating `transform` with `cqw` inside the banner:
+   the hero chibi's `@keyframes` are defined in this global stylesheet.
+   Container units (`cqw`) inside `@keyframes` resolve against the animated
+   element's *nearest originating container ancestor at use time*. Because
+   `.banner-stage` is a container (`container-type: inline-size`), every
+   `cqw` below resolves to 1% of the banner-stage width — so the walk-in
+   offsets, idle bob and wave tilt scale proportionally with the banner
+   instead of staying fixed in px. That is exactly what makes the poster
+   fluid at every device width. (Verified layout: Home hero banner.) */
 @keyframes chibiWalkIn {
-  0% { transform: translateX(-50%) translateX(180px) translateY(0) rotate(-3deg); opacity: 0; }
+  0% { transform: translateX(-50%) translateX(20cqw) translateY(0) rotate(-3deg); opacity: 0; }
   15% { opacity: 1; }
-  25% { transform: translateX(-50%) translateX(130px) translateY(-10px) rotate(2deg); }
-  45% { transform: translateX(-50%) translateX(85px) translateY(0) rotate(-3deg); }
-  65% { transform: translateX(-50%) translateX(45px) translateY(-10px) rotate(2deg); }
-  85% { transform: translateX(-50%) translateX(12px) translateY(0) rotate(-2deg); }
+  25% { transform: translateX(-50%) translateX(14.5cqw) translateY(-1.6cqw) rotate(2deg); }
+  45% { transform: translateX(-50%) translateX(9.5cqw) translateY(0) rotate(-3deg); }
+  65% { transform: translateX(-50%) translateX(5cqw) translateY(-1.6cqw) rotate(2deg); }
+  85% { transform: translateX(-50%) translateX(1.4cqw) translateY(0) rotate(-2deg); }
   100% { transform: translateX(-50%) translateY(0) rotate(0deg); opacity: 1; }
 }
 @keyframes chibiWaveHi {
   0%, 100% { transform: translateX(-50%) rotate(0deg) translateY(0); }
-  30% { transform: translateX(-50%) rotate(-4deg) translateY(-6px); }
-  65% { transform: translateX(-50%) rotate(3deg) translateY(-2px); }
+  30% { transform: translateX(-50%) rotate(-4deg) translateY(-0.8cqw); }
+  65% { transform: translateX(-50%) rotate(3deg) translateY(-0.3cqw); }
 }
 @keyframes chibiIdle {
   0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
-  50% { transform: translateX(-50%) translateY(-5px) scale(1.015); }
+  50% { transform: translateX(-50%) translateY(-0.7cqw) scale(1.015); }
 }
 /* Center the chibi in the free area to the right of the notebook-ink greeting
    text, so the gaps on both sides of the character read equal instead of the
    stage being pinned to the right edge. Every animation frame above keeps the
-   translateX(-50%) centering offset so poses never jump sideways. */
+   translateX(-50%) centering offset so poses never jump sideways.
+
+   FLUID BANNER (every device width): the stage is sized purely in
+   container-width units. The banner now has ONE fixed aspect (16/10 =
+   62.5cqw tall) at every width, so height 60cqw reproduces the reference
+   pose exactly (60 / 62.5 = 96% of banner height) at 320px and at 1600px
+   alike; width follows from the pose aspect-ratio 520/880. `left` is a %
+   of banner width, so the text block and the chibi keep the same relative
+   gap at every size. No viewport breakpoints involved. */
 .chibi-stage {
   position: absolute;
   bottom: 0;
-  left: 74%;
+  left: 77.5%;
   right: auto;
-  height: 96%;
+  height: 60cqw;
   aspect-ratio: 520 / 880;
   opacity: 0;
-  transform: translateX(calc(-50% + 180px));
+  transform: translateX(calc(-50% + 20cqw));
   cursor: pointer;
-}
-@media (min-width: 1024px) {
-  .chibi-stage {
-    left: 77.5%;
-  }
+  z-index: 5;
 }
 .chibi-stage.is-walking {
   animation: chibiWalkIn 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -271,9 +286,9 @@ input:focus-visible {
   /* Center each pose inside the stage: the walk/hi images are narrower than
      the study image, so right-alignment made them sit further right. */
   object-position: bottom center;
-  filter: drop-shadow(0 16px 24px rgba(30, 36, 43, 0.24));
+  filter: drop-shadow(0 1.9cqw 2.9cqw rgba(30, 36, 43, 0.24));
   opacity: 0;
-  transform: scale(0.86) translateY(10px);
+  transform: scale(0.86) translateY(1.2cqw);
   transition: opacity 220ms ease, transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 320ms ease;
   pointer-events: none;
 }
@@ -299,15 +314,31 @@ input:focus-visible {
 }
 
 @keyframes slideFromChibi {
-  0% { opacity: 0; transform: translateX(48px) scale(0.95); }
+  0% { opacity: 0; transform: translateX(5.3cqw) scale(0.95); }
   100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes starTwinkle {
   0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
   50% { transform: scale(1.22) rotate(14deg); opacity: 1; }
 }
+/* Fluid poster: ONE aspect ratio at every device width (the previous
+   4/3 -> 16/10 -> lg:aspect-auto chain let the left column decide the
+   banner height, which broke the text/chibi proportions on laptops).
+   Because height is now always 62.5cqw, every cqw-sized child (greeting
+   type, chibi 60cqw) keeps the exact same relative layout from a 320px
+   phone to a 1600px desktop — the banner scales like an image. */
 .banner-stage {
   container-type: inline-size;
+  aspect-ratio: 16 / 10;
+  /* NO min-height: a 210px floor would break the 16/10 ratio for every
+     banner narrower than 336px (i.e. most phones) and stop the poster
+     from scaling fluidly. Height is always exactly 62.5cqw. */
+}
+@supports not (width: 1cqw) {
+  /* Very old browsers without container units: fall back to a viewport-
+     relative size so the chibi/text still scale roughly with the screen. */
+  .chibi-stage { height: min(560px, 56vw); }
+  .notebook-ink { width: 62%; }
 }
 .notebook-ink {
   position: absolute;
@@ -334,6 +365,31 @@ input:focus-visible {
    user's name ("Chào {name}, hôm nay ôn tiếp nhé?"), so the left header stays
    airy and editorial instead of competing with the balcony stickers on the right.
    Thickness in em so it scales with the headline font size automatically. */
+#hero-heading {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+#hero-heading > span {
+  white-space: normal !important;
+}
+
+/* The retention board uses compact utility sizes by default. Keep its
+   typography proportional to the enlarged hero and dashboard cards. */
+#retention h2 {
+  font-size: 1.625rem !important;
+  line-height: 1.2 !important;
+}
+
+#retention button {
+  font-size: 0.9375rem;
+}
+
+#retention .flip-face span.text-\[14px\] {
+  font-size: 1.0625rem !important;
+}
+
 .hero-marker {
   box-shadow: inset 0 -0.34em 0 rgba(254, 240, 138, 0.75);
   padding: 0 0.08em;

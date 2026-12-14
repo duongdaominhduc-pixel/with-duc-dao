@@ -197,6 +197,7 @@ watch(summary, (s) => {
 // thành "Đức Đào" thay vì lộ handle; guest/chưa tải hồ sơ cũng rơi về tên này.
 const displayName = computed(() => {
   const raw = profileState.value?.display_name?.trim() ?? '';
+  return raw || 'Ban hoc';
   const normalized = raw
     .normalize('NFD')
     .toLowerCase()
@@ -635,66 +636,65 @@ onUnmounted(() => {
 
     <main class="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-10 py-6 sm:py-8 flex flex-col gap-9">
       <!-- 1. ASYMMETRIC STUDIO SPREAD HERO -->
-      <div class="relative mx-auto w-full max-w-[1600px]">
+      <div class="relative mx-auto w-full">
         <div class="hidden sm:block absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-xl bg-kraft-deep border border-kraft-edge pointer-events-none" aria-hidden="true" />
         <section class="relative rounded-xl border-2 border-kraft-edge bg-paper-card shadow-lg overflow-visible p-4 sm:p-5" aria-labelledby="hero-heading">
           <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)] items-stretch gap-6 lg:gap-8">
             <!-- LEFT COLUMN (0.9fr): grouped editorial header + search, vertically centered -->
-            <div class="flex flex-col justify-center gap-5 lg:gap-6 py-1 sm:py-2">
+            <div class="min-w-0 flex flex-col justify-center gap-5 lg:gap-6 py-1 sm:py-2">
               <div class="flex flex-col items-start gap-4 sm:gap-5">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper-cream border border-kraft-edge/70 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-sepia-ink shadow-sm">
-                  <span class="w-1.5 h-1.5 rounded-full bg-brass-gold shrink-0" aria-hidden="true"></span>
+                <span class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-paper-cream border border-kraft-edge/70 font-mono text-[15px] sm:text-[18px] uppercase tracking-wider text-sepia-ink shadow-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-brass-gold shrink-0" aria-hidden="true"></span>
                   Góc ôn tập cá nhân · WithĐứcĐào
                 </span>
-                <h1 id="hero-heading" class="font-display text-[clamp(1.75rem,2.6vw,2.65rem)] font-bold leading-[1.18] text-[#1E293B] break-words">
-                  <span class="block">Chào <span class="hero-marker">{{ displayName }}</span>,</span>
+                <h1 id="hero-heading" class="font-display text-[clamp(3rem,4.2vw,4.5rem)] font-bold leading-[1.12] text-[#1E293B] break-words">
+                  <span class="block">Chào <span style="font-style: italic; color: #3b67a8">{{ displayName }}</span>,</span>
                   <span class="block lg:whitespace-nowrap">hôm nay ôn tiếp nhé?</span>
                 </h1>
-                <p class="font-body text-[clamp(0.9rem,1.05vw,1.05rem)] leading-relaxed text-[#475569] max-w-md">
+                <p class="font-body text-[clamp(1.7rem,1.8vw,2.15rem)] leading-[1.35] text-[#475569]">
                   Tìm nhanh tên sách, học phần UEL hoặc bấm tem bên dưới.
                 </p>
               </div>
 
               <div class="w-full rounded-lg bg-paper-cream/95 border border-dashed border-kraft-edge p-3.5 sm:p-4 flex flex-col gap-3 shadow-sm">
                 <div class="relative w-full">
-                  <form role="search" class="flex items-center h-12 px-4 rounded-full bg-white border-2 border-dashed border-kraft-edge focus-within:border-uel-navy focus-within:border-solid transition-colors shadow-sm" @submit.prevent="scrollToBookshelf">
-                    <svg class="w-4 h-4 text-slate-blue mr-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-                    <input v-model="query" type="search" aria-label="Tìm sách, học phần UEL hoặc lĩnh vực" placeholder="Tìm sách, học phần UEL (vd: Phân tích, SQL, Nhật)..." class="w-full bg-transparent border-0 outline-none font-body text-[14px] text-ink placeholder:text-ink-muted" @focus="showSearchResults = true" @input="showSearchResults = true" />
+                  <form role="search" class="flex items-center h-16 sm:h-20 px-6 rounded-full bg-white border-2 border-dashed border-kraft-edge focus-within:border-uel-navy focus-within:border-solid transition-colors shadow-sm" @submit.prevent="scrollToBookshelf">
+                    <svg class="w-6 h-6 text-slate-blue mr-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                    <input v-model="query" type="search" aria-label="Tìm sách, học phần UEL hoặc lĩnh vực" placeholder="Tìm sách, học phần UEL (vd: Phân tích, SQL, Nhật)..." class="w-full bg-transparent border-0 outline-none font-body text-[20px] text-ink placeholder:text-ink-muted" @focus="showSearchResults = true" @input="showSearchResults = true" />
                   </form>
                   <div v-if="showSearchResults && query.trim() && searchHits.length" class="absolute left-0 right-0 mt-2 rounded-lg bg-paper-card border border-[#CBD5E1] shadow-xl overflow-hidden z-30 max-h-72 overflow-y-auto">
                     <button v-for="(hit, idx) in searchHits" :key="idx" type="button" class="w-full text-left px-4 py-2.5 hover:bg-slate-tint flex items-center justify-between gap-3 cursor-pointer" @click="goToHit(hit)">
                       <span class="min-w-0">
                         <span class="block text-[14px] font-semibold text-ink truncate">{{ hit.label }}</span>
-                        <span class="block text-[12px] text-ink-muted">{{ hit.sub }}</span>
+                        <span class="block text-[17px] text-ink-muted">{{ hit.sub }}</span>
                       </span>
                       <span class="font-mono text-[11px] text-uel-navy shrink-0">Mở →</span>
                     </button>
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2" aria-label="Mở nhanh">
-                  <span class="font-mono text-[10px] uppercase tracking-wider text-sepia-ink whitespace-nowrap shrink-0">Mở nhanh:</span>
-                  <button type="button" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-slate-blue hover:text-white border border-slate-blue/35 text-[12px] font-semibold text-slate-blue cursor-pointer transition-colors" @click="quickJump('domain', 'sql')">SQL</button>
-                  <button type="button" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-slate-blue hover:text-white border border-slate-blue/35 text-[12px] font-semibold text-slate-blue cursor-pointer transition-colors" @click="quickJump('domain', 'statistics')">Statistics</button>
-                  <button type="button" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-slate-blue hover:text-white border border-slate-blue/35 text-[12px] font-semibold text-slate-blue cursor-pointer transition-colors" @click="quickJump('domain', 'product-sense')">Product Sense</button>
-                  <button type="button" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-sage-green hover:text-white border border-sage-green/40 text-[12px] font-semibold text-sage-green cursor-pointer transition-colors" @click="quickJump('language', 'japanese')">Tiếng Nhật</button>
+                <div class="flex flex-wrap items-center gap-3" aria-label="Mở nhanh">
+                  <span class="font-mono text-[19px] uppercase tracking-wider text-sepia-ink whitespace-nowrap shrink-0">Mở nhanh:</span>
+                  <button type="button" class="whitespace-nowrap shrink-0 px-4 py-2 rounded-full bg-white hover:bg-slate-blue hover:text-white border border-slate-blue/35 text-[19px] font-semibold text-slate-blue cursor-pointer transition-colors" @click="quickJump('domain', 'sql')">SQL</button>
+                  <button type="button" class="whitespace-nowrap shrink-0 px-4 py-2 rounded-full bg-white hover:bg-slate-blue hover:text-white border border-slate-blue/35 text-[19px] font-semibold text-slate-blue cursor-pointer transition-colors" @click="quickJump('domain', 'statistics')">Statistics</button>
+                  <button type="button" class="whitespace-nowrap shrink-0 px-4 py-2 rounded-full bg-white hover:bg-slate-blue hover:text-white border border-slate-blue/35 text-[19px] font-semibold text-slate-blue cursor-pointer transition-colors" @click="quickJump('domain', 'product-sense')">Product Sense</button>
+                  <button type="button" class="whitespace-nowrap shrink-0 px-4 py-2 rounded-full bg-white hover:bg-sage-green hover:text-white border border-sage-green/40 text-[19px] font-semibold text-sage-green cursor-pointer transition-colors" @click="quickJump('language', 'japanese')">Tiếng Nhật</button>
                 </div>
               </div>
             </div>
 
-            <!-- RIGHT COLUMN (1.2fr): Balcony window -->
-            <div class="flex flex-col">
-              <div class="banner-stage relative flex-1 aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto rounded-lg overflow-hidden bg-[#DCEBF7] border-2 border-kraft-edge/75 shadow-inner">
+            <!-- RIGHT COLUMN (1.2fr): Balcony window — fluid poster: ONE fixed
+                 16/10 aspect at every width (see .banner-stage in style.css);
+                 all children size in cqw of this container, so the layout is
+                 identical from a 320px phone to a 1600px desktop. -->
+            <div class="flex flex-col justify-center min-w-0">
+              <div class="banner-stage relative w-full min-w-0 rounded-lg overflow-hidden bg-[#DCEBF7] border-2 border-kraft-edge/75 shadow-inner">
                 <img :src="BALCONY_DAY" alt="" aria-hidden="true" class="balcony-img absolute inset-0 w-full h-full object-cover" />
 
-                <span class="scrapbook-corner top-2.5 left-2.5 border-t-2 border-l-2 rounded-tl-sm" aria-hidden="true"></span>
-                <span class="scrapbook-corner top-2.5 right-2.5 border-t-2 border-r-2 rounded-tr-sm" aria-hidden="true"></span>
-                <span class="scrapbook-corner bottom-2.5 left-2.5 border-b-2 border-l-2 rounded-bl-sm" aria-hidden="true"></span>
-                <span class="scrapbook-corner bottom-2.5 right-2.5 border-b-2 border-r-2 rounded-br-sm" aria-hidden="true"></span>
-
-                <div class="relative z-20 p-3.5 sm:p-4 flex flex-wrap items-center justify-end gap-2">
-                  <span class="inline-flex items-center rounded-full bg-slate-blue text-white px-2.5 py-1 shadow-sm font-mono text-[10px]" aria-label="Ban công buổi sáng">☀️ Sáng</span>
-                </div>
+                <span class="scrapbook-corner" style="top: 1.6cqw; left: 1.6cqw; border-radius: 0.9cqw 0 0 0; border-top-width: 0.3cqw; border-top-style: solid; border-left-width: 0.3cqw; border-left-style: solid;" aria-hidden="true"></span>
+                <span class="scrapbook-corner" style="top: 1.6cqw; right: 1.6cqw; border-radius: 0 0.9cqw 0 0; border-top-width: 0.3cqw; border-top-style: solid; border-right-width: 0.3cqw; border-right-style: solid;" aria-hidden="true"></span>
+                <span class="scrapbook-corner" style="bottom: 1.6cqw; left: 1.6cqw; border-radius: 0 0 0 0.9cqw; border-bottom-width: 0.3cqw; border-bottom-style: solid; border-left-width: 0.3cqw; border-left-style: solid;" aria-hidden="true"></span>
+                <span class="scrapbook-corner" style="bottom: 1.6cqw; right: 1.6cqw; border-radius: 0 0 0.9cqw 0; border-bottom-width: 0.3cqw; border-bottom-style: solid; border-right-width: 0.3cqw; border-right-style: solid;" aria-hidden="true"></span>
 
                 <div class="absolute inset-0 pointer-events-none">
                   <!-- NOTEBOOK INK TEXT (copy nguyên xi từ web cũ 742bc81) -->
@@ -735,10 +735,10 @@ onUnmounted(() => {
                     <img :src="poseSrc('hi')" alt="Chibi Đức Đào vẫy tay chào" :class="{ 'is-active': activePose === 'hi' }" class="chibi-pose" @error="onPoseError($event, 'hi')" />
                     <img :src="poseSrc('study')" alt="Chibi Đức Đào rủ cùng học" :class="{ 'is-active': activePose === 'study' }" class="chibi-pose" @error="onPoseError($event, 'study')" />
                     <template :key="sparkleBurstKey">
-                      <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting w-5 h-5 text-[#FEF08A]" style="--tx: -58px; --ty: -62px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
-                      <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting w-4 h-4 text-[#93C5FD]" style="--tx: 48px; --ty: -72px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
-                      <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting w-4 h-4 text-[#A7F3D0]" style="--tx: -68px; --ty: 18px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
-                      <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting w-5 h-5 text-[#FBCFE8]" style="--tx: 52px; --ty: 14px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                      <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting text-[#FEF08A]" style="--tx: -6.4cqw; --ty: -6.9cqw; width: 2.2cqw; height: 2.2cqw;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                      <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting text-[#93C5FD]" style="--tx: 5.3cqw; --ty: -8cqw; width: 1.8cqw; height: 1.8cqw;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                      <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting text-[#A7F3D0]" style="--tx: -7.5cqw; --ty: 2cqw; width: 1.8cqw; height: 1.8cqw;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                      <svg v-if="sparkleBurstKey > 0" class="pose-sparkle is-bursting text-[#FBCFE8]" style="--tx: 5.8cqw; --ty: 1.6cqw; width: 2.2cqw; height: 2.2cqw;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
                     </template>
                   </div>
                 </div>
@@ -754,12 +754,12 @@ onUnmounted(() => {
           <img src="/assets/atelier/awning-scalloped.webp" alt="" class="w-full h-12 sm:h-16 object-cover object-top mix-blend-multiply" />
         </div>
 
-        <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div class="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <!-- COL 1: Nhịp học hàng tuần -->
-          <article class="lg:col-span-4 relative rounded-lg bg-paper-card border-2 border-dashed border-kraft-edge p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-sm">
+          <article class="lg:col-span-4 relative rounded-lg bg-paper-card border-2 border-dashed border-kraft-edge p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm">
             <button type="button" :title="`Mở sổ tem tháng ${stampMonthLabel}`" class="hidden sm:flex items-center justify-center absolute -top-4 right-3 z-20 rotate-6 select-none cursor-pointer hover:scale-105 transition-transform w-11 h-16" @click="showStampModal = true">
               <img src="/assets/atelier/kraft-tag.webp" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none" />
-              <span class="absolute top-[60%] left-1/2 -translate-x-1/2 -translate-y-1/2 px-1 py-0.5 rounded-sm bg-[#80391E]/95 font-mono text-[10px] text-white leading-tight text-center whitespace-pre-line">{{ stampMonthLabel.replace(' ', '\n') }}</span>
+              <span class="absolute top-[60%] left-1/2 -translate-x-1/2 -translate-y-1/2 px-1 py-0.5 rounded-sm bg-[#80391E]/95 font-mono text-[15px] text-white leading-tight text-center whitespace-pre-line">{{ stampMonthLabel.replace(' ', '\n') }}</span>
             </button>
 
             <div class="flex items-center gap-3 pr-10">
@@ -767,21 +767,21 @@ onUnmounted(() => {
                 <img src="/assets/atelier/mascot-flame-sprout.webp" alt="" aria-hidden="true" class="w-9 h-9 object-contain mix-blend-multiply pointer-events-none select-none" />
               </div>
               <div>
-                <p class="font-mono text-[10px] uppercase tracking-wider text-amber-gold">Nhịp học hàng tuần</p>
+                <p class="font-mono text-[15px] uppercase tracking-wider text-amber-gold">Nhịp học hàng tuần</p>
                 <div class="flex items-center gap-1.5">
-                  <span class="font-display text-[36px] leading-none font-bold text-ink tabular-nums">{{ summary?.currentStreak ?? 0 }}</span>
-                  <span class="text-[12px] font-semibold text-sepia-ink">ngày liên tiếp</span>
+                  <span class="font-display text-[50px] leading-none font-bold text-ink tabular-nums">{{ summary?.currentStreak ?? 0 }}</span>
+                  <span class="text-[20px] font-semibold text-sepia-ink">ngày liên tiếp</span>
                 </div>
-                <p class="font-mono text-[10px] text-sepia-ink">Kỷ lục: {{ summary?.longestStreak ?? 0 }} ngày</p>
+                <p class="font-mono text-[15px] text-sepia-ink">Kỷ lục: {{ summary?.longestStreak ?? 0 }} ngày</p>
               </div>
             </div>
 
             <div class="rounded-md bg-lined-note border border-dashed border-brass-gold/60 px-3 py-2 flex items-center justify-between gap-2">
-              <span class="text-[12px] font-semibold text-amber-gold">
+              <span class="text-[15px] font-semibold text-amber-gold">
                 <template v-if="todayStamped">Hôm nay đã đóng dấu ✓ — tiếp tục chuỗi nhé!</template>
                 <template v-else>Bấm tem <strong>{{ weekStamps.find((d) => d.isToday)?.label }} Nay</strong> để đóng dấu!</template>
               </span>
-              <button type="button" class="font-mono text-[10px] text-slate-blue hover:underline whitespace-nowrap shrink-0 cursor-pointer" @click="showStampModal = true">Sổ tem ↗</button>
+              <button type="button" class="font-mono text-[15px] text-slate-blue hover:underline whitespace-nowrap shrink-0 cursor-pointer" @click="showStampModal = true">Sổ tem ↗</button>
             </div>
 
             <div class="rounded-md bg-paper-cream/85 border border-dashed border-kraft-edge p-2 shadow-inner">
@@ -789,12 +789,12 @@ onUnmounted(() => {
                 <template v-for="day in weekStamps" :key="day.iso">
                   <button v-if="day.isToday" type="button" :title="todayStamped ? 'Hôm nay đã đóng dấu' : 'Bấm để đóng dấu hôm nay'" class="relative aspect-square flex flex-col items-center justify-center -translate-y-0.5 select-none cursor-pointer hover:scale-105 transition-transform" @click="todayStamped = true">
                     <img :src="(day.done || todayStamped) ? '/assets/atelier/stamp-done.webp' : '/assets/atelier/stamp-today.webp'" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-contain mix-blend-multiply pointer-events-none" />
-                    <span class="relative z-10 font-mono text-[10px] font-bold text-ink leading-none">{{ day.label }}</span>
+                    <span class="relative z-10 font-mono text-[15px] font-bold text-ink leading-none">{{ day.label }}</span>
                     <span class="relative z-10 text-[11px] font-bold text-ink mt-0.5 leading-none">{{ (day.done || todayStamped) ? '★' : 'Nay' }}</span>
                   </button>
                   <div v-else class="relative aspect-square flex flex-col items-center justify-center select-none">
                     <img :src="day.done ? '/assets/atelier/stamp-done.webp' : '/assets/atelier/stamp-pending.webp'" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-contain mix-blend-multiply pointer-events-none" :class="{ 'opacity-60': !day.done }" />
-                    <span class="relative z-10 font-mono text-[10px] leading-none" :class="day.done ? 'text-[#2C4A39]' : 'text-sepia-ink'">{{ day.label }}</span>
+                    <span class="relative z-10 font-mono text-[15px] leading-none" :class="day.done ? 'text-[#2C4A39]' : 'text-sepia-ink'">{{ day.label }}</span>
                     <span class="relative z-10 text-[11px] mt-0.5 leading-none" :class="day.done ? 'text-[#2C4A39]' : 'text-sepia-ink'">{{ day.done ? '★' : '·' }}</span>
                   </div>
                 </template>
@@ -802,7 +802,7 @@ onUnmounted(() => {
             </div>
 
             <div class="pt-2.5 border-t border-dashed border-kraft">
-              <div class="flex items-center justify-between font-mono text-[10px] text-sepia-ink mb-1.5">
+              <div class="flex items-center justify-between font-mono text-[15px] text-sepia-ink mb-1.5">
                 <span class="inline-flex items-center gap-1.5">
                   <img src="/assets/atelier/wax-seal-gold.webp" alt="" aria-hidden="true" class="w-4 h-4 object-contain mix-blend-multiply" />
                   <span>Cột mốc tuần</span>
@@ -812,7 +812,7 @@ onUnmounted(() => {
               <div class="h-2 rounded-full bg-kraft-deep overflow-hidden">
                 <div class="h-full rounded-full bg-gradient-to-r from-sage-green to-amber-gold transition-all duration-500" :style="{ width: weekPct + '%' }" />
               </div>
-              <div class="flex justify-between font-mono text-[10px] text-sepia-ink mt-1.5 tabular-nums">
+              <div class="flex justify-between font-mono text-[15px] text-sepia-ink mt-1.5 tabular-nums">
                 <span>0</span><span>3d</span><span>7d</span><span>14d</span><span>30d</span>
               </div>
             </div>
@@ -824,37 +824,37 @@ onUnmounted(() => {
             <article class="relative rounded-lg bg-paper-card border border-kraft-edge p-4 sm:p-5 pt-6 flex flex-col justify-between gap-4 shadow-sm flex-1">
               <div class="absolute -top-2 right-4 w-14 h-20 flex items-center justify-center pointer-events-none select-none z-20">
                 <img src="/assets/atelier/bookmark-chapter.webp" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-fill mix-blend-multiply drop-shadow-sm" />
-                <span class="relative z-10 px-1.5 py-0.5 rounded-sm bg-ink/90 font-mono text-[10px] text-white leading-tight text-center whitespace-pre-line">{{ continueItem ? `CHƯƠNG\n${continueItem.chapterNumber}` : 'CHƯƠNG\n—' }}</span>
+                <span class="relative z-10 px-1.5 py-0.5 rounded-sm bg-ink/90 font-mono text-[17px] text-white leading-tight text-center whitespace-pre-line">{{ continueItem ? `CHƯƠNG\n${continueItem.chapterNumber}` : 'CHƯƠNG\n—' }}</span>
               </div>
 
               <div class="space-y-2.5 pr-12">
-                <div class="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-sage-green">
+                <div class="inline-flex items-center gap-2 font-mono text-[15px] uppercase tracking-wider text-sage-green">
                   <span class="w-2 h-2 rounded-full bg-sage-green"></span>
                   <span>Đang học dở</span>
                 </div>
-                <h2 class="font-display text-[20px] leading-[26px] font-bold text-ink text-balance">
+                <h2 class="font-display text-[25px] leading-[26px] font-bold text-ink text-balance">
                   <template v-if="continueItem">{{ continueItem.bookTitle }}<span class="block text-[14px] font-semibold text-ink-muted mt-0.5">{{ continueItem.chapterTitle }}</span></template>
                   <template v-else>Chọn một cuốn sách để bắt đầu nhé</template>
                 </h2>
                 <div class="flex flex-wrap gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full bg-sage-tint text-sage-green border border-dashed border-sage-green/40 font-mono text-[10px] tabular-nums">{{ continueItem ? `Quiz ${continueItem.bestScore ? Math.round((continueItem.bestScore / 100) * (continueItem.totalQuestions || 0)) : 0}/${continueItem.totalQuestions || 0}` : 'Quiz —' }}</span>
-                  <span class="px-2.5 py-0.5 rounded-full bg-slate-tint text-slate-blue border border-dashed border-slate-blue/40 font-mono text-[10px] tabular-nums">{{ continueItem ? `Flashcard ${continueItem.masteredFlashcards || 0}/${continueItem.totalFlashcards || 0}` : 'Flashcard —' }}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-sage-tint text-sage-green border border-dashed border-sage-green/40 font-mono text-[15px] tabular-nums">{{ continueItem ? `Quiz ${continueItem.bestScore ? Math.round((continueItem.bestScore / 100) * (continueItem.totalQuestions || 0)) : 0}/${continueItem.totalQuestions || 0}` : 'Quiz —' }}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-slate-tint text-slate-blue border border-dashed border-slate-blue/40 font-mono text-[15px] tabular-nums">{{ continueItem ? `Flashcard ${continueItem.masteredFlashcards || 0}/${continueItem.totalFlashcards || 0}` : 'Flashcard —' }}</span>
                 </div>
                 <div class="pt-0.5 flex items-center gap-2">
                   <div class="flex-1 h-2 rounded-full bg-kraft-deep overflow-hidden">
                     <div class="h-full rounded-full bg-gradient-to-r from-slate-blue to-sage-green" :style="{ width: continuePct + '%' }" />
                   </div>
-                  <span class="font-mono text-[10px] text-slate-blue tabular-nums">{{ continuePct }}%</span>
+                  <span class="font-mono text-[15px] text-slate-blue tabular-nums">{{ continuePct }}%</span>
                 </div>
-                <p v-if="!continueItem" class="text-[12px] text-ink-muted">Bạn chưa mở chương nào. Mở nhanh một kệ bên dưới kệ sách để bắt đầu học.</p>
+                <p v-if="!continueItem" class="text-[15px] text-ink-muted">Bạn chưa mở chương nào. Mở nhanh một kệ bên dưới kệ sách để bắt đầu học.</p>
               </div>
 
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-kraft-edge/70">
                 <img :src="poseSrc('study')" alt="Chibi đang học" class="w-20 h-20 object-contain shrink-0" @error="onPoseError($event, 'study')" />
-                <button v-if="continueItem" type="button" class="btn-gradient-indigo inline-flex items-center justify-center px-5 py-3 rounded-full text-white font-body text-[12px] font-semibold shrink-0 cursor-pointer" @click="goToBook(continueItem.bookSlug)">
+                <button v-if="continueItem" type="button" class="btn-gradient-indigo inline-flex items-center justify-center px-5 py-3 rounded-full text-white font-body text-[15px] font-semibold shrink-0 cursor-pointer" @click="goToBook(continueItem.bookSlug)">
                   <span class="whitespace-nowrap">Vào thẳng Chương {{ continueItem.chapterNumber }} →</span>
                 </button>
-                <button v-else type="button" class="btn-gradient-indigo inline-flex items-center justify-center px-5 py-3 rounded-full text-white font-body text-[12px] font-semibold shrink-0 cursor-pointer" @click="scrollToBookshelf">
+                <button v-else type="button" class="btn-gradient-indigo inline-flex items-center justify-center px-5 py-3 rounded-full text-white font-body text-[15px] font-semibold shrink-0 cursor-pointer" @click="scrollToBookshelf">
                   <span class="whitespace-nowrap">Mở tủ sách →</span>
                 </button>
               </div>
@@ -866,7 +866,7 @@ onUnmounted(() => {
             <div class="absolute inset-0 translate-x-1 translate-y-1.5 rounded-lg bg-kraft-deep border border-kraft-edge/70 pointer-events-none" aria-hidden="true" />
             <article class="relative rounded-lg bg-paper-card border border-kraft-edge p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-sm flex-1">
             <div class="space-y-2 flex-1 flex flex-col min-h-0">
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-tint text-[#B91C1C] border border-dashed border-[#B91C1C]/40 font-mono text-[10px]">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-tint text-[#B91C1C] border border-dashed border-[#B91C1C]/40 font-mono text-[15px]">
                 <span>Góc ôn tập tổng hợp</span>
               </div>
               <h2 class="font-display text-[20px] leading-[26px] font-bold text-ink text-balance">
@@ -874,7 +874,7 @@ onUnmounted(() => {
                 <template v-else-if="flipTotal">Có {{ flipTotal }} thẻ sẵn sàng để ôn nhanh</template>
                 <template v-else>Chưa có gì cần ôn — giỏi lắm!</template>
               </h2>
-              <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+              <div class="flex flex-wrap gap-1.5 font-mono text-[15px]">
                 <button v-if="uelReviewCount > 0" type="button" class="px-2 py-0.5 rounded-sm bg-uel-tint border border-dashed border-uel-navy/45 text-uel-navy hover:bg-uel-navy hover:text-white transition-colors cursor-pointer" @click="setTab('uel')">
                   Học phần UEL ({{ uelReviewCount }})
                 </button>
@@ -887,30 +887,30 @@ onUnmounted(() => {
                     <span class="flip-inner block relative h-full min-h-[84px]">
                       <span class="flip-face flip-front block min-h-full rounded-md bg-paper-card border border-dashed border-brass-gold px-3 py-2 shadow-sm flex flex-col justify-center">
                         <span class="inline-flex items-center gap-2">
-                          <span class="px-1.5 py-0.5 rounded bg-amber-wash text-amber-gold font-mono text-[10px] shrink-0">{{ warmupBadge }}</span>
+                          <span class="px-1.5 py-0.5 rounded bg-amber-wash text-amber-gold font-mono text-[15px] shrink-0">{{ warmupBadge }}</span>
                           <span class="text-[14px] font-semibold text-ink line-clamp-2">{{ currentFlip.front }}</span>
                         </span>
-                        <span class="block mt-1 font-mono text-[10px] text-ink-muted">{{ currentFlip.source }} · {{ currentFlip.kind === 'flashcard' ? 'Flashcard' : 'Quiz sai' }} · bấm để lật</span>
+                        <span class="block mt-1 font-mono text-[15px] text-ink-muted">{{ currentFlip.source }} · {{ currentFlip.kind === 'flashcard' ? 'Flashcard' : 'Quiz sai' }} · bấm để lật</span>
                       </span>
                       <span class="flip-face flip-back min-h-full rounded-md bg-paper-card border border-dashed border-sage-green px-3 py-2 shadow-sm flex flex-col justify-center">
                         <span class="block text-[14px] font-semibold text-ink line-clamp-3">{{ currentFlip.back }}</span>
-                        <span class="block mt-1 font-mono text-[10px] text-sage-green">Bấm để lật lại</span>
+                        <span class="block mt-1 font-mono text-[15px] text-sage-green">Bấm để lật lại</span>
                       </span>
                     </span>
                   </span>
                 </button>
-                <p v-else class="rounded-md bg-paper-card border border-dashed border-brass-gold px-3 py-2 text-[12px] text-ink-muted">
+                <p v-else class="rounded-md bg-paper-card border border-dashed border-brass-gold px-3 py-2 text-[17px] text-ink-muted">
                   Chưa có thẻ nào cần ôn. Làm quiz/flashcard sai vài câu rồi quay lại đây nhé.
                 </p>
                 <div v-if="flipTotal > 1" class="mt-1.5 flex items-center justify-between">
-                  <span class="font-mono text-[10px] text-ink-muted tabular-nums">{{ flipIndex + 1 }} / {{ flipTotal }}</span>
-                  <button type="button" class="font-mono text-[10px] text-slate-blue hover:underline cursor-pointer" @click="nextFlip">Thẻ tiếp →</button>
+                  <span class="font-mono text-[15px] text-ink-muted tabular-nums">{{ flipIndex + 1 }} / {{ flipTotal }}</span>
+                  <button type="button" class="font-mono text-[15px] text-slate-blue hover:underline cursor-pointer" @click="nextFlip">Thẻ tiếp →</button>
                 </div>
               </div>
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-3 border-t border-dashed border-kraft-edge/70">
-              <button type="button" class="btn-gradient-sage inline-flex items-center justify-center px-5 py-3 rounded-full text-white font-body text-[12px] font-semibold shrink-0 cursor-pointer" @click="goToReview">
+              <button type="button" class="btn-gradient-sage inline-flex items-center justify-center px-5 py-3 rounded-full text-white font-body text-[17px] font-semibold shrink-0 cursor-pointer" @click="goToReview">
                 <span class="whitespace-nowrap">Ôn nhanh 5 phút →</span>
               </button>
             </div>
@@ -926,31 +926,31 @@ onUnmounted(() => {
             <img src="/assets/atelier/pencil-cup.webp" alt="" aria-hidden="true" class="hidden sm:block w-11 h-11 object-contain mix-blend-multiply -my-1 pointer-events-none select-none" />
 
             <div role="tablist" aria-label="Phân loại kệ sách" class="inline-flex flex-wrap rounded-md bg-paper-card border-2 border-dashed border-kraft p-1.5 shadow-sm gap-1">
-              <button type="button" role="tab" :aria-selected="activeTab === 'domains'" class="px-3.5 py-1.5 rounded text-[12px] font-semibold cursor-pointer transition-colors" :class="activeTab === 'domains' ? 'bg-slate-blue text-white' : 'text-ink-muted hover:text-ink'" @click="setTab('domains')">
+              <button type="button" role="tab" :aria-selected="activeTab === 'domains'" class="px-3.5 py-1.5 rounded text-[17px] font-semibold cursor-pointer transition-colors" :class="activeTab === 'domains' ? 'bg-slate-blue text-white' : 'text-ink-muted hover:text-ink'" @click="setTab('domains')">
                 Chuyên ngành ({{ domains.length }})
               </button>
-              <button type="button" role="tab" :aria-selected="activeTab === 'languages'" class="px-3.5 py-1.5 rounded text-[12px] font-semibold cursor-pointer transition-colors" :class="activeTab === 'languages' ? 'bg-slate-blue text-white' : 'text-ink-muted hover:text-ink'" @click="setTab('languages')">
+              <button type="button" role="tab" :aria-selected="activeTab === 'languages'" class="px-3.5 py-1.5 rounded text-[17px] font-semibold cursor-pointer transition-colors" :class="activeTab === 'languages' ? 'bg-slate-blue text-white' : 'text-ink-muted hover:text-ink'" @click="setTab('languages')">
                 Ngôn ngữ ({{ languages.length }})
               </button>
-              <button type="button" role="tab" :aria-selected="activeTab === 'uel'" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-[12px] font-semibold cursor-pointer transition-colors shadow-sm" :class="activeTab === 'uel' ? 'bg-uel-navy text-white' : 'text-uel-navy hover:bg-uel-tint'" @click="setTab('uel')">
+              <button type="button" role="tab" :aria-selected="activeTab === 'uel'" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-[17px] font-semibold cursor-pointer transition-colors shadow-sm" :class="activeTab === 'uel' ? 'bg-uel-navy text-white' : 'text-uel-navy hover:bg-uel-tint'" @click="setTab('uel')">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
                 Học phần UEL ({{ uelCount }})
               </button>
             </div>
 
             <div class="inline-flex flex-wrap items-center gap-1.5" aria-label="Bộ lọc kệ">
-              <button v-for="d in filterDefs" :key="d.id" type="button" class="px-3 py-1 rounded-full text-[12px] font-semibold cursor-pointer transition-colors" :class="shelfFilter === d.id ? (activeTab === 'uel' ? 'bg-uel-tint text-uel-navy border border-uel-navy/35' : 'bg-slate-tint text-slate-blue border border-slate-blue/30') : 'bg-white text-ink-muted border border-dashed border-[#CBD5E1] hover:border-slate-blue'" @click="setFilter(d.id)">
+              <button v-for="d in filterDefs" :key="d.id" type="button" class="px-3 py-1 rounded-full text-[17px] font-semibold cursor-pointer transition-colors" :class="shelfFilter === d.id ? (activeTab === 'uel' ? 'bg-uel-tint text-uel-navy border border-uel-navy/35' : 'bg-slate-tint text-slate-blue border border-slate-blue/30') : 'bg-white text-ink-muted border border-dashed border-[#CBD5E1] hover:border-slate-blue'" @click="setFilter(d.id)">
                 {{ d.label }}
               </button>
             </div>
           </div>
 
-          <button v-if="showToggleButton" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-paper-card border-2 border-dashed text-[12px] font-semibold cursor-pointer transition-colors self-start lg:self-auto shrink-0" :class="activeTab === 'uel' ? 'hover:bg-uel-tint border-uel-navy/50 text-uel-navy' : 'hover:bg-slate-tint border-slate-blue/45 text-slate-blue'" @click="toggleShowAllShelf">
+          <button v-if="showToggleButton" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-paper-card border-2 border-dashed text-[17px] font-semibold cursor-pointer transition-colors self-start lg:self-auto shrink-0" :class="activeTab === 'uel' ? 'hover:bg-uel-tint border-uel-navy/50 text-uel-navy' : 'hover:bg-slate-tint border-slate-blue/45 text-slate-blue'" @click="toggleShowAllShelf">
             {{ showAllLabel }}
           </button>
         </div>
 
-        <p v-if="loading" class="py-10 text-center font-mono text-[12px] text-ink-muted">Đang bày kệ sách…</p>
+        <p v-if="loading" class="py-10 text-center font-mono text-[17px] text-ink-muted">Đang bày kệ sách…</p>
         <p v-else-if="loadError" class="py-10 text-center text-[14px] text-[#B91C1C]">{{ loadError }}</p>
 
         <div v-else id="domains-stage" class="relative mt-1">
@@ -987,12 +987,12 @@ onUnmounted(() => {
                         <img v-if="item.cover" :src="item.cover" :alt="`Bìa ${item.title}`" class="w-full h-full object-cover group-hover:scale-105 transition-transform" @error="($event.target as HTMLImageElement).style.display = 'none'" />
                         <div v-else class="w-full h-full flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-white to-slate-tint">
                           <span class="text-4xl" aria-hidden="true">{{ item.flag || '📚' }}</span>
-                          <span class="font-mono text-[10px] font-bold tracking-widest" :style="{ color: item.accent }">{{ item.code }} · LANGUAGE</span>
+                          <span class="font-mono text-[15px] font-bold tracking-widest" :style="{ color: item.accent }">{{ item.code }} · LANGUAGE</span>
                         </div>
-                        <span class="absolute top-2 left-2 font-mono text-[10px] px-2 py-0.5 rounded-full border shadow-sm" :class="item.bookCount > 0 ? 'bg-sage-tint text-sage-green border-sage-green/30' : 'bg-paper-card text-ink-muted border-[#CBD5E1]'" :style="item.bookCount > 0 ? {} : {}">
+                        <span class="absolute top-2 left-2 font-mono text-[15px] px-2 py-0.5 rounded-full border shadow-sm" :class="item.bookCount > 0 ? 'bg-sage-tint text-sage-green border-sage-green/30' : 'bg-paper-card text-ink-muted border-[#CBD5E1]'" :style="item.bookCount > 0 ? {} : {}">
                           {{ item.bookCount > 0 ? `${String(item.bookCount).padStart(2, '0')} Sách` : 'Chờ sách' }}
                         </span>
-                        <span v-if="item.bookCount > 0" class="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-wash text-amber-gold border border-brass-gold font-mono text-[10px] shadow-sm" title="Kệ đã có sách">
+                        <span v-if="item.bookCount > 0" class="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-wash text-amber-gold border border-brass-gold font-mono text-[15px] shadow-sm" title="Kệ đã có sách">
                           <span>Có sách ★</span>
                         </span>
                       </div>
@@ -1001,15 +1001,15 @@ onUnmounted(() => {
                     <div class="pt-2.5 pb-1 px-1 flex-1 flex flex-col gap-2">
                       <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                          <p class="font-mono text-[10px] uppercase tracking-wider font-bold" :style="{ color: item.accent }">{{ item.kind === 'domain' ? `Lĩnh vực · ${item.roman}` : `${item.code} · Ngôn ngữ` }}</p>
+                          <p class="font-mono text-[15px] uppercase tracking-wider font-bold" :style="{ color: item.accent }">{{ item.kind === 'domain' ? `Lĩnh vực · ${item.roman}` : `${item.code} · Ngôn ngữ` }}</p>
                           <h3 class="font-display text-[18px] leading-snug font-bold text-ink group-hover:text-uel-navy transition-colors line-clamp-2">{{ item.title }}</h3>
                         </div>
-                        <button type="button" class="pin-star-btn w-6 h-6 rounded-full bg-paper-card border flex items-center justify-center text-[12px] shrink-0 cursor-pointer shadow-sm" :class="isPinned(item.key) ? 'border-brass-gold text-amber-gold' : 'border-[#CBD5E1] text-ink-muted hover:text-amber-gold'" :aria-pressed="isPinned(item.key)" :title="isPinned(item.key) ? 'Bỏ ghim' : 'Ghim kệ này'" :aria-label="isPinned(item.key) ? `Bỏ ghim ${item.title}` : `Ghim ${item.title}`" @click.stop="togglePin(item.key)">
+                        <button type="button" class="pin-star-btn w-6 h-6 rounded-full bg-paper-card border flex items-center justify-center text-[17px] shrink-0 cursor-pointer shadow-sm" :class="isPinned(item.key) ? 'border-brass-gold text-amber-gold' : 'border-[#CBD5E1] text-ink-muted hover:text-amber-gold'" :aria-pressed="isPinned(item.key)" :title="isPinned(item.key) ? 'Bỏ ghim' : 'Ghim kệ này'" :aria-label="isPinned(item.key) ? `Bỏ ghim ${item.title}` : `Ghim ${item.title}`" @click.stop="togglePin(item.key)">
                           {{ isPinned(item.key) ? '★' : '☆' }}
                         </button>
                       </div>
-                      <p class="text-[12px] leading-relaxed text-ink-muted line-clamp-2">{{ item.description }}</p>
-                      <div class="mt-auto pt-2 border-t border-dashed border-[#CBD5E1] flex items-center justify-between gap-2 font-mono text-[10px]">
+                      <p class="text-[17px] leading-relaxed text-ink-muted line-clamp-2">{{ item.description }}</p>
+                      <div class="mt-auto pt-2 border-t border-dashed border-[#CBD5E1] flex items-center justify-between gap-2 font-mono text-[15px]">
                         <span class="text-sepia-ink">{{ String(item.bookCount).padStart(2, '0') }} đầu sách</span>
                         <span class="text-uel-navy tabular-nums inline-flex items-center gap-1">{{ item.bookCount > 0 ? 'Mở nhanh danh sách' : 'Đang chờ sách' }}<span class="group-hover:translate-x-1 transition-transform">→</span></span>
                       </div>
@@ -1017,7 +1017,7 @@ onUnmounted(() => {
                   </div>
                 </div>
               </article>
-              <p v-if="!visibleShelfItems.length" class="col-span-full py-8 text-center font-mono text-[12px] text-ink-muted">Chưa có kệ nào phù hợp bộ lọc này.</p>
+              <p v-if="!visibleShelfItems.length" class="col-span-full py-8 text-center font-mono text-[17px] text-ink-muted">Chưa có kệ nào phù hợp bộ lọc này.</p>
             </template>
 
             <!-- UEL lecture notebook cards -->
@@ -1045,10 +1045,10 @@ onUnmounted(() => {
                     <span class="uel-washi-strip" aria-hidden="true" />
 
                     <div class="flex items-center justify-between gap-2 pb-2 pt-0.5">
-                      <span class="px-2.5 py-0.5 rounded-full bg-uel-tint text-uel-navy border border-dashed border-uel-navy/45 font-mono text-[10px] shadow-sm">
+                      <span class="px-2.5 py-0.5 rounded-full bg-uel-tint text-uel-navy border border-dashed border-uel-navy/45 font-mono text-[15px] shadow-sm">
                         Học phần · {{ course.credits }} TC
                       </span>
-                      <button type="button" class="pin-star-btn w-6 h-6 rounded-full bg-paper-card border flex items-center justify-center text-[12px] shrink-0 cursor-pointer shadow-sm" :class="isPinned(`uel:${course.slug}`) ? 'border-brass-gold text-amber-gold' : 'border-[#CBD5E1] text-ink-muted hover:text-amber-gold'" :aria-pressed="isPinned(`uel:${course.slug}`)" :title="isPinned(`uel:${course.slug}`) ? 'Bỏ ghim học phần' : 'Ghim học phần đang học'" :aria-label="isPinned(`uel:${course.slug}`) ? `Bỏ ghim ${course.title}` : `Ghim ${course.title}`" @click.stop="togglePin(`uel:${course.slug}`)">
+                      <button type="button" class="pin-star-btn w-6 h-6 rounded-full bg-paper-card border flex items-center justify-center text-[17px] shrink-0 cursor-pointer shadow-sm" :class="isPinned(`uel:${course.slug}`) ? 'border-brass-gold text-amber-gold' : 'border-[#CBD5E1] text-ink-muted hover:text-amber-gold'" :aria-pressed="isPinned(`uel:${course.slug}`)" :title="isPinned(`uel:${course.slug}`) ? 'Bỏ ghim học phần' : 'Ghim học phần đang học'" :aria-label="isPinned(`uel:${course.slug}`) ? `Bỏ ghim ${course.title}` : `Ghim ${course.title}`" @click.stop="togglePin(`uel:${course.slug}`)">
                         {{ isPinned(`uel:${course.slug}`) ? '★' : '☆' }}
                       </button>
                     </div>
@@ -1064,14 +1064,14 @@ onUnmounted(() => {
                         <div class="flex-1 p-2.5 sm:p-3 flex flex-col justify-between gap-2.5 relative">
                           <div class="flex items-center justify-between gap-2">
                             <span class="px-1.5 py-0.5 rounded-[5px] bg-paper-card/90 border border-kraft-edge/70 font-mono text-[10px] text-sepia-ink">SỔ TAY HỌC PHẦN</span>
-                            <span v-if="course.completed" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-wash text-amber-gold border border-brass-gold font-mono text-[10px] shadow-sm">
+                            <span v-if="course.completed" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-wash text-amber-gold border border-brass-gold font-mono text-[12px] shadow-sm">
                               <img src="/assets/atelier/wax-seal-gold.webp" alt="" aria-hidden="true" class="w-3.5 h-3.5 object-contain" />
                               <span>Đạt ★</span>
                             </span>
                             <span v-else-if="course.materials.length" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-paper-card/90 text-uel-navy border border-uel-navy/25 font-mono text-[10px]">
                               <span class="w-1.5 h-1.5 rounded-full bg-uel-navy"></span><span>Đang học</span>
                             </span>
-                            <span v-else class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-paper-card/90 text-uel-navy border border-uel-navy/25 font-mono text-[10px]">
+                            <span v-else class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-paper-card/90 text-uel-navy border border-uel-navy/25 font-mono text-[15px]">
                               <span>Chờ giáo trình</span>
                             </span>
                           </div>
@@ -1079,7 +1079,7 @@ onUnmounted(() => {
                           <div class="rounded-[8px] bg-paper-card/95 border border-dashed border-kraft-edge px-3 py-2.5 shadow-sm space-y-2">
                             <h3 class="font-display text-[15px] sm:text-base font-bold text-ink group-hover:text-uel-navy transition-colors leading-snug">{{ course.title }}</h3>
                             <div class="pt-1.5 border-t border-dotted border-kraft-edge/70 flex flex-wrap gap-1">
-                              <span v-for="k in [...new Set(course.materials.map((m) => m.kind))]" :key="k" class="px-1.5 py-0.5 rounded-[4px] bg-paper-cream border border-kraft-edge/60 font-mono text-[10px] text-sepia-ink leading-none">{{ k }}</span>
+                              <span v-for="k in [...new Set(course.materials.map((m) => m.kind))]" :key="k" class="px-1.5 py-0.5 rounded-[4px] bg-paper-cream border border-kraft-edge/60 font-mono text-[15px] text-sepia-ink leading-none">{{ k }}</span>
                             </div>
                           </div>
 
@@ -1087,15 +1087,15 @@ onUnmounted(() => {
                             <div class="flex-1 h-1.5 rounded-full bg-paper-card/85 border border-kraft-edge/40 overflow-hidden">
                               <div class="h-full rounded-full" :class="course.completed ? 'bg-sage-green' : 'bg-uel-navy'" :style="{ width: course.progressPct + '%' }" />
                             </div>
-                            <span class="font-mono text-[10px] text-sepia-ink tabular-nums">{{ course.progressPct }}%</span>
+                            <span class="font-mono text-[15px] text-sepia-ink tabular-nums">{{ course.progressPct }}%</span>
                           </div>
                         </div>
                       </div>
                     </div>
 
                     <div class="pt-2.5 pb-1 px-1 flex-1 flex flex-col justify-between gap-2">
-                      <p class="text-[12px] leading-relaxed text-ink-muted line-clamp-2">{{ course.desc }}</p>
-                      <div class="pt-2 border-t border-dashed border-[#CBD5E1] flex items-center justify-between gap-2 font-mono text-[10px]">
+                      <p class="text-[17px] leading-relaxed text-ink-muted line-clamp-2">{{ course.desc }}</p>
+                      <div class="pt-2 border-t border-dashed border-[#CBD5E1] flex items-center justify-between gap-2 font-mono text-[15px]">
                         <span class="text-sepia-ink">{{ course.materials.length }} tài liệu</span>
                         <span class="text-uel-navy tabular-nums">{{ course.materialSummary || 'Chờ import giáo trình' }} →</span>
                       </div>
@@ -1109,7 +1109,7 @@ onUnmounted(() => {
                   <span class="atelier-clip" aria-hidden="true" />
                   <div class="atelier-sheet relative overflow-hidden p-6 sm:p-8 text-center flex flex-col items-center gap-3">
                     <div class="flex flex-col items-center gap-3 px-4 py-2">
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-uel-tint text-uel-navy border border-dashed border-uel-navy/45 font-mono text-[10px]">Học phần UEL (0)</span>
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-uel-tint text-uel-navy border border-dashed border-uel-navy/45 font-mono text-[15px]">Học phần UEL (0)</span>
                       <h3 class="font-display text-[20px] leading-snug font-bold text-ink">Chưa có học phần UEL nào</h3>
                       <p class="text-[13px] leading-relaxed text-ink-muted max-w-sm text-pretty">Kệ học phần đang trống. Có slide hay đề ôn UEL muốn chia sẻ? Gửi đóng góp để học phần đầu tiên được đưa lên kệ nhé.</p>
                       <button type="button" class="btn-gradient-indigo inline-flex items-center justify-center px-5 py-2.5 mt-1 rounded-full text-white font-body text-[13px] font-semibold cursor-pointer" @click="router.push('/contribute')">
@@ -1119,7 +1119,7 @@ onUnmounted(() => {
                   </div>
                 </div>
               </div>
-              <p v-else-if="!visibleUelCourses.length" class="col-span-full py-8 text-center font-mono text-[12px] text-ink-muted">Chưa có học phần nào phù hợp bộ lọc này.</p>
+              <p v-else-if="!visibleUelCourses.length" class="col-span-full py-8 text-center font-mono text-[17px] text-ink-muted">Chưa có học phần nào phù hợp bộ lọc này.</p>
             </template>
           </div>
         </div>
@@ -1143,23 +1143,23 @@ onUnmounted(() => {
               <img v-else-if="drawerItem?.cover" :src="drawerItem.cover" :alt="`Bìa ${drawerTitle}`" class="w-full h-full object-cover" @error="($event.target as HTMLImageElement).style.display = 'none'" />
               <div v-else-if="drawerItem" class="w-full h-full flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-white to-slate-tint">
                 <span class="text-4xl" aria-hidden="true">{{ drawerItem.flag || '📚' }}</span>
-                <span class="font-mono text-[10px] font-bold tracking-widest" :style="{ color: drawerItem.accent }">{{ drawerItem.code }} · LANGUAGE</span>
+                <span class="font-mono text-[15px] font-bold tracking-widest" :style="{ color: drawerItem.accent }">{{ drawerItem.code }} · LANGUAGE</span>
               </div>
             </div>
 
-            <span class="mt-4 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-dashed font-mono text-[10px]" :class="drawerKind === 'uel' ? 'bg-uel-tint text-uel-navy border-uel-navy/45' : 'bg-slate-tint text-slate-blue border-slate-blue/40'">
+            <span class="mt-4 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-dashed font-mono text-[15px]" :class="drawerKind === 'uel' ? 'bg-uel-tint text-uel-navy border-uel-navy/45' : 'bg-slate-tint text-slate-blue border-slate-blue/40'">
               {{ drawerKind === 'uel' ? `Học phần UEL · ${drawerCourse?.credits} tín chỉ` : drawerKind === 'domain' ? 'Lĩnh vực chuyên ngành' : 'Ngôn ngữ' }}
             </span>
             <h3 class="font-display text-[20px] leading-snug font-bold text-ink mt-1.5">{{ drawerTitle }}</h3>
-            <p class="text-[12px] leading-relaxed text-ink-muted mt-1">{{ drawerDesc }}</p>
+            <p class="text-[17px] leading-relaxed text-ink-muted mt-1">{{ drawerDesc }}</p>
 
             <div v-if="drawerProgressPct !== null" class="pt-3 flex items-center gap-2">
               <div class="flex-1 h-2 rounded-full bg-kraft-deep overflow-hidden">
                 <div class="h-full rounded-full bg-uel-navy" :style="{ width: drawerProgressPct + '%' }" />
               </div>
-              <span class="font-mono text-[10px] text-uel-navy tabular-nums">{{ drawerProgressPct }}%</span>
+              <span class="font-mono text-[15px] text-uel-navy tabular-nums">{{ drawerProgressPct }}%</span>
             </div>
-            <p v-else-if="drawerItem" class="pt-3 font-mono text-[10px] text-ink-muted">{{ drawerItem.bookCount }} đầu sách trên kệ này</p>
+            <p v-else-if="drawerItem" class="pt-3 font-mono text-[15px] text-ink-muted">{{ drawerItem.bookCount }} đầu sách trên kệ này</p>
           </div>
 
           <div class="md:col-span-8 flex flex-col max-h-[560px]">
@@ -1169,7 +1169,7 @@ onUnmounted(() => {
             </div>
 
             <div class="flex-1 overflow-y-auto p-5 space-y-3">
-              <p v-if="drawerLoading" class="py-6 text-center font-mono text-[12px] text-ink-muted">Đang mở ngăn kéo…</p>
+              <p v-if="drawerLoading" class="py-6 text-center font-mono text-[17px] text-ink-muted">Đang mở ngăn kéo…</p>
 
               <template v-else-if="drawerCourse">
                 <template v-if="drawerCourse.materials.length">
@@ -1184,11 +1184,11 @@ onUnmounted(() => {
                       <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                           <p class="text-[14px] font-semibold text-ink">{{ m.title }}</p>
-                          <p class="font-mono text-[10px] text-sepia-ink mt-0.5">{{ m.kind }}</p>
+                          <p class="font-mono text-[15px] text-sepia-ink mt-0.5">{{ m.kind }}</p>
                         </div>
                         <div class="flex flex-col items-end gap-0.5 shrink-0">
-                          <span class="font-mono text-[10px] tabular-nums" :class="m.progress >= 100 ? 'text-sage-green' : 'text-uel-navy'">{{ m.progress }}%</span>
-                          <span class="font-mono text-[10px] font-semibold text-uel-navy">Mở mục lục →</span>
+                          <span class="font-mono text-[15px] tabular-nums" :class="m.progress >= 100 ? 'text-sage-green' : 'text-uel-navy'">{{ m.progress }}%</span>
+                          <span class="font-mono text-[15px] font-semibold text-uel-navy">Mở mục lục →</span>
                         </div>
                       </div>
                       <div class="mt-2 h-1.5 rounded-full bg-kraft-deep overflow-hidden">
@@ -1202,23 +1202,23 @@ onUnmounted(() => {
                       <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                           <p class="text-[14px] font-semibold text-ink">{{ m.title }}</p>
-                          <p class="font-mono text-[10px] text-sepia-ink mt-0.5">{{ m.kind }}</p>
+                          <p class="font-mono text-[15px] text-sepia-ink mt-0.5">{{ m.kind }}</p>
                         </div>
-                        <span class="font-mono text-[10px] tabular-nums shrink-0" :class="m.progress >= 100 ? 'text-sage-green' : 'text-uel-navy'">{{ m.progress }}%</span>
+                        <span class="font-mono text-[15px] tabular-nums shrink-0" :class="m.progress >= 100 ? 'text-sage-green' : 'text-uel-navy'">{{ m.progress }}%</span>
                       </div>
                       <div class="mt-2 h-1.5 rounded-full bg-kraft-deep overflow-hidden">
                         <div class="h-full rounded-full" :class="m.progress >= 100 ? 'bg-sage-green' : 'bg-uel-navy'" :style="{ width: m.progress + '%' }" />
                       </div>
                     </div>
                   </template>
-                  <p class="text-[12px] text-ink-muted pt-1">
+                  <p class="text-[17px] text-ink-muted pt-1">
                     {{ drawerBookSlug ? 'Bấm vào một mục để mở mục lục sách và học theo từng chương.' : 'Tài liệu học phần đang được số hoá vào kho — bấm mục bất kỳ để xem tiến độ học của bạn.' }}
                   </p>
                 </template>
                 <div v-else class="rounded-lg border border-dashed border-uel-navy/30 bg-white px-4 py-4 text-center space-y-2">
                   <p class="text-[14px] font-semibold text-ink">Học phần đang chờ import giáo trình</p>
-                  <p class="text-[12px] text-ink-muted">Giáo trình và mục ôn tập sẽ xuất hiện tại đây khi được số hoá vào kho.</p>
-                  <button v-if="drawerBookSlug" type="button" class="inline-flex items-center justify-center px-4 py-2 rounded-full bg-uel-navy text-white text-[12px] font-semibold cursor-pointer" @click="goToBook(drawerBookSlug)">
+                  <p class="text-[17px] text-ink-muted">Giáo trình và mục ôn tập sẽ xuất hiện tại đây khi được số hoá vào kho.</p>
+                  <button v-if="drawerBookSlug" type="button" class="inline-flex items-center justify-center px-4 py-2 rounded-full bg-uel-navy text-white text-[17px] font-semibold cursor-pointer" @click="goToBook(drawerBookSlug)">
                     Mở trang sách →
                   </button>
                 </div>
@@ -1230,24 +1230,24 @@ onUnmounted(() => {
                     <img :src="b.cover" :alt="`Bìa ${b.title}`" class="w-11 h-14 rounded object-cover border border-ink/10 shrink-0" @error="($event.target as HTMLImageElement).style.display = 'none'" />
                     <div class="min-w-0 flex-1">
                       <p class="text-[14px] font-semibold text-ink">{{ b.title }}</p>
-                      <p class="text-[12px] text-ink-muted mt-0.5 line-clamp-2">{{ b.description || b.author }}</p>
-                      <p class="font-mono text-[10px] text-sepia-ink mt-1 tabular-nums">{{ b.chapterCount }} chương · {{ b.totalQuestions }} quiz · {{ b.totalFlashcards }} flashcard</p>
+                      <p class="text-[17px] text-ink-muted mt-0.5 line-clamp-2">{{ b.description || b.author }}</p>
+                      <p class="font-mono text-[15px] text-sepia-ink mt-1 tabular-nums">{{ b.chapterCount }} chương · {{ b.totalQuestions }} quiz · {{ b.totalFlashcards }} flashcard</p>
                     </div>
-                    <span class="font-mono text-[10px] text-slate-blue shrink-0">Mở →</span>
+                    <span class="font-mono text-[15px] text-slate-blue shrink-0">Mở →</span>
                   </div>
                 </button>
-                <p v-if="!drawerBooks.length" class="py-6 text-center text-[12px] text-ink-muted">Kệ này đang chờ sách mới. Quay lại sau nhé!</p>
+                <p v-if="!drawerBooks.length" class="py-6 text-center text-[17px] text-ink-muted">Kệ này đang chờ sách mới. Quay lại sau nhé!</p>
               </template>
             </div>
 
             <div class="px-5 py-3 border-t border-dashed border-kraft-edge bg-paper-cream/70 flex items-center justify-end">
-              <button v-if="drawerKind !== 'uel'" type="button" class="font-mono text-[10px] text-uel-navy hover:underline cursor-pointer" @click="drawerFullPage">
+              <button v-if="drawerKind !== 'uel'" type="button" class="font-mono text-[15px] text-uel-navy hover:underline cursor-pointer" @click="drawerFullPage">
                 Mở trang đầy đủ →
               </button>
-              <button v-else-if="drawerBookSlug" type="button" class="font-mono text-[10px] text-uel-navy font-semibold hover:underline cursor-pointer" @click="goToBook(drawerBookSlug)">
+              <button v-else-if="drawerBookSlug" type="button" class="font-mono text-[15px] text-uel-navy font-semibold hover:underline cursor-pointer" @click="goToBook(drawerBookSlug)">
                 {{ drawerCourse?.materialSummary || 'Mở mục lục sách' }} →
               </button>
-              <span v-else class="font-mono text-[10px] text-ink-muted">{{ drawerCourse?.materialSummary || 'Đang chờ import giáo trình' }}</span>
+              <span v-else class="font-mono text-[15px] text-ink-muted">{{ drawerCourse?.materialSummary || 'Đang chờ import giáo trình' }}</span>
             </div>
           </div>
         </div>
@@ -1260,7 +1260,7 @@ onUnmounted(() => {
         <div class="absolute inset-3 rounded-lg border border-dashed border-kraft-edge/75 pointer-events-none" aria-hidden="true" />
 
         <div class="relative z-10 max-w-md mx-auto text-center px-6 py-7 space-y-3">
-          <div class="inline-flex items-center px-3 py-1 rounded-full bg-paper-card/90 border border-slate-blue/25 font-mono text-[10px] uppercase tracking-wider text-slate-blue shadow-sm">
+          <div class="inline-flex items-center px-3 py-1 rounded-full bg-paper-card/90 border border-slate-blue/25 font-mono text-[15px] uppercase tracking-wider text-slate-blue shadow-sm">
             Cùng xây thư viện
           </div>
           <h3 id="contribute-heading" class="font-display text-[24px] leading-[30px] font-bold text-ink text-balance">

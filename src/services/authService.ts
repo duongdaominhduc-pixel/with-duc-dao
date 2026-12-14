@@ -65,7 +65,17 @@ export async function signIn(email: string, password: string): Promise<AuthActio
       password,
     });
     if (error) {
+      const message = error.message.toLowerCase();
+      if (message.includes('email not confirmed')) {
+        return { ok: false, message: 'Vui lòng xác nhận email trước khi đăng nhập.' };
+      }
+      if (message.includes('fetch') || message.includes('network') || message.includes('api key')) {
+        return { ok: false, message: 'Không thể kết nối máy chủ đăng nhập. Vui lòng thử lại sau.' };
+      }
       return { ok: false, message: 'Email hoặc mật khẩu chưa chính xác.' };
+    }
+    if (!data.session) {
+      return { ok: false, message: 'Đăng nhập chưa tạo được phiên làm việc. Vui lòng thử lại.' };
     }
     return { ok: true, session: data.session };
   } catch {
@@ -135,8 +145,13 @@ export async function signUp(
 }
 
 export async function getSession(): Promise<Session | null> {
-  const { data } = await supabase.auth.getSession();
-  return data.session;
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data.session;
+  } catch {
+    // A temporary network failure must not abort router navigation.
+    return null;
+  }
 }
 
 export async function getMyProfile(userId: string): Promise<UserProfile | null> {
