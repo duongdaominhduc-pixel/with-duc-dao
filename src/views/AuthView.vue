@@ -3,6 +3,7 @@ import { ref, nextTick, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import ParallaxSky from '../components/ParallaxSky.vue';
 import { preloadHomeAssets } from '../lib/assetPreloader';
+import { publicAssetUrl } from '../lib/publicAsset';
 import { verifyInviteCode, signIn, signUp } from '../services/authService';
 
 const AUTH_DRAFT_KEY = 'withducdao_auth_draft';
@@ -200,13 +201,13 @@ async function handleSignUp() {
 
     <aside class="hidden lg:flex lg:col-span-5 h-full min-h-[100dvh] bg-[#EEF3F8]/90 backdrop-blur-sm border-r border-[rgba(30,36,43,0.1)] p-10 xl:p-14 flex-col justify-between relative z-10">
       <div class="flex items-center gap-3 text-[#1E242B]">
-        <img src="/assets/logo.webp" alt="Logo WithĐứcĐào" class="w-10 h-10 rounded-xl object-cover border border-[rgba(30,36,43,0.1)] shadow-sm" />
+        <img :src="publicAssetUrl('assets/logo.webp')" alt="Logo WithĐứcĐào" class="w-10 h-10 rounded-xl object-cover border border-[rgba(30,36,43,0.1)] shadow-sm" />
         <span class="font-serif-display text-[28px] font-semibold">WithĐứcĐào</span>
       </div>
 
       <div class="space-y-6">
         <div class="bg-white p-3 rounded-2xl border border-[rgba(30,36,43,0.1)] shadow-sm">
-          <img src="/assets/hero-atelier.webp" alt="Không gian học tập WithĐứcĐào" class="w-full aspect-[4/3] object-cover rounded-xl" />
+          <img :src="publicAssetUrl('assets/hero-atelier.webp')" alt="Không gian học tập WithĐứcĐào" class="w-full aspect-[4/3] object-cover rounded-xl" />
         </div>
         <blockquote class="font-serif-display text-3xl leading-snug text-[#1E242B]">
           “Không gian ôn tập riêng tư <span class="italic text-[#3B66A8]">dành cho Đức Đào và bạn bè.</span>”
@@ -222,7 +223,7 @@ async function handleSignUp() {
     <main class="auth-main relative z-10 lg:col-span-7 min-h-[100dvh] flex flex-col justify-between p-5 sm:p-8 md:p-12">
       <div class="flex items-center justify-between lg:justify-end">
         <div class="lg:hidden flex items-center gap-2.5">
-          <img src="/assets/logo.webp" alt="" class="w-8 h-8 rounded-lg object-cover" />
+          <img :src="publicAssetUrl('assets/logo.webp')" alt="" class="w-8 h-8 rounded-lg object-cover" />
           <span class="font-serif-display text-2xl font-semibold text-[#1E242B]">WithĐứcĐào</span>
         </div>
         <span id="preload-status" class="font-mono text-xs text-[#4B745D] bg-[#ECFDF5] px-3 py-1 rounded-full">

@@ -19,6 +19,7 @@ import { useSkinStore } from '../stores/skinStore';
 import type { LanguageItem } from '../lib/languages';
 import { UEL_DEFAULT_PINNED, type UelCourse } from '../lib/uElCourses';
 import { getUelCourses } from '../services/uelService';
+import { publicAssetUrl } from '../lib/publicAsset';
 
 const router = useRouter();
 const { getPoseSrc, handlePoseError } = useSkinStore();
@@ -97,7 +98,7 @@ const shelfItems = computed<ShelfItem[]>(() => [
     description: l.description,
     accent: l.accent_color,
     bookCount: l.bookCount,
-    cover: l.coverImage ? encodeURI(l.coverImage) : '',
+    cover: l.coverImage ? publicAssetUrl(l.coverImage) : '',
     code: l.code,
     flag: l.flag,
     booksPreview: previewTitles('language', l.slug),
@@ -210,7 +211,7 @@ const displayName = computed(() => {
 
 // --- Balcony & chibi intro ---
 // Ban công cố định buổi sáng — không còn chế độ Chiều/Tối.
-const BALCONY_DAY = '/assets/atelier/balcony-day.webp';
+const BALCONY_DAY = publicAssetUrl('assets/atelier/balcony-day.webp');
 // Chibi intro (copy nguyên xi từ web cũ 742bc81): bước vào -> vẫy tay (text hiện) -> ngồi học (text 2)
 const stagePhase = ref<'idle-hidden' | 'walking' | 'waving' | 'idle'>('idle-hidden');
 const activePose = ref<'walk' | 'hi' | 'study'>('walk');
@@ -511,7 +512,7 @@ const drawerBooks = computed<DrawerBook[]>(() => {
         title: b.title,
         author: b.author,
         description: b.description,
-        cover: resolveBookCover(b.slug, b.cover ? encodeURI(b.cover) : undefined),
+        cover: resolveBookCover(b.slug, b.cover),
         chapterCount: chs.length,
         totalQuestions: chs.reduce((s, c) => s + (c.questionCount || 0), 0),
         totalFlashcards: chs.reduce((s, c) => s + (c.flashcardCount || 0), 0),
@@ -751,20 +752,20 @@ onUnmounted(() => {
       <!-- 2. 3-COLUMN TRIPTYCH SCRAPBOOK BENTO BOARD -->
       <section id="retention" class="scroll-mt-24 relative rounded-xl border-2 border-kraft-edge bg-paper-cream shadow-lg overflow-visible" aria-labelledby="retention-heading">
         <div class="w-full overflow-hidden rounded-t-xl -mb-2 relative z-20 pointer-events-none select-none" aria-hidden="true">
-          <img src="/assets/atelier/awning-scalloped.webp" alt="" class="w-full h-12 sm:h-16 object-cover object-top mix-blend-multiply" />
+          <img :src="publicAssetUrl('assets/atelier/awning-scalloped.webp')" alt="" class="w-full h-12 sm:h-16 object-cover object-top mix-blend-multiply" />
         </div>
 
         <div class="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <!-- COL 1: Nhịp học hàng tuần -->
           <article class="lg:col-span-4 relative rounded-lg bg-paper-card border-2 border-dashed border-kraft-edge p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm">
             <button type="button" :title="`Mở sổ tem tháng ${stampMonthLabel}`" class="hidden sm:flex items-center justify-center absolute -top-4 right-3 z-20 rotate-6 select-none cursor-pointer hover:scale-105 transition-transform w-11 h-16" @click="showStampModal = true">
-              <img src="/assets/atelier/kraft-tag.webp" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none" />
+              <img :src="publicAssetUrl('assets/atelier/kraft-tag.webp')" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none" />
               <span class="absolute top-[60%] left-1/2 -translate-x-1/2 -translate-y-1/2 px-1 py-0.5 rounded-sm bg-[#80391E]/95 font-mono text-[15px] text-white leading-tight text-center whitespace-pre-line">{{ stampMonthLabel.replace(' ', '\n') }}</span>
             </button>
 
             <div class="flex items-center gap-3 pr-10">
               <div class="w-14 h-14 rounded-full bg-amber-wash/70 border-2 border-dashed border-brass-gold flex items-center justify-center shrink-0 shadow-sm">
-                <img src="/assets/atelier/mascot-flame-sprout.webp" alt="" aria-hidden="true" class="w-9 h-9 object-contain mix-blend-multiply pointer-events-none select-none" />
+                <img :src="publicAssetUrl('assets/atelier/mascot-flame-sprout.webp')" alt="" aria-hidden="true" class="w-9 h-9 object-contain mix-blend-multiply pointer-events-none select-none" />
               </div>
               <div>
                 <p class="font-mono text-[15px] uppercase tracking-wider text-amber-gold">Nhịp học hàng tuần</p>
@@ -788,12 +789,12 @@ onUnmounted(() => {
               <div class="grid grid-cols-7 gap-1">
                 <template v-for="day in weekStamps" :key="day.iso">
                   <button v-if="day.isToday" type="button" :title="todayStamped ? 'Hôm nay đã đóng dấu' : 'Bấm để đóng dấu hôm nay'" class="relative aspect-square flex flex-col items-center justify-center -translate-y-0.5 select-none cursor-pointer hover:scale-105 transition-transform" @click="todayStamped = true">
-                    <img :src="(day.done || todayStamped) ? '/assets/atelier/stamp-done.webp' : '/assets/atelier/stamp-today.webp'" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-contain mix-blend-multiply pointer-events-none" />
+                    <img :src="(day.done || todayStamped) ? publicAssetUrl('assets/atelier/stamp-done.webp') : publicAssetUrl('assets/atelier/stamp-today.webp')" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-contain mix-blend-multiply pointer-events-none" />
                     <span class="relative z-10 font-mono text-[15px] font-bold text-ink leading-none">{{ day.label }}</span>
                     <span class="relative z-10 text-[11px] font-bold text-ink mt-0.5 leading-none">{{ (day.done || todayStamped) ? '★' : 'Nay' }}</span>
                   </button>
                   <div v-else class="relative aspect-square flex flex-col items-center justify-center select-none">
-                    <img :src="day.done ? '/assets/atelier/stamp-done.webp' : '/assets/atelier/stamp-pending.webp'" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-contain mix-blend-multiply pointer-events-none" :class="{ 'opacity-60': !day.done }" />
+                    <img :src="day.done ? publicAssetUrl('assets/atelier/stamp-done.webp') : publicAssetUrl('assets/atelier/stamp-pending.webp')" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-contain mix-blend-multiply pointer-events-none" :class="{ 'opacity-60': !day.done }" />
                     <span class="relative z-10 font-mono text-[15px] leading-none" :class="day.done ? 'text-[#2C4A39]' : 'text-sepia-ink'">{{ day.label }}</span>
                     <span class="relative z-10 text-[11px] mt-0.5 leading-none" :class="day.done ? 'text-[#2C4A39]' : 'text-sepia-ink'">{{ day.done ? '★' : '·' }}</span>
                   </div>
@@ -804,7 +805,7 @@ onUnmounted(() => {
             <div class="pt-2.5 border-t border-dashed border-kraft">
               <div class="flex items-center justify-between font-mono text-[15px] text-sepia-ink mb-1.5">
                 <span class="inline-flex items-center gap-1.5">
-                  <img src="/assets/atelier/wax-seal-gold.webp" alt="" aria-hidden="true" class="w-4 h-4 object-contain mix-blend-multiply" />
+                  <img :src="publicAssetUrl('assets/atelier/wax-seal-gold.webp')" alt="" aria-hidden="true" class="w-4 h-4 object-contain mix-blend-multiply" />
                   <span>Cột mốc tuần</span>
                 </span>
                 <span class="text-sage-green tabular-nums">{{ weekDoneCount }} / 7 ngày</span>
@@ -823,7 +824,7 @@ onUnmounted(() => {
             <div class="absolute inset-0 translate-x-1 translate-y-1.5 rounded-lg bg-kraft-deep border border-kraft-edge/70 pointer-events-none" aria-hidden="true" />
             <article class="relative rounded-lg bg-paper-card border border-kraft-edge p-4 sm:p-5 pt-6 flex flex-col justify-between gap-4 shadow-sm flex-1">
               <div class="absolute -top-2 right-4 w-14 h-20 flex items-center justify-center pointer-events-none select-none z-20">
-                <img src="/assets/atelier/bookmark-chapter.webp" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-fill mix-blend-multiply drop-shadow-sm" />
+                <img :src="publicAssetUrl('assets/atelier/bookmark-chapter.webp')" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-fill mix-blend-multiply drop-shadow-sm" />
                 <span class="relative z-10 px-1.5 py-0.5 rounded-sm bg-ink/90 font-mono text-[17px] text-white leading-tight text-center whitespace-pre-line">{{ continueItem ? `CHƯƠNG\n${continueItem.chapterNumber}` : 'CHƯƠNG\n—' }}</span>
               </div>
 
@@ -923,7 +924,7 @@ onUnmounted(() => {
       <section id="bookshelf" class="scroll-mt-24 flex flex-col gap-5" aria-label="Kệ sách">
         <div class="rounded-xl bg-paper-cream/95 border border-dashed border-kraft-edge px-4 py-3 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div class="flex flex-wrap items-center gap-3">
-            <img src="/assets/atelier/pencil-cup.webp" alt="" aria-hidden="true" class="hidden sm:block w-11 h-11 object-contain mix-blend-multiply -my-1 pointer-events-none select-none" />
+            <img :src="publicAssetUrl('assets/atelier/pencil-cup.webp')" alt="" aria-hidden="true" class="hidden sm:block w-11 h-11 object-contain mix-blend-multiply -my-1 pointer-events-none select-none" />
 
             <div role="tablist" aria-label="Phân loại kệ sách" class="inline-flex flex-wrap rounded-md bg-paper-card border-2 border-dashed border-kraft p-1.5 shadow-sm gap-1">
               <button type="button" role="tab" :aria-selected="activeTab === 'domains'" class="px-3.5 py-1.5 rounded text-[17px] font-semibold cursor-pointer transition-colors" :class="activeTab === 'domains' ? 'bg-slate-blue text-white' : 'text-ink-muted hover:text-ink'" @click="setTab('domains')">
@@ -1065,7 +1066,7 @@ onUnmounted(() => {
                           <div class="flex items-center justify-between gap-2">
                             <span class="px-1.5 py-0.5 rounded-[5px] bg-paper-card/90 border border-kraft-edge/70 font-mono text-[10px] text-sepia-ink">SỔ TAY HỌC PHẦN</span>
                             <span v-if="course.completed" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-wash text-amber-gold border border-brass-gold font-mono text-[12px] shadow-sm">
-                              <img src="/assets/atelier/wax-seal-gold.webp" alt="" aria-hidden="true" class="w-3.5 h-3.5 object-contain" />
+                              <img :src="publicAssetUrl('assets/atelier/wax-seal-gold.webp')" alt="" aria-hidden="true" class="w-3.5 h-3.5 object-contain" />
                               <span>Đạt ★</span>
                             </span>
                             <span v-else-if="course.materials.length" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-paper-card/90 text-uel-navy border border-uel-navy/25 font-mono text-[10px]">
@@ -1255,7 +1256,7 @@ onUnmounted(() => {
 
       <!-- 4. CONTRIBUTE BANNER -->
       <section class="relative rounded-xl overflow-hidden border-2 border-dashed border-kraft-edge shadow-lg min-h-[250px] sm:min-h-[280px] flex items-center justify-center bg-paper" aria-labelledby="contribute-heading">
-        <img src="/assets/banner%20g%C3%B3p%20t%C3%A0i%20li%E1%BB%87u.png" alt="Banner đóng góp tài liệu" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none" />
+        <img :src="publicAssetUrl('assets/banner góp tài liệu.png')" alt="Banner đóng góp tài liệu" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none" />
         <div class="absolute inset-0 bg-paper/70 md:bg-paper/25 pointer-events-none" />
         <div class="absolute inset-3 rounded-lg border border-dashed border-kraft-edge/75 pointer-events-none" aria-hidden="true" />
 

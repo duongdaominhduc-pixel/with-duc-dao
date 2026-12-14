@@ -6,6 +6,7 @@ import AppFooter from '../components/AppFooter.vue';
 import ParallaxSky from '../components/ParallaxSky.vue';
 import { useNotificationStore } from '../stores/notificationStore';
 import type { ChangelogTag } from '../types/notifications';
+import { publicAssetUrl } from '../lib/publicAsset';
 
 const PAGE_SIZE = 4;
 
@@ -117,7 +118,7 @@ onMounted(async () => {
             <div class="shrink-0 self-center md:self-auto">
               <div class="w-44 sm:w-48 rounded-2xl bg-[#EEF3F8] border border-[#3B66A8]/20 p-4 text-center shadow-inner rotate-1">
                 <img
-                  src="/assets/logo.webp"
+                  :src="publicAssetUrl('assets/logo.webp')"
                   alt="WithĐứcĐào"
                   class="w-20 h-20 mx-auto rounded-2xl object-cover border border-[#3B66A8]/15 shadow-sm mb-3"
                 />

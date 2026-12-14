@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import CopyrightModal from './CopyrightModal.vue';
+import { publicAssetUrl } from '../lib/publicAsset';
 
 const showCopyright = ref(false);
 </script>
@@ -10,7 +11,7 @@ const showCopyright = ref(false);
     <div class="container-fluid py-6 grid grid-cols-1 lg:grid-cols-12 items-center gap-4 text-sm text-white">
       <!-- Left: Logo -->
       <div class="lg:col-span-3 flex items-center justify-center lg:justify-start gap-2.5">
-        <img src="/assets/logo.webp" alt="" class="w-7 h-7 rounded-lg object-cover border border-white/30" />
+        <img :src="publicAssetUrl('assets/logo.webp')" alt="" class="w-7 h-7 rounded-lg object-cover border border-white/30" />
         <span class="font-serif-display text-xl font-semibold text-white">WithĐứcĐào</span>
       </div>
 

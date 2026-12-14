@@ -5,6 +5,7 @@ import AppFooter from '../components/AppFooter.vue';
 import ParallaxSky from '../components/ParallaxSky.vue';
 import { supabase } from '../lib/supabase';
 import { getSession, profileState } from '../services/authService';
+import { publicAssetUrl } from '../lib/publicAsset';
 
 type ContributionType = 'book' | 'syllabus' | 'quiz_pack' | 'other';
 type ContributionStatus = 'pending' | 'reviewing' | 'approved' | 'rejected';
@@ -256,7 +257,7 @@ onMounted(loadMyContributions);
         <aside class="lg:col-span-5 space-y-5">
           <div class="overflow-hidden rounded-[24px] border border-[rgba(30,36,43,0.12)] bg-white/95 shadow-sm">
             <img
-              :src="encodeURI('./assets/banner góp tài liệu.png')"
+              :src="publicAssetUrl('assets/banner góp tài liệu.png')"
               alt="Đóng góp tài liệu"
               class="w-full aspect-[16/10] object-cover block"
             />

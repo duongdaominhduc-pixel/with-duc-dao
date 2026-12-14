@@ -8,6 +8,7 @@ import {
   type SkinId,
   type SkinPose,
 } from '../lib/skinCatalog';
+import { publicAssetUrl } from '../lib/publicAsset';
 
 const SKIN_STORAGE_KEY = 'withducdao_skin_id';
 
@@ -35,7 +36,7 @@ export function setSkinId(nextId: string | null | undefined): void {
 
 export function getPoseSrc(pose: SkinPose, skinId?: SkinId): string {
   const skin = skinId ? resolveSkinById(skinId) : activeSkin.value;
-  return skin.poses[pose];
+  return publicAssetUrl(skin.poses[pose]);
 }
 
 export function handlePoseError(event: Event, pose: SkinPose, skinId?: SkinId): void {
@@ -45,12 +46,12 @@ export function handlePoseError(event: Event, pose: SkinPose, skinId?: SkinId): 
   const skin = skinId ? resolveSkinById(skinId) : activeSkin.value;
   if (pose === 'card' && img.dataset.fallbackStep !== '1' && skin.id !== DEFAULT_SKIN_ID) {
     img.dataset.fallbackStep = '1';
-    img.src = skin.poses.hi;
+    img.src = publicAssetUrl(skin.poses.hi);
     return;
   }
 
   img.dataset.fallbackApplied = 'true';
-  img.src = SKIN_CATALOG[0].poses[pose];
+  img.src = publicAssetUrl(SKIN_CATALOG[0].poses[pose]);
 }
 
 export function useSkinStore() {

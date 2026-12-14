@@ -1,19 +1,21 @@
 import { useSkinStore } from '../stores/skinStore';
+import { getPoseSrc } from '../stores/skinStore';
+import { publicAssetUrl } from './publicAsset';
 
 const STATIC_HOME_ASSETS = [
-  './assets/withducdao-domain-covers/domain-sql.webp',
-  './assets/withducdao-domain-covers/domain-statistics.webp',
-  './assets/withducdao-domain-covers/domain-product-sense.webp',
-  './assets/withducdao-domain-covers/domain-power-bi.webp',
-  './assets/withducdao-domain-covers/domain-testing.webp',
-  './assets/withducdao-domain-covers/domain-mongodb.webp',
-  './assets/withducdao-domain-covers/domain-cassandra.webp',
-  './assets/withducdao-domain-covers/domain-postgresql.webp',
-  './assets/withducdao-domain-covers/domain-oracle.webp',
-  './assets/withducdao-clouds-pack/02-floating-clouds/cloud-01.webp',
-  './assets/withducdao-clouds-pack/02-floating-clouds/cloud-02.webp',
-  './assets/withducdao-clouds-pack/02-floating-clouds/cloud-03.webp',
-  './assets/withducdao-clouds-pack/02-floating-clouds/cloud-05.webp',
+  publicAssetUrl('assets/withducdao-domain-covers/domain-sql.webp'),
+  publicAssetUrl('assets/withducdao-domain-covers/domain-statistics.webp'),
+  publicAssetUrl('assets/withducdao-domain-covers/domain-product-sense.webp'),
+  publicAssetUrl('assets/withducdao-domain-covers/domain-power-bi.webp'),
+  publicAssetUrl('assets/withducdao-domain-covers/domain-testing.webp'),
+  publicAssetUrl('assets/withducdao-domain-covers/domain-mongodb.webp'),
+  publicAssetUrl('assets/withducdao-domain-covers/domain-cassandra.webp'),
+  publicAssetUrl('assets/withducdao-domain-covers/domain-postgresql.webp'),
+  publicAssetUrl('assets/withducdao-domain-covers/domain-oracle.webp'),
+  publicAssetUrl('assets/withducdao-clouds-pack/02-floating-clouds/cloud-01.webp'),
+  publicAssetUrl('assets/withducdao-clouds-pack/02-floating-clouds/cloud-02.webp'),
+  publicAssetUrl('assets/withducdao-clouds-pack/02-floating-clouds/cloud-03.webp'),
+  publicAssetUrl('assets/withducdao-clouds-pack/02-floating-clouds/cloud-05.webp'),
 ];
 
 let preloaded = false;
@@ -22,7 +24,7 @@ let preloaded = false;
 export async function preloadHomeAssets(): Promise<void> {
   if (preloaded) return;
   const { activeSkin } = useSkinStore();
-  const skinPoses = Object.values(activeSkin.value.poses);
+  const skinPoses = (Object.keys(activeSkin.value.poses) as Array<keyof typeof activeSkin.value.poses>).map((pose) => getPoseSrc(pose));
   const assets = [...skinPoses, ...STATIC_HOME_ASSETS];
 
   await Promise.all(

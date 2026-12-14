@@ -5,6 +5,7 @@ import { getSession, getMyProfile, signOut, profileState } from '../services/aut
 import ProfileModal from './ProfileModal.vue';
 import NotificationBell from './NotificationBell.vue';
 import { getRetentionSummary, retentionSummaryState } from '../services/retentionService';
+import { publicAssetUrl } from '../lib/publicAsset';
 
 const router = useRouter();
 const profile = computed(() => profileState.value);
@@ -34,7 +35,7 @@ async function handleSignOut() {
     <div class="container-fluid h-[72px] flex items-center justify-between gap-4">
       <RouterLink to="/" class="flex items-center gap-3 no-underline text-white" aria-label="Trang chủ WithĐứcĐào">
         <img
-          src="/assets/logo.webp"
+          :src="publicAssetUrl('assets/logo.webp')"
           alt="Logo WithĐứcĐào"
           class="w-10 h-10 rounded-xl object-cover border border-white/30 shadow-sm"
         />
@@ -70,7 +71,7 @@ async function handleSignOut() {
           aria-label="Xem nhịp học và ôn tập"
         >
           <img
-            src="/assets/atelier/mascot-flame-sprout.webp"
+            :src="publicAssetUrl('assets/atelier/mascot-flame-sprout.webp')"
             alt="Streak"
             class="w-5 h-5 sm:w-6 sm:h-6 object-contain mix-blend-multiply pointer-events-none select-none"
           />

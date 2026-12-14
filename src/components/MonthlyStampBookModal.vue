@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { getRetentionSummary, retentionSummaryState } from '../services/retentionService';
+import { publicAssetUrl } from '../lib/publicAsset';
 
 const props = defineProps<{
   open: boolean;
@@ -61,7 +62,7 @@ watch(
         >
           <header class="relative z-20 shrink-0 px-4 sm:px-7 py-3.5 bg-white/75 backdrop-blur-md border-b border-[#3B66A8]/12 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-              <img src="/assets/atelier/mascot-flame-sprout.webp" alt="Streak Mascot" class="w-8 h-8" />
+              <img :src="publicAssetUrl('assets/atelier/mascot-flame-sprout.webp')" alt="Streak Mascot" class="w-8 h-8" />
               <span class="font-serif-display text-xl font-bold text-[#1E242B]">Sổ Tem Hàng Tháng</span>
             </div>
             <button
@@ -83,7 +84,7 @@ watch(
                     </div>
                   </div>
                   <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-gradient-to-br from-[#F5E1B8] to-[#C79E59] border-2 border-white flex items-center justify-center shadow-md">
-                    <img src="/assets/atelier/mascot-flame-sprout.webp" alt="" class="w-6 h-6" />
+                    <img :src="publicAssetUrl('assets/atelier/mascot-flame-sprout.webp')" alt="" class="w-6 h-6" />
                   </div>
                 </div>
                 <div class="text-center">
@@ -95,16 +96,16 @@ watch(
                 <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-4 border border-dashed border-[#3B66A8]/35">
                   <div class="flex items-center justify-between mb-3">
                     <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#3B66A8]">TUI TEM 14 NGÀY</span>
-                    <img src="/assets/atelier/kraft-tag.webp" alt="T12 2026" class="w-16 h-auto" />
+                    <img :src="publicAssetUrl('assets/atelier/kraft-tag.webp')" alt="T12 2026" class="w-16 h-auto" />
                   </div>
                   <div class="grid grid-cols-7 gap-2">
                     <template v-for="s in stamps" :key="s.iso">
                       <div class="flex flex-col items-center gap-1 p-2 rounded-xl border bg-[#F8FAFC]">
                         <div class="text-[10px] font-mono font-semibold text-[#5A6570]">{{ s.label }}</div>
                         <div class="text-xs font-semibold">{{ s.done ? '✓' : s.isToday ? 'Nay' : '·' }}</div>
-                        <img v-if="s.done" src="/assets/atelier/stamp-done.webp" alt="Đã hoàn thành" class="w-8 h-8" />
-                        <img v-else-if="s.isToday" src="/assets/atelier/stamp-today.webp" alt="Hôm nay" class="w-8 h-8" />
-                        <img v-else src="/assets/atelier/stamp-pending.webp" alt="Chờ" class="w-8 h-8 opacity-50" />
+                        <img v-if="s.done" :src="publicAssetUrl('assets/atelier/stamp-done.webp')" alt="Đã hoàn thành" class="w-8 h-8" />
+                        <img v-else-if="s.isToday" :src="publicAssetUrl('assets/atelier/stamp-today.webp')" alt="Hôm nay" class="w-8 h-8" />
+                        <img v-else :src="publicAssetUrl('assets/atelier/stamp-pending.webp')" alt="Chờ" class="w-8 h-8 opacity-50" />
                       </div>
                     </template>
                   </div>

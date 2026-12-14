@@ -15,6 +15,7 @@ import {
   type BookLeaderboardEntry,
 } from '../services/socialService';
 import { getRetentionSummary } from '../services/retentionService';
+import { publicAssetUrl } from '../lib/publicAsset';
 
 interface RoadSegment {
   d: string;
@@ -435,8 +436,8 @@ onUnmounted(() => {
 
             <div class="bg-white/90 backdrop-blur-sm border border-[rgba(59,102,168,0.14)] rounded-3xl p-5 sm:p-8 shadow-[0_20px_50px_-30px_rgba(59,102,168,0.22)] relative overflow-hidden">
               <!-- Subtle decorative clouds -->
-              <img src="/assets/withducdao-clouds-pack/03-sky-accents/washi-star-cluster.webp" alt="" class="pointer-events-none select-none hidden sm:block absolute top-5 right-6 w-16 opacity-65" aria-hidden="true" />
-              <img src="/assets/withducdao-clouds-pack/03-sky-accents/tiny-cloud-heart.webp" alt="" class="pointer-events-none select-none hidden sm:block absolute bottom-6 left-6 w-14 opacity-60" aria-hidden="true" />
+              <img :src="publicAssetUrl('assets/withducdao-clouds-pack/03-sky-accents/washi-star-cluster.webp')" alt="" class="pointer-events-none select-none hidden sm:block absolute top-5 right-6 w-16 opacity-65" aria-hidden="true" />
+              <img :src="publicAssetUrl('assets/withducdao-clouds-pack/03-sky-accents/tiny-cloud-heart.webp')" alt="" class="pointer-events-none select-none hidden sm:block absolute bottom-6 left-6 w-14 opacity-60" aria-hidden="true" />
 
               <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-[rgba(59,102,168,0.12)]">
                 <div>

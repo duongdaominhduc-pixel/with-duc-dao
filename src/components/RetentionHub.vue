@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
 import { getRetentionSummary, retentionSummaryState } from '../services/retentionService';
+import { publicAssetUrl } from '../lib/publicAsset';
 
 const summary = computed(() => retentionSummaryState.value);
 
@@ -54,7 +55,7 @@ const bookChips = computed(() => {
         <div class="flex items-center gap-3.5">
           <div class="w-16 h-16 rounded-2xl bg-[#FEF3C7]/75 border border-[#F59E0B]/30 flex items-center justify-center shrink-0 shadow-sm">
             <img
-              src="/assets/streak-sprout.png"
+              :src="publicAssetUrl('assets/streak-sprout.png')"
               alt="Streak Mascot"
               class="w-14 h-14 object-contain mix-blend-multiply"
             />

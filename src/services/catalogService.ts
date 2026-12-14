@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { loadCatalog, type BookTrackType, type RawBook } from '../lib/contentLoader';
+import { publicAssetUrl } from '../lib/publicAsset';
 
 export type { BookTrackType };
 
@@ -79,27 +80,27 @@ export interface ChapterItem {
 }
 
 const BOOK_COVER_MAP: Record<string, string> = {
-  'sql-cookbook': './assets/books/sql-cookbook.jpg',
-  'openintro-statistics': './assets/books/openintro-statistics.jpg',
-  'practical-statistics-ds': './assets/books/practical-statistics-ds.jpg',
-  inspired: './assets/books/inspired.jpg',
-  'lean-analytics': './assets/books/lean-analytics.jpg',
-  'lean-product-lifecycle': './assets/withducdao-domain-covers/domain-product-sense.webp',
-  'mastering-power-bi': './assets/withducdao-domain-covers/domain-power-bi.webp',
-  'power-bi-study-guide': './assets/withducdao-domain-covers/domain-statistics.webp',
-  'trustworthy-experiments': './assets/books/trustworthy-experiments.jpg',
-  'mongodb-definitive-guide': './assets/books/mongodb-definitive-guide.jpg',
-  'cassandra-er': './assets/withducdao-domain-covers/domain-cassandra.webp',
+  'sql-cookbook': publicAssetUrl('assets/books/sql-cookbook.jpg'),
+  'openintro-statistics': publicAssetUrl('assets/books/openintro-statistics.jpg'),
+  'practical-statistics-ds': publicAssetUrl('assets/books/practical-statistics-ds.jpg'),
+  inspired: publicAssetUrl('assets/books/inspired.jpg'),
+  'lean-analytics': publicAssetUrl('assets/books/lean-analytics.jpg'),
+  'lean-product-lifecycle': publicAssetUrl('assets/withducdao-domain-covers/domain-product-sense.webp'),
+  'mastering-power-bi': publicAssetUrl('assets/withducdao-domain-covers/domain-power-bi.webp'),
+  'power-bi-study-guide': publicAssetUrl('assets/withducdao-domain-covers/domain-statistics.webp'),
+  'trustworthy-experiments': publicAssetUrl('assets/books/trustworthy-experiments.jpg'),
+  'mongodb-definitive-guide': publicAssetUrl('assets/books/mongodb-definitive-guide.jpg'),
+  'cassandra-er': publicAssetUrl('assets/withducdao-domain-covers/domain-cassandra.webp'),
 };
 
 export function resolveBookCover(slug: string, cover?: string): string {
-  return cover || BOOK_COVER_MAP[slug] || './assets/withducdao-domain-covers/domain-sql.webp';
+  return publicAssetUrl(cover) || BOOK_COVER_MAP[slug] || publicAssetUrl('assets/withducdao-domain-covers/domain-sql.webp');
 }
 
 export function resolveDomainCover(slug: string): string {
-  const path = `./assets/withducdao-domain-covers/domain-${slug}.webp`;
+  const path = publicAssetUrl(`assets/withducdao-domain-covers/domain-${slug}.webp`);
   if (slug === 'web-development') {
-    return './assets/withducdao-domain-covers/domain-sql.webp';
+    return publicAssetUrl('assets/withducdao-domain-covers/domain-sql.webp');
   }
   return path;
 }

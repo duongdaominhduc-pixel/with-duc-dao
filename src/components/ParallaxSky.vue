@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
+import { publicAssetUrl } from '../lib/publicAsset';
 
 defineProps<{ variant?: 'home' | 'subpage' }>();
 
-const assetBase = import.meta.env.BASE_URL || './';
-function asset(path: string): string {
-  return `${assetBase}${path.replace(/^\/+/, '')}`;
-}
+const asset = publicAssetUrl;
 
 let targetY = 0;
 let currentY = 0;
