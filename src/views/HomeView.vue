@@ -66,7 +66,7 @@ const uelLoading = ref(true);
 const loading = ref(true);
 const loadError = ref('');
 
-const activeTab = ref<ShelfTab>('uel');
+const activeTab = ref<ShelfTab>('domains');
 const shelfFilter = ref<ShelfFilter>('all');
 const showAllShelf = ref(false);
 const query = ref('');
@@ -643,7 +643,7 @@ onUnmounted(() => {
             <!-- LEFT COLUMN (0.9fr): grouped editorial header + search, vertically centered -->
             <div class="min-w-0 flex flex-col justify-center gap-5 lg:gap-6 py-1 sm:py-2">
               <div class="flex flex-col items-start gap-4 sm:gap-5">
-                <span class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-paper-cream border border-kraft-edge/70 font-mono text-[15px] sm:text-[18px] uppercase tracking-wider text-sepia-ink shadow-sm">
+                <span class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-paper-cream border border-kraft-edge/70 font-mono text-[12px] sm:text-[18px] uppercase tracking-wider text-sepia-ink shadow-sm">
                   <span class="w-2.5 h-2.5 rounded-full bg-brass-gold shrink-0" aria-hidden="true"></span>
                   Góc ôn tập cá nhân · WithĐứcĐào
                 </span>
@@ -651,7 +651,7 @@ onUnmounted(() => {
                   <span class="block">Chào <span style="font-style: italic; color: #3b67a8">{{ displayName }}</span>,</span>
                   <span class="block lg:whitespace-nowrap">hôm nay ôn tiếp nhé?</span>
                 </h1>
-                <p class="font-body text-[clamp(1.7rem,1.8vw,2.15rem)] leading-[1.35] text-[#475569]">
+                <p class="font-body text-[1.5rem] leading-[1.35] text-[#475569]">
                   Tìm nhanh tên sách, học phần UEL hoặc bấm tem bên dưới.
                 </p>
               </div>
