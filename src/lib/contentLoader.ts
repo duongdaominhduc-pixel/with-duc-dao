@@ -110,7 +110,7 @@ function normalizeReading(value: unknown): ChapterReadingData | null {
 }
 
 async function loadStaticCatalog(): Promise<CatalogData> {
-  const res = await fetch(dataUrl('catalog.json'));
+  const res = await fetch(dataUrl('catalog.json'), { cache: 'no-cache' });
   if (!res.ok) {
     throw new Error('Không tải được dữ liệu danh mục học tập từ JSON.');
   }
