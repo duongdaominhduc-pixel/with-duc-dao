@@ -54,6 +54,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/uel/:slug',
+      name: 'uel-course-detail',
+      component: () => import('../views/BookDetailView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/quiz/:chapterId',
       name: 'quiz',
       component: () => import('../views/QuizView.vue'),

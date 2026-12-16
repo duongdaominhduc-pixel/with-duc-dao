@@ -1,0 +1,1550 @@
+{
+  "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+  "chapter_number": 2,
+  "slug": "ch-02-descriptive-analytics-nature-of-data-modeling-visualization",
+  "title": "Chương 2: Descriptive Analytics I: Nature of Data, Statistical Modeling, and Visualization (Phân tích mô tả I: Bản chất dữ liệu, Mô hình thống kê và Trực quan hóa)",
+  "summary": "Chương 2 xây dựng nền tảng toàn diện cho phân tích mô tả (Descriptive Analytics) thông qua ba trụ cột chính: bản chất và tiền xử lý dữ liệu, mô hình hóa thống kê và trực quan hóa dữ liệu quản trị. Phần đầu làm rõ nguyên lý GIGO, 10 tiêu chí đánh giá dữ liệu sẵn sàng phân tích (analytics-ready), phân loại dữ liệu (structured/unstructured, nominal/ordinal/interval/ratio) và quy trình 4 bước tiền xử lý dữ liệu (consolidation, cleaning, transformation, reduction) kèm bài toán mất cân bằng lớp. Phần giữa hệ thống hóa thống kê mô tả (central tendency, dispersion, box plot, skewness, kurtosis) và thống kê suy diễn gồm hồi quy tuyến tính (OLS, R², 5 giả định), hồi quy logistic (logit, MLE) và dự báo chuỗi thời gian (time series). Phần cuối trình bày báo cáo kinh doanh, lịch sử và phân loại biểu đồ (Abela taxonomy), sự trỗi dậy của visual analytics kết hợp kể chuyện bằng dữ liệu (storytelling), cùng kiến trúc 3 lớp và các thực hành tốt nhất trong thiết kế information dashboards.",
+  "questions": [
+    {
+      "id": "bf27193d-d670-43df-b5f5-268fe9e2ecf9",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Trong chiến lược chuyển đổi sang marketing dựa trên dữ liệu (data-driven marketing) của SiriusXM, yếu tố nào được triển khai đầu tiên để tạo nền tảng tin cậy cho góc nhìn 360 độ về khách hàng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cải thiện độ sạch dữ liệu thông qua quản trị dữ liệu chủ (master data management) và data governance."
+        },
+        {
+          "id": "b",
+          "text": "Triển khai ngay các chiến dịch gửi ưu đãi tự động theo thời gian thực trên ứng dụng di động."
+        },
+        {
+          "id": "c",
+          "text": "Thuê ngoài toàn bộ nền tảng phân tích cho nhà cung cấp bên thứ ba để giảm chi phí đầu tư."
+        },
+        {
+          "id": "d",
+          "text": "Tách riêng dữ liệu từng thiết bị nghe đài và không liên kết ở cấp độ hộ gia đình."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án a đúng vì SiriusXM xác định làm sạch dữ liệu (data hygiene) thông qua master data management và data governance là bước nền tảng bắt buộc trước khi xây dựng góc nhìn toàn diện về hành vi người tiêu dùng. Phương án b sai vì chạy chiến dịch real-time chỉ là bước cuối cùng sau khi kho dữ liệu tích hợp và mô hình chấm điểm hoàn thiện. Phương án c sai vì SiriusXM đã quyết định đưa năng lực phân tích marketing về nội bộ (in-house) thay vì phụ thuộc nền tảng bên thứ ba. Phương án d sai vì mục tiêu cốt lõi là liên kết dữ liệu ở cả cấp độ hộ gia đình, cá nhân và thiết bị. (Tham chiếu: Chương 2 – Mục 2.1)"
+    },
+    {
+      "id": "f53e76e1-ec90-4aff-bb06-7b02f6e33036",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Việc SiriusXM chạy các mô hình phân khúc và chấm điểm trực tiếp trong cơ sở dữ liệu (in-database analytics) trên Integrated Data Warehouse mang lại lợi ích trực tiếp nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ hoàn toàn nhu cầu thu thập dữ liệu lịch sử giao dịch từ các kênh truyền thống."
+        },
+        {
+          "id": "b",
+          "text": "Giảm độ trễ dữ liệu (data latency) và hạn chế việc sao chép, di chuyển dữ liệu giữa nhiều hệ thống."
+        },
+        {
+          "id": "c",
+          "text": "Thay thế hoàn toàn vai trò phối hợp giữa bộ phận công nghệ thông tin và bộ phận kinh doanh."
+        },
+        {
+          "id": "d",
+          "text": "Tăng chu kỳ đánh giá hiệu quả chiến dịch từ gần thời gian thực lên bốn ngày làm việc."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án b đúng vì xử lý in-database trên Integrated Data Warehouse giúp loại bỏ độ trễ và giảm việc di chuyển, trùng lặp dữ liệu qua lại giữa các ứng dụng. Phương án a sai vì mô hình cá nhân hóa vẫn cần lịch sử tương tác của khách hàng. Phương án c sai vì chiến lược đòi hỏi IT và bộ phận kinh doanh trở thành đối tác chặt chẽ. Phương án d sai vì kết quả thực tế là rút ngắn chu kỳ đánh giá từ 4 ngày xuống gần như tức thời. (Tham chiếu: Chương 2 – Mục 2.1)"
+    },
+    {
+      "id": "bee55456-456d-47b3-a00e-69e4551bfed5",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Một công ty bán lẻ tổng hợp doanh thu theo tháng ở cấp tỉnh, sau đó muốn phân tích hành vi mua sắm theo từng hóa đơn cá nhân nhưng không còn lưu dữ liệu gốc. Nguyên lý chất lượng dữ liệu nào đang bị vi phạm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data security và data privacy do thiếu cơ chế phân quyền truy cập theo vai trò."
+        },
+        {
+          "id": "b",
+          "text": "Data currency do dữ liệu được ghi nhận quá muộn sau thời điểm phát sinh giao dịch."
+        },
+        {
+          "id": "c",
+          "text": "Data granularity vì dữ liệu đã tổng hợp không thể phân tách ngược về mức chi tiết ban đầu."
+        },
+        {
+          "id": "d",
+          "text": "Data validity vì giá trị doanh thu vượt quá phạm vi định nghĩa của biến mục tiêu."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án c đúng vì độ chi tiết (data granularity) đòi hỏi dữ liệu phải được lưu ở mức thấp nhất cần thiết; một khi đã tổng hợp (aggregated), ta không thể tách ngược lại (disaggregate) nếu không còn nguồn gốc. Phương án a sai vì tình huống không đề cập rò rỉ hay quyền truy cập. Phương án b sai vì vấn đề nằm ở mức độ chi tiết chứ không phải độ mới của dữ liệu. Phương án d sai vì không có sai lệch giữa giá trị thực tế và miền giá trị hợp lệ. (Tham chiếu: Chương 2 – Mục 2.2)"
+    },
+    {
+      "id": "202cd625-959a-48b1-ae1f-75cf46403fa0",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 4,
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây phản ánh đúng các tiêu chí đánh giá mức độ sẵn sàng phân tích của dữ liệu (analytics-ready data)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nên ưu tiên lấy dữ liệu từ nguồn gốc ban đầu để giảm rủi ro sai lệch hoặc mất định dạng qua nhiều bước trung gian."
+        },
+        {
+          "id": "b",
+          "text": "Tính phù hợp (data relevancy) là một phổ liên tục từ ít liên quan đến rất liên quan, chứ không chỉ là có hoặc không."
+        },
+        {
+          "id": "c",
+          "text": "Mọi thuật toán dự báo đều yêu cầu chuyển toàn bộ biến định danh thành biến số trước khi đưa vào mô hình."
+        },
+        {
+          "id": "d",
+          "text": "Việc gộp sai bản ghi giữa hai nguồn dữ liệu khác nhau của hai đối tượng sẽ làm suy giảm tính nhất quán (data consistency)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các phương án a, b và d đều đúng: nguồn gốc ban đầu bảo vệ độ tin cậy (data source reliability), data relevancy có tính phổ mức độ và tránh đưa biến hoàn toàn vô quan vào gây nhiễu, còn gộp nhầm bản ghi giữa hai cá thể vi phạm data consistency. Phương án c sai vì cây quyết định (decision trees) xử lý trực tiếp được cả biến danh nghĩa lẫn biến số mà không cần mã hóa số như mạng nơ-ron. (Tham chiếu: Chương 2 – Mục 2.2)"
+    },
+    {
+      "id": "87d6752d-c8d2-43d0-855c-8211c5ec9e90",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Nguyên tắc 'Garbage In, Garbage Out (GIGO)' nhấn mạnh điều gì trong các dự án Big Data và Business Analytics?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thuật toán càng phức tạp thì càng tự động loại bỏ được hoàn toàn ảnh hưởng của dữ liệu bẩn."
+        },
+        {
+          "id": "b",
+          "text": "Khối lượng dữ liệu lớn luôn đảm bảo độ chính xác của mô hình bất chấp chất lượng đầu vào."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ cần lưu trữ dữ liệu trên nền tảng đám mây là dữ liệu tự động đạt chuẩn sẵn sàng phân tích."
+        },
+        {
+          "id": "d",
+          "text": "Dữ liệu đầu vào thiếu chính xác hoặc chưa được làm sạch sẽ tạo ra kết quả sai lệch và quyết định sai lầm."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án d đúng vì GIGO khẳng định chất lượng đầu ra của mô hình phụ thuộc trực tiếp vào chất lượng dữ liệu đầu vào; dữ liệu kém chất lượng dẫn đến kết luận sai ngay cả với bài toán đúng. Phương án a và b sai vì quy mô lớn hay thuật toán mạnh không tự khắc phục được dữ liệu bẩn. Phương án c sai vì hạ tầng lưu trữ đám mây không thay thế được quy trình thu thập, làm sạch và chuẩn hóa dữ liệu. (Tham chiếu: Chương 2 – Mục 2.2)"
+    },
+    {
+      "id": "86530fc6-dda7-42f3-8c3e-f4bf1f0114ec",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Trong phân loại dữ liệu có cấu trúc (structured data), điểm khác biệt cốt lõi giữa dữ liệu khoảng (interval data) và dữ liệu tỷ lệ (ratio data) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dữ liệu tỷ lệ sở hữu điểm 0 tuyệt đối có ý nghĩa vật lý thực sự, còn dữ liệu khoảng thì không."
+        },
+        {
+          "id": "b",
+          "text": "Dữ liệu khoảng chỉ dùng cho biến phân loại có thứ bậc, còn dữ liệu tỷ lệ dùng cho biến liên tục."
+        },
+        {
+          "id": "c",
+          "text": "Dữ liệu tỷ lệ không thể thực hiện phép cộng trừ, trong khi dữ liệu khoảng tính được tỷ số gấp đôi."
+        },
+        {
+          "id": "d",
+          "text": "Dữ liệu khoảng luôn nhận giá trị nguyên rời rạc, còn dữ liệu tỷ lệ luôn nhận giá trị thập phân."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án a đúng vì ratio data (như nhiệt độ Kelvin, khối lượng, độ dài) có nonarbitrary zero (0 tuyệt đối), cho phép so sánh tỷ lệ gấp bao nhiêu lần, trong khi interval data (như độ Celsius) có điểm 0 quy ước. Phương án b sai vì cả hai đều thuộc nhóm numeric/continuous data. Phương án c sai vì chính ratio data mới cho phép tính tỷ số có ý nghĩa. Phương án d sai vì cả hai đều có thể biểu diễn giá trị liên tục hoặc rời rạc tùy ngữ cảnh đo lường. (Tham chiếu: Chương 2 – Mục 2.3)"
+    },
+    {
+      "id": "054583d1-f902-476a-a99b-77a42726b63e",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Khi chuẩn bị dữ liệu cho mạng nơ-ron nhân tạo (neural networks) với một biến danh nghĩa có 120 mã ngành nghề khác nhau, rủi ro chính của việc áp dụng mã hóa 1-of-N pseudo variables là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Biến kết quả sẽ tự động chuyển từ dạng phân loại sang dạng chuỗi thời gian động."
+        },
+        {
+          "id": "b",
+          "text": "Số lượng biến đầu vào tăng vọt lên 120 cột nhị phân, làm tăng mạnh độ phức tạp chiều dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Thuật toán sẽ không thể hội tụ vì dữ liệu bị mất hoàn toàn thứ tự xếp hạng ban đầu."
+        },
+        {
+          "id": "d",
+          "text": "Hệ thống buộc phải rời rạc hóa ngược lại các biến số thành giá trị chữ để tính toán."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án b đúng vì mã hóa 1-of-N tạo ra một biến nhị phân (0/1) cho mỗi giá trị duy nhất, nên biến có số lượng nhãn lớn sẽ làm phình to số chiều dữ liệu. Phương án a sai vì mã hóa biến độc lập không biến đổi kiểu thời gian. Phương án c sai vì biến danh nghĩa vốn không có thứ tự xếp hạng. Phương án d sai vì mạng nơ-ron cần đầu vào dạng số chứ không chuyển ngược thành chữ. (Tham chiếu: Chương 2 – Mục 2.3)"
+    },
+    {
+      "id": "f2410eac-a7c2-4449-9474-52a1ddc2360f",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "Trong trường hợp ứng dụng của Instrumentation Laboratory (Dell Statistica), việc chuẩn hóa các cấu hình phân tích dùng chung trên toàn doanh nghiệp giúp giải quyết vấn đề nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ hoàn toàn nhu cầu kiểm định thống kê theo quy định của cơ quan quản lý FDA."
+        },
+        {
+          "id": "b",
+          "text": "Thay thế các cảm biến đo điện tín hiệu máu bằng khảo sát thủ công từ khách hàng."
+        },
+        {
+          "id": "c",
+          "text": "Đảm bảo các nhà khoa học áp dụng cùng một cách xử lý và cắt tỉa dữ liệu để cho kết quả nhất quán."
+        },
+        {
+          "id": "d",
+          "text": "Ngăn cản bộ phận kỹ thuật nhận cảnh báo tự động khi thông số độ dốc glucose vượt ngưỡng."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án c đúng vì trước đó mỗi nhà khoa học xử lý hoặc cắt tỉa (trim) dữ liệu khác nhau dẫn đến kết quả khác nhau; cấu hình chuẩn hóa giúp đảm bảo tính nhất quán và tuân thủ FDA. Phương án a sai vì Statistica hỗ trợ thực hiện kiểm định cho FDA chứ không bỏ qua. Phương án b sai vì hệ thống vẫn thu thập hàng triệu bản ghi từ cảm biến. Phương án d sai vì hệ thống chủ động gửi email cảnh báo tự động khi có bất thường như glucose slope. (Tham chiếu: Chương 2 – Mục 2.3)"
+    },
+    {
+      "id": "9add20d5-5710-4d71-adc0-0961a0b70e4b",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 9,
+      "question_type": "multi_select",
+      "prompt": "Trong bốn giai đoạn tiền xử lý dữ liệu (data preprocessing), những hoạt động nào thuộc về giai đoạn làm sạch dữ liệu (Data Cleaning / Scrubbing)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xử lý các giá trị bị thiếu bằng kỹ thuật điền khuyết (imputation) hoặc giữ nguyên nếu là thiếu tự nhiên."
+        },
+        {
+          "id": "b",
+          "text": "Chuẩn hóa giá trị các biến số về cùng thang đo chuẩn từ 0 đến 1 hoặc từ -1 đến +1."
+        },
+        {
+          "id": "c",
+          "text": "Phát hiện và làm mượt các giá trị nhiễu, ngoại lai bằng kỹ thuật binning hoặc hồi quy."
+        },
+        {
+          "id": "d",
+          "text": "Xác định và loại bỏ hoặc hiệu chỉnh các giá trị sai sót, nhãn lớp không nhất quán dựa trên tri thức nghiệp vụ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Các phương án a, c và d đều là tác vụ cốt lõi của Data Cleaning: xử lý missing values, làm mượt noise/outliers, và sửa/loại bỏ erroneous data. Phương án b sai vì chuẩn hóa thang đo (normalization/scaling) thuộc giai đoạn Data Transformation (biến đổi dữ liệu), không phải Data Cleaning. (Tham chiếu: Chương 2 – Mục 2.4)"
+    },
+    {
+      "id": "a829fa45-ef18-493b-9558-226a39335418",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Tại sao khi biến đổi dữ liệu (data transformation), nhà phân tích thường tạo ra biến dẫn xuất mới (ví dụ tỷ lệ Tín chỉ đạt / Tín chỉ đăng ký) hoặc chuẩn hóa thang đo giữa các biến?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để đảm bảo tập dữ liệu luôn giữ nguyên trạng thái thô ban đầu không qua bất kỳ phép biến đổi toán học nào."
+        },
+        {
+          "id": "b",
+          "text": "Để xóa bỏ hoàn toàn mọi biến phân loại ra khỏi tập dữ liệu trước khi lưu vào kho dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Để giảm số lượng dòng bản ghi xuống còn đúng 10% tập ban đầu nhằm tăng tốc độ truy vấn SQL."
+        },
+        {
+          "id": "d",
+          "text": "Để khuếch đại thông tin hữu ích từ nhiều biến gốc và ngăn biến có giá trị lớn lấn át biến có giá trị nhỏ."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án d đúng vì normalization ngăn biến có thang đo lớn (như thu nhập hàng chục nghìn USD) áp đảo biến thang đo nhỏ (như số năm công tác), còn attribute construction tạo biến mới giàu thông tin hơn. Phương án b sai vì không phải biến phân loại nào cũng bị xóa. Phương án c sai vì giảm số dòng là sampling thuộc Data Reduction. Phương án a sai vì Data Transformation chủ động biến đổi dữ liệu thô. (Tham chiếu: Chương 2 – Mục 2.4)"
+    },
+    {
+      "id": "60328a18-05ec-43e4-bbce-41cc367d39eb",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Một tập dữ liệu ngân hàng có 92% giao dịch hợp lệ và 8% giao dịch gian lận, được sắp xếp theo thời gian từ cũ đến mới. Sai lầm nào dễ xảy ra nhất nếu lấy 10.000 dòng đầu tiên làm tập mẫu huấn luyện?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tập mẫu bị thiên lệch theo trình tự sắp xếp và khiến mô hình dự báo kém trên lớp thiểu số (gian lận)."
+        },
+        {
+          "id": "b",
+          "text": "Thuật toán phân tích thành phần chính (PCA) sẽ tự động chuyển tập mẫu thành dữ liệu cân bằng 50-50."
+        },
+        {
+          "id": "c",
+          "text": "Kỹ thuật lấy mẫu phân tầng (stratified sampling) sẽ làm mất toàn bộ các giao dịch hợp lệ trong tập mẫu."
+        },
+        {
+          "id": "d",
+          "text": "Độ chính xác tổng thể trên tập mất cân bằng sẽ giảm xuống dưới 10% ngay cả khi mô hình đoán toàn bộ là hợp lệ."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án a đúng vì lấy phần đầu của bảng đã sắp xếp gây thiên lệch theo biến chỉ mục (thời gian), đồng thời tập mất cân bằng 92/8 làm mô hình thiên về lớp đa số và nhận diện kém lớp thiểu số; cần lấy mẫu ngẫu nhiên/phân tầng và cân bằng lớp. Phương án b sai vì PCA giảm chiều chứ không cân bằng lớp. Phương án c sai vì stratified sampling giữ nguyên tỷ lệ các nhóm. Phương án d sai vì đoán toàn bộ là hợp lệ vẫn cho overall accuracy 92% dù vô dụng cho phát hiện gian lận. (Tham chiếu: Chương 2 – Mục 2.4)"
+    },
+    {
+      "id": "2bbb0e11-53d7-4310-9e53-adfbdcaf43a6",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Trong bài toán dự báo sinh viên bỏ học (Application Case 2.2), dù Support Vector Machines (SVM) đạt độ chính xác nhỉnh hơn một chút, nhà quản lý giáo dục vẫn có thể ưu tiên chọn Decision Trees vì lý do nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Decision Trees luôn đạt độ chính xác cao hơn mọi mô hình tổ hợp (ensemble) như Information Fusion."
+        },
+        {
+          "id": "b",
+          "text": "Decision Trees có cấu trúc minh bạch, cho thấy rõ quy tắc lập luận dẫn đến từng dự báo cụ thể."
+        },
+        {
+          "id": "c",
+          "text": "SVM không thể chạy trên tập dữ liệu đã được cân bằng bằng phương pháp giảm mẫu lớp đa số."
+        },
+        {
+          "id": "d",
+          "text": "Decision Trees không cần bất kỳ bước tiền xử lý dữ liệu nào trước khi xây dựng mô hình."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án b đúng vì Decision Trees hiển thị rõ quy trình ra quyết định và lý giải nguyên nhân cho từng trường hợp, trong khi SVM và mạng nơ-ron giống 'hộp đen' toán học khó diễn giải. Phương án a sai vì trong nghiên cứu, Information Fusion đạt 82.10% cao hơn DT đơn lẻ (80.65%). Phương án c sai vì SVM đạt 81.18% trên tập dữ liệu đã cân bằng. Phương án d sai vì mọi mô hình đều hưởng lợi từ tiền xử lý như làm sạch và cân bằng dữ liệu. (Tham chiếu: Chương 2 – Mục 2.4)"
+    },
+    {
+      "id": "9b77ff0b-afdb-4665-9180-da5d410cf457",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt cơ bản giữa thống kê mô tả (descriptive statistics) và thống kê suy diễn (inferential statistics) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thống kê mô tả chỉ dùng cho biến định tính, còn thống kê suy diễn chỉ dùng cho biến số liên tục."
+        },
+        {
+          "id": "b",
+          "text": "Thống kê mô tả thuộc nhánh OLAP của BI, còn thống kê suy diễn không thuộc lĩnh vực phân tích kinh doanh."
+        },
+        {
+          "id": "c",
+          "text": "Thống kê mô tả tóm tắt đặc trưng của tập dữ liệu mẫu hiện có, còn thống kê suy diễn rút ra kết luận cho tổng thể."
+        },
+        {
+          "id": "d",
+          "text": "Thống kê suy diễn chỉ tính trung bình và độ lệch chuẩn mà không kiểm định giả thuyết hay dự báo."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án c đúng vì descriptive statistics mô tả và tóm tắt dữ liệu mẫu đang có (không suy rộng ra ngoài mẫu), trong khi inferential statistics sử dụng dữ liệu mẫu để suy diễn, kiểm định giả thuyết về tổng thể (population). Phương án a sai vì thống kê mô tả tính trung bình, phương sai cho biến số. Phương án b sai vì OLAP và Statistics là hai nhánh song song của Descriptive Analytics. Phương án d sai vì tính trung bình và độ lệch chuẩn là nhiệm vụ của thống kê mô tả. (Tham chiếu: Chương 2 – Mục 2.5)"
+    },
+    {
+      "id": "fec6f5e5-e896-4cd4-881d-79a380e04c56",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Khi phân tích mức lương nhân viên trong một doanh nghiệp có vài giám đốc điều hành nhận lương cao đột biến, cặp chỉ số nào phản ánh trung tâm và độ phân tán ít bị bóp méo nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trung bình cộng (arithmetic mean) và khoảng biến thiên (range)."
+        },
+        {
+          "id": "b",
+          "text": "Trung bình cộng (arithmetic mean) và phương sai mẫu (sample variance)."
+        },
+        {
+          "id": "c",
+          "text": "Yếu vị (mode) và độ lệch chuẩn (standard deviation)."
+        },
+        {
+          "id": "d",
+          "text": "Trung vị (median) và khoảng tứ phân vị (interquartile range - IQR)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án d đúng vì median và IQR (Q3 - Q1) dựa trên thứ tự vị trí của 50% dữ liệu ở giữa nên rất bền vững trước các giá trị ngoại lai (outliers) và phân phối lệch. Phương án a và b sai vì mean, range và variance đều bị kéo lệch mạnh bởi các mức lương cực đại. Phương án c sai vì mode không phù hợp với dữ liệu lương có nhiều giá trị duy nhất và standard deviation vẫn chịu ảnh hưởng lớn từ ngoại lai. (Tham chiếu: Chương 2 – Mục 2.5)"
+    },
+    {
+      "id": "ea118587-a701-4122-b111-12895771fd59",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây là CHÍNH XÁC về các thước đo thống kê mô tả và biểu đồ hộp (box-and-whiskers plot)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trung bình cộng (mean) cân bằng tổng độ lệch hai phía nhưng không đồng nghĩa luôn có đúng 50% số quan sát nằm trên nó."
+        },
+        {
+          "id": "b",
+          "text": "Độ lệch chuẩn (standard deviation) thường được ưa chuộng hơn phương sai trong kinh doanh vì giữ nguyên đơn vị đo gốc."
+        },
+        {
+          "id": "c",
+          "text": "Kết quả từ công cụ Analysis ToolPak trong Excel tự động cập nhật động ngay khi dữ liệu nguồn thay đổi."
+        },
+        {
+          "id": "d",
+          "text": "Biểu đồ hộp thể hiện đồng thời trung vị, hộp Q1–Q3, râu giới hạn 1.5 lần và các điểm ngoại lai trên cùng một trục."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Các phương án a, b và d đều đúng: mean cân bằng tổng độ lệch chứ không chia đôi số lượng quan sát như median; standard deviation lấy căn bậc hai của variance nên quay về đơn vị gốc (ví dụ USD thay vì USD bình phương); box plot biểu diễn trực quan cả vị trí trung tâm, độ phân tán và outliers. Phương án c sai vì kết quả của Analysis ToolPak là tĩnh (static), không liên kết động như hàm =AVERAGE(). (Tham chiếu: Chương 2 – Mục 2.5)"
+    },
+    {
+      "id": "edfd5882-e677-442c-9586-bb3969ccfe30",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "prompt": "Trong đánh giá hình dạng phân phối đơn đỉnh (unimodal distribution), chỉ số độ nhọn (kurtosis) dùng để đo lường đặc tính nào so với phân phối chuẩn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mức độ nhọn hoặc dẹt của đỉnh phân phối, với phân phối chuẩn có giá trị tham chiếu bằng 3."
+        },
+        {
+          "id": "b",
+          "text": "Hướng lệch sang trái hay sang phải của đuôi phân phối quanh giá trị trung bình."
+        },
+        {
+          "id": "c",
+          "text": "Khoảng cách giữa giá trị lớn nhất và giá trị nhỏ nhất sau khi loại bỏ ngoại lai."
+        },
+        {
+          "id": "d",
+          "text": "Số lượng đỉnh cực đại xuất hiện trong một biểu đồ tần suất có nhiều nhóm."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án a đúng vì kurtosis đo mức độ nhọn/cao (positive kurtosis) hay bằng/dẹt (negative kurtosis) so với phân phối chuẩn (có kurtosis = 3). Phương án b sai vì hướng lệch bất đối xứng do skewness đo lường. Phương án c sai vì đó là khái niệm liên quan đến range. Phương án d sai vì kurtosis và skewness trong mục này áp dụng cho phân phối đơn đỉnh (unimodal). (Tham chiếu: Chương 2 – Mục 2.5)"
+    },
+    {
+      "id": "9eadd1da-7b77-45fd-a181-7347ee4cca5e",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt bản chất giữa phân tích tương quan (correlation) và phân tích hồi quy (regression) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tương quan luôn dùng để dự báo giá trị tương lai, còn hồi quy chỉ dùng để kiểm tra độ phân tán của một biến."
+        },
+        {
+          "id": "b",
+          "text": "Tương quan chỉ đo mức độ liên kết đối xứng giữa các biến, còn hồi quy giả định quan hệ phụ thuộc một chiều từ biến giải thích sang biến phản hồi."
+        },
+        {
+          "id": "c",
+          "text": "Hồi quy chỉ áp dụng khi có đúng hai biến định danh, còn tương quan áp dụng cho nhiều biến số."
+        },
+        {
+          "id": "d",
+          "text": "Tương quan ước lượng hệ số góc b1 bằng bình phương tối thiểu, còn hồi quy không sử dụng phương trình toán học."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án b đúng vì correlation không đặt giả định biến nào phụ thuộc vào biến nào mà chỉ đo cường độ liên kết; ngược lại regression mô hình hóa sự phụ thuộc một chiều từ explanatory variables (x) đến response variable (y). Phương án a sai vì hồi quy mới dùng để dự báo y từ x. Phương án c sai vì hồi quy tuyến tính dùng cho biến phản hồi số và có thể có nhiều biến giải thích. Phương án d sai vì OLS và phương trình y = b0 + b1x thuộc về hồi quy. (Tham chiếu: Chương 2 – Mục 2.6)"
+    },
+    {
+      "id": "8d68d9a3-6552-4bca-ae11-e9f8fd06988f",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 18,
+      "question_type": "multi_select",
+      "prompt": "Khi kiểm tra tính hợp lệ của mô hình hồi quy tuyến tính (linear regression), nhà phân tích cần xác minh những giả định nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tính tuyến tính (linearity) và tính cộng tính trong mối quan hệ giữa biến giải thích và biến phản hồi."
+        },
+        {
+          "id": "b",
+          "text": "Các sai số (errors) độc lập với nhau, tuân theo phân phối chuẩn và có phương sai không đổi (homoscedasticity)."
+        },
+        {
+          "id": "c",
+          "text": "Không có hiện tượng đa cộng tuyến (multicollinearity) giữa các biến giải thích."
+        },
+        {
+          "id": "d",
+          "text": "Hệ số xác định R-squared bắt buộc phải đạt từ 0.90 trở lên trong mọi lĩnh vực khoa học xã hội lẫn kỹ thuật."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b và c liệt kê đầy đủ 5 giả định cốt lõi của hồi quy tuyến tính: Linearity, Independence of errors, Normality of errors, Constant variance (homoscedasticity), và No Multicollinearity. Phương án d sai vì ngưỡng R-squared tốt phụ thuộc từng lĩnh vực (ví dụ 0.3 có thể chấp nhận ở khoa học xã hội trong khi 0.7 có thể chưa đủ ở kỹ thuật). (Tham chiếu: Chương 2 – Mục 2.6)"
+    },
+    {
+      "id": "4011d7a2-2585-4a7c-8b70-7bdebcedf9b6",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "prompt": "Trong hồi quy logistic (logistic regression), hàm liên kết logit và phương pháp ước lượng hợp lý cực đại (maximum likelihood estimation) hoạt động như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loại bỏ hoàn toàn xác suất dự báo để chỉ trả về khoảng cách hình học tuyến tính âm vô cực đến dương vô cực."
+        },
+        {
+          "id": "b",
+          "text": "Giải trực tiếp công thức nghiệm đóng (closed-form) như OLS để dự đoán giá trị số liên tục không giới hạn."
+        },
+        {
+          "id": "c",
+          "text": "Biến đổi biến mục tiêu phân loại thành logarit tự nhiên của odds rồi tìm tham số bằng quy trình lặp hội tụ."
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc tất cả biến đầu vào phải là biến nhị phân và không chấp nhận biến liên tục."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án c đúng vì hồi quy logistic dùng hàm logit (ln của odds) làm tiêu chuẩn liên tục để gắn với tổ hợp tuyến tính các biến đầu vào, đồng thời ước lượng hệ số qua quy trình lặp hội tụ (iterative convergence) của MLE vì không có công thức nghiệm đóng. Phương án b sai vì nghiệm đóng là đặc trưng của OLS trong hồi quy tuyến tính. Phương án a sai vì hàm logistic trả về xác suất nằm trong khoảng [0, 1]. Phương án d sai vì đầu vào có thể kết hợp cả biến liên tục và biến phân loại. (Tham chiếu: Chương 2 – Mục 2.6)"
+    },
+    {
+      "id": "24619464-c797-48ae-b072-0323e9622d08",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 20,
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt chủ yếu của dự báo chuỗi thời gian (time series forecasting) so với hồi quy tuyến tính thông thường là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuỗi thời gian chỉ sử dụng duy nhất phương pháp dự báo ngây thơ (naïve forecast) và không có chỉ số đo sai số."
+        },
+        {
+          "id": "b",
+          "text": "Chuỗi thời gian không thể phân tách thành xu hướng (trend), chu kỳ mùa vụ (seasonality) và biến động ngẫu nhiên."
+        },
+        {
+          "id": "c",
+          "text": "Chuỗi thời gian yêu cầu các điểm dữ liệu phải được thu thập tại những khoảng thời gian hoàn toàn ngẫu nhiên, không đều nhau."
+        },
+        {
+          "id": "d",
+          "text": "Chuỗi thời gian ngoại suy giá trị tương lai từ quy luật biến thiên theo thời gian của chính biến đó thay vì các biến giải thích riêng lẻ."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án d đúng vì time series forecasting giả định ảnh hưởng của các yếu tố giải thích đã được tích hợp vào hành vi biến thiên theo thời gian của biến mục tiêu nên tập trung ngoại suy từ chuỗi quá khứ. Phương án b sai vì phân tích chuỗi thời gian thường phân tách thành 3 thành phần: random variations, time trends, seasonal cycles. Phương án c sai vì các điểm đo phải cách đều nhau (uniform time intervals). Phương án a sai vì còn có moving average, exponential smoothing, ARIMA và các thước đo MAE, MSE, MAPE. (Tham chiếu: Chương 2 – Mục 2.6)"
+    },
+    {
+      "id": "4e96c065-337c-407e-a6f2-f2aceb517bbf",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "prompt": "Một tập đoàn muốn xây dựng báo cáo quản trị kết hợp góc nhìn tài chính với khách hàng, quy trình nội bộ và học hỏi – phát triển (learning and growth). Loại báo cáo nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Balanced scorecard–type report theo khung lý thuyết của Kaplan và Norton."
+        },
+        {
+          "id": "b",
+          "text": "Metric management report chỉ theo dõi thỏa thuận mức dịch vụ (SLA) bên ngoài."
+        },
+        {
+          "id": "c",
+          "text": "Báo cáo tĩnh dạng văn bản thô trích xuất trực tiếp từ hệ thống giao dịch OLTP."
+        },
+        {
+          "id": "d",
+          "text": "Báo cáo ngoại lệ ad-hoc chỉ gửi khi xảy ra sự cố dừng máy sản xuất."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án a đúng vì Balanced Scorecard (Kaplan & Norton) tích hợp 4 khía cạnh: tài chính, khách hàng, quy trình kinh doanh nội bộ, và học hỏi & phát triển. Phương án b sai vì metric management report tập trung vào KPI/SLA theo mục tiêu đơn lẻ. Phương án c sai vì báo cáo cần được tích hợp qua ETL và kho dữ liệu với tính rõ ràng, súc tích. Phương án d sai vì đây chỉ là một trường hợp báo cáo sự cố chứ không phải khung cân bằng chiến lược. (Tham chiếu: Chương 2 – Mục 2.7)"
+    },
+    {
+      "id": "3e0b4b3e-d2a2-4b56-8b37-ebecccb9690b",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "prompt": "Trong chu trình quản trị khép kín của báo cáo kinh doanh (Hình 2.18), bước nào đóng vai trò chuyển hóa dữ liệu thô từ nhiều nguồn thành thông tin có thể hành động cho nhà quản lý?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thu thập dữ liệu thô từ hệ thống giao dịch mà không qua bước tổng hợp."
+        },
+        {
+          "id": "b",
+          "text": "Tạo lập thông tin thông qua báo cáo (information generation / reporting)."
+        },
+        {
+          "id": "c",
+          "text": "Lưu trữ bản ghi lỗi máy móc trực tiếp vào tệp văn bản giấy."
+        },
+        {
+          "id": "d",
+          "text": "Tăng số lượng báo cáo giấy dài hàng trăm trang để đảm bảo không sót dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án b đúng vì chu trình gồm Data Acquisition -> Information Generation (reporting) -> Decision Making -> Business Process Management, trong đó reporting là khâu then chốt chuyển dữ liệu đa nguồn thành thông tin hữu ích. Phương án a sai vì thiếu bước xử lý/báo cáo. Phương án c và d sai vì vi phạm tiêu chí súc tích (brevity) và rõ ràng (clarity), giống tình trạng 'lũ giấy' trước đây tại FEMA. (Tham chiếu: Chương 2 – Mục 2.7)"
+    },
+    {
+      "id": "af6214ef-f5da-44db-be4c-d470b6948b2d",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 23,
+      "question_type": "multi_select",
+      "prompt": "Những cột mốc và xu hướng nào sau đây gắn liền với lịch sử và sự phát triển của trực quan hóa dữ liệu (data visualization)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "William Playfair phát minh biểu đồ đường, biểu đồ cột hiện đại (1786) và biểu đồ chuỗi thời gian đầu tiên (1801)."
+        },
+        {
+          "id": "b",
+          "text": "Charles Joseph Minard vẽ đồ họa chiến dịch Nga năm 1812 kết hợp nhiều chiều dữ liệu như quy mô quân đội, địa lý và nhiệt độ."
+        },
+        {
+          "id": "c",
+          "text": "Các công nghệ gốc trình duyệt thuộc HTML5 như Canvas và SVG đang mở rộng trực quan hóa động lên thiết bị di động."
+        },
+        {
+          "id": "d",
+          "text": "Google Maps làm giảm mức độ phổ biến của bản đồ tương tác vì chỉ hỗ trợ ảnh tĩnh không thể phóng to thu nhỏ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b và c đều chính xác về lịch sử và công nghệ trực quan hóa dữ liệu. Phương án d sai vì ngược lại, Google Maps đã dân chủ hóa mạnh mẽ quy ước giao diện bản đồ tương tác trực tuyến (click để kéo, double-click để phóng to) nhờ các ô bản đồ 256-pixel. (Tham chiếu: Chương 2 – Mục 2.8)"
+    },
+    {
+      "id": "205054c8-fb4c-47e2-8df1-8c333eaa46bf",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 24,
+      "question_type": "single_choice",
+      "prompt": "Một chuyên viên phân tích muốn so sánh tỷ trọng doanh thu của 9 dòng sản phẩm khác nhau trong cùng một quý. Theo nguyên tắc thiết kế biểu đồ, lựa chọn nào hợp lý hơn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng biểu đồ PERT (network diagram) để thể hiện quan hệ thứ tự trước sau giữa 9 sản phẩm."
+        },
+        {
+          "id": "b",
+          "text": "Dùng biểu đồ tròn (pie chart) với 9 lát cắt vì pie chart luôn vượt trội cho mọi số lượng danh mục."
+        },
+        {
+          "id": "c",
+          "text": "Dùng biểu đồ cột (bar chart) vì biểu đồ tròn (pie chart) trở nên khó đọc khi có hơn 4 danh mục."
+        },
+        {
+          "id": "d",
+          "text": "Dùng biểu đồ hộp (box plot) để nối 9 điểm doanh thu theo trình tự thời gian liên tục."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án c đúng vì chương 2 khuyến cáo chỉ dùng pie chart khi có ít danh mục (khoảng 4 trở xuống); khi có nhiều danh mục hơn, bar chart giúp so sánh rõ ràng và chính xác hơn. Phương án b sai vì vi phạm ngưỡng thiết kế pie chart. Phương án a sai vì PERT dùng cho lập lịch dự án và quan hệ phụ thuộc công việc. Phương án d sai vì box plot biểu diễn phân phối và ngoại lai chứ không nối chuỗi thời gian. (Tham chiếu: Chương 2 – Mục 2.9)"
+    },
+    {
+      "id": "911b1ee1-9024-4f4c-876b-2d38882bf9bc",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 25,
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt chính giữa biểu đồ cột thông thường (bar chart) và biểu đồ tần suất (histogram) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Histogram chỉ dùng để vẽ tiến độ hoàn thành công việc theo ngày tháng trong quản lý dự án."
+        },
+        {
+          "id": "b",
+          "text": "Histogram không thể dùng để nhận diện phân phối chuẩn hay phân phối mũ của dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Bar chart luôn bắt buộc phải có số liệu hiển thị đè lên nền màu gradient hai chiều."
+        },
+        {
+          "id": "d",
+          "text": "Histogram biểu diễn phân phối tần suất của biến liên tục/khoảng giá trị để quan sát hình dạng phân phối, còn bar chart so sánh giữa các danh mục."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Phương án d đúng vì dù hình thức cột giống nhau, histogram chuyên dùng cho phân phối tần suất theo các khoảng giá trị (bins) để kiểm tra hình dạng (như chuẩn hay lệch), còn bar chart so sánh giá trị giữa các danh mục. Phương án a sai vì đó là Gantt chart. Phương án c sai vì mô tả đó là highlight table. Phương án b sai vì histogram chính là công cụ trực quan hóa để kiểm tra hình dạng phân phối. (Tham chiếu: Chương 2 – Mục 2.9)"
+    },
+    {
+      "id": "9e38e051-3ba9-40f0-ac77-5af91a11c330",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 26,
+      "question_type": "multi_select",
+      "prompt": "Những cặp ghép nối nào sau đây giữa loại biểu đồ chuyên biệt và mục đích sử dụng là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bullet graph: theo dõi tiến độ đạt mục tiêu (như hạn mức doanh số) trong không gian gọn hơn đồng hồ đo (gauge)."
+        },
+        {
+          "id": "b",
+          "text": "Tree map: hiển thị dữ liệu phân cấp (tree-structured) bằng các hình chữ nhật lồng nhau, tận dụng tối đa diện tích màn hình."
+        },
+        {
+          "id": "c",
+          "text": "Highlight table: kết hợp ma trận màu sắc của heat map với con số giá trị cụ thể trong từng ô."
+        },
+        {
+          "id": "d",
+          "text": "Gantt chart: thể hiện mối tương quan giữa ba biến định lượng bằng kích thước và màu sắc hình tròn."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b và c đều mô tả chính xác công dụng của bullet graph, tree map và highlight table. Phương án d sai vì thể hiện đa biến bằng kích thước và màu sắc hình tròn là đặc trưng của bubble chart (phiên bản mở rộng của scatter plot), còn Gantt chart dùng cho tiến độ và sự chồng lấn thời gian của các tác vụ dự án. (Tham chiếu: Chương 2 – Mục 2.9)"
+    },
+    {
+      "id": "388a8408-f668-4a19-8051-a47c920bf050",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 27,
+      "question_type": "single_choice",
+      "prompt": "Điểm phân biệt cốt lõi giữa trực quan hóa thông tin truyền thống (information visualization) và phân tích trực quan (visual analytics) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Visual analytics kết hợp trực quan hóa với phân tích dự báo để trả lời 'Tại sao xảy ra?' và 'Điều gì có khả năng xảy ra?'."
+        },
+        {
+          "id": "b",
+          "text": "Information visualization chỉ chạy trên giấy in, còn visual analytics chỉ chạy bằng câu lệnh SQL thuần."
+        },
+        {
+          "id": "c",
+          "text": "Visual analytics bắt buộc phải lấy mẫu giảm kích thước dữ liệu trước khi vẽ biểu đồ."
+        },
+        {
+          "id": "d",
+          "text": "Information visualization tập trung vào phân khúc và dự báo, còn visual analytics chỉ làm báo cáo tĩnh."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Phương án a đúng vì information visualization gắn với BI để trả lời 'Chuyện gì đã/đang xảy ra?', còn visual analytics kết hợp trực quan hóa với predictive analytics (dự báo, phân khúc, tương quan) để trả lời 'Tại sao?' và 'Sẽ xảy ra gì?'. Phương án b sai vì cả hai đều dùng phần mềm hiện đại. Phương án c sai vì hệ thống in-memory như SAS Visual Analytics cho phép khám phá toàn bộ dữ liệu mà không cần sampling. Phương án d sai vì đảo ngược vai trò của hai khái niệm. (Tham chiếu: Chương 2 – Mục 2.10)"
+    },
+    {
+      "id": "384445dd-a8d5-482b-a39c-aa9c131576c0",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 28,
+      "question_type": "single_choice",
+      "prompt": "Trong nghệ thuật kể chuyện bằng dữ liệu (data storytelling – Technology Insights 2.3), vai trò của bảng phân cảnh (storyboard) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thay thế hoàn toàn việc xác định nhân vật, thách thức và câu hỏi quyết định trước khi thuyết trình."
+        },
+        {
+          "id": "b",
+          "text": "Sắp xếp cấu trúc, mạch chuyển tiếp, phép ẩn dụ và chọn các biểu đồ cốt lõi để lãnh đạo dễ nhớ và hành động."
+        },
+        {
+          "id": "c",
+          "text": "Đưa toàn bộ hàng trăm trang bảng tính chi tiết vào slide để chứng minh tính khách quan của dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ các câu hỏi 'Why?' và 'So what?' để người nghe tự diễn giải con số theo ý riêng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương án b đúng vì storyboard giúp định hình cấu trúc, dòng chảy, phép ẩn dụ và làm nổi bật các biểu đồ trọng tâm sau khi đã xác định câu chuyện cốt lõi. Phương án a sai vì phải tìm ra câu chuyện (nhân vật, thách thức, kết quả mong muốn) trước rồi mới lập storyboard. Phương án c sai vì nhồi nhét quá nhiều dữ liệu không ngữ cảnh làm người nghe choáng ngợp. Phương án d sai vì 'Why?' và 'So what?' chính là yếu tố biến dữ liệu thành câu chuyện thuyết phục. (Tham chiếu: Chương 2 – Mục 2.10)"
+    },
+    {
+      "id": "a438eab5-9371-4449-87a1-f81487423db4",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 29,
+      "question_type": "multi_select",
+      "prompt": "Theo mô hình ba lớp thông tin của Eckerson (2006) trên một information dashboard, các lớp đó tương ứng với chức năng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Monitoring: dữ liệu đồ họa trừu tượng hóa để theo dõi các chỉ số hiệu suất chính (KPI)."
+        },
+        {
+          "id": "b",
+          "text": "Analysis: dữ liệu đa chiều được tóm tắt nhằm phân tích nguyên nhân gốc rễ của vấn đề."
+        },
+        {
+          "id": "c",
+          "text": "Management: dữ liệu tác nghiệp chi tiết giúp xác định hành động cụ thể cần thực hiện."
+        },
+        {
+          "id": "d",
+          "text": "Archiving: dữ liệu thô chưa làm sạch được nén lại để lưu trữ dài hạn không cần truy vấn."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các phương án a, b và c khớp chính xác với ba lớp của Eckerson: Monitoring (giám sát KPI), Analysis (phân tích nguyên nhân gốc), và Management (dữ liệu chi tiết định hướng hành động). Phương án d sai vì Archiving không phải là một trong ba lớp thông tin của dashboard theo Eckerson. (Tham chiếu: Chương 2 – Mục 2.11)"
+    },
+    {
+      "id": "703956a6-6c04-4928-81d7-c67c10fe9950",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 30,
+      "question_type": "single_choice",
+      "prompt": "Một dashboard điều hành được thiết kế đẹp mắt nhưng người dùng kinh doanh vẫn do dự không dám dựa vào để ra quyết định vì không biết dữ liệu mới cập nhật lúc nào và có bao nhiêu giao dịch bị loại bỏ khi nạp kho. Thực hành tốt nhất nào trong thiết kế dashboard đã bị bỏ sót?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hiển thị đồng thời ít nhất 50 KPI trên màn hình chính để tránh thiếu thông tin."
+        },
+        {
+          "id": "b",
+          "text": "Thay thế toàn bộ biểu đồ xu hướng bằng đồng hồ đo kim (dials) kích thước lớn."
+        },
+        {
+          "id": "c",
+          "text": "Bao bọc các chỉ số dashboard bằng siêu dữ liệu ngữ cảnh (contextual metadata)."
+        },
+        {
+          "id": "d",
+          "text": "Yêu cầu người dùng tự viết mã lập trình mỗi lần muốn xem nguồn gốc số liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Phương án c đúng vì contextual metadata trả lời các câu hỏi về nguồn dữ liệu, tỷ lệ dữ liệu bị từ chối khi ETL, độ mới (freshness) và lịch làm mới tiếp theo. Phương án b sai vì Stephen Few và thực hành tốt khuyên tránh lạm dụng đồng hồ đo chiếm diện tích nếu có biểu đồ tốt hơn. Phương án a sai vì lớp dashboard trực quan chỉ nên hiển thị gọn khoảng 8–12 KPI. Phương án d sai vì dashboard tốt phải minh bạch, dễ dùng và hỗ trợ drill-down không cần lập trình. (Tham chiếu: Chương 2 – Mục 2.11)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "b7017b06-e21f-4c63-b6a3-3fa225d1de72",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 1,
+      "front_text": "Nguyên lý GIGO (Garbage In, Garbage Out) trong Business Analytics nghĩa là gì?",
+      "back_text": "Chất lượng đầu ra của mô hình phụ thuộc trực tiếp vào chất lượng dữ liệu đầu vào; dữ liệu thô bẩn hoặc sai lệch sẽ tạo ra kết quả và quyết định sai dù bài toán đúng.",
+      "hint": "Đầu vào quyết định đầu ra"
+    },
+    {
+      "id": "a738a58e-cd9d-4503-82b6-d14fbac40597",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 2,
+      "front_text": "Master Data Management (MDM) đóng vai trò gì để tạo dữ liệu analytics-ready?",
+      "back_text": "Thiết lập định nghĩa thống nhất trên toàn tổ chức cho các thực thể chung (như 'khách hàng') và quy chuẩn nơi thu thập, xác thực, lưu trữ, cập nhật dữ liệu.",
+      "hint": "Định nghĩa chung toàn tổ chức"
+    },
+    {
+      "id": "2edce4d1-8c73-4d73-9c47-605964aabffe",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 3,
+      "front_text": "Sự khác biệt giữa Data Granularity và Data Consistency là gì?",
+      "back_text": "Granularity là mức độ chi tiết thấp nhất cần thiết (dữ liệu đã tổng hợp không thể tách ngược lại); Consistency là tính thống nhất khi gộp dữ liệu từ nhiều nguồn cho cùng một đối tượng.",
+      "hint": "Chi tiết và đồng nhất"
+    },
+    {
+      "id": "4f1a1ccd-919b-4b17-98e8-002d506ce5f2",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 4,
+      "front_text": "Tại sao Data Relevancy được xem là một phổ (spectrum) thay vì biến nhị phân?",
+      "back_text": "Các biến có mức độ liên quan từ rất cao đến rất thấp; tuy nhiên cần loại bỏ biến hoàn toàn vô quan vì chúng làm nhiễu và sai lệch thuật toán.",
+      "hint": "Mức độ liên quan liên tục"
+    },
+    {
+      "id": "ee3cd433-cb34-4704-a908-dffc46ccefaf",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 5,
+      "front_text": "Phân biệt dữ liệu Có cấu trúc (Structured) và Phi cấu trúc/Bán cấu trúc (Unstructured/Semistructured)?",
+      "back_text": "Structured được tổ chức theo bảng/biến cho máy xử lý (categorical, numeric); Unstructured/Semistructured gồm văn bản, hình ảnh, âm thanh, video, XML/JSON tạo ra cho con người.",
+      "hint": "Dạng bảng vs văn bản"
+    },
+    {
+      "id": "e14f523a-9da1-4450-bd26-af598670524b",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 6,
+      "front_text": "So sánh Nominal Data và Ordinal Data trong nhóm Categorical Data?",
+      "back_text": "Nominal chỉ là nhãn phân loại không có thứ tự (binomial 2 giá trị hoặc multinomial >=3 giá trị); Ordinal là nhãn có thứ bậc xếp hạng rõ ràng (ví dụ: tín dụng Thấp/Trung bình/Cao).",
+      "hint": "Nhãn thường vs xếp hạng"
+    },
+    {
+      "id": "90f85eb0-b0fe-45f7-9b7b-cc9341a78d3e",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 7,
+      "front_text": "Điểm khác biệt cốt lõi giữa Interval Data và Ratio Data?",
+      "back_text": "Ratio data có điểm 0 tuyệt đối không tùy ý (ví dụ: Kelvin, khối lượng, độ dài) nên tính được tỷ số gấp đôi; Interval data không có điểm 0 tuyệt đối (ví dụ: nhiệt độ Celsius).",
+      "hint": "Điểm 0 tuyệt đối"
+    },
+    {
+      "id": "254d3aa5-5238-43ab-bcb2-9352420b048c",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 8,
+      "front_text": "Kỹ thuật 1-of-N pseudo variables dùng khi nào và có rủi ro gì?",
+      "back_text": "Dùng để chuyển biến danh nghĩa/thứ bậc thành các cột nhị phân 0/1 cho thuật toán yêu cầu đầu vào số (như ANN, SVM, Logistic Regression). Rủi ro: bùng nổ số chiều nếu biến có quá nhiều nhãn.",
+      "hint": "Chuyển nhãn thành cột nhị phân"
+    },
+    {
+      "id": "cfdbe1eb-d249-410c-ae27-25f242b0640b",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 9,
+      "front_text": "Thuật toán nào xử lý trực tiếp biến hỗn hợp (nominal + numeric) và thuật toán nào từng đòi hỏi rời rạc hóa (discretization)?",
+      "back_text": "Decision trees xử lý tự nhiên cả biến định danh và biến số; các phiên bản sơ khai của ID3 và rough sets yêu cầu rời rạc hóa biến số thành biến phân loại.",
+      "hint": "Định dạng theo thuật toán"
+    },
+    {
+      "id": "4ff9c320-ab3c-4e70-a356-94c14ac3025a",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 10,
+      "front_text": "Bốn giai đoạn chính của Data Preprocessing theo thứ tự là gì?",
+      "back_text": "(1) Data Consolidation (thu thập, lọc, tích hợp), (2) Data Cleaning/Scrubbing (điền khuyết, giảm nhiễu, sửa lỗi), (3) Data Transformation (chuẩn hóa, rời rạc hóa, tạo biến mới), (4) Data Reduction (giảm chiều, lấy mẫu, cân bằng).",
+      "hint": "Bốn pha tiền xử lý"
+    },
+    {
+      "id": "50ebfe66-f474-4edb-91ea-3428f10191e2",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 11,
+      "front_text": "Trong Data Consolidation, vì sao phải xử lý synonyms và homonyms?",
+      "back_text": "Khi gộp nhiều nguồn dữ liệu, synonyms (tên cột khác nhau nhưng cùng nghĩa) và homonyms (cùng tên cột nhưng khác nghĩa) gây trùng lặp hoặc trộn sai thông tin nếu không ánh xạ chuẩn.",
+      "hint": "Đồng nghĩa và đồng âm"
+    },
+    {
+      "id": "a9b5f757-f28d-4d1c-9fe9-75fe02c1275c",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 12,
+      "front_text": "Phân biệt hai loại Missing Values trong bước Data Cleaning?",
+      "back_text": "Missing bất thường do lỗi thu thập cần điền khuyết (imputation bằng mean/median/mode) hoặc loại bỏ; Missing tự nhiên mang ý nghĩa nghiệp vụ (như người thu nhập cao bỏ trống ô thu nhập).",
+      "hint": "Thiếu do lỗi vs tự nhiên"
+    },
+    {
+      "id": "cb91bf1f-d339-48ce-8caf-2cf5f6696eb0",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 13,
+      "front_text": "Các kỹ thuật chính trong Data Transformation là gì?",
+      "back_text": "Normalization/scaling (đưa về [0,1] hoặc [-1,1]), Discretization/aggregation (chia khoảng binning, dùng concept hierarchies), và Attribute construction (tạo biến dẫn xuất giàu thông tin hơn).",
+      "hint": "Biến đổi thang đo dữ liệu"
+    },
+    {
+      "id": "28463ba8-6fab-4304-b398-446ad3ec06e0",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 14,
+      "front_text": "Ba hướng tiếp cận của Data Reduction là gì?",
+      "back_text": "(1) Giảm chiều/chọn biến (PCA, ICA, chi-square, decision tree), (2) Giảm số dòng bằng lấy mẫu (random, stratified, purposeful), (3) Cân bằng dữ liệu lệch (oversampling thiểu số / undersampling đa số).",
+      "hint": "Giảm cột, giảm dòng, cân bằng"
+    },
+    {
+      "id": "d5dd2d35-6541-4b17-8114-c8dfa87fa892",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 15,
+      "front_text": "Lớp mất cân bằng (Class Imbalance) gây ra hệ quả gì như trong bài toán sinh viên bỏ học (80/20)?",
+      "back_text": "Mô hình đạt độ chính xác tổng thể cao (>86%) nhưng dự báo rất tệ lớp thiểu số (<50% cho nhóm bỏ học). Cân bằng lại tập huấn luyện giúp tăng mạnh độ chính xác trên lớp mục tiêu.",
+      "hint": "Thiên lệch về lớp đa số"
+    },
+    {
+      "id": "d1d82d7b-aaaf-4af3-99c9-693c24482e0e",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 16,
+      "front_text": "Sensitivity Analysis (Leave-one-out) đánh giá tầm quan trọng của biến như thế nào?",
+      "back_text": "Đo tỷ lệ sai số của mô hình khi loại bỏ một biến so với mô hình đầy đủ; sai số tăng càng mạnh khi thiếu biến đó thì biến càng quan trọng.",
+      "hint": "Thử nghiệm loại từng biến"
+    },
+    {
+      "id": "69edd972-4643-497d-87a6-edc97a390b66",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 17,
+      "front_text": "Trade-off giữa SVM và Decision Trees trong các bài toán dự báo quản trị là gì?",
+      "back_text": "SVM/ANN thường đạt độ chính xác nhỉnh hơn nhưng kém minh bạch ('hộp đen'); Decision Trees hiển thị rõ quy tắc lập luận, dễ giải thích và triển khai cho nhà quản lý.",
+      "hint": "Chính xác vs minh bạch"
+    },
+    {
+      "id": "d4f517dd-89f2-4dc0-b694-0dd8b229d5bb",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 18,
+      "front_text": "Hai nhánh của Descriptive Analytics là gì và khác nhau ra sao?",
+      "back_text": "OLAP (dùng khối dữ liệu đa chiều cube từ data warehouse, gắn với BI) và Statistics (phương pháp toán học mô tả mẫu hoặc suy diễn tổng thể).",
+      "hint": "Hai nhánh phân tích mô tả"
+    },
+    {
+      "id": "935801e8-e2e1-4bfd-99c9-f88d40a72608",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 19,
+      "front_text": "So sánh Mean, Median và Mode cùng điều kiện sử dụng tối ưu?",
+      "back_text": "Mean: nhạy cảm với ngoại lai, dùng khi dữ liệu cân đối; Median: bền vững với ngoại lai/lệch, dùng cho dữ liệu lệch hoặc ordinal; Mode: giá trị phổ biến nhất, hữu ích cho dữ liệu nominal.",
+      "hint": "Ba thước đo trung tâm"
+    },
+    {
+      "id": "5a5a2a3d-3628-4d24-a44c-7d4ace3c6314",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 20,
+      "front_text": "Vì sao thực hành tốt luôn báo cáo Centrality đi kèm Dispersion?",
+      "back_text": "Nếu độ phân tán (variance, standard deviation, IQR) quá lớn, giá trị trung bình sẽ không còn đại diện tốt cho các quan sát trong mẫu.",
+      "hint": "Bộ đôi mô tả mẫu chuẩn"
+    },
+    {
+      "id": "114cb2f7-d041-4c53-861d-924395ecdc56",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 21,
+      "front_text": "Công thức và ý nghĩa của Phương sai (s²), Độ lệch chuẩn (s) và MAD?",
+      "back_text": "s² = Σ(xi - x̄)²/(n-1) đo bình phương độ lệch; s = √s² đưa về đơn vị gốc nên dễ hiểu trong kinh doanh; MAD = Σ|xi - x̄|/n dùng trị tuyệt đối thay cho bình phương.",
+      "hint": "Đo độ trải rộng dữ liệu"
+    },
+    {
+      "id": "2bee640c-bd53-49da-bf8b-6bb0b04b7750",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 22,
+      "front_text": "Box-and-Whiskers Plot (Tukey, 1969) hiển thị những thành phần thống kê nào?",
+      "back_text": "Hiển thị Q1, Median (Q2), Q3 (tạo thành hộp IQR), Mean (tùy chọn), hai râu giới hạn 1.5× mở rộng tới min/max không ngoại lai, và các điểm outliers vượt ngoài râu.",
+      "hint": "Biểu đồ hộp và râu"
+    },
+    {
+      "id": "1a2dc85a-2777-4e8e-9d42-95c2f4504dfd",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 23,
+      "front_text": "Skewness và Kurtosis đo lường hai khía cạnh nào của phân phối đơn đỉnh?",
+      "back_text": "Skewness đo độ bất đối xứng (phân phối chuẩn = 0); Kurtosis đo độ nhọn/dẹt của đỉnh so với phân phối chuẩn (tham chiếu chuẩn = 3, dư thừa dương là đỉnh nhọn, âm là đỉnh dẹt).",
+      "hint": "Độ lệch và độ nhọn"
+    },
+    {
+      "id": "328c9a0f-7958-4f12-b7d6-e9bf457b43b5",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 24,
+      "front_text": "Hạn chế lớn nhất của Excel Analysis ToolPak so với hàm Excel thông thường (=AVERAGE) là gì?",
+      "back_text": "Kết quả của Analysis ToolPak là tĩnh (static), không tự động cập nhật khi dữ liệu nguồn thay đổi; phải chạy lại hộp thoại nếu sửa số liệu.",
+      "hint": "Kết quả tĩnh trong Excel"
+    },
+    {
+      "id": "b596a2a1-5250-42e8-9a73-8f3fce155443",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 25,
+      "front_text": "Phân biệt Correlation và Regression?",
+      "back_text": "Correlation đo mức độ liên kết đối xứng giữa hai biến mà không phân biệt nguyên nhân–kết quả; Regression mô hình hóa sự phụ thuộc một chiều từ biến giải thích sang biến phản hồi.",
+      "hint": "Đối xứng vs một chiều"
+    },
+    {
+      "id": "e1d9b25d-32c6-429a-8271-a6a0b056ef4c",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 26,
+      "front_text": "Ordinary Least Squares (OLS) tìm đường hồi quy tuyến tính theo nguyên tắc nào?",
+      "back_text": "Tìm các hệ số chặn b0 và hệ số góc bi sao cho tổng bình phương các phần dư (khoảng cách dọc từ điểm quan sát đến đường dự báo) đạt giá trị nhỏ nhất.",
+      "hint": "Giảm tổng bình phương phần dư"
+    },
+    {
+      "id": "a16926f7-8829-46f1-8780-921b23d4f092",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 27,
+      "front_text": "Ba thước đo đánh giá độ phù hợp của mô hình hồi quy tuyến tính gồm những gì?",
+      "back_text": "R² (R-squared, tỷ lệ phương sai được giải thích từ 0 đến 1, chuẩn tốt tùy ngành), Overall F-test (kiểm định ý nghĩa tổng thể), và RMSE (căn bậc hai sai số bình phương trung bình).",
+      "hint": "R-squared, F-test và RMSE"
+    },
+    {
+      "id": "e0eb5e9d-c3b7-4669-8efc-429bc537f02e",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 28,
+      "front_text": "Năm giả định quan trọng của mô hình Hồi quy tuyến tính (Linear Regression) là gì?",
+      "back_text": "(1) Linearity (tuyến tính), (2) Independence of errors (sai số độc lập), (3) Normality of errors (sai số chuẩn), (4) Constant variance / Homoscedasticity (phương sai đồng nhất), (5) No Multicollinearity (không đa cộng tuyến).",
+      "hint": "Năm giả định hồi quy"
+    },
+    {
+      "id": "20501062-1a94-4d10-b550-99aedfd097db",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 29,
+      "front_text": "Logistic Regression khác Linear Regression ở điểm cốt lõi nào và ước lượng bằng gì?",
+      "back_text": "Dự báo biến phản hồi phân loại (nhị phân/đa lớp) thông qua hàm liên kết logit (ln của odds) cho xác suất [0,1]; hệ số được ước lượng bằng Maximum Likelihood Estimation (MLE) lặp hội tụ.",
+      "hint": "Phân loại qua hàm logit"
+    },
+    {
+      "id": "5757e3ee-d358-46b8-87b3-aab392450799",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 30,
+      "front_text": "Ba thành phần phân tách của chuỗi thời gian (Time Series) và các thước đo sai số phổ biến?",
+      "back_text": "Thành phần: random variations, time trends, seasonal cycles. Dự báo bằng naïve, moving average, exponential smoothing, ARIMA; đánh giá sai số qua MAE, MSE và MAPE.",
+      "hint": "Thành phần chuỗi thời gian"
+    },
+    {
+      "id": "0f9a1991-c29d-4796-83a9-05d6189ef273",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 31,
+      "front_text": "Bốn tiêu chí thành công và ba nhóm báo cáo quản trị (Business Reporting) chính?",
+      "back_text": "4 tiêu chí: clarity, brevity, completeness, correctness. 3 nhóm: Metric Management Reports (SLA/KPI), Dashboard-Type Reports (traffic lights), và Balanced Scorecard–Type Reports (Kaplan & Norton 4 khía cạnh).",
+      "hint": "Chuẩn mực và nhóm báo cáo"
+    },
+    {
+      "id": "9493d704-e9e1-4fdd-9bca-bfae14b96d13",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 32,
+      "front_text": "Đóng góp lịch sử của William Playfair, Charles Joseph Minard và Jacques Bertin trong Data Visualization?",
+      "back_text": "Playfair sáng tạo biểu đồ đường/cột (1786) và chuỗi thời gian (1801); Minard vẽ bản đồ chiến dịch Nga 1812 đa chiều (được Tufte ca ngợi); Bertin đặt nền tảng lý thuyết trong Semiologie Graphique.",
+      "hint": "Ba người tiên phong đồ họa"
+    },
+    {
+      "id": "9eeaed9d-ff9e-4805-b249-c37de7787686",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 33,
+      "front_text": "Bốn nhánh mục đích chọn biểu đồ theo Abela (2008) Chart Taxonomy?",
+      "back_text": "Relationship (mối quan hệ), Comparison (so sánh), Distribution (phân phối), và Composition (cơ cấu/tỷ trọng), phân nhánh tiếp theo số biến và tính biến thiên theo thời gian.",
+      "hint": "Bốn mục đích chọn biểu đồ"
+    },
+    {
+      "id": "8e1065c8-5d0d-40ec-bcf0-8ae0ded33a18",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 34,
+      "front_text": "Phân biệt Gantt Chart, PERT Chart, Bullet Graph và Tree Map?",
+      "back_text": "Gantt: tiến độ & chồng lấn theo thời gian; PERT: sơ đồ mạng thứ tự phụ thuộc (AON/AOA); Bullet graph: tiến độ đạt mục tiêu gọn nhẹ thay gauge; Tree map: dữ liệu phân cấp bằng hình chữ nhật lồng nhau.",
+      "hint": "Bốn biểu đồ chuyên dụng"
+    },
+    {
+      "id": "1470c479-2a48-4f01-b072-b8dd18aabac2",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 35,
+      "front_text": "Information Visualization khác Visual Analytics như thế nào?",
+      "back_text": "Information Visualization gắn với BI trả lời 'Chuyện gì đã/đang xảy ra?'; Visual Analytics kết hợp trực quan hóa với phân tích dự báo (predictive analytics) trả lời 'Tại sao?' và 'Điều gì dễ xảy ra?'.",
+      "hint": "Hiện trạng vs dự báo"
+    },
+    {
+      "id": "0bc09c88-3651-4cf8-8a51-9d9594d4f8ce",
+      "chapter_id": "5dad3fd0-8543-47f7-bcc7-fcb90c322f9a",
+      "order_index": 36,
+      "front_text": "Tóm tắt 3 lớp của Eckerson và các thực hành tốt (Radha, 2008) trong thiết kế Dashboard?",
+      "back_text": "3 lớp: Monitoring, Analysis, Management. Best practices: đối chiếu chuẩn ngành, gắn contextual metadata, kiểm định usability bởi chuyên gia, đẩy cảnh báo ưu tiên (push), cho phép ghi chú, 3 tầng trình bày (8–12 KPI trên dashboard), chọn đúng biểu đồ, guided analytics.",
+      "hint": "Ba lớp và tám chuẩn"
+    }
+  ],
+  "reading": {
+    "id": "1f724d83-7eeb-4f2d-97ca-ace4a22f3ce5",
+    "passage": {
+      "title": "From Raw Operational Logs to Decision-Ready Dashboards: Data Quality, Statistical Foundations, and Visual Analytics",
+      "word_count": 563,
+      "estimated_minutes": 6,
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "Contemporary enterprises collect unprecedented volumes of operational data from transactional systems, digital touchpoints, and connected sensors, yet raw records rarely support immediate analytical decisions. Without systematic preparation, organizations risk falling victim to the garbage-in, garbage-out phenomenon, in which flawed inputs distort sophisticated statistical outputs. Making data analytics-ready requires satisfying rigorous quality dimensions, including source reliability, content accuracy, consistent entity definitions across merged repositories, strict security and privacy controls, and appropriate granularity. Furthermore, different modeling algorithms impose distinct structural demands: neural networks require numerical encoding such as binary pseudo-variables, whereas decision trees natively process mixed nominal and continuous attributes. Crucially, analysts must recognize that aggregated summaries cannot be disaggregated back into individual records once detailed logs are discarded, making early governance and master data management indispensable."
+        },
+        {
+          "label": "B",
+          "text": "Transforming raw repositories into reliable analytical inputs follows a structured preprocessing pipeline comprising consolidation, cleaning, transformation, and reduction. During consolidation, teams filter relevant variables and reconcile synonyms and homonyms when merging disparate databases. Cleaning addresses missing values—distinguishing anomalous omissions requiring imputation from natural non-responses—while smoothing noisy outliers through binning or regression and correcting erroneous labels. Transformation then standardizes variable scales so that large numeric ranges do not overshadow smaller attributes, applies concept hierarchies to simplify high-cardinality categories, and constructs derived ratios that amplify predictive signals. Finally, reduction trims redundant dimensions via principal component analysis or decision trees, samples representative subsets without positional bias, and rebalances skewed classes so minority events are not ignored."
+        },
+        {
+          "label": "C",
+          "text": "Once data is properly prepared, descriptive and inferential statistics provide the mathematical foundation for interpreting patterns and testing managerial hypotheses. Descriptive measures pair central tendency with dispersion, because an arithmetic mean without standard deviation or interquartile range can conceal extreme variability or outlier distortion. When datasets exhibit strong skewness, the median and quartiles offer a far more resilient summary, often depicted through box-and-whiskers plots alongside distribution shape metrics such as kurtosis. Beyond description, inferential techniques such as ordinary least squares regression quantify directional dependence between explanatory and response variables—unlike correlation, which merely measures symmetric association—provided key assumptions—linearity, independent and normally distributed errors, homoscedasticity, and absence of multicollinearity—remain intact."
+        },
+        {
+          "label": "D",
+          "text": "When business questions shift from continuous estimation to binary or multiclass classification, analysts frequently turn to logistic regression, which models class probabilities through a logit link function and iterative maximum likelihood estimation. Conversely, when historical behavior over uniform intervals drives future planning, time series forecasting decomposes observations into trends, seasonal cycles, and random fluctuations, evaluating predictive error via metrics like mean absolute percentage error. Across these modeling choices, empirical applications—ranging from customer retention to sports outcome prediction—reveal a recurring trade-off between predictive accuracy and interpretability: while support vector machines or neural networks may edge ahead in raw classification rates, decision trees expose transparent rules that business stakeholders can audit and trust."
+        },
+        {
+          "label": "E",
+          "text": "Communicating analytical findings effectively depends on structured business reporting, information visualization, and interactive dashboards. Rather than overwhelming executives with static spreadsheets or paper reports, modern visual analytics merges graphical exploration with predictive modeling to explain why anomalies occur and what outcomes are most likely next. Effective chart selection matches visual form to analytical purpose—favoring bar charts over crowded pie charts when categories proliferate, or bullet graphs and treemaps for goal tracking and hierarchical proportions. Well-designed dashboards further organize metrics across monitoring, root-cause analysis, and operational management layers, presenting concise key performance indicators and embedding contextual metadata on data freshness so decision makers can act with confidence."
+        }
+      ]
+    },
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "summary_completion"
+    ],
+    "selection_rationale": "Kết hợp True/False/Not Given, Matching Features và Summary Completion giúp kiểm tra toàn diện từ chi tiết bản chất dữ liệu, ánh xạ kỹ thuật thống kê theo từng giai đoạn đến khả năng điền thuật ngữ chuẩn xác trong ngữ cảnh.",
+    "sections": [
+      {
+        "id": "d9e28476-2708-4b51-9345-2724134118a5",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "94f02701-069e-4150-8e7b-73dadfd17f7c",
+            "order_index": 1,
+            "prompt": "Once detailed records are discarded, analysts can reliably reconstruct individual-level data from aggregated summaries.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "aggregated summaries cannot be disaggregated back into individual records once detailed logs are discarded"
+            },
+            "explanation": "FALSE vì Đoạn A nêu rõ dữ liệu tổng hợp không thể phân tách ngược về bản ghi cá nhân khi nhật ký chi tiết đã bị loại bỏ."
+          },
+          {
+            "id": "6dfd3272-5fa1-44ff-906f-85a59c1e95a7",
+            "order_index": 2,
+            "prompt": "Variable scaling during data transformation prevents attributes with large numerical ranges from dominating attributes with smaller values.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Transformation then standardizes variable scales so that large numeric ranges do not overshadow smaller attributes"
+            },
+            "explanation": "TRUE vì Đoạn B xác nhận chuẩn hóa thang đo giúp biến có dải giá trị lớn không lấn át các thuộc tính có giá trị nhỏ hơn."
+          },
+          {
+            "id": "a8e66197-7556-4168-8336-4dcf85b9c8a3",
+            "order_index": 3,
+            "prompt": "All commercial dashboard platforms automatically block users from viewing charts if contextual metadata is missing.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "embedding contextual metadata on data freshness so decision makers can act with confidence."
+            },
+            "explanation": "NOT GIVEN vì Đoạn E chỉ nói dashboard thiết kế tốt cần nhúng siêu dữ liệu ngữ cảnh về độ mới của dữ liệu, không hề đề cập việc mọi phần mềm thương mại tự động chặn hiển thị biểu đồ nếu thiếu siêu dữ liệu."
+          },
+          {
+            "id": "05bfdeb9-bd61-4fa8-bdbc-cafd4c2521e5",
+            "order_index": 4,
+            "prompt": "Support vector machines always produce more transparent decision rules for business stakeholders than decision trees.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "while support vector machines or neural networks may edge ahead in raw classification rates, decision trees expose transparent rules that business stakeholders can audit and trust."
+            },
+            "explanation": "FALSE vì Đoạn D chỉ ra chính decision trees mới phơi bày các quy tắc minh bạch để kiểm chứng và tin cậy, còn SVM chỉ nhỉnh hơn về tỷ lệ phân loại thô."
+          }
+        ]
+      },
+      {
+        "id": "69359d69-3028-46f7-9624-9b32b89b217c",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each analytical technique or concept (Questions 5–8) with the correct paragraph or stage description (A–E). You may use any letter more than once.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Data readiness and quality governance"
+          },
+          {
+            "id": "B",
+            "text": "Data preprocessing pipeline"
+          },
+          {
+            "id": "C",
+            "text": "Descriptive and linear regression statistics"
+          },
+          {
+            "id": "D",
+            "text": "Classification, forecasting, and model trade-offs"
+          },
+          {
+            "id": "E",
+            "text": "Visual analytics and dashboard design"
+          }
+        ],
+        "items": [
+          {
+            "id": "8388a688-256e-4bde-b713-3427ac8966af",
+            "order_index": 5,
+            "prompt": "Reconciling synonyms and homonyms when combining separate databases.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "During consolidation, teams filter relevant variables and reconcile synonyms and homonyms when merging disparate databases."
+            },
+            "explanation": "Đoạn B mô tả giai đoạn consolidation trong quy trình tiền xử lý dữ liệu, nơi xử lý các từ đồng nghĩa và đồng âm khi hợp nhất cơ sở dữ liệu."
+          },
+          {
+            "id": "6d2637e4-96c3-4157-8d59-8c7ca14479e8",
+            "order_index": 6,
+            "prompt": "Using box-and-whiskers plots alongside resilient measures when data is skewed.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "When datasets exhibit strong skewness, the median and quartiles offer a far more resilient summary, often depicted through box-and-whiskers plots"
+            },
+            "explanation": "Đoạn C trình bày thống kê mô tả và đề cập việc dùng trung vị, tứ phân vị và biểu đồ hộp khi dữ liệu bị lệch mạnh."
+          },
+          {
+            "id": "df3e90a6-f4f4-4ac6-aa31-664508efeb7a",
+            "order_index": 7,
+            "prompt": "Applying a logit link function and iterative maximum likelihood estimation.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "analysts frequently turn to logistic regression, which models class probabilities through a logit link function and iterative maximum likelihood estimation."
+            },
+            "explanation": "Đoạn D giải thích cách hồi quy logistic sử dụng hàm liên kết logit và ước lượng hợp lý cực đại lặp cho bài toán phân loại."
+          },
+          {
+            "id": "8e2fa527-3866-457f-b817-8b1c1e442562",
+            "order_index": 8,
+            "prompt": "Selecting compact charts such as bullet graphs for tracking progress toward goals.",
+            "correct_option_id": "E",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "favoring bar charts over crowded pie charts when categories proliferate, or bullet graphs and treemaps for goal tracking and hierarchical proportions."
+            },
+            "explanation": "Đoạn E đề cập nguyên tắc chọn biểu đồ phù hợp mục đích phân tích, trong đó bullet graphs dùng để theo dõi mục tiêu."
+          }
+        ]
+      },
+      {
+        "id": "17a72c57-1df0-4d09-aec4-785cddf97be3",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below. Write NO MORE THAN THREE WORDS from the passage for each answer.",
+        "max_words": 3,
+        "allow_numbers": false,
+        "blocks": [
+          {
+            "heading": "Ensuring Reliable Models and Actionable Dashboards",
+            "body": "Before building predictive models, analysts must handle class imbalance by rebalancing {{gap_1}} so rare outcomes receive adequate attention. In linear modeling, ordinary least squares requires assumptions such as constant error variance, known as {{gap_2}}, and no multicollinearity among predictors. For time-ordered observations at uniform intervals, {{gap_3}} separates trends, seasonal cycles, and random noise. Finally, effective dashboards integrate monitoring, analysis, and management layers while displaying metadata on {{gap_4}} to strengthen user trust."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "4e9e0ccc-3c87-44c6-b350-8f8153bb5179",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "skewed classes"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "rebalances skewed classes so minority events are not ignored."
+            },
+            "explanation": "Trong Đoạn B, cụm từ 'skewed classes' chỉ các lớp dữ liệu bị lệch cần được cân bằng lại để các sự kiện thiểu số không bị bỏ qua."
+          },
+          {
+            "id": "e24a4fb6-d10e-4870-a143-9c07886644a1",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "homoscedasticity"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "linearity, independent and normally distributed errors, homoscedasticity, and absence of multicollinearity"
+            },
+            "explanation": "Đoạn C gọi giả định phương sai sai số không đổi trong hồi quy tuyến tính là 'homoscedasticity'."
+          },
+          {
+            "id": "7963ebb9-ee1d-4b59-9940-ba9470153a4a",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "time series forecasting"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "time series forecasting decomposes observations into trends, seasonal cycles, and random fluctuations"
+            },
+            "explanation": "Đoạn D nêu rõ 'time series forecasting' phân tách các quan sát theo khoảng thời gian đều nhau thành xu hướng, chu kỳ mùa vụ và biến động ngẫu nhiên."
+          },
+          {
+            "id": "5fb1988d-1d5a-491a-8e6f-a7737461f831",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "data freshness"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "embedding contextual metadata on data freshness so decision makers can act with confidence."
+            },
+            "explanation": "Đoạn E nhấn mạnh việc nhúng siêu dữ liệu ngữ cảnh về 'data freshness' (độ mới của dữ liệu) giúp người ra quyết định tin tưởng vào dashboard."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "f9137fe6-19d4-4e80-8523-7ecd172ed29f",
+    "task_type": "task_2",
+    "selection_rationale": "Dạng bài IELTS Task 2 phù hợp để người học lập luận cân bằng về đánh đổi quản trị giữa đầu tư tiền xử lý dữ liệu, chuẩn hóa thống kê và triển khai công cụ trực quan hóa tự phục vụ.",
+    "title": "Balancing Data Preparation Rigor and Self-Service Visual Analytics",
+    "prompt_text": "Some organizations deploy self-service visual analytics dashboards immediately to empower business users, whereas others argue that substantial resources must first be invested in data preprocessing and statistical validation. Discuss both perspectives and give your own reasoned opinion on how analytics teams should sequence these priorities.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Mở bài & Luận điểm chính",
+        "hint": "Diễn giải lại xu hướng sử dụng visual analytics tự phục vụ và nêu rõ quan điểm: cần ưu tiên nền tảng tiền xử lý dữ liệu và kiểm định thống kê trước khi mở rộng dashboard."
+      },
+      {
+        "part": "Body 1",
+        "label": "Rủi ro nếu bỏ qua tiền xử lý và thống kê",
+        "hint": "Phân tích nguyên lý GIGO, xung đột 'nhiều phiên bản sự thật' khi thiếu master data management, và sai lệch khi đọc trung bình/hồi quy mà không kiểm tra độ phân tán hay đa cộng tuyến."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Cân bằng nhu cầu tốc độ & Kết luận",
+        "hint": "Thừa nhận nhu cầu phản hồi nhanh của quản lý, đề xuất trình tự kết hợp contextual metadata cùng kiến trúc dashboard 3 lớp của Eckerson trước khi chốt lại lập trường."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "analytics-ready data",
+        "meaning": "Dữ liệu đã đạt chuẩn chất lượng, nhất quán và cấu trúc để sẵn sàng đưa vào phân tích"
+      },
+      {
+        "term": "master data management",
+        "meaning": "Quản trị dữ liệu chủ nhằm thống nhất định nghĩa thực thể chung trên toàn tổ chức"
+      },
+      {
+        "term": "data preprocessing",
+        "meaning": "Quy trình hợp nhất, làm sạch, biến đổi và rút gọn dữ liệu thô trước khi mô hình hóa"
+      },
+      {
+        "term": "skewness and dispersion",
+        "meaning": "Độ lệch và độ phân tán giúp đánh giá mức độ đại diện của giá trị trung tâm"
+      },
+      {
+        "term": "multicollinearity",
+        "meaning": "Hiện tượng các biến giải thích tương quan chặt với nhau làm sai lệch mô hình hồi quy"
+      },
+      {
+        "term": "visual analytics",
+        "meaning": "Sự kết hợp giữa trực quan hóa thông tin và phân tích dự báo để lý giải nguyên nhân và xu hướng"
+      },
+      {
+        "term": "contextual metadata",
+        "meaning": "Siêu dữ liệu ngữ cảnh về nguồn gốc, độ mới và tỷ lệ lỗi của số liệu trên dashboard"
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Trả lời đầy đủ cả hai quan điểm (tốc độ tự phục vụ vs chuẩn bị dữ liệu và thống kê) với lập trường nhất quán về trình tự triển khai.",
+      "coherence_cohesion": "Liên kết mạch lạc giữa các đoạn bằng từ nối học thuật (While, Consequently, Moreover, Conversely, In conclusion).",
+      "lexical_resource": "Sử dụng chính xác thuật ngữ chuyên ngành BI & Analytics (GIGO, outliers, dispersion, multicollinearity, contextual metadata) một cách tự nhiên.",
+      "grammatical_range_accuracy": "Kết hợp đa dạng cấu trúc câu phức, mệnh đề quan hệ và câu bị động chuẩn xác trong văn phong học thuật."
+    },
+    "band_85_sample": {
+      "text": "Modern organizations increasingly invest in self-service visual analytics platforms so business users can explore metrics independently. While rapid dashboard deployment promises faster insights, prioritizing rigorous data preprocessing and statistical validation first is far more critical for sustainable decision making.\n\nDeploying interactive dashboards directly on unprepared operational logs often amplifies the garbage-in, garbage-out risk. When disparate databases are merged without master data management, inconsistent entity definitions, unaddressed missing values, and extreme outliers quickly distort key performance indicators. Consequently, executives may react to contradictory figures across departments—a 'multiple versions of the truth' problem that undermines trust in business intelligence initiatives. Moreover, statistical literacy remains essential before interpreting visual patterns: relying on an arithmetic mean without checking dispersion or skewness can hide severe operational volatility, while ignoring regression assumptions such as multicollinearity can mislead strategic forecasts.\n\nConversely, postponing visual tools indefinitely can frustrate managers who need timely visibility into daily operations. A balanced approach does not treat governance and visualization as mutually exclusive, yet sequencing matters. Organizations should first establish core data hygiene, standardized transformations, and contextual metadata—showing when records were refreshed and what anomalies were filtered—before scaling self-service exploration. Once this analytics-ready foundation is verified, dashboards structured across monitoring, root-cause analysis, and management layers genuinely empower non-technical staff without sacrificing accuracy.\n\nIn conclusion, although self-service visualization accelerates access to insights, investing upfront in data preprocessing and statistical rigor is indispensable to ensure those insights are reliable and actionable.",
+      "word_count": 236,
+      "examiner_notes": "Bài viết đạt mức Band 8.5 nhờ lập luận sắc bén, giải quyết trọn vẹn cả hai khía cạnh của đề bài và đưa ra lộ trình thực tế thay vì cực đoan. Từ vựng chuyên ngành được lồng ghép tự nhiên vào cấu trúc câu phức mạch lạc, độ dài chuẩn xác trong giới hạn 220–300 từ."
+    }
+  }
+}

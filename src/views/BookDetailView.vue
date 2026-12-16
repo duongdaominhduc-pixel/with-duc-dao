@@ -230,7 +230,10 @@ onUnmounted(() => {
         <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-mono text-[#5A6570] mb-7">
           <RouterLink to="/" class="hover:text-[#1E242B] no-underline text-[#5A6570]">TRANG CHỦ</RouterLink>
           <span>/</span>
-          <RouterLink v-if="bookLanguage" :to="`/language/${bookLanguage.slug}`" class="hover:text-[#1E242B] no-underline text-[#5A6570]">
+          <RouterLink v-if="route.path.startsWith('/uel/')" to="/" class="hover:text-[#1E242B] no-underline text-[#5A6570]">
+            HỌC PHẦN UEL
+          </RouterLink>
+          <RouterLink v-else-if="bookLanguage" :to="`/language/${bookLanguage.slug}`" class="hover:text-[#1E242B] no-underline text-[#5A6570]">
             {{ bookLanguage.title.toUpperCase() }}
           </RouterLink>
           <RouterLink v-else-if="book.domain" :to="`/domain/${book.domain.slug}`" class="hover:text-[#1E242B] no-underline text-[#5A6570]">

@@ -1,0 +1,1415 @@
+{
+  "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+  "chapter_number": 4,
+  "slug": "ch-04-predictive-analytics-data-mining-process-methods",
+  "title": "Chương 4: Predictive Analytics I: Data Mining Process, Methods, and Algorithms (Phân tích dự đoán I: Quy trình, Phương pháp và Thuật toán Khai phá dữ liệu)",
+  "summary": "Chương 4 trình bày toàn diện nền tảng của khai phá dữ liệu (data mining) trong phân tích dự đoán, từ bản chất đa ngành, sự khác biệt với thống kê truyền thống, đến các ứng dụng thực tiễn trong kinh doanh, y tế, tài chính và an ninh. Trọng tâm của chương đi sâu vào các quy trình chuẩn hóa (đặc biệt là CRISP-DM, SEMMA và KDD), các nhóm phương pháp cốt lõi gồm phân loại (classification với decision tree, ensemble models, ma trận nhầm lẫn và đường cong ROC), phân cụm (clustering với k-means và SOM) và khai phá luật kết hợp (association rule mining với thuật toán Apriori và các chỉ số support, confidence, lift). Cuối cùng, chương giới thiệu hệ sinh thái công cụ thương mại lẫn mã nguồn mở (R, Python, KNIME, RapidMiner, SPSS Modeler) cùng các vấn đề đạo đức, quyền riêng tư (de-identification), 5 ngộ nhận phổ biến và 16 sai lầm thường gặp khi triển khai dự án khai phá dữ liệu.",
+  "questions": [
+    {
+      "id": "90514f50-73d9-4c6a-90ed-e1dc09e02c07",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Theo định nghĩa chuẩn của Fayyad và cộng sự (1996) về data mining, đặc trưng 'nontrivial' (không tầm thường) hàm ý điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quá trình đòi hỏi phải sử dụng siêu máy tính và cụm máy chủ song song để xử lý dữ liệu."
+        },
+        {
+          "id": "b",
+          "text": "Dữ liệu đầu vào phải được thu thập từ ít nhất ba nguồn cơ sở dữ liệu phi cấu trúc khác nhau."
+        },
+        {
+          "id": "c",
+          "text": "Các mẫu phát hiện ra bắt buộc phải hoàn toàn mới lạ đối với toàn bộ cộng đồng khoa học dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Quá trình có sự tìm kiếm mang tính thử nghiệm hoặc suy luận, không đơn thuần là phép tính các đại lượng định sẵn."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng vì 'nontrivial' chỉ việc khai phá dữ liệu cần cơ chế tìm kiếm thử nghiệm hoặc suy luận để rút trích mẫu ẩn, khác với việc chỉ cộng trừ hay tính trung bình theo công thức cố định. A sai vì năng lực tính toán song song chỉ là yếu tố hỗ trợ khi dữ liệu quá lớn, không phải nghĩa của 'nontrivial'. C mô tả nhầm đặc trưng 'novel' (mới đối với bối cảnh hệ thống đang phân tích, không nhất thiết mới với toàn thế giới). B sai vì định nghĩa của Fayyad tập trung vào dữ liệu lưu trữ trong cơ sở dữ liệu có cấu trúc. (Tham chiếu: Chương 4 – Mục 4.2)"
+    },
+    {
+      "id": "14efffed-71a5-4f4a-9cf7-f8b55ddbcdb1",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt cốt lõi giữa khai phá dữ liệu (data mining) và thống kê truyền thống (statistics) nằm ở điểm nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thống kê chỉ xử lý dữ liệu định tính, còn data mining chỉ xử lý dữ liệu định lượng liên tục."
+        },
+        {
+          "id": "b",
+          "text": "Thống kê không sử dụng bất kỳ mô hình toán học nào, còn data mining dựa hoàn toàn vào đại số tuyến tính."
+        },
+        {
+          "id": "c",
+          "text": "Thống kê xuất phát từ giả thuyết xác định rõ trên dữ liệu mẫu, còn data mining bắt đầu từ mục tiêu khám phá mở trên toàn bộ dữ liệu sẵn có."
+        },
+        {
+          "id": "d",
+          "text": "Thống kê chỉ dùng để mô tả quá khứ, hoàn toàn không có khả năng xây dựng mô hình dự đoán tương lai."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: thống kê truyền thống thường đặt ra giả thuyết (hypothesis) chặt chẽ trước rồi thu thập mẫu (primary data) vừa đủ để kiểm định, trong khi data mining khởi đầu bằng một tuyên bố khám phá mở và tận dụng khối lượng dữ liệu thứ cấp/quan sát cực lớn để phát hiện mẫu mới. A và B sai vì cả hai lĩnh vực đều dùng mô hình toán học và xử lý cả hai loại biến. D sai vì thống kê vẫn có hồi quy và phân tích biệt thức để dự báo. (Tham chiếu: Chương 4 – Mục 4.2)"
+    },
+    {
+      "id": "cd83c8ef-c32c-4b62-8415-24252f769065",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Trong phân tích dự đoán bằng data mining, ranh giới phân biệt giữa bài toán Classification và Regression là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Classification dự đoán nhãn lớp rời rạc (class label), còn Regression dự đoán một giá trị số thực liên tục."
+        },
+        {
+          "id": "b",
+          "text": "Classification thuộc nhóm học không giám sát (unsupervised), còn Regression thuộc nhóm học có giám sát (supervised)."
+        },
+        {
+          "id": "c",
+          "text": "Classification chỉ áp dụng cho dữ liệu văn bản, còn Regression chỉ áp dụng cho chuỗi thời gian tài chính."
+        },
+        {
+          "id": "d",
+          "text": "Classification sử dụng thuật toán di truyền, còn Regression bắt buộc phải dùng mạng nơ-ron nhân tạo."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A chính xác: khi biến mục tiêu là nhãn phân loại (như 'rủi ro cao/thấp' hay 'mua/không mua'), bài toán là Classification; khi biến mục tiêu là con số thực (như doanh thu hay nhiệt độ), bài toán là Regression. B sai vì cả hai đều thuộc học có giám sát (supervised learning). C và D sai vì cả hai bài toán đều hỗ trợ nhiều định dạng dữ liệu có cấu trúc và nhiều họ thuật toán khác nhau. (Tham chiếu: Chương 4 – Mục 4.2)"
+    },
+    {
+      "id": "b3046452-8977-4613-ac43-8c103c868fc0",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 4,
+      "question_type": "multi_select",
+      "prompt": "Những yếu tố nào sau đây đã thúc đẩy sự bùng nổ của data mining trong môi trường doanh nghiệp hiện đại? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chi phí phần cứng và phần mềm lưu trữ, xử lý dữ liệu giảm mạnh cùng năng lực tính toán tăng theo cấp số nhân."
+        },
+        {
+          "id": "b",
+          "text": "Sự hợp nhất các cơ sở dữ liệu phân tán vào kho dữ liệu tập trung (data warehouse) giúp có góc nhìn thống nhất về khách hàng."
+        },
+        {
+          "id": "c",
+          "text": "Các quy định pháp lý toàn cầu yêu cầu mọi doanh nghiệp phải công khai toàn bộ dữ liệu giao dịch thô."
+        },
+        {
+          "id": "d",
+          "text": "Áp lực cạnh tranh toàn cầu gay gắt và nhu cầu khai thác giá trị ẩn giấu trong các kho dữ liệu lớn."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "A, B và D đều là những động lực trực tiếp thúc đẩy data mining phát triển mạnh mẽ (chi phí lưu trữ/xử lý giảm, tích hợp data warehouse tạo single view of customer, cạnh tranh toàn cầu và nhận thức giá trị ẩn trong dữ liệu). C sai vì các quy định pháp lý thực tế siết chặt bảo vệ quyền riêng tư và ẩn danh hóa dữ liệu, không bắt buộc công khai dữ liệu thô. (Tham chiếu: Chương 4 – Mục 4.2)"
+    },
+    {
+      "id": "2eaac5dd-566d-4317-8681-fab83d81dae7",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Một hãng hàng không muốn điều chỉnh giá vé linh hoạt theo thời gian thực cho từng hạng ghế dựa trên dự báo nhu cầu đặt chỗ nhằm tối đa hóa doanh thu. Ứng dụng data mining này thuộc nhóm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảo trì dựa trên điều kiện (Condition-based maintenance)."
+        },
+        {
+          "id": "b",
+          "text": "Quản trị lợi suất (Yield management)."
+        },
+        {
+          "id": "c",
+          "text": "Phân tích rời bỏ khách hàng (Churn analysis)."
+        },
+        {
+          "id": "d",
+          "text": "Phân tích liên kết học thuật (Link analysis)."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: trong ngành du lịch, hàng không và khách sạn, việc dự báo nhu cầu theo từng phân khúc dịch vụ và thời điểm để định giá tối ưu nhằm tối đa hóa doanh thu được gọi là Yield management. A là ứng dụng trong sản xuất dùng dữ liệu cảm biến dự đoán hỏng hóc máy móc. C là phân tích nguyên nhân khách hàng ngừng sử dụng dịch vụ trong CRM. D là nhánh của luật kết hợp tìm mối liên hệ giữa các thực thể như trang web hoặc đồng tác giả. (Tham chiếu: Chương 4 – Mục 4.3)"
+    },
+    {
+      "id": "0abc3fd0-0504-4c80-babd-7541e1f1ce0b",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Cơ quan hải quan muốn phát hiện các giao dịch thương mại quốc tế có dấu hiệu rửa tiền hoặc chuyển giá bất hợp pháp thông qua việc khai khống giá nhập khẩu và khai thấp giá xuất khẩu. Kỹ thuật phân tích nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phát hiện bất thường giá giao dịch bằng cách so sánh với ngưỡng tứ phân vị (quartile) của giá xuất nhập khẩu chuẩn."
+        },
+        {
+          "id": "b",
+          "text": "Tính chỉ số Gini để đo độ đa dạng danh mục hàng hóa miễn thuế."
+        },
+        {
+          "id": "c",
+          "text": "Xây dựng cây quyết định chỉ dựa trên tên quốc gia của công ty vận tải biển."
+        },
+        {
+          "id": "d",
+          "text": "Phân cụm k-means để nhóm các cảng biển theo diện tích kho bãi vật lý."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: theo cơ chế phát hiện tài trợ khủng bố và rửa tiền qua thương mại quốc tế, hệ thống theo dõi các mức giá nhập khẩu vượt ngưỡng tứ phân vị trên và giá xuất khẩu thấp hơn ngưỡng tứ phân vị dưới để phát hiện chuyển tiền bất thường. D, C và B đều bỏ qua biến cốt lõi là độ lệch giá giao dịch thương mại nên không thể nhận diện hành vi khai khống/khai thấp giá. (Tham chiếu: Chương 4 – Mục 4.3)"
+    },
+    {
+      "id": "11a473ae-daee-4c1c-a145-91e734b32ac0",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Trong quy trình chuẩn 6 bước CRISP-DM, bước nào thường tiêu tốn khoảng 80% tổng thời gian và công sức của một dự án khai phá dữ liệu thực tế?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Business Understanding (Hiểu nghiệp vụ)."
+        },
+        {
+          "id": "b",
+          "text": "Model Building (Xây dựng mô hình)."
+        },
+        {
+          "id": "c",
+          "text": "Data Preparation (Chuẩn bị / Tiền xử lý dữ liệu)."
+        },
+        {
+          "id": "d",
+          "text": "Deployment (Triển khai mô hình)."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: Data Preparation (Data Preprocessing) chiếm xấp xỉ 80% thời gian dự án do dữ liệu thực tế thường thiếu hụt (incomplete), nhiễu (noisy) và không nhất quán (inconsistent), cần làm sạch, tích hợp, biến đổi và rút gọn trước khi đưa vào thuật toán. A, B và D đều quan trọng nhưng không chiếm tỷ trọng thời gian lớn bằng tiền xử lý dữ liệu. (Tham chiếu: Chương 4 – Mục 4.4)"
+    },
+    {
+      "id": "71d30156-52c9-4187-8a8b-34f118569f42",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "So với quy trình CRISP-DM, quy trình SEMMA do Viện SAS phát triển có điểm khác biệt căn bản nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SEMMA là quy trình tuyến tính một chiều, tuyệt đối không cho phép quay lui các bước trước."
+        },
+        {
+          "id": "b",
+          "text": "SEMMA ngầm giả định rằng mục tiêu kinh doanh và nguồn dữ liệu phù hợp đã được xác định rõ từ trước."
+        },
+        {
+          "id": "c",
+          "text": "SEMMA chỉ hỗ trợ các thuật toán học không giám sát như phân cụm và luật kết hợp."
+        },
+        {
+          "id": "d",
+          "text": "SEMMA loại bỏ hoàn toàn bước đánh giá độ chính xác của mô hình trước khi sử dụng."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: CRISP-DM bao quát từ khâu hiểu bài toán kinh doanh (Business Understanding) đến triển khai (Deployment), trong khi SEMMA (Sample, Explore, Modify, Model, Assess) tập trung vào quy trình kỹ thuật và ngầm giả định mục tiêu dự án lẫn nguồn dữ liệu đã được chốt sẵn. A sai vì SEMMA cũng mang tính lặp cao. C sai vì SEMMA hỗ trợ cả mô hình thống kê lẫn học máy có giám sát. D sai vì chữ 'A' cuối cùng trong SEMMA chính là Assess (Đánh giá). (Tham chiếu: Chương 4 – Mục 4.4)"
+    },
+    {
+      "id": "ba8af60f-f944-4aed-a281-d8360708f103",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Một công ty thương mại điện tử hoàn thành mô hình dự báo khách hàng rời bỏ đạt độ chính xác 91% trên tập kiểm thử và đưa vào vận hành. Sau 18 tháng, tỷ lệ dự báo sai tăng vọt. Theo bước Deployment của CRISP-DM, nguyên nhân chính và giải pháp đúng là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Do thuật toán ban đầu bị lỗi cú pháp; cần thay toàn bộ bằng quy trình SEMMA."
+        },
+        {
+          "id": "b",
+          "text": "Do mô hình không được chạy trên công cụ thương mại; cần mua phần mềm đắt tiền hơn để giữ nguyên trọng số cũ."
+        },
+        {
+          "id": "c",
+          "text": "Do dữ liệu kiểm thử ban đầu chưa được chuyển sang dạng nominal; cần xóa toàn bộ lịch sử giao dịch cũ."
+        },
+        {
+          "id": "d",
+          "text": "Do môi trường kinh doanh và dữ liệu thay đổi làm mô hình lỗi thời; cần thiết lập kế hoạch giám sát và bảo trì định kỳ."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng: trong bước Deployment của CRISP-DM, dữ liệu phản ánh hoạt động kinh doanh luôn biến động theo thời gian, khiến các mẫu học từ dữ liệu cũ trở nên lỗi thời hoặc sai lệch; do đó phải có chiến lược giám sát và bảo trì mô hình liên tục. A, C và B đều chẩn đoán sai bản chất hiện tượng suy giảm hiệu năng mô hình theo thời gian. (Tham chiếu: Chương 4 – Mục 4.4)"
+    },
+    {
+      "id": "d81c22d6-364a-4547-8641-6e98cceeea64",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 10,
+      "question_type": "multi_select",
+      "prompt": "Trong giai đoạn Data Understanding của CRISP-DM, nhà phân tích cần phân loại và khảo sát dữ liệu bằng những hoạt động nào sau đây? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phân biệt dữ liệu định lượng (rời rạc hoặc liên tục) và dữ liệu định tính/phân loại (nominal hoặc ordinal)."
+        },
+        {
+          "id": "b",
+          "text": "Kiểm tra sự tồn tại của các biến đồng nghĩa (synonymous) hoặc đồng âm (homonymous) và mức độ độc lập giữa các biến."
+        },
+        {
+          "id": "c",
+          "text": "Tính toán các thống kê mô tả (trung bình, trung vị, độ lệch chuẩn, bảng tần suất) kết hợp biểu đồ phân tán, histogram và box plot."
+        },
+        {
+          "id": "d",
+          "text": "Triển khai ngay mô hình Random Forest lên hạ tầng sản xuất để kiểm tra phản hồi của khách hàng cuối."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "A, B và C đều là các nhiệm vụ cốt lõi trong bước Data Understanding nhằm nắm rõ nguồn dữ liệu, kiểu biến (quantitative vs qualitative), xung đột tên biến và phân phối thống kê trước khi tiền xử lý. D sai vì việc triển khai mô hình chỉ diễn ra ở bước 6 (Deployment) sau khi đã chuẩn bị dữ liệu, huấn luyện và đánh giá mô hình. (Tham chiếu: Chương 4 – Mục 4.4)"
+    },
+    {
+      "id": "bb0a61d5-0bd7-4464-bd4d-9da1702b49d6",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Một mô hình sàng lọc gian lận giao dịch thẻ tín dụng kiểm tra 1.000 giao dịch và thu được ma trận nhầm lẫn: TP = 80, FN = 20, FP = 40, TN = 860. Giá trị Precision và Recall (Sensitivity) của mô hình lần lượt là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Precision = 80/120 (66,7%) và Recall = 80/100 (80,0%)."
+        },
+        {
+          "id": "b",
+          "text": "Precision = 80/100 (80,0%) và Recall = 80/120 (66,7%)."
+        },
+        {
+          "id": "c",
+          "text": "Precision = 860/900 (95,6%) và Recall = 940/1000 (94,0%)."
+        },
+        {
+          "id": "d",
+          "text": "Precision = 80/860 (9,3%) và Recall = 20/100 (20,0%)."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: theo Table 4.1, Precision = TP / (TP + FP) = 80 / (80 + 40) = 80/120 = 66,7%; Recall (True Positive Rate / Sensitivity) = TP / (TP + FN) = 80 / (80 + 20) = 80/100 = 80,0%. B bị đảo ngược công thức giữa Precision và Recall. C tính nhầm sang Specificity và Accuracy. D dùng sai mẫu số của cả hai chỉ số. (Tham chiếu: Chương 4 – Mục 4.5)"
+    },
+    {
+      "id": "459ff3a8-96a6-4114-aa71-12311d97c36d",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Khi huấn luyện mạng nơ-ron nhân tạo (Artificial Neural Network) bằng phương pháp Simple Split, dữ liệu thường được chia khác với các mô hình phân loại thông thường như thế nào và vì sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ dùng 100% dữ liệu để huấn luyện vì mạng nơ-ron có khả năng tự chống quá khớp (overfitting) tuyệt đối."
+        },
+        {
+          "id": "b",
+          "text": "Chia thành 3 tập tách biệt (training, validation, testing) để dùng tập validation ngăn chặn hiện tượng overfitting trong lúc huấn luyện."
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc chia theo tỷ lệ 10% training và 90% testing để giảm thời gian hội tụ của hàm mất mát."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ sử dụng tập validation mà không cần tập testing vì trọng số mạng nơ-ron không thay đổi trên dữ liệu mới."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: thông thường Simple Split chia 2/3 training và 1/3 testing, nhưng riêng với Artificial Neural Networks, dữ liệu được chia thành 3 tập tách biệt (training, validation, testing) nhằm sử dụng tập validation giám sát và ngăn overfitting trong quá trình học. A sai vì ANN rất dễ bị overfitting. C sai về tỷ lệ chuẩn. D sai vì vẫn cần tập testing độc lập để đánh giá độ chính xác cuối cùng. (Tham chiếu: Chương 4 – Mục 4.5)"
+    },
+    {
+      "id": "f01def39-f939-4e8d-8f7e-82b6c3c11fab",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Một tập dữ liệu chẩn đoán bệnh hiếm gặp chỉ có 2% ca dương tính và 98% ca âm tính. Khi đánh giá mô hình bằng đường cong ROC, phát biểu nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đường cong ROC biểu diễn Precision theo trục tung và Accuracy theo trục hoành."
+        },
+        {
+          "id": "b",
+          "text": "Diện tích dưới đường cong (AUC) bằng 0,5 cho thấy mô hình phân loại hoàn hảo mọi ca bệnh."
+        },
+        {
+          "id": "c",
+          "text": "Đường cong ROC vẽ True Positive Rate (Sensitivity) trên trục y và False Positive Rate (1 - Specificity) trên trục x; AUC tiến gần 1 chứng tỏ mô hình phân biệt tốt."
+        },
+        {
+          "id": "d",
+          "text": "Nếu dữ liệu mất cân bằng lớp, chỉ cần dùng Simple Split ngẫu nhiên không phân tầng vẫn đảm bảo không có thiên lệch."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: đường cong ROC đặt TPR (Sensitivity) trên trục tung và FPR (1 - Specificity) trên trục hoành; giá trị AUC = 1 là phân loại hoàn hảo, còn AUC = 0,5 chỉ tương đương tung đồng xu ngẫu nhiên. A sai về tên hai trục của ROC. B nhầm ý nghĩa của 0,5 và 1,0. D sai vì với dữ liệu lệch lớp (skewed), Simple Split ngẫu nhiên dễ gây thiên lệch, cần dùng stratified sampling hoặc k-fold cross-validation. (Tham chiếu: Chương 4 – Mục 4.5)"
+    },
+    {
+      "id": "ba5fe56a-0914-4613-8311-0d1825350acd",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt chính giữa phương pháp ước lượng k-Fold Cross-Validation và Bootstrapping là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "k-Fold Cross-Validation chia dữ liệu thành k phần không chồng lấn bằng nhau, còn Bootstrapping lấy mẫu có hoàn lại (sampling with replacement) cho tập huấn luyện."
+        },
+        {
+          "id": "b",
+          "text": "k-Fold Cross-Validation chỉ dùng cho bài toán hồi quy, còn Bootstrapping chỉ dùng cho luật kết hợp."
+        },
+        {
+          "id": "c",
+          "text": "k-Fold Cross-Validation luôn cho k = 1, còn Bootstrapping cố định k = 10."
+        },
+        {
+          "id": "d",
+          "text": "Bootstrapping không bao giờ dùng phần dữ liệu còn lại để kiểm thử mô hình."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: k-Fold Cross-Validation tách dữ liệu thành k tập con tách biệt (mutually exclusive) rồi xoay vòng huấn luyện trên k-1 phần và kiểm thử trên 1 phần; ngược lại, Bootstrapping lấy mẫu có hoàn lại một số lượng cố định bản ghi để huấn luyện và dùng phần còn lại để kiểm thử. B, C và D đều sai (Leave-one-out mới kiểm thử từng điểm một, và Bootstrapping vẫn kiểm thử trên các bản ghi không được chọn). (Tham chiếu: Chương 4 – Mục 4.5)"
+    },
+    {
+      "id": "3931e9e0-4aa3-4031-987e-412c988a237e",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "prompt": "So với một cây quyết định đơn lẻ (Decision Tree), việc sử dụng mô hình kết hợp (Ensemble Model) như Random Forest hoặc Information Fusion mang lại đánh đổi (trade-off) nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giảm độ chính xác dự đoán nhưng tăng tốc độ huấn luyện lên gấp nhiều lần."
+        },
+        {
+          "id": "b",
+          "text": "Biến bài toán học có giám sát thành bài toán học không giám sát."
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ hoàn toàn nhu cầu tiền xử lý dữ liệu và chia tập kiểm thử."
+        },
+        {
+          "id": "d",
+          "text": "Cải thiện độ chính xác, tính ổn định và giảm phương sai sai số, nhưng làm tăng độ phức tạp và giảm khả năng giải thích (interpretability)."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng: kết hợp nhiều mô hình giúp nâng cao độ chính xác, tăng độ vững (robustness) và giảm độ lệch chuẩn sai số, nhưng đánh đổi bằng việc mô hình trở nên phức tạp hơn và kém minh bạch/khó giải thích hơn so với một cây quyết định đơn lẻ. A, C và B đều sai với bản chất của ensemble learning. (Tham chiếu: Chương 4 – Mục 4.5)"
+    },
+    {
+      "id": "c79f2aee-2e8c-4bfb-98d0-0f8c9da40fb1",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt giữa Bagging (như Random Forest) và Boosting (như AdaBoost) trong nhóm mô hình kết hợp đồng nhất (homogeneous ensembles) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bagging kết hợp các thuật toán khác họ như SVM và ANN, còn Boosting chỉ dùng một cây quyết định duy nhất."
+        },
+        {
+          "id": "b",
+          "text": "Bagging xây dựng nhiều cây nhỏ độc lập, còn Boosting điều chỉnh tăng trọng số cho các mẫu bị phân loại sai qua từng vòng lặp."
+        },
+        {
+          "id": "c",
+          "text": "Bagging chỉ dùng cho biến định tính, còn Boosting chỉ dùng cho biến liên tục."
+        },
+        {
+          "id": "d",
+          "text": "Boosting không sử dụng bất kỳ cơ chế bỏ phiếu (voting) hay tổng hợp kết quả nào."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: Random Forest (đại diện cho Bagging) tạo ra một 'rừng' gồm nhiều cây quyết định nhỏ độc lập, trong khi AdaBoost (đại diện cho Boosting) cập nhật trọng số của từng mẫu dữ liệu sau mỗi vòng lặp dựa trên lỗi phân loại để tập trung cải thiện ở các trường hợp khó. A mô tả nhầm Heterogeneous ensembles (Information Fusion). C và D đều sai. (Tham chiếu: Chương 4 – Mục 4.5)"
+    },
+    {
+      "id": "c6b5aa40-d85c-4fcf-90fd-89546f2d425f",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "prompt": "Trong thuật toán xây dựng cây quyết định, cặp thuật toán và tiêu chí phân nhánh (splitting index) nào dưới đây được ghép đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ID3 / C4.5 / C5 sử dụng Information Gain (dựa trên Entropy); CART / SPRINT sử dụng Gini index."
+        },
+        {
+          "id": "b",
+          "text": "CART / SPRINT sử dụng Information Gain; ID3 / C4.5 sử dụng Euclidean distance."
+        },
+        {
+          "id": "c",
+          "text": "ID3 / C5 sử dụng Lift và Support; CHAID sử dụng k-means centroid."
+        },
+        {
+          "id": "d",
+          "text": "C4.5 sử dụng Gini index; CART sử dụng hàm hồi quy tuyến tính đa biến để phân cụm."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: họ thuật toán của Quinlan (ID3, C4.5, C5) dùng Entropy và Information Gain để chọn thuộc tính phân nhánh có mức tăng thông tin cao nhất, trong khi CART và SPRINT dùng chỉ số Gini (chọn nhánh có giá trị gini_split nhỏ nhất để tăng độ thuần nhất). B, C và D ghép sai thuật toán với tiêu chí/phương pháp. (Tham chiếu: Chương 4 – Mục 4.5)"
+    },
+    {
+      "id": "9652bff0-7939-4fb5-ac3e-3d80ae2347c3",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "prompt": "Một chuỗi siêu thị muốn phân nhóm 500.000 khách hàng thành các phân khúc hành vi mua sắm mà chưa có sẵn nhãn phân khúc nào. Khi áp dụng thuật toán k-means, bước nào diễn ra lặp đi lặp lại cho đến khi hội tụ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tính chỉ số Gini và cắt tỉa các nhánh cây có độ hỗ trợ thấp hơn ngưỡng."
+        },
+        {
+          "id": "b",
+          "text": "Sinh các tập phổ biến 1-item, 2-item, 3-item và loại bỏ tập không đạt minimum support."
+        },
+        {
+          "id": "c",
+          "text": "Gộp từng cặp điểm gần nhất theo thứ tự từ dưới lên (agglomerative) cho đến khi còn duy nhất một cụm."
+        },
+        {
+          "id": "d",
+          "text": "Gán từng điểm dữ liệu vào tâm cụm (centroid) gần nhất, sau đó tính lại tọa độ tâm cụm mới bằng trung bình cộng các điểm trong cụm."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng: sau khi chọn số cụm k và khởi tạo k tâm ngẫu nhiên, k-means lặp lại hai bước cốt lõi: (1) gán mỗi điểm dữ liệu vào cụm có centroid gần nhất (thường đo bằng khoảng cách Euclidean hoặc Manhattan) và (2) cập nhật lại tọa độ centroid bằng trung bình cộng từng chiều cho đến khi phân bổ ổn định. A mô tả Decision Tree, C mô tả phân cụm phân cấp agglomerative, và B mô tả Apriori. (Tham chiếu: Chương 4 – Mục 4.5)"
+    },
+    {
+      "id": "e96a0c1c-5693-4ede-931e-a42325ce9920",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 19,
+      "question_type": "multi_select",
+      "prompt": "Trong phân cụm dữ liệu (Cluster Analysis), những phương pháp heuristic nào được dùng để ước lượng số lượng cụm tối ưu khi chưa có tri thức tiên nghiệm? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quan sát biểu đồ tỷ lệ phương sai được giải thích (percentage of variance explained) để tìm điểm gấp khúc (elbow) nơi lợi ích biên giảm mạnh."
+        },
+        {
+          "id": "b",
+          "text": "Áp dụng công thức ước lượng sơ bộ (n / 2)^(1/2) với n là số lượng điểm dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Sử dụng tiêu chí thông tin Akaike (AIC) hoặc tiêu chí thông tin Bayes (BIC)."
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng chỉ số Lift từ thuật toán Apriori để chọn số cụm bằng đúng số luật kết hợp có Lift < 1."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "A, B và C đều là các phương pháp heuristic được liệt kê để chọn số cụm hợp lý khi chưa biết trước (biểu đồ % phương sai giải thích, công thức (n/2)^(1/2), AIC dựa trên entropy và BIC dựa trên maximum likelihood). D sai vì Lift và Apriori thuộc về khai phá luật kết hợp (association rule mining), không dùng để chọn số cụm. (Tham chiếu: Chương 4 – Mục 4.5)"
+    },
+    {
+      "id": "1a6b9647-f754-485b-8d69-db5c805df190",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 20,
+      "question_type": "single_choice",
+      "prompt": "Trong cơ sở dữ liệu 1.000 hóa đơn của một cửa hàng điện máy, có 400 hóa đơn mua Laptop, 300 hóa đơn mua Phần mềm diệt virus, và 200 hóa đơn mua cả hai sản phẩm này. Giá trị Support, Confidence và Lift của luật {Laptop} -> {Phần mềm diệt virus} lần lượt là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Support = 20%, Confidence = 50%, Lift = 1,67."
+        },
+        {
+          "id": "b",
+          "text": "Support = 40%, Confidence = 30%, Lift = 0,75."
+        },
+        {
+          "id": "c",
+          "text": "Support = 20%, Confidence = 66,7%, Lift = 1,00."
+        },
+        {
+          "id": "d",
+          "text": "Support = 50%, Confidence = 20%, Lift = 2,50."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng: Support = 200 / 1000 = 20% (0,2); Confidence = Support(X->Y) / Support(X) = 0,2 / 0,4 = 50% (0,5); Lift = Support(X->Y) / (Support(X) * Support(Y)) = 0,2 / (0,4 * 0,3) = 0,2 / 0,12 = 1,67. B nhầm sang tỷ lệ từng món đơn lẻ. C tính nhầm Confidence theo chiều ngược lại (200/300) và Lift sai. D hoán đổi Support với Confidence và tính sai Lift. (Tham chiếu: Chương 4 – Mục 4.5)"
+    },
+    {
+      "id": "9ffc284c-e175-44c5-9241-5448f61a8133",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "prompt": "Thuật toán Apriori trong khai phá luật kết hợp hoạt động theo nguyên lý nào để giảm khối lượng tính toán?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sinh toàn bộ tập hợp con lớn nhất trước rồi chia nhỏ dần xuống từng sản phẩm đơn lẻ (top-down)."
+        },
+        {
+          "id": "b",
+          "text": "Chuyển đổi toàn bộ giỏ hàng thành tọa độ không gian nhiều chiều rồi chạy phân cụm k-means."
+        },
+        {
+          "id": "c",
+          "text": "Xây dựng tập phổ biến từ dưới lên (bottom-up: 1-item, 2-item, 3-item...) và cắt tỉa (prune) các tập con không đạt ngưỡng minimum support trước khi mở rộng."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ giữ lại các sản phẩm có giá bán lẻ cao nhất trong từng hóa đơn."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: Apriori dùng chiến lược sinh ứng viên từ dưới lên (bottom-up candidate generation) và nguyên lý cắt tỉa (pruning): nếu một tập hợp con không đạt minimum support thì mọi tập hợp cha chứa nó cũng không thể phổ biến nên bị loại bỏ ngay. A ngược chiều thực thi của Apriori. B mô tả clustering. D sai vì Apriori xét tần suất đồng xuất hiện, không lọc theo giá bán. (Tham chiếu: Chương 4 – Mục 4.5)"
+    },
+    {
+      "id": "a5d160e4-36fc-4aed-aba6-2a1605173679",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "prompt": "Khi so sánh các công cụ khai phá dữ liệu thương mại (như SAS Enterprise Miner, IBM SPSS Modeler) với các công cụ miễn phí/mã nguồn mở (như Weka, KNIME, RapidMiner bản cộng đồng), điểm khác biệt thực tiễn lớn nhất thường nằm ở đâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Công cụ mã nguồn mở hoàn toàn không có giao diện đồ họa và chỉ chạy được trên hệ điều hành Linux."
+        },
+        {
+          "id": "b",
+          "text": "Công cụ thương mại không hỗ trợ các thuật toán học máy như cây quyết định hay mạng nơ-ron."
+        },
+        {
+          "id": "c",
+          "text": "Hiệu năng tính toán và quản lý bộ nhớ khi xử lý tập dữ liệu rất lớn, nhiều biến; công cụ miễn phí dễ chạy chậm hoặc tràn bộ nhớ."
+        },
+        {
+          "id": "d",
+          "text": "Công cụ thương mại không thể kết nối với cơ sở dữ liệu quan hệ hay kho dữ liệu doanh nghiệp."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng: mặc dù KNIME và RapidMiner có giao diện đồ họa trực quan và chạy đa nền tảng (Windows/Mac), sự khác biệt cốt lõi so với công cụ thương mại nằm ở hiệu năng tính toán (computational efficiency): trên tập dữ liệu cực lớn và nhiều đặc trưng, công cụ miễn phí có thể mất nhiều thời gian hơn hoặc gặp lỗi treo do quản lý bộ nhớ kém hiệu quả. A, B và D đều trái với thực tế của các công cụ này. (Tham chiếu: Chương 4 – Mục 4.6)"
+    },
+    {
+      "id": "3fc6c83b-cdcf-4f1b-9649-65e44696c807",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 23,
+      "question_type": "multi_select",
+      "prompt": "Theo khảo sát phần mềm KDnuggets năm 2016 được trình bày trong chương, những xu hướng nổi bật nào phản ánh thực tế sử dụng công cụ data mining / data science? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "R dẫn đầu về tỷ lệ người dùng, trong khi Python tăng trưởng nhanh chóng và bám sát ở vị trí thứ hai."
+        },
+        {
+          "id": "b",
+          "text": "Phần lớn người làm phân tích (khoảng 61%) sử dụng kết hợp cả phần mềm thương mại lẫn phần mềm miễn phí/mã nguồn mở."
+        },
+        {
+          "id": "c",
+          "text": "Nhóm công cụ Big Data (như Apache Spark, MLlib, H2O) và Deep Learning (như Google TensorFlow) ghi nhận mức tăng trưởng mạnh."
+        },
+        {
+          "id": "d",
+          "text": "SQL và Excel đã hoàn toàn bị loại bỏ khỏi quy trình làm việc của mọi nhà khoa học dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "A, B và C đều phản ánh chính xác kết quả khảo sát KDnuggets 2016 (R đạt 49%, Python tăng lên 45,8%; 61% dùng cả công cụ thương mại và miễn phí; Big Data tools tăng lên 39% và Deep Learning tăng gấp đôi lên 18% với TensorFlow dẫn đầu). D sai vì SQL và Excel vẫn nằm trong nhóm công cụ phổ biến hàng đầu theo Figure 4.15. (Tham chiếu: Chương 4 – Mục 4.6)"
+    },
+    {
+      "id": "203b60ae-90e2-4b19-a6c1-85f24cf99fa3",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 24,
+      "question_type": "single_choice",
+      "prompt": "Một chuỗi bán lẻ phân tích lịch sử mua hàng gắn với mã khách hàng (ID nội bộ) để dự đoán khách hàng sắp sinh con và gửi phiếu giảm giá đồ sơ sinh đến nhà riêng, khiến gia đình khách hàng bất ngờ và phẫn nộ. Bài học quản trị cốt lõi từ tình huống tương tự vụ việc Target là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Doanh nghiệp đã vi phạm nghiêm trọng luật hình sự vì phân tích dữ liệu hóa đơn do chính mình thu thập."
+        },
+        {
+          "id": "b",
+          "text": "Dù không vi phạm pháp luật về thu thập dữ liệu giao dịch, việc suy diễn và tiếp cận trực tiếp các chủ đề nhạy cảm (như thai kỳ, bệnh nan y, ly hôn, phá sản) đòi hỏi sự thận trọng đạo đức cực cao."
+        },
+        {
+          "id": "c",
+          "text": "Mọi thuật toán luật kết hợp đều vô dụng trong ngành bán lẻ vì khách hàng không bao giờ thay đổi hành vi mua sắm."
+        },
+        {
+          "id": "d",
+          "text": "Giải pháp duy nhất là xóa bỏ hoàn toàn hệ thống thẻ thành viên và ngừng lưu trữ hóa đơn."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: xét về mặt pháp lý, chuỗi bán lẻ chỉ khai thác dữ liệu giao dịch hợp pháp của mình; tuy nhiên, việc nhắm trúng các trạng thái đời tư nhạy cảm (như mang thai, bệnh tật, ly hôn, phá sản) có thể xâm phạm cảm giác riêng tư và gây phản ứng dữ dội, nên cần giới hạn hoặc xử lý hết sức thận trọng. A sai về khía cạnh pháp lý, C và D đều cực đoan và sai bản chất bài học. (Tham chiếu: Chương 4 – Mục 4.7)"
+    },
+    {
+      "id": "4a97f90b-5141-4a2d-bd0d-fa3d27ea4208",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 25,
+      "question_type": "multi_select",
+      "prompt": "Những nhận định nào sau đây là NGỘ NHẬN (myths) sai lầm về khai phá dữ liệu cần tránh? (Chọn tất cả đáp án đúng)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data mining giống như quả cầu pha lê cho ra dự đoán tức thì mà không cần thiết kế quy trình nhiều bước."
+        },
+        {
+          "id": "b",
+          "text": "Chỉ những tập đoàn khổng lồ với hàng chục triệu khách hàng và đội ngũ tiến sĩ mới có thể áp dụng data mining."
+        },
+        {
+          "id": "c",
+          "text": "Data mining bắt buộc phải xây dựng một hệ quản trị cơ sở dữ liệu tách biệt hoàn toàn với hệ thống hiện tại."
+        },
+        {
+          "id": "d",
+          "text": "Thành công của dự án data mining đòi hỏi sự phối hợp chặt chẽ giữa chuyên gia dữ liệu và chuyên gia nghiệp vụ (SME)."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "A, B và C đều nằm trong 5 ngộ nhận (Data Mining Myths - Table 4.6): thực tế data mining là quy trình nhiều bước chủ động, doanh nghiệp quy mô nhỏ hay nhà quản lý không có bằng tiến sĩ vẫn dùng được nhờ công cụ web-based hiện đại và dữ liệu phản ánh đúng nghiệp vụ, và không cần CSDL riêng biệt. D là thực tế đúng đắn (ngược lại với sai lầm số 12: bỏ qua SME), không phải ngộ nhận. (Tham chiếu: Chương 4 – Mục 4.7)"
+    },
+    {
+      "id": "43dadf6a-39f2-4c09-bad7-8d5085e2c333",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 26,
+      "question_type": "single_choice",
+      "prompt": "Khi xây dựng mô hình dự đoán khách hàng hủy hợp đồng tín dụng, nhóm kỹ thuật đạt độ chính xác 99,4% vì vô tình đưa cột 'Ngày đóng tài khoản' vào tập biến đầu vào. Sai lầm kinh điển này thuộc nhóm lỗi (blunder) nào trong 16 sai lầm khai phá dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bắt đầu với một dự án quá nhỏ và đơn giản thay vì dự án quy mô lớn."
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng dữ liệu từ tương lai để dự đoán tương lai (hiện tượng 'fool's gold' / rò rỉ dữ liệu)."
+        },
+        {
+          "id": "c",
+          "text": "Sử dụng dữ liệu ở mức chi tiết từng giao dịch (granular) thay vì chỉ dùng dữ liệu tổng hợp."
+        },
+        {
+          "id": "d",
+          "text": "Dành quá nhiều thời gian cho bước làm sạch và biến đổi dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng: tại thời điểm cần dự đoán khách hàng có hủy hợp đồng hay không, thông tin 'Ngày đóng tài khoản' chưa hề tồn tại; việc đưa biến tương lai này vào huấn luyện tạo ra độ chính xác ảo đẹp như mơ ('fool's gold' - vàng giả). A, C và D đều ngược lại với các khuyến nghị thực tế (nên bắt đầu từ dự án nhỏ, ưu tiên dữ liệu chi tiết granular thay vì chỉ nhìn tổng hợp, và đầu tư đủ thời gian cho chuẩn bị dữ liệu). (Tham chiếu: Chương 4 – Mục 4.7)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "0f0e619c-d797-4c5c-9c96-44c2f3068504",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 1,
+      "front_text": "Data Mining là gì theo định nghĩa của Fayyad và cộng sự (1996)?",
+      "back_text": "Là quy trình không tầm thường (nontrivial process) nhằm nhận diện các mẫu hợp lệ (valid), mới mẻ (novel), hữu ích tiềm năng (potentially useful) và có thể hiểu được (ultimately understandable) trong cơ sở dữ liệu có cấu trúc.",
+      "hint": "Bốn tính chất mẫu ẩn"
+    },
+    {
+      "id": "af702eab-87e9-41f5-8f39-3145fbeb0585",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 2,
+      "front_text": "Bốn loại mẫu (patterns) chính mà Data Mining tìm kiếm là gì?",
+      "back_text": "1) Associations (kết hợp đồng thời), 2) Predictions (dự đoán tương lai), 3) Clusters (nhóm tự nhiên), và 4) Sequential relationships (quan hệ tuần tự theo thời gian).",
+      "hint": "4 nhóm mẫu dữ liệu"
+    },
+    {
+      "id": "578d8b72-e90e-4743-9bc2-c7aa627297df",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 3,
+      "front_text": "Phân biệt Supervised Learning và Unsupervised Learning.",
+      "back_text": "Supervised Learning huấn luyện trên dữ liệu có cả biến đầu vào (descriptive) lẫn biến nhãn đầu ra (class attribute), vd. Classification/Regression. Unsupervised Learning chỉ có biến đầu vào, không có nhãn đích, vd. Clustering/Association.",
+      "hint": "Có nhãn hay không nhãn"
+    },
+    {
+      "id": "c7f882f5-5fcf-4b35-ac93-b830535cb211",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 4,
+      "front_text": "Phân biệt Guessing, Prediction và Forecasting trong phân tích.",
+      "back_text": "Độ tin cậy tăng dần: Guessing (đoán mò) < Prediction (dựa trên kinh nghiệm/ý kiến và thông tin liên quan) < Forecasting (dựa trên dữ liệu và mô hình). Trong data mining, prediction và forecasting thường dùng thay thế cho nhau.",
+      "hint": "Thang đo độ tin cậy"
+    },
+    {
+      "id": "7b3ef621-f7ac-4398-85c7-c727a0b416a0",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 5,
+      "front_text": "Classification khác gì so với Regression?",
+      "back_text": "Đều là học có giám sát, nhưng Classification dự đoán nhãn lớp rời rạc (vd. 'rủi ro cao/thấp'), còn Regression dự đoán giá trị số thực liên tục (vd. 'doanh thu 4,2 triệu USD').",
+      "hint": "Nhãn rời rạc vs số thực"
+    },
+    {
+      "id": "e47e13b5-40a5-43b8-a4d4-8c9d809615ee",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 6,
+      "front_text": "Discretization trong Decision Tree là gì và khi nào cần dùng?",
+      "back_text": "Là quá trình chuyển đổi biến số liên tục thành các khoảng hoặc phân loại rời rạc. Cần dùng khi đưa biến liên tục vào các thuật toán cây quyết định vốn tối ưu cho dữ liệu categorical và interval.",
+      "hint": "Biến liên tục vào cây"
+    },
+    {
+      "id": "c8cb1d05-cde3-4fd9-97e8-9760206cb584",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 7,
+      "front_text": "Rule Induction khác gì so với Decision Tree?",
+      "back_text": "Cả hai đều sinh các luật if-then để phân loại, nhưng Decision Tree tổ chức luật theo cấu trúc phân cấp dạng cây, còn Rule Induction rút trích trực tiếp các tập luật if-then từ dữ liệu huấn luyện mà không cần phân cấp.",
+      "hint": "Phân cấp vs không phân cấp"
+    },
+    {
+      "id": "4177dd3e-da6c-407e-a78e-1c8c095b6593",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 8,
+      "front_text": "Data Mining khác Thống kê truyền thống (Statistics) ở điểm nào?",
+      "back_text": "Thống kê khởi đầu với giả thuyết chặt chẽ và thu thập mẫu dữ liệu sơ cấp (vài trăm–nghìn điểm) để kiểm định; Data Mining bắt đầu từ tuyên bố khám phá mở và khai thác toàn bộ dữ liệu thứ cấp hiện có (hàng triệu–tỷ điểm).",
+      "hint": "Giả thuyết mẫu vs toàn bộ"
+    },
+    {
+      "id": "2f600da6-a0b8-47a2-b38d-b4e14e8de84d",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 9,
+      "front_text": "In-memory analytics mang lại lợi thế gì (như trường hợp Visa)?",
+      "back_text": "Xử lý dữ liệu trực tiếp trong bộ nhớ RAM thay vì di chuyển liên tục từ ổ đĩa, giúp tăng tốc độ lặp mô hình và chấm điểm rủi ro theo thời gian thực (hàng trăm biến mỗi giao dịch).",
+      "hint": "Tốc độ xử lý trong RAM"
+    },
+    {
+      "id": "3296cd1d-2392-4983-b541-2b635c4143af",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 10,
+      "front_text": "Yield Management trong ngành du lịch/hàng không ứng dụng Data Mining như thế nào?",
+      "back_text": "Dự báo nhu cầu theo từng loại ghế/phòng và thời điểm biến động để tự động tối ưu giá bán, qua đó tối đa hóa doanh thu trên công suất hữu hạn.",
+      "hint": "Tối ưu giá theo nhu cầu"
+    },
+    {
+      "id": "38af6549-364b-4415-963b-1b29230a7c16",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 11,
+      "front_text": "Condition-based Maintenance (Bảo trì dựa trên điều kiện) hoạt động ra sao?",
+      "back_text": "Khai phá dữ liệu cảm biến (sensory data) từ dây chuyền sản xuất để dự báo hỏng hóc máy móc trước khi sự cố xảy ra, giảm thời gian dừng máy ngoài kế hoạch.",
+      "hint": "Cảm biến dự báo hỏng hóc"
+    },
+    {
+      "id": "04b54d73-5c7c-4c72-bacf-c424df9b6cb8",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 12,
+      "front_text": "6 bước của quy trình chuẩn CRISP-DM theo đúng thứ tự là gì?",
+      "back_text": "1) Business Understanding, 2) Data Understanding, 3) Data Preparation, 4) Model Building, 5) Testing and Evaluation, 6) Deployment. Quy trình mang tính lặp và thường quay lui (backtracking).",
+      "hint": "Sáu giai đoạn quy trình chuẩn"
+    },
+    {
+      "id": "335ff410-780b-4990-b7f8-f1a4979f0fef",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 13,
+      "front_text": "Vì sao bước Data Preparation chiếm khoảng 80% thời gian dự án?",
+      "back_text": "Vì dữ liệu thực tế luôn thiếu sót (incomplete), nhiễu (noisy) và không nhất quán (inconsistent); cần thực hiện hợp nhất, làm sạch, biến đổi và rút gọn trước khi mô hình có thể học chính xác.",
+      "hint": "Ba vấn đề dữ liệu thực"
+    },
+    {
+      "id": "f6527416-041c-42a9-a43f-6abdd8e11ba4",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 14,
+      "front_text": "Phân biệt dữ liệu Nominal và Ordinal trong nhóm Qualitative data.",
+      "back_text": "Nominal gồm các nhãn rời rạc không có thứ tự (vd. giới tính, mã vùng); Ordinal gồm các nhãn có thứ tự xếp hạng rõ ràng (vd. xếp hạng tín dụng: xuất sắc, trung bình, kém).",
+      "hint": "Thứ tự biến phân loại"
+    },
+    {
+      "id": "694fc231-c44a-4ff3-b038-f4ede71392e6",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 15,
+      "front_text": "CRISP-DM khác SEMMA (của SAS Institute) ở điểm nào?",
+      "back_text": "CRISP-DM bao quát từ Business Understanding đến Deployment, còn SEMMA (Sample, Explore, Modify, Model, Assess) ngầm giả định mục tiêu kinh doanh và nguồn dữ liệu đã xác định sẵn, tập trung vào khâu mô hình hóa.",
+      "hint": "Phạm vi quy trình dữ liệu"
+    },
+    {
+      "id": "a5a69727-7e4a-4dae-9b62-c42e2cd77691",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 16,
+      "front_text": "Mối quan hệ giữa KDD và Data Mining là gì?",
+      "back_text": "KDD (Knowledge Discovery in Databases) là quy trình tổng thể gồm chọn lọc, tiền xử lý, biến đổi, khai phá dữ liệu và diễn giải/đánh giá; còn Data Mining là bước dùng thuật toán để trích xuất mẫu trong quy trình KDD đó.",
+      "hint": "Quy trình mẹ và bước con"
+    },
+    {
+      "id": "2b1135cf-abbe-4f36-8c73-7d546ab4c047",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 17,
+      "front_text": "5 tiêu chí đánh giá một mô hình phân loại (Classification) là gì?",
+      "back_text": "1) Predictive accuracy (độ chính xác dự đoán), 2) Speed (tốc độ tính toán), 3) Robustness (vững trước dữ liệu nhiễu/thiếu), 4) Scalability (khả năng mở rộng với dữ liệu lớn), 5) Interpretability (khả năng giải thích).",
+      "hint": "Năm thước đo mô hình"
+    },
+    {
+      "id": "2781a4e0-6fc0-45d4-b4ab-149d8e0fd777",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 18,
+      "front_text": "Viết công thức Accuracy, Sensitivity (Recall), Specificity và Precision từ Confusion Matrix.",
+      "back_text": "Accuracy = (TP+TN)/(TP+TN+FP+FN); Sensitivity/Recall (TPR) = TP/(TP+FN); Specificity (TNR) = TN/(TN+FP); Precision = TP/(TP+FP).",
+      "hint": "Bốn chỉ số Confusion Matrix"
+    },
+    {
+      "id": "2534a495-8c78-4ba4-8115-9e077435ec1e",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 19,
+      "front_text": "Simple Split (Holdout) chia dữ liệu như thế nào và ngoại lệ với ANN là gì?",
+      "back_text": "Thông thường chia 2/3 training và 1/3 testing (nên dùng stratified sampling nếu lớp mất cân bằng). Riêng với Artificial Neural Networks (ANN), phải chia 3 tập: training, validation (chống overfitting) và testing.",
+      "hint": "Chia hai phần vs ba phần"
+    },
+    {
+      "id": "264d382a-a626-4340-b4ee-972898388214",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 20,
+      "front_text": "k-Fold Cross-Validation hoạt động như thế nào?",
+      "back_text": "Chia dữ liệu ngẫu nhiên thành k phần bằng nhau tách biệt (thường k = 10). Mô hình được huấn luyện trên k-1 phần và kiểm thử trên 1 phần còn lại, lặp đủ k lần rồi lấy trung bình cộng độ chính xác (CVA).",
+      "hint": "Xoay vòng k tập con"
+    },
+    {
+      "id": "9db7de8c-8360-44cd-8378-1c9827b7b6c3",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 21,
+      "front_text": "Phân biệt Leave-one-out, Bootstrapping và Jackknifing.",
+      "back_text": "Leave-one-out kiểm thử từng điểm dữ liệu một (phù hợp tập dữ liệu nhỏ). Bootstrapping lấy mẫu có hoàn lại cho tập train và test trên phần còn lại. Jackknifing cũng bỏ một mẫu ra ở mỗi vòng lặp để ước lượng độ chính xác.",
+      "hint": "Ba kỹ thuật ước lượng khác"
+    },
+    {
+      "id": "1f29c7ea-fccd-4089-9b41-7bcb381a4b8a",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 22,
+      "front_text": "Đường cong ROC và chỉ số AUC biểu diễn điều gì?",
+      "back_text": "ROC vẽ True Positive Rate (Sensitivity) trên trục y và False Positive Rate (1 - Specificity) trên trục x. AUC = 1 là bộ phân loại hoàn hảo; AUC = 0,5 là đoán ngẫu nhiên như tung đồng xu.",
+      "hint": "Trục ROC và ngưỡng 0,5–1"
+    },
+    {
+      "id": "d34eb75b-1e33-41c9-8708-4cc1227e39ca",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 23,
+      "front_text": "Phân biệt Homogeneous Ensemble và Heterogeneous Ensemble (Information Fusion).",
+      "back_text": "Homogeneous kết hợp nhiều mô hình cùng loại (như Bagging/Random Forest hoặc Boosting/AdaBoost trên cây quyết định). Heterogeneous (Information Fusion) kết hợp nhiều họ mô hình khác nhau (SVM + ANN + Logistic Regression) qua bỏ phiếu đơn giản hoặc có trọng số.",
+      "hint": "Cùng loại vs khác họ"
+    },
+    {
+      "id": "9958c8f5-009b-4d5f-b470-7ec0491e14a0",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 24,
+      "front_text": "Điểm mạnh và đánh đổi (trade-off) của Ensemble Models là gì?",
+      "back_text": "Ưu điểm: tăng độ chính xác, độ ổn định và giảm độ lệch chuẩn sai số. Nhược điểm: tăng độ phức tạp hệ thống và làm giảm khả năng giải thích (interpretability/transparency).",
+      "hint": "Đánh đổi tính minh bạch"
+    },
+    {
+      "id": "bbbb93bb-be0c-4713-baab-d74bf940d0ee",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 25,
+      "front_text": "Phân biệt Gini index và Information Gain (Entropy) trong Decision Tree.",
+      "back_text": "Gini index (dùng trong CART, SPRINT) đo độ tinh khiết mẫu (= 0 khi thuần nhất 1 lớp), chọn phép chia có gini_split nhỏ nhất. Information Gain (dùng trong ID3, C4.5, C5) dựa trên Entropy (mức độ bất định), chọn thuộc tính có Gain cao nhất.",
+      "hint": "CART/Gini vs ID3/Entropy"
+    },
+    {
+      "id": "3e2b7ffd-ed92-410f-9058-b491419d720e",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 26,
+      "front_text": "Mục tiêu của Cluster Analysis và hai chiến lược phân cụm phân cấp là gì?",
+      "back_text": "Tối đa hóa độ tương đồng trong cùng cụm và tối thiểu hóa độ tương đồng giữa các cụm. Hai chiến lược: Divisive (từ 1 cụm lớn tách dần xuống) và Agglomerative (từ các điểm riêng lẻ gộp dần lên).",
+      "hint": "Chiến lược gộp hay tách"
+    },
+    {
+      "id": "d70063bf-9475-4b8c-ab41-b6ab741d8040",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 27,
+      "front_text": "Bốn cách heuristic phổ biến để chọn số cụm tối ưu là gì?",
+      "back_text": "1) Biểu đồ % phương sai giải thích (tìm điểm gấp khúc elbow), 2) Công thức (n/2)^(1/2), 3) Chỉ số AIC (Akaike Information Criterion), 4) Chỉ số BIC (Bayesian Information Criterion).",
+      "hint": "Ước lượng k khi chưa biết"
+    },
+    {
+      "id": "cbcdb111-8fee-4908-b672-7a39fd613e15",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 28,
+      "front_text": "Phân biệt khoảng cách Euclidean và Manhattan trong phân cụm.",
+      "back_text": "Euclidean distance là khoảng cách đường thẳng thông thường (như đo bằng thước kẻ); Manhattan distance (rectilinear/taxicab) là tổng trị tuyệt đối chênh lệch theo từng trục tọa độ vuông góc.",
+      "hint": "Đường thẳng vs ô vuông"
+    },
+    {
+      "id": "f0c26e20-30e7-4910-a554-838d9291167a",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 29,
+      "front_text": "Tóm tắt 4 bước của thuật toán k-means.",
+      "back_text": "Khởi tạo k: 1) Chọn ngẫu nhiên k điểm làm tâm cụm ban đầu; 2) Gán mỗi điểm vào tâm gần nhất; 3) Tính lại tọa độ tâm mới (trung bình cộng); Lặp lại bước 2–3 đến khi phân cụm ổn định.",
+      "hint": "Gán điểm, cập nhật tâm"
+    },
+    {
+      "id": "f968a9df-d0c5-4fea-89f5-3cea260de0b2",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 30,
+      "front_text": "Viết công thức và ý nghĩa của Support, Confidence và Lift trong luật kết hợp X -> Y.",
+      "back_text": "Support = P(X và Y) (tần suất xuất hiện chung trên toàn bộ giỏ); Confidence = Support(X->Y)/Support(X) (xác suất có điều kiện thấy Y khi đã có X); Lift = Support(X->Y)/(Support(X)*Support(Y)) (>1 nghĩa là hai món có liên kết thực sự vượt ngẫu nhiên).",
+      "hint": "Ba thước đo luật kết hợp"
+    },
+    {
+      "id": "a5918e8c-5fef-4a3a-bb14-e0b6324aea46",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 31,
+      "front_text": "Phân biệt Link Analysis và Sequence Mining (hai biến thể của Association).",
+      "back_text": "Link Analysis phát hiện liên kết cấu trúc giữa các đối tượng (như liên kết trang web hay đồng tác giả); Sequence Mining phân tích mối liên hệ theo trình tự thời gian xảy ra (như mở tài khoản thanh toán rồi mở tiết kiệm).",
+      "hint": "Liên kết vs trình tự"
+    },
+    {
+      "id": "fddf92be-9b5f-4e61-95f4-6ac80b673395",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 32,
+      "front_text": "Nguyên lý hoạt động của thuật toán Apriori là gì?",
+      "back_text": "Tìm tập phổ biến theo hướng bottom-up (1-itemset, 2-itemset, 3-itemset...) và cắt tỉa (prune) ngay các tập ứng viên không đạt minimum support trước khi sinh tập kích thước lớn hơn.",
+      "hint": "Bottom-up và cắt tỉa"
+    },
+    {
+      "id": "129ac23d-22c7-46d7-8d75-780b0373918d",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 33,
+      "front_text": "De-identification trong Data Mining là gì và bài học từ vụ Target là gì?",
+      "back_text": "De-identification là ẩn danh hóa định danh cá nhân trước khi khai phá dữ liệu (như CDC, SEER). Vụ Target cho thấy dù chỉ dùng dữ liệu giao dịch hợp pháp, việc dự đoán và nhắm mục tiêu vào chủ đề nhạy cảm (thai kỳ) vẫn gây khủng hoảng quyền riêng tư nghiêm trọng.",
+      "hint": "Ẩn danh và đạo đức"
+    },
+    {
+      "id": "5a9c4bda-d23a-4b65-b8ab-1410d3bba5bd",
+      "chapter_id": "3de5df95-c3a1-4894-9ce5-cd27aa5117be",
+      "order_index": 34,
+      "front_text": "Hiện tượng 'Fool's Gold' (Vàng giả) trong 16 sai lầm Data Mining là gì?",
+      "back_text": "Là lỗi đưa biến từ tương lai (chưa tồn tại tại thời điểm cần dự đoán) vào tập huấn luyện, khiến mô hình đạt độ chính xác cao bất thường nhưng hoàn toàn vô dụng khi triển khai thực tế.",
+      "hint": "Lỗi biến tương lai"
+    }
+  ],
+  "reading": {
+    "id": "fc283671-3e8e-4f7a-acd2-870296350bf1",
+    "title": "From Raw Transactions to Predictive Decisions: Rigor and Boundaries in Data Mining",
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "summary_completion"
+    ],
+    "selection_rationale": "Kết hợp True/False/Not Given, Matching Features và Summary Completion giúp đánh giá toàn diện khả năng phân biệt khái niệm quy trình, đối chiếu đặc trưng thuật toán và tổng hợp cơ chế kiểm soát rủi ro trong khai phá dữ liệu.",
+    "passage": {
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "Modern enterprises increasingly rely on predictive analytics and data mining to transform massive operational databases into actionable intelligence across banking, retail, healthcare, and public safety. Unlike traditional statistical inference, which begins with a tightly formulated hypothesis tested on a relatively small primary sample, data mining starts with an open-ended discovery goal applied to vast observational repositories. To prevent projects from drifting into aimless exploration, practitioners commonly adopt the Cross-Industry Standard Process for Data Mining, known as CRISP-DM. This six-stage framework progresses iteratively from business understanding and data understanding through preparation, modeling, evaluation, and deployment, frequently requiring teams to backtrack as new findings emerge. In practice, data preparation routinely consumes roughly eighty percent of total project time because real-world records are frequently incomplete, noisy, and inconsistent."
+        },
+        {
+          "label": "B",
+          "text": "Once a clean analytical dataset is assembled, analysts select algorithms aligned with the underlying learning paradigm and business objective. In supervised learning, historical records contain both descriptive attributes and a known target outcome, enabling classification models to assign discrete class labels or regression models to estimate continuous numerical values. Decision trees such as CART and C5 remain popular because their hierarchical if-then rules are transparent and computationally fast, though continuous inputs must first undergo discretization. Conversely, unsupervised learning operates without predefined labels: clustering methods such as k-means partition records into cohesive groups by minimizing within-cluster distance, while association rule algorithms like Apriori identify frequently co-occurring items using support, confidence, and lift metrics. Choosing between Euclidean and Manhattan distance or calibrating minimum support thresholds directly shapes the granularity of the discovered segments and rules."
+        },
+        {
+          "label": "C",
+          "text": "Evaluating predictive models demands more than inspecting a single accuracy percentage, particularly when target classes are imbalanced, such as in fraud detection or rare disease screening. Analysts examine confusion matrices to balance precision against sensitivity and plot Receiver Operating Characteristic (ROC) curves, where an area under the curve approaching 1.0 indicates strong discrimination and 0.5 reflects random guessing. To avoid biased estimates from a single holdout split, k-fold cross-validation rotates training and testing subsets across multiple folds, while artificial neural networks additionally reserve a validation set to curb overfitting. When individual algorithms reach performance plateaus, ensemble architectures—ranging from homogeneous methods like Random Forest and AdaBoost to heterogeneous information fusion—combine multiple predictors to lower variance and raise accuracy, albeit at the cost of reduced model interpretability."
+        },
+        {
+          "label": "D",
+          "text": "Technical sophistication alone does not guarantee operational value if analysts fall prey to methodological blunders or ethical blind spots. A classic pitfall known as data leakage occurs when variables recorded after the prediction event are inadvertently included as inputs, producing deceptive accuracy that collapses upon deployment. Teams also undermine projects when they ignore domain experts, rely solely on aggregated summaries rather than granular transaction records, or neglect post-deployment monitoring as customer behavior shifts. Equally critical is safeguarding individual privacy: even when organizations apply de-identification to strip explicit personal identifiers, behavioral patterns extracted from routine purchase histories can still expose sensitive life events without consent. Consequently, effective data mining requires pairing rigorous validation protocols with domain expertise and clear ethical boundaries."
+        },
+        {
+          "label": "E",
+          "text": "From an infrastructure standpoint, organizations deploy a hybrid ecosystem of commercial suites and open-source platforms to execute these workflows. Enterprise tools such as SAS Enterprise Miner and IBM SPSS Modeler offer strong memory management and scalability for massive corporate datasets, whereas open-source languages like R and Python alongside visual workbenches such as KNIME and RapidMiner foster rapid experimentation. Ultimately, however, software selection matters far less than aligning analytical outputs with managerial decision criteria and maintaining disciplined governance throughout the entire model lifecycle."
+        }
+      ],
+      "word_count": 585,
+      "estimated_minutes": 10
+    },
+    "sections": [
+      {
+        "id": "e5a8c6dd-2a9c-44fc-a1c1-c9313adcfc90",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "7a7eb689-577d-4eef-b9a8-eb49f6a18f8c",
+            "order_index": 1,
+            "prompt": "Data mining typically begins with a narrower, more rigid hypothesis than traditional statistical testing.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Unlike traditional statistical inference, which begins with a tightly formulated hypothesis tested on a relatively small primary sample, data mining starts with an open-ended discovery goal applied to vast observational repositories."
+            },
+            "explanation": "Đoạn A nêu rõ ngược lại: thống kê truyền thống mới bắt đầu bằng giả thuyết chặt chẽ (tightly formulated hypothesis), còn data mining bắt đầu bằng mục tiêu khám phá mở (open-ended discovery goal)."
+          },
+          {
+            "id": "577e4a8d-3a35-4917-9c98-07e417bae844",
+            "order_index": 2,
+            "prompt": "In most data mining projects, preparing raw data takes substantially more time than building the predictive models themselves.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "In practice, data preparation routinely consumes roughly eighty percent of total project time because real-world records are frequently incomplete, noisy, and inconsistent."
+            },
+            "explanation": "Đoạn A xác nhận bước chuẩn bị dữ liệu (data preparation) thường chiếm khoảng 80% tổng thời gian dự án, tức là phần áp đảo so với các bước còn lại."
+          },
+          {
+            "id": "e74934d3-e9c1-4167-b77a-460b7b9a6571",
+            "order_index": 3,
+            "prompt": "Open-source tools like Python and KNIME consistently outperform commercial suites on datasets exceeding one billion records.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Enterprise tools such as SAS Enterprise Miner and IBM SPSS Modeler offer strong memory management and scalability for massive corporate datasets, whereas open-source languages like R and Python alongside visual workbenches such as KNIME and RapidMiner foster rapid experimentation."
+            },
+            "explanation": "Đoạn E chỉ mô tả ưu điểm thử nghiệm nhanh của R, Python, KNIME và RapidMiner so với khả năng quản lý bộ nhớ của công cụ thương mại, không hề khẳng định công cụ mã nguồn mở vượt trội hơn trên tập dữ liệu hơn một tỷ bản ghi."
+          },
+          {
+            "id": "d0a55e92-b823-4ea2-a41a-9f052cb49a99",
+            "order_index": 4,
+            "prompt": "Ensemble models improve predictive performance at the expense of making the decision logic harder to interpret.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "combine multiple predictors to lower variance and raise accuracy, albeit at the cost of reduced model interpretability."
+            },
+            "explanation": "Đoạn C khẳng định các kiến trúc ensemble giúp giảm phương sai và tăng độ chính xác, nhưng đánh đổi bằng việc giảm khả năng giải thích của mô hình (reduced model interpretability)."
+          }
+        ]
+      },
+      {
+        "id": "300f4b95-2911-4d7b-a69e-81ab004e5438",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each data mining technique or evaluation tool (5–8) with its defining characteristic (A–E) described in the passage.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Requires continuous numerical variables to be converted into discrete ranges before splitting"
+          },
+          {
+            "id": "B",
+            "text": "Groups unlabeled records by minimizing distances within each segment"
+          },
+          {
+            "id": "C",
+            "text": "Evaluates item co-occurrence using support, confidence, and lift"
+          },
+          {
+            "id": "D",
+            "text": "Rotates subsets of data across multiple rounds to prevent single-split bias"
+          },
+          {
+            "id": "E",
+            "text": "Strips personal identifiers prior to running analytical models"
+          }
+        ],
+        "items": [
+          {
+            "id": "f43f88b7-6e53-4a7b-8c70-29c1c99f04fe",
+            "order_index": 5,
+            "prompt": "Decision trees (CART and C5)",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Decision trees such as CART and C5 remain popular because their hierarchical if-then rules are transparent and computationally fast, though continuous inputs must first undergo discretization."
+            },
+            "explanation": "Đoạn B nêu rõ biến đầu vào liên tục cần trải qua quá trình rời rạc hóa (discretization) khi dùng cây quyết định như CART và C5."
+          },
+          {
+            "id": "e55db7a7-4646-4cd4-9944-9493dffada2a",
+            "order_index": 6,
+            "prompt": "k-means clustering",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "clustering methods such as k-means partition records into cohesive groups by minimizing within-cluster distance"
+            },
+            "explanation": "Đoạn B mô tả k-means là phương pháp học không giám sát phân chia bản ghi không nhãn bằng cách tối thiểu hóa khoảng cách nội cụm."
+          },
+          {
+            "id": "b90ee01c-8532-42ee-90ee-92c6460424f8",
+            "order_index": 7,
+            "prompt": "Apriori algorithm",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "association rule algorithms like Apriori identify frequently co-occurring items using support, confidence, and lift metrics."
+            },
+            "explanation": "Đoạn B chỉ ra Apriori dùng các chỉ số support, confidence và lift để phát hiện các mục hàng thường xuyên xuất hiện cùng nhau."
+          },
+          {
+            "id": "821161e9-1521-4e6b-bb66-89e73c7c793b",
+            "order_index": 8,
+            "prompt": "k-fold cross-validation",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "To avoid biased estimates from a single holdout split, k-fold cross-validation rotates training and testing subsets across multiple folds"
+            },
+            "explanation": "Đoạn C giải thích k-fold cross-validation xoay vòng tập huấn luyện và kiểm thử qua nhiều phần (folds) để tránh sai lệch từ một lần chia đơn lẻ."
+          }
+        ]
+      },
+      {
+        "id": "8b64d8bb-8c9b-4510-a3d6-4aea9e7639fd",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below using NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each gap.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "heading": "Model Validation and Risk Control",
+            "body": "When evaluating classifiers on skewed datasets, analysts use ROC curves where a score of {{gap_1}} represents performance no better than random chance. To boost predictive accuracy, {{gap_2}} architectures merge outputs from multiple models, though transparency decreases. Analysts must also guard against {{gap_3}}, a mistake caused by feeding post-event variables into training data. Finally, even after {{gap_4}} removes explicit identifiers, behavioral patterns in purchase logs can still reveal sensitive personal circumstances."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "49090d6f-e46e-4471-93be-371ac77668e8",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "0.5"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "where an area under the curve approaching 1.0 indicates strong discrimination and 0.5 reflects random guessing."
+            },
+            "explanation": "Đoạn C nêu rõ giá trị AUC bằng 0.5 phản ánh việc dự đoán chỉ tương đương đoán ngẫu nhiên."
+          },
+          {
+            "id": "47f52d7d-ff67-4fb5-952e-b902cded5f79",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "ensemble"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "ensemble architectures—ranging from homogeneous methods like Random Forest and AdaBoost to heterogeneous information fusion—combine multiple predictors to lower variance and raise accuracy"
+            },
+            "explanation": "Đoạn C đề cập các kiến trúc 'ensemble' kết hợp nhiều bộ dự đoán để giảm phương sai và nâng cao độ chính xác."
+          },
+          {
+            "id": "4f4c9e57-dcab-4529-94ec-83198361657b",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "data leakage"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "A classic pitfall known as data leakage occurs when variables recorded after the prediction event are inadvertently included as inputs"
+            },
+            "explanation": "Đoạn D gọi sai lầm đưa biến phát sinh sau sự kiện dự đoán vào dữ liệu huấn luyện là 'data leakage'."
+          },
+          {
+            "id": "c7c6c556-237a-4fd3-9fd0-6435a1b60775",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "de-identification",
+              "deidentification"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "even when organizations apply de-identification to strip explicit personal identifiers, behavioral patterns extracted from routine purchase histories can still expose sensitive life events without consent."
+            },
+            "explanation": "Đoạn D sử dụng thuật ngữ 'de-identification' để chỉ quá trình loại bỏ các định danh cá nhân trực tiếp trước khi khai phá dữ liệu."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "5ed80d45-c722-4d32-9a31-17f32584f9f7",
+    "task_type": "task_2",
+    "selection_rationale": "IELTS Writing Task 2 phù hợp để người học lập luận đa chiều về sự đánh đổi giữa độ chính xác dự đoán của ensemble models, tính minh bạch (interpretability) và rủi ro quyền riêng tư trong khai phá dữ liệu doanh nghiệp.",
+    "title": "Balancing Predictive Accuracy, Interpretability, and Privacy in Enterprise Data Mining",
+    "prompt_text": "Many organizations increasingly rely on complex ensemble models to maximize predictive accuracy in customer analytics, credit scoring, and healthcare. However, critics argue that prioritizing accuracy comes at the expense of model interpretability and customer privacy. Discuss both perspectives and give your own opinion on how businesses should balance these competing priorities.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Mở bài & Nêu luận điểm",
+        "hint": "Paraphrase xu hướng dùng ensemble models để tăng độ chính xác, đồng thời nêu rõ quan điểm rằng không nên hy sinh tính minh bạch và quyền riêng tư."
+      },
+      {
+        "part": "Body 1",
+        "label": "Lợi ích của độ chính xác cao từ Ensemble",
+        "hint": "Giải thích tại sao việc kết hợp nhiều mô hình giúp giảm phương sai, khắc phục điểm yếu của từng thuật toán đơn lẻ và tạo giá trị lớn trong tài chính, y tế, chống gian lận."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Rủi ro minh bạch, quyền riêng tư & Kết luận",
+        "hint": "Phân tích hệ quả của mô hình hộp đen (khó giải thích, thiếu niềm tin) và nguy cơ suy diễn đời tư nhạy cảm dù đã de-identification; kết luận bằng giải pháp cân bằng quản trị."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "ensemble architecture",
+        "meaning": "kiến trúc kết hợp nhiều mô hình dự đoán để tăng độ chính xác và độ ổn định"
+      },
+      {
+        "term": "interpretability",
+        "meaning": "khả năng diễn giải và truy vết lý do mô hình đưa ra kết quả"
+      },
+      {
+        "term": "variance",
+        "meaning": "phương sai sai số của mô hình khi áp dụng trên các tập dữ liệu khác nhau"
+      },
+      {
+        "term": "de-identification",
+        "meaning": "quá trình loại bỏ định danh cá nhân trước khi khai phá dữ liệu"
+      },
+      {
+        "term": "black-box model",
+        "meaning": "mô hình có cấu trúc phức tạp khiến con người khó hiểu cơ chế suy luận bên trong"
+      },
+      {
+        "term": "cross-validation",
+        "meaning": "kỹ thuật kiểm chứng chéo nhằm đánh giá khả năng tổng quát hóa của mô hình"
+      },
+      {
+        "term": "reputational backlash",
+        "meaning": "phản ứng dữ dội gây tổn hại uy tín thương hiệu từ phía khách hàng"
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Giải quyết cân bằng cả hai vế (lợi ích độ chính xác của ensemble vs rủi ro về tính minh bạch và quyền riêng tư) kèm quan điểm cá nhân rõ ràng xuyên suốt bài.",
+      "coherence_cohesion": "Sử dụng mạch liên kết logic giữa các đoạn (On the one hand, On the other hand, Moreover, In conclusion) và câu chủ đề rõ nét.",
+      "lexical_resource": "Vận dụng chính xác thuật ngữ chuyên ngành khai phá dữ liệu (ensemble, variance, de-identification, interpretability) kết hợp từ vựng học thuật tự nhiên.",
+      "grammatical_range_accuracy": "Kết hợp linh hoạt câu phức nhượng bộ (While..., Although...), mệnh đề quan hệ và cấu trúc phân từ không mắc lỗi ngữ pháp."
+    },
+    "band_85_sample": {
+      "text": "In contemporary predictive analytics, organizations frequently adopt complex ensemble architectures such as Random Forest or heterogeneous model fusion to maximize forecasting precision. While these sophisticated methods undeniably outperform single models on noisy commercial datasets, I believe that prioritizing raw accuracy without preserving interpretability and privacy creates unacceptable operational and ethical risks.\n\nOn the one hand, combining multiple algorithms offers compelling analytical advantages. In high-stakes domains like credit scoring, healthcare triage, and fraud detection, even a marginal reduction in classification error or variance can prevent substantial financial losses and save lives. Ensembles mitigate the structural blind spots of individual techniques—for instance, balancing the linear assumptions of logistic regression with the nonlinear flexibility of neural networks—thereby producing more robust predictions across shifting market conditions.\n\nOn the other hand, opaque black-box models and unchecked behavioral profiling carry serious downsides. When decision makers cannot trace how a model arrived at a loan denial or medical recommendation, organizational trust erodes and regulatory compliance becomes difficult to defend. Moreover, as illustrated by retail analytics controversies, mining granular transaction histories can infer deeply sensitive personal conditions even after explicit identifiers are stripped away. Deploying predictions into sensitive life domains without transparent governance can trigger severe reputational backlash.\n\nIn conclusion, although ensemble methods are indispensable for achieving high predictive accuracy, enterprises should not treat performance metrics as their sole objective. Sustainable data mining requires pairing rigorous cross-validation with transparent governance, strict de-identification safeguards, and human domain oversight so that analytical power remains both accountable and ethically sound.",
+      "word_count": 249,
+      "examiner_notes": "Bài viết đạt Band 8.5 nhờ trả lời trực diện cả hai khía cạnh của đề bài với lập trường nhất quán từ mở bài đến kết luận. Từ vựng chuyên ngành được lồng ghép tự nhiên đúng ngữ cảnh kỹ thuật và quản trị (heterogeneous model fusion, variance, black-box models, de-identification), cấu trúc đoạn văn chặt chẽ và độ dài nằm gọn trong giới hạn quy định."
+    }
+  }
+}

@@ -1,0 +1,1358 @@
+{
+  "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+  "chapter_number": 6,
+  "slug": "ch-06-prescriptive-analytics-optimization-and-simulation",
+  "title": "Chương 6: Prescriptive Analytics: Optimization and Simulation (Phân tích đề xuất: Tối ưu hóa và Mô phỏng)",
+  "summary": "Chương 6 mở rộng ứng dụng phân tích từ mô tả (descriptive) và dự báo (predictive) sang phân tích đề xuất (prescriptive analytics) nhằm hỗ trợ ra quyết định tối ưu. Nội dung bao gồm cấu trúc mô hình toán học (biến quyết định, biến kết quả, biến không kiểm soát được và biến trung gian), các vùng ra quyết định dưới điều kiện chắc chắn (certainty), rủi ro (risk) và bất định (uncertainty), mô hình hóa trên bảng tính (spreadsheets), quy hoạch tuyến tính và quy hoạch nguyên hỗn hợp (LP/MILP), xử lý đa mục tiêu, phân tích độ nhạy (sensitivity analysis), phân tích giả định (what-if) và tìm mục tiêu (goal seeking), phân tích quyết định bằng bảng và cây quyết định, cùng mô phỏng xác suất (Monte Carlo, Discrete Event Simulation) và mô phỏng tương tác trực quan (VIS/VIM).",
+  "questions": [
+    {
+      "id": "9fa79abf-a775-4144-8d1f-c28d736b6930",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Trong hệ sinh thái phân tích kinh doanh, đâu là điểm khác biệt cốt lõi của Prescriptive Analytics so với Descriptive và Predictive Analytics?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sử dụng mô hình phân tích để đề xuất phương án hành động tối ưu hoặc tự động hóa quyết định"
+        },
+        {
+          "id": "b",
+          "text": "Tập trung trực quan hóa dữ liệu lịch sử để báo cáo các chỉ số hiệu suất đã xảy ra"
+        },
+        {
+          "id": "c",
+          "text": "Xây dựng lược đồ cơ sở dữ liệu quan hệ nhằm chuẩn hóa cấu trúc lưu trữ giao dịch"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ ước lượng xác suất xảy ra của sự kiện tương lai mà không xét đến ràng buộc nguồn lực"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Prescriptive Analytics (còn gọi là decision analytics) dùng mô hình toán học hoặc mô phỏng kết hợp với đầu ra dự báo để khuyến nghị quyết định tối ưu trong giới hạn ràng buộc, nên (a) đúng. (b) mô tả Descriptive Analytics; (c) nói về data modeling (chương 6 lưu ý không nhầm lẫn decision modeling với data modeling); (d) chỉ dừng ở Predictive Analytics mà thiếu bước đề xuất hành động. (Tham chiếu: Chương 6 – Mục 6.1 & 6.2)"
+    },
+    {
+      "id": "62e431f3-cdf7-4406-aeb3-9395a872e6c3",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Tại sao Forecasting (Predictive Analytics) được xem là điều kiện tiên quyết quan trọng trước khi xây dựng mô hình Prescriptive Analytics?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì mọi mô hình tối ưu hóa đều bắt buộc phải dùng mạng nơ-ron nhân tạo làm hàm mục tiêu"
+        },
+        {
+          "id": "b",
+          "text": "Vì tác động của quyết định hiện tại chỉ diễn ra trong tương lai nên cần dự báo đầu vào cho mô hình"
+        },
+        {
+          "id": "c",
+          "text": "Vì phân tích độ nhạy chỉ có thể chạy trên dữ liệu doanh số đã hoàn tất trong quá khứ"
+        },
+        {
+          "id": "d",
+          "text": "Vì dự báo giúp loại bỏ hoàn toàn mọi biến không kiểm soát được khỏi phương trình ràng buộc"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Khi một quyết định được thực thi, kết quả phát sinh trong tương lai; do đó cần dự báo nhu cầu, giá cả hoặc hành vi thị trường để làm tham số cho mô hình đề xuất, nên (b) đúng. (a) sai vì LP hay cây quyết định không cần mạng nơ-ron; (c) sai vì chạy what-if trên quá khứ không có giá trị tác động tương lai; (d) sai vì dự báo giúp ước lượng tham số chứ không xóa bỏ yếu tố môi trường. (Tham chiếu: Chương 6 – Mục 6.2)"
+    },
+    {
+      "id": "f9206430-aee2-4ce7-9578-22d637ee3bb2",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 3,
+      "question_type": "multi_select",
+      "prompt": "Khi nhận diện biến số và xây dựng mô hình hỗ trợ quyết định, hai công cụ trực quan nào giúp mô tả mối quan hệ giữa các biến trước khi viết công thức toán học?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Influence Diagram (Sơ đồ ảnh hưởng) đóng vai trò như 'mô hình của một mô hình'"
+        },
+        {
+          "id": "b",
+          "text": "Pivot Grid Report dùng để xuất tổng hợp thống kê sau khi chạy xong mô phỏng"
+        },
+        {
+          "id": "c",
+          "text": "Cognitive Map (Bản đồ nhận thức) ở dạng tổng quát hơn để khám phá tương tác biến"
+        },
+        {
+          "id": "d",
+          "text": "Gantt Chart dùng để theo dõi tiến độ lập trình phần mềm trên máy chủ đám mây"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c"
+      ],
+      "explanation": "Influence Diagram biểu diễn trực quan cấu trúc quan hệ trong mô hình toán học, còn Cognitive Map là dạng tổng quát hơn giúp nhà quản lý hiểu tương tác giữa các biến, nên (a) và (c) đúng. (b) là báo cáo kết quả đầu ra của phần mềm mô phỏng (như Simio), không phải công cụ nhận diện biến ban đầu; (d) là công cụ quản lý tiến độ dự án. (Tham chiếu: Chương 6 – Mục 6.2)"
+    },
+    {
+      "id": "dad0f95b-900b-415e-a27e-771325fff723",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "prompt": "Theo phân loại các nhóm mô hình quyết định (Model Categories), nhóm 'Optimization via algorithm' khác với 'Optimization via an analytic formula' ở điểm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhóm thuật toán chỉ dùng cho bài toán có 2–3 phương án rời rạc thay vì số lượng lớn"
+        },
+        {
+          "id": "b",
+          "text": "Nhóm công thức giải tích luôn cho kết quả chậm hơn vì phải lặp thử nghiệm ngẫu nhiên"
+        },
+        {
+          "id": "c",
+          "text": "Nhóm thuật toán cải thiện từng bước trên tập phương án lớn, còn công thức giải tích tìm nghiệm trong một bước"
+        },
+        {
+          "id": "d",
+          "text": "Nhóm thuật toán chỉ áp dụng cho mô hình định tính của hệ chuyên gia (expert systems)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Optimization via algorithm (như Linear Programming, mô hình mạng) dùng quy trình cải thiện từng bước (step-by-step) cho bài toán nhiều phương án, trong khi Optimization via an analytic formula (như một số mô hình tồn kho EOQ) giải trực tiếp trong một bước bằng công thức, nên (c) đúng. (a) nhầm với nhóm ít phương án (Decision tables/trees/AHP); (b) sai vì công thức giải tích rất nhanh và không phải mô phỏng ngẫu nhiên; (d) nhầm với Heuristics/Expert Systems. (Tham chiếu: Chương 6 – Mục 6.2, Bảng 6.1)"
+    },
+    {
+      "id": "b00eda2d-ad8a-46e9-8498-7ffffc8c77a5",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Một chuỗi bán lẻ xây dựng mô hình tối ưu lịch làm việc nhân viên: số giờ phân ca mỗi nhân viên là đầu vào điều chỉnh được, tỷ lệ nghỉ việc là yếu tố phát sinh ở bước giữa, lãi suất ngân hàng do thị trường quyết định, và tổng lợi nhuận ròng là mục tiêu cuối. Trong mô hình này, tỷ lệ nghỉ việc thuộc loại biến nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Decision variable (Biến quyết định) vì ban giám đốc có thể chọn trực tiếp con số này"
+        },
+        {
+          "id": "b",
+          "text": "Uncontrollable parameter (Tham số không kiểm soát) vì nó hoàn toàn cố định từ bên ngoài"
+        },
+        {
+          "id": "c",
+          "text": "Result variable (Biến kết quả cuối cùng) phản ánh mức độ đạt mục tiêu của hệ thống"
+        },
+        {
+          "id": "d",
+          "text": "Intermediate result variable (Biến kết quả trung gian) nối giữa quyết định và kết quả cuối"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Số giờ phân ca/lương là decision variable, lãi suất là uncontrollable variable, tổng lợi nhuận là result (outcome) variable, còn tỷ lệ nghỉ việc (hay mức độ hài lòng) là kết quả trung gian chịu tác động của quyết định và ảnh hưởng tiếp đến lợi nhuận cuối, nên (d) đúng. (a), (b), (c) gán sai vai trò của biến trong cấu trúc 4 thành phần của mô hình định lượng. (Tham chiếu: Chương 6 – Mục 6.3)"
+    },
+    {
+      "id": "1e73ecba-59d6-49eb-95ec-c55882f36450",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Một doanh nghiệp định giá hợp đồng bảo hiểm mới nhưng hoàn toàn không có dữ liệu lịch sử để ước lượng xác suất xảy ra các kịch bản rủi ro. Theo khung phân loại Certainty – Uncertainty – Risk, nhà phân tích nên xử lý tình huống này theo hướng nào trước tiên?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thu thập thêm thông tin hoặc dữ liệu để chuyển bài toán từ Uncertainty sang vùng Risk hoặc Certainty"
+        },
+        {
+          "id": "b",
+          "text": "Áp dụng ngay công thức Expected Value với giả định xác suất bằng nhau dù chưa kiểm chứng"
+        },
+        {
+          "id": "c",
+          "text": "Mặc định dùng mô hình Linear Programming tất định vì thị trường bảo hiểm luôn ổn định"
+        },
+        {
+          "id": "d",
+          "text": "Chọn phương án có mức lỗ tối đa lớn nhất theo tiêu chí Optimistic để tối đa hóa lợi nhuận kỳ vọng"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong vùng Uncertainty (thiếu thông tin xác suất), nhà quản lý cố gắng tránh sự bất định bằng cách thu thập thêm dữ liệu để đưa bài toán về trạng thái Risk (có ước lượng xác suất) hoặc gần Certainty, nên (a) đúng. (b) chỉ là một quy tắc ứng phó tạm (Laplace) khi không thể thu thập thêm dữ liệu; (c) sai vì môi trường bảo hiểm không tất định; (d) mô tả sai và mạo hiểm với tiêu chí Optimistic (nhìn vào mức lời tốt nhất chứ không phải lỗ lớn nhất). (Tham chiếu: Chương 6 – Mục 6.4 & 6.8)"
+    },
+    {
+      "id": "9138f0c9-87ea-4c54-a728-a3da6664fec4",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "Một chuyên viên tài chính lập bảng tính Excel tính tiền trả góp cố định cho một tháng (Static model), sau đó mở rộng thành bảng tính theo dõi dư nợ gốc qua từng tháng trong 25 năm khi khách hàng trả trước hạn. Mô hình mở rộng này được phân loại là gì và vì sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Static model, vì toàn bộ công thức vẫn nằm trong một tệp bảng tính Excel duy nhất"
+        },
+        {
+          "id": "b",
+          "text": "Dynamic model, vì mô hình biểu diễn sự thay đổi hành vi của hệ thống qua nhiều kỳ theo thời gian"
+        },
+        {
+          "id": "c",
+          "text": "Heuristics model, vì người dùng tự điều chỉnh số tiền trả trước dựa trên kinh nghiệm cá nhân"
+        },
+        {
+          "id": "d",
+          "text": "Expert system model, vì bảng tính sử dụng tri thức định tính thay cho biểu thức đại số"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Static model chỉ chụp một lát cắt tại một thời điểm (như 1 tháng), còn Dynamic model mô tả diễn biến của các biến qua nhiều chu kỳ thời gian (như dư nợ giảm dần khi trả trước hạn theo tháng), nên (b) đúng. (a) sai vì tính tĩnh/động không phụ thuộc vào số lượng tệp; (c) và (d) sai vì đây vẫn là mô hình tài chính định lượng dựa trên công thức. (Tham chiếu: Chương 6 – Mục 6.2 & 6.5)"
+    },
+    {
+      "id": "f011cbe1-13d9-4ae7-8180-6176444e2c4d",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 8,
+      "question_type": "multi_select",
+      "prompt": "Những phát biểu nào sau đây mô tả đúng về vai trò và đặc điểm của Spreadsheet Add-ins trong Decision Modeling?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Excel tích hợp sẵn miễn phí bản không giới hạn biến số của mọi phần mềm tối ưu hóa thương mại"
+        },
+        {
+          "id": "b",
+          "text": "Add-ins như Solver hay What'sBest! mở rộng Excel để giải các bài toán tối ưu hóa tuyến tính và phi tuyến"
+        },
+        {
+          "id": "c",
+          "text": "Khi dùng add-ins trên bảng tính, người dùng không cần xác định hàm mục tiêu hay các ràng buộc"
+        },
+        {
+          "id": "d",
+          "text": "Các add-ins như @RISK cho phép bổ sung phân tích mô phỏng rủi ro ngay trong môi trường bảng tính"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "d"
+      ],
+      "explanation": "Solver và What'sBest! hỗ trợ LP/NLP trong Excel, còn @RISK (hoặc Crystal Ball) hỗ trợ mô phỏng Monte Carlo trên bảng tính, nên (b) và (d) đúng. (a) sai vì bản Solver đi kèm Excel chỉ giải miễn phí bài toán nhỏ, quy mô lớn cần nâng cấp (như Premium Solver Platform); (c) sai vì mô hình tối ưu trên bảng tính vẫn phải khai báo rõ ô mục tiêu, ô biến quyết định và các ràng buộc. (Tham chiếu: Chương 6 – Mục 6.1 & 6.5)"
+    },
+    {
+      "id": "1c827e2e-1478-429e-abff-a021872336d5",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Một công ty vận tải dùng hệ thống OLAP (multidimensional analysis) trên bảng tính để xoay chiều dữ liệu chi phí rất tiện lợi và quyết định bỏ qua các mô hình tối ưu hóa toán học. Cảnh báo nào của chương 6 phù hợp nhất với tình huống này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "OLAP không thể đọc dữ liệu từ kho dữ liệu (data warehouse) nên kết quả luôn bị lỗi thời"
+        },
+        {
+          "id": "b",
+          "text": "Hệ thống OLAP bắt buộc phải viết mã nguồn GAMS phức tạp hơn mô hình toán học"
+        },
+        {
+          "id": "c",
+          "text": "Sự đơn giản hóa quá mức qua OLAP có thể loại bỏ nhiều lớp mô hình quan trọng và làm mất khía cạnh diễn giải nghiệm tinh tế"
+        },
+        {
+          "id": "d",
+          "text": "Phân tích đa chiều chỉ hoạt động với dữ liệu định tính mà không xử lý được số liệu tài chính"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Chương 6 nhấn mạnh xu hướng làm mô hình trở nên 'trong suốt' qua OLAP/bảng tính tuy dễ dùng nhưng có nhược điểm là loại bỏ nhiều lớp mô hình hữu ích và mất đi sự tinh tế trong diễn giải nghiệm (như biến bù, giá ẩn); mô hình hóa không chỉ là kẻ đường xu hướng, nên (c) đúng. (a), (b), (d) đều trái ngược với đặc điểm thực tế của OLAP. (Tham chiếu: Chương 6 – Mục 6.2)"
+    },
+    {
+      "id": "b9ec53b0-d635-41c6-86ef-f9ec8aa5a403",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Trong một bài toán Linear Programming (LP) tối đa hóa lợi nhuận sản xuất, giả sử ràng buộc công suất máy có dạng 4X1 + 6X2 <= 1,200 và nghiệm tối ưu chỉ sử dụng hết 1,050 giờ máy. Đại lượng 150 giờ máy còn dư được gọi là gì và có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Surplus variable, cho biết mức sản lượng vượt quá chỉ tiêu tối thiểu của bộ phận tiếp thị"
+        },
+        {
+          "id": "b",
+          "text": "Objective coefficient, biểu thị lợi nhuận tăng thêm khi sản xuất thêm một đơn vị sản phẩm"
+        },
+        {
+          "id": "c",
+          "text": "Technology coefficient, phản ánh số giờ máy cần thiết để tạo ra một đơn vị đầu ra"
+        },
+        {
+          "id": "d",
+          "text": "Slack variable, là biến trung gian ẩn biểu thị lượng nguồn lực dư thừa chưa dùng hết"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Với ràng buộc dạng <= (giới hạn nguồn lực), phần chênh lệch khi vế trái nhỏ hơn vế phải được biểu diễn bởi Slack variable (biến bù), phản ánh nguồn lực còn dư và hỗ trợ tính tham số độ nhạy, nên (d) đúng. (a) Surplus variable dùng cho ràng buộc >= (vượt mức yêu cầu tối thiểu); (b) và (c) là hệ số cố định trong hàm mục tiêu và ma trận ràng buộc. (Tham chiếu: Chương 6 – Mục 6.6)"
+    },
+    {
+      "id": "999cd195-e381-4b8e-9f9e-65ea14137015",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 11,
+      "question_type": "multi_select",
+      "prompt": "Giả định kinh tế hợp lý (rational economic assumptions) nào bắt buộc phải thỏa mãn để một bài toán phân bổ nguồn lực được mô hình hóa đúng bằng Linear Programming chuẩn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lợi ích từ các hoạt động khác nhau quy đổi được về cùng một đơn vị đo lường chung"
+        },
+        {
+          "id": "b",
+          "text": "Các ràng buộc tài nguyên và hàm mục tiêu chứa các số hạng bậc hai để phản ánh quy mô"
+        },
+        {
+          "id": "c",
+          "text": "Lợi ích từ mỗi phương án phân bổ độc lập với nhau và tổng lợi ích bằng tổng cộng các phần"
+        },
+        {
+          "id": "d",
+          "text": "Mọi dữ liệu đầu vào trong mô hình được giả định là biết trước một cách chắc chắn (certainty)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "LP chuẩn dựa trên 5 giả định kinh tế hợp lý: quy đổi chung đơn vị đo, tính độc lập giữa các phân bổ, tính cộng tính của tổng lợi ích, dữ liệu chắc chắn và sử dụng nguồn lực tiết kiệm nhất, nên (a), (c), (d) đúng. (b) sai vì LP yêu cầu mọi quan hệ phải tuyến tính (bậc nhất), nếu có bậc hai sẽ là Nonlinear Programming. (Tham chiếu: Chương 6 – Mục 6.6)"
+    },
+    {
+      "id": "5fe22a06-6a51-414a-a78a-6569a3daa8e1",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Một bệnh viện cần xếp lịch trực 24/7 cho 12 bác sĩ trong 8 tuần với quy định mỗi ca chỉ chọn 'có' hoặc 'không' (1 hoặc 0) và bác sĩ không được trực ca ngày ngay sau ca đêm. Loại mô hình tối ưu hóa nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Linear Programming liên tục cho phép nghiệm phân số như 0.45 bác sĩ mỗi ca"
+        },
+        {
+          "id": "b",
+          "text": "Binary Mixed-Integer Linear Programming (MILP) vì quyết định phân ca mang tính nhị phân"
+        },
+        {
+          "id": "c",
+          "text": "Simple Inventory Model (EOQ) nhằm tìm lượng đặt hàng tối ưu trong một bước tính"
+        },
+        {
+          "id": "d",
+          "text": "Decision Table theo tiêu chí Pessimistic vì không có ràng buộc lịch trực"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Bài toán phân ca chọn/không chọn và thỏa mãn các ràng buộc liên ca (tương tự ca NICU tại ĐH Tennessee hay đấu thầu tuyến xe buýt Philadelphia) đòi hỏi biến nhị phân (0/1) trong mô hình Mixed-Integer Linear Programming, nên (b) đúng. (a) cho nghiệm lẻ không thể chia nhỏ con người; (c) dành cho tồn kho; (d) không xử lý được không gian tổ hợp ràng buộc lớn. (Tham chiếu: Chương 6 – Mục 6.1 & 6.6, Application Case 6.6)"
+    },
+    {
+      "id": "30574c7f-7d2b-46ae-895d-4e371c115dc6",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Khi triển khai một bài toán Integer Programming có hàng chục ràng buộc tỷ lệ (ví dụ ngân sách mỗi vùng tối thiểu 5% và tối đa 25% tổng đầu tư) trên Excel, sự đánh đổi (trade-off) giữa 'Standard form' (dạng chuẩn hàng-cột) và 'Compact form' (dạng rút gọn) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dạng rút gọn ngắn gọn hơn nhưng kém minh bạch khi kiểm tra từng ràng buộc so với dạng chuẩn"
+        },
+        {
+          "id": "b",
+          "text": "Dạng rút gọn luôn tìm ra nghiệm tối ưu tốt hơn dạng chuẩn cho cùng một bài toán"
+        },
+        {
+          "id": "c",
+          "text": "Dạng chuẩn không thể dùng với hàm SUMPRODUCT của Excel nên chỉ giải được bằng Lingo"
+        },
+        {
+          "id": "d",
+          "text": "Dạng chuẩn bỏ qua yêu cầu biến nguyên để chạy nhanh hơn dạng rút gọn"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong ví dụ phân bổ ngân sách bầu cử của Prof. Rick Wilson, cách trình bày Compact giảm bớt các dòng ràng buộc lặp lại nên bảng tính gọn hơn, nhưng đánh đổi lại là tính minh bạch (transparency) không cao bằng Standard form, nên (a) đúng. (b) sai vì cả hai biểu diễn cùng bài toán toán học nên cho cùng nghiệm tối ưu; (c) sai vì Standard form dùng SUMPRODUCT rất phổ biến; (d) sai vì ràng buộc số nguyên áp dụng ở cả hai dạng. (Tham chiếu: Chương 6 – Mục 6.6)"
+    },
+    {
+      "id": "1b75378a-6660-4733-9f70-fb9dbaf421e8",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Một nhà máy thực phẩm trộn 5 lô nguyên liệu có độ ngọt và chi phí khác nhau để tạo 3 dòng nước ép đạt chuẩn chất lượng với lợi nhuận cao nhất. Bài toán này thuộc nhóm mô hình tối ưu hóa kinh điển nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replacement model (Mô hình thay thế thiết bị theo ngân sách vốn)"
+        },
+        {
+          "id": "b",
+          "text": "Assignment model (Mô hình ghép cặp 1-1 tối ưu giữa đối tượng)"
+        },
+        {
+          "id": "c",
+          "text": "Blending problem (Bài toán phối trộn nguyên liệu trong quy hoạch tuyến tính)"
+        },
+        {
+          "id": "d",
+          "text": "Time-dependent queuing simulation (Mô phỏng hàng đợi phụ thuộc thời gian)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Việc kết hợp nhiều nguyên liệu đầu vào theo tỷ lệ ràng buộc chất lượng (như độ Brix, hàm lượng xơ) để tối đa hóa lợi nhuận ròng chính là bài toán Blending (tương tự thuật toán Black Book của Coca-Cola), nên (c) đúng. (a) dùng cho thay thế tài sản; (b) dùng cho ghép cặp 1-1; (d) là mô phỏng hàng đợi chứ không phải tối ưu phối trộn. (Tham chiếu: Chương 6 – Mục 6.6 & Exercises)"
+    },
+    {
+      "id": "e7c2c512-7300-49fd-81d7-c7beb1de48dc",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 15,
+      "question_type": "multi_select",
+      "prompt": "Khi đối mặt với bài toán ra quyết định có nhiều mục tiêu xung đột nhau (Multiple Goals) như vừa tối đa hóa lợi nhuận vừa đảm bảo an toàn và thanh khoản, những phương pháp nào thường được dùng để xử lý?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa ngẫu nhiên các mục tiêu phụ để biến bài toán thành tìm điểm hòa vốn"
+        },
+        {
+          "id": "b",
+          "text": "Goal Programming hoặc biểu diễn các mục tiêu phụ thành ràng buộc trong mô hình LP"
+        },
+        {
+          "id": "c",
+          "text": "Sử dụng Utility Theory, hệ thống chấm điểm (Points system) hoặc kết hợp AHP với IP"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển toàn bộ mục tiêu định tính thành biến slack để bỏ qua khi giải"
+        }
+      ],
+      "correct_option_ids": [
+        "b",
+        "c"
+      ],
+      "explanation": "Chương 6 nêu 4 cách phổ biến xử lý đa mục tiêu: Utility theory, Goal programming, đưa mục tiêu thành ràng buộc LP, hệ thống điểm (Points system), cùng cách kết hợp AHP với Integer Programming, nên (b) và (c) đúng. (a) và (d) làm mất thông tin mục tiêu hợp lệ của các bên liên quan. (Tham chiếu: Chương 6 – Mục 6.7)"
+    },
+    {
+      "id": "1f6ff3ab-5d25-4588-a8b6-92558173dbaa",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "prompt": "Giám đốc tài chính đặt câu hỏi: 'Cần doanh số tối thiểu bao nhiêu sản phẩm để lợi nhuận bằng 0?' và 'Nếu chi phí lưu kho tăng 12% thì tổng chi phí thay đổi ra sao?'. Cặp kỹ thuật tương ứng lần lượt cho hai câu hỏi này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Câu hỏi 1 là What-if Analysis; Câu hỏi 2 là Goal Seeking"
+        },
+        {
+          "id": "b",
+          "text": "Câu hỏi 1 là Automatic Sensitivity Analysis; Câu hỏi 2 là Monte Carlo Simulation"
+        },
+        {
+          "id": "c",
+          "text": "Cả hai câu hỏi đều là Goal Seeking vì đều liên quan đến kết quả lợi nhuận và chi phí"
+        },
+        {
+          "id": "d",
+          "text": "Câu hỏi 1 là Goal Seeking (giải ngược tìm đầu vào); Câu hỏi 2 là What-if Analysis (thay đổi đầu vào xem đầu ra)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Tìm điểm hòa vốn (biết mục tiêu lợi nhuận = 0 để tính ngược sản lượng đầu vào) là Goal Seeking (backward solution), còn thay đổi tham số chi phí lưu kho (+12%) để quan sát biến động tổng chi phí là What-if Analysis (forward), nên (d) đúng. (a) đảo ngược hai khái niệm; (b) và (c) phân loại sai bản chất xuôi/ngược. (Tham chiếu: Chương 6 – Mục 6.7)"
+    },
+    {
+      "id": "69b45b45-3fd3-4632-b083-5154b2f7cec3",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "prompt": "Nhận định nào chỉ ra ĐÚNG giới hạn của Automatic Sensitivity Analysis do Solver cung cấp so với Trial-and-Error Sensitivity Analysis?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phân tích độ nhạy tự động rất nhanh nhưng thường chỉ xét biến động của một tham số tại một thời điểm"
+        },
+        {
+          "id": "b",
+          "text": "Phân tích độ nhạy tự động bắt buộc phải chạy lại mô hình hàng nghìn lần bằng bộ sinh số ngẫu nhiên"
+        },
+        {
+          "id": "c",
+          "text": "Phương pháp thử-sai (Trial-and-Error) không thể thay đổi nhiều biến đầu vào cùng lúc trong bảng tính"
+        },
+        {
+          "id": "d",
+          "text": "Phân tích độ nhạy tự động chỉ áp dụng được cho bài toán mô phỏng sự kiện rời rạc (DES)"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Automatic sensitivity analysis trong LP/Solver cho ra khoảng dao động cho phép rất nhanh mà hầu như không tốn thêm công tính toán, nhưng bị giới hạn ở việc thay đổi từng biến một (one change at a time); trong khi Trial-and-Error (What-if/Goal seeking) cho phép thử thay đổi đồng thời nhiều biến, nên (a) đúng. (b) nhầm với Monte Carlo; (c) ngược với ưu điểm của Trial-and-Error; (d) sai vì nó là thế mạnh đặc trưng của LP. (Tham chiếu: Chương 6 – Mục 6.7)"
+    },
+    {
+      "id": "e9a08633-2cc8-46df-b8be-8281b34d0ba8",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "prompt": "Một nhà đầu tư đứng trước bảng lợi suất (%) theo 3 trạng thái kinh tế (Tăng trưởng: Cổ phiếu 16%, Trái phiếu 11%, Tiền gửi 6%; Suy thoái: Cổ phiếu 2%, Trái phiếu 6%, Tiền gửi 6%; Lạm phát: Cổ phiếu -4%, Trái phiếu 3%, Tiền gửi 6%) nhưng hoàn toàn không biết xác suất xảy ra các trạng thái. Nếu áp dụng tiêu chí Pessimistic (bi quan), phương án nào được chọn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cổ phiếu, vì mức lợi suất cao nhất có thể đạt tới 16%"
+        },
+        {
+          "id": "b",
+          "text": "Tiền gửi, vì kết quả tệ nhất của nó (6%) cao hơn kết quả tệ nhất của Cổ phiếu (-4%) và Trái phiếu (3%)"
+        },
+        {
+          "id": "c",
+          "text": "Trái phiếu, vì trung bình cộng qua ba trạng thái là cao nhất"
+        },
+        {
+          "id": "d",
+          "text": "Không chọn phương án nào vì thiếu xác suất nên bảng quyết định vô hiệu"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Tiêu chí Pessimistic (Maximin) giả định kịch bản xấu nhất sẽ xảy ra cho từng phương án (Cổ phiếu: -4%, Trái phiếu: 3%, Tiền gửi: 6%) rồi chọn phương án có kết quả xấu nhất tốt nhất (6% -> Tiền gửi), nên (b) đúng. (a) là tiêu chí Optimistic; (c) là tiêu chí Equally Likely (Laplace); (d) sai vì Decision Table vẫn xử lý được tình huống Uncertainty. (Tham chiếu: Chương 6 – Mục 6.8)"
+    },
+    {
+      "id": "29416365-2b70-4bb3-a256-fabab1d9131c",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "prompt": "Một cơ hội đầu tư 1,000 USD có xác suất 99.99% mang lại lợi nhuận ròng +1,000 USD và xác suất 0.01% gây thua lỗ thảm khốc -500,000 USD (Expected Value dương gần +950 USD). Vì sao chương 6 cảnh báo nhà đầu tư cá nhân vẫn không nên chỉ dựa vào Expected Value ở tình huống này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì công thức Expected Value chỉ hợp lệ khi số lượng phương án lớn hơn 100"
+        },
+        {
+          "id": "b",
+          "text": "Vì xác suất 0.01% quá nhỏ nên không thể nhân vào công thức giá trị kỳ vọng"
+        },
+        {
+          "id": "c",
+          "text": "Vì quyết định chỉ thực hiện một lần và mức lỗ thảm khốc vượt xa khả năng chịu đựng (Expected Utility khác Expected Value)"
+        },
+        {
+          "id": "d",
+          "text": "Vì bài toán này thuộc vùng Uncertainty chứ không phải vùng Risk"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Expected Value phản ánh trung bình dài hạn nếu lặp lại vô số lần, nhưng nhà đầu tư chỉ ra quyết định một lần; hữu dụng kỳ vọng (Expected Utility) của khoản lỗ thảm khốc 500,000 USD đối với người không phải tỷ phú nặng nề hơn nhiều so với giá trị tiền tệ kỳ vọng, nên (c) đúng. (a), (b), (d) đều sai về mặt lý thuyết phân tích rủi ro. (Tham chiếu: Chương 6 – Mục 6.8)"
+    },
+    {
+      "id": "206aaa7e-03e9-468f-b703-8767c6695981",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 20,
+      "question_type": "single_choice",
+      "prompt": "Trong tài liệu Phân tích kinh doanh (BI & Analytics), thuật ngữ 'Decision Tree' ở Chương 6 khác với 'Decision Tree' ở Chương 4–5 (Predictive Analytics) ở điểm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chương 6 dùng Decision Tree để phân cụm khách hàng không giám sát trên dữ liệu lớn"
+        },
+        {
+          "id": "b",
+          "text": "Chương 4–5 dùng Decision Tree để vẽ bảng tính trả góp vay vốn ngân hàng"
+        },
+        {
+          "id": "c",
+          "text": "Hai thuật ngữ hoàn toàn đồng nhất về thuật toán và không có bất kỳ khác biệt nào"
+        },
+        {
+          "id": "d",
+          "text": "Chương 6 dùng Decision Tree để phân tích kịch bản ra quyết định (scenario analysis), còn Chương 4–5 dùng cho thuật toán phân loại (classification)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Chương 6 lưu ý rõ cùng cụm từ 'decision tree' nhưng ở đây mang nghĩa sơ đồ phân tích kịch bản và giá trị kỳ vọng (như trong TreeAge Pro, PrecisionTree), khác với thuật toán cây quyết định phân loại/hồi quy trong khai phá dữ liệu ở Chương 4–5, nên (d) đúng. (a), (b), (c) đều nhầm lẫn bản chất hai khái niệm. (Tham chiếu: Chương 6 – Mục 6.8)"
+    },
+    {
+      "id": "d9290755-3422-4909-aec8-99d20f1e3803",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "prompt": "Phát biểu nào sau đây phản ánh ĐÚNG bản chất và giới hạn cốt lõi của Simulation (Mô phỏng) khi so với Mathematical Optimization?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Simulation mang tính mô tả (descriptive) để thử nghiệm các kịch bản, xử lý được hệ phức tạp nhưng không đảm bảo tìm ra nghiệm tối ưu tuyệt đối"
+        },
+        {
+          "id": "b",
+          "text": "Simulation luôn chạy nhanh hơn và rẻ hơn nhiều so với mọi mô hình Linear Programming"
+        },
+        {
+          "id": "c",
+          "text": "Kết quả và mô hình của một dự án Simulation có thể sao chép trực tiếp sang mọi bài toán khác mà không cần sửa đổi"
+        },
+        {
+          "id": "d",
+          "text": "Simulation bắt buộc phải đơn giản hóa các phân phối xác suất thực tế thành hằng số cố định mới chạy được"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Simulation là phương pháp mô tả (descriptive) thực hiện thí nghiệm trên mô hình hệ thống; nó xử lý được tính ngẫu nhiên và độ phức tạp cao nhưng không tự động tìm và bảo đảm nghiệm tối ưu toàn cục, nên (a) đúng. (b) sai vì xây dựng mô phỏng thường tốn thời gian và chi phí cao; (c) sai vì kết quả mô phỏng gắn chặt đặc thù bài toán nên khó chuyển giao; (d) ngược với ưu điểm dùng phân phối xác suất thực tế của mô phỏng. (Tham chiếu: Chương 6 – Mục 6.9)"
+    },
+    {
+      "id": "bb6556a3-1934-45c8-8db5-c048bcf28748",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 22,
+      "question_type": "multi_select",
+      "prompt": "Trong quy trình 7 bước thực hiện Simulation và thực hành chuẩn (theo Banks & Gibson, 2009), những điểm nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bước thiết kế thí nghiệm phải cân bằng hai mục tiêu xung đột là độ chính xác (accuracy) và chi phí (cost)"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ cần báo cáo một con số ước lượng điểm duy nhất (point estimate) để ban lãnh đạo dễ nhớ"
+        },
+        {
+          "id": "c",
+          "text": "Nên ưu tiên tinh chỉnh mô hình thật phức tạp trước rồi mới xác định vấn đề thực tế sau"
+        },
+        {
+          "id": "d",
+          "text": "Cần thử nghiệm các kịch bản điển hình (typical), tốt nhất (best-case) và xấu nhất (worst-case)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "d"
+      ],
+      "explanation": "Bước 4 (Design the experiment) cần cân bằng accuracy vs cost và thiết lập dải kịch bản typical, best-case, worst-case, nên (a) và (d) đúng. (b) và (c) nằm trong '7 sai lầm phổ biến' của Banks & Gibson (cung cấp point estimates thay vì phân phối/khoảng tin cậy; tập trung vào mô hình hơn vấn đề). (Tham chiếu: Chương 6 – Mục 6.9)"
+    },
+    {
+      "id": "e09fc678-db3d-419a-8ea8-ac2d77a61251",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 23,
+      "question_type": "single_choice",
+      "prompt": "Một cổng thương mại điện tử muốn mô phỏng thời gian chờ xử lý đơn hàng của từng khách hàng khi lượng truy cập biến động theo từng phút trong giờ cao điểm, với các máy chủ phục vụ có tốc độ khác nhau. Phương pháp mô phỏng nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Time-independent Monte Carlo simulation với giả định thời gian không ảnh hưởng đến hàng đợi"
+        },
+        {
+          "id": "b",
+          "text": "Time-dependent Discrete Event Simulation (DES) mô hình hóa thực thể khách hàng, hàng đợi và máy chủ"
+        },
+        {
+          "id": "c",
+          "text": "System Dynamics ở mức độ trừu tượng vĩ mô hoàn toàn bỏ qua từng cá thể khách hàng"
+        },
+        {
+          "id": "d",
+          "text": "Deterministic Goal Seeking để tính ngược lại số lượng khách hàng truy cập trong quá khứ"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Bài toán hàng đợi cần biết chính xác thời điểm đến (time-dependent) và theo dõi tương tác giữa khách hàng, hàng đợi và máy chủ ở mức chi tiết nên Discrete Event Simulation là lựa chọn chuẩn xác, nên (b) đúng. (a) bỏ qua yếu tố thời gian đến; (c) System Dynamics phù hợp phân tích tổng hợp (aggregate) mức trừu tượng cao hơn; (d) không mô phỏng được tính ngẫu nhiên của hàng đợi. (Tham chiếu: Chương 6 – Mục 6.9)"
+    },
+    {
+      "id": "75c976a8-ebff-4845-a502-0b634ccb76fd",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 24,
+      "question_type": "single_choice",
+      "prompt": "Trong một dự án lập ngân sách vốn, nhóm phân tích giữ nguyên cấu trúc mô hình dòng tiền nhưng thay các biến bất định (giá nguyên liệu, nhu cầu) bằng phân phối xác suất ước lượng từ dữ liệu quá khứ, rồi chạy lấy mẫu ngẫu nhiên 10,000 lần bằng @RISK để xem phân phối xác suất của NPV. Đây là kỹ thuật nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mixed-Integer Linear Programming với Solver"
+        },
+        {
+          "id": "b",
+          "text": "Laplace Decision Table under Uncertainty"
+        },
+        {
+          "id": "c",
+          "text": "Monte Carlo Simulation (Mô phỏng Monte Carlo)"
+        },
+        {
+          "id": "d",
+          "text": "Visual Interactive Simulation kết hợp thực tế ảo (VR)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Kỹ thuật lấy mẫu ngẫu nhiên các tham số bất định từ phân phối xác suất và giải lặp lại mô hình hàng trăm đến hàng nghìn lần (dùng công cụ như @RISK hoặc Oracle Crystal Ball) để quan sát phân phối biến kết quả chính là Monte Carlo Simulation, nên (c) đúng. (a), (b), (d) không mô tả quy trình lấy mẫu lặp này. (Tham chiếu: Chương 6 – Mục 6.9)"
+    },
+    {
+      "id": "6dcf1d32-ad6e-4a45-9004-716bd1599312",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 25,
+      "question_type": "multi_select",
+      "prompt": "Visual Interactive Simulation (VIS / VIM) khắc phục được những hạn chế nào của mô phỏng truyền thống (conventional simulation)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho phép nhà quản lý quan sát trực tiếp diễn biến động của hệ thống qua hoạt họa thay vì chỉ đọc bảng thống kê cuối kỳ"
+        },
+        {
+          "id": "b",
+          "text": "Cho phép người ra quyết định tương tác, can thiệp thay đổi chiến lược ngay trong lúc mô phỏng đang chạy"
+        },
+        {
+          "id": "c",
+          "text": "Thu hẹp 'khoảng cách niềm tin' (confidence gap) và tăng mức độ tin cậy, ủng hộ kết quả mô hình"
+        },
+        {
+          "id": "d",
+          "text": "Tự động chứng minh nghiệm thu được là tối ưu toàn cục tuyệt đối như phương pháp Simplex LP"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "VIS/VIM dùng đồ họa hoạt họa tương tác giúp nhà ra quyết định nhìn thấy mô hình vận hành theo thời gian nén, thử nghiệm điều chỉnh trực tiếp và tham gia kiểm định mô hình, qua đó xóa bỏ confidence gap, nên (a), (b), (c) đúng. (d) sai vì VIS vẫn thuộc nhóm mô phỏng (descriptive), không tự động chứng minh tối ưu toàn cục như Simplex LP. (Tham chiếu: Chương 6 – Mục 6.10)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "5e357746-dc08-41b0-8567-7956bd609752",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 1,
+      "front_text": "Prescriptive Analytics (Decision Analytics) là gì và khác gì Predictive Analytics?",
+      "back_text": "Là nhánh phân tích dùng mô hình toán học hoặc mô phỏng để đề xuất phương án hành động tối ưu hoặc tự động hóa quyết định, thay vì chỉ dự báo điều có thể xảy ra như Predictive Analytics. Ví dụ: tối ưu lịch tàu chở dầu thay vì chỉ dự báo nhu cầu nhiên liệu.",
+      "hint": "Từ dự báo đến hành động"
+    },
+    {
+      "id": "a24c9cee-2ae7-4d78-a5dc-71f900a99169",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 2,
+      "front_text": "Decision Modeling có đồng nhất với Data Modeling không?",
+      "back_text": "Không. Data Modeling thiết kế cấu trúc lưu trữ dữ liệu (bảng, khóa, quan hệ), còn Decision Modeling mô tả quan hệ toán học hoặc logic giữa các biến để hỗ trợ ra quyết định.",
+      "hint": "Hai khái niệm dễ nhầm"
+    },
+    {
+      "id": "61c1c31f-2c70-49e9-b081-ebfd70e585e5",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 3,
+      "front_text": "Environmental Scanning and Analysis đóng vai trò gì trước khi lập mô hình?",
+      "back_text": "Là quá trình theo dõi, quét và diễn giải thông tin môi trường bên ngoài lẫn văn hóa tổ chức để nhận diện đúng bản chất vấn đề, tránh xây dựng mô hình giải sai bài toán.",
+      "hint": "Nhận diện bối cảnh vấn đề"
+    },
+    {
+      "id": "462f4483-7de7-4ef7-9059-caa5a30e0bed",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 4,
+      "front_text": "Phân biệt Influence Diagram và Cognitive Map.",
+      "back_text": "Influence Diagram là biểu diễn đồ họa trực quan cấu trúc của một mô hình toán học ('model of a model'); Cognitive Map là dạng tổng quát hơn giúp khám phá các biến và tương tác giữa chúng.",
+      "hint": "Mô hình hóa trực quan biến"
+    },
+    {
+      "id": "082876b4-5491-415a-bcae-aae53736e0c0",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 5,
+      "front_text": "4 thành phần cơ bản của một Quantitative Decision Model là gì?",
+      "back_text": "Gồm: (1) Decision variables (biến quyết định), (2) Uncontrollable variables/parameters (tham số/ràng buộc môi trường), (3) Intermediate result variables (biến kết quả trung gian), và (4) Result/Outcome variables (biến kết quả cuối).",
+      "hint": "Bốn khối cấu tạo mô hình"
+    },
+    {
+      "id": "e89e5782-f183-442d-9b72-723b174e2875",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 6,
+      "front_text": "Cho ví dụ về Intermediate Result Variable trong mô hình doanh nghiệp.",
+      "back_text": "Là biến phản ánh kết quả trung gian nối quyết định với mục tiêu cuối. Ví dụ: mức lương (decision) -> sự hài lòng nhân viên (intermediate) -> năng suất/lợi nhuận (result); hoặc tỷ lệ phế phẩm (spoilage) trong lập lịch máy.",
+      "hint": "Cầu nối biến đầu cuối"
+    },
+    {
+      "id": "7b3c46bf-834a-426f-bf5d-757efd638184",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 7,
+      "front_text": "Phân biệt 3 vùng ra quyết định: Certainty, Risk và Uncertainty (Knight, 1933).",
+      "back_text": "Certainty: biết chắc chắn 1 kết quả cho mỗi phương án; Risk (stochastic): có nhiều kết quả kèm xác suất biết trước hoặc ước lượng được; Uncertainty: có nhiều kết quả nhưng không biết/không ước lượng được xác suất.",
+      "hint": "Ba mức độ tri thức"
+    },
+    {
+      "id": "d17b13ac-8c39-4366-aff2-59ef22f4aa01",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 8,
+      "front_text": "Nhà quản lý thường xử lý tình huống Uncertainty bằng chiến lược nào trước tiên?",
+      "back_text": "Cố gắng thu thập thêm thông tin và dữ liệu để chuyển bài toán về vùng Risk (tính được xác suất) hoặc gần Certainty, thay vì chấp nhận sự bất định hoàn toàn.",
+      "hint": "Giảm bất định bằng thông tin"
+    },
+    {
+      "id": "e7cc912a-77c1-49b4-8b1c-63a043ec6d49",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 9,
+      "front_text": "Phân biệt Static Model và Dynamic Model trên bảng tính.",
+      "back_text": "Static model phản ánh một lát cắt tại một thời điểm (ví dụ tính tiền trả góp cố định 1 tháng); Dynamic model theo dõi sự biến đổi của hệ thống qua nhiều chu kỳ thời gian (ví dụ dư nợ giảm dần qua 30 năm khi trả trước hạn).",
+      "hint": "Lát cắt vs đa kỳ"
+    },
+    {
+      "id": "903e5c09-6ecf-4362-93ca-6b993609d455",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 10,
+      "front_text": "Model-Based Management System (MBMS) có vai trò gì?",
+      "back_text": "Là hệ thống quản lý các mô hình định lượng nhằm duy trì tính toàn vẹn và khả năng tái sử dụng của mô hình, đóng vai trò tương tự như DBMS đối với dữ liệu.",
+      "hint": "Quản trị toàn vẹn mô hình"
+    },
+    {
+      "id": "415d51d5-057e-444e-90ac-1a7485105223",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 11,
+      "front_text": "Xu hướng dùng OLAP / Multidimensional Analysis thay cho mô hình toán có nhược điểm gì?",
+      "back_text": "Dù giao diện bảng tính đa chiều giúp mô hình trở nên thân thiện, việc quá phụ thuộc vào nó có thể loại bỏ nhiều lớp mô hình tối ưu quan trọng và làm mất khía cạnh diễn giải nghiệm tinh tế.",
+      "hint": "Mặt trái của sự đơn giản"
+    },
+    {
+      "id": "511e812f-7b65-453d-8e99-aba97dcf87f8",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 12,
+      "front_text": "Linear Programming (LP) giải quyết loại bài toán nào?",
+      "back_text": "Giải bài toán phân bổ tối ưu các nguồn lực khan hiếm (vốn, nhân công, thời gian máy) cho các hoạt động cạnh tranh nhau, với điều kiện hàm mục tiêu và mọi ràng buộc đều là biểu thức tuyến tính.",
+      "hint": "Phân bổ nguồn lực tuyến tính"
+    },
+    {
+      "id": "34b95261-9154-4ede-963a-26ed2f34543a",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 13,
+      "front_text": "5 giả định kinh tế hợp lý (Rational Economic Assumptions) của LP là gì?",
+      "back_text": "(1) Lợi ích quy đổi được về đơn vị chung, (2) Lợi ích các phương án độc lập nhau, (3) Tổng lợi ích có tính cộng tính, (4) Dữ liệu biết chắc chắn (certainty), (5) Nguồn lực được dùng tiết kiệm nhất.",
+      "hint": "Điều kiện áp dụng LP chuẩn"
+    },
+    {
+      "id": "38547b3a-53e6-451d-a388-4a28edc4f9af",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 14,
+      "front_text": "Phân biệt Slack Variable và Surplus Variable trong LP.",
+      "back_text": "Slack variable đo phần nguồn lực còn dư trong ràng buộc <= (vế trái < vế phải); Surplus variable đo phần vượt mức yêu cầu tối thiểu trong ràng buộc >= (vế trái > vế phải). Cả hai giúp phân tích độ nhạy.",
+      "hint": "Biến trung gian ẩn của LP"
+    },
+    {
+      "id": "f969092e-b996-46d5-8cd2-ee8108b44810",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 15,
+      "front_text": "Khi nào cần dùng Mixed-Integer Linear Programming (MILP) thay vì LP thường?",
+      "back_text": "Khi một số hoặc toàn bộ biến quyết định bắt buộc phải là số nguyên hoặc nhị phân 0/1 (yes/no), chẳng hạn chọn nhà thầu tuyến xe buýt hoặc phân ca trực bác sĩ (không thể chia lẻ 0.4 người).",
+      "hint": "Nghiệm nguyên và nhị phân"
+    },
+    {
+      "id": "9096a9d5-dd94-42ef-9526-8528ded638e4",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 16,
+      "front_text": "Đánh đổi giữa Standard Form và Compact Form khi lập mô hình IP trên Excel là gì?",
+      "back_text": "Compact form gọn gàng hơn nhờ gộp các ràng buộc lặp lại, nhưng kém minh bạch (transparency) khi kiểm tra từng ràng buộc riêng lẻ so với Standard form (dạng hàng-cột chuẩn).",
+      "hint": "Gọn nhẹ vs minh bạch"
+    },
+    {
+      "id": "fec93147-50b6-4a8e-bda0-9fc1a5fb70be",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 17,
+      "front_text": "Kể tên 4 phương pháp xử lý bài toán Multiple Goals (Đa mục tiêu).",
+      "back_text": "(1) Utility theory (Lý thuyết hữu dụng), (2) Goal programming (Quy hoạch mục tiêu), (3) Biểu diễn mục tiêu phụ thành ràng buộc LP, (4) Hệ thống chấm điểm (Points system); ngoài ra có thể kết hợp AHP với IP.",
+      "hint": "Dung hòa mục tiêu xung đột"
+    },
+    {
+      "id": "0e0199b9-4a0d-4bc5-af3d-96884177ea65",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 18,
+      "front_text": "Phân biệt Automatic Sensitivity Analysis và Trial-and-Error Sensitivity Analysis.",
+      "back_text": "Automatic (như Solver Sensitivity Report) tính cực nhanh khoảng biến động cho phép nhưng chỉ đổi từng tham số một; Trial-and-Error cho phép thay đổi đồng thời nhiều biến đầu vào và giải lại mô hình.",
+      "hint": "Độ nhạy tự động vs thử-sai"
+    },
+    {
+      "id": "bd2091a5-1f78-409c-9679-cb9897398455",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 19,
+      "front_text": "Phân biệt What-If Analysis và Goal Seeking.",
+      "back_text": "What-if đi theo chiều xuôi: thay đổi biến đầu vào để xem đầu ra đổi thế nào; Goal seeking đi theo chiều ngược (backward): ấn định mức đầu ra mục tiêu (ví dụ NPV=0 để tìm IRR, hoặc Profit=0 để tìm Break-even) để tính ngược đầu vào cần thiết.",
+      "hint": "Chiều xuôi vs giải ngược"
+    },
+    {
+      "id": "8de8985e-b3f5-4f75-9bd7-a2c30fccf24b",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 20,
+      "front_text": "Nêu 3 tiêu chí ra quyết định dưới điều kiện Uncertainty trong Decision Table.",
+      "back_text": "(1) Optimistic (Maximax): chọn mức tốt nhất trong các kết quả tốt nhất; (2) Pessimistic (Maximin): chọn mức tốt nhất trong các kết quả xấu nhất; (3) Equally Likely (Laplace): giả sử mọi trạng thái có xác suất bằng nhau.",
+      "hint": "Ba tiêu chí bất định"
+    },
+    {
+      "id": "76cd0884-4752-4ea8-b6fb-40ed34ccd569",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 21,
+      "front_text": "Cảnh báo quan trọng khi dùng Expected Value (EV) cho bài toán Risk Analysis là gì?",
+      "back_text": "Expected Value có thể gây nguy hiểm nếu tồn tại xác suất rất nhỏ của một tổn thất thảm khốc (catastrophic loss). Với quyết định chỉ thực hiện một lần, Expected Utility khác với Expected Value.",
+      "hint": "Bẫy giá trị kỳ vọng"
+    },
+    {
+      "id": "570e2e35-4951-428c-9a8b-7254ac377fb7",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 22,
+      "front_text": "Phân biệt 'Decision Tree' trong Chương 6 với 'Decision Tree' trong Chương 4–5.",
+      "back_text": "Chương 6 dùng Decision Tree làm đồ thị phân tích kịch bản ra quyết định (scenario analysis, tính EV); Chương 4–5 dùng Decision Tree làm thuật toán phân loại/dự báo (classification) trong học máy.",
+      "hint": "Kịch bản vs phân loại"
+    },
+    {
+      "id": "ef8185e9-4f00-48db-882a-abe2cd9f45d6",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 23,
+      "front_text": "Tại sao nói Simulation là phương pháp mô tả (Descriptive) chứ không phải đề xuất tối ưu (Prescriptive/Normative)?",
+      "back_text": "Vì Simulation không tự động tìm kiếm nghiệm tối ưu toàn cục như LP, mà mô phỏng hoạt động của hệ thống qua nhiều lần chạy thử nghiệm để nhà quản lý đánh giá và chọn phương án tốt nhất trong các kịch bản đã thử.",
+      "hint": "Thử nghiệm thay vì tối ưu"
+    },
+    {
+      "id": "2b00d745-9261-4270-9bb8-b8e5140d7169",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 24,
+      "front_text": "Nêu 3 ưu điểm nổi bật của Simulation so với mô hình tối ưu hóa giải tích.",
+      "back_text": "(1) Nén thời gian (time compression) để thấy tác động 1–10 năm trong vài phút; (2) Dùng trực tiếp phân phối xác suất thực tế mà không cần đơn giản hóa quá mức; (3) Xử lý tốt các bài toán phi cấu trúc và ngẫu nhiên.",
+      "hint": "Thế mạnh của mô phỏng"
+    },
+    {
+      "id": "d96d151e-2a7b-4747-8eaf-a698eec2856a",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 25,
+      "front_text": "Nêu 3 nhược điểm chính của Simulation.",
+      "back_text": "(1) Không bảo đảm tìm được nghiệm tối ưu tuyệt đối; (2) Xây dựng mô hình có thể chậm và tốn kém; (3) Kết quả gắn với hệ thống cụ thể nên khó chuyển giao sang bài toán khác.",
+      "hint": "Giới hạn của mô phỏng"
+    },
+    {
+      "id": "e08106e4-6717-4d66-9656-441a811b0f87",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 26,
+      "front_text": "7 bước của quy trình Simulation Methodology gồm những gì?",
+      "back_text": "1. Define problem -> 2. Construct model -> 3. Test & validate -> 4. Design experiment (cân bằng accuracy vs cost; typical/best/worst cases) -> 5. Conduct experiment -> 6. Evaluate results -> 7. Implement results.",
+      "hint": "Quy trình 7 bước mô phỏng"
+    },
+    {
+      "id": "ee0cfd7f-4217-480e-b3c4-36307b4d996b",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 27,
+      "front_text": "Kể tên ít nhất 4 trong '7 sai lầm phổ biến' khi làm mô phỏng (Banks & Gibson, 2009).",
+      "back_text": "Tập trung vào mô hình hơn bài toán; chỉ đưa ra ước lượng điểm (point estimates); không biết khi nào nên dừng; báo cáo điều khách muốn nghe; thiếu kiến thức thống kê; nhầm lẫn tương quan với nhân quả; thất bại trong tái tạo thực tế.",
+      "hint": "Lỗi thường gặp khi mô phỏng"
+    },
+    {
+      "id": "5fec18a3-6416-4db1-895c-6ef6497dce13",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 28,
+      "front_text": "Phân biệt mức độ trừu tượng của System Dynamics với Discrete Event & Agent-Based Simulation.",
+      "back_text": "System Dynamics phù hợp phân tích tổng hợp ở mức độ trừu tượng cao (aggregate analysis); còn Discrete Event Simulation (DES) và Agent-Based Modeling hoạt động ở mức thấp/trung bình, theo dõi từng thực thể riêng lẻ (khách hàng, linh kiện, sản phẩm).",
+      "hint": "Mức trừu tượng mô phỏng"
+    },
+    {
+      "id": "2364fae4-70b3-417b-83e4-30744360bfe9",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 29,
+      "front_text": "Phân biệt Monte Carlo Simulation và Discrete Event Simulation (DES).",
+      "back_text": "Monte Carlo lấy mẫu ngẫu nhiên từ phân phối xác suất của biến bất định và chạy lặp mô hình hàng trăm/nghìn lần (thường trên bảng tính như @RISK, Crystal Ball); DES mô hình hóa sự tương tác theo thời gian giữa các thực thể qua chuỗi sự kiện (khách hàng – hàng đợi – máy chủ, như trong Simio, Arena).",
+      "hint": "Lấy mẫu lặp vs hàng đợi"
+    },
+    {
+      "id": "23f6d99d-71a2-462f-b171-70c72882f494",
+      "chapter_id": "4a61e038-c681-460d-9a03-bf2129af6a2e",
+      "order_index": 30,
+      "front_text": "Visual Interactive Simulation (VIS / VIM) giải quyết 'confidence gap' bằng cách nào?",
+      "back_text": "Bằng cách dùng đồ họa hoạt họa trực quan cho phép nhà quản lý quan sát hệ thống vận hành theo thời gian nén và tương tác, điều chỉnh chiến lược ngay trong khi chạy, qua đó tăng sự thấu hiểu và niềm tin vào kết quả.",
+      "hint": "Hoạt họa xóa nghi ngại"
+    }
+  ],
+  "reading": {
+    "id": "eb17f541-419b-469f-b726-133353098786",
+    "passage": {
+      "title": "From Prediction to Action: Optimization and Simulation in Modern Decision Support",
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "Over the past two decades, corporate analytics has evolved from backward-looking dashboards and predictive forecasting into prescriptive decision modeling. While descriptive reports summarize historical transactions and predictive algorithms estimate future demand, prescriptive analytics determines the specific course of action an organization should take under real-world operational limits. In capital-intensive sectors such as maritime shipping, healthcare staffing, and public transit procurement, managers no longer rely solely on intuition or manual spreadsheets. Instead, they translate scarce budgets, labor rules, and service targets into formal mathematical structures consisting of decision variables, uncontrollable environmental parameters, intermediate outcomes, and an explicit objective function."
+        },
+        {
+          "label": "B",
+          "text": "Among deterministic optimization tools, Linear Programming (LP) remains the foundational workhorse for allocating limited resources among competing activities. An LP formulation assumes that all relationships between variables are strictly linear, that returns from different allocations are additive and independent, and that input coefficients are known with certainty. When decisions require indivisible choices—such as awarding a bus route to a single contractor or assigning a physician to an overnight shift—analysts extend LP into Mixed-Integer Linear Programming (MILP) using binary variables. Modern solvers not only compute the optimal solution in seconds, but also generate automatic sensitivity reports showing how slack or surplus variables behave when resource capacities shift, though these automated bounds typically evaluate only one parameter change at a time."
+        },
+        {
+          "label": "C",
+          "text": "Real business environments, however, rarely conform to perfect certainty. Decision theorists distinguish between risk, where multiple outcomes occur with known or estimable probabilities, and uncertainty, where probabilities cannot be reliably assigned. In high-stakes financial choices, relying blindly on Expected Value can be perilous when a strategy carries a tiny probability of catastrophic loss, because a single-shot decision maker experiences Expected Utility rather than a long-run mathematical average. When an organization must balance conflicting goals—such as minimizing transport expenses while maximizing delivery speed—analysts convert secondary objectives into constraints, apply Goal Programming, or combine scoring matrices with optimization."
+        },
+        {
+          "label": "D",
+          "text": "When operational systems contain too many random interactions or nonlinear queues for exact algebraic optimization, practitioners turn to computer simulation. Unlike LP, simulation is inherently descriptive rather than normative: it does not automatically search for a guaranteed global optimum, but instead conducts repeated experiments to reveal how a system performs under alternative policies. Monte Carlo simulation samples uncertain inputs thousands of times from historical probability distributions to map out the full range of financial outcomes, whereas Discrete Event Simulation (DES) tracks individual entities—such as patients, trucks, or factory orders—moving through queues and servers over time. Critics nonetheless caution that poorly scoped simulation studies can become costly, non-transferable, and misleading if analysts report single point estimates instead of statistical distributions."
+        },
+        {
+          "label": "E",
+          "text": "A persistent barrier to adopting mathematical and simulation models has been the confidence gap among senior executives who distrust opaque statistical summaries. Visual Interactive Simulation (VIS), also termed Visual Interactive Modeling (VIM), addresses this skepticism by displaying animated, real-time representations of factories, ports, or hospital emergency departments. Rather than waiting passively for post-run tables, managers can pause the compressed-time animation, adjust scheduling rules mid-run, and immediately observe bottleneck shifts. By turning executives from passive recipients into active participants during model validation, VIS consistently strengthens organizational trust and accelerates the real-world implementation of prescriptive recommendations."
+        }
+      ],
+      "word_count": 526,
+      "estimated_minutes": 8
+    },
+    "selected_types": [
+      "tfng",
+      "matching_headings",
+      "summary_completion"
+    ],
+    "selection_rationale": "Kết hợp tfng (kiểm tra hiểu đúng chi tiết và ngoại lệ), matching_headings (nắm ý chính từng đoạn theo mạch chuyển từ tối ưu tất định sang mô phỏng trực quan) và summary_completion (củng cố thuật ngữ cốt lõi về rủi ro, mô phỏng và VIS) giúp đánh giá toàn diện kỹ năng đọc hiểu học thuật.",
+    "sections": [
+      {
+        "id": "e4b6a42d-292b-49cc-9911-b93a2304bb0b",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "81568ce7-0fde-4add-acca-c9184582afb2",
+            "order_index": 1,
+            "prompt": "Prescriptive analytics goes beyond forecasting by recommending concrete actions within operational constraints.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "a"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "prescriptive analytics determines the specific course of action an organization should take under real-world operational limits."
+            },
+            "explanation": "Đoạn A khẳng định rõ phân tích đề xuất xác định phương án hành động cụ thể trong giới hạn vận hành thực tế, vượt lên trên dự báo."
+          },
+          {
+            "id": "8977db59-fa21-403a-a90b-7d2245993f68",
+            "order_index": 2,
+            "prompt": "Automated sensitivity reports in Linear Programming solvers simultaneously test combinations of multiple changing parameters.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "these automated bounds typically evaluate only one parameter change at a time."
+            },
+            "explanation": "Đoạn B nêu rõ các giới hạn độ nhạy tự động thường chỉ đánh giá thay đổi của một tham số tại một thời điểm, trái với phát biểu 'simultaneously test combinations'."
+          },
+          {
+            "id": "641307e1-edb1-476f-b136-167de23cff2e",
+            "order_index": 3,
+            "prompt": "Most Fortune 500 firms currently prefer Discrete Event Simulation over Linear Programming for annual tax planning.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "c"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Discrete Event Simulation (DES) tracks individual entities—such as patients, trucks, or factory orders—moving through queues and servers over time."
+            },
+            "explanation": "Bài đọc chỉ đề cập DES theo dõi bệnh nhân, xe tải hoặc đơn hàng nhà máy, hoàn toàn không nhắc đến các công ty Fortune 500 hay lập kế hoạch thuế hàng năm."
+          },
+          {
+            "id": "40220e28-af8a-4d7e-89a6-e913b4cfc905",
+            "order_index": 4,
+            "prompt": "Unlike mathematical programming, computer simulation guarantees finding the absolute optimal solution to every business problem.",
+            "options": [
+              {
+                "id": "a",
+                "text": "TRUE"
+              },
+              {
+                "id": "b",
+                "text": "FALSE"
+              },
+              {
+                "id": "c",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "b"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "it does not automatically search for a guaranteed global optimum, but instead conducts repeated experiments to reveal how a system performs under alternative policies."
+            },
+            "explanation": "Đoạn D khẳng định mô phỏng mang tính mô tả và không tự động tìm kiếm hay bảo đảm nghiệm tối ưu toàn cục."
+          }
+        ]
+      },
+      {
+        "id": "1bbe93b1-d969-4431-8950-82e787e97ff0",
+        "engine": "matching",
+        "question_type": "matching_headings",
+        "instruction": "Choose the correct heading for Paragraphs B, C, D, and E from the list of headings below.",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "i",
+            "text": "Deterministic resource allocation and binary extensions"
+          },
+          {
+            "id": "ii",
+            "text": "Why executives ignore all spreadsheet software"
+          },
+          {
+            "id": "iii",
+            "text": "Navigating probability gaps, catastrophic risk, and competing goals"
+          },
+          {
+            "id": "iv",
+            "text": "Experimental modeling for complex stochastic systems"
+          },
+          {
+            "id": "v",
+            "text": "Closing the trust deficit through interactive animation"
+          },
+          {
+            "id": "vi",
+            "text": "Historical evolution of relational database normalization"
+          }
+        ],
+        "items": [
+          {
+            "id": "1d3b06d8-d33b-4835-91c2-6498007edef8",
+            "order_index": 5,
+            "prompt": "Paragraph B",
+            "correct_option_id": "i",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Linear Programming (LP) remains the foundational workhorse for allocating limited resources among competing activities."
+            },
+            "explanation": "Đoạn B tập trung vào LP tất định để phân bổ nguồn lực, mở rộng sang MILP với biến nhị phân và phân tích độ nhạy."
+          },
+          {
+            "id": "c0d8b2bd-201c-4174-8e87-aceaa4ec805d",
+            "order_index": 6,
+            "prompt": "Paragraph C",
+            "correct_option_id": "iii",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Decision theorists distinguish between risk, where multiple outcomes occur with known or estimable probabilities, and uncertainty, where probabilities cannot be reliably assigned."
+            },
+            "explanation": "Đoạn C bàn về phân biệt rủi ro và bất định, bẫy thua lỗ thảm khốc khi chỉ nhìn Expected Value và cách xử lý đa mục tiêu xung đột."
+          },
+          {
+            "id": "7f6d8c9c-d7b7-49bc-a10b-ba0c3af54426",
+            "order_index": 7,
+            "prompt": "Paragraph D",
+            "correct_option_id": "iv",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "When operational systems contain too many random interactions or nonlinear queues for exact algebraic optimization, practitioners turn to computer simulation."
+            },
+            "explanation": "Đoạn D giải thích vai trò thử nghiệm của mô phỏng (Monte Carlo và DES) đối với các hệ thống ngẫu nhiên phức tạp và lưu ý khi báo cáo."
+          },
+          {
+            "id": "dd9bb9d8-d721-4f95-a75b-5ec2e39cd916",
+            "order_index": 8,
+            "prompt": "Paragraph E",
+            "correct_option_id": "v",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Visual Interactive Simulation (VIS), also termed Visual Interactive Modeling (VIM), addresses this skepticism by displaying animated, real-time representations"
+            },
+            "explanation": "Đoạn E trình bày cách VIS/VIM dùng hoạt họa tương tác giúp lãnh đạo trực tiếp can thiệp và xóa bỏ khoảng cách niềm tin."
+          }
+        ]
+      },
+      {
+        "id": "e4485035-68a4-4ee8-bfdc-9605612751f5",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below using NO MORE THAN THREE WORDS from the passage for each answer.",
+        "max_words": 3,
+        "allow_numbers": false,
+        "blocks": [
+          {
+            "heading": "Managing Uncertainty and Executive Trust",
+            "body": "In single-shot financial decisions, relying solely on Expected Value can mislead investors because they experience {{gap_1}} rather than a long-run average. For complex operational systems, analysts often apply {{gap_2}} to trace individual entities moving through queues and servers. However, simulation studies can misguide clients if modelers report single {{gap_3}} instead of full distributions. To overcome executive skepticism—often called the {{gap_4}}—Visual Interactive Simulation lets managers adjust rules mid-run."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "47f5efb1-452e-460d-9b56-6bce863d2cd0",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "Expected Utility",
+              "expected utility"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "a single-shot decision maker experiences Expected Utility rather than a long-run mathematical average."
+            },
+            "explanation": "Đoạn C nêu rõ người ra quyết định một lần trải nghiệm Expected Utility (hữu dụng kỳ vọng) chứ không phải trung bình dài hạn."
+          },
+          {
+            "id": "7097650c-e3be-4c46-a0ce-4828a59bec47",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "Discrete Event Simulation",
+              "discrete event simulation",
+              "DES"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Discrete Event Simulation (DES) tracks individual entities—such as patients, trucks, or factory orders—moving through queues and servers over time."
+            },
+            "explanation": "Đoạn D chỉ ra Discrete Event Simulation (hoặc viết tắt DES, 3 từ nếu viết đầy đủ nhưng 'Discrete Event Simulation' thường được tính là tên riêng/thuật ngữ; tuy nhiên để chặt chẽ <= 2 từ, hãy đổi gợi ý hoặc max_words = 3!)."
+          },
+          {
+            "id": "a9d04514-2fce-4801-97c4-c8db092bce41",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "point estimates"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "misleading if analysts report single point estimates instead of statistical distributions."
+            },
+            "explanation": "Đoạn D cảnh báo việc chỉ báo cáo 'point estimates' (ước lượng điểm đơn lẻ) thay vì phân phối thống kê."
+          },
+          {
+            "id": "41c33dcf-bc42-48aa-a7e0-fb73dbf8b23a",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "confidence gap"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "A persistent barrier to adopting mathematical and simulation models has been the confidence gap among senior executives"
+            },
+            "explanation": "Đoạn E gọi rào cản hoài nghi của lãnh đạo cấp cao là 'confidence gap' (khoảng cách niềm tin)."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "9a03942e-e9ed-43de-b45b-c9f6cc4f067d",
+    "task_type": "task_2",
+    "selection_rationale": "Bài luận Task 2 phù hợp nhất với Chương 6 vì đòi hỏi người học lập luận so sánh giữa tối ưu hóa tất định (LP/MILP) và mô phỏng ngẫu nhiên (Monte Carlo/DES/VIS) trong bối cảnh ra quyết định quản trị.",
+    "title": "Deterministic Optimization vs. Stochastic Simulation in Business Decision Making",
+    "prompt_text": "Some business analysts argue that deterministic optimization models, such as Linear Programming, provide the most reliable basis for operational decisions, whereas others contend that stochastic simulation is more effective in complex and uncertain environments. Discuss both approaches and give your own opinion.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Mở bài: Bối cảnh & Luận điểm",
+        "hint": "Diễn giải lại hai quan điểm về tối ưu hóa tất định và mô phỏng ngẫu nhiên, đồng thời nêu rõ lập trường rằng hai phương pháp bổ trợ nhau nhưng mô phỏng vượt trội hơn khi độ bất định cao."
+      },
+      {
+        "part": "Body 1",
+        "label": "Thân bài 1: Thế mạnh & giới hạn của LP/MILP",
+        "hint": "Phân tích ưu điểm tìm nghiệm tối ưu chứng minh được và báo cáo độ nhạy (slack, shadow price) của LP/MILP trong bài toán có cấu trúc, kèm giới hạn về giả định tuyến tính và chắc chắn."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Thân bài 2 & Kết bài: Vai trò của Simulation/VIS & Tổng kết",
+        "hint": "Nêu ưu thế của Monte Carlo, DES và VIS trong xử lý biến động ngẫu nhiên và thu hẹp khoảng cách niềm tin, rồi kết luận nên phối hợp cả hai phương pháp."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "deterministic optimization",
+        "meaning": "tối ưu hóa tất định (giả định tham số biết trước chắc chắn)"
+      },
+      {
+        "term": "decision variables",
+        "meaning": "biến quyết định (yếu tố nhà quản lý kiểm soát được)"
+      },
+      {
+        "term": "sensitivity analysis",
+        "meaning": "phân tích độ nhạy (đánh giá tác động khi tham số thay đổi)"
+      },
+      {
+        "term": "slack variables",
+        "meaning": "biến bù (phản ánh lượng nguồn lực còn dư chưa dùng hết)"
+      },
+      {
+        "term": "stochastic simulation",
+        "meaning": "mô phỏng ngẫu nhiên (sử dụng phân phối xác suất)"
+      },
+      {
+        "term": "Discrete Event Simulation",
+        "meaning": "mô phỏng sự kiện rời rạc (theo dõi thực thể, hàng đợi, máy chủ)"
+      },
+      {
+        "term": "Visual Interactive Simulation",
+        "meaning": "mô phỏng tương tác trực quan (hoạt họa giúp tăng niềm tin)"
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Trả lời đầy đủ cả hai vế của đề bài (thảo luận ưu/nhược điểm của cả tối ưu hóa tất định và mô phỏng) và nêu quan điểm cá nhân rõ ràng xuyên suốt bài viết.",
+      "coherence_cohesion": "Bố cục 4 đoạn mạch lạc; dùng từ nối chuyển ý tự nhiên giữa hai thái cực (While, Conversely, Furthermore, Although) để đối chiếu hai phương pháp.",
+      "lexical_resource": "Vận dụng chính xác thuật ngữ học thuật của Chương 6 (shadow prices, empirical probability distributions, global optimum, confidence gap) mà không lặp từ máy móc.",
+      "grammatical_range_accuracy": "Kết hợp linh hoạt câu phức nhượng bộ (Although...), câu điều kiện ngầm, mệnh đề quan hệ và cấu trúc phân từ mà không mắc lỗi ngữ pháp."
+    },
+    "band_85_sample": {
+      "text": "Modern enterprises increasingly rely on prescriptive analytics to transform raw operational data into actionable strategies. While some managers advocate deterministic mathematical optimization, particularly Linear Programming (LP), others prefer stochastic simulation methods when confronting volatile markets. In my view, both approaches serve complementary roles, though simulation provides superior flexibility under deep uncertainty.\n\nDeterministic optimization excels when resource capacities, unit costs, and constraints are well defined and stable. By formulating clear decision variables and linear inequalities, LP and Mixed-Integer Linear Programming (MILP) solvers rapidly identify a mathematically proven optimal solution. Furthermore, automatic sensitivity reports reveal how shadow prices and slack variables respond to minor capacity shifts, enabling disciplined cost control in structured tasks such as staff scheduling or vehicle routing. Nevertheless, optimization models rely on strict linearity and certainty assumptions that frequently break down in turbulent environments.\n\nConversely, simulation techniques such as Monte Carlo modeling and Discrete Event Simulation (DES) thrive where randomness and queuing bottlenecks dominate. Rather than forcing real-world complexity into rigid algebraic equations, simulation incorporates empirical probability distributions and tests thousands of what-if scenarios over compressed time. Moreover, Visual Interactive Simulation (VIS) bridges the executive confidence gap by letting managers observe animated workflows and adjust rules interactively. Although simulation cannot guarantee a global optimum and requires careful statistical validation, it offers indispensable insight into downside risks.\n\nIn conclusion, deterministic optimization remains unmatched for structured resource allocation under stable parameters, whereas simulation is vital for stress-testing uncertain, dynamic systems. Organizations achieve the strongest decision support by combining optimization for baseline planning with simulation for risk evaluation.",
+      "word_count": 256,
+      "examiner_notes": "Bài mẫu đạt Band 8.5 nhờ giải quyết cân bằng cả hai hướng tiếp cận, sử dụng chính xác thuật ngữ chuyên ngành (LP/MILP, slack variables, DES, VIS, global optimum), lập luận chặt chẽ về sự đánh đổi giữa tính tối ưu tất định và khả năng xử lý bất định, đồng thời kiểm soát độ dài gọn gàng đúng chuẩn Task 2."
+    }
+  }
+}

@@ -1,0 +1,1343 @@
+{
+  "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+  "chapter_number": 7,
+  "slug": "ch-07-big-data-concepts-and-tools",
+  "title": "Chương 7: Big Data Concepts and Tools (Khái niệm và Công cụ Dữ liệu lớn)",
+  "summary": "Chương 7 hệ thống hóa bản chất của Big Data qua các đặc trưng 'V' (Volume, Variety, Velocity, Veracity, Variability, Value Proposition) và dữ liệu thay thế (Alternative Data), đồng thời phân tích các yếu tố thành công cốt lõi, kỹ thuật tính toán hiệu năng cao (HPC) và thách thức triển khai. Về mặt công nghệ, chương đi sâu vào mô hình lập trình MapReduce, hệ sinh thái Apache Hadoop (HDFS, Name Node, Job Tracker, Hive, Pig, HBase, Sqoop, Flume, Oozie) và cơ sở dữ liệu NoSQL, khẳng định mối quan hệ bổ trợ thay vì thay thế giữa Hadoop và Data Warehouse. Phần cuối trình bày các nền tảng thương mại (IBM InfoSphere BigInsights, Teradata Aster) cùng phân tích luồng thời gian thực (Stream Analytics, Perpetual Analytics, Critical Event Processing và Data Stream Mining) qua nhiều lĩnh vực ứng dụng thực tiễn.",
+  "questions": [
+    {
+      "id": "405dcd28-00b4-4a4b-9a78-f34a2a02af42",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Trong tình huống khởi đầu về Access Telecom (AT), kỹ thuật 'sessionizing' kết hợp với hàm nPath của Teradata Aster giải quyết trực tiếp bài toán nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gom chuỗi tương tác đa kênh của cùng một khách hàng trong khung 5 ngày để tìm 'Golden Path' dẫn tới việc hủy dịch vụ."
+        },
+        {
+          "id": "b",
+          "text": "Mã hóa toàn bộ file ghi âm cuộc gọi tổng đài thành dữ liệu nhị phân để giảm dung lượng lưu trữ trên máy chủ trung tâm."
+        },
+        {
+          "id": "c",
+          "text": "Thay thế hoàn toàn hệ thống CRM hiện tại bằng một cơ sở dữ liệu quan hệ duy nhất chỉ lưu dữ liệu đăng nhập website."
+        },
+        {
+          "id": "d",
+          "text": "Lấy mẫu ngẫu nhiên 5% giao dịch tại cửa hàng vật lý nhằm ước lượng doanh thu hàng quý mà không cần tích hợp dữ liệu web."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng vì Access Telecom gom các sự kiện của từng khách hàng trên ba kênh (tổng đài, website, cửa hàng) trong cửa sổ 5 ngày thành một phiên (session), sau đó dùng hàm nPath trên nền SQL-MapReduce để tìm ra 20 lộ trình phổ biến nhất (Golden Path) dẫn đến hủy hợp đồng. Đáp án B sai vì bài toán không nhằm mã hóa âm thanh để tiết kiệm bộ nhớ mà nhằm phân tích hành vi rời bỏ. Đáp án C sai vì giải pháp tích hợp dữ liệu đa nguồn vào kiến trúc Big Data chứ không chỉ giữ log website. Đáp án D sai vì AT chủ trương khai thác toàn bộ khối lượng dữ liệu đa kênh thay vì chỉ dựa trên mẫu nhỏ. (Tham chiếu: Chương 7 – Mục 7.1)"
+    },
+    {
+      "id": "5a39857f-f491-424d-b31c-f82e7851f247",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Vì sao nhiều học giả và chuyên gia ngành cho rằng khái niệm 'Big Data' thực chất phụ thuộc vào ngữ cảnh (a relative term) của từng doanh nghiệp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì mọi doanh nghiệp đều phải đạt ngưỡng tối thiểu 1 zettabyte dữ liệu mới được phép triển khai công cụ phân tích phân tán."
+        },
+        {
+          "id": "b",
+          "text": "Vì 'lớn' được xác định khi dữ liệu vượt quá khả năng thu thập, quản lý và xử lý của hạ tầng hiện tại trong thời gian chấp nhận được."
+        },
+        {
+          "id": "c",
+          "text": "Vì chỉ những tập đoàn công nghệ sở hữu vệ tinh viễn thám hoặc mạng xã hội toàn cầu mới phát sinh dữ liệu phi cấu trúc."
+        },
+        {
+          "id": "d",
+          "text": "Vì khái niệm Big Data chỉ áp dụng cho dữ liệu dạng bảng có cấu trúc cố định được lưu trữ từ thập niên 1990 trở về trước."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì quy mô dữ liệu được coi là 'Big' phụ thuộc vào điểm xuất phát và năng lực phần cứng/phần mềm của từng tổ chức: một tập dữ liệu làm quá tải hệ thống của doanh nghiệp vừa có thể là bình thường với Google. Đáp án A sai vì không có ngưỡng zettabyte cố định cho mọi tổ chức. Đáp án C sai vì mọi doanh nghiệp đều tạo ra dữ liệu phi cấu trúc từ email, log web, cảm biến hoặc hóa đơn. Đáp án D sai vì Big Data đặc trưng bởi dữ liệu đa dạng (phi cấu trúc, bán cấu trúc) vượt ngoài khuôn khổ bảng quan hệ truyền thống. (Tham chiếu: Chương 7 – Mục 7.2)"
+    },
+    {
+      "id": "e4eb6e9e-b405-4043-931d-6fe08ddd2226",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 3,
+      "question_type": "multi_select",
+      "prompt": "Trong các đặc trưng 'V' của Big Data, những phát biểu nào sau đây mô tả ĐÚNG bản chất của Velocity, Veracity và Variability?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Velocity phản ánh cả tốc độ dữ liệu được tạo ra lẫn tốc độ hệ thống phải xử lý để kịp thời gian phản ứng trước khi giá trị dữ liệu suy giảm."
+        },
+        {
+          "id": "b",
+          "text": "Veracity (do IBM đề xuất) đề cập đến độ chính xác, tính trung thực và mức độ đáng tin cậy của nguồn dữ liệu đưa vào phân tích."
+        },
+        {
+          "id": "c",
+          "text": "Variability (do SAS nhấn mạnh) mô tả tình trạng lưu lượng dữ liệu dao động thất thường với các đỉnh tải theo mùa hoặc sự kiện đột biến."
+        },
+        {
+          "id": "d",
+          "text": "Velocity chỉ đo lường dung lượng ổ cứng vật lý cần thiết để sao lưu dữ liệu lịch sử sau khi đã hoàn tất xử lý theo lô hàng tháng."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Các đáp án A, B, C đều đúng: Velocity gắn với 'đồng hồ chi phí cơ hội' của dữ liệu (xử lý chậm thì giá trị giảm dần); Veracity phản ánh chất lượng và độ tin cậy của dữ liệu; Variability thể hiện sự biến động lưu lượng theo đỉnh sự kiện (ví dụ xu hướng mạng xã hội hoặc mùa mua sắm). Đáp án D sai vì dung lượng lưu trữ thuộc đặc trưng Volume, còn xử lý theo lô hàng tháng đi ngược lại bản chất tốc độ cao của Velocity. (Tham chiếu: Chương 7 – Mục 7.2)"
+    },
+    {
+      "id": "ed6b4868-d7b9-47ac-b272-82de8f173234",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "prompt": "Một công ty thương mại điện tử nhận thấy 82% dữ liệu mới phát sinh là video đánh giá sản phẩm, email phản hồi và nhật ký nhấp chuột (clickstream). Đặc trưng nào của Big Data đang đặt ra thách thức lớn nhất cho CSDL quan hệ truyền thống của họ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Volume — do chi phí ổ cứng lưu trữ văn bản thuần túy ngày càng tăng vọt theo cấp số nhân."
+        },
+        {
+          "id": "b",
+          "text": "Veracity — do mọi dữ liệu do hệ thống tự động sinh ra đều mặc định có độ chính xác tuyệt đối."
+        },
+        {
+          "id": "c",
+          "text": "Variety — do 80–85% dữ liệu tổ chức ở dạng phi cấu trúc hoặc bán cấu trúc, không khớp schema hàng-cột cố định."
+        },
+        {
+          "id": "d",
+          "text": "Value Proposition — do dữ liệu nhỏ luôn chứa nhiều mẫu ẩn và bất thường giá trị hơn dữ liệu lớn."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì video, email và clickstream là dữ liệu phi cấu trúc và bán cấu trúc (chiếm khoảng 80–85% dữ liệu doanh nghiệp), vốn không thể ép vào cấu trúc hàng-cột cứng nhắc của RDBMS. Đáp án A sai vì chi phí lưu trữ phần cứng đã giảm mạnh và vấn đề chính ở tình huống này là sự đa dạng định dạng. Đáp án B sai vì dữ liệu tự động hay người dùng tạo đều có nhiễu cần làm sạch. Đáp án D sai vì dữ liệu lớn giàu thuộc tính thường có tiềm năng chứa nhiều mẫu và bất thường giá trị hơn. (Tham chiếu: Chương 7 – Mục 7.2)"
+    },
+    {
+      "id": "b0d36006-b7c7-42df-bc0e-ef8f5c5708b3",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Việc các quỹ đầu tư sử dụng ảnh vệ tinh đếm số lượng xe tại bãi đỗ của chuỗi bán lẻ hoặc đo bóng của bể chứa dầu để dự báo trước báo cáo tài chính minh họa cho xu hướng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sử dụng Alternative Data (dữ liệu thay thế) ngoài các nguồn giao dịch bán lẻ truyền thống để tạo lợi thế dự báo sớm."
+        },
+        {
+          "id": "b",
+          "text": "Áp dụng chuẩn ACID nghiêm ngặt trên cơ sở dữ liệu giao dịch nội bộ để ngăn chặn rò rỉ thông tin thẻ tín dụng."
+        },
+        {
+          "id": "c",
+          "text": "Thay thế hoàn toàn mô hình học máy bằng việc lưu trữ băng từ ngoại tuyến (magnetic tape) nhằm giảm chi phí vận hành."
+        },
+        {
+          "id": "d",
+          "text": "Giới hạn phạm vi phân tích chỉ trong dữ liệu kế toán nội bộ để tuân thủ quy trình kiểm toán hàng năm."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng vì ảnh vệ tinh, mật độ giao thông bãi đỗ hay dữ liệu thẻ tiêu dùng tổng hợp (như ví dụ RS Metrics, Orbital Insights, Descartes Labs) đều thuộc nhóm Alternative Data giúp ước lượng hoạt động kinh tế sớm hơn báo cáo chính thức. Đáp án B sai vì ACID là thuộc tính giao dịch của RDBMS, không liên quan đến nguồn dữ liệu vệ tinh. Đáp án C và D sai vì đều mô tả xu hướng trái ngược với việc khai thác dữ liệu thay thế đa nguồn. (Tham chiếu: Chương 7 – Mục 7.2)"
+    },
+    {
+      "id": "c57b78f3-1d08-4c19-ba13-c750d9848594",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Một chuỗi siêu thị muốn nạp ngay luồng dữ liệu từ thẻ RFID và cảm biến nhiệt độ kho lạnh mà chưa biết trước cấu trúc trường dữ liệu đầy đủ. Mô hình lưu trữ nào của Big Data phù hợp nhất với yêu cầu này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Predetermined schema — buộc phải thiết kế cố định toàn bộ bảng và khóa ngoại trước khi ghi bất kỳ bản ghi nào."
+        },
+        {
+          "id": "b",
+          "text": "Schema-on-demand — cho phép lưu trữ dữ liệu thô trước và định hình cấu trúc phân tích khi truy vấn hoặc có nhu cầu."
+        },
+        {
+          "id": "c",
+          "text": "Tape archival — ghi tuần tự dữ liệu cảm biến ra băng từ để phân tích thủ công vào cuối năm tài chính."
+        },
+        {
+          "id": "d",
+          "text": "Single-node RDBMS — gom toàn bộ dữ liệu cảm biến về một máy chủ đơn lẻ để tránh phân tán dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì một trong những dấu hiệu cần chuyển sang Big Data là nhu cầu làm việc với mô hình schema-on-demand khi bản chất dữ liệu mới chưa rõ hoặc không đủ thời gian dựng schema trước. Đáp án A sai vì predetermined schema là đặc trưng của RDBMS truyền thống gây nghẽn khi gặp dữ liệu mới đa dạng. Đáp án C sai vì băng từ không đáp ứng tích hợp nhanh. Đáp án D sai vì máy chủ đơn lẻ không chịu nổi tốc độ và khối lượng dữ liệu cảm biến liên tục. (Tham chiếu: Chương 7 – Mục 7.3)"
+    },
+    {
+      "id": "029c3da5-be2b-4fe0-bdf1-3be3ffc81e02",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 7,
+      "question_type": "multi_select",
+      "prompt": "Theo mô hình các yếu tố thành công cốt lõi (Critical Success Factors) của Watson (2012), ban lãnh đạo cấp cao cần thực hiện những hành động nào để xây dựng văn hóa ra quyết định dựa trên dữ liệu thực chứng (fact-based decision-making culture)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Công khai ủng hộ phân tích dữ liệu và yêu cầu giải trình những phân tích nào đã được dùng để đưa ra quyết định."
+        },
+        {
+          "id": "b",
+          "text": "Nhấn mạnh việc chấm dứt các phương pháp làm việc lỗi thời dựa thuần túy vào trực giác hoặc phỏng đoán."
+        },
+        {
+          "id": "c",
+          "text": "Gắn cơ chế khen thưởng và đãi ngộ (incentives and compensation) với các hành vi ra quyết định dựa trên dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Giao toàn bộ quyền định hướng chiến lược kinh doanh cho bộ phận IT mà không cần sự bảo trợ của lãnh đạo nghiệp vụ."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án A, B, C đúng vì Watson (2012) chỉ ra 5 hành động cụ thể của lãnh đạo: lên tiếng ủng hộ, yêu cầu xem phân tích đứng sau quyết định, yêu cầu ngừng phương pháp cũ, gắn đãi ngộ với hành vi mong muốn, và nhận thức rằng một số nhân sự sẽ khó thích nghi. Đáp án D sai vì dự án Big Data thành công đòi hỏi Executive Sponsor cam kết mạnh mẽ và sự gắn kết giữa chiến lược kinh doanh với IT, trong đó phân tích phục vụ chiến lược kinh doanh chứ không làm ngược lại. (Tham chiếu: Chương 7 – Mục 7.3)"
+    },
+    {
+      "id": "e79bb9ca-e0fc-49fe-a195-033c4ba309b4",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "Trong nhóm kỹ thuật High-Performance Computing (HPC), giải pháp nào thực hiện tích hợp và chạy hàm phân tích NGAY BÊN TRONG cơ sở dữ liệu để loại bỏ việc di chuyển và chuyển đổi dữ liệu lặp đi lặp lại?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In-memory analytics"
+        },
+        {
+          "id": "b",
+          "text": "Grid computing"
+        },
+        {
+          "id": "c",
+          "text": "In-database analytics"
+        },
+        {
+          "id": "d",
+          "text": "Magnetic tape backup"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì In-database analytics đẩy quá trình tích hợp và tính toán phân tích vào bên trong CSDL, giúp rút ngắn thời gian ra kết quả (time to insights) và tăng cường quản trị dữ liệu vì không phải xuất/nhập dữ liệu liên tục. Đáp án A sai vì In-memory analytics tập trung đưa dữ liệu lên RAM phân tán để xử lý gần thời gian thực. Đáp án B sai vì Grid computing là mô hình chia sẻ nhóm tài nguyên IT quản lý tập trung. Đáp án D sai vì băng từ là phương tiện lưu trữ ngoại tuyến, không phải kỹ thuật HPC. (Tham chiếu: Chương 7 – Mục 7.3)"
+    },
+    {
+      "id": "6fe776fa-807b-4159-b172-ff4369ac9287",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Một ngân hàng đầu tư toàn cầu hợp nhất 20 hệ thống Oracle và Sybase rời rạc thành một kho giao dịch duy nhất chạy trên MarkLogic Server (tương tự Application Case 7.2). Lợi ích chiến lược nổi bật nhất của bước chuyển đổi này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển đổi mọi cảnh báo rủi ro thị trường từ thời gian thực sang xử lý theo lô vào cuối mỗi tháng."
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ hoàn toàn nhu cầu tuân thủ quy định tài chính nhờ chuyển toàn bộ dữ liệu giao dịch phái sinh sang mạng xã hội công khai."
+        },
+        {
+          "id": "c",
+          "text": "Tăng số lượng quản trị viên cơ sở dữ liệu từ 1 lên 10 người để duy trì 20 bản sao dữ liệu độc lập tại các chi nhánh."
+        },
+        {
+          "id": "d",
+          "text": "Đạt được 'single source of the truth' với độ trễ dưới một giây, giảm chi phí vận hành và đáp ứng yêu cầu kiểm tra sức chịu đựng (stress test) của cơ quan quản lý."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng vì việc hợp nhất 20 hệ thống xử lý theo lô thành một hệ thống duy nhất giúp ngân hàng nắm vị thế rủi ro thị trường và đối tác theo thời gian thực (cập nhật dưới 1 giây), giảm từ 10 DBA xuống 1, giảm TCO và đáp ứng minh bạch pháp lý. Đáp án B sai vì giải pháp giúp đáp ứng tốt hơn chứ không loại bỏ quy định. Đáp án C và D sai vì đi ngược lại kết quả thực tế (giảm xuống 1 hệ thống, 1 DBA và chuyển sang cảnh báo tức thời). (Tham chiếu: Chương 7 – Mục 7.3)"
+    },
+    {
+      "id": "7872600e-81af-48c0-bb5f-d92b527be2ba",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Nhận định nào sau đây phản ánh ĐÚNG nhất bản chất kỹ thuật của MapReduce theo bài báo gốc của Dean và Ghemawat (2004)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MapReduce là một ngôn ngữ lập trình bậc cao dành riêng cho nhân viên kinh doanh không biết viết mã thực hiện truy vấn kéo-thả."
+        },
+        {
+          "id": "b",
+          "text": "MapReduce là một mô hình lập trình (programming model) tự động song song hóa tác vụ trên cụm máy phổ thông, giúp lập trình viên không cần tự xử lý giao tiếp phân tán."
+        },
+        {
+          "id": "c",
+          "text": "MapReduce chỉ có thể chạy khi và chỉ khi được cài đặt bên trên hệ thống tệp HDFS của Apache Hadoop."
+        },
+        {
+          "id": "d",
+          "text": "MapReduce tự động thay thế hoàn toàn các thuật toán thống kê vì bản thân nó đã là một thư viện học máy hoàn chỉnh."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì MapReduce là một mô hình lập trình (không phải ngôn ngữ lập trình) giúp lập trình viên viết hàm Map và Reduce, còn hệ thống tự lo việc chia tách, song song hóa và chịu lỗi trên cụm máy phổ thông (commodity hardware). Đáp án A sai vì MapReduce hướng tới lập trình viên, không phải công cụ kéo-thả cho business users. Đáp án C sai vì Google phát triển MapReduce trước khi HDFS ra đời và nó có thể chạy trên nhiều hệ lưu trữ khác (Fact #6). Đáp án D sai vì MapReduce là execution engine điều phối tính toán chứ không tự là thuật toán phân tích (Fact #7); để làm machine learning cần thư viện như Apache Mahout. (Tham chiếu: Chương 7 – Mục 7.4)"
+    },
+    {
+      "id": "f28532f9-383a-413f-abaa-c8b605df32e8",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Trong luồng thực thi MapReduce, thành phần tùy chọn 'Combiner' đóng vai trò gì để tối ưu hiệu năng cụm máy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tổng hợp cục bộ các tệp đầu ra của bước Map ngay tại node trước khi bước Shuffle/Sort truyền dữ liệu qua mạng đến các node Reduce."
+        },
+        {
+          "id": "b",
+          "text": "Thay thế hoàn toàn Name Node để lưu trữ bản sao dữ liệu thô trên băng từ ngoại tuyến."
+        },
+        {
+          "id": "c",
+          "text": "Biên dịch các câu lệnh HiveQL thành biểu đồ mạng xã hội trên phần mềm Gephi."
+        },
+        {
+          "id": "d",
+          "text": "Ép buộc toàn bộ dữ liệu phi cấu trúc phải tuân thủ chuẩn ACID trước khi nạp vào HDFS."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng vì Combiner gộp kết quả đầu ra cục bộ của các tác vụ Map trên cùng node, nhờ đó giảm đáng kể số lượng tệp phải truy cập từ xa qua mạng trong pha Shuffle/Sort trước khi vào Reduce. Các đáp án B, C, D sai vì gán nhầm chức năng của Name Node/lưu trữ, công cụ trực quan hóa Gephi và cơ chế giao dịch ACID. (Tham chiếu: Chương 7 – Mục 7.4)"
+    },
+    {
+      "id": "e59f58bd-6aea-4103-87f1-9ac367014905",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Trong kiến trúc cụm Apache Hadoop tiêu chuẩn, sự khác biệt chức năng giữa Name Node và Job Tracker là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Name Node trực tiếp chạy các hàm Java MapReduce trên dữ liệu thô, còn Job Tracker chỉ dùng để sao lưu dữ liệu phòng sự cố."
+        },
+        {
+          "id": "b",
+          "text": "Name Node quản lý thông tin vị trí lưu trữ các mảnh dữ liệu và trạng thái node, còn Job Tracker khởi tạo và điều phối việc thực thi tác vụ MapReduce tới các Slave Node."
+        },
+        {
+          "id": "c",
+          "text": "Name Node là cơ sở dữ liệu NoSQL hỗ trợ cập nhật độ trễ thấp, còn Job Tracker là công cụ chuyển dữ liệu từ Oracle sang HDFS."
+        },
+        {
+          "id": "d",
+          "text": "Name Node chỉ hoạt động khi xử lý dữ liệu luồng thời gian thực, còn Job Tracker chỉ xử lý truy vấn SQL chuẩn ANSI."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì Name Node đóng vai trò điều phối siêu dữ liệu của HDFS (biết khối dữ liệu nằm ở đâu, node nào sống/chết), trong khi Job Tracker hỏi Name Node vị trí dữ liệu rồi gửi tác vụ Map và Reduce xuống các Slave Node xử lý song song tại chỗ. Đáp án A sai vì Slave Node mới là nơi lưu và xử lý trực tiếp, còn Secondary Node mới sao lưu Name Node. Đáp án C sai vì đó là mô tả của HBase và Sqoop. Đáp án D sai vì Hadoop vốn hướng lô (batch-oriented) và HDFS không chạy ANSI SQL trực tiếp. (Tham chiếu: Chương 7 – Mục 7.4)"
+    },
+    {
+      "id": "dab1b119-3b3a-48bf-bc72-505bf805d7b6",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 13,
+      "question_type": "multi_select",
+      "prompt": "Khi triển khai hệ sinh thái Apache Hadoop, đội ngũ kỹ thuật cần kết hợp các dự án con (subprojects) nào sau đây đúng với chức năng chuyên biệt của chúng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sqoop — di chuyển dữ liệu giữa các kho dữ liệu quan hệ (như Oracle, Teradata) và hệ thống Hadoop."
+        },
+        {
+          "id": "b",
+          "text": "Flume — thu thập và đưa dữ liệu luồng sự kiện từ máy chủ web, ứng dụng và thiết bị di động vào Hadoop."
+        },
+        {
+          "id": "c",
+          "text": "Oozie — lập lịch và liên kết chuỗi nhiều tác vụ đa ngôn ngữ (MapReduce, Pig, Hive) theo luồng phụ thuộc."
+        },
+        {
+          "id": "d",
+          "text": "Hive — thay thế hoàn toàn HBase để thực hiện các giao dịch cập nhật/xóa từng bản ghi theo độ trễ mili-giây."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án A, B, C đều đúng với vai trò chuẩn trong hệ sinh thái Hadoop (Sqoop kết nối RDBMS, Flume thu thập log/event, Oozie điều phối workflow). Đáp án D sai vì Hive là lớp kho dữ liệu chạy trên MapReduce phục vụ truy vấn phân tích lô bằng HiveQL, còn tác vụ tra cứu/cập nhật/xóa độ trễ thấp trên HDFS là vai trò của HBase. (Tham chiếu: Chương 7 – Mục 7.4)"
+    },
+    {
+      "id": "21b8fc94-eccc-4260-88de-6418a54aade8",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Một kiến trúc sư dữ liệu khẳng định: 'Vì HDFS lưu được hàng petabyte dữ liệu nên doanh nghiệp có thể dùng HDFS như một hệ quản trị cơ sở dữ liệu (DBMS) để truy xuất ngẫu nhiên theo chỉ mục'. Theo Russom (2013), nhận định này mắc sai lầm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "HDFS không hỗ trợ nhân bản dữ liệu nên toàn bộ hệ thống sẽ mất trắng dữ liệu nếu một ổ đĩa bị hỏng."
+        },
+        {
+          "id": "b",
+          "text": "HDFS chỉ lưu được dữ liệu số có cấu trúc và không thể tiếp nhận các tệp văn bản hay nhật ký web."
+        },
+        {
+          "id": "c",
+          "text": "HDFS bắt buộc phải mua bản quyền thương mại đắt đỏ từ Google trước khi sử dụng trên máy chủ phổ thông."
+        },
+        {
+          "id": "d",
+          "text": "HDFS là hệ thống tệp phân tán, thiếu các tính năng cốt lõi của DBMS như đánh chỉ mục (indexing), truy cập ngẫu nhiên và hỗ trợ SQL trực tiếp."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng theo Fact #4 của Russom (2013): HDFS là hệ thống tệp phân tán (distributed file system), không phải DBMS, nên bản thân nó không có indexing, random access hay SQL (muốn truy xuất nhanh cần lớp như HBase hoặc Hive). Đáp án B sai vì HDFS lưu được mọi loại dữ liệu miễn là đóng gói thành file (Fact #8). Đáp án C sai vì Apache Hadoop là mã nguồn mở miễn phí chạy trên commodity hardware. Đáp án A sai vì HDFS mặc định nhân bản các phần dữ liệu (replication) sang nhiều node để chịu lỗi. (Tham chiếu: Chương 7 – Mục 7.4)"
+    },
+    {
+      "id": "9aea5ee1-6770-4b6e-a568-b4672fbd7665",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "prompt": "Trong trường hợp ứng dụng thương mại điện tử quy mô lớn như eBay (Application Case 7.3) cần xử lý hơn 6 tỷ lượt ghi mỗi ngày trên nhiều trung tâm dữ liệu, vì sao họ chọn cơ sở dữ liệu NoSQL như Apache Cassandra thay cho RDBMS truyền thống?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NoSQL chỉ hỗ trợ lưu trữ ngoại tuyến để chạy báo cáo tài chính cuối năm nên tiết kiệm băng thông mạng."
+        },
+        {
+          "id": "b",
+          "text": "NoSQL đảm bảo mọi bảng đều phải chuẩn hóa bậc 3 (3NF) và khóa ngoại chặt chẽ hơn so với RDBMS."
+        },
+        {
+          "id": "c",
+          "text": "NoSQL đánh đổi tính tuân thủ ACID nghiêm ngặt để đạt hiệu năng ghi cực cao, khả năng mở rộng tuyến tính (scale-out) và độ sẵn sàng cao đa trung tâm dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "NoSQL tự động chuyển đổi toàn bộ dữ liệu phi cấu trúc thành các tệp âm thanh để phân tích cảm xúc."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì các hệ NoSQL như Cassandra hy sinh một phần ràng buộc ACID truyền thống để đổi lấy tốc độ ghi vượt trội, mở rộng tuyến tính không có điểm lỗi đơn (no single point of failure) và kiến trúc active-active giữa nhiều trung tâm dữ liệu. Đáp án B sai vì NoSQL là phi quan hệ, không ép chuẩn hóa bảng kiểu RDBMS. Đáp án A sai vì NoSQL phục vụ ứng dụng thời gian thực/truy xuất rời rạc liên tục. Đáp án D sai vì không liên quan đến bản chất NoSQL. (Tham chiếu: Chương 7 – Mục 7.4)"
+    },
+    {
+      "id": "a44c9641-2e63-4dc3-a1f3-d1d4b6427d06",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "prompt": "Khi đặt Hadoop và Data Warehouse (DW) cạnh nhau trong chuỗi cung ứng thông tin doanh nghiệp, vai trò nào mô tả CHÍNH XÁC nhất sự bổ trợ của Hadoop ở hai đầu vòng đời dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Làm kho chứa và tinh chế dữ liệu thô ('ETL engine on steroids') ở đầu vào, đồng thời làm kho lưu trữ chủ động (active archive) thay thế băng từ ở đầu ra."
+        },
+        {
+          "id": "b",
+          "text": "Thay thế hoàn toàn trình tối ưu hóa truy vấn dựa trên chi phí (cost-based optimizer) của DW để phục vụ báo cáo OLAP độ trễ thấp."
+        },
+        {
+          "id": "c",
+          "text": "Đóng vai trò duy nhất là giao diện kéo-thả cho 20 'power users' kinh doanh tạo báo cáo tài chính hợp nhất hàng quý."
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ nhu cầu xây dựng từ vựng dữ liệu chung (common vocabulary) bằng cách xóa toàn bộ dữ liệu lịch sử sau 24 giờ."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng vì Hadoop thu nạp khối lượng lớn dữ liệu thô đa dạng, tinh chế thành dữ liệu có giá trị (như bộ máy ETL song song), và giữ dữ liệu lịch sử trực tuyến trên đĩa cứng (active archive) để truy vấn lại nhanh hơn nhiều so với băng từ dễ hỏng và đổi định dạng. Đáp án B và C sai vì OLAP độ trễ thấp, cost-based optimizer và phục vụ power users qua BI tương tác là thế mạnh của Data Warehouse. Đáp án D sai vì active archive giữ dữ liệu dài hạn chứ không xóa sau 24 giờ. (Tham chiếu: Chương 7 – Mục 7.5)"
+    },
+    {
+      "id": "4cda623f-b7ae-47aa-ba40-5cef26bdd2ac",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 17,
+      "question_type": "multi_select",
+      "prompt": "Dựa trên bảng phân loại yêu cầu giữa Data Warehouse và Hadoop (Table 7.1), những tình huống nào sau đây nghiêng rõ rệt về phía lựa chọn DATA WAREHOUSE thay vì Hadoop thuần túy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cần báo cáo tương tác độ trễ thấp và phân tích OLAP cho người dùng kinh doanh."
+        },
+        {
+          "id": "b",
+          "text": "Yêu cầu phân tích chuyên sâu tiêu tốn nhiều tài nguyên CPU (CPU-intense analysis) với quản trị hệ thống, người dùng và dữ liệu chặt chẽ."
+        },
+        {
+          "id": "c",
+          "text": "Cần khám phá tự do không giới hạn (unrestricted, ungoverned sandbox explorations) trên dữ liệu thô phi cấu trúc mới thu thập."
+        },
+        {
+          "id": "d",
+          "text": "Cần lưu trữ dữ liệu tạm thời (provisional data) và chạy song song nhiều ngôn ngữ lập trình linh hoạt trên tập log chưa làm sạch."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Đáp án A và B đúng theo Table 7.1: Data Warehouse vượt trội ở báo cáo tương tác độ trễ thấp/OLAP, tác vụ nặng CPU và quản trị hệ thống/người dùng/dữ liệu nghiêm ngặt. Đáp án C và D sai vì khám phá sandbox tự do không ràng buộc, dữ liệu tạm thời (provisional data) và chạy đa ngôn ngữ lập trình song song trên dữ liệu thô là thế mạnh đặc trưng của Hadoop. (Tham chiếu: Chương 7 – Mục 7.5)"
+    },
+    {
+      "id": "f66cf867-d2ba-43a9-89dd-9e3a01280f0a",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 18,
+      "question_type": "single_choice",
+      "prompt": "Trong 5 kịch bản đồng tồn tại (coexistence) giữa Hadoop và RDBMS/Data Warehouse, kịch bản nào sử dụng RDBMS có tích hợp sẵn khả năng MapReduce (như Teradata Aster) làm nền tảng khám phá?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa bỏ hoàn toàn công cụ truy vấn front-end để mọi nhân viên đều phải viết mã Java MapReduce thủ công."
+        },
+        {
+          "id": "b",
+          "text": "Ngắt toàn bộ kết nối mạng giữa Hadoop và RDBMS, chỉ xuất kết quả ra file giấy để nhập liệu thủ công lại từ đầu."
+        },
+        {
+          "id": "c",
+          "text": "Chỉ dùng Hadoop để lưu trữ ảnh chụp màn hình tĩnh, còn RDBMS chỉ dùng để gửi email quảng cáo hàng loạt."
+        },
+        {
+          "id": "d",
+          "text": "Nạp dữ liệu đa cấu trúc đã qua xử lý từ Hadoop vào RDBMS để nhà khoa học dữ liệu phân tích kết hợp bằng cả SQL lẫn hàm MapReduce."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng với kịch bản thứ 4 trong mục Coexistence: dùng RDBMS hỗ trợ MapReduce (như Teradata Aster với SQL-MR) làm nền tảng tính toán khám phá, kết hợp dữ liệu có cấu trúc sẵn có và dữ liệu đa cấu trúc nạp từ Hadoop. Các đáp án B, C, A sai vì mô tả sai quy trình tích hợp hai hệ thống. (Tham chiếu: Chương 7 – Mục 7.5)"
+    },
+    {
+      "id": "afd6e18c-0338-473f-9d1c-aec33afe621a",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "prompt": "Trong hệ sinh thái các nhà cung cấp Hadoop thương mại, điểm khác biệt kiến trúc nổi bật của MapR so với phân phối Hadoop chuẩn là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MapR loại bỏ hoàn toàn khả năng lưu trữ dữ liệu phi cấu trúc để chỉ xử lý bảng tính Excel."
+        },
+        {
+          "id": "b",
+          "text": "MapR chỉ cho phép chạy trên một máy tính cá nhân duy nhất với tối đa 4 GB RAM và không hỗ trợ cụm nhiều node."
+        },
+        {
+          "id": "c",
+          "text": "MapR bổ sung/thay thế lớp HDFS mặc định bằng hệ thống tệp mạng độc quyền (NFS) nhằm cải thiện hiệu năng truy cập."
+        },
+        {
+          "id": "d",
+          "text": "MapR là công cụ độc quyền của IBM chỉ dùng để phân tích tệp JSON trên Twitter."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì MapR cung cấp bản phân phối Hadoop bổ sung hệ thống tệp mạng (NFS) độc quyền để nâng cao hiệu năng so với HDFS thuần. Đáp án B sai vì đó là giới hạn tối thiểu của phiên bản học tập Teradata Aster Express (4 GB RAM, 2 VM), không phải MapR. Đáp án A sai vì MapR vẫn phục vụ Big Data đa cấu trúc. Đáp án D sai vì công cụ phân tích JSON của IBM InfoSphere BigInsights là JAQL. (Tham chiếu: Chương 7 – Mục 7.6)"
+    },
+    {
+      "id": "f00f380a-4a77-40b4-9b22-5dbb98a79d50",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 20,
+      "question_type": "multi_select",
+      "prompt": "Trong nền tảng IBM InfoSphere BigInsights, những công cụ chuyên biệt nào được tích hợp thêm bên cạnh Apache Hadoop chuẩn (và đã được ứng dụng trong nghiên cứu dự báo dịch cúm Application Case 7.5)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "JAQL (JSON Query Language) — dùng để thao tác và phân tích dữ liệu bán cấu trúc định dạng JSON (như tweet từ Twitter)."
+        },
+        {
+          "id": "b",
+          "text": "BigR — cho phép viết và thực thi các kịch bản ngôn ngữ R song song trực tiếp trên dữ liệu lưu ở HDFS."
+        },
+        {
+          "id": "c",
+          "text": "BigSheets — giao diện dạng bảng tính hỗ trợ khám phá và trực quan hóa dữ liệu trên nền HDFS."
+        },
+        {
+          "id": "d",
+          "text": "nPath SQL-GR — hàm phân tích chuỗi đường đi độc quyền của Queen Node trong cụm Teradata Aster."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Đáp án A, B, C đều đúng với kiến trúc IBM InfoSphere BigInsights (cùng với AQL cho text analytics và công cụ Eclipse). Trong Application Case 7.5, nhóm nghiên cứu dùng JAQL xử lý tweet JSON, Hive tạo bảng và BigR chạy mô hình R song song trên HDFS, đạt tương quan 91% với dữ liệu lâm sàng Cerner. Đáp án D sai vì Queen Node và SQL-GR thuộc kiến trúc nCluster của Teradata Aster. (Tham chiếu: Chương 7 – Mục 7.6)"
+    },
+    {
+      "id": "cd19e96f-6eea-4a2e-8662-73fee984fa8d",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "prompt": "Trong nghiên cứu mạng lưới bệnh đi kèm (comorbidity networks) từ hồ sơ bệnh án điện tử Cerner trên Teradata Aster (Application Case 7.6), bài học cảnh báo quan trọng nhất về chất lượng dữ liệu là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ngôn ngữ SQL-GR không thể biểu diễn được bất kỳ mối liên hệ nào giữa các bệnh theo chuẩn phân loại ICD-9-CM."
+        },
+        {
+          "id": "b",
+          "text": "Dữ liệu bị lệch nghiêm trọng về khu vực đô thị (66 triệu lượt khám so với chỉ 1 triệu ở nông thôn) do bệnh viện nông thôn ít đủ chi phí đầu tư hệ thống EMR lớn, đòi hỏi cân nhắc lấy mẫu tỷ lệ."
+        },
+        {
+          "id": "c",
+          "text": "Bệnh nhân ở khu vực đô thị luôn có ít bệnh đồng mắc hơn bệnh nhân nông thôn vì mạng lưới đô thị chỉ có 2.073 cạnh."
+        },
+        {
+          "id": "d",
+          "text": "Phân tích mạng lưới (network analysis) hoàn toàn vô dụng đối với dữ liệu y tế quy mô hàng chục triệu bệnh nhân."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án B đúng vì tác giả nhấn mạnh sự chênh lệch 66 triệu lượt khám đô thị so với 1 triệu lượt khám nông thôn có thể làm sai lệch kết luận nếu không lấy mẫu theo tỷ lệ (proportional sample). Đáp án A sai vì SQL-GR đã trích xuất thành công mạng lưới ICD-9-CM. Đáp án C sai vì số liệu thực tế ngược lại: mạng lưới đô thị dày đặc hơn nhiều (1.043 nút và 22.029 cạnh so với 993 nút và 2.073 cạnh ở nông thôn). Đáp án D sai vì phân tích mạng lưới giúp nhìn toàn cảnh mối liên hệ bệnh lý trên 84 triệu lượt khám. (Tham chiếu: Chương 7 – Mục 7.6)"
+    },
+    {
+      "id": "19ba12af-5ccf-4e2a-85e4-16c6054e0699",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt cốt lõi giữa Stream Analytics và Perpetual Analytics (theo Jonas, 2007) nằm ở yếu tố nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stream Analytics đánh giá các quan sát mới trong một cửa sổ hữu hạn (ví dụ 5 giây hoặc 10.000 bản ghi gần nhất), còn Perpetual Analytics không dùng cửa sổ (windowless) mà đối chiếu với toàn bộ lịch sử quan sát trước đó."
+        },
+        {
+          "id": "b",
+          "text": "Stream Analytics chỉ xử lý dữ liệu tĩnh lưu trên đĩa cứng hàng năm, còn Perpetual Analytics chỉ dùng cho mạng xã hội."
+        },
+        {
+          "id": "c",
+          "text": "Stream Analytics hoàn toàn không sử dụng khái niệm tuple, còn Perpetual Analytics bắt buộc xóa toàn bộ dữ liệu cũ mỗi 60 giây."
+        },
+        {
+          "id": "d",
+          "text": "Stream Analytics có độ trễ tính bằng ngày, còn Perpetual Analytics chỉ chạy được ở chế độ ngoại tuyến."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án A đúng vì Stream Analytics dùng cửa sổ trượt hữu hạn (sliding window) để tối ưu tốc độ khi lưu lượng cực cao và thời gian ra quyết định ngắn; ngược lại, Perpetual Analytics tiếp cận theo hướng 'windowless', liên kết mọi quan sát mới với toàn bộ dữ liệu đã biết trước đó cho các bài toán tối quan trọng (mission-critical). Các đáp án B, C, D sai vì mô tả sai hoàn toàn cơ chế cửa sổ và tính thời gian thực của hai phương pháp. (Tham chiếu: Chương 7 – Mục 7.7)"
+    },
+    {
+      "id": "165cbd1c-ffb2-4fbe-b5e0-994e5c5eb111",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 23,
+      "question_type": "single_choice",
+      "prompt": "Trong Critical Event Processing / Complex Event Processing (CEP), rủi ro 'event cloud' xảy ra khi nào và gây hậu quả gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi các nhà cung cấp điện toán đám mây nâng cấp băng thông để truyền dữ liệu cảm biến lưới điện thông minh."
+        },
+        {
+          "id": "b",
+          "text": "Khi hệ thống tự động phát hiện sự thay đổi trạng thái (change of state) vượt ngưỡng nhiệt độ hoặc gian lận trước khi sự cố lan rộng."
+        },
+        {
+          "id": "c",
+          "text": "Khi doanh nghiệp kết hợp dữ liệu từ nhiều nguồn thời gian thực để đưa ra khuyến mãi đúng thời điểm vàng trên website."
+        },
+        {
+          "id": "d",
+          "text": "Khi tổ chức thiếu chọn lọc, đo đếm quá nhiều sự kiện và quá thường xuyên đến mức làm quá tải và suy giảm hiệu quả vận hành thay vì hỗ trợ ra quyết định."
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Đáp án D đúng vì chương 7 lưu ý rằng dù CEP rất giá trị trong việc phát hiện 'change of state', lượng thông tin sự kiện khổng lồ ('event cloud') có thể khiến doanh nghiệp lạm dụng đo đạc thiếu chọn lọc, dẫn đến phản tác dụng và hại hiệu quả vận hành. Các đáp án B, C, A đều mô tả lợi ích hoặc hạ tầng tích cực chứ không phải rủi ro của 'event cloud'. (Tham chiếu: Chương 7 – Mục 7.7)"
+    },
+    {
+      "id": "45029b9e-6c09-44bd-816a-8692196bb016",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 24,
+      "question_type": "single_choice",
+      "prompt": "Trong ngành điện lực và lưới điện thông minh (Smart Grid), việc ứng dụng Stream Analytics mang lại chuyển biến vận hành cụ thể nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thay thế toàn bộ tua-bin gió và pin mặt trời bằng hệ thống lưu trữ băng từ ngoại tuyến."
+        },
+        {
+          "id": "b",
+          "text": "Ngừng thu thập dữ liệu tiêu thụ điện của hộ gia đình để chỉ ước lượng phụ tải dựa trên hóa đơn giấy của năm trước."
+        },
+        {
+          "id": "c",
+          "text": "Chuyển từ đọc công tơ mỗi tháng một lần sang thu thập liên tục từ smart meter (mỗi 15 phút hoặc nhanh hơn), kết hợp dữ liệu thời tiết để tối ưu công suất phát, tích hợp năng lượng tái tạo và điều chỉnh giá điện theo thời gian thực."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ phân tích dữ liệu tiêu thụ điện một lần duy nhất vào cuối mỗi thập kỷ để lập báo cáo lịch sử."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án C đúng vì công tơ thông minh gửi dữ liệu mỗi 15 phút (hoặc dày hơn) về trung tâm điều khiển, kết hợp cảm biến sản xuất và dữ liệu khí tượng (gió, ánh sáng, nhiệt độ) để dự báo phụ tải ngắn hạn, điều phối nguồn tái tạo và định giá điện linh hoạt. Aác đáp án B, A, D sai vì đi ngược lại bản chất thời gian thực của lưới điện thông minh. (Tham chiếu: Chương 7 – Mục 7.8)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "d03e817a-2161-4e97-94a9-29818cda2100",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 1,
+      "front_text": "Golden Path & Sessionizing (Access Telecom)",
+      "back_text": "Sessionizing là gom các tương tác đa kênh của cùng một khách hàng trong một khoảng thời gian (ví dụ 5 ngày) thành một phiên. Golden Path là các chuỗi hành vi phổ biến nhất dẫn đến kết quả (như hủy dịch vụ), giúp doanh nghiệp can thiệp trước khi khách hàng rời bỏ.",
+      "hint": "Gom chuỗi sự kiện đa kênh"
+    },
+    {
+      "id": "b5863720-c5cb-4dcd-900c-5f3162cceed2",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 2,
+      "front_text": "Định nghĩa tương đối của Big Data",
+      "back_text": "'Lớn' phụ thuộc vào quy mô từng tổ chức: dữ liệu trở thành Big Data khi vượt quá khả năng thu thập, quản lý và xử lý của phần cứng/phần mềm phổ thông trong thời gian chấp nhận được.",
+      "hint": "Vượt ngưỡng hạ tầng hiện tại"
+    },
+    {
+      "id": "78c4933a-794b-4857-b70f-e403d15d9b01",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 3,
+      "front_text": "Volume và sự dịch chuyển thách thức",
+      "back_text": "Volume đo quy mô từ KB, MB, GB, TB đến PB, EB, ZB, YB (Brontobyte, Gegobyte). Khi chi phí lưu trữ giảm, thách thức chính chuyển sang lọc dữ liệu liên quan (relevance) và tạo giá trị.",
+      "hint": "Chuyển trọng tâm Volume"
+    },
+    {
+      "id": "2983142c-1130-4f6e-b7c7-c377633da7ac",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 4,
+      "front_text": "Variety (Tính đa dạng dữ liệu)",
+      "back_text": "Khoảng 80–85% dữ liệu doanh nghiệp ở dạng phi cấu trúc (văn bản, video, âm thanh) hoặc bán cấu trúc (XML, JSON, clickstream), không phù hợp với schema hàng-cột cố định của RDBMS.",
+      "hint": "80–85% phi/bán cấu trúc"
+    },
+    {
+      "id": "ad4331bd-caad-46d2-8f86-95191f8c9a97",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 5,
+      "front_text": "Velocity & Đồng hồ chi phí cơ hội",
+      "back_text": "Velocity là tốc độ tạo sinh và tốc độ phải xử lý dữ liệu. Trong môi trường nhạy thời gian, giá trị dữ liệu giảm nhanh ngay sau khi sinh ra, thúc đẩy chuyển từ at-rest sang in-motion analytics.",
+      "hint": "Tốc độ quyết định giá trị"
+    },
+    {
+      "id": "1933fd68-a4de-45eb-81f4-852c5015280a",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 6,
+      "front_text": "Veracity vs. Variability",
+      "back_text": "Veracity (IBM) là độ chính xác, tính trung thực và độ tin cậy của dữ liệu. Variability (SAS) là sự dao động thất thường của lưu lượng dữ liệu theo các đỉnh mùa vụ hoặc sự kiện đột biến.",
+      "hint": "Tin cậy vs. Biến động"
+    },
+    {
+      "id": "a1739066-0b99-482d-9f33-7bacba869170",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 7,
+      "front_text": "Alternative Data (Dữ liệu thay thế)",
+      "back_text": "Các nguồn dữ liệu phi truyền thống (ảnh vệ tinh bãi đỗ xe, bóng bể dầu, dữ liệu giao dịch thẻ ẩn danh, bài đăng tuyển dụng) dùng để dự báo kinh tế sớm hơn báo cáo chính thức, nhưng đòi hỏi cân nhắc quyền riêng tư.",
+      "hint": "Nguồn ngoài giao dịch chuẩn"
+    },
+    {
+      "id": "021b236c-c2ce-4ca3-8b8e-4eed9a8e3327",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 8,
+      "front_text": "Schema-on-demand vs. Predetermined Schema",
+      "back_text": "RDBMS yêu cầu predetermined schema (định nghĩa bảng/cột trước khi nạp), trong khi Big Data dùng schema-on-demand (lưu dữ liệu thô trước, định hình cấu trúc khi phân tích).",
+      "hint": "Cấu trúc trước hay sau"
+    },
+    {
+      "id": "eebcc49d-330a-45cd-ab75-591ce5e8aee6",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 9,
+      "front_text": "Critical Success Factors (Watson 2012)",
+      "back_text": "Gồm: nhu cầu kinh doanh rõ ràng, bảo trợ điều hành mạnh mẽ (executive sponsor), gắn kết chiến lược kinh doanh–IT, văn hóa ra quyết định dựa trên thực chứng, hạ tầng dữ liệu mạnh, công cụ đúng và nhân lực phân tích giỏi.",
+      "hint": "Trụ cột thành công (Watson)"
+    },
+    {
+      "id": "eaf893c4-6ec4-44ce-a9b6-c5f654dcafd9",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 10,
+      "front_text": "In-memory vs. In-database Analytics",
+      "back_text": "In-memory xử lý dữ liệu phân tán trong RAM để đạt tốc độ gần thời gian thực. In-database chạy hàm tích hợp/phân tích ngay trong CSDL để tránh di chuyển dữ liệu và giữ quản trị tốt hơn.",
+      "hint": "RAM phân tán vs. Trong CSDL"
+    },
+    {
+      "id": "e45be110-9c56-4b6d-95c2-60da051f1980",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 11,
+      "front_text": "Grid Computing vs. Appliances",
+      "back_text": "Grid computing chia sẻ một nhóm tài nguyên IT quản lý tập trung để tăng hiệu suất và giảm chi phí. Appliances đóng gói sẵn phần cứng + phần mềm tối ưu, dễ mở rộng theo nhu cầu.",
+      "hint": "Chia sẻ lưới vs. Thiết bị"
+    },
+    {
+      "id": "d371c5a3-9293-468e-910c-337e104a03e1",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 12,
+      "front_text": "6 Thách thức triển khai Big Data",
+      "back_text": "Bao gồm: Data volume, Data integration (hợp nhất đa nguồn nhanh, rẻ), Processing capabilities (xử lý luồng), Data governance (bảo mật, riêng tư, sở hữu), Skills availability (thiếu data scientist), và Solution cost (ROI).",
+      "hint": "Rào cản triển khai Big Data"
+    },
+    {
+      "id": "de5c7ada-3b5e-4ba7-9a3e-3705cbaef6ba",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 13,
+      "front_text": "MapReduce (Dean & Ghemawat, 2004)",
+      "back_text": "Là mô hình lập trình (không phải ngôn ngữ) tự động song song hóa xử lý trên cụm máy phổ thông: chia Input splits → Map song song → Shuffle/Sort (có thể thêm Combiner gộp cục bộ) → Reduce tổng hợp.",
+      "hint": "Mô hình lập trình phân tán"
+    },
+    {
+      "id": "994253f8-6439-4698-9e5d-d2110ad68bae",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 14,
+      "front_text": "Apache Mahout",
+      "back_text": "Thư viện học máy và khai phá dữ liệu mã nguồn mở triển khai các thuật toán clustering, classification và collaborative filtering trên nền tảng MapReduce.",
+      "hint": "Thư viện ML trên MapReduce"
+    },
+    {
+      "id": "7f2ee3cb-0eef-432e-bf2b-a98cd08801b1",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 15,
+      "front_text": "Hadoop & Nguyên lý Data Locality",
+      "back_text": "Framework mã nguồn mở (Doug Cutting/Yahoo!) xử lý lô lượng lớn dữ liệu phi cấu trúc trên phần cứng phổ thông. Thay vì kéo dữ liệu về trung tâm, Hadoop đưa mã xử lý đến từng node chứa dữ liệu.",
+      "hint": "Nguyên lý cục bộ dữ liệu"
+    },
+    {
+      "id": "1ee40e54-73bf-4837-8193-09c68c3006a3",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 16,
+      "front_text": "Name Node vs. Secondary Node",
+      "back_text": "Name Node lưu siêu dữ liệu về vị trí khối dữ liệu trong HDFS và trạng thái node sống/chết. Secondary Node sao lưu định kỳ dữ liệu của Name Node để dự phòng sự cố.",
+      "hint": "Điều phối vs. Sao lưu HDFS"
+    },
+    {
+      "id": "b050b7f3-b926-4fee-96ab-09001c9e20b1",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 17,
+      "front_text": "Job Tracker vs. Slave Nodes",
+      "back_text": "Job Tracker nhận tác vụ Map/Reduce từ client, hỏi Name Node vị trí dữ liệu rồi điều phối thực thi. Slave Nodes trực tiếp lưu trữ các phần dữ liệu và chạy tác vụ được giao.",
+      "hint": "Phân việc vs. Chạy tác vụ"
+    },
+    {
+      "id": "8faa9f71-1f35-420a-8e41-b16977340df7",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 18,
+      "front_text": "Hive (HiveQL) vs. Pig",
+      "back_text": "Hive (Facebook) tạo lớp kho dữ liệu dùng ngôn ngữ giống SQL (HiveQL) dịch sang MapReduce, thân thiện với BI. Pig (Yahoo!) là ngôn ngữ truy vấn tối ưu cho các data pipeline rất dài và sâu.",
+      "hint": "Truy vấn SQL vs. Pipeline"
+    },
+    {
+      "id": "6b370880-c6ed-48b0-ae58-ebe629144eb4",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 19,
+      "front_text": "HBase vs. Sqoop vs. Flume",
+      "back_text": "HBase là CSDL phi quan hệ trên HDFS cho phép đọc/ghi/cập nhật độ trễ thấp. Sqoop chuyển dữ liệu qua lại với RDBMS. Flume dùng các agent thu thập log từ web/app/mobile vào Hadoop.",
+      "hint": "HBase, Sqoop và Flume"
+    },
+    {
+      "id": "baffa019-9f71-4b58-86a5-5589f8ccccc5",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 20,
+      "front_text": "Oozie, Ambari, Avro & HCatalog",
+      "back_text": "Oozie điều phối chuỗi job phụ thuộc; Ambari cung cấp giao diện web triển khai/giám sát cụm; Avro tuần tự hóa dữ liệu & schema; HCatalog chia sẻ metadata tập trung cho Pig và Hive.",
+      "hint": "4 mảnh ghép vận hành Hadoop"
+    },
+    {
+      "id": "edc23c9d-166c-4e53-bb09-0ea088e609f0",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 21,
+      "front_text": "HDFS là File System, không phải DBMS (Russom)",
+      "back_text": "HDFS lưu được mọi tệp nhưng thiếu chỉ mục (indexing), truy cập ngẫu nhiên và SQL chuẩn. Ngoài ra, Hadoop mang tính hướng lô (batch-oriented) nên bổ sung chứ không thay thế Data Warehouse.",
+      "hint": "File system thiếu index/SQL"
+    },
+    {
+      "id": "4ae77ad3-c9ec-44c5-9c37-bab4aeb6e1a9",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 22,
+      "front_text": "NoSQL (Not Only SQL) & Đánh đổi ACID",
+      "back_text": "CSDL phi quan hệ chuyên phục vụ truy xuất rời rạc độ trễ thấp ở quy mô lớn (Cassandra, MongoDB, HBase, DynamoDB). NoSQL đánh đổi tính tuân thủ ACID lấy hiệu năng ghi và khả năng mở rộng tuyến tính.",
+      "hint": "Đánh đổi ACID lấy scale-out"
+    },
+    {
+      "id": "19c8f7bb-6901-4f11-a556-ffc9c2b52a86",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 23,
+      "front_text": "Hadoop làm Active Archive (thay băng từ)",
+      "back_text": "Băng từ rẻ khi lưu nhưng đắt khi khôi phục (mất hàng giờ/ngày), dễ suy thoái vật lý và lỗi thời định dạng. HDFS giữ dữ liệu lịch sử trực tuyến trên đĩa cứng để truy vấn lại bất cứ lúc nào.",
+      "hint": "Thay thế băng từ cũ"
+    },
+    {
+      "id": "720a0dee-f392-43b5-8863-04f4101a42ae",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 24,
+      "front_text": "Thế mạnh của Data Warehouse (DW)",
+      "back_text": "DW nổi bật nhờ Cost-based optimizer tối ưu kế hoạch SQL, tích hợp dữ liệu tạo từ vựng chung (common vocabulary) và hỗ trợ công cụ BI tương tác tự phục vụ cho 2–20 power users.",
+      "hint": "Optimizer, ngữ nghĩa chung, BI"
+    },
+    {
+      "id": "3720d00e-f338-4d75-9cf7-d117b72b1a1e",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 25,
+      "front_text": "5 Kịch bản đồng tồn tại Hadoop & DW",
+      "back_text": "Hadoop lưu trữ/trích xuất qua connector; Hadoop lọc-biến đổi trước khi đẩy sang DW; Hadoop phân tích rồi xuất kết quả lên DW; RDBMS tích hợp MapReduce (Aster); công cụ front-end truy vấn chung cả hai.",
+      "hint": "Cộng sinh hai chiều Hadoop–DW"
+    },
+    {
+      "id": "417ca66b-e881-4642-be39-8d1085937532",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 26,
+      "front_text": "IBM InfoSphere BigInsights Stack",
+      "back_text": "Mở rộng Apache Hadoop với JAQL (xử lý JSON), BigSheets (khám phá dạng bảng tính trên HDFS), AQL (khai phá văn bản) và BigR (chạy R song song trên HDFS).",
+      "hint": "JAQL, BigSheets, AQL, BigR"
+    },
+    {
+      "id": "1f53598e-e182-4fb8-a9e5-fc36cbc07842",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 27,
+      "front_text": "Teradata Aster nCluster Architecture",
+      "back_text": "Kiến trúc master–slave gồm Queen Node (quản lý hệ thống, schema, phân phối truy vấn), Worker Nodes (lưu có nhân bản & tính toán), Loader/Exporter Nodes; hỗ trợ SQL, SQL-MR, SQL-GR và trực quan hóa AppCenter.",
+      "hint": "Queen, Worker, Loader & SQL-MR/GR"
+    },
+    {
+      "id": "719c96a3-64c1-4689-9c64-bdb780378ecb",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 28,
+      "front_text": "Stream Analytics & Sliding Window",
+      "back_text": "Stream analytics (data-in-motion) trích xuất thông tin từ dòng liên tục các tuple. Vì một tuple đơn lẻ có thể thiếu ngữ cảnh, hệ thống dùng cửa sổ trượt hữu hạn (finite sliding window) cập nhật liên tục.",
+      "hint": "Tuple và cửa sổ trượt"
+    },
+    {
+      "id": "871e4d36-7b08-4363-a3de-33a050ede7f8",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 29,
+      "front_text": "Stream vs. Perpetual Analytics (Jonas 2007)",
+      "back_text": "Stream analytics áp dụng logic trong một cửa sổ hữu hạn (phù hợp lưu lượng rất lớn, cần quyết định cực nhanh). Perpetual analytics không dùng cửa sổ (windowless), đối chiếu mỗi quan sát mới với toàn bộ lịch sử.",
+      "hint": "Cửa sổ vs. Toàn lịch sử"
+    },
+    {
+      "id": "dc1aecde-ffc5-4609-b9da-da134a60667f",
+      "chapter_id": "f57e2c00-5620-4def-ae4a-018dcd0ed699",
+      "order_index": 30,
+      "front_text": "Critical Event Processing (CEP) & Data Stream Mining",
+      "back_text": "CEP phát hiện 'change of state' bất thường từ nhiều luồng để phòng ngừa rủi ro hoặc chớp cơ hội (tránh lạm dụng gây 'event cloud'). Data stream mining học mẫu chỉ qua 1 hoặc vài lượt đọc (single/few-pass) với bộ nhớ giới hạn.",
+      "hint": "Phát hiện sự kiện & Stream"
+    }
+  ],
+  "reading": {
+    "id": "2c7beb83-b51d-4ab5-a671-9b9b87c70a0d",
+    "title": "From Batch Clusters to Real-Time Streams: The Hybrid Big Data Architecture",
+    "passage": {
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "For nearly three decades, enterprise decision support relied primarily on relational database management systems and structured data warehouses. These repositories excelled at enforcing a common corporate vocabulary, tuning queries through cost-based optimizers, and powering interactive business intelligence dashboards. However, the proliferation of web clickstreams, mobile logs, social media feeds, and automated sensor readings fundamentally altered the analytical landscape. Roughly eighty to eighty-five percent of modern organizational data arrives in unstructured or semistructured formats that resist rigid row-and-column schemas. Furthermore, the sheer velocity of incoming records means that data value often decays rapidly after creation, turning traditional storage-first strategies into costly operational bottlenecks for time-critical enterprise decisions."
+        },
+        {
+          "label": "B",
+          "text": "To address these constraints, organizations adopted distributed frameworks built on commodity hardware rather than expensive proprietary servers. At the core of this shift lies the MapReduce programming model, which automatically parallelizes computation by splitting massive files across clusters, executing local map tasks, shuffling intermediate outputs, and aggregating results in a reduce phase. Apache Hadoop operationalized this paradigm through the Hadoop Distributed File System (HDFS), which replicates data blocks across slave nodes under the coordination of a central Name Node. Rather than moving terabytes across a congested network to a single processor, Hadoop brings computation directly to the nodes where data resides."
+        },
+        {
+          "label": "C",
+          "text": "Despite early industry predictions that Hadoop would render traditional data warehouses obsolete, practical deployments revealed a complementary division of labor. Because HDFS is a distributed file system rather than a full database management system, it lacks native indexing, random record access, and standard SQL execution. Consequently, enterprises increasingly position Hadoop at both ends of the data life cycle: as a parallel refinery that cleanses raw multistructured logs before loading them into a warehouse, and as an active archive replacing slow, degrading magnetic tapes. Meanwhile, NoSQL engines such as Apache Cassandra trade strict ACID transactional guarantees for linear scale-out and low-latency reads and writes across multiple data centers."
+        },
+        {
+          "label": "D",
+          "text": "Even with distributed batch clusters and scalable NoSQL stores, a persistent gap remained when decisions had to be made within seconds of data generation. Traditional at-rest analytics assumes that records can be accumulated, indexed, and queried retrospectively. Yet in high-velocity domains such as smart electric grids, algorithmic trading, and cybersecurity intrusion detection, waiting for batch completion means missing a fleeting window of opportunity or failing to prevent damage. Stream analytics addresses this challenge by evaluating continuous sequences of data elements, known as tuples, as they flow through temporary staging buffers before permanent archival, enabling immediate detection of anomalies and emerging trends."
+        },
+        {
+          "label": "E",
+          "text": "Within real-time architectures, practitioners distinguish between windowed stream processing and perpetual analytics. Stream analytics applies transaction-level rules across a finite sliding window, such as the last five seconds or ten thousand events, prioritizing ultra-fast throughput when volumes are extreme. By contrast, perpetual analytics adopts a windowless approach, comparing every newly arriving observation against the entire history of prior observations to uncover subtle long-term correlations in mission-critical settings. Together with critical event processing, which detects meaningful state changes across heterogeneous feeds, these streaming paradigms complete a hybrid ecosystem where batch, warehouse, and real-time engines coexist."
+        }
+      ],
+      "word_count": 509,
+      "estimated_minutes": 10
+    },
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "table_completion"
+    ],
+    "selection_rationale": "Kết hợp True/False/Not Given, Matching Features và Table Completion giúp kiểm tra toàn diện khả năng đọc hiểu lập luận, phân biệt đặc tính các công nghệ Big Data (DW, Hadoop, NoSQL, Stream/Perpetual) và tổng hợp cấu trúc kiến trúc.",
+    "sections": [
+      {
+        "id": "cc94da4b-2577-453c-b1e9-0f3859d29d3c",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, or NOT GIVEN if there is no information on this.",
+        "items": [
+          {
+            "id": "77c2d39b-79d1-4b66-ad23-ee31437337d5",
+            "order_index": 1,
+            "prompt": "Most data generated by contemporary organizations conforms easily to fixed relational table schemas.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Roughly eighty to eighty-five percent of modern organizational data arrives in unstructured or semistructured formats that resist rigid row-and-column schemas."
+            },
+            "explanation": "Đáp án là FALSE vì đoạn A nêu rõ 80–85% dữ liệu tổ chức hiện đại ở dạng phi cấu trúc hoặc bán cấu trúc, chống lại (resist) cấu trúc hàng-cột cứng nhắc của CSDL quan hệ."
+          },
+          {
+            "id": "fcee91ea-ffe0-433b-8751-ec89981d4959",
+            "order_index": 2,
+            "prompt": "Hadoop reduces network congestion by executing analytical tasks on the same nodes where the data blocks are stored.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Rather than moving terabytes across a congested network to a single processor, Hadoop brings computation directly to the nodes where data resides."
+            },
+            "explanation": "Đáp án là TRUE vì đoạn B khẳng định thay vì di chuyển hàng terabyte qua mạng bị nghẽn về một bộ xử lý đơn lẻ, Hadoop đưa phần tính toán trực tiếp đến các node đang lưu dữ liệu."
+          },
+          {
+            "id": "6d7d869c-c476-4ded-9784-bbc9ea44103a",
+            "order_index": 3,
+            "prompt": "Apache Cassandra was originally created by an electric utility company to monitor smart grid meters.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Meanwhile, NoSQL engines such as Apache Cassandra trade strict ACID transactional guarantees for linear scale-out and low-latency reads and writes across multiple data centers."
+            },
+            "explanation": "Đáp án là NOT GIVEN vì đoạn C chỉ đề cập Apache Cassandra như một hệ NoSQL đánh đổi ACID để mở rộng tuyến tính và đọc/ghi độ trễ thấp, hoàn toàn không nhắc đến nguồn gốc ra đời hay công ty điện lực nào tạo ra nó."
+          },
+          {
+            "id": "7ffb61aa-1be3-4b50-a290-1377655d4e7f",
+            "order_index": 4,
+            "prompt": "Waiting for batch analytics to finish can cause organizations to miss critical threats or short-lived business opportunities.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Yet in high-velocity domains such as smart electric grids, algorithmic trading, and cybersecurity intrusion detection, waiting for batch completion means missing a fleeting window of opportunity or failing to prevent damage."
+            },
+            "explanation": "Đáp án là TRUE vì đoạn D chỉ ra trong các lĩnh vực tốc độ cao như lưới điện thông minh, giao dịch thuật toán và an ninh mạng, chờ xử lý lô đồng nghĩa với bỏ lỡ cơ hội ngắn ngủi hoặc không kịp ngăn thiệt hại."
+          }
+        ]
+      },
+      {
+        "id": "5456078a-2365-4ac9-bbc3-f8c4634b7e9e",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each architectural capability or trade-off (Questions 5–8) with the correct technology or paradigm (A–D).",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Data Warehouse"
+          },
+          {
+            "id": "B",
+            "text": "Apache Hadoop / HDFS"
+          },
+          {
+            "id": "C",
+            "text": "NoSQL (e.g., Cassandra)"
+          },
+          {
+            "id": "D",
+            "text": "Perpetual Analytics"
+          }
+        ],
+        "items": [
+          {
+            "id": "71b5952e-2b03-40cd-8bbf-5a9b66c7d50d",
+            "order_index": 5,
+            "prompt": "Relies on cost-based optimizers and enforces a unified corporate vocabulary for BI dashboards.",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "These repositories excelled at enforcing a common corporate vocabulary, tuning queries through cost-based optimizers, and powering interactive business intelligence dashboards."
+            },
+            "explanation": "Đoạn A mô tả kho dữ liệu có cấu trúc (Data Warehouse) nổi bật ở việc chuẩn hóa từ vựng doanh nghiệp chung, dùng cost-based optimizer và phục vụ bảng điều khiển BI."
+          },
+          {
+            "id": "fd20b4b6-172f-4969-9a94-05e181df40c1",
+            "order_index": 6,
+            "prompt": "Functions as both a raw-log refinery and an online active archive replacing magnetic tapes.",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Consequently, enterprises increasingly position Hadoop at both ends of the data life cycle: as a parallel refinery that cleanses raw multistructured logs before loading them into a warehouse, and as an active archive replacing slow, degrading magnetic tapes."
+            },
+            "explanation": "Đoạn C nêu rõ doanh nghiệp đặt Hadoop ở hai đầu vòng đời dữ liệu: vừa là bộ máy tinh chế dữ liệu thô, vừa là kho lưu trữ chủ động thay thế băng từ."
+          },
+          {
+            "id": "2127b277-7a81-467c-96bc-7823e65783fd",
+            "order_index": 7,
+            "prompt": "Sacrifices strict ACID compliance in exchange for linear scale-out and low-latency multi-center operations.",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Meanwhile, NoSQL engines such as Apache Cassandra trade strict ACID transactional guarantees for linear scale-out and low-latency reads and writes across multiple data centers."
+            },
+            "explanation": "Đoạn C chỉ ra các hệ NoSQL như Apache Cassandra đánh đổi cam kết giao dịch ACID nghiêm ngặt để đổi lấy mở rộng tuyến tính và độ trễ thấp đa trung tâm."
+          },
+          {
+            "id": "ed2c92e5-dfc8-429d-b25f-be92b9e0de29",
+            "order_index": 8,
+            "prompt": "Evaluates every incoming observation against the complete historical record without using a fixed window.",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "By contrast, perpetual analytics adopts a windowless approach, comparing every newly arriving observation against the entire history of prior observations to uncover subtle long-term correlations in mission-critical settings."
+            },
+            "explanation": "Đoạn E giải thích Perpetual Analytics áp dụng cách tiếp cận không cửa sổ (windowless), đối chiếu mỗi quan sát mới với toàn bộ lịch sử quan sát trước đó."
+          }
+        ]
+      },
+      {
+        "id": "07f21799-c46b-4390-b9ce-0e3a4269bcda",
+        "engine": "structured_gap",
+        "question_type": "table_completion",
+        "instruction": "Complete the summary table below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": false,
+        "table": {
+          "headers": [
+            "Paradigm / Component",
+            "Core Mechanism",
+            "Primary Advantage or Limitation"
+          ],
+          "rows": [
+            [
+              "MapReduce Model",
+              "Splits files and runs local map tasks before {{gap_1}} results in a reduce phase.",
+              "Automates parallel computation across commodity hardware."
+            ],
+            [
+              "HDFS Storage Layer",
+              "Coordinates data block replication via a central {{gap_2}}.",
+              "Lacks native indexing, random access, and standard SQL."
+            ],
+            [
+              "Stream Analytics",
+              "Processes continuous sequences of {{gap_3}} through temporary buffers.",
+              "Enables ultra-fast throughput using a finite sliding window."
+            ],
+            [
+              "Critical Event Processing",
+              "Detects meaningful {{gap_4}} across heterogeneous data feeds.",
+              "Supports rapid preventive action in high-velocity environments."
+            ]
+          ]
+        },
+        "gaps": [
+          {
+            "id": "9c4f4404-1bf8-48fe-ace7-3f2efe1818a0",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "aggregating"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "splitting massive files across clusters, executing local map tasks, shuffling intermediate outputs, and aggregating results in a reduce phase."
+            },
+            "explanation": "Đoạn B mô tả pha reduce thực hiện tổng hợp kết quả ('aggregating results in a reduce phase'). Từ cần điền là 'aggregating'."
+          },
+          {
+            "id": "e9f59196-533c-494d-a255-d8819bea78ea",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "Name Node",
+              "name node"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Apache Hadoop operationalized this paradigm through the Hadoop Distributed File System (HDFS), which replicates data blocks across slave nodes under the coordination of a central Name Node."
+            },
+            "explanation": "Đoạn B nêu rõ HDFS nhân bản các khối dữ liệu dưới sự điều phối của một 'Name Node' trung tâm."
+          },
+          {
+            "id": "06a84808-3743-42ab-8b53-b3079899788a",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "tuples"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Stream analytics addresses this challenge by evaluating continuous sequences of data elements, known as tuples, as they flow through temporary staging buffers before permanent archival, enabling immediate detection of anomalies and emerging trends."
+            },
+            "explanation": "Đoạn D định nghĩa các phần tử dữ liệu trong luồng liên tục được gọi là 'tuples'."
+          },
+          {
+            "id": "6ee8a054-2063-451e-bfee-9a252d192c14",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "state changes"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Together with critical event processing, which detects meaningful state changes across heterogeneous feeds, these streaming paradigms complete a hybrid ecosystem where batch, warehouse, and real-time engines coexist."
+            },
+            "explanation": "Đoạn E cho biết Critical Event Processing phát hiện các 'state changes' (thay đổi trạng thái) có ý nghĩa từ nhiều nguồn dữ liệu khác nhau."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "1675ab9d-d18b-4022-b2b2-e2e93c8dcbde",
+    "task_type": "task_2",
+    "selection_rationale": "Task 2 phù hợp nhất để người học đánh giá sự đánh đổi kiến trúc (trade-offs) giữa Data Warehouse truyền thống, hệ sinh thái Hadoop/NoSQL và Stream Analytics thay vì chỉ mô tả biểu đồ đơn thuần.",
+    "title": "Coexistence vs. Replacement in Modern Enterprise Data Architectures",
+    "prompt_text": "Some industry observers argue that distributed Big Data technologies such as Hadoop and NoSQL will completely replace traditional enterprise data warehouses. Others contend that organizations should maintain a hybrid architecture that integrates data warehouses, batch clusters, and real-time stream analytics. Discuss both views and give your own opinion.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Mở bài & Luận điểm chính",
+        "hint": "Diễn giải lại bối cảnh bùng nổ dữ liệu phi cấu trúc khiến nhiều người nghĩ Hadoop/NoSQL sẽ thay thế Data Warehouse, sau đó nêu rõ quan điểm ủng hộ kiến trúc cộng sinh (hybrid coexistence)."
+      },
+      {
+        "part": "Body 1",
+        "label": "Vì sao không thể thay thế hoàn toàn Data Warehouse",
+        "hint": "Phân tích thế mạnh khó thay thế của DW: từ vựng dữ liệu chung (common vocabulary), quản trị chặt chẽ, cost-based optimizer và báo cáo BI độ trễ thấp — những điểm mà HDFS thuần túy còn thiếu."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Vai trò bổ trợ của Hadoop, NoSQL & Stream Analytics + Kết luận",
+        "hint": "Làm rõ vai trò tinh chế dữ liệu thô & active archive của Hadoop, mở rộng tuyến tính của NoSQL và xử lý cửa sổ trượt thời gian thực của Stream Analytics; kết luận nhấn mạnh sự đồng tồn tại."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "hybrid architecture",
+        "meaning": "Kiến trúc lai kết hợp nhiều nền tảng lưu trữ và phân tích"
+      },
+      {
+        "term": "common corporate vocabulary",
+        "meaning": "Hệ thống thuật ngữ và định nghĩa dữ liệu thống nhất toàn doanh nghiệp"
+      },
+      {
+        "term": "cost-based optimizer",
+        "meaning": "Trình tối ưu hóa truy vấn SQL dựa trên chi phí thực thi"
+      },
+      {
+        "term": "active archive",
+        "meaning": "Kho lưu trữ lịch sử trực tuyến giúp truy xuất lại nhanh thay cho băng từ"
+      },
+      {
+        "term": "linear scale-out",
+        "meaning": "Khả năng mở rộng tuyến tính bằng cách thêm node phần cứng phổ thông"
+      },
+      {
+        "term": "sliding window",
+        "meaning": "Cửa sổ trượt hữu hạn dùng để phân tích các tuple trong luồng dữ liệu"
+      },
+      {
+        "term": "information supply chain",
+        "meaning": "Chuỗi cung ứng thông tin liên kết từ dữ liệu thô tới quyết định kinh doanh"
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Trả lời đầy đủ cả hai luồng quan điểm (thay thế hoàn toàn vs. kiến trúc lai) và khẳng định lập trường cá nhân nhất quán xuyên suốt bài viết.",
+      "coherence_cohesion": "Bố cục 4 đoạn mạch lạc, sử dụng từ nối chuyển ý học thuật (However, Conversely, Nevertheless, Simultaneously, In conclusion) tự nhiên.",
+      "lexical_resource": "Vận dụng chính xác thuật ngữ chuyên ngành BI/Big Data (cost-based optimizer, active archive, multistructured, sliding window) đúng ngữ cảnh.",
+      "grammatical_range_accuracy": "Kết hợp đa dạng cấu trúc câu phức, mệnh đề quan hệ, cụm phân từ và câu so sánh đối chiếu không mắc lỗi ngữ pháp."
+    },
+    "band_85_sample": {
+      "text": "The rapid expansion of unstructured data has led some technology commentators to predict that distributed Big Data platforms will soon render traditional enterprise data warehouses obsolete. However, a closer examination of organizational analytics needs suggests that a hybrid architecture, combining relational warehouses with Hadoop, NoSQL, and stream analytics, offers far greater strategic value than outright replacement.\n\nReplacing a data warehouse entirely with a distributed file system such as HDFS introduces severe operational drawbacks. Enterprise data warehouses have evolved over decades to enforce a unified corporate vocabulary, guarantee strict data governance, and accelerate interactive business intelligence through cost-based optimizers and specialized indexes. Conversely, HDFS lacks native indexing and standard SQL compliance, making it poorly suited for low-latency executive dashboards or high-concurrency reporting. Furthermore, traditional business users rely on mature self-service tools that assume cleansed, relational structures rather than raw, unindexed files.\n\nNevertheless, modern enterprises cannot thrive on structured warehouses alone. Roughly four-fifths of contemporary data arrives as multistructured logs, sensor telemetry, or social media streams that overwhelm rigid schemas. In a complementary design, Hadoop serves as a scalable parallel refinery and cost-effective active archive at the edges of the data life cycle, while NoSQL stores deliver low-latency operational access. Simultaneously, stream analytics evaluates continuous tuples within sliding windows to capture time-sensitive opportunities—from detecting fraud to balancing smart power grids—before data value decays.\n\nIn conclusion, Big Data tools and data warehouses solve fundamentally different problems. Organizations achieve the strongest return on investment when they allow relational warehouses, distributed batch clusters, and real-time streaming engines to coexist within an integrated information supply chain.",
+      "word_count": 260,
+      "examiner_notes": "Bài viết đạt mức Band 8.5 nhờ giải quyết cân bằng cả hai quan điểm, lập luận sắc bén dựa trên sự đánh đổi kỹ thuật thực tế (DW mạnh về quản trị, optimizer và BI độ trễ thấp; Hadoop/NoSQL/Stream mạnh về dữ liệu đa cấu trúc, lưu trữ chủ động và xử lý thời gian thực). Mạch văn cô đọng, liên kết chặt chẽ và nằm chuẩn trong giới hạn từ."
+    }
+  }
+}

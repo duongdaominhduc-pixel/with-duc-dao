@@ -1,0 +1,1554 @@
+{
+  "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+  "chapter_number": 5,
+  "slug": "ch-05-predictive-analytics-text-web-social-media",
+  "title": "Chương 5: Predictive Analytics II: Text, Web, and Social Media Analytics (Phân tích dự đoán II: Phân tích Văn bản, Web và Mạng xã hội)",
+  "summary": "Chương 5 trình bày toàn diện các phương pháp khai phá và phân tích dự đoán trên dữ liệu phi cấu trúc, bao gồm: tổng quan Text Analytics & Text Mining (từ kiến trúc DeepQA của IBM Watson đến ma trận TDM và SVD), xử lý ngôn ngữ tự nhiên (NLP) và các thách thức ngữ nghĩa, ứng dụng trong kinh doanh–an ninh–y sinh, quy trình 3 bước Text Mining, phân tích cảm xúc (Sentiment Analysis với VOC/VOM/VOE và xác định cực tính), khai phá Web (Content, Structure với HITS/PageRank, Search Engines và SEO), phân tích hành vi sử dụng Web (Web Analytics với server log và page tagging), cùng phân tích mạng xã hội (SNA với chỉ số kết nối, centrality, structural holes) và thực hành tốt nhất trong Social Media Analytics.",
+  "questions": [
+    {
+      "id": "bcbeda94-57d2-4bfb-a53d-3f3d01ef1b7e",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Trong kiến trúc DeepQA giúp hệ thống máy tính xử lý câu hỏi tự nhiên theo thời gian thực như câu chuyện mở đầu chương, cơ chế nào đóng vai trò then chốt giúp hệ thống tự đánh giá độ tin cậy của từng giả thuyết câu trả lời?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển toàn bộ câu hỏi sang định dạng bảng số trước khi huấn luyện lại từ đầu"
+        },
+        {
+          "id": "b",
+          "text": "Truy vấn trực tiếp các công cụ tìm kiếm Internet công khai để đối chiếu xếp hạng"
+        },
+        {
+          "id": "c",
+          "text": "Áp dụng duy nhất một mô hình luật suy diễn tuyến tính trên cơ sở dữ liệu quan hệ"
+        },
+        {
+          "id": "d",
+          "text": "Pervasive confidence estimation kết hợp nhiều thuật toán chuyên biệt chạy song song"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Kiến trúc DeepQA nổi bật nhờ xử lý song song quy mô lớn (massive parallelism), tích hợp tri thức nông và sâu cùng cơ chế ước lượng độ tin cậy phổ quát (pervasive confidence estimation) để chấm điểm hàng trăm giả thuyết. Phương án (b) sai vì hệ thống vận hành hoàn toàn ngoại tuyến (offline) trên kho tri thức cục bộ. Phương án (c) và (a) sai vì DeepQA không dùng một luật đơn lẻ hay chuyển ngữ cảnh sang bảng số quan hệ thuần túy. (Tham chiếu: Chương 5 – Mục 5.1)"
+    },
+    {
+      "id": "0b91660f-3328-4f28-a288-91af2fb4cbbe",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 2,
+      "question_type": "single_choice",
+      "prompt": "Xét về phạm vi khái niệm trong phân tích dữ liệu phi cấu trúc, mối quan hệ đúng nhất giữa Text Analytics và Text Mining là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Text Mining là khái niệm rộng hơn, bao trùm cả Information Retrieval và Web Mining"
+        },
+        {
+          "id": "b",
+          "text": "Hai thuật ngữ đồng nghĩa hoàn toàn và chỉ khác nhau về tên gọi thương mại"
+        },
+        {
+          "id": "c",
+          "text": "Text Analytics là khái niệm rộng hơn, kết hợp Information Retrieval với Text Mining"
+        },
+        {
+          "id": "d",
+          "text": "Text Analytics chỉ dùng cho dữ liệu số có cấu trúc, còn Text Mining xử lý văn bản thô"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Theo mô tả tổng quan, Text Analytics là khái niệm rộng (umbrella term) kết hợp Information Retrieval (truy xuất thông tin), Information Extraction, Data Mining và Web Mining — nói cách khác là Information Retrieval cộng với Text Mining. Phương án (a) đảo ngược quan hệ bao hàm. Phương án (b) sai vì Text Mining là một cấu phần cốt lõi bên trong Text Analytics. Phương án (d) sai vì cả hai đều hướng tới khai phá dữ liệu văn bản phi cấu trúc vốn chiếm khoảng 85% dữ liệu doanh nghiệp. (Tham chiếu: Chương 5 – Mục 5.2)"
+    },
+    {
+      "id": "ede1b248-683f-40eb-a161-02bc6ff7ed41",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 3,
+      "question_type": "multi_select",
+      "prompt": "Những tác vụ nào sau đây thuộc nhóm 7 ứng dụng phổ biến của Text Mining trong doanh nghiệp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Information extraction (trích xuất thực thể và quan hệ từ văn bản)"
+        },
+        {
+          "id": "b",
+          "text": "Topic tracking và Summarization (theo dõi chủ đề và tóm tắt tự động)"
+        },
+        {
+          "id": "c",
+          "text": "Categorization, Clustering và Concept linking (phân loại, phân cụm, liên kết khái niệm)"
+        },
+        {
+          "id": "d",
+          "text": "Tối ưu hóa tốc độ xung nhịp phần cứng và phân mảnh bộ nhớ vật lý"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Bảy ứng dụng phổ biến của Text Mining gồm: Information extraction, Topic tracking, Summarization, Categorization, Clustering, Concept linking và Question answering. Do đó (a), (b) và (c) đều đúng. Phương án (d) thuộc lĩnh vực hạ tầng hệ thống và quản trị phần cứng, không phải tác vụ khai phá văn bản. (Tham chiếu: Chương 5 – Mục 5.2)"
+    },
+    {
+      "id": "e60942c7-7af1-4a3e-afd0-2f5f9ce3b915",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "prompt": "Khi tiền xử lý kho văn bản (corpus) có nhiều từ viết hoa, biến thể hình thái và từ đa nghĩa, kỹ thuật nào giúp đưa các biến thể của cùng một từ về dạng gốc chung (ví dụ 'analyzing', 'analyzed' về 'analyz')?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stop words removal (loại bỏ từ dừng)"
+        },
+        {
+          "id": "b",
+          "text": "Stemming (rút gọn từ về gốc)"
+        },
+        {
+          "id": "c",
+          "text": "Polyseme resolution (phân giải từ đa nghĩa)"
+        },
+        {
+          "id": "d",
+          "text": "Tokenizing (tách từ thành đơn vị)"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Stemming là quá trình cắt bỏ hậu tố/tiền tố để đưa các biến thể từ về gốc từ chung. Phương án (a) là loại bỏ các từ xuất hiện quá phổ biến nhưng ít mang nghĩa phân biệt (như 'the', 'is'). Phương án (c) liên quan đến hiện tượng một từ có nhiều nghĩa khác nhau (polysemes/homonyms). Phương án (d) là bước tách chuỗi ký tự thành các token riêng lẻ chứ chưa rút gọn gốc từ. (Tham chiếu: Chương 5 – Mục 5.2)"
+    },
+    {
+      "id": "59940849-aaf8-478a-a6d1-748bc2fb0aec",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Trong biểu diễn văn bản bằng ma trận từ-tài liệu (Term-by-Document Matrix - TDM), kỹ thuật Singular Value Decomposition (SVD) thường được dùng nhằm mục đích gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giảm số chiều của ma trận thưa thớt bằng cách gộp các khái niệm tiềm ẩn liên quan"
+        },
+        {
+          "id": "b",
+          "text": "Chuyển đổi toàn bộ văn bản sang định dạng âm thanh để nhận dạng giọng nói"
+        },
+        {
+          "id": "c",
+          "text": "Tăng kích thước từ điển thuật ngữ bằng cách nhân bản các từ dừng hiếm gặp"
+        },
+        {
+          "id": "d",
+          "text": "Thay thế hoàn toàn bước thu thập kho văn bản (corpus) trong quy trình khai phá"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Ma trận TDM thường rất lớn và thưa (sparse); SVD (cơ sở của Latent Semantic Indexing - LSI) phân rã ma trận để giảm số chiều và nắm bắt cấu trúc ngữ nghĩa tiềm ẩn giữa các từ và tài liệu. Phương án (b) mô tả Text-to-Speech. Phương án (c) đi ngược mục tiêu giảm nhiễu và chiều dữ liệu. Phương án (d) sai vì SVD thực hiện trên ma trận TDM sau khi đã tạo corpus. (Tham chiếu: Chương 5 – Mục 5.2 & 5.5)"
+    },
+    {
+      "id": "a069d366-9b75-4376-be33-1ba69a4eae48",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Vì sao mô hình Bag-of-Words (BoW) đơn thuần thường bị xem là chưa đủ trong nhiều bài toán phân tích ngôn ngữ tự nhiên chuyên sâu (như y sinh hoặc hỏi đáp)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "BoW yêu cầu máy tính phải hiểu hoàn chỉnh ngữ pháp sâu trước khi đếm tần suất"
+        },
+        {
+          "id": "b",
+          "text": "BoW không thể biểu diễn được tần suất xuất hiện của thuật ngữ trong tài liệu"
+        },
+        {
+          "id": "c",
+          "text": "BoW chỉ hoạt động được với ngôn ngữ tượng hình không có khoảng trắng giữa các từ"
+        },
+        {
+          "id": "d",
+          "text": "BoW bỏ qua trật tự từ, cấu trúc ngữ pháp và mối quan hệ ngữ nghĩa giữa các từ"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Bag-of-Words coi văn bản như một túi từ độc lập, bỏ qua thứ tự xuất hiện, vai trò cú pháp và ngữ cảnh ngữ nghĩa (ví dụ không phân biệt được 'chó cắn người' và 'người cắn chó'). Phương án (a) sai vì BoW không phân tích ngữ pháp sâu. Phương án (c) sai vì BoW áp dụng rộng rãi cho tiếng Anh có khoảng trắng, còn ngôn ngữ không khoảng trắng lại là thách thức của text segmentation. Phương án (b) sai vì đếm tần suất chính là điểm mạnh cơ bản của BoW. (Tham chiếu: Chương 5 – Mục 5.3)"
+    },
+    {
+      "id": "251c355c-8b81-43ee-a529-54e29970dac8",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 7,
+      "question_type": "multi_select",
+      "prompt": "Những thách thức cốt lõi nào làm cho bài toán Natural Language Processing (NLP) trở nên phức tạp đối với hệ thống máy tính?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Word sense disambiguation (phân giải nghĩa của từ đa nghĩa theo ngữ cảnh)"
+        },
+        {
+          "id": "b",
+          "text": "Syntactic ambiguity (cấu trúc câu có thể hiểu theo nhiều cây cú pháp khác nhau)"
+        },
+        {
+          "id": "c",
+          "text": "Text segmentation ở các ngôn ngữ không dùng dấu cách phân tách từ rõ ràng"
+        },
+        {
+          "id": "d",
+          "text": "Dữ liệu văn bản luôn tuân thủ tuyệt đối chuẩn chính tả và ngữ pháp học thuật"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "NLP đối mặt với 6 thách thức lớn: Part-of-speech tagging, Text segmentation (như tiếng Trung, Nhật, Thái), Word sense disambiguation, Syntactic ambiguity, Imperfect/irregular input (lỗi gõ, tiếng lóng) và Speech acts. Do đó (a), (b), (c) đúng. Phương án (d) sai vì thực tế văn bản chứa nhiều lỗi chính tả, viết tắt và cấu trúc bất quy tắc. (Tham chiếu: Chương 5 – Mục 5.3)"
+    },
+    {
+      "id": "0bccbac1-0197-4729-b805-2a4436ef65a8",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 8,
+      "question_type": "single_choice",
+      "prompt": "Một chatbot chăm sóc khách hàng nhận câu hỏi: 'Anh có thể chuyển giúp tôi sang bộ phận bảo hành được không?'. Nếu hệ thống chỉ trả lời 'Có' mà không thực hiện chuyển tiếp, hệ thống đang gặp hạn chế ở khía cạnh NLP nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Optical Character Recognition (OCR)"
+        },
+        {
+          "id": "b",
+          "text": "Stemming và lemmatization"
+        },
+        {
+          "id": "c",
+          "text": "Speech acts (hành động lời nói / hàm ý giao tiếp)"
+        },
+        {
+          "id": "d",
+          "text": "Sinh từ điển từ đồng nghĩa WordNet"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Speech acts đề cập đến việc câu nói không chỉ mang nghĩa đen (hỏi khả năng có/không) mà còn mang ý định yêu cầu hành động thực tế (tương tự 'Bạn có thể đưa giúp lọ muối không?'). Phương án (a) là nhận dạng ký tự quang học từ ảnh. Phương án (b) là rút gọn hình thái từ. Phương án (d) là xây dựng mạng ngữ nghĩa từ vựng. (Tham chiếu: Chương 5 – Mục 5.3)"
+    },
+    {
+      "id": "fdae22b8-6faa-4b5f-8c03-8597712c2b6f",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Trong bài toán phát hiện gian dối dựa trên văn bản (text-based deception detection) ở lĩnh vực an ninh và điều tra, kết quả thực nghiệm giữa các mô hình học máy và chuyên gia con người cho thấy điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Con người đạt độ chính xác vượt trội (~95%), cao hơn nhiều so với các mô hình văn bản"
+        },
+        {
+          "id": "b",
+          "text": "Các mô hình như Neural Networks (~73%) và Decision Trees (~71%) vượt xa mức trung bình của con người (~54%)"
+        },
+        {
+          "id": "c",
+          "text": "Logistic Regression luôn đạt độ chính xác tuyệt đối 100% khi loại bỏ toàn bộ đại từ nhân xưng"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ số ngữ pháp đơn lẻ quan trọng hơn hoàn toàn so với tổ hợp 31 manh mối ngôn ngữ"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Nghiên cứu phân tích 371 lời khai với 31 manh mối ngôn ngữ thuộc 9 nhóm cho thấy Neural Networks đạt khoảng 73,46%, Decision Trees 71,60% và Logistic Regression 65,28%, đều cao hơn đáng kể so với khả năng phán đoán của con người (~54%). Phương án (a), (c) và (d) đều mâu thuẫn với kết quả thực nghiệm này. (Tham chiếu: Chương 5 – Mục 5.4)"
+    },
+    {
+      "id": "64c7e0fd-8cd7-4def-8458-1717efb0b6f6",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Một viện nghiên cứu y sinh muốn trích xuất chính xác mối quan hệ giữa gen và bệnh lý từ hàng trăm nghìn bài báo trên MEDLINE. Cách tiếp cận NLP đa tầng nào cho hiệu quả lọc chính xác cao hơn so với đối chiếu từ khóa đơn thuần?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kết hợp Part-of-Speech tagging, shallow parsing và đối chiếu ontology chuyên ngành"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ giữ lại các danh từ viết hoa và xóa toàn bộ động từ trong đoạn tóm tắt"
+        },
+        {
+          "id": "c",
+          "text": "Áp dụng quy tắc đếm tổng số trang của mỗi bài báo để suy ra mức độ liên quan"
+        },
+        {
+          "id": "d",
+          "text": "Dùng thuật toán phân cụm ngẫu nhiên mà không cần từ điển thực thể y sinh"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong khai phá tài liệu y sinh, quy trình đa tầng kết hợp gán nhãn từ loại (POS tagging), phân tích cú pháp nông (shallow parsing) và nhận dạng thực thể (NER) gắn với ontology giúp lọc nhiễu và tăng độ chính xác (precision) đáng kể. Phương án (b), (c) và (d) đều làm mất cấu trúc quan hệ ngữ nghĩa giữa thực thể gen và bệnh. (Tham chiếu: Chương 5 – Mục 5.4)"
+    },
+    {
+      "id": "cb9e0030-ee19-4ccb-bacd-5a5d24185803",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Một hãng sản xuất thiết bị điện tử thu thập hàng triệu ghi chép từ trung tâm bảo hành và phản hồi kỹ thuật viên để phát hiện sớm lỗi phần cứng mới phát sinh. Lợi ích điển hình nhất của Text Mining trong kịch bản này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thay thế hệ thống kế toán tài chính bằng báo cáo cảm xúc nhân viên"
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ hoàn toàn nhu cầu kiểm thử phần cứng trước khi xuất xưởng"
+        },
+        {
+          "id": "c",
+          "text": "Tự động sửa lỗi vật lý trên thiết bị của khách hàng qua thư điện tử"
+        },
+        {
+          "id": "d",
+          "text": "Rút ngắn mạnh thời gian phát hiện sự cố tiềm ẩn và giảm chi phí bảo hành"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Tình huống phát hiện sớm (như mô hình của Lenovo kết hợp dữ liệu bảo hành và tổng đài) giúp giảm hơn 50% thời gian phát hiện lỗi, giảm 10–15% chi phí bảo hành và giảm 30–50% cuộc gọi hỏi thông tin chung. Phương án (b), (c) và (a) đều phi thực tế và không đúng bản chất phân tích phản hồi. (Tham chiếu: Chương 5 – Mục 5.4)"
+    },
+    {
+      "id": "21d2dd3c-d1ac-4ad7-b1ed-9b8bd7bd18f0",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Trong sơ đồ ngữ cảnh (context diagram) của quy trình Text Mining, những yếu tố như ràng buộc pháp lý, quy định quyền riêng tư và mục tiêu kinh doanh đóng vai trò gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Inputs (dữ liệu đầu vào thô)"
+        },
+        {
+          "id": "b",
+          "text": "Mechanisms (công cụ và thuật toán thực thi)"
+        },
+        {
+          "id": "c",
+          "text": "Controls / Constraints (các yếu tố kiểm soát và ràng buộc)"
+        },
+        {
+          "id": "d",
+          "text": "Outputs (tri thức đầu ra sau khai phá)"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong context diagram của quy trình Text Mining, Inputs là dữ liệu văn bản phi cấu trúc/có cấu trúc, Mechanisms là công cụ phần mềm/chuyên gia miền, Outputs là tri thức/mô hình rút trích, còn Controls (Constraints) là mục tiêu tổ chức, quy định bảo mật và chuẩn chuyên ngành định hướng quá trình xử lý. (Tham chiếu: Chương 5 – Mục 5.5)"
+    },
+    {
+      "id": "137fa7b7-4c7a-445b-b534-b832db9e959f",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 13,
+      "question_type": "single_choice",
+      "prompt": "Khi chuẩn hóa giá trị trong ma trận Term-by-Document (TDM), vì sao phương pháp trọng số TF-IDF thường được ưu tiên hơn so với tần suất thô (raw frequency)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TF-IDF loại bỏ hoàn toàn các từ có độ dài dưới 5 ký tự khỏi ma trận"
+        },
+        {
+          "id": "b",
+          "text": "TF-IDF tăng trọng số cho từ xuất hiện nhiều trong tài liệu nhưng ít phổ biến ở toàn bộ kho văn bản"
+        },
+        {
+          "id": "c",
+          "text": "TF-IDF chỉ gán giá trị nhị phân 0 hoặc 1 bất kể độ dài tài liệu"
+        },
+        {
+          "id": "d",
+          "text": "TF-IDF tự động dịch toàn bộ từ vựng sang tiếng Anh chuẩn trước khi đếm"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "TF-IDF (Term Frequency – Inverse Document Frequency) cân bằng giữa tần suất xuất hiện của từ trong một tài liệu (TF) và độ hiếm của từ đó trên toàn corpus (IDF), giúp làm nổi bật các từ mang tính phân biệt cao. Phương án (a) và (d) bịa đặt cơ chế. Phương án (c) mô tả biểu diễn nhị phân (binary), không phải TF-IDF. (Tham chiếu: Chương 5 – Mục 5.5)"
+    },
+    {
+      "id": "54297172-27f9-4f62-8d1e-f8cada55908f",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 14,
+      "question_type": "multi_select",
+      "prompt": "Để giảm số chiều (dimensionality reduction) và tránh quá tải tính toán cho ma trận Term-by-Document (TDM), chuyên gia phân tích có thể áp dụng những cách nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyên gia miền (domain expert) rà soát và loại bỏ các thuật ngữ không liên quan"
+        },
+        {
+          "id": "b",
+          "text": "Loại bỏ các từ xuất hiện quá hiếm (rare terms) theo ngưỡng tần suất tối thiểu"
+        },
+        {
+          "id": "c",
+          "text": "Áp dụng Singular Value Decomposition (SVD / LSI) để nén không gian đặc trưng"
+        },
+        {
+          "id": "d",
+          "text": "Nhân đôi số lượng stop words trong từ điển để mở rộng ma trận"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Ba kỹ thuật giảm chiều phổ biến cho TDM gồm: loại bỏ thủ công bởi chuyên gia miền, loại bỏ các thuật ngữ quá hiếm gặp, và dùng phân rã giá trị kỳ dị SVD (Latent Semantic Indexing). Phương án (d) làm tăng nhiễu thay vì giảm chiều. (Tham chiếu: Chương 5 – Mục 5.5)"
+    },
+    {
+      "id": "22678a98-d2ca-4fb6-8d9b-28330b345c26",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "prompt": "Ở bước Extract Knowledge (Task 3) của quy trình Text Mining, điểm khác biệt giữa hai kỹ thuật phân cụm Scatter/Gather và Query-Specific Clustering là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scatter/Gather dùng để tóm tắt tổng quan toàn bộ tập tài liệu trước khi tìm kiếm, còn Query-Specific Clustering gom nhóm kết quả trả về cho một truy vấn cụ thể"
+        },
+        {
+          "id": "b",
+          "text": "Scatter/Gather chỉ áp dụng cho dữ liệu bảng số, còn Query-Specific Clustering chỉ dùng cho ảnh"
+        },
+        {
+          "id": "c",
+          "text": "Query-Specific Clustering luôn cho kết quả trước khi người dùng nhập bất kỳ từ khóa nào"
+        },
+        {
+          "id": "d",
+          "text": "Scatter/Gather là thuật toán học có giám sát bắt buộc phải gán nhãn thủ công 100% tài liệu"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Trong Task 3 của Text Mining, Scatter/Gather phân cụm tập tài liệu để người dùng duyệt tổng quan chủ đề, trong khi Query-Specific Clustering phân cụm động các tài liệu khớp với một câu truy vấn nhằm cải thiện recall và precision. Phương án (b), (c) và (d) đều mô tả sai bản chất thuật toán phân cụm không giám sát. (Tham chiếu: Chương 5 – Mục 5.5)"
+    },
+    {
+      "id": "914f913e-1c57-42a7-b94d-aaee27a99e09",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "prompt": "Xét hai nhận xét về một mẫu laptop: (1) 'Màn hình sắc nét nhưng pin tụt rất nhanh' và (2) 'Máy dùng chip kiến trúc ARM mới nhất'. Nhận định nào sau đây phản ánh đúng bản chất Sentiment Analysis?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Câu (1) là khách quan (objective), còn câu (2) mang sắc thái tiêu cực rõ rệt"
+        },
+        {
+          "id": "b",
+          "text": "Câu (2) bắt buộc phải gán nhãn tích cực vì có từ 'mới nhất'"
+        },
+        {
+          "id": "c",
+          "text": "Cả hai câu đều là implicit sentiment vì không chứa biểu tượng cảm xúc"
+        },
+        {
+          "id": "d",
+          "text": "Câu (1) thể hiện cảm xúc tường minh (explicit sentiment) với hai cực đối lập, còn câu (2) mang tính khách quan (objective)"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Sentiment Analysis phân biệt phát biểu chủ quan/cảm xúc (subjective) với phát biểu khách quan (objective) và nhận diện explicit sentiment (nêu trực tiếp đánh giá như 'sắc nét', 'tụt nhanh') so với implicit sentiment (ngụ ý qua sự kiện). Câu (2) chỉ mô tả thông số kỹ thuật khách quan nên có tính khách quan cao. (Tham chiếu: Chương 5 – Mục 5.6)"
+    },
+    {
+      "id": "ca050ad3-3316-4dbc-a460-40a022abd414",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "prompt": "Một tập đoàn bán lẻ theo dõi dữ liệu thảo luận trên mạng xã hội về toàn bộ ngành hàng thời trang bền vững (bao gồm cả đối thủ và xu hướng tiêu dùng chung) thay vì chỉ nghe phản hồi về thương hiệu mình. Hoạt động này tương ứng với khái niệm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Voice of the Employee (VOE)"
+        },
+        {
+          "id": "b",
+          "text": "Voice of the Customer (VOC) nội bộ"
+        },
+        {
+          "id": "c",
+          "text": "Voice of the Market (VOM)"
+        },
+        {
+          "id": "d",
+          "text": "Server Log Clickstream"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Voice of the Market (VOM) tập trung vào xu hướng và quan điểm tổng hợp ở cấp độ toàn thị trường/ngành, trong khi VOC tập trung vào trải nghiệm khách hàng với sản phẩm/dịch vụ cụ thể của doanh nghiệp và VOE hướng vào thái độ của nhân viên nội bộ. Phương án (d) thuộc Web Analytics. (Tham chiếu: Chương 5 – Mục 5.6)"
+    },
+    {
+      "id": "edae3944-c8c6-401e-97ff-7882a7078e30",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 18,
+      "question_type": "multi_select",
+      "prompt": "Quy trình chuẩn gồm 4 bước để thực hiện Sentiment Analysis bao gồm những giai đoạn nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sentiment Detection (phân biệt phát biểu khách quan và chủ quan theo thang O–S)"
+        },
+        {
+          "id": "b",
+          "text": "N–P Polarity Classification (phân loại cực tính Tích cực / Tiêu cực)"
+        },
+        {
+          "id": "c",
+          "text": "Target Identification (xác định đúng đối tượng được nhắc đến, đặc biệt trong câu so sánh)"
+        },
+        {
+          "id": "d",
+          "text": "Collection and Aggregation (tổng hợp điểm cảm xúc từ cấp độ từ/câu lên toàn văn bản)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 bước đều là cấu phần chính thức của quy trình Sentiment Analysis: (1) Sentiment Detection (O–S Polarity), (2) N–P Polarity Classification, (3) Target Identification và (4) Collection and Aggregation. (Tham chiếu: Chương 5 – Mục 5.6)"
+    },
+    {
+      "id": "a1be30e6-ad4e-4793-809e-b0d563905a58",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "prompt": "Khi triển khai xác định cực tính (Polarity Identification), điểm đánh đổi chính giữa phương pháp dựa trên từ điển cảm xúc (Lexicon như SentiWordNet) và phương pháp học máy từ tập dữ liệu huấn luyện (Training Documents) là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương pháp Lexicon luôn đạt độ chính xác 100% trên câu châm biếm, còn Training Documents không xử lý được tiếng Anh"
+        },
+        {
+          "id": "b",
+          "text": "Phương pháp Lexicon không cần dữ liệu gán nhãn lớn ban đầu nhưng khó thích nghi ngữ cảnh chuyên ngành, còn Training Documents học tốt sắc thái miền nhưng phụ thuộc dữ liệu huấn luyện gán nhãn"
+        },
+        {
+          "id": "c",
+          "text": "Training Documents không cần bất kỳ văn bản mẫu nào vì tự sinh từ điển ngẫu nhiên"
+        },
+        {
+          "id": "d",
+          "text": "Lexicon chỉ áp dụng cho dữ liệu bảng tài chính, không dùng cho đánh giá sản phẩm"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Phương pháp Lexicon (dựa trên WordNet, SentiWordNet, WordNet-Affect hoặc mở rộng từ hạt giống) dễ khởi tạo mà không cần kho gán nhãn lớn, nhưng yếu trước từ lóng và ngữ cảnh đặc thù miền. Ngược lại, Training Documents (như tập review IMDb, Amazon, MPQA) bắt tốt sắc thái thực tế nhưng tốn công gán nhãn và có thể giảm hiệu quả khi chuyển sang lĩnh vực khác. (Tham chiếu: Chương 5 – Mục 5.6)"
+    },
+    {
+      "id": "08315666-7ae1-4ba6-af74-0317104f1898",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 20,
+      "question_type": "single_choice",
+      "prompt": "So với Web Analytics truyền thống, điểm khác biệt cốt lõi của Web Mining nằm ở đâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Web Analytics thiên về thống kê mô tả lưu lượng và hành vi trên website, còn Web Mining ứng dụng khai phá dữ liệu để phát hiện tri thức và mẫu ẩn dự đoán"
+        },
+        {
+          "id": "b",
+          "text": "Web Mining chỉ đếm số lượt truy cập trang chủ theo ngày, không dùng thuật toán máy học"
+        },
+        {
+          "id": "c",
+          "text": "Web Analytics bắt buộc phải thu thập toàn bộ văn bản trang web đối thủ bằng crawler"
+        },
+        {
+          "id": "d",
+          "text": "Hai khái niệm giống hệt nhau và không thể tách rời trong bất kỳ hệ thống nào"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Web Analytics chủ yếu trả lời 'chuyện gì đang diễn ra' trên website thông qua các chỉ số mô tả (lượt xem, tỷ lệ thoát, chuyển đổi), trong khi Web Mining áp dụng Data Mining và Text Mining lên nội dung, cấu trúc liên kết và nhật ký sử dụng Web để khám phá tri thức sâu và dự đoán hành vi. (Tham chiếu: Chương 5 – Mục 5.7)"
+    },
+    {
+      "id": "83735723-d712-4116-bee6-6d71fdc7132b",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 21,
+      "question_type": "single_choice",
+      "prompt": "Trong phân loại Web Mining (Web Mining Taxonomy), bài toán phân tích cấu trúc siêu liên kết (hyperlinks) giữa các trang web để đánh giá mức độ uy tín thuộc nhánh nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Web Content Mining"
+        },
+        {
+          "id": "b",
+          "text": "Web Hardware Mining"
+        },
+        {
+          "id": "c",
+          "text": "Web Usage Mining"
+        },
+        {
+          "id": "d",
+          "text": "Web Structure Mining"
+        }
+      ],
+      "correct_option_ids": [
+        "d"
+      ],
+      "explanation": "Web Mining gồm 3 nhánh: Web Content Mining (khai phá nội dung văn bản/đa phương tiện trên trang bằng crawler/spider), Web Structure Mining (khai phá đồ thị liên kết giữa các trang để tìm trang uy tín/trung tâm), và Web Usage Mining (khai phá nhật ký truy cập/clickstream của người dùng). (Tham chiếu: Chương 5 – Mục 5.7)"
+    },
+    {
+      "id": "8b3b1a0b-59cd-4592-b255-ad184f3b8fff",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "prompt": "Theo thuật toán HITS (Hyperlink-Induced Topic Search) trong Web Structure Mining, sự khác biệt giữa một trang 'Authority' và một trang 'Hub' là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Authority luôn là trang chủ của công cụ tìm kiếm, còn Hub là máy chủ lưu trữ log"
+        },
+        {
+          "id": "b",
+          "text": "Hub là trang không có bất kỳ liên kết ngoài nào, còn Authority chỉ chứa quảng cáo"
+        },
+        {
+          "id": "c",
+          "text": "Authority là trang được nhiều trang uy tín khác trỏ tới, còn Hub là trang trỏ liên kết ra nhiều trang Authority chất lượng"
+        },
+        {
+          "id": "d",
+          "text": "Thuật toán HITS chỉ tính số lần nhấp chuột của người dùng chứ không xét liên kết"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Trong thuật toán HITS (Kleinberg, 1999), mối quan hệ hỗ tương tồn tại giữa Hubs và Authorities: một Hub tốt trỏ tới nhiều trang Authority chất lượng, và một Authority tốt được nhiều Hub chất lượng trỏ tới. Các phương án (b), (a) và (d) đều hiểu sai cơ chế đồ thị liên kết của HITS. (Tham chiếu: Chương 5 – Mục 5.7)"
+    },
+    {
+      "id": "7b97086f-591a-408e-8de2-0d2dbe48f6c5",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 23,
+      "question_type": "single_choice",
+      "prompt": "Kiến trúc của một công cụ tìm kiếm (Search Engine) được chia thành hai chu trình chính. Hai thành phần nào thuộc Chu trình Phát triển (Development Cycle) chạy nền trước khi người dùng gõ truy vấn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Query analyzer và Document matcher/ranker"
+        },
+        {
+          "id": "b",
+          "text": "Web crawler và Document indexer"
+        },
+        {
+          "id": "c",
+          "text": "Click map và Conversion funnel"
+        },
+        {
+          "id": "d",
+          "text": "JavaScript page tagger và Sentiment lexicon"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Search Engine gồm: (1) Development Cycle (Web crawler thu thập trang từ seed URLs + Document indexer phân tích và lập chỉ mục TDM/TF-IDF) và (2) Response Cycle (Query analyzer xử lý truy vấn + Document matcher/ranker xếp hạng kết quả trả về). Phương án (c) và (d) thuộc Web Analytics và Sentiment Analysis. (Tham chiếu: Chương 5 – Mục 5.8)"
+    },
+    {
+      "id": "5dec8b85-3a70-4cc3-a82d-6a4693ee39ad",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 24,
+      "question_type": "single_choice",
+      "prompt": "Trong đánh giá Search Engine, hai tiêu chí 'Effectiveness' và 'Efficiency' phản ánh sự đánh đổi nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Effectiveness là chất lượng/độ phù hợp của kết quả trả về, còn Efficiency là tốc độ phản hồi và chi phí tài nguyên xử lý"
+        },
+        {
+          "id": "b",
+          "text": "Effectiveness là chi phí mua quảng cáo trả phí, còn Efficiency là số lượng backlink xấu"
+        },
+        {
+          "id": "c",
+          "text": "Effectiveness chỉ đo số trang crawler tải được, còn Efficiency đo độ dài URL chuẩn hóa"
+        },
+        {
+          "id": "d",
+          "text": "Cả hai chỉ số đều chỉ đo lường tốc độ mạng của người dùng cuối"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Effectiveness đo mức độ chính xác và hữu ích của kết quả tìm kiếm đối với ý định người dùng (chất lượng), trong khi Efficiency đo tốc độ trả lời truy vấn và hiệu quả sử dụng tài nguyên tính toán (tốc độ). (Tham chiếu: Chương 5 – Mục 5.8)"
+    },
+    {
+      "id": "69d83048-6bb3-4510-b301-396d59aef497",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 25,
+      "question_type": "multi_select",
+      "prompt": "Những hành vi nào sau đây bị xếp vào nhóm Black-hat SEO (tối ưu hóa mũ đen) và có nguy cơ khiến website bị công cụ tìm kiếm phạt loại khỏi chỉ mục?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cloaking (hiển thị nội dung khác cho bot tìm kiếm so với người dùng thật)"
+        },
+        {
+          "id": "b",
+          "text": "Spamdexing và nhồi nhét từ khóa ẩn (hidden text cùng màu nền)"
+        },
+        {
+          "id": "c",
+          "text": "Tạo trang đích lừa đảo chứa liên kết giả mạo nhằm thao túng thứ hạng"
+        },
+        {
+          "id": "d",
+          "text": "Sử dụng canonical URL rõ ràng và cải thiện tốc độ tải trang hợp chuẩn"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Black-hat SEO tìm cách qua mặt thuật toán xếp hạng bằng cloaking, hidden text, spamdexing và liên kết rác (như trường hợp từng khiến hãng lớn bị gỡ khỏi chỉ mục tìm kiếm). Ngược lại, dùng canonical URL chuẩn và tối ưu trải nghiệm người dùng là kỹ thuật White-hat SEO hợp lệ. (Tham chiếu: Chương 5 – Mục 5.8)"
+    },
+    {
+      "id": "c2ce4de2-165c-4ac2-a7bd-8f16845a6432",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 26,
+      "question_type": "single_choice",
+      "prompt": "Một nhóm phân tích nhận thấy dữ liệu từ server log files bị thiếu nhiều lượt xem do bộ nhớ đệm (cache) của trình duyệt và ISP, đồng thời khó ghi nhận tương tác AJAX trên trang. Phương pháp thu thập On-site Web Analytics nào khắc phục tốt vấn đề này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ đọc file log của bộ định tuyến mạng nội bộ văn phòng"
+        },
+        {
+          "id": "b",
+          "text": "Tăng số lượng từ dừng trong ma trận TDM của công cụ tìm kiếm"
+        },
+        {
+          "id": "c",
+          "text": "Page tagging bằng mã JavaScript nhúng trực tiếp trên trang web"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển sang phỏng vấn trực tiếp toàn bộ khách truy cập qua điện thoại"
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "On-site Web Analytics gồm hai kỹ thuật chính: Server log file analysis (dễ bị ảnh hưởng bởi caching và lưu lượng bot) và Page tagging (nhúng đoạn mã JavaScript gửi sự kiện trực tiếp từ trình duyệt người dùng về máy chủ phân tích, khắc phục vấn đề cache và theo dõi tốt tương tác động). (Tham chiếu: Chương 5 – Mục 5.9)"
+    },
+    {
+      "id": "e6be6699-b37b-49eb-bac1-a806798e364d",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 27,
+      "question_type": "multi_select",
+      "prompt": "Theo khung đo lường Web Analytics, 4 nhóm chỉ số (metrics) chuẩn để đánh giá hiệu quả một website gồm những nhóm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Web site usability (page views, time on site, click map, click paths)"
+        },
+        {
+          "id": "b",
+          "text": "Traffic sources (referral sites, organic/paid search, direct, campaigns)"
+        },
+        {
+          "id": "c",
+          "text": "Visitor profiles (keywords, geography, time of day, landing page profiles)"
+        },
+        {
+          "id": "d",
+          "text": "Conversion statistics (new vs. returning visitors, completion/abandonment rates)"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Cả 4 phương án đều là 4 nhóm chỉ số chính thức trong Web Analytics: Web site usability, Traffic sources, Visitor profiles và Conversion statistics. Mỗi nhóm giúp doanh nghiệp tối ưu từ khâu thu hút lưu lượng đến giảm tỷ lệ bỏ giỏ hàng. (Tham chiếu: Chương 5 – Mục 5.9)"
+    },
+    {
+      "id": "1bd075cf-fae4-4610-aab9-02847585c3d9",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 28,
+      "question_type": "single_choice",
+      "prompt": "Trong Social Network Analysis (SNA), một nhân viên nằm ở vị trí kết nối duy nhất giữa hai phòng ban vốn không có liên hệ trực tiếp với nhau. Trong lý thuyết mạng xã hội (Ronald Burt), vị trí này gắn với khái niệm nào và chỉ số centrality nào thường cao nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Homophily tuyệt đối và Clustering coefficient bằng 0"
+        },
+        {
+          "id": "b",
+          "text": "Structural hole (lỗ hổng cấu trúc) và Betweenness centrality cao"
+        },
+        {
+          "id": "c",
+          "text": "Black-hat link farm và PageRank âm"
+        },
+        {
+          "id": "d",
+          "text": "Propinquity địa lý và Stemming tự động"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Structural hole (khoảng trống cấu trúc) xuất hiện khi hai nhóm không kết nối trực tiếp; người bắc cầu qua khoảng trống đó có lợi thế kiểm soát luồng thông tin và sở hữu Betweenness centrality cao (nằm trên nhiều đường đi ngắn nhất giữa các nút). Các phương án (a), (c), (d) gán ghép sai khái niệm. (Tham chiếu: Chương 5 – Mục 5.10)"
+    },
+    {
+      "id": "ccf0d02e-1533-4b12-8596-683f22a6d1d6",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 29,
+      "question_type": "multi_select",
+      "prompt": "Khi so sánh Social Media với Industrial Media truyền thống (báo in, truyền hình) và phân tích mức độ tham gia của người dùng, những nhận định nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Social Media vượt trội về khả năng tiếp cận (accessibility), tính tức thời (immediacy) và khả năng cập nhật liên tục (updatability)"
+        },
+        {
+          "id": "b",
+          "text": "Phân loại của Kaplan & Haenlein gồm 6 nhóm như collaborative projects, blogs/microblogs, content communities, SNS, virtual game worlds và virtual social worlds"
+        },
+        {
+          "id": "c",
+          "text": "Thang đo của Brogan & Bastone chia người dùng thành 6 cấp độ từ Inactives đến Creators"
+        },
+        {
+          "id": "d",
+          "text": "Industrial Media cho phép mọi độc giả chỉnh sửa nội dung phát sóng ngay lập tức sau khi xuất bản"
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Social Media khác Industrial Media trên 7 chiều (quality, reach, frequency, accessibility, usability, immediacy, updatability), được Kaplan & Haenlein (2010) phân làm 6 loại và Brogan & Bastone (2011) chia thành 6 tầng tương tác (Inactives, Spectators, Collectors, Joiners, Critics, Creators). Phương án (d) sai vì tính khó chỉnh sửa sau xuất bản (low updatability) là đặc trưng của Industrial Media. (Tham chiếu: Chương 5 – Mục 5.10)"
+    },
+    {
+      "id": "adb6380c-85d5-4911-853b-15e8a5348271",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 30,
+      "question_type": "single_choice",
+      "prompt": "Theo 7 nguyên tắc thực hành tốt nhất (Best Practices) trong Social Media Analytics, sai lầm phổ biến nào thường xảy ra khi hệ thống tổng hợp các bình luận vừa khen vừa chê về cùng một thương hiệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cộng trung bình cực tính tích cực và tiêu cực thành 'trung lập' (neutral), làm che khuất 'elusive sentiment'"
+        },
+        {
+          "id": "b",
+          "text": "Đạt độ chính xác 99% trên diễn đàn tự do nhưng chỉ đạt 20% trên đánh giá sản phẩm có khung"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ đo được các bài đăng có gắn hình ảnh chất lượng cao"
+        },
+        {
+          "id": "d",
+          "text": "Loại bỏ hoàn toàn hiệu ứng lan tỏa (ripple effect) của người có ảnh hưởng"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Một cái bẫy lớn là tính trung bình các phát biểu trái chiều thành 'trung tính', làm mất dấu tín hiệu cảm xúc hỗn hợp (elusive sentiment). Ngoài ra, thực tế độ chính xác của công cụ thường đạt 80–90% trên đánh giá đóng khung/Twitter nhưng chỉ khoảng 60–70% trên blog và diễn đàn tự do — trái ngược với phương án (b). (Tham chiếu: Chương 5 – Mục 5.10)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "e5c56682-d46a-429a-8982-1457144f4e1d",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 1,
+      "front_text": "DeepQA (kiến trúc của IBM Watson) hoạt động dựa trên những nguyên lý cốt lõi nào?",
+      "back_text": "Xử lý song song quy mô lớn (massive parallelism), kết hợp nhiều chuyên gia thuật toán, tích hợp tri thức nông-sâu và ước lượng độ tin cậy phổ quát (pervasive confidence estimation); chạy ngoại tuyến.",
+      "hint": "Kiến trúc hỏi đáp Watson"
+    },
+    {
+      "id": "03a75205-5275-4274-9909-e8c233c9998b",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 2,
+      "front_text": "Phân biệt Text Analytics và Text Mining",
+      "back_text": "Text Analytics = Information Retrieval + Text Mining (rộng hơn, gồm cả IR, IE, Data Mining, Web Mining). Text Mining là quá trình khám phá tri thức mới, mẫu ẩn từ văn bản phi cấu trúc.",
+      "hint": "Phạm vi hai khái niệm"
+    },
+    {
+      "id": "37e6260c-0752-4148-bae4-aeac3f6ebad1",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 3,
+      "front_text": "Tỷ lệ dữ liệu phi cấu trúc trong doanh nghiệp và định luật tăng trưởng được nhắc trong chương là gì?",
+      "back_text": "Khoảng 85% dữ liệu doanh nghiệp ở dạng phi cấu trúc (văn bản, email, log) và có xu hướng tăng gấp đôi sau mỗi 18 tháng.",
+      "hint": "Tỷ lệ dữ liệu doanh nghiệp"
+    },
+    {
+      "id": "02ef428d-f500-4ca1-a9d4-cc16bd224c2b",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 4,
+      "front_text": "Corpus và Term-by-Document Matrix (TDM) là gì?",
+      "back_text": "Corpus là tập hợp tài liệu văn bản cần phân tích. TDM là ma trận số hóa biểu diễn tần suất/trọng số xuất hiện của các thuật ngữ (hàng) trong từng tài liệu (cột).",
+      "hint": "Kho văn bản và ma trận"
+    },
+    {
+      "id": "6ceec9e2-b50d-4e8a-a388-5179db660e3e",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 5,
+      "front_text": "Phân biệt Stemming và Stop Words",
+      "back_text": "Stemming: cắt bỏ tiền/hậu tố đưa từ về dạng gốc chung (vd: 'running' -> 'run'). Stop words: các từ rất phổ biến nhưng ít giá trị phân biệt nghĩa (vd: 'the', 'and', 'is') cần loại bỏ.",
+      "hint": "Tiền xử lý từ vựng"
+    },
+    {
+      "id": "26fce252-5da5-489a-9d0d-0aaa769e9c6b",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 6,
+      "front_text": "Phân biệt Synonyms và Polysemes (Homonyms) trong Text Mining",
+      "back_text": "Synonyms: nhiều từ khác nhau nhưng cùng nghĩa (gây phân tán cột/hàng TDM). Polysemes/Homonyms: một từ giống mặt chữ nhưng nhiều nghĩa khác nhau theo ngữ cảnh (gây nhiễu).",
+      "hint": "Từ đồng nghĩa và đa nghĩa"
+    },
+    {
+      "id": "3553305c-1c27-479b-ab58-4d5d835f8895",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 7,
+      "front_text": "Singular Value Decomposition (SVD) / LSI dùng để làm gì trong TDM?",
+      "back_text": "Phân rã ma trận TDM thưa thớt thành không gian chiều nhỏ hơn nhằm giảm nhiễu, tăng tốc tính toán và nắm bắt mối liên hệ ngữ nghĩa tiềm ẩn.",
+      "hint": "Giảm chiều ma trận văn bản"
+    },
+    {
+      "id": "6ee7062d-f8cf-4be6-a1b1-282ea525a86c",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 8,
+      "front_text": "Hạn chế cốt lõi của mô hình Bag-of-Words (BoW) là gì?",
+      "back_text": "Bỏ qua trật tự từ, cấu trúc ngữ pháp và quan hệ ngữ nghĩa trong câu — không phân biệt được hai câu có cùng tập từ nhưng đảo vai trò chủ-vị.",
+      "hint": "Nhược điểm mô hình túi từ"
+    },
+    {
+      "id": "f0e57073-a8e9-4e89-a859-9e24e88fd498",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 9,
+      "front_text": "Phân biệt Word Sense Disambiguation (WSD) và Syntactic Ambiguity",
+      "back_text": "WSD: xác định đúng nghĩa của một từ đa nghĩa dựa vào ngữ cảnh. Syntactic ambiguity: một câu có thể phân tích thành nhiều cấu trúc ngữ pháp hợp lệ khác nhau.",
+      "hint": "Hai thách thức nhập nhằng NLP"
+    },
+    {
+      "id": "79efdd0f-cfea-4494-9ac5-7aa67d7f0f5f",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 10,
+      "front_text": "Speech Acts trong NLP là gì?",
+      "back_text": "Hàm ý hành động đằng sau phát ngôn thay vì nghĩa đen bề mặt (vd: 'Bạn có thể chuyển muối giúp tôi không?' là lời nhờ, không phải câu hỏi có/không).",
+      "hint": "Hành động lời nói NLP"
+    },
+    {
+      "id": "3baea353-946f-4769-b78e-4c64a798f159",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 11,
+      "front_text": "Vì sao Text Segmentation là thách thức lớn ở một số ngôn ngữ châu Á?",
+      "back_text": "Các ngôn ngữ như tiếng Trung, Nhật, Thái không dùng khoảng trắng để phân tách ranh giới từ, khiến bước tách từ (tokenization) dễ sai lệch.",
+      "hint": "Tách từ không dấu cách"
+    },
+    {
+      "id": "eab6d7a1-d94e-4d5d-8eff-486d423fbed1",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 12,
+      "front_text": "Trong ứng dụng phát hiện gian dối bằng văn bản (Deception Detection), kết quả ML so với con người ra sao?",
+      "back_text": "Các mô hình ML (Neural Networks ~73%, Decision Trees ~71%, LR ~65%) dựa trên 31 manh mối ngôn ngữ vượt trội so với tỷ lệ nhận diện của con người (~54%).",
+      "hint": "Khai phá phát hiện nói dối"
+    },
+    {
+      "id": "24fc9d7e-068c-4c46-a70e-dfd985096b98",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 13,
+      "front_text": "Trong Context Diagram của quy trình Text Mining, phân biệt Controls và Mechanisms",
+      "back_text": "Controls/Constraints: mục tiêu kinh doanh, quy định pháp lý/riêng tư định hướng quy trình. Mechanisms: công cụ phần mềm, thuật toán và chuyên gia miền trực tiếp thực thi.",
+      "hint": "Sơ đồ ngữ cảnh quy trình"
+    },
+    {
+      "id": "796054ab-c2e8-44cd-af89-f2fc6637c92d",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 14,
+      "front_text": "Ý nghĩa của trọng số TF-IDF khi chuẩn hóa ma trận TDM?",
+      "back_text": "Tăng trọng số cho từ xuất hiện nhiều trong một tài liệu (TF) nhưng hiếm gặp trong toàn kho văn bản (IDF), giúp làm nổi bật từ khóa đặc trưng.",
+      "hint": "Chuẩn hóa tần suất thuật ngữ"
+    },
+    {
+      "id": "b31999fa-604d-4991-bf6b-e6f77358abd2",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 15,
+      "front_text": "So sánh Scatter/Gather và Query-Specific Clustering",
+      "back_text": "Scatter/Gather: phân cụm toàn bộ tập tài liệu để người dùng duyệt tổng quan. Query-Specific Clustering: phân cụm động kết quả khớp một truy vấn nhằm tăng recall và precision.",
+      "hint": "Phân cụm văn bản"
+    },
+    {
+      "id": "ec297922-0788-4ed3-97ca-17f22c3e83ef",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 16,
+      "front_text": "Hai hướng tiếp cận phân loại văn bản (Text Categorization) trong Task 3",
+      "back_text": "Knowledge Engineering (chuyên gia viết tập luật thủ công, độ chính xác cao nhưng tốn công) vs. Machine Learning (tự học từ mẫu gán nhãn, linh hoạt mở rộng).",
+      "hint": "Luật chuyên gia hay ML"
+    },
+    {
+      "id": "b9f9d7e3-4971-4873-8ce6-44b352c4403d",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 17,
+      "front_text": "Hai thước đo đánh giá luật kết hợp khái niệm (A => C) trong Text Mining",
+      "back_text": "Support (tỷ lệ tài liệu chứa cả A và C) và Confidence (xác suất có điều kiện tài liệu chứa C khi đã chứa A).",
+      "hint": "Luật kết hợp văn bản"
+    },
+    {
+      "id": "4f41a03c-dc04-4ccc-8ea4-ab7616b14900",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 18,
+      "front_text": "Phân biệt Explicit Sentiment và Implicit Sentiment",
+      "back_text": "Explicit: cảm xúc nêu trực tiếp qua từ ngữ đánh giá ('tuyệt vời', 'tệ hại'). Implicit: cảm xúc ngụ ý gián tiếp qua sự kiện khách quan ('máy nóng bỏng tay sau 5 phút').",
+      "hint": "Tường minh và hàm ẩn"
+    },
+    {
+      "id": "fc157ee9-e8bb-4843-8a2c-e9758919bdf2",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 19,
+      "front_text": "Phân biệt VOC, VOM và VOE trong Sentiment Analysis",
+      "back_text": "VOC (Voice of the Customer): phản hồi khách hàng về sản phẩm. VOM (Market): xu hướng tổng hợp toàn thị trường. VOE (Employee): thái độ và mức gắn kết nhân viên nội bộ.",
+      "hint": "VOC, VOM và VOE"
+    },
+    {
+      "id": "55a5ce95-2b40-40a7-bc62-e77e79e9d548",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 20,
+      "front_text": "4 bước trong quy trình Sentiment Analysis chuẩn",
+      "back_text": "(1) Sentiment Detection (O–S Polarity), (2) N–P Polarity Classification, (3) Target Identification (nhận diện đối tượng trong câu so sánh), (4) Collection & Aggregation.",
+      "hint": "Bốn bước phân tích cảm xúc"
+    },
+    {
+      "id": "13126b75-47c1-40fb-8b69-a3c29f8e5980",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 21,
+      "front_text": "So sánh Lexicon-based và Training-Document trong xác định cực tính",
+      "back_text": "Lexicon (SentiWordNet, WordNet-Affect): không cần dữ liệu gán nhãn lớn, nhưng kém linh hoạt theo miền. Training-Document (ML): học tốt ngữ cảnh miền, nhưng tốn chi phí gán nhãn.",
+      "hint": "Từ điển hay dữ liệu mẫu"
+    },
+    {
+      "id": "ad9fb68b-5160-485b-8e1e-3fe936ba03b5",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 22,
+      "front_text": "Phân biệt Web Mining và Web Analytics",
+      "back_text": "Web Analytics: đo lường mô tả lưu lượng và hiệu suất website (chuyện gì đang xảy ra). Web Mining: áp dụng kỹ thuật khai phá dữ liệu tìm mẫu ẩn và dự đoán từ nội dung, liên kết, log.",
+      "hint": "Web Mining vs Analytics"
+    },
+    {
+      "id": "e4df8c0a-a6fe-4006-8b3e-2ea1b2d23042",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 23,
+      "front_text": "3 nhánh chính trong Web Mining Taxonomy",
+      "back_text": "Web Content Mining (nội dung trang), Web Structure Mining (cấu trúc siêu liên kết) và Web Usage Mining (nhật ký hành vi người dùng / clickstream).",
+      "hint": "Ba nhánh khai phá Web"
+    },
+    {
+      "id": "2f4d9bd2-f93f-4a7d-9397-33453f7a89a1",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 24,
+      "front_text": "Trong thuật toán HITS, phân biệt Hubs và Authorities",
+      "back_text": "Authorities: trang có nội dung uy tín được nhiều Hub tốt trỏ tới. Hubs: trang đóng vai trò danh bạ/cầu nối trỏ tới nhiều trang Authority chất lượng.",
+      "hint": "Thuật toán HITS"
+    },
+    {
+      "id": "0a1341eb-88ba-4cd2-8481-b75ccf9c20ec",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 25,
+      "front_text": "Hai chu trình vận hành của Search Engine",
+      "back_text": "Development Cycle (chạy nền: Web crawler + Document indexer lập chỉ mục) và Response Cycle (thời gian thực: Query analyzer + Document matcher/ranker).",
+      "hint": "Chu trình tìm kiếm"
+    },
+    {
+      "id": "60daa414-3596-46fc-92f5-bd262d0eb989",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 26,
+      "front_text": "Phân biệt Effectiveness và Efficiency của Search Engine",
+      "back_text": "Effectiveness: chất lượng và độ liên quan của kết quả tìm kiếm. Efficiency: tốc độ phản hồi và mức tiêu tốn tài nguyên tính toán.",
+      "hint": "Effectiveness vs Efficiency"
+    },
+    {
+      "id": "c6c8b50d-ccfa-466d-8663-81cec51e1107",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 27,
+      "front_text": "Phân biệt White-hat SEO và Black-hat SEO",
+      "back_text": "White-hat: tối ưu hợp chuẩn (nội dung chất lượng, canonical URL, trải nghiệm tốt). Black-hat: thủ thuật đánh lừa bot như cloaking, hidden text, spamdexing (dễ bị phạt).",
+      "hint": "White-hat vs Black-hat SEO"
+    },
+    {
+      "id": "d23d2e6b-e305-4cee-a110-6abe4a7f9711",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 28,
+      "front_text": "Trong On-site Web Analytics, so sánh Server Log Files và Page Tagging",
+      "back_text": "Server log: ghi nhận ở máy chủ, dễ sai lệch do browser/ISP cache và bot. Page tagging: chạy mã JavaScript tại trình duyệt, đo chính xác tương tác AJAX và bỏ qua cache.",
+      "hint": "Log file vs Page tagging"
+    },
+    {
+      "id": "95d8d021-a7bb-4e4d-adda-a802b8d1019b",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 29,
+      "front_text": "4 nhóm chỉ số chính trong Web Analytics",
+      "back_text": "(1) Web site usability, (2) Traffic sources, (3) Visitor profiles, (4) Conversion statistics (new/returning, leads, sales, abandonment rate).",
+      "hint": "Bốn nhóm thước đo Web Analytics"
+    },
+    {
+      "id": "857e0a20-df87-4e8c-9aaf-c042cbb4d090",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 30,
+      "front_text": "Clickstream Analysis và Click Paths giúp ích gì cho thương mại điện tử?",
+      "back_text": "Phân tích chuỗi nhấp chuột giúp nhận diện điểm nghẽn khiến khách hàng rời bỏ giỏ hàng (cart abandonment) để tối ưu luồng thanh toán.",
+      "hint": "Phân tích chuỗi nhấp chuột"
+    },
+    {
+      "id": "19980210-ae25-4229-9022-87df26e37545",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 31,
+      "front_text": "Các chỉ số nhóm Connections trong Social Network Analysis (SNA)",
+      "back_text": "Homophily (kết nối người tương đồng), Multiplexity (nhiều loại quan hệ cùng lúc), Mutuality/Reciprocity (tương hỗ hai chiều), Network closure/Transitivity (bạn của bạn), Propinquity (gần gũi địa lý).",
+      "hint": "Chỉ số kết nối trong SNA"
+    },
+    {
+      "id": "3c19cdd6-b3c9-4fd5-ad84-ab3e70b129d4",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 32,
+      "front_text": "Phân biệt Degree, Betweenness, Closeness và Eigenvector Centrality",
+      "back_text": "Degree: số kết nối trực tiếp; Betweenness: nằm trên đường đi ngắn nhất (cầu nối); Closeness: khoảng cách ngắn tới mọi nút; Eigenvector: kết nối với các nút có ảnh hưởng cao.",
+      "hint": "Bốn chỉ số Centrality"
+    },
+    {
+      "id": "108bf06b-a2d8-4761-a9d2-9efaef26aa99",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 33,
+      "front_text": "Structural Holes (Ronald Burt) và Tie Strength có ý nghĩa gì?",
+      "back_text": "Structural hole là khoảng trống giữa hai cụm không nối trực tiếp (người bắc cầu giữ lợi thế thông tin). Tie strength đo độ mạnh liên kết qua thời gian, cường độ cảm xúc và tương hỗ.",
+      "hint": "Structural holes & Tie strength"
+    },
+    {
+      "id": "3c526ea2-e8ee-49bc-87f3-00af30b07360",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 34,
+      "front_text": "Phân biệt Cliques, Social Circles và Structurally Cohesive Blocks",
+      "back_text": "Cliques: nhóm mà mọi thành viên đều nối trực tiếp với nhau. Social circles: ranh giới mờ hơn, ít đòi hỏi nối đủ cặp. Cohesive blocks: nhóm bền vững không bị tách rời khi bỏ ít nút.",
+      "hint": "Phân đoạn mạng xã hội"
+    },
+    {
+      "id": "28add672-8d70-4bbb-8e42-cb70db4e0b30",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 35,
+      "front_text": "6 cấp độ tham gia mạng xã hội theo Brogan & Bastone (2011)",
+      "back_text": "Từ thấp đến cao: Inactives -> Spectators (chỉ xem) -> Collectors -> Joiners -> Critics (bình luận/đánh giá) -> Creators (tạo nội dung).",
+      "hint": "Sáu bậc tương tác"
+    },
+    {
+      "id": "d5989829-4096-48a8-a736-00dcbaa3c067",
+      "chapter_id": "2130954c-c873-4f30-b8be-040749a2abc6",
+      "order_index": 36,
+      "front_text": "Cái bẫy 'Elusive Sentiment' và độ chính xác thực tế của công cụ Social Analytics",
+      "back_text": "Không được lấy trung bình cảm xúc tích cực và tiêu cực thành trung lập (làm mất tín hiệu). Độ chính xác công cụ thường đạt 80–90% ở review đóng khung/Twitter nhưng chỉ 60–70% ở blog/forum.",
+      "hint": "Elusive sentiment & độ chính xác"
+    }
+  ],
+  "reading": {
+    "id": "f49856ba-ad36-427a-9f73-5376a4d631cb",
+    "passage": {
+      "title": "From Unstructured Text to Network Intelligence: Foundations and Trade-Offs in Modern Analytics",
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "Modern enterprises generate vast volumes of unstructured text through customer support transcripts, product reviews, and internal reports, which account for roughly 85 percent of organizational data. To convert these raw records into actionable intelligence, analysts pair Information Retrieval with Text Mining under the broader umbrella of Text Analytics. Before statistical modeling can begin, a corpus must be standardized into a Term-by-Document Matrix (TDM). Preprocessing steps such as tokenization, stop-word removal, and stemming reduce lexical noise, yet simple Bag-of-Words representations still struggle with polysemes, syntactic ambiguity, and speech acts. Consequently, practitioners frequently apply Singular Value Decomposition (SVD) to compress sparse matrices into latent semantic dimensions. Without such dimensionality reduction, downstream predictive models often suffer from high computational overhead and severe overfitting across rare vocabulary terms."
+        },
+        {
+          "label": "B",
+          "text": "Once a clean feature space is established, organizations extract knowledge through categorization, clustering, association rules, and trend analysis. In Sentiment Analysis, however, identifying topical keywords is insufficient because analysts must separate objective statements from subjective opinions before classifying polarity. Standard four-stage pipelines first detect subjectivity, then assign positive or negative orientation, resolve comparative targets, and finally aggregate scores at the document level. While lexicon-based dictionaries such as SentiWordNet require no labeled training sets, they often misread domain-specific slang; conversely, supervised models trained on curated corpora capture nuanced phrasing at the cost of expensive manual annotation. Organizations must therefore weigh domain adaptability against labeling budgets when selecting an architecture for Voice of the Customer or Voice of the Market monitoring."
+        },
+        {
+          "label": "C",
+          "text": "Parallel advances in Web Mining extend predictive analytics from static document repositories to the hyperlinked structure of the Internet. Unlike Web Analytics, which primarily reports descriptive site traffic, Web Mining encompasses Content Mining, Structure Mining, and Usage Mining. Search engines operationalize these principles through two distinct cycles: an offline Development Cycle, in which crawlers gather pages and indexers compute TF-IDF weights, and a real-time Response Cycle that ranks matching documents. Algorithms such as PageRank and Kleinberg's HITS distinguish authoritative content sources from directory-like hubs, while legitimate Search Engine Optimization avoids manipulative black-hat tactics such as cloaking or spamdexing. Search providers continuously penalize deceptive link farms so that organic rankings reward genuine topical relevance and transparent technical metadata."
+        },
+        {
+          "label": "D",
+          "text": "Within individual websites, Web Usage Mining relies on clickstream records to diagnose usability bottlenecks and shopping cart abandonment. Analysts choose between server log files, which are vulnerable to browser caching distortions, and JavaScript page tagging, which captures dynamic client-side interactions more reliably. Across social platforms, Social Network Analysis shifts focus toward relational topology. Metrics such as betweenness centrality and Ronald Burt's concept of structural holes identify individuals who bridge otherwise disconnected clusters, while homophily and transitivity explain how tightly knit communities form. Understanding these structural positions helps managers identify influential brand advocates, detect information bottlenecks, and map how innovations diffuse across departments."
+        },
+        {
+          "label": "E",
+          "text": "Despite sophisticated tooling, social media monitoring demands methodological discipline. Paine and Chaves warn against averaging conflicting positive and negative remarks into an artificial neutral score, a distortion known as elusive sentiment. Empirical benchmarks also show that automated sentiment classifiers achieve 80 to 90 percent accuracy on structured product reviews and short microblogs, whereas accuracy drops to 60 to 70 percent on free-form forums and blogs. Therefore, sustainable analytics programs combine automated scoring with continuous lexicon refinement and human domain review. When paired with transparent governance policies, this hybrid workflow turns noisy digital conversations into reliable strategic guidance."
+        }
+      ],
+      "word_count": 559,
+      "estimated_minutes": 10
+    },
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "summary_completion"
+    ],
+    "selection_rationale": "Kết hợp True/False/Not Given, Matching Features và Summary Completion để kiểm tra đồng thời khả năng đối chiếu luận điểm chi tiết, phân biệt khái niệm/thuật toán và điền từ khóa quy trình học thuật.",
+    "sections": [
+      {
+        "id": "0b77b2b5-865e-452d-bfdb-523054731003",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the reading passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "f64a73ac-46a6-4f99-840d-8e8e7e255417",
+            "order_index": 1,
+            "prompt": "Standardizing text with tokenization and stemming completely eliminates syntactic ambiguity in Bag-of-Words models.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Preprocessing steps such as tokenization, stop-word removal, and stemming reduce lexical noise, yet simple Bag-of-Words representations still struggle with polysemes, syntactic ambiguity, and speech acts."
+            },
+            "explanation": "Đoạn A nêu rõ dù tokenization, loại stop-word và stemming giúp giảm nhiễu từ vựng, mô hình Bag-of-Words vẫn gặp khó khăn với từ đa nghĩa, nhập nhằng cú pháp (syntactic ambiguity) và hành động lời nói, nên nhận định 'loại bỏ hoàn toàn' là FALSE."
+          },
+          {
+            "id": "da7bec71-f1a5-4f04-a44e-52c3de2e4d47",
+            "order_index": 2,
+            "prompt": "Lexicon-based sentiment tools always outperform supervised machine learning models when analyzing specialized industry slang.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "FALSE"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "While lexicon-based dictionaries such as SentiWordNet require no labeled training sets, they often misread domain-specific slang; conversely, supervised models trained on curated corpora capture nuanced phrasing at the cost of expensive manual annotation. Organizations must therefore weigh domain adaptability against labeling budgets when selecting an architecture for Voice of the Customer or Voice of the Market monitoring."
+            },
+            "explanation": "Đoạn B chỉ ra từ điển cảm xúc thường hiểu sai tiếng lóng đặc thù ngành, trong khi mô hình học có giám sát lại nắm bắt tốt sắc thái diễn đạt hơn, do đó nhận định là FALSE."
+          },
+          {
+            "id": "86f406fa-46ad-4464-9b93-391827011814",
+            "order_index": 3,
+            "prompt": "JavaScript page tagging is less affected by browser caching distortions than traditional server log files.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "TRUE"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Analysts choose between server log files, which are vulnerable to browser caching distortions, and JavaScript page tagging, which captures dynamic client-side interactions more reliably."
+            },
+            "explanation": "Đoạn D xác nhận server log files dễ bị sai lệch bởi bộ nhớ đệm trình duyệt, còn JavaScript page tagging ghi nhận tương tác phía người dùng đáng tin cậy hơn, khớp với TRUE."
+          },
+          {
+            "id": "1412648e-a288-4d4d-8346-b1cd78450f5d",
+            "order_index": 4,
+            "prompt": "Most enterprise analytics teams spend more than half of their annual budget on manual sentiment annotation.",
+            "options": [
+              {
+                "id": "TRUE",
+                "text": "TRUE"
+              },
+              {
+                "id": "FALSE",
+                "text": "FALSE"
+              },
+              {
+                "id": "NOT GIVEN",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "NOT GIVEN"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "supervised models trained on curated corpora capture nuanced phrasing at the cost of expensive manual annotation. Organizations must therefore weigh domain adaptability against labeling budgets when selecting an architecture for Voice of the Customer or Voice of the Market monitoring."
+            },
+            "explanation": "Đoạn B chỉ đề cập chi phí gán nhãn thủ công đắt đỏ, hoàn toàn không nêu tỷ trọng ngân sách cụ thể ('hơn một nửa ngân sách hàng năm') của doanh nghiệp, nên đáp án là NOT GIVEN."
+          }
+        ]
+      },
+      {
+        "id": "6d438c46-ca3d-4678-983f-73e6441e4eda",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each analytical concept or method (5–8) with the correct description (A–E). You may use any letter more than once if needed.",
+        "allow_reuse": true,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Compresses high-dimensional sparse text matrices into latent semantic factors"
+          },
+          {
+            "id": "B",
+            "text": "Identifies individuals who connect otherwise separated clusters in a network"
+          },
+          {
+            "id": "C",
+            "text": "Distinguishes authoritative web pages from directory-like hubs using link topology"
+          },
+          {
+            "id": "D",
+            "text": "Occurs when mixed positive and negative comments are averaged into a misleading neutral score"
+          },
+          {
+            "id": "E",
+            "text": "Builds an offline index of web pages using crawlers and TF-IDF weighting"
+          }
+        ],
+        "items": [
+          {
+            "id": "6c7d2d97-dc26-4a4c-88a9-225351577f1c",
+            "order_index": 5,
+            "prompt": "Singular Value Decomposition (SVD)",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "A",
+              "quote": "practitioners frequently apply Singular Value Decomposition (SVD) to compress sparse matrices into latent semantic dimensions. Without such dimensionality reduction, downstream predictive models often suffer from high computational overhead and severe overfitting across rare vocabulary terms."
+            },
+            "explanation": "Đoạn A mô tả SVD được dùng để nén các ma trận thưa thành các chiều ngữ nghĩa tiềm ẩn (khớp A)."
+          },
+          {
+            "id": "883b9fd3-c26a-4f70-84f2-07dd45873485",
+            "order_index": 6,
+            "prompt": "Kleinberg's HITS algorithm",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Algorithms such as PageRank and Kleinberg's HITS distinguish authoritative content sources from directory-like hubs"
+            },
+            "explanation": "Đoạn C nêu rõ thuật toán HITS phân biệt nguồn nội dung uy tín (authoritative) với các trang đóng vai trò hubs (khớp C)."
+          },
+          {
+            "id": "853229fe-f678-4b67-9ae8-375d3aec0cad",
+            "order_index": 7,
+            "prompt": "Structural holes",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Metrics such as betweenness centrality and Ronald Burt's concept of structural holes identify individuals who bridge otherwise disconnected clusters"
+            },
+            "explanation": "Đoạn D giải thích khái niệm structural holes giúp nhận diện các cá nhân bắc cầu nối những cụm mạng tách biệt (khớp B)."
+          },
+          {
+            "id": "60885a35-951c-4063-8bcf-23571f1b31de",
+            "order_index": 8,
+            "prompt": "Elusive sentiment",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Paine and Chaves warn against averaging conflicting positive and negative remarks into an artificial neutral score, a distortion known as elusive sentiment."
+            },
+            "explanation": "Đoạn E định nghĩa elusive sentiment là sự méo mó khi lấy trung bình các nhận xét tích cực và tiêu cực đối lập thành điểm trung lập giả tạo (khớp D)."
+          }
+        ]
+      },
+      {
+        "id": "03bd9899-1b55-4c1e-bfe7-b6a860d37744",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "heading": "Operational Cycles and Accuracy Benchmarks",
+            "body": "Unstructured text records account for roughly {{gap_3}} percent of organizational data. To index web content at scale, search engines run an offline {{gap_1}} where crawlers gather pages and indexers compute weights, followed by a real-time {{gap_2}} that ranks matching documents. In social media analytics, automated classifiers are far less accurate on free-form {{gap_4}} and blogs than on structured reviews."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "cd4a4e6e-d393-48e8-9938-ba706b6cd76e",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "Development Cycle",
+              "development cycle"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "an offline Development Cycle, in which crawlers gather pages and indexers compute TF-IDF weights"
+            },
+            "explanation": "Đoạn C nêu rõ chu trình chạy nền nơi crawler thu thập trang và indexer tính trọng số TF-IDF là 'Development Cycle'."
+          },
+          {
+            "id": "79ef5692-08bb-4f8f-b1e9-23a163843c7c",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "Response Cycle",
+              "response cycle"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "and a real-time Response Cycle that ranks matching documents."
+            },
+            "explanation": "Đoạn C xác định chu trình thời gian thực xử lý truy vấn và xếp hạng tài liệu là 'Response Cycle'."
+          },
+          {
+            "id": "cd66a57b-a016-434d-bdb1-f696a2245672",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "85"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "automated sentiment classifiers achieve 80 to 90 percent accuracy on structured product reviews and short microblogs"
+            },
+            "explanation": "Đoạn A cho biết dữ liệu văn bản phi cấu trúc chiếm xấp xỉ '85' phần trăm dữ liệu của tổ chức."
+          },
+          {
+            "id": "2c02813d-2073-4528-9263-4f687b1c294d",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "forums"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "whereas accuracy drops to 60 to 70 percent on free-form forums and blogs."
+            },
+            "explanation": "Đoạn E nêu độ chính xác giảm xuống 60–70% trên các diễn đàn tự do ('forums') và blog."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "7b20bdc9-76d1-48ae-aacf-858224295724",
+    "task_type": "task_2",
+    "selection_rationale": "Chọn IELTS Writing Task 2 dạng thảo luận đánh đổi (trade-off) để người học rèn khả năng lập luận cân bằng giữa sức mạnh mở rộng của phân tích văn bản/cảm xúc tự động và vai trò thẩm định ngữ cảnh của chuyên gia miền.",
+    "title": "Balancing Automated Text Analytics and Human Domain Judgment",
+    "prompt_text": "Organizations increasingly rely on automated text mining and sentiment analysis tools to evaluate customer feedback and social media trends at scale. However, critics argue that algorithmic scores often misread nuance and context. Discuss the strengths and limitations of automated text analytics, and explain why human domain judgment remains necessary.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Bối cảnh & Luận điểm chính",
+        "hint": "Diễn giải lại xu hướng dùng phân tích văn bản/cảm xúc tự động trên dữ liệu phi cấu trúc và nêu rõ quan điểm: tự động hóa mang lại tốc độ nhưng vẫn cần chuyên gia con người thẩm định."
+      },
+      {
+        "part": "Body 1",
+        "label": "Ưu thế mở rộng của phân tích tự động",
+        "hint": "Trình bày lợi ích về quy mô và tốc độ: xử lý TDM/TF-IDF hàng triệu phản hồi, phát hiện sớm lỗi bảo hành hoặc điểm nghẽn clickstream trên web theo thời gian thực."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Giới hạn ngữ cảnh & Kết luận tổng hợp",
+        "hint": "Phân tích nhược điểm: đa nghĩa (polysemes), tiếng lóng, độ chính xác giảm trên diễn đàn (60–70%), cái bẫy elusive sentiment; chốt lại giải pháp kết hợp thuật toán và kiểm duyệt chuyên gia."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "unstructured data",
+        "meaning": "Dữ liệu phi cấu trúc (văn bản tự do, đánh giá, log)"
+      },
+      {
+        "term": "Term-by-Document Matrix (TDM)",
+        "meaning": "Ma trận tần suất/trọng số thuật ngữ theo tài liệu"
+      },
+      {
+        "term": "lexicon-based sentiment",
+        "meaning": "Phân tích cảm xúc dựa trên bộ từ điển cực tính"
+      },
+      {
+        "term": "polysemes",
+        "meaning": "Từ đa nghĩa dễ gây nhầm lẫn nếu thiếu ngữ cảnh"
+      },
+      {
+        "term": "clickstream analytics",
+        "meaning": "Phân tích chuỗi nhấp chuột hành vi người dùng web"
+      },
+      {
+        "term": "elusive sentiment",
+        "meaning": "Sai lệch khi cộng trung bình khen-chê thành trung lập"
+      },
+      {
+        "term": "domain judgment",
+        "meaning": "Phán đoán chuyên môn theo ngữ cảnh ngành của con người"
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Trả lời đủ cả hai vế: ưu điểm của tự động hóa và giới hạn đòi hỏi con người can thiệp, kèm ví dụ kỹ thuật cụ thể từ chương học.",
+      "coherence_cohesion": "Chia đoạn mạch lạc theo trục Mở bài – Ưu điểm – Hạn chế – Kết luận, dùng từ nối đối lập tự nhiên (Nevertheless, On the one hand, Conversely).",
+      "lexical_resource": "Vận dụng chính xác thuật ngữ học thuật và chuyên ngành (TF-IDF, syntactic ambiguity, clickstream, elusive sentiment) không lặp từ.",
+      "grammatical_range_accuracy": "Kết hợp linh hoạt câu phức nhượng bộ (While..., Although...), mệnh đề quan hệ và cấu trúc so sánh định lượng."
+    },
+    "band_85_sample": {
+      "text": "Automated text and sentiment analytics tools have transformed how organizations interpret vast streams of unstructured feedback, from customer support logs to social media discussions. Nevertheless, relying exclusively on algorithmic scores without human oversight introduces serious analytical risks. While automated pipelines deliver essential scale and speed, human domain judgment remains indispensable for high-stakes decisions.\n\nOn the one hand, computational text mining excels at processing volumes of data far beyond human capacity. Techniques such as Term-by-Document matrices, TF-IDF weighting, and machine learning classifiers can scan millions of product reviews or warranty records in minutes, surfacing recurring defects and emerging market trends well before quarterly reports are compiled. Similarly, web usage mining and clickstream analytics pinpoint usability friction and cart abandonment patterns in real time, enabling rapid operational adjustments that directly protect revenue.\n\nOn the other hand, automated language models remain vulnerable to contextual distortion. Simple Bag-of-Words representations struggle with polysemes, syntactic ambiguity, and implicit speech acts, while lexicon-based sentiment tools frequently misinterpret industry slang or sarcasm. Moreover, empirical benchmarks reveal that sentiment classifiers reach 80 to 90 percent accuracy on structured product reviews but drop to 60 to 70 percent on informal forums and blogs. Without domain experts auditing edge cases, organizations also risk falling into the elusive sentiment trap—averaging polarized praise and criticism into a misleadingly neutral score.\n\nIn conclusion, automated text and social analytics should augment rather than replace human interpretation. Pairing scalable algorithmic filtering with targeted expert review ensures both operational efficiency and strategic accuracy.",
+      "word_count": 246,
+      "examiner_notes": "Bài mẫu đạt Band 8.5 nhờ giải quyết cân bằng cả hai mặt của câu hỏi, lồng ghép tự nhiên các dẫn chứng kỹ thuật từ Chương 5 (TDM, TF-IDF, clickstream, mức chính xác 80–90% so với 60–70%, bẫy elusive sentiment) với độ dài chuẩn xác và cấu trúc học thuật chặt chẽ."
+    }
+  }
+}

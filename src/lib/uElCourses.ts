@@ -27,6 +27,25 @@ export interface UelCourse {
  */
 export const UEL_COURSES: UelCourse[] = [
   {
+    slug: 'tri-tue-doanh-nghiep-va-he-ho-tro-ra-quyet-dinh',
+    title: 'Trí tuệ doanh nghiệp và hệ hỗ trợ ra quyết định',
+    bookSlug: 'business-intelligence-analytics-and-data-science-4e',
+    credits: 0,
+    desc: 'Giáo trình Business Intelligence, Analytics, and Data Science (4th Edition): tổng quan BI, phân tích mô tả/dự báo/đề xuất, kho dữ liệu, trực quan hóa, Big Data và các xu hướng tương lai.',
+    spineBg: 'bg-uel-navy',
+    coverWash: 'bg-uel-tint',
+    materialSummary: '8 chương · Quiz · Flashcard',
+    progressPct: 0,
+    completed: false,
+    materials: [
+      {
+        title: 'Business Intelligence, Analytics, and Data Science (4th Edition) — 8 chương',
+        kind: 'Giáo trình',
+        progress: 0,
+      },
+    ],
+  },
+  {
     slug: 'he-thong-thong-tin-ke-toan',
     // Full Vietnamese course title — rendered verbatim on the stitched Bookplate.
     title: 'Hệ thống thông tin kế toán',

@@ -1,0 +1,1416 @@
+{
+  "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+  "chapter_number": 3,
+  "slug": "ch-03-descriptive-analytics-bi-and-data-warehousing",
+  "title": "Chương 3: Descriptive Analytics II: Business Intelligence and Data Warehousing (Phân tích mô tả II: Business Intelligence và Kho dữ liệu)",
+  "summary": "Chương 3 trình bày nền tảng của Business Intelligence (BI) như tầng Descriptive Analytics trong hệ sinh thái Business Analytics, tập trung vào kiến trúc, quy trình và quản trị Data Warehouse (DW). Nội dung bao quát các đặc trưng cốt lõi của DW (subject-oriented, integrated, time-variant, nonvolatile), các loại kho dữ liệu (DM, ODS, EDW), metadata, 5 mô hình kiến trúc DW (Independent DMs, Data Mart Bus, Hub-and-Spoke, Centralized, Federated), tích hợp dữ liệu và quy trình ETL/EAI/EII, hai trường phái phát triển Inmon và Kimball, mô hình hóa đa chiều (Star Schema vs. Snowflake Schema), thao tác OLAP và các rủi ro triển khai. Phần cuối phân tích xu hướng hiện đại (Data Lakes, Columnar DBMS, In-database, In-memory, Cloud/RDW) và kết nối DW với Business Performance Management (BPM) thông qua chu trình khép kín, hệ thống KPI, Balanced Scorecard (BSC) và Six Sigma (DMAIC).",
+  "questions": [
+    {
+      "id": "ab5507c7-b6ed-4521-a246-c4dc565f2b31",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 1,
+      "question_type": "single_choice",
+      "prompt": "Trong hệ thống phân loại Business Analytics, Business Intelligence (BI) tương ứng trực tiếp với cấp độ nào và trả lời câu hỏi trọng tâm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Descriptive analytics — trả lời 'Điều gì đã xảy ra?' và 'Điều gì đang xảy ra?' dựa trên báo cáo và dashboard."
+        },
+        {
+          "id": "b",
+          "text": "Predictive analytics — dự báo xác suất biến động doanh số trong tương lai bằng mô hình hồi quy."
+        },
+        {
+          "id": "c",
+          "text": "Prescriptive analytics — đề xuất phương án tối ưu hóa phân bổ nguồn lực theo thời gian thực."
+        },
+        {
+          "id": "d",
+          "text": "Cognitive analytics — tự động suy luận nguyên nhân gốc rễ từ dữ liệu phi cấu trúc mà không cần kho dữ liệu."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A vì BI nằm ở tầng đầu tiên của chuỗi Business Analytics là Descriptive analytics, chuyên tổng hợp dữ liệu lịch sử và hiện tại để trả lời 'What happened?' và 'What is happening?'. B sai vì dự báo thuộc Predictive analytics. C sai vì tối ưu hóa quyết định thuộc Prescriptive analytics. D sai vì BI truyền thống phụ thuộc vào Data Warehouse và không thuộc tầng Cognitive tự hành. (Tham chiếu: Chương 3 – Mục 3.2)"
+    },
+    {
+      "id": "3954e53c-e7fe-45be-bc0b-980370b696ef",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 2,
+      "question_type": "multi_select",
+      "prompt": "Theo định nghĩa kinh điển của Bill Inmon, một Data Warehouse (DW) chuẩn mực có những đặc trưng cốt lõi nào sau đây?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Subject-oriented: tổ chức dữ liệu xoay quanh các chủ thể nghiệp vụ như khách hàng, sản phẩm, doanh thu thay vì quy trình giao dịch."
+        },
+        {
+          "id": "b",
+          "text": "Integrated: chuẩn hóa định dạng, đơn vị đo lường và quy ước đặt tên từ nhiều hệ thống nguồn khác nhau."
+        },
+        {
+          "id": "c",
+          "text": "Volatile: cho phép người dùng cuối chỉnh sửa và ghi đè trực tiếp các bản ghi lịch sử để tiết kiệm dung lượng."
+        },
+        {
+          "id": "d",
+          "text": "Time-variant: lưu trữ chuỗi dữ liệu theo thời gian để phục vụ so sánh xu hướng và dự báo dài hạn."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là A, B và D vì 4 đặc trưng nền tảng của DW theo Inmon là Subject-oriented, Integrated, Time-variant và Nonvolatile. C sai vì DW có tính Nonvolatile (bất biến): dữ liệu đã nạp không bị người dùng sửa đổi hay ghi đè trực tiếp mà mọi thay đổi được ghi nhận thành bản ghi mới theo thời gian. (Tham chiếu: Chương 3 – Mục 3.2)"
+    },
+    {
+      "id": "dc80340a-0615-4ad6-908f-78b0b11e602e",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 3,
+      "question_type": "single_choice",
+      "prompt": "Một ngân hàng cần cơ sở dữ liệu trung gian hợp nhất giao dịch gần như theo thời gian thực để nhân viên tổng đài kiểm tra trạng thái thẻ trong ngày, trước khi dữ liệu được chuyển vào kho lưu trữ dài hạn. Thành phần nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Independent Data Mart (DM độc lập) cấp phòng ban."
+        },
+        {
+          "id": "b",
+          "text": "Operational Data Store (ODS) đóng vai trò vùng đệm ngắn hạn."
+        },
+        {
+          "id": "c",
+          "text": "Enterprise Data Warehouse (EDW) chỉ cập nhật theo tháng."
+        },
+        {
+          "id": "d",
+          "text": "Snowflake Schema lưu trữ lịch sử 10 năm."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B vì Operational Data Store (ODS) hoạt động như 'trí nhớ ngắn hạn', hợp nhất dữ liệu biến động gần như real-time từ nhiều nguồn để phục vụ các quyết định tác nghiệp khẩn cấp trong ngày. A sai vì Independent DM phục vụ phân tích chuyên đề phòng ban, không chuyên cho staging tác nghiệp liên tục. C sai vì EDW là 'trí nhớ dài hạn' cho quyết định trung-dài hạn. D sai vì Snowflake Schema là cấu trúc mô hình hóa chứ không phải tầng lưu trữ tác nghiệp. (Tham chiếu: Chương 3 – Mục 3.2)"
+    },
+    {
+      "id": "18e16ba1-093c-4a50-95c8-6f4237e19b98",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 4,
+      "question_type": "single_choice",
+      "prompt": "Sự khác biệt cốt lõi giữa Dependent Data Mart và Independent Data Mart là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dependent DM lấy dữ liệu trực tiếp từ EDW nên đảm bảo mô hình dữ liệu thống nhất; Independent DM lấy từ nguồn riêng lẻ nên dễ gây xung đột định nghĩa."
+        },
+        {
+          "id": "b",
+          "text": "Dependent DM không thể dùng chung mô hình dữ liệu toàn doanh nghiệp, còn Independent DM luôn đảm bảo 'single version of the truth'."
+        },
+        {
+          "id": "c",
+          "text": "Dependent DM có chi phí đầu tư ban đầu thấp hơn nhiều vì không cần xây dựng EDW trước."
+        },
+        {
+          "id": "d",
+          "text": "Independent DM lấy dữ liệu từ ODS để phân tích đa chiều, còn Dependent DM chỉ lưu dữ liệu phi cấu trúc."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A vì Dependent DM được trích xuất trực tiếp từ EDW đã chuẩn hóa, giúp mọi phòng ban nhìn cùng một phiên bản sự thật; ngược lại Independent DM xây dựng tách rời cho từng đơn vị kinh doanh nên dễ lệch chuẩn. B và C đảo ngược bản chất và chi phí. D sai vì phân tích đa chiều từ nguồn ODS được gọi là oper mart, không phải định nghĩa của Independent DM. (Tham chiếu: Chương 3 – Mục 3.2)"
+    },
+    {
+      "id": "1b206ee5-441f-443b-b110-0f154f3c33a1",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 5,
+      "question_type": "single_choice",
+      "prompt": "Khi phân loại Metadata theo góc nhìn mẫu (pattern view), loại metadata nào mô tả ý nghĩa nghiệp vụ của dữ liệu trong một lĩnh vực cụ thể (ví dụ: 'Doanh thu thuần' đã trừ chiết khấu và thuế)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Syntactic metadata."
+        },
+        {
+          "id": "b",
+          "text": "Structural metadata."
+        },
+        {
+          "id": "c",
+          "text": "Semantic metadata."
+        },
+        {
+          "id": "d",
+          "text": "Operational metadata."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C vì theo pattern view, Semantic metadata mô tả ý nghĩa (meaning) của dữ liệu trong một ngữ cảnh/domain cụ thể. A sai vì Syntactic metadata mô tả cú pháp (kiểu dữ liệu, định dạng chuỗi). B sai vì Structural metadata mô tả cấu trúc tổ chức bảng/cột. D sai vì không thuộc 3 loại trong pattern view. (Tham chiếu: Chương 3 – Mục 3.2)"
+    },
+    {
+      "id": "b58c63cf-fef8-4ce3-86aa-2b6acb3f8640",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 6,
+      "question_type": "single_choice",
+      "prompt": "Trong quy trình Data Warehousing (Hình 3.4), vai trò chính của Middleware tools là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trích xuất dữ liệu thô từ hệ thống ERP và ghi đè lên hệ thống giao dịch OLTP."
+        },
+        {
+          "id": "b",
+          "text": "Kết nối người dùng và ứng dụng phân tích đầu cuối (SQL, OLAP, dashboard, data mining) với kho dữ liệu."
+        },
+        {
+          "id": "c",
+          "text": "Thay thế hoàn toàn kho metadata và vùng staging trung gian trong quy trình ETL."
+        },
+        {
+          "id": "d",
+          "text": "Mã hóa vật lý các ổ đĩa lưu trữ tại trung tâm dữ liệu để tuân thủ HIPAA."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B vì Middleware tools đóng vai trò cầu nối cho phép power users viết SQL hoặc người dùng nghiệp vụ truy cập DW thông qua môi trường truy vấn quản trị (managed query), OLAP, báo cáo và trực quan hóa. A sai vì trích xuất là việc của ETL và không ghi đè OLTP. C và D sai chức năng của middleware. (Tham chiếu: Chương 3 – Mục 3.3)"
+    },
+    {
+      "id": "7f2da251-3c41-4f85-9ad2-3fc705369a4a",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 7,
+      "question_type": "single_choice",
+      "prompt": "So với kiến trúc Three-tier, nhược điểm lớn nhất của kiến trúc Data Warehouse Two-tier là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chi phí triển khai phần cứng ban đầu quá cao đối với doanh nghiệp vừa và nhỏ."
+        },
+        {
+          "id": "b",
+          "text": "Không thể kết nối với trình duyệt Web thông qua mạng nội bộ."
+        },
+        {
+          "id": "c",
+          "text": "Dễ gặp nghẽn cổ chai hiệu năng với kho dữ liệu lớn vì DSS engine chạy chung phần cứng với máy chủ DW."
+        },
+        {
+          "id": "d",
+          "text": "Tách biệt quá nhiều tầng khiến việc tạo các Data Mart phụ thuộc trở nên bất khả thi."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C vì trong kiến trúc Two-tier, tầng máy chủ ứng dụng phân tích (DSS engine) và máy chủ cơ sở dữ liệu DW dùng chung một nền tảng phần cứng, dẫn đến tranh chấp tài nguyên và suy giảm hiệu năng khi dữ liệu lớn. A sai vì Two-tier thực chất kinh tế hơn Three-tier. B sai vì Web-based DW thường theo mô hình Three-tier nhưng Two-tier không bị cấm bởi trình duyệt. D sai vì đó là ưu điểm tách lớp của Three-tier giúp tạo DM dễ dàng. (Tham chiếu: Chương 3 – Mục 3.4)"
+    },
+    {
+      "id": "bf9f05e5-3005-4ac3-bfbd-b6f1fc1f74f2",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 8,
+      "question_type": "multi_select",
+      "prompt": "Theo nghiên cứu thực nghiệm của Ariyachandra và Watson (454 doanh nghiệp) về 5 kiến trúc Data Warehouse thay thế, những nhận định nào sau đây là chính xác?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Independent data marts đạt điểm thấp nhất trên cả 4 thước đo thành công (chất lượng thông tin, hệ thống, tác động cá nhân và tổ chức)."
+        },
+        {
+          "id": "b",
+          "text": "Hub-and-spoke là kiến trúc phổ biến nhất (39%) nhưng cũng tốn kém và mất thời gian triển khai nhất."
+        },
+        {
+          "id": "c",
+          "text": "Federated architecture đạt điểm cao nhất nhờ tích hợp ảo XML và là giải pháp dài hạn tối ưu nhất."
+        },
+        {
+          "id": "d",
+          "text": "Điểm trung bình của Bus, Hub-and-spoke và Centralized khá sát nhau nên không thể khẳng định một kiến trúc vượt trội tuyệt đối trong mọi bối cảnh."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là A, B và D dựa trên số liệu khảo sát 454 tổ chức trong Bảng 3.1: Independent DMs thấp nhất ở cả 4 tiêu chí; Hub-and-spoke chiếm tỷ lệ cao nhất (39%) và tốn kém/lâu nhất; còn 3 nhóm Bus, Hub-and-spoke, Centralized có điểm số rất gần nhau. C sai vì Federated đứng thứ hai từ dưới lên và chỉ phù hợp bổ trợ ngắn hạn sau M&A chứ không phải giải pháp dài hạn tối ưu. (Tham chiếu: Chương 3 – Mục 3.4)"
+    },
+    {
+      "id": "4eeef30f-d494-4a8e-b35a-a18845865147",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 9,
+      "question_type": "single_choice",
+      "prompt": "Khi lựa chọn giữa 5 kiến trúc Data Warehouse theo 10 yếu tố của Ariyachandra & Watson, yếu tố nào thường mang tính quyết định hơn cả vấn đề kỹ thuật thuần túy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ngôn ngữ lập trình được dùng để viết script ETL thủ công."
+        },
+        {
+          "id": "b",
+          "text": "Các yếu tố hành vi và tổ chức như nhu cầu thông tin của lãnh đạo cấp cao và sự tham gia của người dùng."
+        },
+        {
+          "id": "c",
+          "text": "Số lượng bảng dimension tối đa mà hệ điều hành hỗ trợ."
+        },
+        {
+          "id": "d",
+          "text": "Việc bắt buộc phải dùng hệ quản trị cơ sở dữ liệu nguồn mở thay vì thương mại."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B vì tài liệu nhấn mạnh rằng dù yếu tố kỹ thuật quan trọng để hệ thống khả thi, các yếu tố hành vi và chính trị-xã hội (như đáp ứng nhu cầu lãnh đạo cấp cao, sự tham gia của người dùng vào phát triển) thường đóng vai trò quyết định thành công của kiến trúc. A, C, D đều là chi tiết kỹ thuật thứ yếu không nằm trong trọng tâm kết luận này. (Tham chiếu: Chương 3 – Mục 3.4)"
+    },
+    {
+      "id": "cceb0693-3e49-4315-a2ad-32ea37aed669",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 10,
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt cơ bản giữa Enterprise Application Integration (EAI) và Enterprise Information Integration (EII) trong tích hợp dữ liệu là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "EAI kéo (pull) dữ liệu ảo theo yêu cầu bằng XML, còn EII đẩy (push) chức năng ứng dụng qua API."
+        },
+        {
+          "id": "b",
+          "text": "EAI tập trung đẩy dữ liệu và chia sẻ chức năng giữa các ứng dụng (thường qua SOA/Web services), còn EII kéo dữ liệu ảo theo yêu cầu dựa trên metadata và XML."
+        },
+        {
+          "id": "c",
+          "text": "EAI chỉ chạy theo lô cuối tháng, còn EII bắt buộc phải sao chép vật lý toàn bộ dữ liệu vào bảng staging."
+        },
+        {
+          "id": "d",
+          "text": "EAI chỉ dùng cho dữ liệu phi cấu trúc, còn EII chỉ dùng để thay thế hoàn toàn quy trình ETL."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B vì EAI là cơ chế đẩy (push) dữ liệu và tích hợp chức năng ứng dụng qua API/SOA, trong khi EII là cơ chế kéo (pull) dữ liệu ảo (virtual data integration) từ nhiều nguồn dựa trên metadata định nghĩa sẵn và XML để tạo khung nhìn quan hệ cho người dùng. A đảo ngược khái niệm. C sai vì EII là tích hợp ảo không cần sao chép vật lý toàn bộ. D sai vì EII mở rộng chứ không thay thế hoàn toàn ETL. (Tham chiếu: Chương 3 – Mục 3.5)"
+    },
+    {
+      "id": "290e3df6-f66f-4b7b-94cc-bcec2004129e",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 11,
+      "question_type": "single_choice",
+      "prompt": "Theo Karacsony (2006), việc một doanh nghiệp phải duy trì quá nhiều quy trình ETL đồ sộ và phức tạp thường là dấu hiệu cảnh báo điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Doanh nghiệp đã đạt mức trưởng thành 'Sage' trong mô hình TDWI."
+        },
+        {
+          "id": "b",
+          "text": "Hệ thống OLAP đang chạy quá nhanh và cần làm chậm lại để kiểm soát chất lượng."
+        },
+        {
+          "id": "c",
+          "text": "Dữ liệu bị dư thừa (redundant) nghiêm trọng và thiếu chiến lược quản trị dữ liệu tổng thể."
+        },
+        {
+          "id": "d",
+          "text": "Doanh nghiệp đang sử dụng công cụ ETL thuộc nhóm 'sophisticated' thay vì 'rudimentary'."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C vì Karacsony (2006) chỉ ra mối tương quan thuận giữa mức độ dư thừa dữ liệu và số lượng quy trình ETL: ETL quá mức là triệu chứng của quản trị dữ liệu yếu kém; khi dữ liệu được quản trị tốt như tài sản doanh nghiệp, khối lượng ETL giảm mạnh. A, B, D đều hiểu sai ý nghĩa cảnh báo này. (Tham chiếu: Chương 3 – Mục 3.5)"
+    },
+    {
+      "id": "24e75920-0520-4333-b7b9-34115af33a0c",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 12,
+      "question_type": "single_choice",
+      "prompt": "Trong mô hình tính ROI cho Data Warehouse của Kelly (2001), nhóm lợi ích nào chiếm tỷ trọng lớn nhất (khoảng 50%), qua đó lý giải vì sao sự tham gia của người dùng cuối là yếu tố sống còn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keepers — chi phí tiết kiệm nhờ cải thiện công việc hỗ trợ quyết định truyền thống."
+        },
+        {
+          "id": "b",
+          "text": "Gatherers — chi phí tiết kiệm nhờ tự động hóa thu thập và phân phối thông tin."
+        },
+        {
+          "id": "c",
+          "text": "Users — giá trị tiết kiệm hoặc tạo thêm từ các quyết định thực tế của người dùng khai thác DW."
+        },
+        {
+          "id": "d",
+          "text": "Vendors — chiết khấu bản quyền khi mua phần cứng và phần mềm tích hợp."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C vì Kelly phân bổ lợi ích DW theo tỷ lệ xấp xỉ: Keepers 20%, Gatherers 30% và Users 50%. Vì phân nửa giá trị đến từ các quyết định của người dùng (Users), việc lôi kéo họ tham gia thiết kế ngay từ đầu là bắt buộc. A và B chiếm tỷ trọng nhỏ hơn. D không phải nhóm lợi ích trong mô hình của Kelly. (Tham chiếu: Chương 3 – Mục 3.6)"
+    },
+    {
+      "id": "2f6b2711-3bdb-46b8-bd2d-5a1d5f6c1757",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 13,
+      "question_type": "multi_select",
+      "prompt": "Khi so sánh phương pháp phát triển Data Warehouse của Bill Inmon và Ralph Kimball (Bảng 3.4), những đặc điểm nào thuộc về trường phái Kimball?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cách tiếp cận Bottom-up, xây dựng từng Data Mart hướng quy trình nghiệp vụ và liên kết qua Data Bus với Conformed Dimensions."
+        },
+        {
+          "id": "b",
+          "text": "Sử dụng sơ đồ thực thể - kết hợp (ERD) và mô hình phát triển xoắn ốc (spiral) hướng tới đối tượng chính là chuyên gia IT."
+        },
+        {
+          "id": "c",
+          "text": "Áp dụng Dimensional Modeling với khả năng tiếp cận cao cho người dùng cuối (end-user accessibility)."
+        },
+        {
+          "id": "d",
+          "text": "Quy trình 4 bước tách biệt khỏi phương pháp thiết kế RDBMS chuẩn hóa truyền thống."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là A, C và D vì Kimball theo hướng Bottom-up, lấy quy trình nghiệp vụ làm trọng tâm, dùng Dimensional Modeling qua quy trình 4 bước và liên kết các DM bằng Conformed Dimensions để người dùng cuối dễ truy vấn. B là đặc điểm của Inmon (Top-down, EDW dùng ERD/DFD và spiral methodology, phục vụ kiến trúc kỹ thuật cho IT). (Tham chiếu: Chương 3 – Mục 3.6)"
+    },
+    {
+      "id": "13303e8c-d2f9-4b1e-8b41-b7b368b1ea67",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 14,
+      "question_type": "single_choice",
+      "prompt": "Một kỹ sư dữ liệu muốn tối ưu tốc độ truy vấn đọc cho dashboard bán hàng bằng cách giữ mỗi chiều (Product, Time, Store) trong đúng một bảng phi chuẩn hóa duy nhất nối trực tiếp tới bảng Fact trung tâm. Thiết kế này gọi là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Snowflake Schema."
+        },
+        {
+          "id": "b",
+          "text": "Star Schema."
+        },
+        {
+          "id": "c",
+          "text": "Entity-Relationship Schema chuẩn 3NF."
+        },
+        {
+          "id": "d",
+          "text": "Federated XML Schema."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B vì Star Schema có một bảng Fact trung tâm (chứa chỉ số đo lường và khóa ngoại) nối trực tiếp tới các bảng Dimension phi chuẩn hóa (mỗi chiều là một bảng đơn), giúp giảm số phép JOIN và tăng tốc độ phản hồi truy vấn. A sai vì Snowflake Schema chuẩn hóa các bảng Dimension thành nhiều bảng phân cấp liên quan nhau. C sai vì 3NF dùng cho OLTP/Inmon EDW. D sai vì không phải mô hình hóa đa chiều. (Tham chiếu: Chương 3 – Mục 3.6)"
+    },
+    {
+      "id": "95ad265b-5ac9-4442-9b54-55f899d9a4d8",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 15,
+      "question_type": "single_choice",
+      "prompt": "Phát biểu nào sau đây mô tả ĐÚNG sự khác biệt giữa OLTP và OLAP (Bảng 3.5)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "OLTP dùng kho dữ liệu phi chuẩn hóa để chạy báo cáo đa chiều tùy biến, còn OLAP dùng cơ sở dữ liệu giao dịch chuẩn hóa."
+        },
+        {
+          "id": "b",
+          "text": "OLTP có tốc độ thực thi chậm vì truy vấn phức tạp, còn OLAP luôn nhanh hơn nhờ chỉ xử lý từng bản ghi đơn lẻ."
+        },
+        {
+          "id": "c",
+          "text": "OLTP phục vụ giao dịch hàng ngày với dữ liệu chuẩn hóa và báo cáo định kỳ hẹp, còn OLAP phục vụ ra quyết định với dữ liệu phi chuẩn hóa và truy vấn đa chiều ad hoc."
+        },
+        {
+          "id": "d",
+          "text": "OLTP và OLAP hoàn toàn độc lập, không có sự phụ thuộc dữ liệu lẫn nhau."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C vì OLTP tối ưu cho ghi/cập nhật giao dịch thường nhật (chuẩn hóa, nhất quán, nhanh, báo cáo định kỳ), còn OLAP khai thác kho dữ liệu/DM (phi chuẩn hóa, đầy đủ) cho phân tích ad hoc đa chiều. A và B đảo ngược thuộc tính hai hệ thống. D sai vì OLAP lấy dữ liệu do OLTP thu thập và OLTP tự động hóa các quy trình được OLAP hỗ trợ quản trị. (Tham chiếu: Chương 3 – Mục 3.6)"
+    },
+    {
+      "id": "9dc8b9da-5f4a-4e78-b8af-92be3a241977",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 16,
+      "question_type": "single_choice",
+      "prompt": "Trong phân tích khối OLAP 3 chiều (Sản phẩm × Khu vực × Thời gian), khi nhà phân tích chuyển từ xem doanh thu tổng theo Năm xuống xem chi tiết theo từng Quý và từng Tháng, thao tác này là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Drill Down."
+        },
+        {
+          "id": "b",
+          "text": "Pivot."
+        },
+        {
+          "id": "c",
+          "text": "Slice."
+        },
+        {
+          "id": "d",
+          "text": "Roll-up."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A vì Drill Down cho phép điều hướng từ mức tổng hợp cao xuống mức chi tiết sâu hơn (Năm -> Quý -> Tháng). B sai vì Pivot là xoay chiều hiển thị của báo cáo. C sai vì Slice là cắt một lát 2D bằng cách cố định một giá trị ở một chiều. D sai vì Roll-up là tổng hợp ngược từ chi tiết lên mức cao hơn. (Tham chiếu: Chương 3 – Mục 3.6)"
+    },
+    {
+      "id": "b26b7ed5-7776-4e47-b19b-f30d89a90418",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 17,
+      "question_type": "single_choice",
+      "prompt": "Trong 11 rủi ro triển khai Data Warehouse cần tránh, sai lầm 'tạo bãi rác dữ liệu (data landfill)' xảy ra khi nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nhóm dự án chỉ tập trung vào hệ thống cảnh báo tự động thay vì báo cáo định kỳ."
+        },
+        {
+          "id": "b",
+          "text": "Đưa mọi dữ liệu sẵn có vào DW mà không chọn lọc nhu cầu nghiệp vụ, làm chậm hiệu năng và kéo dài thời gian nạp."
+        },
+        {
+          "id": "c",
+          "text": "Thiết kế DW theo mô hình đa chiều phi chuẩn hóa thay vì chuẩn hóa 3NF như hệ thống giao dịch."
+        },
+        {
+          "id": "d",
+          "text": "Mời người dùng cuối tham gia thiết kế mô hình dữ liệu và mô hình truy cập."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B vì nạp dữ liệu vào DW chỉ vì 'nó có sẵn' (loading data just because it is available) biến DW thành 'data landfill', gây phình hệ thống và suy giảm tốc độ khai thác. A sai vì cảnh báo tự động (alert systems) thực chất được khuyến khích hơn báo cáo định kỳ thụ động. C và D là các thực hành đúng của DW chứ không phải rủi ro. (Tham chiếu: Chương 3 – Mục 3.7)"
+    },
+    {
+      "id": "fdc83f20-ca94-4682-a35b-cee401e21bba",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 18,
+      "question_type": "multi_select",
+      "prompt": "Những hành động nào sau đây nằm trong danh sách các rủi ro quản trị và vận hành cần tránh khi triển khai dự án Data Warehouse?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phát biểu thiếu khéo léo rằng DW sẽ giúp quản lý 'ra quyết định tốt hơn' (ngụ ý trước đây họ quyết định kém)."
+        },
+        {
+          "id": "b",
+          "text": "Chọn trưởng dự án thiên về công nghệ (technology-oriented) thay vì hướng đến nhu cầu người dùng (user-oriented)."
+        },
+        {
+          "id": "c",
+          "text": "Lập ngân sách bảo trì hàng năm và coi triển khai DW là quá trình lặp liên tục sau khi golive."
+        },
+        {
+          "id": "d",
+          "text": "Tin rằng mọi vấn đề đã kết thúc ngay sau khi DW đi vào vận hành chính thức."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là A, B và D vì tài liệu liệt kê rõ các bẫy: hành xử ngây thơ về chính trị (politically naive), chọn quản lý thiên về kỹ thuật hơn người dùng, và ảo tưởng dự án kết thúc sau ngày vận hành. C sai vì đó là giải pháp đúng đắn giúp tránh rủi ro ngưng trệ sau golive. (Tham chiếu: Chương 3 – Mục 3.7)"
+    },
+    {
+      "id": "017e41de-3ed3-490d-ad32-6f4b5c0b66a8",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 19,
+      "question_type": "single_choice",
+      "prompt": "Theo Elson và LeClerc (2005), 4 trụ cột bảo mật trọng tâm cho Data Warehouse bao gồm chính sách cấp cao, bảo mật logic, giới hạn truy cập vật lý và yếu tố nào còn lại?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuyển toàn bộ dữ liệu nhạy cảm sang Independent Data Mart không mã hóa."
+        },
+        {
+          "id": "b",
+          "text": "Thiết lập quy trình rà soát kiểm soát nội bộ (internal control review) chú trọng bảo mật và quyền riêng tư."
+        },
+        {
+          "id": "c",
+          "text": "Loại bỏ hoàn toàn xác thực người dùng để tăng tốc độ truy vấn OLAP."
+        },
+        {
+          "id": "d",
+          "text": "Chỉ lưu trữ dữ liệu phi cấu trúc trên hạ tầng phần cứng giá rẻ."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B vì 4 khu vực trọng tâm bảo mật DW của Elson & LeClerc gồm: (1) chính sách bảo mật từ lãnh đạo cấp cao, (2) bảo mật logic (xác thực, phân quyền, mã hóa), (3) giới hạn truy cập vật lý trung tâm dữ liệu, và (4) quy trình kiểm soát nội bộ tập trung vào an ninh và quyền riêng tư. A, C, D đều làm suy yếu bảo mật và vi phạm quy định như HIPAA/GLBA. (Tham chiếu: Chương 3 – Mục 3.8)"
+    },
+    {
+      "id": "b32e0a03-b3d3-4fab-9468-1057630d08d9",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 20,
+      "question_type": "single_choice",
+      "prompt": "So sánh giữa Data Warehouse và Data Lake (Bảng 3.6), nhận định nào sau đây phản ánh đúng nhất bản chất của Data Lake?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Áp dụng schema-on-write (SQL), lưu dữ liệu đã chuẩn hóa và hướng tới người dùng kinh doanh phổ thông."
+        },
+        {
+          "id": "b",
+          "text": "Là phiên bản thay thế hoàn toàn (DW 2.0) khiến Data Warehouse truyền thống trở nên lỗi thời ngay lập tức."
+        },
+        {
+          "id": "c",
+          "text": "Áp dụng schema-on-read (NoSQL), lưu mọi loại dữ liệu ở định dạng thô/gốc và phù hợp nhất cho data scientists."
+        },
+        {
+          "id": "d",
+          "text": "Có tốc độ truy xuất nhanh hơn DW và hệ thống bảo mật đã trưởng thành hoàn toàn qua 30 năm."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C vì Data Lake lưu dữ liệu có cấu trúc, bán cấu trúc và phi cấu trúc ở dạng raw/native theo cơ chế schema-on-read, chi phí thấp, tính linh hoạt cao và chủ yếu phục vụ data scientists. A mô tả Data Warehouse. B sai vì tài liệu khẳng định Data Lake và DW bổ trợ (coexist/hybrid), không phải DW 2.0 thay thế hoàn toàn. D sai vì Data Lake truy xuất chậm hơn và bảo mật chưa trưởng thành bằng DW. (Tham chiếu: Chương 3 – Mục 3.8)"
+    },
+    {
+      "id": "a5f78d5b-019c-4f5a-b87f-1c4031da6585",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 21,
+      "question_type": "multi_select",
+      "prompt": "Về các công nghệ hạ tầng kho dữ liệu thế hệ mới trong Mục 3.8, những phát biểu nào sau đây là ĐÚNG?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Columnar DBMS lưu giá trị theo cột liên tiếp trên đĩa, giúp nén dữ liệu tốt hơn và chạy nhanh các truy vấn tổng hợp trên ít cột."
+        },
+        {
+          "id": "b",
+          "text": "In-database processing đưa thuật toán phân tích vào ngay bên trong kho dữ liệu, tránh phải xuất flat-file sang môi trường phân tích tách rời."
+        },
+        {
+          "id": "c",
+          "text": "In-memory storage lưu dữ liệu cố định trên RAM nhưng không cần chiến lược khôi phục dữ liệu vì RAM không bị mất khi mất điện."
+        },
+        {
+          "id": "d",
+          "text": "Trong Real-time Data Warehousing (RDW), độ trễ dữ liệu càng giảm xuống gần bằng 0 thì chi phí cập nhật thường tăng theo cấp số nhân."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là A, B và D vì Columnar DBMS tối ưu đọc tập con cột và nén đồng kiểu dữ liệu; In-database analytics xử lý thuật toán tại chỗ trong DW cho các bài toán tốc độ cao như phát hiện gian lận; và RDW có đánh đổi chi phí tăng theo hàm mũ khi rút ngắn độ trễ. C sai vì RAM có tính bay hơi (volatile) nên In-memory DB bắt buộc cần chiến lược phục hồi dữ liệu tinh vi. (Tham chiếu: Chương 3 – Mục 3.8)"
+    },
+    {
+      "id": "69e26b42-b191-46e9-a5bf-045867b55a82",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 22,
+      "question_type": "single_choice",
+      "prompt": "Vì sao Data Warehouse Appliances (như IBM Netezza hay Teradata) giúp giảm đáng kể Tổng chi phí sở hữu (TCO) so với tự ghép nối phần cứng và phần mềm từ nhiều hãng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì phần lớn TCO của DW truyền thống (tới 80%) nằm ở chi phí giám sát, tinh chỉnh (tuning) và tích hợp tương thích, vốn được tối ưu sẵn trong appliance đơn nhà cung cấp."
+        },
+        {
+          "id": "b",
+          "text": "Vì DW appliance loại bỏ hoàn toàn nhu cầu xử lý song song (MPP) và chỉ chạy trên một CPU duy nhất."
+        },
+        {
+          "id": "c",
+          "text": "Vì DW appliance chỉ lưu trữ được tối đa vài gigabyte nên không cần sao lưu dữ liệu."
+        },
+        {
+          "id": "d",
+          "text": "Vì DW appliance miễn phí hoàn toàn bản quyền phần mềm và không cần kết nối mạng."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A vì nguồn lực giám sát và tinh chỉnh (monitoring and tuning) có thể chiếm tới 80% TCO của DW; giải pháp all-in-one từ một nhà cung cấp đã cài đặt và tối ưu sẵn phần cứng-DBMS-hệ điều hành giúp giảm mạnh công sức quản trị, nâng cấp và xử lý lỗi tương thích. B sai vì appliance thường dùng kiến trúc MPP. C và D sai thực tế (hỗ trợ terabyte-petabyte và là giải pháp thương mại). (Tham chiếu: Chương 3 – Mục 3.8)"
+    },
+    {
+      "id": "30df30bb-5bfa-4487-9ff7-4e511e0b5ec4",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 23,
+      "question_type": "single_choice",
+      "prompt": "Điểm khác biệt lớn nhất của Business Performance Management (BPM) so với các công cụ BI thông thường là gì, và chu trình khép kín của BPM gồm 4 bước theo đúng thứ tự nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "BPM tập trung vào lập trình ETL; chu trình gồm: Extract -> Transform -> Load -> Archive."
+        },
+        {
+          "id": "b",
+          "text": "BPM lấy chiến lược làm trọng tâm (strategy focus); chu trình gồm: Strategize -> Plan -> Monitor/Analyze -> Act & Adjust."
+        },
+        {
+          "id": "c",
+          "text": "BPM chỉ dùng cho phòng kế toán; chu trình gồm: Define -> Measure -> Analyze -> Control."
+        },
+        {
+          "id": "d",
+          "text": "BPM loại bỏ hoàn toàn KPI tài chính; chu trình gồm: Collect -> Store -> Slice -> Pivot."
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "Đáp án đúng là B vì đặc trưng phân biệt lớn nhất của BPM là gắn chặt chiến lược với thực thi qua chu trình khép kín 4 pha: (1) Strategize, (2) Plan (kế hoạch tác nghiệp & ngân sách), (3) Monitor/Analyze (KPI), và (4) Act & Adjust. A là quy trình ETL. C là mô hình DMAIC của Six Sigma. D sai cả bản chất lẫn thao tác OLAP. (Tham chiếu: Chương 3 – Mục 3.9)"
+    },
+    {
+      "id": "24dce1c4-26b9-427e-910c-50b69101160d",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 24,
+      "question_type": "single_choice",
+      "prompt": "Một công ty thương mại điện tử theo dõi 'Doanh thu quý' và 'Số lượng cuộc hẹn tư vấn bán hàng được chốt lịch trong tuần'. Cách phân loại cặp chỉ số này theo lý thuyết KPI là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả hai đều là Outcome KPIs (lagging indicators) vì đều đo lường kết quả bán hàng."
+        },
+        {
+          "id": "b",
+          "text": "'Doanh thu quý' là Driver KPI (leading indicator), còn 'Số cuộc hẹn tư vấn' là Outcome KPI (lagging indicator)."
+        },
+        {
+          "id": "c",
+          "text": "'Doanh thu quý' là Outcome KPI (lagging indicator), còn 'Số cuộc hẹn tư vấn' là Driver KPI (leading indicator) tác động trực tiếp đến doanh thu tương lai."
+        },
+        {
+          "id": "d",
+          "text": "Cả hai đều chỉ là chỉ số thô (run-of-the-mill metrics), không thể gắn với mục tiêu chiến lược hay mã hóa màu."
+        }
+      ],
+      "correct_option_ids": [
+        "c"
+      ],
+      "explanation": "Đáp án đúng là C vì Outcome KPIs (chỉ số trễ/lagging) đo đầu ra của hoạt động đã diễn ra như doanh thu, lợi nhuận; còn Driver KPIs (chỉ số dẫn dắt/leading) đo các hoạt động đầu vào tác động mạnh lên kết quả tương lai như số cuộc hẹn tư vấn hay khách hàng tiềm năng mới. A và B phân loại sai hoặc đảo ngược. D sai vì KPI có thể gắn chiến lược, mục tiêu, ngưỡng và mã màu (xanh/vàng/đỏ). (Tham chiếu: Chương 3 – Mục 3.10)"
+    },
+    {
+      "id": "ba9d27bc-99ff-4705-8706-b9d9ac2a96b8",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 25,
+      "question_type": "multi_select",
+      "prompt": "Theo phương pháp Balanced Scorecard (BSC) của Kaplan và Norton, những nhận định nào sau đây là chính xác về 4 khía cạnh và ý nghĩa của chữ 'Balanced'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuỗi nhân quả cơ bản diễn ra theo chiều: Learning and Growth thúc đẩy Internal Business Process, tạo ra kết quả Customer, từ đó đạt mục tiêu Financial."
+        },
+        {
+          "id": "b",
+          "text": "Sự cân bằng bao gồm cả chỉ số tài chính/phi tài chính, dẫn dắt/trễ (leading/lagging), nội bộ/bên ngoài, định lượng/định tính và ngắn hạn/dài hạn."
+        },
+        {
+          "id": "c",
+          "text": "BSC loại bỏ hoàn toàn các chỉ số tài chính truyền thống để chỉ tập trung vào đào tạo nhân viên."
+        },
+        {
+          "id": "d",
+          "text": "Khía cạnh Learning and Growth không chỉ gồm đào tạo (training) mà còn bao hàm cố vấn (mentoring) và khả năng giao tiếp chia sẻ tri thức."
+        }
+      ],
+      "correct_option_ids": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Đáp án đúng là A, B và D vì BSC xây dựng chuỗi nhân quả từ Learning & Growth -> Internal Business Process -> Customer -> Financial, cân bằng 5 cặp chiều đo lường và nhìn nhận 'learning' rộng hơn đào tạo đơn thuần. C sai vì Kaplan & Norton vẫn coi dữ liệu tài chính kịp thời, chính xác là ưu tiên, chỉ bổ sung các khía cạnh phi tài chính để tránh mất cân bằng. (Tham chiếu: Chương 3 – Mục 3.11)"
+    },
+    {
+      "id": "a8940a3f-d036-4d5f-a33d-840f59c5d26d",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 26,
+      "question_type": "single_choice",
+      "prompt": "Theo Bảng 3.7 so sánh giữa Balanced Scorecard (BSC) và Six Sigma, đâu là điểm khác biệt cốt lõi về trọng tâm giữa hai phương pháp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "BSC tập trung cải thiện chiến lược dài hạn và tăng trưởng, còn Six Sigma tập trung cải tiến quy trình, thực thi và tối đa hóa lợi nhuận (giảm lỗi <= 3.4 DPMO)."
+        },
+        {
+          "id": "b",
+          "text": "BSC chỉ dành cho nhân viên tuyến đầu, còn Six Sigma bỏ qua hoàn toàn sự tham gia của nhân viên."
+        },
+        {
+          "id": "c",
+          "text": "BSC sử dụng mô hình DMAIC cho quy trình hiện hữu, còn Six Sigma dùng DMADV cho mọi chiến lược tài chính."
+        },
+        {
+          "id": "d",
+          "text": "BSC đặt mục tiêu tăng tốc độ cải tiến bất chấp chỉ tiêu, còn Six Sigma chỉ tập trung vào mục tiêu cố định của ban điều hành."
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Đáp án đúng là A vì BSC là hệ thống quản trị chiến lược (tầm nhìn dài hạn, tăng trưởng, nhấn mạnh mục tiêu từng thước đo), còn Six Sigma là hệ thống đo lường/cải tiến dựa trên quản trị quy trình (giảm biến động xuống tối đa 3.4 DPMO, nặng về thực thi và lợi nhuận). B sai vì Six Sigma huy động mọi cấp nhân viên. C sai vì DMAIC/DMADV đều thuộc Six Sigma. D đảo ngược đặc điểm nhấn mạnh mục tiêu vs tốc độ cải tiến trong Bảng 3.7. (Tham chiếu: Chương 3 – Mục 3.12)"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "88f4af81-e8ed-4479-8f86-34dea0756628",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 1,
+      "front_text": "Trong hệ sinh thái Business Analytics, Business Intelligence (BI) đóng vai trò gì?",
+      "back_text": "BI tương ứng với tầng Descriptive Analytics (phân tích mô tả), sử dụng dữ liệu từ Data Warehouse để tạo báo cáo tĩnh, ad hoc và dashboard nhằm trả lời 'What happened?' và 'What is happening?'.",
+      "hint": "Tầng đầu tiên của BA"
+    },
+    {
+      "id": "4f4c76fe-521a-4604-a52b-10e6795c7f14",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 2,
+      "front_text": "Kể tên 4 đặc trưng cốt lõi của Data Warehouse theo Bill Inmon.",
+      "back_text": "1) Subject-oriented (hướng chủ thể); 2) Integrated (tích hợp chuẩn hóa); 3) Time-variant (theo chuỗi thời gian); 4) Nonvolatile (bất biến, không sửa/xóa trực tiếp dữ liệu đã nạp).",
+      "hint": "4 tính chất kinh điển DW"
+    },
+    {
+      "id": "70b5bd5f-5dcf-4604-b2ba-78ec658d521c",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 3,
+      "front_text": "Bài học chính từ trường hợp Maryland QRDT chống gian lận hoàn thuế (Mục 3.1) là gì?",
+      "back_text": "Kết hợp Data Warehouse (Teradata) với hồi quy tuyến tính và chấm điểm rủi ro giúp nhóm các hồ sơ nghi vấn có mẫu chung, tăng độ chính xác phát hiện gian lận từ ~10% lên ~65% và giảm mạnh false positives cho người nộp thuế trung thực.",
+      "hint": "Tăng accuracy từ 10% lên 65%"
+    },
+    {
+      "id": "7bdb765d-c536-462b-815c-07d223fb76b8",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 4,
+      "front_text": "Phân biệt Dependent Data Mart và Independent Data Mart.",
+      "back_text": "Dependent DM được trích trực tiếp từ EDW (đảm bảo 'single version of the truth', nhất quán toàn công ty). Independent DM xây riêng cho một phòng ban từ nguồn độc lập (rẻ hơn nhưng dễ xung đột định nghĩa dữ liệu).",
+      "hint": "Nguồn gốc từ EDW hay riêng"
+    },
+    {
+      "id": "540e59fa-7e9d-4168-9d78-fa562793c3d7",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 5,
+      "front_text": "Operational Data Store (ODS) là gì và khác EDW ở điểm nào?",
+      "back_text": "ODS là kho dữ liệu đệm ngắn hạn chứa dữ liệu tác nghiệp biến động gần như real-time ('short-term memory') cho quyết định khẩn cấp; EDW là 'long-term memory' lưu lịch sử bất biến cho phân tích trung-dài hạn. Oper mart lấy dữ liệu từ ODS.",
+      "hint": "Ngắn hạn vs dài hạn"
+    },
+    {
+      "id": "4079189c-7a20-4b81-90cb-6e99d604a2eb",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 6,
+      "front_text": "Metadata là gì? Phân biệt Syntactic, Structural và Semantic metadata.",
+      "back_text": "Metadata là 'data about data'. Theo pattern view: Syntactic mô tả cú pháp/định dạng; Structural mô tả cấu trúc bảng/liên kết; Semantic mô tả ý nghĩa nghiệp vụ của dữ liệu trong từng lĩnh vực.",
+      "hint": "Cú pháp, cấu trúc, ý nghĩa"
+    },
+    {
+      "id": "63a7a313-74eb-4120-bf1d-45d797f151ae",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 7,
+      "front_text": "6 thành phần chính trong quy trình Data Warehousing (Hình 3.4) gồm những gì?",
+      "back_text": "1) Data sources (OLTP, ERP, POS, Web logs, external); 2) ETL (extract/transform); 3) Data loading (staging -> EDW/DMs); 4) Comprehensive database (EDW); 5) Metadata; 6) Middleware tools (SQL, OLAP, visualization, data mining).",
+      "hint": "Từ nguồn dữ liệu đến middleware"
+    },
+    {
+      "id": "9180ead2-6ea8-44fb-a658-54ecff31943a",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 8,
+      "front_text": "So sánh kiến trúc DW Two-tier và Three-tier.",
+      "back_text": "Three-tier tách riêng tầng thu thập/nguồn, tầng DW và tầng DSS engine + client (tránh tranh chấp tài nguyên, dễ tạo DM). Two-tier chạy DSS engine chung phần cứng với DW (tiết kiệm hơn nhưng dễ nghẽn khi DW lớn).",
+      "hint": "Tách lớp vs chung phần cứng"
+    },
+    {
+      "id": "fc1e5be7-36ce-4f5c-b7d3-483cbd3bff14",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 9,
+      "front_text": "Web-based Data Warehousing mang lại 3 lợi ích nổi bật nào?",
+      "back_text": "1) Dễ truy cập qua trình duyệt Internet/intranet; 2) Độc lập nền tảng (platform independence); 3) Chi phí triển khai và vận hành phía client thấp hơn.",
+      "hint": "Trình duyệt và chi phí"
+    },
+    {
+      "id": "f58f83e0-ffa9-4304-aa43-7d1d04349c94",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 10,
+      "front_text": "Kể tên 5 kiến trúc Data Warehouse thay thế theo Ariyachandra & Watson.",
+      "back_text": "1) Independent data marts; 2) Data mart bus (conformed dimensions); 3) Hub-and-spoke (Corporate Information Factory); 4) Centralized DW (không có DM phụ thuộc); 5) Federated DW (tích hợp ảo XML).",
+      "hint": "5 kiến trúc Hình 3.8"
+    },
+    {
+      "id": "c656035e-452e-4c5b-ab0c-7903b89af93a",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 11,
+      "front_text": "Kết quả khảo sát 454 doanh nghiệp về 5 kiến trúc DW (Bảng 3.1) cho thấy điều gì?",
+      "back_text": "Independent DMs đạt điểm thấp nhất ở cả 4 tiêu chí thành công; Federated đứng thứ hai từ dưới lên (chỉ hợp bổ trợ ngắn hạn sau M&A); Bus, Hub-and-spoke (39% phổ biến nhất) và Centralized có điểm thành công xấp xỉ nhau.",
+      "hint": "Điểm số 5 kiến trúc"
+    },
+    {
+      "id": "0b60e5e0-a64f-44be-8b64-974392cd1983",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 12,
+      "front_text": "Data Integration gồm 3 quá trình chính nào?",
+      "back_text": "1) Data access (truy cập và trích xuất từ mọi nguồn); 2) Data federation (tích hợp góc nhìn nghiệp vụ xuyên nhiều kho dữ liệu); 3) Change capture (nhận diện, ghi nhận và chuyển tiếp các thay đổi ở dữ liệu nguồn).",
+      "hint": "Access, federation và change capture"
+    },
+    {
+      "id": "68799110-a63c-41fd-bca1-8c898cce4c4e",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 13,
+      "front_text": "Phân biệt EAI, SOA và EII trong tích hợp dữ liệu.",
+      "back_text": "EAI đẩy (push) dữ liệu và chia sẻ chức năng ứng dụng (thường triển khai qua các dịch vụ coarse-grained của SOA/Web services). EII kéo (pull) dữ liệu ảo theo yêu cầu dựa trên metadata định nghĩa sẵn và thẻ XML.",
+      "hint": "Push chức năng vs Pull ảo"
+    },
+    {
+      "id": "79f8c18b-9cfa-4551-bb78-82a3d81dc134",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 14,
+      "front_text": "Quy trình ETL là gì và thường chiếm bao nhiêu % thời gian dự án dữ liệu?",
+      "back_text": "ETL gồm Extract (đọc từ nhiều nguồn), Transform (chuyển đổi/chuẩn hóa theo business rules, lookup tables, làm sạch) và Load (nạp qua bảng staging vào DW/DMs). ETL thường tiêu tốn tới ~70% thời gian của dự án dữ liệu.",
+      "hint": "3 bước nạp kho"
+    },
+    {
+      "id": "21c92657-a5c9-4421-afaf-43d953eb9fcb",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 15,
+      "front_text": "Vì sao khối lượng ETL quá lớn lại bị xem là triệu chứng xấu (Karacsony, 2006)?",
+      "back_text": "Vì có mối tương quan thuận giữa dữ liệu dư thừa (redundant data) và số lượng quy trình ETL. Quản trị dữ liệu tốt như tài sản doanh nghiệp sẽ giảm mạnh ETL, tiết kiệm bảo trì và nâng cao chất lượng dữ liệu.",
+      "hint": "Hệ quả dữ liệu dư thừa"
+    },
+    {
+      "id": "68fa4067-00c2-48be-93b6-8bf5478692ec",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 16,
+      "front_text": "Lợi ích trực tiếp (direct) và gián tiếp (indirect) của DW là gì? Tỷ lệ ROI của Kelly (2001)?",
+      "back_text": "Direct: phân tích sâu, 'single version of the truth', giảm tải cho hệ thống OLTP, truy cập đơn giản. Indirect: tăng tri thức, lợi thế cạnh tranh, cải thiện dịch vụ khách hàng. Kelly chia lợi ích ROI: Keepers 20%, Gatherers 30%, Users 50%.",
+      "hint": "Direct/Indirect & 20-30-50%"
+    },
+    {
+      "id": "4be4979f-8eaf-474c-add0-4fdab71a46ff",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 17,
+      "front_text": "So sánh phương pháp phát triển DW của Bill Inmon và Ralph Kimball.",
+      "back_text": "Inmon: Top-down, xây EDW trước rồi chia DM, dùng ERD/DFD & spiral, hướng dữ liệu, phục vụ IT. Kimball: Bottom-up ('plan big, build small'), xây DM trước theo Dimensional Modeling quy trình 4 bước, liên kết bằng Conformed Dimensions, dễ dùng cho end-user.",
+      "hint": "Top-down EDW vs Bottom-up DM"
+    },
+    {
+      "id": "5faae976-c8b9-4d2f-9099-d26a64df2dee",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 18,
+      "front_text": "Khi nào doanh nghiệp nên cân nhắc hoặc thận trọng với Hosted Data Warehouse?",
+      "back_text": "Phù hợp khi muốn giảm đầu tư hạ tầng/nhân lực IT và mở rộng nhanh; nhưng cần thận trọng với rủi ro bảo mật/quyền riêng tư và doanh nghiệp lớn (>500 triệu USD doanh thu) có sẵn hạ tầng IT nhàn rỗi có thể bị lỗ.",
+      "hint": "Thuê ngoài: lợi và hại"
+    },
+    {
+      "id": "eb2ca382-4936-4874-9ef6-cdb249175145",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 19,
+      "front_text": "Phân biệt Fact Table và Dimension Table trong mô hình hóa đa chiều.",
+      "back_text": "Fact table nằm ở trung tâm, chứa các chỉ số đo lường định lượng (sales, profit, cost) và foreign keys ('what' được phân tích). Dimension tables nối 1-nhiều với Fact, chứa thuộc tính phân loại/mô tả ('how' dữ liệu được cắt lớp và tổng hợp).",
+      "hint": "What vs How"
+    },
+    {
+      "id": "2582f677-76b0-4b51-bcf6-4296d169c7c6",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 20,
+      "front_text": "Star Schema khác Snowflake Schema ở điểm nào?",
+      "back_text": "Star Schema có bảng Dimension phi chuẩn hóa (mỗi chiều là một bảng đơn nối thẳng tới Fact -> truy vấn cực nhanh). Snowflake Schema chuẩn hóa các bảng Dimension thành nhiều bảng phân cấp liên kết nhau (giảm trùng lặp nhưng nhiều phép JOIN hơn).",
+      "hint": "Phi chuẩn hóa vs chuẩn hóa"
+    },
+    {
+      "id": "bb75348e-2d6d-45d9-9487-faa3dcbc5f1b",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 21,
+      "front_text": "So sánh OLTP và OLAP theo 3 tiêu chí: Mục đích, Nguồn dữ liệu và Tốc độ thực thi.",
+      "back_text": "OLTP: xử lý giao dịch hàng ngày, dùng CSDL giao dịch chuẩn hóa, thực thi nhanh với báo cáo định kỳ hẹp. OLAP: hỗ trợ ra quyết định đa chiều ad hoc, dùng DW/DM phi chuẩn hóa, truy vấn nặng và chậm hơn nhưng phân tích sâu.",
+      "hint": "Giao dịch vs Phân tích"
+    },
+    {
+      "id": "2ba2a0c2-6b54-4c27-9735-7fc32b433be2",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 22,
+      "front_text": "Giải thích 5 thao tác trên khối OLAP Cube: Slice, Dice, Drill Down/Up, Roll-up, Pivot.",
+      "back_text": "Slice: cắt lát 2D bằng cách cố định 1 chiều. Dice: cắt khối con trên >2 chiều. Drill Down/Up: đi xuống chi tiết hoặc lên tổng hợp. Roll-up: tính toán tổng hợp theo công thức trên một/nhiều chiều. Pivot: xoay chiều hiển thị bảng/báo cáo.",
+      "hint": "5 thao tác OLAP"
+    },
+    {
+      "id": "3cb7f066-e1c3-42e3-9df5-2056ad9f950b",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 23,
+      "front_text": "6 giai đoạn của mô hình trưởng thành TDWI DW Maturity Model gồm những gì?",
+      "back_text": "1) Prenatal, 2) Infant, 3) Child, 4) Teenager, 5) Adult, 6) Sage. Giá trị kinh doanh tăng dần qua từng giai đoạn từ báo cáo rời rạc đến nền tảng chiến lược toàn doanh nghiệp.",
+      "hint": "6 bậc trưởng thành TDWI"
+    },
+    {
+      "id": "7e7a0a13-0a20-46f8-8482-4aa21ef2a26d",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 24,
+      "front_text": "Kể tên 4 rủi ro phổ biến cần tránh khi triển khai Data Warehouse.",
+      "back_text": "1) Sai chuỗi tài trợ (thiếu executive sponsor/driver); 2) Đặt kỳ vọng quá cao ở Phase 1 rồi chật vật ở Phase 2; 3) Biến DW thành 'data landfill'; 4) Chỉ làm báo cáo định kỳ/ad hoc mà bỏ qua hệ thống cảnh báo chủ động (alerts).",
+      "hint": "4 rủi ro triển khai DW"
+    },
+    {
+      "id": "876f9d02-e310-4dcd-b3fe-8acf329b6fce",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 25,
+      "front_text": "Khả năng mở rộng (Scalability) của DW gồm những chiều nào và đòi hỏi gì?",
+      "back_text": "DW phải mở rộng cả chiều ngang (horizontal) và chiều dọc (vertical) theo lượng dữ liệu, người dùng đồng thời và độ phức tạp truy vấn; lý tưởng nhất là thời gian truy vấn chỉ tăng tuyến tính (linearly) theo kích thước kho.",
+      "hint": "Mở rộng ngang và dọc"
+    },
+    {
+      "id": "b3632742-2fbb-40c4-81e6-43f7f934fa26",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 26,
+      "front_text": "Kỹ năng của Data Warehouse Administrator (DWA) khác Database Administrator (DBA) ở điểm nào?",
+      "back_text": "Ngoài kỹ thuật phần mềm/phần cứng/mạng hiệu năng cao, DWA cần am hiểu sâu nghiệp vụ và quy trình ra quyết định để cân bằng giữa tính ổn định và khả năng mở rộng linh hoạt, cùng kỹ năng giao tiếp xuất sắc.",
+      "hint": "Kỹ thuật, nghiệp vụ, giao tiếp"
+    },
+    {
+      "id": "bd3a3483-fec8-4899-be14-64c54c4eeddf",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 27,
+      "front_text": "4 trọng tâm bảo mật Data Warehouse theo Elson & LeClerc (2005) là gì?",
+      "back_text": "1) Chính sách bảo mật doanh nghiệp từ lãnh đạo cấp cao; 2) Bảo mật logic (xác thực, phân quyền, mã hóa); 3) Giới hạn truy cập vật lý trung tâm dữ liệu; 4) Quy trình rà soát kiểm soát nội bộ về an ninh và riêng tư (tuân thủ GLBA, HIPAA).",
+      "hint": "4 trụ cột bảo mật"
+    },
+    {
+      "id": "a0e5db33-1c17-402c-932f-2a6e030730ec",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 28,
+      "front_text": "Data Lake là gì (theo ẩn dụ của James Dixon) và khác Data Warehouse ra sao?",
+      "back_text": "Nếu DM giống 'nước đóng chai' đã lọc sạch và đóng gói, Data Lake là 'hồ nước tự nhiên' chứa mọi dữ liệu (structured/unstructured) ở dạng raw/native theo schema-on-read (NoSQL) cho data scientists, bổ trợ chứ không thay thế DW (schema-on-write SQL).",
+      "hint": "Nước đóng chai vs hồ"
+    },
+    {
+      "id": "313f6bf3-2850-4faf-82a0-a217b530ecf9",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 29,
+      "front_text": "Khi nào Columnar DBMS vượt trội hơn Row-oriented RDBMS và ngược lại?",
+      "back_text": "Columnar DBMS vượt trội khi tính tổng hợp trên nhiều hàng nhưng chỉ đọc một vài cột (nén rất tốt vì cùng kiểu dữ liệu). Row-oriented tốt hơn khi cần đọc/ghi toàn bộ nhiều cột của một bản ghi nhỏ trong một lần tìm kiếm đĩa.",
+      "hint": "Cột vs hàng"
+    },
+    {
+      "id": "ee61df1c-978e-4084-aef6-f9a54d97c52c",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 30,
+      "front_text": "Phân biệt In-database processing, In-memory storage và DW Appliances.",
+      "back_text": "In-database: chạy thuật toán phân tích ngay trong DW (không xuất flat-file). In-memory: giữ dữ liệu thường trực trên RAM để đạt tốc độ cực nhanh (đánh đổi chi phí RAM và cần khôi phục vì RAM bay hơi). DW Appliance: gói phần cứng-phần mềm MPP tối ưu sẵn giúp giảm ~80% gánh nặng tuning.",
+      "hint": "3 công nghệ tăng tốc DW"
+    },
+    {
+      "id": "de1f23a4-062c-4227-9586-e9c1c8493bb1",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 31,
+      "front_text": "Chu trình khép kín của Business Performance Management (Closed-Loop BPM Cycle) gồm 4 pha nào?",
+      "back_text": "1) Strategize (xác định tầm nhìn, mục tiêu dài hạn); 2) Plan (lập kế hoạch tác nghiệp & ngân sách tài chính); 3) Monitor/Analyze (theo dõi KPIs); 4) Act & Adjust (hành động điều chỉnh trước tỷ lệ thất bại 60–80% của dự án mới).",
+      "hint": "4 pha BPM khép kín"
+    },
+    {
+      "id": "3a523853-64d3-44ee-b971-2faa346a6b33",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 32,
+      "front_text": "6 đặc trưng phân biệt KPI chiến lược với chỉ số thông thường (Eckerson, 2009) là gì?",
+      "back_text": "1) Strategy (gắn mục tiêu chiến lược); 2) Targets (có chỉ tiêu cụ thể); 3) Ranges (ngưỡng trên/đạt/dưới); 4) Encodings (mã hóa màu xanh/vàng/đỏ); 5) Time frames (khung thời gian & mốc); 6) Benchmarks (chuẩn so sánh).",
+      "hint": "6 thuộc tính của KPI chuẩn"
+    },
+    {
+      "id": "2c50ccae-d897-4774-9a5c-e7dc1b4341ad",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 33,
+      "front_text": "Phân biệt Outcome KPIs và Driver KPIs. Cho ví dụ.",
+      "back_text": "Outcome KPIs (lagging indicators) đo kết quả đầu ra của quá khứ (ví dụ: doanh thu, lợi nhuận). Driver KPIs (leading indicators / value drivers) đo hoạt động tác động đến kết quả tương lai (ví dụ: số khách hàng tiềm năng mới, tỷ lệ giữ chân).",
+      "hint": "Lagging vs Leading indicators"
+    },
+    {
+      "id": "1432407b-d9bc-4852-999c-b2ad8742f492",
+      "chapter_id": "49f8ed08-f9c7-42af-8d5b-1de29027ea77",
+      "order_index": 34,
+      "front_text": "Nêu 4 khía cạnh của Balanced Scorecard (BSC) và mục tiêu của Six Sigma (DMAIC).",
+      "back_text": "BSC nối chuỗi nhân quả: Learning & Growth -> Internal Business Process -> Customer -> Financial, cân bằng 5 cặp chỉ số để thực thi chiến lược. Six Sigma hướng tới giảm lỗi quy trình xuống <= 3.4 DPMO qua 5 bước DMAIC (Define, Measure, Analyze, Improve, Control).",
+      "hint": "4 góc nhìn BSC & DPMO"
+    }
+  ],
+  "reading": {
+    "id": "75c33b24-925c-4d51-927c-f07f6b7b0a21",
+    "passage": {
+      "title": "From Data Warehouses to Hybrid Analytics and Strategic Performance Management",
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "Over the past three decades, business intelligence (BI) has evolved from static mainframe reports into a foundational layer of descriptive analytics that answers what happened and what is happening across an enterprise. At the core of this capability lies the data warehouse (DW), a subject-oriented, integrated, time-variant, and nonvolatile repository built specifically for decision support rather than daily transaction processing. Unlike online transaction processing (OLTP) databases, which normalize records to handle rapid insertions and updates, analytical warehouses organize historical metrics into multidimensional structures such as star and snowflake schemas. By consolidating disparate operational feeds into a single version of the truth, organizations enable managers to slice, dice, drill down, and pivot complex business data without disrupting live production systems."
+        },
+        {
+          "label": "B",
+          "text": "Building a reliable warehouse, however, hinges on architectural choices and disciplined data integration. Two classic development philosophies have long shaped enterprise design: Bill Inmon's top-down hub-and-spoke model, which constructs a normalized corporate repository first before feeding dependent data marts, and Ralph Kimball's bottom-up bus architecture, which delivers departmental dimensional marts linked by conformed dimensions. Regardless of the blueprint, moving data from legacy applications into analytical stores requires extraction, transformation, and load (ETL) pipelines that frequently consume roughly seventy percent of project time. To complement batch ETL, firms also deploy enterprise application integration (EAI) to push events across systems and enterprise information integration (EII) to pull virtual, XML-tagged views on demand."
+        },
+        {
+          "label": "C",
+          "text": "As unstructured web logs, sensor streams, and social media posts surged in volume and variety, traditional SQL warehouses faced escalating storage costs and rigid schema constraints. This gap sparked the rise of data lakes, repositories that ingest structured, semistructured, and raw unstructured assets in their native formats on low-cost commodity hardware. Instead of enforcing schema-on-write prior to ingestion, data lakes apply schema-on-read at the moment of analysis, offering data scientists high agility for exploratory modeling. Nevertheless, data lakes exhibit slower retrieval speeds and less mature security controls than established warehouses. Consequently, leading practitioners reject treating the data lake as a replacement and instead pair both platforms in a hybrid architecture."
+        },
+        {
+          "label": "D",
+          "text": "Parallel hardware and software innovations have further reshaped analytical infrastructure to meet shrinking latency expectations. Columnar database management systems store values consecutively by column rather than by row, accelerating aggregate queries over narrow attribute subsets while achieving superior data compression. Meanwhile, in-database processing embeds analytical algorithms directly inside the warehouse engine, eliminating costly flat-file exports, and in-memory storage keeps active datasets permanently in main memory for near-instantaneous response times despite higher hardware costs and volatility risks. Preconfigured data warehouse appliances bundle servers, storage, and massively parallel processing software from a single vendor, sharply reducing the ongoing tuning overhead that can account for up to eighty percent of total cost of ownership."
+        },
+        {
+          "label": "E",
+          "text": "Technical speed alone, however, rarely guarantees strategic impact unless data repositories feed a structured business performance management (BPM) framework. BPM connects enterprise strategy to execution through a closed-loop cycle of strategizing, planning, monitoring key performance indicators (KPIs), and adjusting tactics. To avoid short-sighted financial obsession, Kaplan and Norton's Balanced Scorecard (BSC) links learning and growth, internal business processes, customer outcomes, and financial results in a causal chain. Whereas BSC emphasizes long-term strategic alignment and growth, Six Sigma complements it by targeting operational excellence through the DMAIC cycle, driving process defects down toward 3.4 defects per million opportunities and maximizing execution profitability."
+        }
+      ],
+      "word_count": 551,
+      "estimated_minutes": 7
+    },
+    "selected_types": [
+      "tfng",
+      "matching_features",
+      "summary_completion"
+    ],
+    "selection_rationale": "Kết hợp True/False/Not Given, Matching Features và Summary Completion giúp đánh giá toàn diện khả năng phân biệt khái niệm đối lập (OLTP vs OLAP, DW vs Data Lake), đối chiếu đặc điểm kiến trúc và trích xuất thuật ngữ chính xác từ văn bản học thuật.",
+    "sections": [
+      {
+        "id": "b5125049-1203-4244-8f66-9e14c7d5eb9c",
+        "engine": "choice",
+        "question_type": "tfng",
+        "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE, FALSE, or NOT GIVEN.",
+        "items": [
+          {
+            "id": "b23cd991-437e-4f3e-85cb-01f29d18f775",
+            "order_index": 1,
+            "prompt": "Analytical data warehouses normalize records in the same way as OLTP systems to speed up daily record updates.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "A",
+              "quote": "Unlike online transaction processing (OLTP) databases, which normalize records to handle rapid insertions and updates, analytical warehouses organize historical metrics into multidimensional structures such as star and snowflake schemas."
+            },
+            "explanation": "Đoạn A nêu rõ sự đối lập: OLTP chuẩn hóa bản ghi cho cập nhật nhanh, còn kho dữ liệu phân tích tổ chức theo cấu trúc đa chiều như star và snowflake schema, nên nhận định trên là FALSE."
+          },
+          {
+            "id": "ef1a61d7-5c38-4271-92db-62a90996784d",
+            "order_index": 2,
+            "prompt": "Data integration through ETL pipelines often accounts for approximately 70 percent of a data warehouse project's duration.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "true"
+            ],
+            "evidence": {
+              "paragraph": "B",
+              "quote": "moving data from legacy applications into analytical stores requires extraction, transformation, and load (ETL) pipelines that frequently consume roughly seventy percent of project time."
+            },
+            "explanation": "Đoạn B khẳng định quy trình ETL thường tiêu tốn khoảng 70% thời gian dự án, trùng khớp hoàn toàn với phát biểu nên đáp án là TRUE."
+          },
+          {
+            "id": "9202a237-bf89-4f33-acf6-55a671820cc7",
+            "order_index": 3,
+            "prompt": "Most organizations have already completely replaced their relational data warehouses with data lakes because of lower storage costs.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "false"
+            ],
+            "evidence": {
+              "paragraph": "C",
+              "quote": "Consequently, leading practitioners reject treating the data lake as a replacement and instead pair both platforms in a hybrid architecture."
+            },
+            "explanation": "Đoạn C bác bỏ việc coi data lake là sự thay thế hoàn toàn mà khẳng định các chuyên gia kết hợp cả hai trong kiến trúc lai (hybrid), nên phát biểu là FALSE."
+          },
+          {
+            "id": "dcf5d577-a28f-47b8-99e6-bc08db7fdf32",
+            "order_index": 4,
+            "prompt": "In-memory databases have already completely eliminated the need for magnetic hard disks in all Fortune 500 enterprises.",
+            "options": [
+              {
+                "id": "true",
+                "text": "TRUE"
+              },
+              {
+                "id": "false",
+                "text": "FALSE"
+              },
+              {
+                "id": "not_given",
+                "text": "NOT GIVEN"
+              }
+            ],
+            "correct_option_ids": [
+              "not_given"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "in-memory storage keeps active datasets permanently in main memory for near-instantaneous response times despite higher hardware costs and volatility risks."
+            },
+            "explanation": "Đoạn D chỉ đề cập lưu trữ in-memory giữ tập dữ liệu hoạt động trong bộ nhớ chính cùng chi phí và rủi ro bay hơi, không hề nhắc đến việc xóa bỏ hoàn toàn đĩa từ ở toàn bộ doanh nghiệp Fortune 500, nên chọn NOT GIVEN."
+          }
+        ]
+      },
+      {
+        "id": "9d1995c8-6e57-4bf6-a7bf-6ab9c27ed7a2",
+        "engine": "matching",
+        "question_type": "matching_features",
+        "instruction": "Match each architectural or analytical approach (Questions 5–8) with the correct characteristic or function (A–E).",
+        "allow_reuse": false,
+        "shared_options": [
+          {
+            "id": "A",
+            "text": "Uses conformed dimensions to connect departmental dimensional marts"
+          },
+          {
+            "id": "B",
+            "text": "Pulls virtual, XML-tagged views from distributed sources on request"
+          },
+          {
+            "id": "C",
+            "text": "Stores values consecutively by column to accelerate narrow aggregate queries"
+          },
+          {
+            "id": "D",
+            "text": "Runs analytical algorithms inside the warehouse engine without exporting flat files"
+          },
+          {
+            "id": "E",
+            "text": "Applies schema-on-write before ingesting structured enterprise records"
+          }
+        ],
+        "items": [
+          {
+            "id": "13306b55-79ff-470b-b3c6-cd0ccb9dea6a",
+            "order_index": 5,
+            "prompt": "Ralph Kimball's bus architecture",
+            "correct_option_id": "A",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "Ralph Kimball's bottom-up bus architecture, which delivers departmental dimensional marts linked by conformed dimensions."
+            },
+            "explanation": "Đoạn B mô tả kiến trúc bus theo hướng bottom-up của Kimball kết nối các data mart phòng ban thông qua các conformed dimensions (khớp với lựa chọn A)."
+          },
+          {
+            "id": "cd7dc34b-d4ac-4e29-bc44-7fbe3d28b30f",
+            "order_index": 6,
+            "prompt": "Enterprise information integration (EII)",
+            "correct_option_id": "B",
+            "evidence": {
+              "paragraph": "B",
+              "quote": "enterprise information integration (EII) to pull virtual, XML-tagged views on demand."
+            },
+            "explanation": "Đoạn B nêu rõ EII kéo (pull) các khung nhìn ảo được gắn thẻ XML theo nhu cầu truy vấn (khớp với lựa chọn B)."
+          },
+          {
+            "id": "b6ce576b-a144-46e4-8b63-6c069199fd3a",
+            "order_index": 7,
+            "prompt": "Columnar database management systems",
+            "correct_option_id": "C",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "Columnar database management systems store values consecutively by column rather than by row, accelerating aggregate queries over narrow attribute subsets while achieving superior data compression."
+            },
+            "explanation": "Đoạn D giải thích CSDL dạng cột lưu giá trị liên tiếp theo cột để tăng tốc truy vấn tổng hợp trên tập con thuộc tính hẹp (khớp với lựa chọn C)."
+          },
+          {
+            "id": "aa5532ad-bb1b-4975-88d6-7e9fcaf68193",
+            "order_index": 8,
+            "prompt": "In-database processing",
+            "correct_option_id": "D",
+            "evidence": {
+              "paragraph": "D",
+              "quote": "in-database processing embeds analytical algorithms directly inside the warehouse engine, eliminating costly flat-file exports"
+            },
+            "explanation": "Đoạn D chỉ ra xử lý trong cơ sở dữ liệu (in-database) nhúng thuật toán trực tiếp vào engine kho dữ liệu để tránh xuất flat-file tốn kém (khớp với lựa chọn D)."
+          }
+        ]
+      },
+      {
+        "id": "b35b0ea8-9431-4392-9126-23b08573bdeb",
+        "engine": "text_gap",
+        "question_type": "summary_completion",
+        "instruction": "Complete the summary below using NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+        "max_words": 2,
+        "allow_numbers": true,
+        "blocks": [
+          {
+            "heading": "Connecting Infrastructure to Strategic Execution",
+            "body": "While preconfigured data warehouse appliances cut down the ongoing {{gap_1}} overhead that can represent up to 80 percent of total cost of ownership, technical speed alone does not guarantee business value. Organizations must embed analytics into a closed-loop BPM cycle. Within this framework, the Balanced Scorecard aligns four perspectives in a {{gap_2}} chain, whereas Six Sigma applies the {{gap_3}} cycle to reduce process variability toward a benchmark of {{gap_4}} defects per million opportunities."
+          }
+        ],
+        "gaps": [
+          {
+            "id": "f7505ad0-62ca-4955-a206-3c24388df8a4",
+            "gap_key": "gap_1",
+            "order_index": 9,
+            "accepted_answers": [
+              "tuning"
+            ],
+            "evidence": {
+              "paragraph": "D",
+              "quote": "sharply reducing the ongoing tuning overhead that can account for up to eighty percent of total cost of ownership."
+            },
+            "explanation": "Đoạn D nêu rõ DW appliance giảm mạnh chi phí 'tuning' (tinh chỉnh) thường xuyên vốn có thể chiếm tới 80% TCO."
+          },
+          {
+            "id": "94f42b08-cf82-4a99-a109-8157da14fc40",
+            "gap_key": "gap_2",
+            "order_index": 10,
+            "accepted_answers": [
+              "causal"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Kaplan and Norton's Balanced Scorecard (BSC) links learning and growth, internal business processes, customer outcomes, and financial results in a causal chain."
+            },
+            "explanation": "Đoạn E cho biết BSC liên kết 4 khía cạnh thành một chuỗi nhân quả ('causal' chain)."
+          },
+          {
+            "id": "eaccb314-0823-47f5-9718-99eac871fced",
+            "gap_key": "gap_3",
+            "order_index": 11,
+            "accepted_answers": [
+              "DMAIC"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "Six Sigma complements it by targeting operational excellence through the DMAIC cycle"
+            },
+            "explanation": "Đoạn E nêu Six Sigma bổ trợ bằng cách hướng tới xuất sắc vận hành thông qua chu trình 'DMAIC'."
+          },
+          {
+            "id": "84385975-e4cc-4685-bdbb-e7356bd95e2b",
+            "gap_key": "gap_4",
+            "order_index": 12,
+            "accepted_answers": [
+              "3.4"
+            ],
+            "evidence": {
+              "paragraph": "E",
+              "quote": "driving process defects down toward 3.4 defects per million opportunities and maximizing execution profitability."
+            },
+            "explanation": "Đoạn E ghi nhận mục tiêu của Six Sigma là đưa tỷ lệ lỗi quy trình tiến về mức '3.4' lỗi trên một triệu cơ hội (DPMO)."
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "id": "e2521715-a452-414c-8c59-2943b892575e",
+    "task_type": "task_2",
+    "selection_rationale": "IELTS Writing Task 2 dạng thảo luận quan điểm giúp học viên tổng hợp và phản biện sự đánh đổi giữa Data Warehouse, Data Lake và hệ thống quản trị hiệu suất chiến lược (BPM/BSC).",
+    "title": "Data Lakes vs. Traditional Data Warehouses in Modern Enterprise Analytics",
+    "prompt_text": "With the rapid growth of unstructured Big Data, some organizations argue that flexible data lakes will eventually replace traditional data warehouses entirely. Others maintain that structured data warehouses remain indispensable for enterprise reporting and strategic performance management. Discuss both views and explain how companies should structure their analytical infrastructure.",
+    "word_limit": {
+      "min": 220,
+      "max": 300
+    },
+    "estimated_minutes": 25,
+    "outline": [
+      {
+        "part": "Introduction",
+        "label": "Mở bài & Luận điểm chính",
+        "hint": "Diễn giải lại bối cảnh bùng nổ dữ liệu phi cấu trúc và khẳng định lập trường: không thay thế hoàn toàn mà kết hợp mô hình lai (hybrid) gắn với quản trị hiệu suất BPM."
+      },
+      {
+        "part": "Body 1",
+        "label": "Vai trò và giới hạn của Data Lake",
+        "hint": "Phân tích ưu điểm chi phí thấp, lưu trữ dữ liệu thô, cơ chế schema-on-read linh hoạt cho data scientists, đồng thời chỉ ra nhược điểm về tốc độ truy xuất và bảo mật."
+      },
+      {
+        "part": "Body 2 & Conclusion",
+        "label": "Giá trị cốt lõi của Data Warehouse, BPM & Kết luận",
+        "hint": "Nhấn mạnh tính bất biến, chuẩn hóa 'single version of the truth', tốc độ OLAP phục vụ KPI/Balanced Scorecard, rồi tóm lược lợi ích của kiến trúc bổ trợ."
+      }
+    ],
+    "key_terms": [
+      {
+        "term": "schema-on-read",
+        "meaning": "Áp đặt cấu trúc dữ liệu tại thời điểm truy vấn/phân tích thay vì lúc nạp (đặc trưng của Data Lake)."
+      },
+      {
+        "term": "schema-on-write",
+        "meaning": "Chuẩn hóa và mô hình hóa dữ liệu trước khi nạp vào kho (đặc trưng của Data Warehouse)."
+      },
+      {
+        "term": "single version of the truth",
+        "meaning": "Nguồn dữ liệu chuẩn hóa thống nhất dùng chung toàn doanh nghiệp, tránh xung đột số liệu."
+      },
+      {
+        "term": "multidimensional star schemas",
+        "meaning": "Lược đồ hình sao đa chiều với bảng Fact trung tâm và các bảng Dimension phi chuẩn hóa giúp truy vấn nhanh."
+      },
+      {
+        "term": "ETL pipelines",
+        "meaning": "Quy trình trích xuất, biến đổi làm sạch và nạp dữ liệu từ nguồn tác nghiệp vào kho dữ liệu."
+      },
+      {
+        "term": "closed-loop BPM cycle",
+        "meaning": "Chu trình quản trị hiệu suất khép kín gồm hoạch định chiến lược, lập kế hoạch, giám sát KPI và điều chỉnh."
+      },
+      {
+        "term": "hybrid architecture",
+        "meaning": "Kiến trúc kết hợp song song Data Warehouse và Data Lake để tối ưu từng loại dữ liệu và mục tiêu sử dụng."
+      }
+    ],
+    "rubric_focus": {
+      "task_response": "Trả lời trọn vẹn cả hai luồng quan điểm (thay thế bằng Data Lake vs duy trì DW) và đưa ra khuyến nghị kiến trúc rõ ràng, có lập luận cân bằng.",
+      "coherence_cohesion": "Bố cục 4 đoạn mạch lạc, sử dụng từ nối tương phản và nguyên nhân-kết quả tự nhiên (Although, Conversely, Furthermore, Nevertheless).",
+      "lexical_resource": "Vận dụng chính xác thuật ngữ chuyên ngành BI/DW (schema-on-read, nonvolatile, OLAP, ETL, Balanced Scorecard) trong ngữ cảnh học thuật.",
+      "grammatical_range_accuracy": "Kết hợp linh hoạt câu phức nhượng bộ, mệnh đề quan hệ và cấu trúc bị động khách quan với độ chính xác ngữ pháp cao."
+    },
+    "band_85_sample": {
+      "text": "As unstructured data from digital platforms proliferates, some technology leaders contend that flexible data lakes should completely replace traditional data warehouses. Although data lakes offer clear economic and exploratory advantages, I believe that enterprises achieve superior decision support by integrating both repositories within a hybrid architecture governed by business performance management.\n\nAdmittedly, data lakes address critical limitations of conventional warehouses. By storing structured, semistructured, and raw unstructured files on low-cost commodity clusters, they eliminate expensive upfront modeling. Furthermore, their schema-on-read approach grants data scientists high agility to test predictive models on web logs or social media streams before formal business requirements stabilize. Nevertheless, relying exclusively on a data lake introduces severe operational trade-offs: retrieval speeds remain comparatively slow, immature security controls heighten compliance risks, and non-technical managers struggle to extract consistent enterprise metrics.\n\nConversely, a mature data warehouse excels at delivering a governed, nonvolatile single version of the truth. Through disciplined ETL pipelines and multidimensional star schemas, warehouses empower business professionals to run rapid OLAP queries across historical records. More importantly, analytical infrastructure only creates measurable value when connected to a closed-loop business performance management cycle. Frameworks such as the Balanced Scorecard and Six Sigma rely on reliable, standardized KPIs to align daily operational processes with long-term strategic targets.\n\nIn conclusion, data lakes and data warehouses serve complementary rather than competing roles. Retaining a structured warehouse for governed executive reporting while deploying a data lake for raw experimentation enables organizations to balance analytical agility with strategic accountability.",
+      "word_count": 247,
+      "examiner_notes": "Bài mẫu đạt Band 8.5 nhờ lập luận cân bằng giữa hai thái cực công nghệ: thừa nhận lợi thế chi phí và tính linh hoạt của Data Lake (schema-on-read) nhưng chỉ ra rõ rủi ro truy xuất chậm và bảo mật, từ đó bảo vệ vai trò bất biến của Data Warehouse trong việc cung cấp KPI chuẩn hóa cho Balanced Scorecard và Six Sigma. Mạch văn cô đọng, liên kết chặt chẽ và sử dụng từ vựng học thuật chính xác."
+    }
+  }
+}

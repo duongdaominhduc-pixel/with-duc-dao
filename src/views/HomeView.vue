@@ -364,6 +364,10 @@ function scrollToBookshelf() {
 }
 
 function goToBook(slug: string) {
+  if (uelCourses.value.some((course) => course.bookSlug === slug)) {
+    router.push(`/uel/${slug}`);
+    return;
+  }
   router.push(`/book/${slug}`);
 }
 

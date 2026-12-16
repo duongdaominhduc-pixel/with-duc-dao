@@ -85,6 +85,30 @@ function dataUrl(relativePath: string): string {
   return `${normalizedBase}data/${relativePath}`;
 }
 
+/** Accept the compact `reading.passage` shape used by imported study documents. */
+function normalizeReading(value: unknown): ChapterReadingData | null {
+  if (!value || typeof value !== 'object') return null;
+  const reading = value as Partial<ChapterReadingData> & {
+    passage?: { title?: string; paragraphs?: Array<{ label: string; text: string }> };
+  };
+  if (Array.isArray(reading.paragraphs)) return reading as ChapterReadingData;
+  if (!reading.passage || !Array.isArray(reading.passage.paragraphs)) return null;
+
+  const paragraphs = reading.passage.paragraphs;
+  const wordCount = paragraphs.reduce((total, paragraph) =>
+    total + paragraph.text.trim().split(/\s+/).filter(Boolean).length, 0);
+  return {
+    id: reading.id || crypto.randomUUID(),
+    title: reading.passage.title || 'Reading Lab',
+    word_count: wordCount,
+    estimated_minutes: Math.max(1, Math.ceil(wordCount / 130)),
+    selected_types: reading.selected_types || [],
+    selection_rationale: reading.selection_rationale || '',
+    paragraphs,
+    sections: reading.sections || [],
+  };
+}
+
 async function loadStaticCatalog(): Promise<CatalogData> {
   const res = await fetch(dataUrl('catalog.json'));
   if (!res.ok) {
@@ -279,7 +303,10 @@ async function loadStaticChapterContent(chapterId: string): Promise<ChapterConte
   for (const relPath of paths) {
     try {
       const res = await fetch(dataUrl(relPath));
-      if (res.ok) return (await res.json()) as ChapterContentData;
+      if (res.ok) {
+        const content = (await res.json()) as ChapterContentData;
+        return { ...content, reading: normalizeReading(content.reading) };
+      }
     } catch {
       // Try the next compatibility path.
     }
